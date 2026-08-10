@@ -81,7 +81,7 @@ if (isset($_POST['formSent'])) {
                     ON (s.id = sru.session_id AND sru.relation_type = ".Session::GENERAL_COACH.")
                 INNER JOIN $tblUser u
                     ON u.id = sru.user_id
-                WHERE s.id='$session_id'";
+                WHERE s.id = $session_id";
         $result = Database::query($sql);
     }
 

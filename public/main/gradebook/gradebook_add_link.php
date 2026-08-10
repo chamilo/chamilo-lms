@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
 
 require_once __DIR__.'/../inc/global.inc.php';
 $current_course_tool = TOOL_GRADEBOOK;
@@ -112,13 +113,21 @@ if (isset($typeSelected) && '0' != $typeSelected) {
 
         // Update view_properties
         if (5 == $typeSelected && $selectLinkId > 0) {
-            $sql1 = 'SELECT title from '.$tbl_forum_thread.'
-					 WHERE iid  = '.$selectLinkId;
-            $res1 = Database::query($sql1);
-            $rowtit = Database::fetch_row($res1);
-            if (empty($rowtit)) {
+            // The thread must be one of those available in the current course and session.
+            $threadQb = Container::getForumThreadRepository()->findAllByCourse(
+                api_get_course_entity(),
+                api_get_session_entity()
+            );
+            $threadQb
+                ->andWhere($threadQb->getRootAliases()[0].'.iid = :threadId')
+                ->setParameter('threadId', $selectLinkId)
+            ;
+            $thread = $threadQb->getQuery()->getResult()[0] ?? null;
+
+            if (null === $thread) {
                 api_not_allowed(true);
             }
+
             $course_id = api_get_course_int_id();
             $sql_l = 'SELECT count(*) FROM '.$tbl_link.'
                       WHERE
@@ -132,7 +141,7 @@ if (isset($typeSelected) && '0' != $typeSelected) {
                 $sql = 'UPDATE '.$tbl_forum_thread.' SET
                             thread_qualify_max= "'.api_float_val($addvalues['weight_mask']).'",
                             thread_weight= "'.api_float_val($addvalues['weight_mask']).'",
-                            thread_title_qualify = "'.Database::escape_string($rowtit[0]).'"
+                            thread_title_qualify = "'.Database::escape_string($thread->getTitle()).'"
 						WHERE iid ='.$selectLinkId;
                 Database::query($sql);
             }

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\PersonalFile;
+use Chamilo\CoreBundle\Entity\ResourceInterface;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
@@ -24,13 +25,23 @@ use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CLink;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CLpView;
+use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
+use Chamilo\CourseBundle\Entity\CSurvey;
 use ChamiloSession;
+use DateTime;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -275,19 +286,20 @@ class ResourceNodeVoter extends Voter
         $courseId = 0;
         $sessionId = 0;
         $groupId = 0;
-        $isFromLearningPath = false;
+        $lpId = 0;
+        $lpItemId = 0;
 
         if (null !== $request) {
             $courseId = (int) $request->get('cid');
             $sessionId = (int) $request->get('sid');
             $groupId = (int) $request->get('gid');
 
-            // Detect learning path context from request parameters.
+            // Detect learning path context from request parameters. The identifiers are
+            // attacker-controlled, so the referenced item has to actually point at this
+            // resource: presence alone must never unlock a hidden one.
             $lpId = $request->query->getInt('lp_id', 0);
-            $lpItemId = $request->query->getInt('lp_item_id', 0);
-            $origin = (string) $request->query->get('origin', '');
-
-            $isFromLearningPath = $lpId > 0 || $lpItemId > 0 || 'learnpath' === $origin;
+            $lpItemId = $request->query->getInt('lp_item_id', 0)
+                ?: $request->query->getInt('item_id', 0);
 
             // Try Session values.
             if (empty($courseId) && $request->hasSession()) {
@@ -440,7 +452,8 @@ class ResourceNodeVoter extends Voter
             // allow VIEW even if the underlying ResourceLink visibility is hidden in the tool.
             if ($learnerMayRead
                 && $this->security->isGranted(self::ROLE_CURRENT_COURSE_STUDENT)
-                && (ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility() || $isFromLearningPath)
+                && (ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
+                    || $this->isOpenedFromLearningPath($resourceNode, $lpId, $lpItemId, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId))
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -1304,5 +1317,143 @@ class ResourceNodeVoter extends Voter
         }
 
         return false;
+    }
+
+    /**
+     * A resource hidden in its own tool is readable when the request names a learning path item
+     * that really holds it and the learner may open that learning path.
+     */
+    private function isOpenedFromLearningPath(
+        ResourceNode $resourceNode,
+        int $lpId,
+        int $lpItemId,
+        ?User $user,
+        int $courseId,
+        int $sessionId,
+        int $groupId
+    ): bool {
+        if (null === $user || $courseId <= 0) {
+            return false;
+        }
+
+        $learningPath = $this->findLearningPathOfItemForResource($resourceNode, $lpId, $lpItemId);
+
+        if (null === $learningPath || !$this->isPublishedInContext($learningPath, $courseId, $sessionId, $groupId)) {
+            return false;
+        }
+
+        $now = new DateTime('now', new DateTimeZone('UTC'));
+
+        if ((null !== $learningPath->getPublishedOn() && $learningPath->getPublishedOn() > $now)
+            || (null !== $learningPath->getExpiredOn() && $learningPath->getExpiredOn() < $now)
+        ) {
+            return false;
+        }
+
+        $category = $learningPath->getCategory();
+
+        if (null !== $category && !$this->isPublishedInContext($category, $courseId, $sessionId, $groupId)) {
+            return false;
+        }
+
+        if ($learningPath->getPrerequisite() <= 0) {
+            return true;
+        }
+
+        $view = $this->entityManager->getRepository(CLpView::class)->findOneBy(
+            [
+                'lp' => $learningPath->getPrerequisite(),
+                'user' => $user,
+                'course' => $courseId,
+                'session' => $sessionId > 0 ? $sessionId : null,
+            ],
+            ['viewCount' => 'DESC']
+        );
+
+        return $view instanceof CLpView && (int) $view->getProgress() >= 100;
+    }
+
+    /**
+     * The link of the session wins over the one of the base course.
+     */
+    private function isPublishedInContext(
+        ResourceInterface $resource,
+        int $courseId,
+        int $sessionId,
+        int $groupId
+    ): bool {
+        $baseLink = null;
+
+        foreach ($resource->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ((int) $link->getCourse()?->getId() !== $courseId
+                || (int) $link->getGroup()?->getIid() !== $groupId
+                || null !== $link->getUserGroup()
+                || null !== $link->getUser()
+            ) {
+                continue;
+            }
+
+            $linkSessionId = (int) $link->getSession()?->getId();
+
+            if ($linkSessionId === $sessionId) {
+                return ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility();
+            }
+
+            if (0 === $linkSessionId) {
+                $baseLink = $link;
+            }
+        }
+
+        return ResourceLink::VISIBILITY_PUBLISHED === $baseLink?->getVisibility();
+    }
+
+    /**
+     * The learning path of the item named in the request, when that item really is the one
+     * holding this resource. The item type to entity mapping mirrors LearningPathRuntimeProvider.
+     */
+    private function findLearningPathOfItemForResource(ResourceNode $resourceNode, int $lpId, int $lpItemId): ?CLp
+    {
+        if ($lpItemId <= 0) {
+            return null;
+        }
+
+        $item = $this->entityManager->getRepository(CLpItem::class)->find($lpItemId);
+
+        if (!$item instanceof CLpItem) {
+            return null;
+        }
+
+        if ($lpId > 0 && (int) $item->getLp()->getIid() !== $lpId) {
+            return null;
+        }
+
+        $path = (string) $item->getPath();
+
+        if (!ctype_digit($path)) {
+            return null;
+        }
+
+        $resourceClass = match (strtolower(trim($item->getItemType()))) {
+            'document', 'video', 'readout_text', 'final_item' => CDocument::class,
+            'quiz' => CQuiz::class,
+            'link' => CLink::class,
+            'student_publication', 'assignments' => CStudentPublication::class,
+            'forum' => CForum::class,
+            'thread' => CForumThread::class,
+            'survey' => CSurvey::class,
+            default => null,
+        };
+
+        if (null === $resourceClass) {
+            return null;
+        }
+
+        $resource = $this->entityManager->getRepository($resourceClass)->find((int) $path);
+
+        if (!$resource instanceof ResourceInterface || $resource->getResourceNode()?->getId() !== $resourceNode->getId()) {
+            return null;
+        }
+
+        return $item->getLp();
     }
 }

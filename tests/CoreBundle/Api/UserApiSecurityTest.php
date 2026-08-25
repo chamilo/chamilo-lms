@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -81,6 +82,33 @@ final class UserApiSecurityTest extends AbstractApiTest
         $total = $this->collectionTotalItems($token, '/api/users?email=user_sec_email_target@example.com');
 
         self::assertGreaterThanOrEqual(1, $total, 'Admin email filtering must keep returning the matching user.');
+    }
+
+    /**
+     * The portal of an account is set on creation only: writing it would register the account in any portal.
+     */
+    public function testAUserCannotJoinAnotherPortalThroughTheCurrentUrlField(): void
+    {
+        $user = $this->createUser('user_sec_current_url');
+        $url = (new AccessUrl())
+            ->setUrl('https://user-sec-other.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getUser('admin'))
+        ;
+        $em = $this->getEntityManager();
+        $em->persist($url);
+        $em->flush();
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+            'PUT',
+            '/api/users/'.$user->getId(),
+            ['json' => ['currentUrl' => '/api/access_urls/'.$url->getId()]]
+        );
+
+        $this->assertSame(0, (int) $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM access_url_rel_user WHERE user_id = ? AND access_url_id = ?',
+            [$user->getId(), $url->getId()]
+        ));
     }
 
     private function collectionTotalItems(string $token, string $url): int

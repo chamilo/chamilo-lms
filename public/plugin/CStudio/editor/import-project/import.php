@@ -169,7 +169,7 @@ if (isset($_GET['id'])) {
         $finalPathW = '';
 
         if (isset($_GET['namesrc'])) {
-            $namFileZip = $_GET['namesrc'];
+            $namFileZip = basename((string) $_GET['namesrc']);
             $pluginFileSystem = Container::getPluginsFileSystem();
 
             // Only the user who uploaded this exact archive (recorded by big-upload.php's

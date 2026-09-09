@@ -16199,7 +16199,7 @@ function uploadImageToCache(){
     const formData = new FormData();
 
     const req = new XMLHttpRequest();
-    req.open('POST', '../ajax/ajax.upldblob.php?class=1'+ '&cotk=' + $('#cotk').val(), true);
+    req.open('POST', '../ajax/ajax.upldblob.php?class=1&id=' + idPageHtml + '&cotk=' + $('#cotk').val(), true);
     req.onload = function () {
         if (req.status >= 200 && req.status < 400) {
             const res = req.responseText;
@@ -16235,7 +16235,7 @@ function uploadImageToCachePass2(){
     formData.append('file', clipboardBlob);
     
     const req = new XMLHttpRequest();
-    req.open('POST', '../ajax/ajax.upldblob.php?class=1'+ '&cotk=' + $('#cotk').val(), true);
+    req.open('POST', '../ajax/ajax.upldblob.php?class=1&id=' + idPageHtml + '&cotk=' + $('#cotk').val(), true);
     req.onload = function () {
         if (req.status >= 200 && req.status < 400) {
             const res = req.responseText;

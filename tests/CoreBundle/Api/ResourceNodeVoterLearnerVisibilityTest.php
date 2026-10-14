@@ -33,6 +33,99 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
+    public function testCourseLearnerReadsPublishedDocumentOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('course');
+        $query = '?cid='.$ctx['course']->getId();
+
+        $this->assertReadStatus($ctx['courseLearner'], $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED), $query, 200);
+        $this->assertReadStatus($ctx['courseLearner'], $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT), $query, 403);
+    }
+
+    public function testSessionLearnerReadsPublishedSessionDocumentOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('session');
+        $query = '?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId();
+
+        $this->assertReadStatus(
+            $ctx['sessionLearner'],
+            $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED, $ctx['session']),
+            $query,
+            200
+        );
+        $this->assertReadStatus(
+            $ctx['sessionLearner'],
+            $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT, $ctx['session']),
+            $query,
+            403
+        );
+    }
+
+    /**
+     * Resources of the base course are also shown inside the session of that course.
+     */
+    public function testSessionLearnerReadsPublishedBaseCourseDocumentOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('session_base');
+        $query = '?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId();
+
+        $this->assertReadStatus($ctx['sessionLearner'], $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED), $query, 200);
+        $this->assertReadStatus($ctx['sessionLearner'], $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT), $query, 403);
+    }
+
+    public function testGroupMemberReadsPublishedGroupDocumentOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('group');
+        $query = '?cid='.$ctx['course']->getId().'&gid='.$ctx['group']->getIid();
+
+        $this->assertReadStatus(
+            $ctx['groupLearner'],
+            $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED, null, $ctx['group']),
+            $query,
+            200
+        );
+        $this->assertReadStatus(
+            $ctx['groupLearner'],
+            $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT, null, $ctx['group']),
+            $query,
+            403
+        );
+    }
+
+    public function testTeachersAndCoachesStillReadDrafts(): void
+    {
+        $ctx = $this->bootstrapScenario('teachers');
+        $cid = '?cid='.$ctx['course']->getId();
+
+        $this->assertReadStatus(
+            $ctx['teacher'],
+            $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT),
+            $cid,
+            200
+        );
+        $this->assertReadStatus(
+            $ctx['coach'],
+            $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT, $ctx['session']),
+            $cid.'&sid='.$ctx['session']->getId(),
+            200
+        );
+    }
+
+    /**
+     * A learning path may carry a document its teacher keeps hidden in the tool: the learner
+     * reads it from the item, in the course and also in a session.
+     */
+    public function testDraftDocumentOfLearningPathItemIsReadableInSession(): void
+    {
+        $ctx = $this->bootstrapScenario('lp_item');
+        $document = $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT, $ctx['session']);
+        $itemId = $this->createLearningPathItem($ctx['course'], $ctx['session'], $document);
+        $query = '?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId();
+
+        $this->assertReadStatus($ctx['sessionLearner'], $document, $query, 403);
+        $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$itemId['lp'].'&lp_item_id='.$itemId['item'], 200);
+    }
+
     /**
      * A member of one course does not read a resource through its link to another course.
      */

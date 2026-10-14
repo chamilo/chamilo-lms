@@ -436,6 +436,11 @@ class ResourceNodeVoter extends Voter
         $readerMask = self::getReaderMask();
         $editorMask = self::getEditorMask();
 
+        // A learner reads a resource only while its link is published, unless it is opened from a
+        // learning path item.
+        $isReadableByLearners = fn (): bool => ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
+            || $this->isOpenedFromLearningPath($resourceNode, $lpId, $lpItemId, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId);
+
         if ($courseId && $link->hasCourse() && $link->getCourse()->getId() === $courseId) {
             // If teacher.
             if ($this->security->isGranted(self::ROLE_CURRENT_COURSE_TEACHER)) {
@@ -452,8 +457,7 @@ class ResourceNodeVoter extends Voter
             // allow VIEW even if the underlying ResourceLink visibility is hidden in the tool.
             if ($learnerMayRead
                 && $this->security->isGranted(self::ROLE_CURRENT_COURSE_STUDENT)
-                && (ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
-                    || $this->isOpenedFromLearningPath($resourceNode, $lpId, $lpItemId, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId))
+                && $isReadableByLearners()
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -485,7 +489,9 @@ class ResourceNodeVoter extends Voter
             }
 
             if ($learnerMayRead
-                && $this->security->isGranted(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)) {
+                && $this->security->isGranted(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)
+                && $isReadableByLearners()
+            ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
                     ->setRole(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)
@@ -509,7 +515,9 @@ class ResourceNodeVoter extends Voter
             }
 
             if ($learnerMayRead
-                && $this->security->isGranted(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)) {
+                && $this->security->isGranted(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)
+                && $isReadableByLearners()
+            ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
                     ->setRole(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)

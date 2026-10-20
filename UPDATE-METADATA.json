@@ -21,6 +21,11 @@
         "public/main/session/add_edit_users_to_session.php",
         "public/plugin/CStudio/inc/test-fail.html",
         "public/plugin/CStudio/inc/test_out.html",
-        "public/plugin/CStudio/inc/test_src.php"
+        "public/plugin/CStudio/inc/test_src.php",
+        "public/main/lp/lp_upload.php",
+        "public/main/upload/upload.php",
+        "public/main/upload/upload.scorm.php",
+        "public/main/upload/upload_ppt.php",
+        "public/main/upload/upload_word.php"
     ]
 }

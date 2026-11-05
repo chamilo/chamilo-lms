@@ -46,10 +46,25 @@ final class ResourceNodeVoterPublicCourseTest extends AbstractApiTest
         }
     }
 
+    public function testOutsiderCannotReadUnpublishedFileOfPublicCourse(): void
+    {
+        $ctx = $this->bootstrapScenario('draft', ResourceLink::VISIBILITY_DRAFT);
+        $token = $this->getUserTokenFromUser($ctx['outsider']);
+
+        $this->createClientWithCredentials($token)->request(
+            'GET',
+            '/api/documents/'.$ctx['document'].'?cid='.$ctx['course']->getId()
+        );
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     /**
      * @return array{course: Course, teacher: User, outsider: User, document: int}
      */
-    private function bootstrapScenario(string $suffix): array
+    private function bootstrapScenario(
+        string $suffix,
+        int $visibility = ResourceLink::VISIBILITY_PUBLISHED
+    ): array
     {
         $_SERVER['REMOTE_ADDR'] = 'localhost';
 
@@ -69,14 +84,14 @@ final class ResourceNodeVoterPublicCourseTest extends AbstractApiTest
             'course' => $course,
             'teacher' => $teacher,
             'outsider' => $outsider,
-            'document' => $this->document($course),
+            'document' => $this->document($course, $visibility),
         ];
     }
 
     /**
-     * Uploads a published file document to the course as admin and returns its iid.
+     * Uploads a file document to the course as admin and returns its iid.
      */
-    private function document(Course $course): int
+    private function document(Course $course, int $visibility): int
     {
         $file = $this->getUploadedFile();
 
@@ -92,7 +107,7 @@ final class ResourceNodeVoterPublicCourseTest extends AbstractApiTest
                     'size' => $file->getSize(),
                     'parentResourceNodeId' => $course->getResourceNode()->getId(),
                     'resourceLinkList' => [
-                        ['cid' => $course->getId(), 'visibility' => ResourceLink::VISIBILITY_PUBLISHED],
+                        ['cid' => $course->getId(), 'visibility' => $visibility],
                     ],
                 ],
             ]

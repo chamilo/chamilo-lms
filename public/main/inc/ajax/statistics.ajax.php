@@ -338,16 +338,12 @@ switch ($action) {
         $startDate = isset($_REQUEST['date_start']) ? $_REQUEST['date_start'] : '';
         $endDate = isset($_REQUEST['date_end']) ? $_REQUEST['date_end'] : '';
 
-        $extraConditions = '';
-        if (!empty($startDate) && !empty($endDate)) {
-            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)) {
-                $startDate = '';
-                $endDate = '';
-            } else {
-                $startDate = Database::escape_string($startDate);
-                $endDate = Database::escape_string($endDate);
-                $extraConditions .= " AND created_at BETWEEN '$startDate' AND '$endDate' ";
-            }
+        $createdBetween = null;
+        if (!empty($startDate) && !empty($endDate)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)
+        ) {
+            $createdBetween = [$startDate, $endDate];
         }
 
         switch ($filter) {
@@ -359,8 +355,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    true
+                    '',
+                    true,
+                    $createdBetween
                 );
                 $conditions = ['active' => 0];
                 $noActive = UserManager::getUserListExtraConditions(
@@ -369,8 +366,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    true
+                    '',
+                    true,
+                    $createdBetween
                 );
 
                 $all = [
@@ -391,8 +389,9 @@ switch ($action) {
                         false,
                         false,
                         null,
-                        $extraConditions,
-                    false
+                        '',
+                    false,
+                        $createdBetween
                     );
 
                 $userIdList = array_column($users, 'user_id');
@@ -445,8 +444,9 @@ switch ($action) {
                         false,
                         false,
                         null,
-                        $extraConditions,
-                        true
+                        '',
+                        true,
+                        $createdBetween
                     );
                 }
 
@@ -463,8 +463,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -504,8 +505,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -564,8 +566,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -604,8 +607,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -638,8 +642,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $total = count($users);

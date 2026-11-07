@@ -121,6 +121,10 @@ if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) 
 
         switch ($action) {
             case 'send_comment':
+                // The comment form carries the token (it also sets the score and uploads a correction).
+                if (!workActionTokenIsValid('post')) {
+                    api_not_allowed(true);
+                }
                 if (isset($_FILES['attachment'])) {
                     $_POST['attachment'] = $_FILES['attachment'];
                 }
@@ -196,7 +200,7 @@ if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) 
                 break;
             case 'delete_attachment':
                 // Only the author of the comment or a manager, and only for a comment of this submission.
-                if (!workCommentFileIsDeletable(
+                if (!workActionTokenIsValid('get') || !workCommentFileIsDeletable(
                     (int) ($_REQUEST['comment_id'] ?? 0),
                     (int) $id,
                     (int) api_get_user_id(),
@@ -216,6 +220,9 @@ if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) 
 
                 break;
             case 'delete_correction':
+                if (!workActionTokenIsValid('get')) {
+                    api_not_allowed(true);
+                }
                 if ($allowEdition) {
                     deleteCorrection($work);
                     Display::addFlash(Display::return_message(get_lang('Deleted')));
@@ -270,7 +277,7 @@ if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) 
             if ($allowEdition) {
                 $actions .= Display::url(
                     Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Delete').': '.get_lang('Correction')),
-                    api_get_self().'?action=delete_correction&id='.$id.'&'.api_get_cidreq()
+                    workActionUrl(api_get_self().'?action=delete_correction&id='.$id.'&'.api_get_cidreq())
                 );
             }
         }

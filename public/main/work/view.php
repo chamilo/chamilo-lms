@@ -195,6 +195,16 @@ if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) 
 
                 break;
             case 'delete_attachment':
+                // Only the author of the comment or a manager, and only for a comment of this submission.
+                if (!workCommentFileIsDeletable(
+                    (int) ($_REQUEST['comment_id'] ?? 0),
+                    (int) $id,
+                    (int) api_get_user_id(),
+                    api_is_allowed_to_edit()
+                )) {
+                    api_not_allowed(true);
+                }
+
                 deleteCommentFile(
                     $_REQUEST['comment_id'],
                     api_get_course_info()

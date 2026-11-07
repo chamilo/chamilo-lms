@@ -228,8 +228,9 @@ if ($form->validate()) {
          * SPECIAL CASE ! For a work edited
         */
         //Get the author ID for that document from the item_property table
+        // The posted id is only a copy of the validated one: the entity updated below is the one of item_id.
         $item_to_edit_id = (int) ($_POST['item_to_edit']);
-        $is_author = user_is_author($item_to_edit_id);
+        $is_author = $item_to_edit_id === (int) $item_id && user_is_author($item_to_edit_id);
 
         if ($is_author) {
             $work_data = get_work_data_by_id($item_to_edit_id);

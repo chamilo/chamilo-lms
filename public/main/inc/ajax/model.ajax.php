@@ -187,6 +187,13 @@ if ('get_exercise_grade' === $action
     api_not_allowed(true);
 }
 
+// The work grids take the work id from the request: it must be a work of the current course (or its session).
+if (in_array($action, ['get_work_user_list_all', 'get_work_user_list_others', 'get_work_user_list'], true)
+    && !workBelongsToCourse((int) ($_REQUEST['work_id'] ?? 0), api_get_course_int_id(), api_get_session_id())
+) {
+    api_not_allowed(true);
+}
+
 // Whatever the role, the course of a session report must be one of the session, and the survey of the survey
 // overview a resource of that course: an admin may see every session, not the data of another course.
 if (!reportScopeIsConsistent($action, $_GET['session_id'] ?? 0, $_GET['course_id'] ?? 0, $_GET['survey_id'] ?? 0)) {

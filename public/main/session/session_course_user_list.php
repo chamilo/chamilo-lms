@@ -62,6 +62,13 @@ if (!list($session_name, $course_title) = Database::fetch_row($result)) {
     exit();
 }
 
+// Keep the token of the session: legacy pages are not covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+
+if (in_array($action, ['add', 'delete'], true) && !Security::check_token('request')) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'delete':
         if (is_array($idChecked) && count($idChecked) > 0) {
@@ -130,6 +137,7 @@ echo Display::page_header($tool_name);
     <form method="post"
           action="<?php echo api_get_self(); ?>?id_session=<?php echo $id_session; ?>&course_code=<?php echo urlencode($course_code); ?>&sort=<?php echo $sort; ?>"
           onsubmit="javascript:if(!confirm('<?php echo get_lang('Please confirm your choice'); ?>')) return false;">
+        <input type="hidden" name="sec_token" value="<?php echo $token; ?>">
         <div align="right">
             <?php
             if ($page) {
@@ -209,14 +217,14 @@ echo Display::page_header($tool_name);
                     <td>
                         <?php if ($enreg['is_subscribed']) {
                     ?>
-                            <a href="<?php echo api_get_self(); ?>?id_session=<?php echo $id_session; ?>&course_code=<?php echo urlencode($course_code); ?>&sort=<?php echo $sort; ?>&action=delete&idChecked[]=<?php echo $enreg['user_id']; ?>"
+                            <a href="<?php echo api_get_self(); ?>?id_session=<?php echo $id_session; ?>&course_code=<?php echo urlencode($course_code); ?>&sort=<?php echo $sort; ?>&action=delete&idChecked[]=<?php echo $enreg['user_id']; ?>&sec_token=<?php echo $token; ?>"
                                onclick="javascript:if(!confirm('<?php echo get_lang('Please confirm your choice'); ?>')) return false;">
                                 <?php echo Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')); ?>
                             </a>
                         <?php
                 } else {
                     ?>
-                            <a href="<?php echo api_get_self(); ?>?id_session=<?php echo $id_session; ?>&course_code=<?php echo urlencode($course_code); ?>&sort=<?php echo $sort; ?>&action=add&idChecked[]=<?php echo $enreg['user_id']; ?>"
+                            <a href="<?php echo api_get_self(); ?>?id_session=<?php echo $id_session; ?>&course_code=<?php echo urlencode($course_code); ?>&sort=<?php echo $sort; ?>&action=add&idChecked[]=<?php echo $enreg['user_id']; ?>&sec_token=<?php echo $token; ?>"
                                onclick="javascript:if(!confirm('<?php echo get_lang('Please confirm your choice'); ?>')) return false;">
                                 <?php echo Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Add')); ?>
                             </a>

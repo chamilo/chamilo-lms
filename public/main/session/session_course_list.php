@@ -37,7 +37,13 @@ if (!list($session_name) = Database::fetch_row($result)) {
     exit;
 }
 
+// Keep the token of the session: legacy pages are not covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+
 if ('delete' == $action) {
+    if (!Security::check_token('request')) {
+        api_not_allowed(true);
+    }
     $idChecked = $_REQUEST['idChecked'];
     if (is_array($idChecked) && count($idChecked) > 0) {
         $my_temp = [];
@@ -74,6 +80,7 @@ Display::display_header($tool_name);
 echo Display::page_header($tool_name);
 ?>
 <form method="post" action="<?php echo api_get_self(); ?>?id_session=<?php echo $id_session; ?>&sort=<?php echo $sort; ?>" onsubmit="javascript:if(!confirm('<?php echo get_lang('Please confirm your choice'); ?>')) return false;">
+<input type="hidden" name="sec_token" value="<?php echo $token; ?>">
 <?php
 $tableHeader = [];
 $tableHeader[] = [' '];
@@ -92,11 +99,12 @@ foreach ($Courses as $key => $enreg) {
         Display::getMdiIcon(ObjectIcon::HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course')).'</a>
 			<a href="session_course_edit.php?id_session='.$id_session.'&page=session_course_list.php&course_code='.$enreg['code'].'">'.
         Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>
-			<a href="'.api_get_self().'?id_session='.$id_session.'&sort='.$sort.'&action=delete&idChecked[]='.$enreg['id'].'" onclick="javascript:if(!confirm(\''.addslashes(api_htmlentities(get_lang("Please confirm your choice"), ENT_QUOTES)).'\')) return false;">'.
+			<a href="'.api_get_self().'?id_session='.$id_session.'&sort='.$sort.'&action=delete&idChecked[]='.$enreg['id'].'&sec_token='.$token.'" onclick="javascript:if(!confirm(\''.addslashes(api_htmlentities(get_lang("Please confirm your choice"), ENT_QUOTES)).'\')) return false;">'.
         Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
     $tableCourses[] = $course;
 }
 echo '<form method="post" action="'.api_get_self().'">';
+echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 Display :: display_sortable_table($tableHeader, $tableCourses, [], []);
 echo '<select name="action">
 	<option value="delete">'.get_lang('Unsubscribe selected courses from this session').'</option>

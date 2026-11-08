@@ -28,6 +28,17 @@ $session = api_get_session_entity($id_session);
 SessionManager::protectSession($session);
 $courseInfo = api_get_course_info_by_id($courseId);
 
+// The course id comes from the URL: it must be a course of this session.
+$sessionHasCourse = false;
+foreach ($session?->getCourses() ?? [] as $sessionRelCourse) {
+    if ((int) $sessionRelCourse->getCourse()->getId() === $courseId) {
+        $sessionHasCourse = true;
+    }
+}
+if (!$sessionHasCourse) {
+    api_not_allowed(true);
+}
+
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Session list')];
 $interbreadcrumb[] = [

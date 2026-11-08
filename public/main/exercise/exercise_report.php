@@ -75,6 +75,11 @@ if (empty($exercise_id)) {
     api_not_allowed(true);
 }
 
+// Exercise::read() does not scope by course: the test must be one of the current course (and session).
+if (!ExerciseLib::exerciseBelongsToCourse($exercise_id, (int) $course_id, (int) $sessionId)) {
+    api_not_allowed(true);
+}
+
 // State-changing links of this page carry this token (own namespace, so other pages' tokens are not rotated).
 $exerciseToken = Security::get_existing_token('exercise');
 $exerciseTokenIsValid = Security::check_token('request', null, 'exercise');
@@ -159,7 +164,7 @@ switch ($action) {
         exit;
     case 'send_email':
         $attemptId = (int) $_GET['attemptId'];
-        if (!$canManageAttempts || !ExerciseLib::attemptBelongsToCourse($attemptId, (int) $course_id)) {
+        if (!$exerciseTokenIsValid || !$canManageAttempts || !ExerciseLib::attemptBelongsToCourse($attemptId, (int) $course_id)) {
             api_not_allowed(true);
         }
         ExerciseLib::sendExerciseResultByEmail($attemptId);
@@ -167,7 +172,7 @@ switch ($action) {
         header('Location: '.api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id);
         exit;
     case 'send_all_emails':
-        if (!$canManageAttempts) {
+        if (!$exerciseTokenIsValid || !$canManageAttempts) {
             api_not_allowed(true);
         }
         $sessionId = api_get_session_id();
@@ -538,7 +543,7 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
 
         $actions .= Display::url(
             Display::getMdiIcon(ActionIcon::SEND_ALL_EMAILS, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Send all results/corrections by email')),
-            api_get_self().'?'.api_get_cidreq().'&action=send_all_emails&exerciseId='.$exercise_id
+            api_get_self().'?'.api_get_cidreq().'&action=send_all_emails&exerciseId='.$exercise_id.'&exercise_sec_token='.$exerciseToken
         );
 
         // clean result before a selected date icon
@@ -643,7 +648,7 @@ if ($canManageAttempts &&
         api_not_allowed(true);
     }
     $sql = "UPDATE $TBL_TRACK_EXERCISES SET status = ''
-            WHERE exe_id = $exe_id AND status = 'incomplete'";
+            WHERE exe_id = $exe_id AND status = 'incomplete' AND c_id = ".(int) $course_id;
     Database::query($sql);
 }
 

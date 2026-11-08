@@ -23,7 +23,11 @@ $printHeaders = 'learnpath' === $origin;
 $id = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0; //exe id
 $action     = $_GET['action'] ?? ($_REQUEST['action'] ?? null);
 $exportType = $_GET['export_type'] ?? null;
-$exportTypeAllResults = ($action === 'export' && in_array($exportType, ['all_results', 'result_pdf'], true));
+// Skips the access checks below: only ExerciseLib::getAttemptPdfHtml() (already authorized, in-process) may ask for
+// it. The export_type request parameter alone must never grant it, or any attempt could be read without a login.
+$exportTypeAllResults = ($action === 'export'
+    && in_array($exportType, ['all_results', 'result_pdf'], true)
+    && ExerciseLib::isInternalAttemptExport());
 
 if (empty($id)) {
     api_not_allowed(true);

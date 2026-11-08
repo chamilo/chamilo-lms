@@ -141,6 +141,10 @@ switch ($action) {
             }
         }
         foreach ($exeIds as $exeId) {
+            // Only attempts of this test, in the current course and session.
+            if (!ExerciseLib::attemptBelongsToCourse((int) $exeId, (int) $course_id, (int) $sessionId, (int) $exercise_id)) {
+                continue;
+            }
             ExerciseLib::deleteExerciseAttempt((int) $exeId);
         }
         echo 1;

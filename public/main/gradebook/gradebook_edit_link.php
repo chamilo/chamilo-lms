@@ -18,6 +18,7 @@ $em = Database::getManager();
 
 // The link to edit is always a database id: never trust the value coming from the URL as-is.
 $linkId = isset($_GET['editlink']) ? (int) $_GET['editlink'] : 0;
+GradebookUtils::protectElementInCurrentCourse('LINK', $linkId);
 $linkarray = LinkFactory :: load($linkId);
 if (empty($linkarray)) {
     api_not_allowed(true);
@@ -69,6 +70,8 @@ $form = new LinkAddEditForm(
 );
 if ($form->validate()) {
     $values = $form->exportValues();
+    // The target category is posted back by the form: it must belong to the current course.
+    GradebookUtils::protectElementInCurrentCourse('CATE', $values['select_gradebook'] ?? 0);
     $parent_cat = Category::load($values['select_gradebook']);
     $final_weight = $values['weight_mask'];
     $link->set_weight($final_weight);

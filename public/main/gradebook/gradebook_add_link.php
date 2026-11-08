@@ -36,20 +36,7 @@ if (0 == $session_id) {
     $all_categories = Category::loadSessionCategories(null, $session_id);
 }
 
-// The gradebooks come from the request: they must belong to the current course. 0 is its virtual root.
-$belongsToCourse = static function (int $categoryId): bool {
-    if (0 === $categoryId || api_is_platform_admin()) {
-        return true;
-    }
-    $found = Category::load($categoryId);
-
-    return !empty($found) && (int) $found[0]->getCourseId() === api_get_course_int_id();
-};
-
-if (!$belongsToCourse($selectCat)) {
-    api_not_allowed(true);
-}
-
+GradebookUtils::protectElementInCurrentCourse('CATE', $selectCat);
 $category = Category::load($selectCat);
 
 $url = api_get_self()
@@ -96,9 +83,8 @@ if (isset($typeSelected) && '0' != $typeSelected) {
         $addvalues = $addform->exportValues();
         // The selected item is always a database id: never trust the posted value as-is.
         $selectLinkId = isset($addvalues['select_link']) ? (int) $addvalues['select_link'] : 0;
-        if (!$belongsToCourse((int) ($addvalues['select_gradebook'] ?? 0))) {
-            api_not_allowed(true);
-        }
+        // The target gradebook is posted back by the form: it must belong to the current course.
+        GradebookUtils::protectElementInCurrentCourse('CATE', $addvalues['select_gradebook'] ?? 0);
         $link = LinkFactory::create($typeSelected);
         $link->set_user_id(api_get_user_id());
         // Set course code *and* id

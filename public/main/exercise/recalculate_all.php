@@ -16,6 +16,10 @@ if (!isset($_REQUEST['exercise'])) {
 
 $exerciseId = (int) $_REQUEST['exercise'];
 
+if (!ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), api_get_session_id())) {
+    api_not_allowed(true);
+}
+
 // Overwriting scores is a write: it takes an actual course/session teacher or coach, never a platform-wide role,
 // and the token of the report page.
 $canManageAttempts = Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true);

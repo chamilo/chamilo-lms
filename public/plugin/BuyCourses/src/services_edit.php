@@ -13,8 +13,12 @@ use Chamilo\CoreBundle\Framework\Container;
 $cidReset = true;
 
 require_once '../../../main/inc/global.inc.php';
+require_once __DIR__.'/admin_token.lib.php';
 
 api_protect_admin_script(true);
+
+// Every form of this page carries the token (CsrfProtectionListener does not cover legacy plugin pages).
+buycoursesRequireAdminTokenOnPost();
 
 $serviceId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($serviceId <= 0) {
@@ -73,6 +77,7 @@ $formDefaultValues = [
 ];
 
 $form = new FormValidator('Services');
+buycoursesAdminTokenField($form);
 $form->addText('name', $plugin->get_lang('ServiceName'));
 $form->addHtmlEditor('description', $plugin->get_lang('Description'));
 $form->addElement(

@@ -126,6 +126,7 @@
                                         onsubmit="return confirm('Are you sure you want to remove this subscription period?');"
                                     >
                                         <input type="hidden" name="action" value="delete_frequency">
+                                        <input type="hidden" name="buycourses_admin_sec_token" value="{{ admin_token|e('html_attr') }}">
                                         <input type="hidden" name="duration" value="{{ subscription.duration }}">
 
                                         <button type="submit" class="{{ btnDanger }}">

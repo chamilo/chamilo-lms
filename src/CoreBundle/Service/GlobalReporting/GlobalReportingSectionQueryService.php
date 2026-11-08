@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\GlobalReporting;
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -3353,6 +3354,55 @@ final readonly class GlobalReportingSectionQueryService
             $rowTypes['courseCoachStatus'] = Types::INTEGER;
         }
 
+        // Course learners who are live accounts of this URL (or of no URL, like the tracking list below).
+        $learnerCountExpression = '(SELECT COUNT(DISTINCT relation.user_id)
+                                      FROM session_rel_course_rel_user relation
+                                      INNER JOIN user relation_user ON relation_user.id = relation.user_id
+                                     WHERE relation.session_id = session.id AND relation.status = 0
+                                       AND relation_user.active <> :softDeleted
+                                       AND (
+                                           EXISTS (
+                                               SELECT 1
+                                                 FROM access_url_rel_user relation_url
+                                                WHERE relation_url.user_id = relation.user_id
+                                                  AND relation_url.access_url_id = :accessUrlId
+                                           )
+                                           OR NOT EXISTS (
+                                               SELECT 1
+                                                 FROM access_url_rel_user relation_url
+                                                WHERE relation_url.user_id = relation.user_id
+                                           )
+                                       ))';
+        $rowParameters['softDeleted'] = User::SOFT_DELETED;
+        $rowParameters['accessUrlId'] = $context->accessUrlId;
+        $rowTypes['softDeleted'] = Types::INTEGER;
+        $rowTypes['accessUrlId'] = Types::INTEGER;
+
+        if (!$adminMode) {
+            // Same rule as legacy SessionManager::get_users_by_session(): session-level learners of this URL.
+            $learnerCountExpression = '(SELECT COUNT(DISTINCT learner.user_id)
+                                          FROM session_rel_user learner
+                                          INNER JOIN user learner_user ON learner_user.id = learner.user_id
+                                         WHERE learner.session_id = session.id
+                                           AND learner.relation_type = :learnerRelationType
+                                           AND learner_user.active <> :softDeleted
+                                           AND (
+                                               EXISTS (
+                                                   SELECT 1
+                                                     FROM access_url_rel_user learner_url
+                                                    WHERE learner_url.user_id = learner.user_id
+                                                      AND learner_url.access_url_id = :accessUrlId
+                                               )
+                                               OR NOT EXISTS (
+                                                   SELECT 1
+                                                     FROM access_url_rel_user learner_url
+                                                    WHERE learner_url.user_id = learner.user_id
+                                               )
+                                           ))';
+            $rowParameters['learnerRelationType'] = Session::STUDENT;
+            $rowTypes['learnerRelationType'] = Types::INTEGER;
+        }
+
         $rows = $this->connection->fetchAllAssociative(
             'SELECT session.id,
                     session.title,
@@ -3362,9 +3412,7 @@ final readonly class GlobalReportingSectionQueryService
                     session.display_start_date AS displayStartDate,
                     session.display_end_date AS displayEndDate,
                     '.$courseCountExpression.' AS courses,
-                    (SELECT COUNT(DISTINCT relation.user_id)
-                       FROM session_rel_course_rel_user relation
-                      WHERE relation.session_id = session.id AND relation.status = 0) AS learners,
+                    '.$learnerCountExpression.' AS learners,
                     (SELECT COUNT(DISTINCT relation.user_id)
                        FROM session_rel_user relation
                       WHERE relation.session_id = session.id AND relation.relation_type = 3) AS coaches,

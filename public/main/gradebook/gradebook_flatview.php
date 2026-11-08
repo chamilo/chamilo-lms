@@ -20,6 +20,7 @@ if (!$isDrhOfCourse) {
 }
 
 $categoryId = isset($_REQUEST['selectcat']) ? (int) $_REQUEST['selectcat'] : 0;
+GradebookUtils::protectElementInCurrentCourse('CATE', $categoryId);
 
 if (isset($_POST['submit']) && isset($_POST['keyword'])) {
     header('Location: '.api_get_self().'?selectcat='.$categoryId.'&search='.Security::remove_XSS($_POST['keyword']));

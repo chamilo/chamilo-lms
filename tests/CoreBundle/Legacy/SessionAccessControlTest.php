@@ -104,7 +104,7 @@ final class SessionAccessControlTest extends AbstractApiTest
                 mfa_enabled, created_at, updated_at, official_code)
              VALUES (?, ?, ?, ?, ?, ?, \'en_US\', \'x\', \'UTC\', 0, 0, 0, \'x\', ?, ?, 1,
                 UNHEX(REPLACE(UUID(), \'-\', \'\')), 0, NOW(), NOW(), \'\')',
-            [$name, $name, $name.'@example.com', $name.'@example.com', 'First'.$suffix, 'Last'.$suffix, json_encode([$role]), $status]
+            [$name, $name, $name.'@example.com', $name.'@example.com', 'First'.$suffix, 'Last'.$suffix, serialize([$role]), $status]
         );
         $id = (int) $this->conn()->lastInsertId();
         $this->conn()->executeStatement('INSERT INTO access_url_rel_user (access_url_id, user_id) VALUES (1, ?)', [$id]);
@@ -180,6 +180,59 @@ final class SessionAccessControlTest extends AbstractApiTest
         $this->loginAs('admin' === $role ? $this->getAdmin()->getId() : $this->users[$role]);
     }
 
+    public function testCanManageSessionIdFollowsTheSessionAdminOfThatSession(): void
+    {
+        [$mine, $theirs] = $this->fixture();
+        $out = [];
+        foreach (['admin', 'owner', 'other', 'student'] as $role) {
+            $this->actAs($role);
+            $out[$role] = [
+                SessionManager::canManageSessionId($mine),
+                SessionManager::canManageSessionId($theirs),
+            ];
+        }
+        $this->actAs('admin');
+
+        $this->assertSame(
+            [
+                'admin' => [true, true],
+                'owner' => [true, false],
+                'other' => [false, true],
+                'student' => [false, false],
+            ],
+            $out
+        );
+        $this->assertFalse(SessionManager::canManageSessionId(0));
+        $this->assertFalse(SessionManager::canManageSessionId(999999999), 'An unknown session is nobody\'s.');
+    }
+
+    public function testManageAllSettingOpensEverySessionToSessionAdmins(): void
+    {
+        [$mine, $theirs] = $this->fixture();
+        $this->setSetting('session.allow_session_admins_to_manage_all_sessions', 'true');
+        $this->actAs('owner');
+
+        $this->assertTrue(SessionManager::canManageSessionId($theirs));
+        $this->actAs('student');
+        $this->assertFalse(SessionManager::canManageSessionId($theirs), 'A learner is never a manager.');
+        $this->actAs('admin');
+    }
+
+    public function testFilterManageableSessionIdsDropsForeignAndGarbageIds(): void
+    {
+        [$mine, $theirs] = $this->fixture();
+        $this->actAs('owner');
+
+        $this->assertSame(
+            [$mine],
+            SessionManager::filterManageableSessionIds([(string) $mine, $theirs, 0, 'x', $mine, 999999999])
+        );
+        $this->assertSame([], SessionManager::filterManageableSessionIds($mine), 'Not a list: nothing.');
+        $this->assertSame([], SessionManager::filterManageableSessionIds(null));
+        $this->actAs('admin');
+        $this->assertSame([$mine, $theirs], SessionManager::filterManageableSessionIds([$mine, $theirs]));
+    }
+
     private function category(string $title, ?int $urlId = 1): int
     {
         $this->conn()->executeStatement(
@@ -190,8 +243,71 @@ final class SessionAccessControlTest extends AbstractApiTest
         return (int) $this->conn()->lastInsertId();
     }
 
+    public function testCategoryDeletionNeedsEverySessionInItToBeManageable(): void
+    {
+        [$mine, $theirs] = $this->fixture();
+        $empty = $this->category('empty');
+        $mixed = $this->category('mixed');
+        $ownOnly = $this->category('own');
+        $mine2 = $this->rawSession('mine2');
+        $this->rel($mine2, $this->users['owner'], Session::SESSION_ADMIN);
+        $this->conn()->executeStatement('UPDATE session SET session_category_id = ? WHERE id IN (?, ?)', [$mixed, $mine, $theirs]);
+        $this->conn()->executeStatement('UPDATE session SET session_category_id = ? WHERE id = ?', [$ownOnly, $mine2]);
+
+        $out = [];
+        foreach (['admin', 'owner', 'student'] as $role) {
+            $this->actAs($role);
+            $out[$role] = [
+                SessionManager::canDeleteSessionCategory($empty),
+                SessionManager::canDeleteSessionCategory($mixed),
+                SessionManager::canDeleteSessionCategory($ownOnly),
+            ];
+        }
+        $this->actAs('admin');
+
+        $this->assertSame(
+            [
+                'admin' => [true, true, true],
+                'owner' => [true, false, true],
+                'student' => [false, false, false],
+            ],
+            $out,
+            'A session admin may only drop a category whose sessions he manages (the sessions are deleted or unlinked).'
+        );
+    }
+
+    public function testCategoryOfAnotherAccessUrlCannotBeDeleted(): void
+    {
+        $this->fixture();
+        $foreign = $this->category('foreign', null);
+        $this->actAs('admin');
+
+        $this->assertFalse(SessionManager::canDeleteSessionCategory($foreign), 'Even for a platform admin.');
+        $this->assertFalse(SessionManager::canDeleteSessionCategory(0));
+    }
+
     private function page(string $relative): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$relative);
+    }
+
+    /**
+     * Source-level pin: the category list used to delete categories (and, with delete_on_session, sessions) on a
+     * plain GET without any token, for any posted category id.
+     */
+    public function testCategoryListChecksTokenAndScopeBeforeDeleting(): void
+    {
+        $source = $this->page('session/session_category_list.php');
+
+        $this->assertStringContainsString("Security::check_token('request')", $source);
+        $this->assertStringContainsString('SessionManager::canDeleteSessionCategory(', $source);
+        $this->assertLessThan(
+            strpos($source, 'SessionManager::delete_session_category('),
+            strpos($source, "Security::check_token('request')"),
+            'The token is checked before anything is deleted.'
+        );
+        $this->assertStringContainsString('Security::get_existing_token()', $source);
+        $this->assertStringNotContainsString('Security::get_token()', $source, 'A new token on each request breaks the links of the previous page.');
+        $this->assertStringContainsString('sec_token=', $source, 'The delete links carry the token.');
     }
 }

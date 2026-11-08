@@ -3556,7 +3556,7 @@ class learnpath
     public static function toggleCategoryVisibility($id, $visibility = 1)
     {
         $repo = Container::getLpCategoryRepository();
-        $resource = $repo->find($id);
+        $resource = self::getCategoryOfCurrentCourse((int) $id);
 
         if (!$resource) {
             return false;
@@ -3742,9 +3742,8 @@ class learnpath
      */
     public static function toggleCategoryPublish($id)
     {
-        $repo = Container::getLpCategoryRepository();
-        /** @var CLpCategory|null $lp */
-        $category = $repo->find($id);
+        /** @var CLpCategory|null $category */
+        $category = self::getCategoryOfCurrentCourse((int) $id);
 
         if (null === $category) {
             return false;
@@ -8124,9 +8123,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     public static function deleteCategory(int $id): bool
     {
-        $repo = Container::getLpCategoryRepository();
         /** @var CLpCategory|null $category */
-        $category = $repo->find($id);
+        $category = self::getCategoryOfCurrentCourse($id);
 
         if (null === $category) {
             return false;

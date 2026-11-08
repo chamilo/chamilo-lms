@@ -118,6 +118,16 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertLessThan(strpos($code, '->flush('), $match[0][1], $path);
     }
 
+    public function testCategoryOfAnotherCourseCannotBeChangedOrDeleted(): void
+    {
+        $foreign = $this->category($this->otherCourse());
+
+        $this->assertFalse(learnpath::toggleCategoryVisibility($foreign, 1));
+        $this->assertFalse(learnpath::toggleCategoryPublish($foreign));
+        $this->assertFalse(learnpath::deleteCategory($foreign));
+        $this->assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM c_lp_category WHERE iid = ?', [$foreign]));
+    }
+
     /**
      * @return array<string, array{string, string}>
      */

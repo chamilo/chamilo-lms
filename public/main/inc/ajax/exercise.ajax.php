@@ -336,11 +336,18 @@ switch ($action) {
         echo json_encode($response);
         break;
     case 'update_exercise_list_order':
-        if (api_is_allowed_to_edit(null, true)) {
+        // The order may only be written for the session of the current context, and only for tests of this course.
+        if (api_is_allowed_to_edit(null, true)
+            && $session_id === (int) api_get_session_id()
+            && is_array($_REQUEST['exercise_list'] ?? null)
+        ) {
             // Close the session as we don't need it any further
             session_write_close();
 
-            $new_list = $_REQUEST['exercise_list'];
+            $new_list = array_filter(
+                $_REQUEST['exercise_list'],
+                static fn ($id): bool => ExerciseLib::exerciseBelongsToCourse((int) $id, (int) $course_id, (int) $session_id)
+            );
             $table = Database::get_course_table(TABLE_QUIZ_ORDER);
             $counter = 1;
             //Drop all
@@ -1193,7 +1200,11 @@ switch ($action) {
         session_write_close();
 
         $track = ExerciseLib::get_exercise_track_exercise_info((int) $exeId);
-        if (empty($track)) {
+        // Only the owner can sign an attempt, in the current course.
+        if (empty($track)
+            || (int) $track['exe_user_id'] !== (int) $currentUserId
+            || (int) $track['c_id'] !== (int) $course_id
+        ) {
             echo 'Exercise attempt was not found.';
             exit;
         }

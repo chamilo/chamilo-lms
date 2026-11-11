@@ -213,6 +213,28 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertStringContainsString('if ($categoryId > 0 && isset($items[$categoryId])) {', $code);
     }
 
+    public function testNotifyTeacherActionRequiresTheToken(): void
+    {
+        // It sends e-mails to the coaches on a plain GET: it must not be triggerable by a cross-site link.
+        $this->assertMatchesRegularExpression(
+            "/case 'send_notify_teacher':\s+\$requireToken\(\);/",
+            $this->source('public/main/lp/lp_controller.php')
+        );
+    }
+
+    /**
+     * These pages still process a POST reaching them directly (the controller only redirects their GET): a
+     * FormValidator checks its token only when protect() was called.
+     */
+    public function testLegacyFormPagesProtectTheirForms(): void
+    {
+        $pages = ['lp_edit' => 1, 'lp_add' => 1, 'lp_add_category' => 1, 'lp_subscribe_users_to_category' => 3];
+        foreach ($pages as $page => $forms) {
+            $code = $this->source('public/main/lp/'.$page.'.php');
+            $this->assertSame($forms, substr_count($code, '->protect();'), $page);
+        }
+    }
+
     private function conn(): Connection
     {
         return Database::getManager()->getConnection();

@@ -64,6 +64,12 @@ if (isset($_POST['form_sent']) && $_POST['form_sent']) {
         $user_list = [];
     }
     $user_list = array_map('intval', $user_list);
+    // The form only offers friends, but posted ids are free: keep only the ids the inviter may really invite.
+    $requestedCount = count(array_unique($user_list));
+    $user_list = $usergroup->getInvitableUserIds($user_list, $group_id);
+    if (count($user_list) < $requestedCount) {
+        Container::addFlash(get_lang('Some of the selected users cannot be invited and were skipped'), 'warning');
+    }
 
     if (1 == $form_sent) {
         // invite this users
@@ -107,6 +113,12 @@ if (isset($_POST['form_sent']) && $_POST['form_sent']) {
 $nosessionUsersList = $sessionUsersList = [];
 $order_clause = api_sort_by_first_name() ? ' ORDER BY firstname, lastname, username' : ' ORDER BY lastname, firstname, username';
 $friends = SocialManager::get_friends(api_get_user_id());
+// Only confirmed friends can be invited (same rule as the server-side check on the posted ids).
+$confirmedFriendIds = array_flip($usergroup->getFriendIds(api_get_user_id()));
+$friends = array_values(array_filter(
+    (array) $friends,
+    static fn (array $friend): bool => isset($confirmedFriendIds[(int) $friend['friend_user_id']])
+));
 
 $suggest_friends = false;
 $Users = [];

@@ -24,6 +24,23 @@ if (!$object->allowed()) {
     api_not_allowed(true);
 }
 
+// Keep the token of the session: regenerating it on every request would invalidate the one of the page that
+// sent the request. Legacy pages are not covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+
+// An announcement id taken from the request must be an announcement of THIS session.
+$item = null;
+if (in_array($action, ['edit', 'delete'], true)) {
+    $item = $object->get($id);
+    if (empty($item) || (int) $item['session_id'] !== $sessionId) {
+        api_not_allowed(true);
+    }
+}
+// `run` sends mail on a GET: it needs the token too (cron does not use this page: see cron/scheduled_announcement.php).
+if (in_array($action, ['delete', 'run'], true) && !Security::check_token('get')) {
+    api_not_allowed(true);
+}
+
 $sessionUrl = api_get_path(WEB_CODE_PATH).'session/resume_session.php?id_session='.$sessionId;
 
 $interbreadcrumb[] = [
@@ -200,7 +217,7 @@ $columnModel = [
 
 $actionLinks = 'function action_formatter(cellvalue, options, rowObject) {
     return \'<a href="?action=edit&session_id='.$sessionId.'&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>'.
-    '&nbsp;<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang("Please confirm your choice"), ENT_QUOTES))."\'".')) return false;"  href="?action=delete&session_id='.$sessionId.'&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>'.
+    '&nbsp;<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang("Please confirm your choice"), ENT_QUOTES))."\'".')) return false;"  href="?action=delete&session_id='.$sessionId.'&sec_token='.$token.'&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>'.
     '\';
 }';
 

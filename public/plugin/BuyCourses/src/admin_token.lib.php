@@ -73,4 +73,24 @@ if (!function_exists('buycoursesAdminTokenName')) {
             buycoursesRequireAdminToken($redirectUrl);
         }
     }
+
+    /**
+     * True when the (anonymous excluded) user is the buyer of a sale returned by getServiceSale().
+     * Used by the pages that act on a sale id taken from the request.
+     */
+    function buycoursesUserOwnsServiceSale(array $serviceSale, int $userId): bool
+    {
+        $buyerId = (int) ($serviceSale['buyer']['id'] ?? $serviceSale['buyer_id'] ?? 0);
+
+        return $userId > 0 && $buyerId === $userId;
+    }
+
+    /**
+     * True when the (anonymous excluded) user is the buyer of a sale row (sale or subscription sale tables).
+     * The success pages take the sale id from the session; this re-checks it belongs to the current user.
+     */
+    function buycoursesUserOwnsSale(array $sale, int $userId): bool
+    {
+        return $userId > 0 && (int) ($sale['user_id'] ?? 0) === $userId;
+    }
 }

@@ -89,4 +89,21 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertTokenBefore($course, "if (isset(\$_GET['delete_watermark']))", '::delete_watermark(', 300);
         $this->assertContainsToken($course, '"?delete_watermark');
     }
+
+    public function testScheduledAnnouncementRunNeedsTheToken(): void
+    {
+        $page = $this->source('public/main/session/scheduled_announcement.php');
+        $guard = strpos($page, "['delete', 'run'], true) && !Security::check_token('get')");
+        $this->assertNotFalse($guard, 'the run action must check the get token');
+        $this->assertLessThan((int) strpos($page, 'sendPendingMessages('), $guard, 'the check must come before the send');
+        $this->assertContainsToken('public/main/inc/lib/ScheduledAnnouncement.php', 'scheduled_announcement.php?action=run');
+    }
+
+    public function testTheCronEntryPointsDoNotGoThroughTheWebRunAction(): void
+    {
+        // The token on `run` only protects the admin's "send now" button: cron must not depend on it.
+        $this->assertStringNotContainsString("action=run", $this->source('public/main/cron/scheduled_announcement.php'));
+        $this->assertStringNotContainsString('check_token', $this->source('public/main/cron/scheduled_announcement.php'));
+        $this->assertStringNotContainsString('check_token', $this->source('src/CoreBundle/Command/SendScheduledAnnouncementsCommand.php'));
+    }
 }

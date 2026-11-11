@@ -41735,3 +41735,6 @@ msgstr "Editing is limited to registered users. Please make sure you officially 
 
 msgid "Too many invitations or messages sent. Please try again later."
 msgstr "Too many invitations or messages sent. Please try again later."
+
+msgid "Too many results. Please refine your search."
+msgstr "Too many results. Please refine your search."

@@ -41664,3 +41664,6 @@ msgstr ""
 
 msgid "Too many invitations or messages sent. Please try again later."
 msgstr ""
+
+msgid "Too many results. Please refine your search."
+msgstr ""

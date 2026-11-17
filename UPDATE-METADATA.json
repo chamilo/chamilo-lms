@@ -1,0 +1,33 @@
+{
+    "format": 1,
+    "remove": [
+        "public/plugin/GradingElectronic/download.php",
+        "public/plugin/GradingElectronic/generate.php",
+        "config/jwt-test/private-test.pem",
+        "config/jwt-test/public-test.pem",
+        "public/main/course_copy/copy_course_session_selected.php",
+        "public/main/course_info/maintenance_coach.php",
+        "public/main/exercise/hotspot_savescore.inc.php",
+        "public/main/lp/lp_add_audio.php",
+        "public/main/lp/lp_add_author.php",
+        "public/main/lp/lp_add_item.php",
+        "public/main/lp/lp_admin_view.php",
+        "public/main/lp/lp_build.php",
+        "public/main/lp/lp_edit_item.php",
+        "public/main/lp/lp_edit_item_prereq.php",
+        "public/main/lp/lp_list.php",
+        "public/main/lp/lp_move_item.php",
+        "public/main/lp/lp_update_scorm.php",
+        "public/main/session/add_edit_users_to_session.php",
+        "public/plugin/CStudio/inc/test-fail.html",
+        "public/plugin/CStudio/inc/test_out.html",
+        "public/plugin/CStudio/inc/test_src.php",
+        "public/main/lp/lp_upload.php",
+        "public/main/upload/upload.php",
+        "public/main/upload/upload.scorm.php",
+        "public/main/upload/upload_ppt.php",
+        "public/main/upload/upload_word.php",
+        "public/main/my_space/session_admin_teachers.php",
+        "public/plugin/LtiProvider/src/LtiProviderLegacyContext.php"
+    ]
+}

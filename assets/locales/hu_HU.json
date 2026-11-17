@@ -4258,5 +4258,7 @@
     "Learner details in course": "A kurzus tanul\u00f3inak adatai",
     "Start test": "Teszt ind\u00edt\u00e1sa",
     "Proceed with the test": "Teszt folytat\u00e1sa",
-    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "A szerkesztés csak regisztrált felhasználók számára érhető el. Kérjük, először hivatalosan iratkozzon fel erre a kurzusra a kurzusok katalógusából. Jelenleg vendégként használja."
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "A szerkesztés csak regisztrált felhasználók számára érhető el. Kérjük, először hivatalosan iratkozzon fel erre a kurzusra a kurzusok katalógusából. Jelenleg vendégként használja.",
+    "Not attempted": "Nincs pr\u00f3b\u00e1lkoz\u00e1s.",
+    "The session is read only": "A munkamenet csak olvashat\u00f3"
 }

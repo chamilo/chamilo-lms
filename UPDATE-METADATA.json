@@ -27,6 +27,7 @@
         "public/main/upload/upload.scorm.php",
         "public/main/upload/upload_ppt.php",
         "public/main/upload/upload_word.php",
-        "public/main/my_space/session_admin_teachers.php"
+        "public/main/my_space/session_admin_teachers.php",
+        "public/plugin/LtiProvider/src/LtiProviderLegacyContext.php"
     ]
 }

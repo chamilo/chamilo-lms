@@ -656,4 +656,108 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame([], $this->loginsByUser('2012-08-01', '2012-08-02'));
         $this->assertSame('0', (string) $this->loginsByUser('2012-06-30', '2012-06-30')[$a]['time_count']);
     }
+
+    // ------------------------------------------------------------- activity log (family 1)
+
+    private function rawDefault(int $userId, string $date, string $event, string $value, ?int $cid = null, ?int $sid = null, string $valueType = 'st3_vt'): void
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO track_e_default (default_user_id, c_id, default_date, default_event_type, default_value_type, default_value, session_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$userId, $cid, $date, $event, $valueType, $value, $sid]
+        );
+    }
+
+    public function testActivityLogIsScopedToTheCurrentUrlAndSkipsSoftDeletedUsersWhenMultiUrl(): void
+    {
+        $second = $this->enableMultiUrl();
+        $mine = $this->rawUser('al1');
+        $other = $this->rawUser('al2', $second);
+        $gone = $this->rawUser('al3');
+        $this->conn()->executeStatement('UPDATE user SET active = -2 WHERE id = ?', [$gone]);
+        $this->rawDefault($mine, '2020-05-01 10:00:00', 'st3_ev_mine', 'v_mine');
+        $this->rawDefault($other, '2020-05-02 10:00:00', 'st3_ev_other', 'v_other');
+        $this->rawDefault($gone, '2020-05-03 10:00:00', 'st3_ev_gone', 'v_gone');
+        $_GET['keyword'] = 'st3_ev_';
+
+        $this->assertSame(1, Statistics::getNumberOfActivities());
+        $this->assertSame(['st3_ev_mine'], array_column(Statistics::getActivitiesData(0, 10, 0, 'DESC'), 0));
+    }
+
+    public function testActivityLogKeywordIsBoundNotSpliced(): void
+    {
+        $u = $this->rawUser('alk');
+        $this->rawDefault($u, '2020-05-01 10:00:00', 'st3_ev_k', "it's 100% \\ ok");
+        $this->rawDefault($u, '2020-05-02 10:00:00', 'st3_ev_k', 'plain');
+
+        $_GET['keyword'] = "it's";
+        $this->assertSame(1, Statistics::getNumberOfActivities());
+        $this->assertSame(["it's 100% \\ ok"], array_column(Statistics::getActivitiesData(0, 10, 0, 'DESC'), 2));
+
+        $_GET['keyword'] = "x' OR '1'='1";
+        $this->assertSame(0, Statistics::getNumberOfActivities());
+
+        // '%' is not escaped (legacy): it stays a LIKE wildcard.
+        $_GET['keyword'] = 'st3_ev_%';
+        $this->assertSame(2, Statistics::getNumberOfActivities());
+
+        // The count honours a present-but-empty keyword (matches everything), the data query ignores it: same rows.
+        $_GET['keyword'] = '';
+        $total = Statistics::getNumberOfActivities();
+        $this->assertCount($total > 100 ? 100 : $total, Statistics::getActivitiesData(0, 100, 0, 'DESC'));
+    }
+
+    public function testActivityLogSortColumnsDirectionsAndPaging(): void
+    {
+        $a = $this->rawUser('als1');
+        $b = $this->rawUser('als2');
+        $this->rawDefault($a, '2020-05-01 10:00:00', 'st3_s_b', 'v_c', 12, 1, 'vt_c');
+        $this->rawDefault($b, '2020-05-02 10:00:00', 'st3_s_c', 'v_a', 11, 3, 'vt_a');
+        $this->rawDefault($a, '2020-05-03 10:00:00', 'st3_s_a', 'v_b', 13, 2, 'vt_b');
+        $_GET['keyword'] = 'st3_s_';
+
+        $events = static fn (array $rows): array => array_map(static fn (array $r): string => strip_tags((string) $r[0]), $rows);
+        $cases = [
+            // column => [ASC order, DESC order] of the events
+            1 => [['st3_s_c', 'st3_s_a', 'st3_s_b'], ['st3_s_b', 'st3_s_a', 'st3_s_c']],
+            2 => [['st3_s_c', 'st3_s_a', 'st3_s_b'], ['st3_s_b', 'st3_s_a', 'st3_s_c']],
+            3 => [['st3_s_c', 'st3_s_b', 'st3_s_a'], ['st3_s_a', 'st3_s_b', 'st3_s_c']],
+            4 => [['st3_s_b', 'st3_s_a', 'st3_s_c'], ['st3_s_c', 'st3_s_a', 'st3_s_b']],
+            7 => [['st3_s_b', 'st3_s_c', 'st3_s_a'], ['st3_s_a', 'st3_s_c', 'st3_s_b']],
+        ];
+        foreach ($cases as $column => [$asc, $desc]) {
+            $this->assertSame($asc, $events(Statistics::getActivitiesData(0, 10, $column, 'ASC')), "col$column ASC");
+            $this->assertSame($desc, $events(Statistics::getActivitiesData(0, 10, $column, 'DESC')), "col$column DESC");
+        }
+        // col5 = username, col6 = user id: make the lowest id the highest username so the two columns differ
+        $this->conn()->executeStatement('UPDATE user SET username = ? WHERE id = ?', ['zz_st3_'.$a, $a]);
+        $byId = $events(Statistics::getActivitiesData(0, 10, 6, 'DESC'));
+        $this->assertSame('st3_s_c', $byId[0], 'col6 DESC: the user with the highest id first');
+        $byName = $events(Statistics::getActivitiesData(0, 10, 5, 'DESC'));
+        $this->assertContains($byName[0], ['st3_s_a', 'st3_s_b'], 'col5 DESC: the highest username first');
+        $this->assertSame('st3_s_c', $events(Statistics::getActivitiesData(0, 10, 5, 'ASC'))[0], 'col5 ASC: the lowest username first');
+
+        $this->assertSame(['st3_s_a', 'st3_s_c', 'st3_s_b'], $events(Statistics::getActivitiesData(0, 10, 0, 'ASC')), 'column 0 and an unknown column: newest first whatever the direction');
+        $this->assertSame(['st3_s_a', 'st3_s_c', 'st3_s_b'], $events(Statistics::getActivitiesData(0, 10, 9, 'ASC')));
+        $this->assertSame(['st3_s_c'], $events(Statistics::getActivitiesData(1, 1, 7, 'DESC')));
+        $this->assertSame(['st3_s_b'], $events(Statistics::getActivitiesData(2, 5, 7, 'DESC')));
+        $this->assertSame([], Statistics::getActivitiesData(3, 5, 7, 'DESC'));
+    }
+
+    public function testActivityLogDataFiltersByCourseAndSession(): void
+    {
+        $u = $this->rawUser('alc');
+        $this->rawDefault($u, '2020-05-01 10:00:00', 'st3_c_a', 'v', 21, 0);
+        $this->rawDefault($u, '2020-05-02 10:00:00', 'st3_c_b', 'v', 21, 9);
+        $this->rawDefault($u, '2020-05-03 10:00:00', 'st3_c_c', 'v', 21, null);
+        $this->rawDefault($u, '2020-05-04 10:00:00', 'st3_c_d', 'v', 22, 0);
+        $_GET['keyword'] = 'st3_c_';
+
+        $events = static fn (array $rows): array => array_column($rows, 0);
+        $this->assertSame(['st3_c_c', 'st3_c_a'], $events(Statistics::getActivitiesData(0, 10, 7, 'DESC', 21, 0)), 'session 0 also takes NULL');
+        $this->assertSame(['st3_c_b'], $events(Statistics::getActivitiesData(0, 10, 7, 'DESC', 21, 9)));
+        $this->assertSame(['st3_c_d'], $events(Statistics::getActivitiesData(0, 10, 7, 'DESC', 22, 0)));
+        $this->assertSame([], Statistics::getActivitiesData(0, 10, 7, 'DESC', 21, 8));
+        $this->assertCount(4, Statistics::getActivitiesData(0, 10, 7, 'DESC', [], 5), 'no course: the session is ignored');
+    }
 }

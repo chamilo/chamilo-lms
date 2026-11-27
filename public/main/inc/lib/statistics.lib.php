@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
@@ -266,50 +267,48 @@ class Statistics
      */
     public static function getNumberOfActivities(mixed $courseId = 0, ?int $sessionId = 0): int
     {
-        // Database table definitions
-        $track_e_default = Database::get_main_table(TABLE_STATISTIC_TRACK_E_DEFAULT);
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $accessUrlUtil = Container::getAccessUrlUtil();
         if (is_array($courseId)) {
             // Usually when no param is given, we get an empty array from SortableTable
             $courseId = 0;
         }
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT count(default_id) AS total_number_of_items
-                    FROM $track_e_default, $table_user user, $access_url_rel_user_table url
-                    WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        default_user_id = user.id AND
-                        user.id = url.user_id AND
-                        access_url_id = $urlId";
-        } else {
-            $sql = "SELECT count(default_id) AS total_number_of_items
-                    FROM $track_e_default, $table_user user
-                    WHERE user.active <> ".USER_SOFT_DELETED." AND default_user_id = user.id ";
+        $keyword = isset($_GET['keyword']) ? trim($_GET['keyword']) : null;
+        $qb = self::getActivitiesQueryBuilder((int) $courseId, (int) $sessionId, $keyword)
+            ->select('COUNT(t.default_id) AS total_number_of_items');
+
+        return (int) $qb->executeQuery()->fetchOne();
+    }
+
+    /**
+     * Base query of the activity log: the track_e_default rows of the non-deleted users (of the current access URL
+     * on a multi-URL platform), optionally restricted to a course (and its session) and to a keyword.
+     *
+     * @param string|null $keyword null or '' = no keyword filter
+     */
+    private static function getActivitiesQueryBuilder(int $courseId, int $sessionId, ?string $keyword): QueryBuilder
+    {
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->from(TABLE_STATISTIC_TRACK_E_DEFAULT, 't')
+            ->innerJoin('t', TABLE_MAIN_USER, 'u', 'u.id = t.default_user_id')
+            ->where('u.active <> :soft_deleted')
+            ->setParameter('soft_deleted', (int) USER_SOFT_DELETED)
+        ;
+        self::getAccessUrlReportScope()->applyToUserQuery($qb, 'u');
+
+        if (null !== $keyword && '' !== $keyword) {
+            $qb
+                ->andWhere('(u.username LIKE :keyword OR t.default_event_type LIKE :keyword
+                    OR t.default_value_type LIKE :keyword OR t.default_value LIKE :keyword)')
+                ->setParameter('keyword', '%'.$keyword.'%')
+            ;
         }
 
         if (!empty($courseId)) {
-            $courseId = (int) $courseId;
-            $sql .= " AND c_id = $courseId";
-            $sql .= api_get_session_condition($sessionId);
+            $qb->andWhere('t.c_id = :course_id')->setParameter('course_id', $courseId);
+            SessionConditionHelper::applyToDbal($qb, $sessionId, false, 't.session_id');
         }
 
-        if (isset($_GET['keyword'])) {
-            $keyword = Database::escape_string(trim($_GET['keyword']));
-            $sql .= " AND (
-                        user.username LIKE '%".$keyword."%' OR
-                        default_event_type LIKE '%".$keyword."%' OR
-                        default_value_type LIKE '%".$keyword."%' OR
-                        default_value LIKE '%".$keyword."%') ";
-        }
-        // TODO(db-neutral): api_get_session_condition() SQL fragment spliced into the query
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        return $obj->total_number_of_items;
+        return $qb;
     }
 
     /**
@@ -334,9 +333,6 @@ class Statistics
         ?int $sessionId = 0
     ): array
     {
-        $track_e_default = Database::get_main_table(TABLE_STATISTIC_TRACK_E_DEFAULT);
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $direction = strtoupper($direction);
         if (is_array($courseId)) {
             // Usually when no param is given, we get an empty array from SortableTable
@@ -347,67 +343,42 @@ class Statistics
             $direction = 'DESC';
         }
 
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        // Sort columns of the SortableTable (col0..col7); anything else keeps the default order.
+        $sortColumns = [
+            0 => 't.default_event_type',
+            1 => 't.default_value_type',
+            2 => 't.default_value',
+            3 => 't.c_id',
+            4 => 't.session_id',
+            5 => 'u.username',
+            6 => 'u.id',
+            7 => 't.default_date',
+        ];
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT
-                        default_event_type  as col0,
-                        default_value_type    as col1,
-                        default_value        as col2,
-                        c_id         as col3,
-                        session_id as col4,
-                        user.username         as col5,
-                        user.id         as col6,
-                        default_date         as col7
-                    FROM $track_e_default as track_default,
-                    $table_user as user,
-                    $access_url_rel_user_table as url
-                    WHERE
-                        user.active <> ".USER_SOFT_DELETED." AND
-                        track_default.default_user_id = user.id AND
-                        url.user_id = user.id AND
-                        access_url_id= $urlId";
+        $keyword = !empty($_GET['keyword']) ? trim($_GET['keyword']) : null;
+        $qb = self::getActivitiesQueryBuilder((int) $courseId, (int) $sessionId, $keyword)
+            ->select(
+                't.default_event_type AS col0',
+                't.default_value_type AS col1',
+                't.default_value AS col2',
+                't.c_id AS col3',
+                't.session_id AS col4',
+                'u.username AS col5',
+                'u.id AS col6',
+                't.default_date AS col7'
+            )
+        ;
+
+        if (!empty($column) && isset($sortColumns[$column])) {
+            $qb->orderBy($sortColumns[$column], $direction);
         } else {
-            $sql = "SELECT
-                       default_event_type  as col0,
-                       default_value_type    as col1,
-                       default_value        as col2,
-                       c_id         as col3,
-                       session_id as col4,
-                       user.username         as col5,
-                       user.id         as col6,
-                       default_date         as col7
-                   FROM $track_e_default track_default, $table_user user
-                   WHERE user.active <> ".USER_SOFT_DELETED." AND track_default.default_user_id = user.id ";
+            $qb->orderBy('t.default_date', 'DESC');
         }
+        $qb->setFirstResult(max(0, $from))->setMaxResults(max(0, $numberOfItems));
 
-        if (!empty($_GET['keyword'])) {
-            $keyword = Database::escape_string(trim($_GET['keyword']));
-            $sql .= " AND (user.username LIKE '%".$keyword."%' OR
-                        default_event_type LIKE '%".$keyword."%' OR
-                        default_value_type LIKE '%".$keyword."%' OR
-                        default_value LIKE '%".$keyword."%') ";
-        }
-
-        if (!empty($courseId)) {
-            $courseId = (int) $courseId;
-            $sql .= " AND c_id = $courseId";
-            $sql .= api_get_session_condition($sessionId);
-        }
-
-        if (!empty($column)) {
-            $sql .= " ORDER BY col$column $direction";
-        } else {
-            $sql .= " ORDER BY col7 DESC ";
-        }
-        $sql .= " LIMIT $from, $numberOfItems ";
-
-        // TODO(db-neutral): api_get_session_condition() SQL fragment spliced into the query, ORDER BY on a SELECT alias
-        $res = Database::query($sql);
+        $res = $qb->executeQuery();
         $activities = [];
-        while ($row = Database::fetch_row($res)) {
+        while ($row = $res->fetchNumeric()) {
             if (false === strpos($row[1], '_object') &&
                 false === strpos($row[1], '_array')
             ) {

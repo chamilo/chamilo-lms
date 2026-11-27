@@ -381,4 +381,80 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         );
         $this->assertSame([], $this->courseLastVisit($get + ['per_page' => '1', 'page_nr' => '9999']));
     }
+
+    // ------------------------------- family 3: recent logins by session duration
+
+    /**
+     * @return array<string, string> period label (without its date span) => number
+     */
+    private function recentLoginRows(string $html): array
+    {
+        $tables = explode('<table', $html);
+        $html = '<table'.end($tables);
+        preg_match_all(
+            '#<td style="vertical-align:top;">(.*?)</td>\s*<td style="vertical-align:middle;">.*?</td>\s*<td class="text-end" style="vertical-align:top;">(.*?)</td>#s',
+            $html,
+            $m
+        );
+        $rows = [];
+        foreach ($m[1] as $i => $label) {
+            $rows[trim((string) preg_replace('#\s*\[.*$#s', '', strip_tags($label)))] = trim($m[2][$i]);
+        }
+
+        return $rows;
+    }
+
+    private function todayAt(string $time): string
+    {
+        return gmdate('Y-m-d').' '.$time;
+    }
+
+    public function testRecentLoginStatsAreScopedToTheCurrentUrlWhenMultiUrl(): void
+    {
+        $second = $this->enableMultiUrl();
+        $mine = $this->rawUser('rm1', 1);
+        $theirs = $this->rawUser('rm2', $second);
+        $this->rawLogin($mine, $this->todayAt('00:00:01'), $this->todayAt('00:10:01'));
+        $this->rawLogin($mine, $this->todayAt('00:00:02'), $this->todayAt('00:20:02'), $second); // recorded under another URL
+        $this->rawLogin($mine, $this->todayAt('00:00:03'), $this->todayAt('00:20:03'), 1);
+        $this->rawLogin($theirs, $this->todayAt('00:00:04'), $this->todayAt('00:20:04'));
+
+        $this->assertSame(['2', '2', '2', '2'], array_values($this->recentLoginRows(Statistics::printRecentLoginStats(false, 0))));
+        $this->assertSame(['1', '1', '1', '1'], array_values($this->recentLoginRows(Statistics::printRecentLoginStats(true, 0))));
+        // 15 minutes minimum: only the 20 minute session of my user under my URL
+        $this->assertSame(['1', '1', '1', '1'], array_values($this->recentLoginRows(Statistics::printRecentLoginStats(false, 15))));
+
+        $today = gmdate('m-d');
+        $this->assertSame(2, (int) Statistics::getRecentLoginStats(false, 0)[$today]);
+        $this->assertSame(1, (int) Statistics::getRecentLoginStats(false, 15)[$today]);
+        $this->assertSame(1, (int) Statistics::getRecentLoginStats(true, 0)[$today]);
+    }
+
+    public function testRecentLoginStatsDurationThresholdIsStrictAndNeedsALogout(): void
+    {
+        $u = $this->rawUser('rd');
+        $this->rawLogin($u, $this->todayAt('00:00:01'), $this->todayAt('00:05:01')); // exactly 300 s
+        $this->rawLogin($u, $this->todayAt('00:00:02'), $this->todayAt('00:05:03')); // 301 s
+        $this->rawLogin($u, $this->todayAt('00:00:03'), null);
+        $this->rawLogin($u, $this->todayAt('00:00:04'), $this->todayAt('00:00:04')); // zero length
+
+        $today = gmdate('m-d');
+        $this->assertSame(['2', '2', '2', '2'], array_values($this->recentLoginRows(Statistics::printRecentLoginStats(false, 0))));
+        $this->assertSame(['1', '1', '1', '1'], array_values($this->recentLoginRows(Statistics::printRecentLoginStats(false, 5))));
+        $this->assertSame(2, (int) Statistics::getRecentLoginStats(false, 0)[$today]);
+        $this->assertSame(1, (int) Statistics::getRecentLoginStats(false, 5)[$today]);
+        $this->assertSame(0, (int) Statistics::getRecentLoginStats(false, 6)[$today]);
+    }
+
+    public function testRecentLoginPeriodsIncludeBothEndsOfTheirDayRange(): void
+    {
+        $u = $this->rawUser('re');
+        $day = static fn (int $ago, string $time): string => gmdate('Y-m-d', strtotime("-$ago days")).' '.$time;
+        $this->rawLogin($u, $day(0, '23:59:59'), gmdate('Y-m-d', strtotime('+1 day')).' 00:10:00'); // last second of today
+        $this->rawLogin($u, $day(2, '00:00:00'), $day(2, '00:10:00')); // first second of the 2-day period
+        $this->rawLogin($u, $day(3, '23:59:59'), $day(2, '00:10:00')); // one second before it
+
+        // "today" is [today 00:00:00, today 23:59:59]; the 2-day period is [today - 2 days 00:00:00, today 23:59:59]
+        $this->assertSame(['1', '2', '3'], array_values($this->recentLoginRows(Statistics::printRecentLoginStats(false, 0, [1, 2]))));
+    }
 }

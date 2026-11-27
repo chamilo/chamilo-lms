@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Query\QueryBuilder;
 
 /**
  * This class provides some functions for statistics.
@@ -731,30 +732,14 @@ class Statistics
      */
     public static function printRecentLoginStats(?bool $distinct = false, ?int $sessionDuration = 0, ?array $periods = []): string
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $table_url = '';
-        $where_url = '';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-        }
-
         $now = api_get_utc_datetime();
-        $field = 'login_id';
-        if ($distinct) {
-            $field = 'DISTINCT(login_user_id)';
-        }
+        $field = $distinct ? 'COUNT(DISTINCT l.login_user_id)' : 'COUNT(l.login_id)';
 
         if (empty($periods)) {
             $periods = [1, 7, 31];
         }
-        $sqlList = [];
+        // label => [first login date, last login date], null for the total
+        $ranges = [];
 
         $sessionDuration = (int) $sessionDuration * 60; // convert from minutes to seconds
         foreach ($periods as $day) {
@@ -775,33 +760,25 @@ class Statistics
                 $label = get_lang('Today');
             }
             $label .= " <span class=\"muted right\" style=\"float: inline-end; margin-inline-end: 5px;\">[$localDate - $localEndDate]</span>";
-            $sql = "SELECT count($field) AS number
-                    FROM $table $table_url
-                    WHERE ";
-            if (0 == $sessionDuration) {
-                $sql .= " logout_date != login_date AND ";
-            } else {
-                $sql .= " UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date) > $sessionDuration AND ";
-            }
-            $sql .= "login_date BETWEEN '$startDate' AND '$endDate'
-                        $where_url";
-            $sqlList[$label] = $sql;
+            $ranges[$label] = [$startDate, $endDate];
         }
+        $ranges[get_lang('Total')] = null;
 
-        $sql = "SELECT count($field) AS number
-                FROM $table $table_url ";
-        if (0 == $sessionDuration) {
-            $sql .= " WHERE logout_date != login_date $where_url";
-        } else {
-            $sql .= " WHERE UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date) > $sessionDuration $where_url";
-        }
-        $sqlList[get_lang('Total')] = $sql;
         $totalLogin = [];
-        foreach ($sqlList as $label => $query) {
-            // TODO(db-neutral): UNIX_TIMESTAMP
-            $res = Database::query($query);
-            $obj = Database::fetch_object($res);
-            $totalLogin[$label] = $obj->number;
+        foreach ($ranges as $label => $range) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select($field.' AS number')
+                ->from('track_e_login', 'l');
+            self::applyFinishedSessionCondition($qb, $sessionDuration);
+            if (null !== $range) {
+                $qb
+                    ->andWhere('l.login_date BETWEEN :startDate AND :endDate')
+                    ->setParameter('startDate', $range[0])
+                    ->setParameter('endDate', $range[1])
+                ;
+            }
+            self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
+            $totalLogin[$label] = $qb->executeQuery()->fetchOne();
         }
 
         if ($distinct) {
@@ -837,45 +814,26 @@ class Statistics
      */
     public static function getRecentLoginStats(?bool $distinct = false, ?int $sessionDuration = 0, ?bool $completeMissingDays = true): array
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $table_url = '';
-        $where_url = '';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-        }
-
         $now = api_get_utc_datetime();
         $newDate = self::getRecentLoginWindowStart(new DateTime($now));
         $totalLogin = self::buildDatesArray($newDate, $now, true);
 
-        $field = 'login_id';
-        if ($distinct) {
-            $field = 'DISTINCT(login_user_id)';
-        }
+        $connection = Database::getManager()->getConnection();
+        $loginDay = ReportSqlDialect::fromConnection($connection)->dateFormat('l.login_date', '%Y-%m-%d');
         $sessionDuration = (int) $sessionDuration * 60; //Convert from minutes to seconds
 
-        $sql = "SELECT count($field) AS number, date(login_date) as login_date
-                FROM $table $table_url
-                WHERE ";
-        if (0 == $sessionDuration) {
-            $sql .= " logout_date != login_date AND ";
-        } else {
-            $sql .= " UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date) > $sessionDuration AND ";
-        }
-        $sql .= " login_date >= '$newDate' $where_url
-                GROUP BY date(login_date)";
+        $qb = $connection->createQueryBuilder()
+            ->select(($distinct ? 'COUNT(DISTINCT l.login_user_id)' : 'COUNT(l.login_id)').' AS number', $loginDay.' AS login_day')
+            ->from('track_e_login', 'l')
+            ->andWhere('l.login_date >= :newDate')
+            ->setParameter('newDate', $newDate)
+            ->groupBy($loginDay)
+        ;
+        self::applyFinishedSessionCondition($qb, $sessionDuration);
+        self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
 
-        // TODO(db-neutral): date(), UNIX_TIMESTAMP
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $monthAndDay = substr($row['login_date'], 5, 5);
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
+            $monthAndDay = substr($row['login_day'], 5, 5);
             $totalLogin[$monthAndDay] = $row['number'];
         }
 
@@ -3060,6 +3018,25 @@ class Statistics
         }
 
         return '<div class="ch-dups-actions">'.$toggleHtml.$unifyHtml.'</div>';
+    }
+
+    /**
+     * Keeps the finished sessions of a track_e_login query (alias l): with no minimum length, those that have a
+     * logout different from the login; otherwise those strictly longer than $seconds.
+     */
+    private static function applyFinishedSessionCondition(QueryBuilder $qb, int $seconds): void
+    {
+        if (0 === $seconds) {
+            $qb->andWhere('l.logout_date <> l.login_date');
+
+            return;
+        }
+
+        $duration = ReportSqlDialect::fromConnection($qb->getConnection())->secondsBetween('l.login_date', 'l.logout_date');
+        $qb
+            ->andWhere($duration.' > :minimumSeconds')
+            ->setParameter('minimumSeconds', $seconds)
+        ;
     }
 
     /**

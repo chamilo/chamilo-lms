@@ -4,6 +4,7 @@
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Message;
@@ -22,6 +23,7 @@ use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
+use Doctrine\ORM\QueryBuilder as OrmQueryBuilder;
 
 /**
  * This class provides some functions for statistics.
@@ -2569,27 +2571,20 @@ class Statistics
             return [];
         }
 
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $urlRelTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        [$joinUrl, $whereUrl] = self::getAccessUrlJoinAndWhere('u', 'url', $urlRelTable);
-
         // Load target row (and make sure it belongs to current URL when multi-url).
-        $sqlTarget = "SELECT u.id, u.firstname, u.lastname, u.email
-        FROM $userTable u
-        $joinUrl
-        WHERE u.id = $targetUserId
-          AND u.active <> ".USER_SOFT_DELETED."
-          $whereUrl
-        LIMIT 1";
-
-        // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere()
-        $res = Database::query($sqlTarget);
-        $target = $res ? Database::fetch_assoc($res) : null;
+        $target = self::getDuplicateUsersQueryBuilder()
+            ->select('u.id', 'u.firstname', 'u.lastname', 'u.email')
+            ->andWhere('u.id = :target_id')
+            ->setParameter('target_id', $targetUserId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
         if (empty($target)) {
             return [];
         }
 
         $ids = [];
+        $qb = self::getDuplicateUsersQueryBuilder()->select('u.id')->orderBy('u.id', 'ASC');
 
         if ('name' === $dupMode) {
             $fn = mb_strtolower(trim((string) ($target['firstname'] ?? '')), 'UTF-8');
@@ -2599,76 +2594,55 @@ class Statistics
                 return [];
             }
 
-            $fnEsc = Database::escape_string($fn);
-            $lnEsc = Database::escape_string($ln);
-
-            $sql = "SELECT u.id
-            FROM $userTable u
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND LOWER(TRIM(COALESCE(u.firstname, ''))) = '$fnEsc'
-              AND LOWER(TRIM(COALESCE(u.lastname, ''))) = '$lnEsc'
-            ORDER BY u.id ASC";
+            $qb
+                ->andWhere("LOWER(TRIM(COALESCE(u.firstname, ''))) = :first_name")
+                ->andWhere("LOWER(TRIM(COALESCE(u.lastname, ''))) = :last_name")
+                ->setParameter('first_name', $fn)
+                ->setParameter('last_name', $ln)
+            ;
         } elseif ('email' === $dupMode) {
             $em = mb_strtolower(trim((string) ($target['email'] ?? '')), 'UTF-8');
             if ($em === '') {
                 return [];
             }
 
-            $emEsc = Database::escape_string($em);
-
-            $sql = "SELECT u.id
-            FROM $userTable u
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND TRIM(COALESCE(u.email, '')) <> ''
-              AND LOWER(TRIM(COALESCE(u.email, ''))) = '$emEsc'
-            ORDER BY u.id ASC";
+            $qb
+                ->andWhere("TRIM(COALESCE(u.email, '')) <> ''")
+                ->andWhere("LOWER(TRIM(COALESCE(u.email, ''))) = :email")
+                ->setParameter('email', $em)
+            ;
         } else {
             // extra
             if ($extraFieldId <= 0) {
                 return [];
             }
 
-            $valuesTable = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
+            $rowVal = self::getDuplicateUsersQueryBuilder()
+                ->select("TRIM(COALESCE(v.fieldValue, '')) AS field_value")
+                ->innerJoin(ExtraFieldValues::class, 'v', 'WITH', 'v.itemId = u.id')
+                ->andWhere('u.id = :target_id')
+                ->andWhere('IDENTITY(v.field) = :field_id')
+                ->setParameter('target_id', $targetUserId)
+                ->setParameter('field_id', $extraFieldId)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getArrayResult()[0] ?? null;
 
-            $sqlVal = "SELECT TRIM(COALESCE(v.field_value, '')) AS v
-            FROM $valuesTable v
-            INNER JOIN $userTable u ON u.id = v.item_id
-            $joinUrl
-            WHERE u.id = $targetUserId
-              AND u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND v.field_id = $extraFieldId
-            LIMIT 1";
-
-            // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere(), TRIM/COALESCE
-            $resVal = Database::query($sqlVal);
-            $rowVal = $resVal ? Database::fetch_assoc($resVal) : null;
-
-            $val = mb_strtolower(trim((string) ($rowVal['v'] ?? '')), 'UTF-8');
+            $val = mb_strtolower(trim((string) ($rowVal['field_value'] ?? '')), 'UTF-8');
             if ($val === '') {
                 return [];
             }
 
-            $valEsc = Database::escape_string($val);
-
-            $sql = "SELECT u.id
-            FROM $userTable u
-            INNER JOIN $valuesTable v ON v.item_id = u.id AND v.field_id = $extraFieldId
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND TRIM(COALESCE(v.field_value, '')) <> ''
-              AND LOWER(TRIM(COALESCE(v.field_value, ''))) = '$valEsc'
-            ORDER BY u.id ASC";
+            $qb
+                ->innerJoin(ExtraFieldValues::class, 'v', 'WITH', 'v.itemId = u.id AND IDENTITY(v.field) = :field_id')
+                ->andWhere("TRIM(COALESCE(v.fieldValue, '')) <> ''")
+                ->andWhere("LOWER(TRIM(COALESCE(v.fieldValue, ''))) = :field_value")
+                ->setParameter('field_id', $extraFieldId)
+                ->setParameter('field_value', $val)
+            ;
         }
 
-        // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere() and by the duplicate mode
-        $r = Database::query($sql);
-        while ($r && ($row = Database::fetch_assoc($r))) {
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
             $ids[] = (int) ($row['id'] ?? 0);
         }
 
@@ -2683,56 +2657,71 @@ class Statistics
     }
 
     /**
+     * Query on the non-deleted users (of the current access URL on a multi-URL platform), root alias "u".
+     */
+    private static function getDuplicateUsersQueryBuilder(): OrmQueryBuilder
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->from(User::class, 'u')
+            ->where('u.active <> :soft_deleted')
+            ->setParameter('soft_deleted', (int) USER_SOFT_DELETED)
+        ;
+        self::getAccessUrlReportScope()->applyToUserDql($qb, 'u');
+
+        return $qb;
+    }
+
+    /**
      * Duplicate users by firstname+lastname.
      */
     private static function getDuplicatedUsersByName(array $additionalExtraFieldsInfo, string $csrfToken): array
     {
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $urlRelTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
-        [$joinUrl, $whereUrl] = self::getAccessUrlJoinAndWhere('u', 'url', $urlRelTable);
-
-        $sql = "
-            SELECT u.firstname, u.lastname, COUNT(*) AS c
-            FROM $userTable u
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-            $whereUrl
-            GROUP BY u.firstname, u.lastname
-            HAVING c > 1
-            ORDER BY u.lastname, u.firstname
-        ";
-
-        // TODO(db-neutral): HAVING on a SELECT alias, SQL fragments built by getAccessUrlJoinAndWhere()
-        $res = Database::query($sql);
-        if (!$res || Database::num_rows($res) < 1) {
+        $groups = self::getDuplicateUsersQueryBuilder()
+            ->select('u.firstname AS firstname', 'u.lastname AS lastname')
+            ->groupBy('u.firstname', 'u.lastname')
+            ->having('COUNT(u.id) > 1')
+            ->orderBy('u.lastname')
+            ->addOrderBy('u.firstname')
+            ->getQuery()
+            ->getArrayResult();
+        if (empty($groups)) {
             return [];
         }
 
         $out = [];
         $extraValueObj = new ExtraFieldValue('user');
 
-        while ($dup = Database::fetch_assoc($res)) {
-            $firstname = Database::escape_string((string) $dup['firstname']);
-            $lastname  = Database::escape_string((string) $dup['lastname']);
-
-            $sub = "
-                SELECT u.id, u.firstname, u.lastname, u.email, u.created_at, u.status, u.active
-                FROM $userTable u
-                $joinUrl
-                WHERE u.active <> ".USER_SOFT_DELETED."
-                $whereUrl
-                AND u.firstname = '$firstname'
-                AND u.lastname = '$lastname'
-                ORDER BY u.created_at ASC, u.id ASC
-            ";
-            // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere()
-            $r2 = Database::query($sub);
-            if (!$r2 || Database::num_rows($r2) < 2) {
+        foreach ($groups as $dup) {
+            $subQb = self::getDuplicateUsersQueryBuilder()
+                ->select(
+                    'u.id AS id',
+                    'u.firstname AS firstname',
+                    'u.lastname AS lastname',
+                    'u.email AS email',
+                    'u.createdAt AS created_at',
+                    'u.status AS status',
+                    'u.active AS active'
+                )
+                ->orderBy('u.createdAt', 'ASC')
+                ->addOrderBy('u.id', 'ASC')
+            ;
+            foreach (['firstname', 'lastname'] as $field) {
+                if (null === $dup[$field]) {
+                    $subQb->andWhere('u.'.$field.' IS NULL');
+                } else {
+                    $subQb->andWhere('u.'.$field.' = :'.$field)->setParameter($field, (string) $dup[$field]);
+                }
+            }
+            $users = $subQb->getQuery()->getArrayResult();
+            if (count($users) < 2) {
                 continue;
             }
-
-            $users = Database::store_result($r2, 'ASSOC');
+            foreach ($users as &$user) {
+                $user['created_at'] = $user['created_at'] instanceof DateTimeInterface
+                    ? $user['created_at']->format('Y-m-d H:i:s')
+                    : $user['created_at'];
+            }
+            unset($user);
             $keepId = (int) ($users[0]['id'] ?? 0);
 
             foreach ($users as $u) {
@@ -2949,27 +2938,6 @@ class Statistics
     {
         return new AccessUrlReportScope(Container::getAccessUrlUtil());
     }
-
-    /**
-     * Returns join/where snippets for multi-url filtering (when enabled).
-     */
-    private static function getAccessUrlJoinAndWhere(string $userAlias, string $urlAlias, string $urlRelTable): array
-    {
-        $accessUrlUtil = Container::getAccessUrlUtil();
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = (int) $accessUrl->getId();
-
-            $join = " INNER JOIN $urlRelTable $urlAlias ON $urlAlias.user_id = $userAlias.id ";
-            $where = " AND $urlAlias.access_url_id = $urlId ";
-
-            return [$join, $where];
-        }
-
-        return ['', ''];
-    }
-
 
     /**
      * Read a row value by trying multiple aliases.

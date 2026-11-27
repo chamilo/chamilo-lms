@@ -13,6 +13,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
+use ReflectionMethod;
 use Statistics;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -759,5 +760,123 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame(['st3_c_d'], $events(Statistics::getActivitiesData(0, 10, 7, 'DESC', 22, 0)));
         $this->assertSame([], Statistics::getActivitiesData(0, 10, 7, 'DESC', 21, 8));
         $this->assertCount(4, Statistics::getActivitiesData(0, 10, 7, 'DESC', [], 5), 'no course: the session is ignored');
+    }
+
+    // ------------------------------------------------------------- duplicate users (family 10)
+
+    private function rawUserWith(string $tag, array $columns, ?int $url = 1): int
+    {
+        $id = $this->rawUser($tag, $url);
+        foreach ($columns as $column => $value) {
+            $this->conn()->executeStatement('UPDATE user SET '.$column.' = ? WHERE id = ?', [$value, $id]);
+        }
+
+        return $id;
+    }
+
+    private function rawExtraValue(int $fieldId, int $userId, ?string $value): void
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO extra_field_values (field_id, field_value, item_id, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())',
+            [$fieldId, $value, $userId]
+        );
+    }
+
+    private function userExtraFieldId(): int
+    {
+        return (int) $this->conn()->fetchOne('SELECT id FROM extra_field WHERE item_type = 1 ORDER BY id LIMIT 1');
+    }
+
+    public function testDuplicateGroupByNameIsScopedToTheUrlAndKeepsSingleUsersOut(): void
+    {
+        $second = $this->enableMultiUrl();
+        $a = $this->rawUserWith('dn1', ['firstname' => 'Zed', 'lastname' => 'St3Twin']);
+        $b = $this->rawUserWith('dn2', ['firstname' => 'ZED ', 'lastname' => ' st3twin']);
+        $this->rawUserWith('dn3', ['firstname' => 'Zed', 'lastname' => 'St3Twin'], $second);
+        $c = $this->rawUserWith('dn4', ['firstname' => 'Zed', 'lastname' => 'St3Twin', 'active' => 0]);
+        $this->rawUserWith('dn5', ['firstname' => 'Zed', 'lastname' => 'St3Twin', 'active' => -2]);
+
+        $this->assertSame([$a, $b, $c], Statistics::getDuplicateUserGroupUserIds('name', $a), 'other URL and soft-deleted excluded, inactive kept');
+        $this->assertSame([], Statistics::getDuplicateUserGroupUserIds('name', $this->rawUserWith('dn6', ['firstname' => 'Zed', 'lastname' => 'St3Twin'], $second)), 'target in another URL');
+        $this->assertSame([], Statistics::getDuplicateUserGroupUserIds('name', $this->rawUserWith('dn7', ['firstname' => 'Zed', 'lastname' => 'St3Twin', 'active' => -2])), 'soft-deleted target');
+        // one name empty, the other not: still a name
+        $x = $this->rawUserWith('dn8', ['firstname' => '', 'lastname' => 'St3Only']);
+        $y = $this->rawUserWith('dn9', ['firstname' => '  ', 'lastname' => 'ST3ONLY']);
+        $this->assertSame([$x, $y], Statistics::getDuplicateUserGroupUserIds('name', $y));
+    }
+
+    public function testDuplicateGroupByExtraFieldRulesAndScope(): void
+    {
+        $second = $this->enableMultiUrl();
+        $field = $this->userExtraFieldId();
+        $this->assertGreaterThan(0, $field);
+        $a = $this->rawUser('dx1');
+        $b = $this->rawUser('dx2');
+        $other = $this->rawUser('dx3', $second);
+        $gone = $this->rawUserWith('dx4', ['active' => -2]);
+        $blank = $this->rawUser('dx5');
+        $none = $this->rawUser('dx6');
+        $this->rawExtraValue($field, $a, 'St3-Val');
+        $this->rawExtraValue($field, $b, '  st3-VAL');
+        $this->rawExtraValue($field, $other, 'st3-val');
+        $this->rawExtraValue($field, $gone, 'st3-val');
+        $this->rawExtraValue($field, $blank, '   ');
+        $otherField = (int) $this->conn()->fetchOne('SELECT id FROM extra_field WHERE item_type = 1 AND id <> ? ORDER BY id LIMIT 1', [$field]);
+        $this->assertGreaterThan(0, $otherField);
+        $this->rawExtraValue($otherField, $none, 'st3-val');
+
+        $this->assertSame([$a, $b], Statistics::getDuplicateUserGroupUserIds('extra', $b, $field));
+        $this->assertSame([], Statistics::getDuplicateUserGroupUserIds('extra', $other, $field), 'target in another URL');
+        $this->assertSame([], Statistics::getDuplicateUserGroupUserIds('extra', $gone, $field), 'soft-deleted target');
+        $this->assertSame([], Statistics::getDuplicateUserGroupUserIds('extra', $blank, $field), 'blank value never groups');
+        $this->assertSame([], Statistics::getDuplicateUserGroupUserIds('extra', $none, $field), 'no value for this field');
+        $this->assertSame([], Statistics::getDuplicateUserGroupUserIds('extra', $a, -3));
+    }
+
+    public function testDuplicateGroupByEmailIsCaseAndWhitespaceInsensitiveInMultiUrl(): void
+    {
+        $second = $this->enableMultiUrl();
+        $a = $this->rawUserWith('de1', ['email' => 'St3.Mail@Example.com']);
+        $b = $this->rawUserWith('de2', ['email' => ' st3.mail@example.com']);
+        $this->rawUserWith('de3', ['email' => 'st3.mail@example.com'], $second);
+        $this->assertSame([$a, $b], Statistics::getDuplicateUserGroupUserIds('email', $a));
+    }
+
+    /**
+     * @return list<array{int, string}> [user id, keep marker] of each row, in order
+     */
+    private function duplicatesByName(): array
+    {
+        $method = new ReflectionMethod(Statistics::class, 'getDuplicatedUsersByName');
+        $rows = $method->invoke(null, [], 'tok');
+
+        return array_map(static function (array $row): array {
+            preg_match('/user_id=(\d+)/', (string) $row[0], $m);
+
+            return [(int) $m[1], str_contains((string) $row[0], 'KEEP') ? 'keep' : ''];
+        }, $rows);
+    }
+
+    public function testDuplicatedUsersByNameReportGroupsOrdersAndScopes(): void
+    {
+        $second = $this->enableMultiUrl();
+        $old = $this->rawUserWith('dr1', ['firstname' => 'St3Bea', 'lastname' => 'St3Zz', 'created_at' => '2019-01-01 00:00:00']);
+        $young = $this->rawUserWith('dr2', ['firstname' => 'st3bea', 'lastname' => 'ST3ZZ', 'created_at' => '2021-01-01 00:00:00']);
+        $this->rawUserWith('dr3', ['firstname' => 'St3Bea', 'lastname' => 'St3Zz'], $second);
+        $this->rawUserWith('dr4', ['firstname' => 'St3Bea', 'lastname' => 'St3Zz', 'active' => -2]);
+        $alone = $this->rawUserWith('dr5', ['firstname' => 'St3Solo', 'lastname' => 'St3Aa']);
+        $p = $this->rawUserWith('dr6', ['firstname' => 'St3Pat', 'lastname' => 'St3Aa', 'created_at' => '2020-01-01 00:00:00']);
+        $q = $this->rawUserWith('dr7', ['firstname' => 'St3Pat', 'lastname' => 'St3Aa', 'created_at' => '2020-01-01 00:00:00']);
+
+        $rows = array_values(array_filter(
+            $this->duplicatesByName(),
+            static fn (array $r): bool => \in_array($r[0], [$old, $young, $alone, $p, $q], true)
+        ));
+
+        $this->assertSame(
+            [[$p, 'keep'], [$q, ''], [$old, 'keep'], [$young, '']],
+            $rows,
+            'groups ordered by lastname then firstname; inside a group oldest first, id as tie-breaker; the first is KEEP; single users, other URL and soft-deleted never listed'
+        );
     }
 }

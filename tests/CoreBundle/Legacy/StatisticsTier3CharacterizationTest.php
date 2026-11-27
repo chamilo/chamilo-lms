@@ -543,4 +543,57 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         [, $all] = $this->loginStatTables('day');
         $this->assertSame([$days[0], $days[1], $days[3]], \array_slice(array_keys($all), -3), 'Sunday (0), Monday (1), Wednesday (3)');
     }
+
+    // ------------------------------------------- family 9: users with a picture
+
+    private function setPicture(int $userId, ?string $uri, int $active = 1): void
+    {
+        $this->conn()->executeStatement('UPDATE user SET picture_uri = ?, active = ? WHERE id = ?', [$uri, $active, $userId]);
+    }
+
+    /**
+     * @return array{0: int, 1: int} [without picture, with picture]
+     */
+    private function pictureCounts(): array
+    {
+        $html = Statistics::printUserPicturesStats();
+        preg_match_all(
+            '#<td style="vertical-align:top;">(.*?)</td>\s*<td style="vertical-align:middle;">.*?</td>\s*<td class="text-end" style="vertical-align:top;">(.*?)</td>#s',
+            $html,
+            $m
+        );
+        $rows = [];
+        foreach ($m[1] as $i => $label) {
+            $rows[trim(strip_tags($label))] = (int) str_replace('.', '', trim($m[2][$i]));
+        }
+
+        return [$rows[get_lang('No')], $rows[get_lang('Yes')]];
+    }
+
+    public function testUserPicturesCountsEveryNonDeletedStatusAndRejectsEmptyPictures(): void
+    {
+        [$no, $yes] = $this->pictureCounts();
+        $this->setPicture($this->rawUser('up1'), 'a.png');                   // with
+        $this->setPicture($this->rawUser('up2'), ' ');                       // PINNED: a blank value is equal to '' under the PAD SPACE collation: no picture
+        $this->setPicture($this->rawUser('up3'), '');                        // without
+        $this->setPicture($this->rawUser('up4'), null);                      // without
+        $this->setPicture($this->rawUser('up5'), 'b.png', 0);                // inactive: still counted
+        $this->setPicture($this->rawUser('up6'), null, -1);                  // inactive automatically: counted, no picture
+        $this->setPicture($this->rawUser('up7'), 'c.png', -2);               // soft-deleted: ignored
+        $this->setPicture($this->rawUser('up8'), null, -2);                  // soft-deleted: ignored
+
+        $this->assertSame([$no + 4, $yes + 2], $this->pictureCounts());
+    }
+
+    public function testUserPicturesIgnoresUsersWithoutTheCurrentUrlWhenMultiUrl(): void
+    {
+        $second = $this->enableMultiUrl();
+        [$no, $yes] = $this->pictureCounts();
+        $this->setPicture($this->rawUser('upm1', 1), 'a.png');
+        $this->setPicture($this->rawUser('upm2', $second), 'a.png');
+        $this->setPicture($this->rawUser('upm3', null), 'a.png');          // in no URL at all
+        $this->setPicture($this->rawUser('upm4', 1), null);
+
+        $this->assertSame([$no + 1, $yes + 1], $this->pictureCounts());
+    }
 }

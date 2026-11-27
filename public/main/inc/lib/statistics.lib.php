@@ -927,75 +927,32 @@ class Statistics
 
     /**
      * Shows the number of users having their picture uploaded.
-     * Compatible with different schemas (picture, picture_uri, picture_resource_node_id).
+     * A picture is the picture_uri column of the user table (the only picture column the schema has).
      * @throws Exception
      */
     public static function printUserPicturesStats(): string
     {
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        $em = Container::getEntityManager();
+        $scope = self::getAccessUrlReportScope();
 
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        $cols = [];
-        try {
-            $conn = Database::getManager()->getConnection();
-            $sm = $conn->createSchemaManager();
-            $cols = $sm->listTableColumns($userTable);
-        } catch (\Throwable $e) {
-            $cols = [];
-        }
+        // Users of the current URL (every URL if the platform is not multi-URL) that are not soft-deleted.
+        $countUsers = static function (bool $withPicture) use ($em, $scope): int {
+            $qb = $em->createQueryBuilder()
+                ->select('COUNT(u.id)')
+                ->from(User::class, 'u')
+                ->where('u.active <> :softDeleted')
+                ->setParameter('softDeleted', User::SOFT_DELETED)
+            ;
+            $scope->applyToUserDql($qb, 'u');
+            if ($withPicture) {
+                $qb->andWhere("u.pictureUri IS NOT NULL AND u.pictureUri <> ''");
+            }
 
-        $hasPicture = isset($cols['picture']);
-        $hasPictureUri = isset($cols['picture_uri']);
-        $hasPictureNodeId = isset($cols['picture_resource_node_id']);
+            return (int) $qb->getQuery()->getSingleScalarResult();
+        };
 
-        $joins = '';
-        $where = 'WHERE u.active <> '.USER_SOFT_DELETED;
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = (int) $accessUrl->getId();
-            $joins .= " INNER JOIN $accessUrlRelUserTable url
-                    ON url.user_id = u.id AND url.access_url_id = $urlId ";
-        }
-
-        // Total users (within current URL if multi-url).
-        $sql = "SELECT COUNT(*) AS n FROM $userTable u $joins $where";
-        // TODO(db-neutral): dynamic columns found through the schema manager
-        $res = Database::query($sql);
-        $totalObj = Database::fetch_object($res);
-        $totalUsers = (int) ($totalObj->n ?? 0);
-
-        // Users with a picture (build conditions depending on available columns).
-        $pictureWhereParts = [];
-
-        if ($hasPictureUri) {
-            $pictureWhereParts[] = "(u.picture_uri IS NOT NULL AND u.picture_uri <> '')";
-        }
-
-        if ($hasPicture) {
-            // Exclude common "empty" values.
-            $pictureWhereParts[] = "(u.picture IS NOT NULL AND u.picture <> '' AND u.picture <> '0' AND u.picture <> 'unknown.jpg' AND u.picture <> 'unknown.png')";
-        }
-
-        if ($hasPictureNodeId) {
-            $pictureWhereParts[] = "(u.picture_resource_node_id IS NOT NULL AND u.picture_resource_node_id <> 0)";
-        }
-
-        $withPicture = 0;
-        if (!empty($pictureWhereParts)) {
-            $pictureWhere = implode(' OR ', $pictureWhereParts);
-
-            $sql = "SELECT COUNT(*) AS n
-                FROM $userTable u
-                $joins
-                $where
-                AND ($pictureWhere)";
-            // TODO(db-neutral): dynamic columns found through the schema manager
-            $res = Database::query($sql);
-            $obj = Database::fetch_object($res);
-            $withPicture = (int) ($obj->n ?? 0);
-        }
+        $totalUsers = $countUsers(false);
+        $withPicture = $countUsers(true);
 
         $result = [];
         $result[get_lang('No')] = max(0, $totalUsers - $withPicture);

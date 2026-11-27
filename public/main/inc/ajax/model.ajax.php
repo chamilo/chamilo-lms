@@ -281,6 +281,25 @@ function getUserGroupGridFilters(): array
     return [$rules, $groupOperator, $searchFilter];
 }
 
+/**
+ * The options of a report list of SessionManager (session progress, access overview): the search rules of the grid
+ * (see getUserGroupGridFilters()), the sort as [column, direction] and the page as [start, count]. No SQL.
+ *
+ * @return array{filters: GridFilter[], group_operator: string, search_filter: GridFilter|null, order: array{0: mixed, 1: mixed}, limit: array{0: int, 1: int}}
+ */
+function getReportGridOptions($sidx, $sord, int $start, int $limit): array
+{
+    [$rules, $groupOperator, $searchFilter] = getUserGroupGridFilters();
+
+    return [
+        'filters' => $rules,
+        'group_operator' => $groupOperator,
+        'search_filter' => $searchFilter,
+        'order' => [(string) $sidx, (string) $sord],
+        'limit' => [$start, $limit],
+    ];
+}
+
 // If there is no search request sent by jqgrid, $where should be empty
 $whereCondition = '';
 $operation = isset($_REQUEST['oper']) ? $_REQUEST['oper'] : false;
@@ -2280,11 +2299,7 @@ switch ($action) {
             $courseId,
             null,
             null,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_session_access_overview':
@@ -2323,11 +2338,7 @@ switch ($action) {
             $profile,
             $date_from,
             $date_to,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_gradebooks':

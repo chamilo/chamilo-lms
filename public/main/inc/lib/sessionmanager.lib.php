@@ -23,6 +23,9 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\GridFilterApplier;
+use Chamilo\CoreBundle\Helpers\GridOrder;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -1124,7 +1127,7 @@ class SessionManager
 
         $sql_query = sprintf($sql, Database::escape_string($course['real_id']), $sessionId);
 
-        // TODO(db-neutral): free-form jqGrid where/order/limit fragments, sprintf-built SQL and numeric result keys; not pinned by a test (all queries of this function)
+        // TODO(db-neutral): free-form jqGrid where/order/limit fragments, sprintf-built SQL. BROKEN today, not pinned nor migrated: LearnpathList::get_course_lessons() reads c_lp.c_id (Unknown column) and the grid search fragment lands after "session_id = N" (syntax error)
         $rs = Database::query($sql_query);
         while ($user = Database::fetch_array($rs)) {
             $users[$user['user_id']] = $user;
@@ -1243,7 +1246,7 @@ class SessionManager
                 $where $order $limit";
 
         $sql_query = sprintf($sql, intval($course['real_id']), $sessionId);
-        // TODO(db-neutral): free-form jqGrid where/order/limit fragments, sprintf-built SQL; not pinned by a test (all queries of this function)
+        // TODO(db-neutral): free-form jqGrid where/order/limit fragments, sprintf-built SQL. BROKEN today, not pinned nor migrated: the per-learner answer query below reads c_survey_answer.c_id (Unknown column 'sa.c_id') and the grid search fragment lands after "session_id = N" (syntax error)
         $rs = Database::query($sql_query);
         while ($user = Database::fetch_array($rs)) {
             $users[$user['user_id']] = $user;
@@ -1301,6 +1304,74 @@ class SessionManager
     }
 
     /**
+     * Columns of the user table the jqGrid report lists (session progress, access overview) may filter or sort on
+     * (logical name, with or without the "u." prefix => SQL column).
+     */
+    private const GRID_REPORT_USER_COLUMNS = [
+        'username' => 'u.username',
+        'firstname' => 'u.firstname',
+        'lastname' => 'u.lastname',
+        'email' => 'u.email',
+        'u.username' => 'u.username',
+        'u.firstname' => 'u.firstname',
+        'u.lastname' => 'u.lastname',
+        'u.email' => 'u.email',
+    ];
+
+    /**
+     * Applies the grid options of a report list to a DBAL query: no SQL fragment is accepted, only structured values
+     * (a non-empty string in where, order or limit throws InvalidArgumentException).
+     * - filters: GridFilter[] joined by group_operator (AND or OR), search_filter: the single GridFilter of the grid,
+     *   AND-ed with them; columns must be keys of $filterColumns;
+     * - order: [column, direction], the column must be a key of $orderColumns, otherwise $fallbackOrder is used (an
+     *   invalid direction means ASC); no order key, no ORDER BY;
+     * - limit: [start, count].
+     *
+     * @param array<string, string> $filterColumns
+     * @param array<string, string> $orderColumns
+     */
+    private static function applyGridReportOptions(
+        QueryBuilder $qb,
+        array $options,
+        array $filterColumns,
+        array $orderColumns,
+        string $fallbackOrder
+    ): void {
+        foreach (['where', 'order', 'limit'] as $key) {
+            if (isset($options[$key]) && \is_string($options[$key]) && '' !== trim($options[$key])) {
+                throw new InvalidArgumentException('The grid option "'.$key.'" is not an SQL fragment: use filters, search_filter, order and limit.');
+            }
+        }
+
+        $searchFilter = $options['search_filter'] ?? null;
+        if ($searchFilter instanceof GridFilter) {
+            GridFilterApplier::apply($qb, $searchFilter, $filterColumns, 'grid_search');
+        }
+        $groupOperator = 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
+        $predicates = [];
+        foreach (array_values((array) ($options['filters'] ?? [])) as $index => $filter) {
+            $predicate = GridFilterApplier::predicate($qb, $filter, $filterColumns, 'grid_rule_'.$index);
+            if (null !== $predicate) {
+                $predicates[] = $predicate;
+            }
+        }
+        if ([] !== $predicates) {
+            $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
+        }
+
+        if (\is_array($options['order'] ?? null)) {
+            $column = (string) ($options['order'][0] ?? '');
+            $direction = 'DESC' === strtoupper((string) ($options['order'][1] ?? '')) ? 'DESC' : 'ASC';
+            (new GridOrder(isset($orderColumns[$column]) ? $column : $fallbackOrder, $direction, $orderColumns))->apply($qb);
+        }
+
+        if (\is_array($options['limit'] ?? null)) {
+            $qb->setFirstResult(max(0, (int) ($options['limit'][0] ?? 0)))
+                ->setMaxResults(max(0, (int) ($options['limit'][1] ?? 0)));
+        }
+    }
+
+    /**
      * Gets the progress of the given session.
      *
      * @param int $sessionId
@@ -1336,40 +1407,24 @@ class SessionManager
         $courseEntity = api_get_course_entity((int) $course['real_id']);
         $courseRealId = (int) $course['real_id'];
         $wikiNodeId = (int) ($courseEntity?->getResourceNode()?->getId() ?? 0);
-        $where = ' WHERE s.c_id = '.$courseRealId.' AND s.status = '.(int) Session::STUDENT;
-
-        $limit = null;
-        if (!empty($options['limit'])) {
-            $limit = " LIMIT ".$options['limit'];
-        }
-
-        // The grid filter fragment is built by model.ajax.php: either bare ("1 = 1 AND (...)") or starting with AND.
-        $gridWhere = trim((string) ($options['where'] ?? ''));
-        if ('' !== $gridWhere) {
-            $where .= preg_match('/^(AND|OR)\b/i', $gridWhere) ? ' '.$gridWhere : ' AND ('.$gridWhere.')';
-        }
-
-        $order = null;
-        if (!empty($options['order'])) {
-            $order = " ORDER BY ".$options['order'];
-        }
-
+        $usersQuery = $connection->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.email', 's.c_id', 's.session_id')
+            ->from($session_course_user, 's')
+            ->innerJoin('s', $user, 'u', 'u.id = s.user_id')
+            ->where('s.c_id = :courseId')
+            ->andWhere('s.status = :status')
+            ->setParameter('courseId', $courseRealId)
+            ->setParameter('status', Session::STUDENT)
+        ;
         //TODO, fix create report without session
         if (!empty($sessionId)) {
-            $where .= ' AND s.session_id = '.$sessionId;
+            $usersQuery->andWhere('s.session_id = :sessionId')->setParameter('sessionId', $sessionId);
         }
-        $sql = "SELECT
-                    u.id as user_id, u.lastname, u.firstname, u.username,
-                    u.email, s.c_id, s.session_id
-                FROM $session_course_user s
-                INNER JOIN $user u ON u.id = s.user_id
-                $where $order $limit";
+        self::applyGridReportOptions($usersQuery, (array) $options, self::GRID_REPORT_USER_COLUMNS, self::GRID_REPORT_USER_COLUMNS, 'username');
 
-        // TODO(db-neutral): free-form jqGrid where/order/limit fragments built by model.ajax.php
-        $rs = Database::query($sql);
         $users = [];
         $table = [];
-        while ($user = Database::fetch_array($rs)) {
+        foreach ($usersQuery->executeQuery()->fetchAllAssociative() as $user) {
             $users[$user['user_id']] = $user;
         }
 
@@ -1717,34 +1772,38 @@ class SessionManager
             $is_western_name_order = api_is_western_name_order();
         }
 
-        $conditions = [];
+        $accessQuery = $connection->createQueryBuilder()
+            ->select('a.login_course_date', 'u.username')
+            ->from($track_e_course_access, 'a')
+            ->innerJoin('a', $user, 'u', 'a.user_id = u.id')
+            ->innerJoin('a', $course, 'c', 'a.c_id = c.id')
+        ;
+        //TODO add course name
+        if ($is_western_name_order) {
+            $accessQuery->addSelect('u.firstname', 'u.lastname');
+        } else {
+            $accessQuery->addSelect('u.lastname', 'u.firstname');
+        }
+        $accessQuery->addSelect('a.logout_course_date', 'a.counter', 'c.title', 'c.code', 'u.id AS user_id', 'a.session_id');
         if (!empty($sessionId)) {
-            $conditions[] = 'a.session_id = '.$sessionId;
+            $accessQuery->andWhere('a.session_id = :sessionId')->setParameter('sessionId', $sessionId);
         }
         if (!empty($courseId)) {
-            $conditions[] = 'c.id = '.$courseId;
+            $accessQuery->andWhere('c.id = :courseId')->setParameter('courseId', $courseId);
         }
         if (!empty($studentId)) {
-            $conditions[] = 'u.id = '.$studentId;
+            $accessQuery->andWhere('u.id = :studentId')->setParameter('studentId', $studentId);
         }
         if (!empty($profile)) {
-            $conditions[] = 'u.status = '.$profile;
+            $accessQuery->andWhere('u.status = :profile')->setParameter('profile', $profile);
         }
         $dateFormat = '/^\d{4}-\d{2}-\d{2}$/';
         if (preg_match($dateFormat, (string) $date_from) && preg_match($dateFormat, (string) $date_to)) {
-            $conditions[] = "a.login_course_date >= '$date_from 00:00:00' AND a.login_course_date <= '$date_to 23:59:59'";
-        }
-
-        // The grid filter fragment is built by model.ajax.php: either bare ("1 = 1 AND (...)") or starting with AND.
-        $gridWhere = trim((string) ($options['where'] ?? ''));
-        if ('' !== $gridWhere) {
-            $conditions[] = preg_match('/^(AND|OR)\b/i', $gridWhere) ? '1 = 1 '.$gridWhere : '('.$gridWhere.')';
-        }
-        $where = empty($conditions) ? '' : ' WHERE '.implode(' AND ', $conditions);
-
-        $limit = '';
-        if (!empty($options['limit']) && preg_match('/^\s*(\d+)\s*,\s*(\d+)\s*$/', (string) $options['limit'], $limitMatches)) {
-            $limit = ' LIMIT '.(int) $limitMatches[1].', '.(int) $limitMatches[2];
+            $accessQuery
+                ->andWhere('a.login_course_date >= :dateFrom AND a.login_course_date <= :dateTo')
+                ->setParameter('dateFrom', $date_from.' 00:00:00')
+                ->setParameter('dateTo', $date_to.' 23:59:59')
+            ;
         }
 
         // The grid sorts by the names of its columns, which are not all columns of the query.
@@ -1755,42 +1814,9 @@ class SessionManager
             'firstname' => 'u.firstname',
             'clicks' => 'a.counter',
         ];
-        $order = '';
-        if (!empty($options['order'])) {
-            $orderParts = preg_split('/\s+/', trim((string) $options['order']));
-            $orderColumn = $orderColumns[$orderParts[0]] ?? $orderColumns['logindate'];
-            $orderDirection = 'DESC' === strtoupper($orderParts[1] ?? '') ? 'DESC' : 'ASC';
-            $order = ' ORDER BY '.$orderColumn.' '.$orderDirection;
-        }
+        self::applyGridReportOptions($accessQuery, (array) $options, self::GRID_REPORT_USER_COLUMNS, $orderColumns, 'logindate');
 
-        //TODO add course name
-        $sql = "SELECT
-                a.login_course_date ,
-                u.username ,
-                ".($is_western_name_order ? "
-                    u.firstname,
-                    u.lastname,
-                    " : "
-                    u.lastname,
-                    u.firstname,
-                ")."
-                a.logout_course_date,
-                a.counter,
-                c.title,
-                c.code,
-                u.id as user_id,
-                a.session_id
-            FROM $track_e_course_access a
-            INNER JOIN $user u ON a.user_id = u.id
-            INNER JOIN $course c ON a.c_id = c.id
-            $where $order $limit";
-        // TODO(db-neutral): the grid filter fragment is SQL built by model.ajax.php
-        $result = Database::query($sql);
-
-        $data = [];
-        while ($user = Database::fetch_assoc($result)) {
-            $data[] = $user;
-        }
+        $data = $accessQuery->executeQuery()->fetchAllAssociative();
 
         $return = [];
         foreach ($data as $info) {

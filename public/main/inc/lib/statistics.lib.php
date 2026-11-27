@@ -16,6 +16,9 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Doctrine\DBAL\ParameterType;
 
 /**
@@ -1511,46 +1514,30 @@ class Statistics
     public static function printUsersNotLoggedInStats(): string
     {
         $totalLogin = [];
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $total = self::countUsers();
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        $scope = self::getAccessUrlReportScope();
+        $now = new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-        } else {
-            $table_url = '';
-            $where_url = '';
-        }
-        $now = api_get_utc_datetime();
-        $sql[get_lang('This day')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 1 DAY) >= '$now' $where_url";
-        $sql[get_lang('In the last 7 days')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 7 DAY) >= '$now' $where_url";
-        $sql[get_lang('In the last 31 days')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 31 DAY) >= '$now' $where_url";
-        $sql[sprintf(get_lang('Last %d months'), 6)] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 6 MONTH) >= '$now' $where_url";
-        $sql[get_lang('Never connected')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url WHERE 1=1 $where_url";
-        foreach ($sql as $index => $query) {
-            // TODO(db-neutral): DATE_ADD
-            $res = Database::query($query);
-            $obj = Database::fetch_object($res);
-            $r = $total - $obj->number;
+        // Each period is the span (counted back from now) in which a login still counts; null means any login.
+        $periods = [
+            get_lang('This day') => '-1 day',
+            get_lang('In the last 7 days') => '-7 days',
+            get_lang('In the last 31 days') => '-31 days',
+            sprintf(get_lang('Last %d months'), 6) => '-6 months',
+            get_lang('Never connected') => null,
+        ];
+        foreach ($periods as $index => $span) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('COUNT(DISTINCT l.login_user_id)')
+                ->from('track_e_login', 'l');
+            $scope->applyToLoginQuery($qb, 'l');
+            if (null !== $span) {
+                $qb
+                    ->andWhere('l.login_date >= :cutoff')
+                    ->setParameter('cutoff', (clone $now)->modify($span)->format('Y-m-d H:i:s'))
+                ;
+            }
+            $r = $total - (int) $qb->executeQuery()->fetchOne();
             $totalLogin[$index] = $r < 0 ? 0 : $r;
         }
 
@@ -3071,6 +3058,14 @@ class Statistics
         }
 
         return '<div class="ch-dups-actions">'.$toggleHtml.$unifyHtml.'</div>';
+    }
+
+    /**
+     * Multi-URL restriction applied to the report queries (does nothing on a single-URL platform).
+     */
+    private static function getAccessUrlReportScope(): AccessUrlReportScope
+    {
+        return new AccessUrlReportScope(Container::getAccessUrlUtil());
     }
 
     /**

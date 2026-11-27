@@ -457,4 +457,90 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         // "today" is [today 00:00:00, today 23:59:59]; the 2-day period is [today - 2 days 00:00:00, today 23:59:59]
         $this->assertSame(['1', '2', '3'], array_values($this->recentLoginRows(Statistics::printRecentLoginStats(false, 0, [1, 2]))));
     }
+
+    // ------------------------------------- family 2: logins by month/hour/day
+
+    /**
+     * @return array{0: array<string, string>, 1: array<string, string>} the "last logins" rows (empty for the month
+     *                                                                   report) and the "all logins" rows
+     */
+    private function loginStatTables(string $type): array
+    {
+        $tables = explode('<table', Statistics::printLoginStats($type));
+        array_shift($tables);
+        $parse = static function (string $table): array {
+            preg_match_all(
+                '#<td style="vertical-align:top;">(.*?)</td>\s*<td style="vertical-align:middle;">.*?</td>\s*<td class="text-end" style="vertical-align:top;">(.*?)</td>#s',
+                '<table'.$table,
+                $m
+            );
+            $rows = [];
+            foreach ($m[1] as $i => $label) {
+                $rows[trim(strip_tags($label))] = trim($m[2][$i]);
+            }
+
+            return $rows;
+        };
+
+        return 2 === \count($tables) ? [$parse($tables[0]), $parse($tables[1])] : [[], $parse($tables[0])];
+    }
+
+    public function testLoginStatsLastPeriodIsStrictlyAfterNowMinusOneDayOrWeek(): void
+    {
+        $u = $this->rawUser('ls');
+        // the hour report keeps the last day, the weekday report the last week; a 2 minute margin around each edge
+        $this->rawLogin($u, gmdate('Y-m-d H:i:s', strtotime('-1 day') + 120), null);  // 'H' of that time: in
+        $this->rawLogin($u, gmdate('Y-m-d H:i:s', strtotime('-1 day') - 120), null);  // out of the last day
+        $this->rawLogin($u, gmdate('Y-m-d H:i:s', strtotime('-7 days') + 120), null); // in the last week
+        $this->rawLogin($u, gmdate('Y-m-d H:i:s', strtotime('-7 days') - 120), null); // out of the last week
+
+        [$lastHours, $allHours] = $this->loginStatTables('hour');
+        $this->assertSame(4, array_sum(array_map('intval', $allHours)));
+        $this->assertSame(1, array_sum(array_map('intval', $lastHours)));
+
+        [$lastDays, $allDays] = $this->loginStatTables('day');
+        $this->assertSame(4, array_sum(array_map('intval', $allDays)));
+        $this->assertSame(3, array_sum(array_map('intval', $lastDays)));
+    }
+
+    public function testLoginStatsAreScopedToTheCurrentUrlForEveryReportWhenMultiUrl(): void
+    {
+        $second = $this->enableMultiUrl();
+        $mine = $this->rawUser('lsm1', 1);
+        $theirs = $this->rawUser('lsm2', $second);
+        $this->rawLogin($mine, '2002-03-05 09:05:00', null, 1);
+        $this->rawLogin($mine, '2002-03-05 09:06:00', null, null);
+        $this->rawLogin($mine, '2002-03-05 09:07:00', null, $second); // my user, recorded under another URL
+        $this->rawLogin($theirs, '2002-03-05 09:08:00', null);
+        $this->rawLogin($mine, gmdate('Y-m-d H:i:s', strtotime('-1 hour')), null);
+        $this->rawLogin($theirs, gmdate('Y-m-d H:i:s', strtotime('-1 hour')), null);
+
+        $months = api_get_months_long();
+        [, $all] = $this->loginStatTables('month');
+        $this->assertSame(2, (int) $all['2002 '.$months[2]]);
+        [$last, $all] = $this->loginStatTables('hour');
+        $this->assertSame(2, (int) $all['09']);
+        $this->assertSame(1, array_sum(array_map('intval', $last)));
+        [$last, $all] = $this->loginStatTables('day');
+        $this->assertSame(3, array_sum(array_map('intval', $all)));
+        $this->assertSame(1, array_sum(array_map('intval', $last)));
+    }
+
+    public function testLoginStatsOrderingOfEachReport(): void
+    {
+        $u = $this->rawUser('lo');
+        // 2002-03-04 is a Monday, 2002-03-10 a Sunday; hours 23, 02, 10
+        $this->rawLogin($u, '2002-03-04 23:10:00', null);
+        $this->rawLogin($u, '2002-03-10 02:10:00', null);
+        $this->rawLogin($u, '2002-02-27 10:10:00', null);
+
+        $months = api_get_months_long();
+        [, $all] = $this->loginStatTables('month');
+        $this->assertSame(['2002 '.$months[2], '2002 '.$months[1]], \array_slice(array_keys($all), -2), 'most recent month first');
+        [, $all] = $this->loginStatTables('hour');
+        $this->assertSame(['02', '10', '23'], array_map('strval', \array_slice(array_keys($all), -3)));
+        $days = api_get_week_days_long();
+        [, $all] = $this->loginStatTables('day');
+        $this->assertSame([$days[0], $days[1], $days[3]], \array_slice(array_keys($all), -3), 'Sunday (0), Monday (1), Wednesday (3)');
+    }
 }

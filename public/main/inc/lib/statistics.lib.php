@@ -624,84 +624,67 @@ class Statistics
      */
     public static function printLoginStats(string $type): string
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $table_url = null;
-        $where_url = null;
-        $now = api_get_utc_datetime();
-        $where_url_last = ' WHERE login_date > DATE_SUB("'.$now.'",INTERVAL 1 %s)';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " WHERE login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-            $where_url_last = ' AND login_date > DATE_SUB("'.$now.'",INTERVAL 1 %s)';
-        }
+        $connection = Database::getManager()->getConnection();
+        $dialect = ReportSqlDialect::fromConnection($connection);
+        $now = new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
 
         $period = get_lang('Month');
         $periodCollection = api_get_months_long();
-        $sql = "SELECT
-                DATE_FORMAT( login_date, '%Y-%m' ) AS stat_date ,
-                count( login_id ) AS number_of_logins
-                FROM $table $table_url $where_url
-                GROUP BY stat_date
-                ORDER BY login_date DESC";
-        $sql_last_x = null;
+        $format = '%Y-%m';
+        $direction = 'DESC';
+        $lastSpan = null;
 
         switch ($type) {
             case 'hour':
                 $period = get_lang('Hour');
-                $sql = "SELECT
-                          DATE_FORMAT( login_date, '%H') AS stat_date,
-                          count( login_id ) AS number_of_logins
-                        FROM $table $table_url $where_url
-                        GROUP BY stat_date
-                        ORDER BY stat_date ";
-                $sql_last_x = "SELECT
-                                DATE_FORMAT( login_date, '%H' ) AS stat_date,
-                                count( login_id ) AS number_of_logins
-                               FROM $table $table_url $where_url ".sprintf($where_url_last, 'DAY')."
-                               GROUP BY stat_date
-                               ORDER BY stat_date ";
+                $format = '%H';
+                $direction = 'ASC';
+                $lastSpan = '-1 day';
                 break;
             case 'day':
                 $periodCollection = api_get_week_days_long();
                 $period = get_lang('Day');
-                $sql = "SELECT DATE_FORMAT( login_date, '%w' ) AS stat_date ,
-                        count( login_id ) AS number_of_logins
-                        FROM  $table $table_url $where_url
-                        GROUP BY stat_date
-                        ORDER BY DATE_FORMAT( login_date, '%w' ) ";
-                $sql_last_x = "SELECT
-                                DATE_FORMAT( login_date, '%w' ) AS stat_date,
-                                count( login_id ) AS number_of_logins
-                               FROM $table $table_url $where_url ".sprintf($where_url_last, 'WEEK')."
-                               GROUP BY stat_date
-                               ORDER BY DATE_FORMAT( login_date, '%w' ) ";
+                $format = '%w';
+                $direction = 'ASC';
+                $lastSpan = '-1 week';
                 break;
         }
 
+        // Logins grouped by the formatted date (the GROUP BY uses the expression, not its alias), optionally only
+        // those strictly after "now minus the span".
+        $statDate = $dialect->dateFormat('l.login_date', $format);
+        $loginsPerPeriod = function (?string $span) use ($connection, $statDate, $direction, $now): array {
+            $qb = $connection->createQueryBuilder()
+                ->select($statDate.' AS stat_date', 'COUNT(l.login_id) AS number_of_logins')
+                ->from('track_e_login', 'l')
+                ->groupBy($statDate)
+                ->orderBy($statDate, $direction)
+            ;
+            self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
+            if (null !== $span) {
+                $qb
+                    ->andWhere('l.login_date > :cutoff')
+                    ->setParameter('cutoff', (clone $now)->modify($span)->format('Y-m-d H:i:s'))
+                ;
+            }
+
+            return $qb->executeQuery()->fetchAllAssociative();
+        };
+
         $content = '';
-        if ($sql_last_x) {
-            // TODO(db-neutral): DATE_FORMAT, DATE_SUB, GROUP BY on a SELECT alias
-            $res_last_x = Database::query($sql_last_x);
+        if (null !== $lastSpan) {
             $result_last_x = [];
-            while ($obj = Database::fetch_object($res_last_x)) {
-                $stat_date = ('day' === $type) ? $periodCollection[$obj->stat_date] : $obj->stat_date;
-                $result_last_x[$stat_date] = $obj->number_of_logins;
+            foreach ($loginsPerPeriod($lastSpan) as $obj) {
+                $stat_date = ('day' === $type) ? $periodCollection[$obj['stat_date']] : $obj['stat_date'];
+                $result_last_x[$stat_date] = $obj['number_of_logins'];
             }
             $content .= self::printStats(get_lang('Last logins').' ('.$period.')', $result_last_x, false);
             flush(); //flush web request at this point to see something already while the full data set is loading
             $content .= '<br />';
         }
-        // TODO(db-neutral): DATE_FORMAT, GROUP BY on a SELECT alias
-        $res = Database::query($sql);
         $result = [];
-        while ($obj = Database::fetch_object($res)) {
-            $stat_date = $obj->stat_date;
+        foreach ($loginsPerPeriod(null) as $obj) {
+            $stat_date = $obj['stat_date'];
             switch ($type) {
                 case 'month':
                     $stat_date = explode('-', $stat_date);
@@ -712,7 +695,7 @@ class Statistics
                     $stat_date = $periodCollection[$stat_date];
                     break;
             }
-            $result[$stat_date] = $obj->number_of_logins;
+            $result[$stat_date] = $obj['number_of_logins'];
         }
         $content .= self::printStats(get_lang('All logins').' ('.$period.')', $result, false);
 

@@ -173,7 +173,7 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
                 get_lang('This day') => (string) ($total - 1),
                 get_lang('In the last 7 days') => (string) ($total - 2),
                 get_lang('In the last 31 days') => (string) ($total - 3),
-                sprintf(get_lang('Last %d months'), 6) => (string) ($total - 5),
+                \sprintf(get_lang('Last %d months'), 6) => (string) ($total - 5),
                 get_lang('Never connected') => (string) ($total - 6),
             ],
             $rows
@@ -196,5 +196,36 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         // countUsers() is scoped too: +2 users of the URL (nm3, nm4) ... and only nm1's login counts
         $this->assertSame((int) $base[get_lang('This day')] + 2 - 1, (int) $rows[get_lang('This day')]);
         $this->assertSame((int) $base[get_lang('Never connected')] + 2 - 1, (int) $rows[get_lang('Never connected')]);
+    }
+
+    // ----------------------------------------- family 7: new user registrations
+
+    /**
+     * The expected values come from the raw MySQL statement the report used before the migration.
+     */
+    public function testNewUserRegistrationsMatchTheOriginalGroupBySql(): void
+    {
+        foreach (['2012-03-01 00:00:00', '2012-03-01 23:59:59', '2012-03-02 00:00:00', '2012-03-04 08:00:00', '2012-03-10 10:00:00', '2012-03-03 23:00:00'] as $i => $at) {
+            $this->rawUser('nr'.$i, 1, $at);
+        }
+
+        foreach ([
+            ['2012-03-01 00:00:00', '2012-03-05 00:00:00'],
+            ['2012-03-01', '2012-03-02'],      // date-only bounds: the end day counts from its midnight only
+            ['2012-03-02 00:00:00', '2012-03-02 00:00:00'],
+            ['2012-04-01 00:00:00', '2012-04-02 00:00:00'],
+        ] as [$from, $to]) {
+            $expected = $this->conn()->fetchAllAssociative(
+                "SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS reg_date, COUNT(*) AS user_count
+                 FROM user WHERE created_at BETWEEN ? AND ? GROUP BY reg_date ORDER BY reg_date",
+                [$from, $to]
+            );
+            $expected = array_map(static fn (array $r): array => ['date' => $r['reg_date'], 'count' => (int) $r['user_count']], $expected);
+            $this->assertSame($expected, Statistics::getNewUserRegistrations($from, $to), "$from - $to");
+        }
+        $this->assertSame(
+            [['date' => '2012-03-01', 'count' => 2], ['date' => '2012-03-02', 'count' => 1], ['date' => '2012-03-03', 'count' => 1], ['date' => '2012-03-04', 'count' => 1]],
+            Statistics::getNewUserRegistrations('2012-03-01 00:00:00', '2012-03-05 00:00:00')
+        );
     }
 }

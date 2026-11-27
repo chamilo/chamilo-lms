@@ -2100,19 +2100,28 @@ class Statistics
      */
     public static function getNewUserRegistrations(string $startDate, string $endDate): array
     {
-        $startDate = Database::escape_string($startDate);
-        $endDate = Database::escape_string($endDate);
-        $sql = "SELECT DATE_FORMAT(created_at, '%Y-%m-%d') as reg_date, COUNT(*) as user_count
-            FROM user
-            WHERE created_at BETWEEN '$startDate' AND '$endDate'
-            GROUP BY reg_date";
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.createdAt AS createdAt')
+            ->from(User::class, 'u')
+            ->where('u.createdAt BETWEEN :startDate AND :endDate')
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate)
+            ->getQuery()
+            ->getScalarResult()
+        ;
 
-        // TODO(db-neutral): DATE_FORMAT, GROUP BY on a SELECT alias
-        $result = Database::query($sql);
+        $perDay = [];
+        foreach ($rows as $row) {
+            $day = $row['createdAt'] instanceof DateTimeInterface
+                ? $row['createdAt']->format('Y-m-d')
+                : substr((string) $row['createdAt'], 0, 10);
+            $perDay[$day] = ($perDay[$day] ?? 0) + 1;
+        }
+        ksort($perDay);
+
         $data = [];
-        while ($row = Database::fetch_array($result)) {
-            $userCount = is_numeric($row['user_count']) ? (int) $row['user_count'] : 0;
-            $data[] = ['date' => $row['reg_date'], 'count' => $userCount];
+        foreach ($perDay as $day => $userCount) {
+            $data[] = ['date' => (string) $day, 'count' => $userCount];
         }
 
         return $data;

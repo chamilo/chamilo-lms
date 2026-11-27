@@ -228,4 +228,32 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
             Statistics::getNewUserRegistrations('2012-03-01 00:00:00', '2012-03-05 00:00:00')
         );
     }
+
+    // ------------------------------------------ family 8: sessions by duration
+
+    public function testSessionsByDurationNegativeLengthFallsInTheFirstBucketAndBoundsAreInclusive(): void
+    {
+        $u = $this->rawUser('sn');
+        $this->rawLogin($u, '2012-08-10 10:00:00', '2012-08-10 09:00:00'); // logout before login: -3600 s
+        $this->rawLogin($u, '2012-08-10 00:00:00', '2012-08-10 00:10:01'); // login at the lower bound: 601 s
+        $this->rawLogin($u, '2012-08-11 10:00:00', '2012-08-11 23:59:59'); // logout at the upper bound: 50399 s
+        $this->rawLogin($u, '2012-08-11 10:00:00', '2012-08-12 00:00:00'); // logout after the upper bound
+        $this->rawLogin($u, '2012-08-09 23:59:59', '2012-08-10 10:00:00'); // login before the lower bound
+
+        $this->assertSame(
+            ['0' => 1, '5' => 0, '10' => 1, '15' => 0, '30' => 0, '60' => 1],
+            Statistics::getSessionsByDuration('2012-08-10', '2012-08-11')
+        );
+    }
+
+    public function testSessionsByDurationIgnoresLoginsRecordedUnderAnotherUrlWhenMultiUrl(): void
+    {
+        $second = $this->enableMultiUrl();
+        $u = $this->rawUser('sm', 1);
+        $this->rawLogin($u, '2012-08-10 10:00:00', '2012-08-10 10:20:00', 1);
+        $this->rawLogin($u, '2012-08-10 10:00:00', '2012-08-10 10:20:00', null);
+        $this->rawLogin($u, '2012-08-10 10:00:00', '2012-08-10 10:20:00', $second);
+
+        $this->assertSame(2, Statistics::getSessionsByDuration('2012-08-10', '2012-08-10')['15']);
+    }
 }

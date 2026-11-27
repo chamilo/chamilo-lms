@@ -2291,40 +2291,32 @@ class Statistics
             '60' => 0,
         ];
         if (!empty($dateFrom) && !empty($dateUntil)) {
-            $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-            $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $urlId = api_get_current_access_url_id();
-            $tableUrl = '';
-            $whereUrl = '';
             $dateFrom = api_get_utc_datetime("$dateFrom 00:00:00");
             $dateUntil = api_get_utc_datetime("$dateUntil 23:59:59");
-            $accessUrlUtil = Container::getAccessUrlUtil();
 
-            if ($accessUrlUtil->isMultiple()) {
-                $accessUrl = $accessUrlUtil->getCurrent();
-                $urlId = $accessUrl->getId();
-                $tableUrl = ", $accessUrlRelUserTable";
-                $whereUrl = " AND login_user_id = user_id AND $accessUrlRelUserTable.access_url_id = $urlId AND "
-                    .Tracking::getLoginAccessUrlCondition($table);
-            }
-            $sql = "SELECT login_id, TIMESTAMPDIFF(SECOND, login_date, logout_date) AS duration
-            FROM $table $tableUrl
-            WHERE login_date >= '$dateFrom'
-            AND logout_date <= '$dateUntil'
-            $whereUrl
-            ";
-            // TODO(db-neutral): TIMESTAMPDIFF
-            $res = Database::query($sql);
-            while ($session = Database::fetch_array($res)) {
-                if ($session['duration'] > 3600) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('l.login_id', 'l.login_date', 'l.logout_date')
+                ->from('track_e_login', 'l')
+                ->where('l.login_date >= :dateFrom')
+                ->andWhere('l.logout_date <= :dateUntil')
+                ->setParameter('dateFrom', $dateFrom)
+                ->setParameter('dateUntil', $dateUntil)
+            ;
+            self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
+
+            $utc = new DateTimeZone('UTC');
+            foreach ($qb->executeQuery()->fetchAllAssociative() as $session) {
+                $duration = (new DateTimeImmutable($session['logout_date'], $utc))->getTimestamp()
+                    - (new DateTimeImmutable($session['login_date'], $utc))->getTimestamp();
+                if ($duration > 3600) {
                     $results['60']++;
-                } elseif ($session['duration'] > 1800) {
+                } elseif ($duration > 1800) {
                     $results['30']++;
-                } elseif ($session['duration'] > 900) {
+                } elseif ($duration > 900) {
                     $results['15']++;
-                } elseif ($session['duration'] > 600) {
+                } elseif ($duration > 600) {
                     $results['10']++;
-                } elseif ($session['duration'] > 300) {
+                } elseif ($duration > 300) {
                     $results['5']++;
                 } else {
                     $results['0']++;

@@ -1956,41 +1956,33 @@ class Statistics
             return [];
         }
 
-        $tblUser = Database::get_main_table(TABLE_MAIN_USER);
-        $tblLogin = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $urlJoin = '';
-        $urlWhere = '';
+        $connection = Database::getManager()->getConnection();
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection($connection),
+            'l.login_date',
+            'l.logout_date',
+            $maxSeconds
+        );
 
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        $qb = $connection->createQueryBuilder()
+            ->select('u.id', 'u.firstname', 'u.lastname', 'u.username', 'SUM('.$durationSql.') AS time_count')
+            ->from('user', 'u')
+            ->innerJoin('u', 'track_e_login', 'l', 'u.id = l.login_user_id')
+            ->where('u.active <> :softDeleted')
+            ->andWhere('l.login_date BETWEEN :startDate AND :endDate')
+            ->groupBy('u.id')
+            ->orderBy('u.id')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate)
+        ;
+        $scope = self::getAccessUrlReportScope();
+        $scope->applyToUserQuery($qb, 'u', 'au');
+        $scope->applyLoginAccessUrlCondition($qb, 'l');
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $tblUrlUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        return $qb->executeQuery()->fetchAllAssociative();
 
-            $urlJoin = "INNER JOIN $tblUrlUser au ON u.id = au.user_id";
-            $urlWhere = "AND au.access_url_id = $urlId AND ".Tracking::getLoginAccessUrlCondition('l');
-        }
-
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('l.login_date', 'l.logout_date', $maxSeconds);
-        $sql = "SELECT u.id,
-                    u.firstname,
-                    u.lastname,
-                    u.username,
-                    SUM($durationSql) AS time_count
-                FROM $tblUser u
-                INNER JOIN $tblLogin l
-                ON u.id = l.login_user_id
-                $urlJoin
-                WHERE u.active <> ".USER_SOFT_DELETED." AND l.login_date BETWEEN '$startDate' AND '$endDate'
-                $urlWhere
-                GROUP BY u.id";
-
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment spliced into the query
-        $stmt = Database::query($sql);
-
-        return Database::store_result($stmt, 'ASSOC');
     }
 
     /**

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
@@ -595,5 +596,64 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         $this->setPicture($this->rawUser('upm4', 1), null);
 
         $this->assertSame([$no + 1, $yes + 1], $this->pictureCounts());
+    }
+
+    // -------------------------------------------- family 6: time per user
+
+    /**
+     * @return array<int, array<string, mixed>> rows of getLoginsByDate() by user id
+     */
+    private function loginsByUser(string $from, string $to): array
+    {
+        $byId = [];
+        foreach (Statistics::getLoginsByDate($from, $to) as $row) {
+            $byId[(int) $row['id']] = $row;
+        }
+
+        return $byId;
+    }
+
+    public function testLoginsByDateCapsEachSessionAndIgnoresNegativeOnes(): void
+    {
+        $max = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $a = $this->rawUser('tl1');
+        $b = $this->rawUser('tl2');
+        $this->rawLogin($a, '2012-06-01 00:00:00', gmdate('Y-m-d H:i:s', strtotime('2012-06-01 00:00:00 UTC') + $max + 5000)); // capped
+        $this->rawLogin($a, '2012-06-02 00:00:00', '2012-06-02 00:01:00'); // 60
+        $this->rawLogin($b, '2012-06-03 10:00:00', '2012-06-03 09:00:00'); // negative: 0
+        $this->rawLogin($b, '2012-06-03 10:00:00', '2012-06-03 10:00:00'); // zero
+
+        $rows = $this->loginsByUser('2012-06-01', '2012-06-30');
+        $this->assertSame((string) ($max + 60), (string) $rows[$a]['time_count']);
+        $this->assertSame('0', (string) $rows[$b]['time_count']);
+        $this->assertSame(['id', 'firstname', 'lastname', 'username', 'time_count'], array_keys($rows[$a]));
+        $this->assertSame([$a, $b], array_map('intval', array_column(Statistics::getLoginsByDate('2012-06-01', '2012-06-30'), 'id')), 'ordered by user id');
+    }
+
+    public function testLoginsByDateInMultiUrlNeedsTheUserInTheUrlAndTheLoginRowOfTheUrlOrWithoutOne(): void
+    {
+        $second = $this->enableMultiUrl();
+        $mine = $this->rawUser('tlm1', 1);
+        $theirs = $this->rawUser('tlm2', $second);
+        $this->rawLogin($mine, '2012-06-01 10:00:00', '2012-06-01 10:01:00', 1);        // 60
+        $this->rawLogin($mine, '2012-06-01 11:00:00', '2012-06-01 11:02:00', null);     // 120: row without URL counts
+        $this->rawLogin($mine, '2012-06-01 12:00:00', '2012-06-01 12:04:00', $second);  // recorded under another URL
+        $this->rawLogin($theirs, '2012-06-01 10:00:00', '2012-06-01 10:01:00', 1);
+
+        $rows = $this->loginsByUser('2012-06-01', '2012-06-01');
+        $this->assertSame([$mine], array_keys($rows));
+        $this->assertSame('180', (string) $rows[$mine]['time_count']);
+    }
+
+    public function testLoginsByDateRangeUsesTheWholeLastDay(): void
+    {
+        $a = $this->rawUser('tlr');
+        $this->rawLogin($a, '2012-06-30 23:59:59', '2012-06-30 23:59:59');
+        $this->rawLogin($a, '2012-07-01 00:00:00', '2012-07-01 00:01:00');
+        $this->rawLogin($a, '2012-05-31 23:59:59', '2012-06-01 00:01:00');
+
+        $this->assertSame([$a], array_keys($this->loginsByUser('2012-06-01', '2012-06-30')));
+        $this->assertSame([], $this->loginsByUser('2012-08-01', '2012-08-02'));
+        $this->assertSame('0', (string) $this->loginsByUser('2012-06-30', '2012-06-30')[$a]['time_count']);
     }
 }

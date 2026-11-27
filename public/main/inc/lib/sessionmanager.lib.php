@@ -4620,66 +4620,52 @@ class SessionManager
         $keyword = ''
     ) {
         if (empty($sessionId)) {
-            $sessionsSQL = self::get_sessions_followed_by_drh(
-                $userId,
-                null,
-                null,
-                null,
-                true,
-                true
+            $sessionIds = array_map(
+                'intval',
+                array_keys(
+                    self::get_sessions_followed_by_drh($userId, null, null, false, true)
+                )
             );
         } else {
-            $sessionsSQL = intval($sessionId);
+            $sessionIds = [(int) $sessionId];
         }
 
-        $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tbl_language = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $tbl_session_rel_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
+        // A user who follows no session must see no course: never drop the session condition.
+        if (empty($sessionIds)) {
+            return $getCount ? 0 : [];
+        }
+
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->from('course', 'c')
+            ->innerJoin('c', 'language', 'language', 'language.id = c.language_id')
+            ->innerJoin('c', 'session_rel_course', 'src', 'c.id = src.c_id')
+            ->where('src.session_id IN (:sessionIds)')
+            ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER);
 
         if ($getCount) {
-            $select = "SELECT COUNT(DISTINCT(c.code)) as count ";
+            $qb->select('COUNT(DISTINCT(c.code)) AS count');
         } else {
-            $select = "SELECT DISTINCT c.*, language.isocode AS course_language ";
+            $qb->select('DISTINCT c.*', 'language.isocode AS course_language');
         }
 
-        $keywordCondition = null;
         if (!empty($keyword)) {
-            $keyword = Database::escape_string($keyword);
-            $keywordCondition = " AND (c.code LIKE '%$keyword%' OR c.title LIKE '%$keyword%' ) ";
+            $qb->andWhere('(c.code LIKE :keyword OR c.title LIKE :keyword)')
+                ->setParameter('keyword', '%'.$keyword.'%');
         }
 
-        // Select the courses
-        $sql = "$select
-                FROM $tbl_course c
-                INNER JOIN $tbl_language language ON language.id = c.language_id
-                INNER JOIN $tbl_session_rel_course src
-                ON c.id = src.c_id
-		        WHERE
-		            src.session_id IN ($sessionsSQL)
-		            $keywordCondition
-		        ";
-        // TODO(db-neutral): the session filter is an SQL sub-select string built by get_sessions_followed_by_drh()
         if ($getCount) {
-            $result = Database::query($sql);
-            $row = Database::fetch_assoc($result);
+            $row = $qb->executeQuery()->fetchAssociative();
 
             return $row['count'];
         }
 
         if (isset($from) && isset($limit)) {
-            $from = intval($from);
-            $limit = intval($limit);
-            $sql .= " LIMIT $from, $limit";
+            $qb->setFirstResult((int) $from)->setMaxResults((int) $limit);
         }
 
-        $result = Database::query($sql);
-        $num_rows = Database::num_rows($result);
         $courses = [];
-
-        if ($num_rows > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $courses[$row['id']] = $row;
-            }
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
+            $courses[$row['id']] = $row;
         }
 
         return $courses;

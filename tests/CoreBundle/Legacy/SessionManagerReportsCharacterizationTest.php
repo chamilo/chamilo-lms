@@ -317,6 +317,11 @@ class SessionManagerReportsCharacterizationTest extends AbstractApiTest
         $this->assertSame([$c2], array_keys(SessionManager::getAllCoursesFollowedByUser($hrm, $s2, null, null, null, null, false, 'fc_two')));
         $this->assertSame(1, (int) SessionManager::getAllCoursesFollowedByUser($hrm, $s2, null, null, null, null, true, 'fc_two'));
         $this->assertCount(1, SessionManager::getAllCoursesFollowedByUser($hrm, null, 0, 1));
+
+        // The keyword is looked up in the code AND in the title, each on its own.
+        $this->conn()->executeStatement('UPDATE course SET title = ? WHERE id = ?', ['onlytitlezebra', $c1]);
+        $this->assertSame([$c1], array_keys(SessionManager::getAllCoursesFollowedByUser($hrm, null, null, null, null, null, false, 'onlytitlezebra')));
+        $this->assertSame([$c1], array_keys(SessionManager::getAllCoursesFollowedByUser($hrm, null, null, null, null, null, false, 'FC_ONE_'.getmypid())));
     }
 
     public function testCoursesFollowedByAnHrManagerWithoutSessionsAreEmpty(): void

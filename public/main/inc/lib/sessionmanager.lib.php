@@ -29,6 +29,7 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Query\QueryBuilder;
 use ExtraField as ExtraFieldModel;
 use Monolog\Logger;
 
@@ -7089,55 +7090,32 @@ class SessionManager
                 $column = 'u.firstname';
             }
         }
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $tbl_course_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-        $tbl_session_rel_course_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
         $direction = in_array(strtolower($direction), ['asc', 'desc']) ? $direction : 'asc';
-        $column = Database::escape_string($column);
 
         $urlId = api_get_current_access_url_id();
 
-        $sessionConditions = '';
-        $courseConditions = '';
-        $userConditions = ' AND u.active <> '.USER_SOFT_DELETED.' ';
-
-        if (isset($active)) {
-            $active = (int) $active;
-            $userConditions .= " AND u.active = $active";
-        }
+        $sessionIds = null;
+        $courseIds = null;
+        $userIds = null;
 
         $courseList = CourseManager::get_courses_followed_by_drh($userId, DRH);
         if (!empty($courseList)) {
-            $courseIdList = array_column($courseList, 'id');
-            $courseConditions = ' AND c.id IN ("'.implode('","', $courseIdList).'")';
+            $courseIds = array_map('intval', array_column($courseList, 'id'));
         }
-
-        $userConditionsFromDrh = '';
 
         // Classic DRH
         if (empty($studentIdList)) {
-            $studentListSql = UserManager::get_users_followed_by_drh(
+            $studentListFollowed = UserManager::get_users_followed_by_drh(
                 $userId,
                 $filterByStatus,
                 true,
                 false
             );
-            if (!empty($studentListSql)) {
-                $studentIdList = array_keys($studentListSql);
-                $studentListSql = "'".implode("','", $studentIdList)."'";
+            if (!empty($studentListFollowed)) {
+                $userIds = array_map('intval', array_keys($studentListFollowed));
             }
         } else {
-            $studentIdList = array_map('intval', $studentIdList);
-            $studentListSql = "'".implode("','", $studentIdList)."'";
-        }
-        if (!empty($studentListSql)) {
-            $userConditionsFromDrh = " AND u.id IN ($studentListSql) ";
+            $userIds = array_map('intval', $studentIdList);
         }
 
         switch ($status) {
@@ -7161,132 +7139,145 @@ class SessionManager
                 }
 
                 if (!empty($sessionIdList)) {
-                    $sessionIdList = array_map('intval', $sessionIdList);
-                    $sessionsListSql = "'".implode("','", $sessionIdList)."'";
-                    $sessionConditions = " AND s.id IN ($sessionsListSql) ";
+                    $sessionIds = array_map('intval', $sessionIdList);
                 }
 
                 break;
             case 'teacher':
             case 'session_admin':
-                $generalCoachedSessions = array_map(
+                $sessionIds = array_map(
                     fn(Session $session) => $session->getId(),
                     api_get_user_entity($userId)->getSessionsAsGeneralCoach()
                 );
-
-                $sessionConditions = " AND s.IN (".implode(',', $generalCoachedSessions).") ";
-                $userConditionsFromDrh = '';
+                $userIds = null;
                 break;
         }
 
-        $select = 'SELECT DISTINCT u.*, u.id as user_id';
-        $masterSelect = 'SELECT DISTINCT id, id as user_id FROM ';
+        $connection = Container::getEntityManager()->getConnection();
 
-        if ($getCount) {
-            $select = 'SELECT DISTINCT u.id, u.id as user_id';
-            $masterSelect = 'SELECT COUNT(DISTINCT(id)) as count FROM ';
-        }
+        // Conditions on the user, shared by the three selects. The two zero-date tests of the last connection
+        // were redundant (a zero date is lower than any date), so they are no longer written.
+        $applyUserConditions = function (QueryBuilder $qb) use ($active, $filterByStatus, $lastConnectionDate, $keyword): void {
+            $qb->andWhere('u.active <> :softDeleted')
+                ->setParameter('softDeleted', USER_SOFT_DELETED);
 
-        if (!empty($filterByStatus)) {
-            $userConditions .= " AND u.status = $filterByStatus";
-        }
-
-        if (!empty($lastConnectionDate)) {
-            $lastConnectionDate = Database::escape_string($lastConnectionDate);
-            $userConditions .= " AND (
-            u.last_login IS NULL OR
-            CAST(u.last_login AS CHAR(20)) = '0000-00-00 00:00:00' OR
-            CAST(u.last_login AS CHAR(20)) = '0000-00-00' OR
-            u.last_login <= '$lastConnectionDate'
-        ) ";
-        }
-
-        if (!empty($keyword)) {
-            $keyword = Database::escape_string($keyword);
-            $userConditions .= " AND (
-                u.username LIKE '%$keyword%' OR
-                u.firstname LIKE '%$keyword%' OR
-                u.lastname LIKE '%$keyword%' OR
-                u.official_code LIKE '%$keyword%' OR
-                u.email LIKE '%$keyword%'
-            )";
-        }
-
-        $where = " WHERE
-                   access_url_id = $urlId
-                   $userConditions
-        ";
-
-        $userUnion = '';
-        if (!empty($userConditionsFromDrh)) {
-            $userUnion = "
-            UNION (
-                $select
-                FROM $tbl_user u
-                INNER JOIN $tbl_user_rel_access_url url
-                ON (url.user_id = u.id)
-                $where
-                $userConditionsFromDrh
-            )";
-        }
-
-        $sql = "$masterSelect (
-                ($select
-                FROM $tbl_session s
-                    INNER JOIN $tbl_session_rel_access_url url
-                    ON (url.session_id = s.id)
-                    INNER JOIN $tbl_session_rel_course_rel_user su
-                    ON (s.id = su.session_id)
-                    INNER JOIN $tbl_user u
-                    ON (u.id = su.user_id)
-                    $where
-                    $sessionConditions
-                    $userConditionsFromDrh
-                ) UNION (
-                    $select
-                    FROM $tbl_course c
-                    INNER JOIN $tbl_course_rel_access_url url
-                    ON (url.c_id = c.id)
-                    INNER JOIN $tbl_course_user cu
-                    ON (cu.c_id = c.id)
-                    INNER JOIN $tbl_user u
-                    ON (u.id = cu.user_id)
-                    $where
-                    $courseConditions
-                    $userConditionsFromDrh
-                ) $userUnion
-                ) as t1
-                ";
-
-        if ($getCount) {
-            // TODO(db-neutral): UNION and SQL fragments built by the caller; not pinned by a test
-            $result = Database::query($sql);
-
-            $count = 0;
-            if (Database::num_rows($result)) {
-                $rows = Database::fetch_array($result);
-                $count = $rows['count'];
+            if (isset($active)) {
+                $qb->andWhere('u.active = :active')
+                    ->setParameter('active', (int) $active);
             }
 
-            return $count;
+            if (!empty($filterByStatus)) {
+                $qb->andWhere('u.status = :userStatus')
+                    ->setParameter('userStatus', $filterByStatus);
+            }
+
+            if (!empty($lastConnectionDate)) {
+                $qb->andWhere('(u.last_login IS NULL OR u.last_login <= :lastConnectionDate)')
+                    ->setParameter('lastConnectionDate', $lastConnectionDate);
+            }
+
+            if (!empty($keyword)) {
+                $qb->andWhere(
+                    '(u.username LIKE :keyword OR u.firstname LIKE :keyword OR u.lastname LIKE :keyword'
+                    .' OR u.official_code LIKE :keyword OR u.email LIKE :keyword)'
+                )->setParameter('keyword', '%'.$keyword.'%');
+            }
+        };
+
+        $newSelect = function () use ($connection, $applyUserConditions): QueryBuilder {
+            $qb = $connection->createQueryBuilder()->select('DISTINCT u.id')->from('user', 'u');
+            $applyUserConditions($qb);
+
+            return $qb;
+        };
+
+        // The three selects of the former UNION: they are run apart and merged (without duplicates) here.
+        $selects = [];
+
+        // An empty list of sessions (general coach without any session) selects nobody in this branch.
+        if (null === $sessionIds || !empty($sessionIds)) {
+            $qb = $newSelect()
+                ->innerJoin('u', 'session_rel_course_rel_user', 'su', 'u.id = su.user_id')
+                ->innerJoin('su', 'session', 's', 's.id = su.session_id')
+                ->innerJoin('s', 'access_url_rel_session', 'url', 'url.session_id = s.id')
+                ->andWhere('url.access_url_id = :urlId')
+                ->setParameter('urlId', $urlId);
+            if (!empty($sessionIds)) {
+                $qb->andWhere('s.id IN (:sessionIds)')
+                    ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER);
+            }
+            if (!empty($userIds)) {
+                $qb->andWhere('u.id IN (:userIds)')
+                    ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER);
+            }
+            $selects[] = $qb;
         }
 
-        if (!empty($column) && !empty($direction)) {
-            $column = str_replace('u.', '', $column);
-            $sql .= " ORDER BY `$column` $direction ";
+        $qb = $newSelect()
+            ->innerJoin('u', 'course_rel_user', 'cu', 'u.id = cu.user_id')
+            ->innerJoin('cu', 'course', 'c', 'cu.c_id = c.id')
+            ->innerJoin('c', 'access_url_rel_course', 'url', 'url.c_id = c.id')
+            ->andWhere('url.access_url_id = :urlId')
+            ->setParameter('urlId', $urlId);
+        if (!empty($courseIds)) {
+            $qb->andWhere('c.id IN (:courseIds)')
+                ->setParameter('courseIds', $courseIds, ArrayParameterType::INTEGER);
+        }
+        if (!empty($userIds)) {
+            $qb->andWhere('u.id IN (:userIds)')
+                ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER);
+        }
+        $selects[] = $qb;
+
+        // The followed students themselves, even when they are in no session nor course.
+        if (!empty($userIds)) {
+            $selects[] = $newSelect()
+                ->innerJoin('u', 'access_url_rel_user', 'url', 'url.user_id = u.id')
+                ->andWhere('url.access_url_id = :urlId')
+                ->setParameter('urlId', $urlId)
+                ->andWhere('u.id IN (:userIds)')
+                ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER);
         }
 
-        $limitCondition = '';
+        $found = [];
+        foreach ($selects as $select) {
+            foreach ($select->executeQuery()->fetchFirstColumn() as $id) {
+                $found[(int) $id] = true;
+            }
+        }
+        $found = array_keys($found);
+
+        if ($getCount) {
+            return count($found);
+        }
+
+        if (empty($found)) {
+            return [];
+        }
+
+        // Allowlist for the sort: any column of the user table ("u." prefix and "user_id" alias accepted).
+        $column = preg_replace('/^u\./', '', (string) $column);
+        if ('user_id' === $column) {
+            $column = 'id';
+        }
+        $userColumns = Container::getEntityManager()->getClassMetadata(User::class)->getColumnNames();
+        if (!in_array($column, $userColumns, true)) {
+            $column = api_is_western_name_order() ? 'firstname' : 'lastname';
+        }
+
+        $qb = $connection->createQueryBuilder()
+            ->select('u.id AS id', 'u.id AS user_id')
+            ->from('user', 'u')
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $found, ArrayParameterType::INTEGER)
+            ->orderBy('u.'.$column, $direction)
+            ->addOrderBy('u.id', 'ASC');
+
         if (isset($from) && isset($numberItems)) {
-            $from = (int) $from;
-            $numberItems = (int) $numberItems;
-            $limitCondition = "LIMIT $from, $numberItems";
+            $qb->setFirstResult((int) $from)->setMaxResults((int) $numberItems);
         }
 
-        $sql .= $limitCondition;
-        $result = Database::query($sql);
-
-        return Database::store_result($result);
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     /**

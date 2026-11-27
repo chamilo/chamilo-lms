@@ -30,7 +30,9 @@ final class SessionManagerTier3dCharacterizationTest extends AbstractApiTest
 
     private int $seq = 0;
 
-    /** @var array<string, int> */
+    /**
+     * @var array<string, int>
+     */
     private array $ids = [];
 
     protected function setUp(): void

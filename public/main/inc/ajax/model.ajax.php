@@ -6,6 +6,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
 
@@ -229,6 +230,55 @@ function getWhereClause($col, $oper, $val)
     $val = Database::escape_string($val);
 
     return " $col {$ops[$oper]} '$val' ";
+}
+
+/**
+ * The search rules of the usergroup grid as structured filters (no SQL): the same rules getWhereClause() turned into
+ * SQL for the other grids. Returns [rules, group operator, single search rule]; the rules are joined by the group
+ * operator and the single search rule is AND-ed with them, as in the legacy " 1 = 1 AND ( (search) AND (rules) )".
+ *
+ * @return array{0: GridFilter[], 1: string, 2: GridFilter|null}
+ */
+function getUserGroupGridFilters(): array
+{
+    $search = $_REQUEST['_search'] ?? false;
+    $forceSearch = $_REQUEST['_force_search'] ?? false;
+    if (!empty($search)) {
+        $search = 'true';
+    }
+    if (!(($search || $forceSearch) && 'false' !== $search)) {
+        return [[], 'AND', null];
+    }
+
+    $clean = static fn ($field): string => preg_replace('/[^a-zA-Z0-9_.]/', '', (string) $field);
+    $searchFilter = null;
+    $searchField = $clean($_REQUEST['searchField'] ?? '');
+    if ('' !== $searchField) {
+        $searchFilter = new GridFilter(
+            $searchField,
+            (string) ($_REQUEST['searchOper'] ?? ''),
+            (string) ($_REQUEST['searchString'] ?? '')
+        );
+    }
+
+    $filters = isset($_REQUEST['filters']) && !is_array($_REQUEST['filters']) ? json_decode((string) $_REQUEST['filters']) : false;
+    if (isset($_REQUEST['filters2']) && !is_array($_REQUEST['filters2'])) {
+        $filters = json_decode((string) $_REQUEST['filters2']);
+    }
+    $rules = [];
+    $groupOperator = 'AND';
+    if (is_object($filters)) {
+        $groupOperator = isset($filters->groupOp) && 'OR' === strtoupper((string) $filters->groupOp) ? 'OR' : 'AND';
+        foreach (is_array($filters->rules ?? null) ? $filters->rules : [] as $rule) {
+            $field = is_object($rule) ? $clean($rule->field ?? '') : '';
+            if ('' === $field) {
+                continue;
+            }
+            $rules[] = new GridFilter($field, (string) ($rule->op ?? ''), (string) ($rule->data ?? ''));
+        }
+    }
+
+    return [$rules, $groupOperator, $searchFilter];
 }
 
 // If there is no search request sent by jqgrid, $where should be empty
@@ -1078,7 +1128,8 @@ switch ($action) {
         session_write_close();
         $obj = new UserGroupModel();
         $obj->protectScript();
-        $count = $obj->get_count($whereCondition);
+        [$gridFilters, $gridGroupOperator, $gridSearchFilter] = getUserGroupGridFilters();
+        $count = $obj->get_count($gridFilters, $gridGroupOperator, $gridSearchFilter);
         break;
     case 'get_usergroups_teacher':
         // Close the session as we don't need it any further
@@ -2424,7 +2475,8 @@ switch ($action) {
         $obj->protectScript();
         $columns = ['title', 'users', 'courses', 'sessions', 'group_type', 'actions'];
         $sidx = in_array($sidx, $columns) ? $sidx : 'title';
-        $result = $obj->getUsergroupsPagination($sidx, $sord, $start, $limit, $whereCondition);
+        [$gridFilters, $gridGroupOperator, $gridSearchFilter] = getUserGroupGridFilters();
+        $result = $obj->getUsergroupsPagination($sidx, $sord, $start, $limit, $gridFilters, $gridGroupOperator, $gridSearchFilter);
         break;
     case 'get_extra_fields':
         $obj = new ExtraField($type);

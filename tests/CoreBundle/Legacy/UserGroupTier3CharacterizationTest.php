@@ -6,15 +6,21 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
+use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use UserGroupModel;
 
 /**
@@ -273,6 +279,363 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
         $this->assertSame(3, $this->msgType($reply));
         $this->assertSame(1, $this->msgType($unrelated));
         $this->assertSame(1, $this->msgType($foreignReply));
+    }
+
+    // ---------------------------------------------------------------- DQL migration, wave 3: filters, teachers, ordering
+
+    public function testGetCountAppliesGridStyleConditionsWithLikeWildcardsAndTheUrlScope(): void
+    {
+        $this->group('ug3gc_ab');
+        $this->group('ug3gc_xb');
+        $outside = $this->group('ug3gc_zz');
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_usergroup WHERE usergroup_id = ?', [$outside->getId()]);
+
+        foreach ([false, true] as $multi) {
+            $this->model->useMultipleUrl = $multi;
+            $expectedAll = $multi ? 2 : 3;
+            $this->assertEquals($expectedAll, $this->countByRule('title', 'bw', 'ug3gc'), 'begins with');
+            // "_" typed by the user stays a LIKE wildcard: it matches the "_" and any other character.
+            $this->assertEquals($expectedAll, $this->countByRule('title', 'bw', 'ug3g_'), 'wildcard');
+            $this->assertEquals(0, $this->countByRule('title', 'bw', 'ug3gcXXX'));
+            $this->assertEquals(2, $this->countByRule('title', 'ew', 'b'), 'ends with');
+            $this->assertEquals($multi ? 2 : 3, $this->countByRule('title', 'cn', 'ug3gc_'), 'contains');
+            $this->assertEquals(1, $this->countByRule('title', 'eq', 'ug3gc_ab'), 'equal');
+            $this->assertEquals($multi ? 1 : 2, $this->countByRule('title', 'ne', 'ug3gc_ab', 'ug3gc'), 'not equal combined with a prefix');
+            $this->assertEquals($multi ? 1 : 2, $this->countByRule('title', 'nc', 'ab', 'ug3gc'), 'does not contain');
+            $this->assertEquals($multi ? 1 : 2, $this->countByRule('title', 'bn', 'ug3gc_a', 'ug3gc'), 'does not begin with');
+            $this->assertEquals($multi ? 1 : 2, $this->countByRule('title', 'en', 'ab', 'ug3gc'), 'does not end with');
+            $this->assertEquals($multi ? 2 : 3, $this->countByRule('title', 'in', 'g3gc_', 'ug3gc'), 'is in');
+            $this->assertEquals(0, $this->countByRule('title', 'ni', 'ug3gc', 'ug3gc'), 'is not in');
+            $this->assertEquals(1, $this->countByRule('title', 'lt', 'ug3gc_b', 'ug3gc'), 'lt');
+            $this->assertEquals(2, $this->countByRule('title', 'le', 'ug3gc_xb', 'ug3gc'), 'le');
+            $this->assertEquals($multi ? 1 : 2, $this->countByRule('title', 'gt', 'ug3gc_ab', 'ug3gc'), 'gt');
+            $this->assertEquals($multi ? 2 : 3, $this->countByRule('title', 'ge', 'ug3gc_ab', 'ug3gc'), 'ge');
+        }
+    }
+
+    public function testGetCountOnlyCountsTheGroupsOfTheCurrentTeacherWhenTeachersMayManageClasses(): void
+    {
+        $this->setTeachersMayManageClasses();
+        $teacher = $this->createUser('ug3_teacher');
+        $other = $this->createUser('ug3_other_author');
+        $mine = $this->group('ug3gt_mine');
+        $theirs = $this->group('ug3gt_theirs');
+        $this->conn()->executeStatement('UPDATE usergroup SET author_id = ? WHERE id = ?', [$teacher->getId(), $mine->getId()]);
+        $this->conn()->executeStatement('UPDATE usergroup SET author_id = ? WHERE id = ?', [$other->getId(), $theirs->getId()]);
+
+        $model = new UserGroupModel();
+        $this->loginAs($teacher);
+        $this->assertEquals(1, $model->get_count(new GridFilter('title', 'bw', 'ug3gt')));
+        $this->assertEquals(0, $model->get_count(new GridFilter('title', 'eq', 'ug3gt_theirs')));
+        $model->useMultipleUrl = true;
+        $this->assertEquals(1, $model->get_count(new GridFilter('title', 'bw', 'ug3gt')));
+        $this->assertEquals(1, $model->get_count());
+
+        // A platform administrator sees every group, whoever wrote it.
+        $this->loginAs($this->getAdmin());
+        $model->useMultipleUrl = false;
+        $this->assertEquals(2, $model->get_count(new GridFilter('title', 'bw', 'ug3gt')));
+        $model->useMultipleUrl = true;
+        $this->assertEquals(2, $model->get_count(new GridFilter('title', 'bw', 'ug3gt')));
+    }
+
+    public function testGetUsergroupsPaginationScopesToTheUrlAndTheTeacherAndOrdersByTitle(): void
+    {
+        $this->setTeachersMayManageClasses();
+        $teacher = $this->createUser('ug3_teacher');
+        $b = $this->group('ug3gp_b');
+        $a = $this->group('ug3gp_a');
+        $c = $this->group('ug3gp_c');
+        $outside = $this->group('ug3gp_d');
+        foreach ([$a, $b] as $group) {
+            $this->conn()->executeStatement('UPDATE usergroup SET author_id = ? WHERE id = ?', [$teacher->getId(), $group->getId()]);
+        }
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_usergroup WHERE usergroup_id = ?', [$outside->getId()]);
+        $where = new GridFilter('title', 'bw', 'ug3gp');
+
+        $model = new UserGroupModel();
+        $this->loginAs($this->getAdmin());
+        $this->assertSame(['ug3gp_a', 'ug3gp_b', 'ug3gp_c', 'ug3gp_d'], array_column($model->getUsergroupsPagination('title', 'asc', 0, 10, $where), 'title'));
+        // The SQL LIMIT applies to the title order in the requested direction, then the page is sorted in PHP.
+        $this->assertSame(['ug3gp_d', 'ug3gp_c'], array_column($model->getUsergroupsPagination('title', 'desc', 0, 2, $where), 'title'));
+        // Unknown direction behaves as desc.
+        $this->assertSame(['ug3gp_d', 'ug3gp_c'], array_column($model->getUsergroupsPagination('title', 'sideways', 0, 2, $where), 'title'));
+        // Unknown sort column falls back to the title.
+        $this->assertSame(['ug3gp_d', 'ug3gp_c'], array_column($model->getUsergroupsPagination('nope; DROP', 'desc', 0, 2, $where), 'title'));
+
+        $model->useMultipleUrl = true;
+        $this->assertSame(['ug3gp_a', 'ug3gp_b', 'ug3gp_c'], array_column($model->getUsergroupsPagination('title', 'asc', 0, 10, $where), 'title'));
+        $model->useMultipleUrl = false;
+
+        $this->loginAs($teacher);
+        $this->assertSame(['ug3gp_a', 'ug3gp_b'], array_column($model->getUsergroupsPagination('title', 'asc', 0, 10, $where), 'title'));
+        $model->useMultipleUrl = true;
+        $this->assertSame(['ug3gp_a', 'ug3gp_b'], array_column($model->getUsergroupsPagination('title', 'asc', 0, 10, $where), 'title'));
+        $this->assertNotNull($c->getId());
+    }
+
+    public function testGetUsergroupsPaginationCombinesTheSearchRuleWithTheGroupOperator(): void
+    {
+        $this->group('ug3go_a', Usergroup::NORMAL_CLASS);
+        $this->group('ug3go_b', Usergroup::SOCIAL_CLASS);
+        $this->group('ug3go_c', Usergroup::SOCIAL_CLASS);
+        $prefix = new GridFilter('title', 'bw', 'ug3go');
+        $eq = static fn (string $field, string $value): GridFilter => new GridFilter($field, 'eq', $value);
+
+        $this->loginAs($this->getAdmin());
+        $titles = fn (array $rules = [], string $op = 'AND'): array => array_column(
+            $this->model->getUsergroupsPagination('title', 'asc', 0, 10, $rules, $op, $prefix),
+            'title'
+        );
+        $this->assertSame(['ug3go_a', 'ug3go_b', 'ug3go_c'], $titles());
+        // The shape jqGrid produced: the single search rule AND (rules glued with the group operator).
+        $this->assertSame(['ug3go_b'], $titles([$eq('title', 'ug3go_b'), $eq('group_type', '1')]));
+        $this->assertSame(['ug3go_a', 'ug3go_b'], $titles([$eq('title', 'ug3go_a'), $eq('title', 'ug3go_b')], 'OR'));
+        $this->assertSame(['ug3go_b', 'ug3go_c'], $titles([$eq('group_type', '1')]));
+        $this->assertSame(['ug3go_a', 'ug3go_b', 'ug3go_c'], $titles([$eq('group_type', '1'), $eq('title', 'ug3go_a')], 'OR'));
+        // A rule without a field is ignored, as the legacy getWhereClause() did.
+        $this->assertSame(['ug3go_a', 'ug3go_b', 'ug3go_c'], $titles([new GridFilter('', 'eq', 'x')]));
+        // The search rule itself is also applied alone, with its own value.
+        $this->assertSame(['ug3go_a'], array_column($this->model->getUsergroupsPagination('title', 'asc', 0, 10, null, 'AND', new GridFilter('title', 'eq', 'ug3go_a')), 'title'));
+    }
+
+    public function testGridFiltersRejectFreeFormSqlAndColumnsOutsideTheAllowlist(): void
+    {
+        foreach ([
+            fn () => $this->model->get_count("title = 'x'"),
+            fn () => $this->model->get_count(new GridFilter('password', 'eq', 'x')),
+            fn () => $this->model->get_count(new GridFilter('title) OR (1=1', 'eq', 'x')),
+            fn () => $this->model->getUsergroupsPagination('title', 'asc', 0, 10, "title = 'x'"),
+            fn () => $this->model->getUsergroupsPagination('title', 'asc', 0, 10, [new GridFilter('nope', 'eq', 'x')]),
+        ] as $call) {
+            try {
+                $call();
+                $this->fail('An InvalidArgumentException was expected.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        // An injection attempt in the VALUE is only data: it matches nothing and nothing is executed.
+        $this->assertEquals(0, $this->model->get_count(new GridFilter('title', 'eq', "x' OR '1'='1")));
+    }
+
+    public function testGetUserListByUserGroupReturnsTheRawUserRowsOrderedByAnAllowedColumn(): void
+    {
+        $group = $this->group('ug3_ulist');
+        $zed = $this->createUser('ug3_ul_zed');
+        $amy = $this->createUser('ug3_ul_amy');
+        $this->conn()->executeStatement("UPDATE user SET lastname = 'Zulu' WHERE id = ?", [$zed->getId()]);
+        $this->conn()->executeStatement("UPDATE user SET lastname = 'Alpha' WHERE id = ?", [$amy->getId()]);
+        $this->addUser($group, $zed);
+        $this->addUser($group, $amy);
+
+        $rows = $this->model->getUserListByUserGroup($group->getId());
+        $this->assertCount(2, $rows);
+        // Raw row of the wide user table: the callers read username, lastname, firstname, email, id...
+        foreach (['id', 'username', 'lastname', 'firstname', 'email', 'active', 'official_code'] as $key) {
+            $this->assertArrayHasKey($key, $rows[0]);
+        }
+        $this->assertSame((int) $zed->getId(), (int) $rows[0]['id']);
+        $this->assertSame(['Alpha', 'Zulu'], array_column($this->model->getUserListByUserGroup($group->getId(), 'u.lastname ASC'), 'lastname'));
+        $this->assertSame(['Zulu', 'Alpha'], array_column($this->model->getUserListByUserGroup($group->getId(), 'lastname DESC'), 'lastname'));
+        $this->assertSame(['ug3_ul_amy', 'ug3_ul_zed'], array_column($this->model->getUserListByUserGroup($group->getId(), 'username'), 'username'));
+        $this->assertSame([], $this->model->getUserListByUserGroup($group->getId() + 100000));
+    }
+
+    public function testGetGroupsByLpFiltersOnSessionAndKeepsTheBaseContent(): void
+    {
+        $course = $this->createCourse('ug3_lp_course');
+        $g0 = $this->group('ug3_lp_0');
+        $gNull = $this->group('ug3_lp_null');
+        $g5 = $this->group('ug3_lp_5');
+        $g6 = $this->group('ug3_lp_6');
+        $gOtherLp = $this->group('ug3_lp_other');
+        $gOtherCourse = $this->group('ug3_lp_course2');
+        $sessionA = $this->createSession('ug3_lp_session_a');
+        $sessionB = $this->createSession('ug3_lp_session_b');
+        $this->lpRel(77, $course->getId(), 0, $g0);
+        $this->lpRel(77, $course->getId(), null, $gNull);
+        $this->lpRel(77, $course->getId(), $sessionA->getId(), $g5);
+        $this->lpRel(77, $course->getId(), $sessionB->getId(), $g6);
+        $this->lpRel(78, $course->getId(), 0, $gOtherLp);
+        $this->lpRel(77, $course->getId() + 100000, 0, $gOtherCourse);
+
+        $ids = fn ($rows): array => array_map('intval', array_column($rows, 'usergroup_id'));
+        $rows = $this->model->getGroupsByLp(77, $course->getId(), 0);
+        $this->assertSame(['usergroup_id'], array_keys($rows[0]));
+        $this->assertEqualsCanonicalizing([$g0->getId(), $gNull->getId()], $ids($rows));
+        // api_get_session_condition($sessionId, true): the 2nd argument is $and, so there is NO base content.
+        $this->assertSame([$g5->getId()], $ids($this->model->getGroupsByLp(77, $course->getId(), $sessionA->getId())));
+        $this->assertSame([$g6->getId()], $ids($this->model->getGroupsByLp(77, $course->getId(), $sessionB->getId())));
+        $this->assertSame([], $this->model->getGroupsByLp(99, $course->getId(), 0));
+    }
+
+    public function testGetUserGroupInCourseHonoursTypeOrderLimitKeywordAndTheUrlScope(): void
+    {
+        $course = $this->createCourse('ug3_ic_course');
+        $other = $this->createCourse('ug3_ic_other');
+        $b = $this->group('ug3ic_b', Usergroup::NORMAL_CLASS);
+        $a = $this->group('ug3ic_a', Usergroup::NORMAL_CLASS);
+        $c = $this->group('ug3ic_c', Usergroup::SOCIAL_CLASS);
+        $noUrl = $this->group('ug3ic_nourl', Usergroup::NORMAL_CLASS);
+        $elsewhere = $this->group('ug3ic_elsewhere', Usergroup::NORMAL_CLASS);
+        foreach ([$a, $b, $c, $noUrl] as $group) {
+            $this->addCourse($group, $course);
+        }
+        $this->addCourse($elsewhere, $other);
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_usergroup WHERE usergroup_id = ?', [$noUrl->getId()]);
+        $where = [' usergroup.course_id = ? ' => $course->getId()];
+        // The jqGrid callers also leave these two non-where keys in the options.
+        $base = ['course_id' => $course->getId(), 'session_id' => 0, 'where' => $where];
+        $titles = fn (array $options, int $type = -1): array => array_column($this->model->getUserGroupInCourse($options, $type), 'title');
+
+        foreach ([false, true] as $multi) {
+            $this->model->useMultipleUrl = $multi;
+            $all = $multi ? ['ug3ic_a', 'ug3ic_b', 'ug3ic_c'] : ['ug3ic_a', 'ug3ic_b', 'ug3ic_c', 'ug3ic_nourl'];
+            $classes = $multi ? ['ug3ic_a', 'ug3ic_b'] : ['ug3ic_a', 'ug3ic_b', 'ug3ic_nourl'];
+            $this->assertEqualsCanonicalizing($all, $titles($base), 'scope');
+            $this->assertEquals(\count($all), $this->model->getUserGroupInCourse($base, -1, true));
+            $this->assertEqualsCanonicalizing($classes, $titles($base, 0), 'classes only');
+            $this->assertSame(['ug3ic_c'], $titles($base, 1), 'social only');
+            $this->assertEquals(1, $this->model->getUserGroupInCourse($base, 1, true));
+
+            $ordered = $base + ['order' => 'title asc'];
+            $this->assertSame($all, $titles($ordered));
+            $this->assertSame(array_reverse($all), $titles($base + ['order' => 'title desc']));
+            $this->assertSame(array_reverse($all), $titles($base + ['order' => 'title']), 'no direction means DESC');
+            $this->assertSame([$all[1]], $titles($ordered + ['limit' => '1 , 1']), 'offset, count');
+            $this->assertSame([$all[0], $all[1]], $titles($ordered + ['limit' => '2']), 'count only');
+        }
+    }
+
+    public function testGetUserGroupInCourseWithClassesHonoursTheUrlScopeAndIgnoresTheWhereOptions(): void
+    {
+        $course = $this->createCourse('ug3_icc_course');
+        $other = $this->createCourse('ug3_icc_other');
+        $sessionEntity = $this->createSession('ug3_icc_session');
+        $otherSession = $this->createSession('ug3_icc_session2');
+        $in = $this->group('ug3icc_in');
+        $noUrl = $this->group('ug3icc_nourl');
+        $otherSessionGroup = $this->group('ug3icc_other_session');
+        foreach ([$in, $noUrl] as $group) {
+            $this->conn()->insert('usergroup_rel_session', ['usergroup_id' => $group->getId(), 'session_id' => $sessionEntity->getId()]);
+        }
+        $this->conn()->insert('usergroup_rel_session', ['usergroup_id' => $otherSessionGroup->getId(), 'session_id' => $otherSession->getId()]);
+        $this->conn()->insert('session_rel_course', ['session_id' => $sessionEntity->getId(), 'c_id' => $course->getId(), 'nbr_users' => 0, 'position' => 0]);
+        $this->conn()->insert('session_rel_course', ['session_id' => $otherSession->getId(), 'c_id' => $other->getId(), 'nbr_users' => 0, 'position' => 0]);
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_usergroup WHERE usergroup_id = ?', [$noUrl->getId()]);
+        $options = ['course_id' => $course->getId(), 'session_id' => $sessionEntity->getId(), 'where' => ['AND group_type = ? ' => 1], 'order' => 'title asc', 'limit' => '0 , 1'];
+
+        foreach ([false, true] as $multi) {
+            $this->model->useMultipleUrl = $multi;
+            $expected = $multi ? ['ug3icc_in'] : ['ug3icc_in', 'ug3icc_nourl'];
+            // The where, order, limit and type are NOT applied to the classes query.
+            $this->assertEqualsCanonicalizing($expected, array_column($this->model->getUserGroupInCourse($options, 1, false, true), 'title'));
+            $this->assertEquals(\count($expected), $this->model->getUserGroupInCourse($options, 1, true, true));
+        }
+    }
+
+    public function testGetUserGroupNotInCourseHonoursKeywordTypeOrderLimitCountAndTheUrlScope(): void
+    {
+        $course = $this->createCourse('ug3_nic_course');
+        $in = $this->group('ug3nic_in', Usergroup::NORMAL_CLASS);
+        $b = $this->group('ug3nic_b', Usergroup::NORMAL_CLASS);
+        $a = $this->group('ug3nic_a', Usergroup::NORMAL_CLASS);
+        $social = $this->group('ug3nic_c', Usergroup::SOCIAL_CLASS);
+        $noUrl = $this->group('ug3nic_nourl', Usergroup::NORMAL_CLASS);
+        $this->addCourse($in, $course);
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_usergroup WHERE usergroup_id = ?', [$noUrl->getId()]);
+        $base = ['course_id' => $course->getId(), 'session_id' => 0, 'where' => [' (course_id IS NULL OR course_id != ?) ' => $course->getId()]];
+        $mine = fn ($rows): array => array_values(array_filter(array_column($rows, 'title'), static fn (string $t): bool => str_starts_with($t, 'ug3nic_')));
+        $prefix = $base;
+        $prefix['where']['AND title like %?% '] = 'ug3nic_';
+
+        foreach ([false, true] as $multi) {
+            $this->model->useMultipleUrl = $multi;
+            $all = $multi ? ['ug3nic_a', 'ug3nic_b', 'ug3nic_c'] : ['ug3nic_a', 'ug3nic_b', 'ug3nic_c', 'ug3nic_nourl'];
+            $this->assertEqualsCanonicalizing($all, $mine($this->model->getUserGroupNotInCourse($prefix)), 'scope');
+            $this->assertEquals(\count($all), $this->model->getUserGroupNotInCourse($prefix, -1, true));
+            $this->assertEqualsCanonicalizing(array_values(array_diff($all, ['ug3nic_c'])), $mine($this->model->getUserGroupNotInCourse($prefix, 0)));
+            $this->assertEquals(1, $this->model->getUserGroupNotInCourse($prefix, 1, true));
+            $this->assertSame($all, array_column($this->model->getUserGroupNotInCourse($prefix + ['order' => 'title asc']), 'title'));
+            $this->assertSame(array_reverse($all), array_column($this->model->getUserGroupNotInCourse($prefix + ['order' => 'title desc']), 'title'));
+            $this->assertSame([$all[1]], array_column($this->model->getUserGroupNotInCourse($prefix + ['order' => 'title asc', 'limit' => '1 , 1']), 'title'));
+            $keyword = $base;
+            $keyword['where']['AND title like %?% '] = 'nic_b';
+            $this->assertSame(['ug3nic_b'], array_column($this->model->getUserGroupNotInCourse($keyword), 'title'));
+        }
+        // QUIRK of Database::parse_conditions(): "where" replaces what "order" and "limit" built before it, so the jqGrid
+        // callers (which set order and limit first) never sorted nor paged. Today they are ignored in that position.
+        $this->model->useMultipleUrl = false;
+        $quirk = ['order' => 'title desc', 'limit' => '1'] + $prefix;
+        $this->assertEqualsCanonicalizing(['ug3nic_a', 'ug3nic_b', 'ug3nic_c', 'ug3nic_nourl'], $mine($this->model->getUserGroupNotInCourse($quirk)));
+        // The group already in the course is only listed for another course.
+        $this->model->useMultipleUrl = false;
+        $this->assertNotContains('ug3nic_in', $mine($this->model->getUserGroupNotInCourse($prefix)));
+    }
+
+    public function testGetUserGroupNotInCourseWithClassesListsTheGroupsOfOtherSessions(): void
+    {
+        $course = $this->createCourse('ug3_nicc_course');
+        $sessionA = $this->createSession('ug3_nicc_a');
+        $sessionB = $this->createSession('ug3_nicc_b');
+        $inA = $this->group('ug3nicc_in_a');
+        $inB = $this->group('ug3nicc_in_b');
+        $noUrl = $this->group('ug3nicc_nourl');
+        $this->conn()->insert('usergroup_rel_session', ['usergroup_id' => $inA->getId(), 'session_id' => $sessionA->getId()]);
+        $this->conn()->insert('usergroup_rel_session', ['usergroup_id' => $inB->getId(), 'session_id' => $sessionB->getId()]);
+        $this->conn()->insert('usergroup_rel_session', ['usergroup_id' => $noUrl->getId(), 'session_id' => $sessionB->getId()]);
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_usergroup WHERE usergroup_id = ?', [$noUrl->getId()]);
+        $options = ['course_id' => $course->getId(), 'session_id' => $sessionA->getId(), 'where' => ['AND group_type = ? ' => 1]];
+        $mine = fn ($rows): array => array_values(array_filter(array_column($rows, 'title'), static fn (string $t): bool => str_starts_with($t, 'ug3nicc_')));
+
+        foreach ([false, true] as $multi) {
+            $this->model->useMultipleUrl = $multi;
+            $expected = $multi ? ['ug3nicc_in_b'] : ['ug3nicc_in_b', 'ug3nicc_nourl'];
+            // The where options (type, keyword, ...) are not applied to the classes query.
+            $this->assertEqualsCanonicalizing($expected, $mine($this->model->getUserGroupNotInCourse($options, 1, false, true)));
+            $this->assertGreaterThanOrEqual(\count($expected), (int) $this->model->getUserGroupNotInCourse($options, 1, true, true));
+        }
+        // Without a session id the withClasses flag falls back to the course query.
+        unset($options['session_id']);
+        $options['where'] = [' (course_id IS NULL OR course_id != ?) ' => $course->getId()];
+        $this->model->useMultipleUrl = false;
+        $this->assertContains('ug3nicc_in_a', array_column($this->model->getUserGroupNotInCourse($options, -1, false, true), 'title'));
+    }
+
+    private function countByRule(string $field, string $operator, string $value, ?string $prefix = null): int
+    {
+        $rules = [new GridFilter($field, $operator, $value)];
+        if (null !== $prefix) {
+            array_unshift($rules, new GridFilter('title', 'bw', $prefix));
+        }
+
+        return (int) $this->model->get_count($rules);
+    }
+
+    private function setTeachersMayManageClasses(): void
+    {
+        self::getContainer()->get(SettingsManager::class)->updateSetting('profile.allow_teachers_to_classes', 'true');
+    }
+
+    private function loginAs(User $user): void
+    {
+        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+        ChamiloSession::write('_user', ['id' => $user->getId()]);
+    }
+
+    private function lpRel(int $lpId, int $courseId, ?int $sessionId, Usergroup $group): void
+    {
+        // The learning paths themselves are irrelevant here: only the relation table is read.
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        $this->conn()->insert('c_lp_rel_usergroup', [
+            'lp_id' => $lpId,
+            'c_id' => $courseId,
+            'session_id' => $sessionId,
+            'usergroup_id' => $group->getId(),
+            'created_at' => '2026-01-01 00:00:00',
+        ]);
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
     }
 
     /**

@@ -1151,9 +1151,9 @@ switch ($action) {
         switch ($type) {
             case 'not_registered':
                 if (empty($sessionId)) {
-                    $options['where'] = [' (course_id IS NULL OR course_id != ?) ' => $course_id];
+                    $options['where'] = [' course_id IS NULL OR course_id <> ? ' => $course_id];
                 } else {
-                    $options['where'] = [' (session_id IS NULL OR session_id != ?) ' => $sessionId];
+                    $options['where'] = [' session_id IS NULL OR session_id <> ? ' => $sessionId];
                 }
                 if (!empty($keyword)) {
                     $options['where']['AND title like %?% '] = $keyword;
@@ -2647,9 +2647,9 @@ switch ($action) {
         switch ($type) {
             case 'not_registered':
                 if (empty($sessionId)) {
-                    $options['where'] = [' (course_id IS NULL OR course_id != ?) ' => $course_id];
+                    $options['where'] = [' course_id IS NULL OR course_id <> ? ' => $course_id];
                 } else {
-                    $options['where'] = [' (session_id IS NULL OR session_id != ?) ' => $sessionId];
+                    $options['where'] = [' session_id IS NULL OR session_id <> ? ' => $sessionId];
                 }
                 if (!empty($keyword)) {
                     $options['where']['AND title like %?% '] = $keyword;

@@ -590,123 +590,85 @@ class UserGroupModel extends Model
         $getCount = false,
         $withClasses = false
     ) {
-        $data = [];
-        $sqlClasses = '';
-        $whereClasess = '';
-        $resultClasess = null;
-        $counts = 0;
-        $select = 'DISTINCT u.*';
-        if ($getCount) {
-            $select = 'count(u.id) as count';
-        }
+        $connection = Container::getEntityManager()->getConnection();
+        $select = $getCount ? 'COUNT(u.id) AS count' : 'u.*';
 
         if (
             true == $withClasses &&
             isset($options['session_id']) &&
             0 != (int) $options['session_id']
         ) {
-            $sessionId = (int) $options['session_id'];
-            $courseId = (int) $options['course_id'];
-            unset($options['session_id']);
-            $whereClasess = " WHERE ur.session_id = $sessionId AND sc.c_id = $courseId ";
-        } else {
-            $withClasses = false;
+            // Classes subscribed to the session that contains the course: the where/order/limit options, the
+            // type and the group type filter are not applied to this query (as it always was).
+            $qb = $connection->createQueryBuilder()
+                ->select($select)
+                ->from($this->usergroup_rel_session_table, 'ur')
+                ->innerJoin('ur', $this->usergroup_table, 'u', 'u.id = ur.usergroup_id')
+                ->innerJoin('ur', $connection->quoteIdentifier($this->session_table), 's', 's.id = ur.session_id')
+                ->where('ur.session_id = :sessionId')
+                ->andWhere('sc.c_id = :courseId')
+                ->setParameter('sessionId', (int) $options['session_id'])
+                ->setParameter('courseId', (int) $options['course_id'])
+            ;
+            if ($this->getUseMultipleUrl()) {
+                $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
+            }
+            $qb->innerJoin('s', $this->session_rel_course_table, 'sc', 's.id = sc.session_id');
+            if (!$getCount) {
+                $qb->distinct();
+            }
+            $rows = $qb->executeQuery()->fetchAllAssociative();
+
+            return $getCount ? (int) ($rows[0]['count'] ?? 0) : $rows;
         }
 
+        $qb = $connection->createQueryBuilder()
+            ->select($select)
+            ->from($this->usergroup_rel_course_table, 'usergroup')
+            ->innerJoin('usergroup', $this->table, 'u', 'u.id = usergroup.usergroup_id')
+            ->innerJoin('usergroup', $this->table_course, 'c', 'usergroup.course_id = c.id')
+        ;
         if ($this->getUseMultipleUrl()) {
-            if (true != $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->usergroup_rel_course_table} usergroup
-                    INNER JOIN {$this->table} u
-                    ON (u.id = usergroup.usergroup_id)
-                    INNER JOIN {$this->table_course} c
-                    ON (usergroup.course_id = c.id)
-                    INNER JOIN {$this->access_url_rel_usergroup} a
-                    ON (a.usergroup_id = u.id)
-                   ";
-            } else {
-                $sqlClasses = "SELECT".
-                    " $select ".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " INNER JOIN {$this->usergroup_table} u ON  u.id = ur.usergroup_id ".
-                    " INNER JOIN `{$this->session_table}` s ON  s.id = ur.session_id".
-                    " INNER JOIN {$this->access_url_rel_usergroup} a ON (a.usergroup_id = u.id) ".
-                    " INNER JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
-            }
-        } else {
-            if (true != $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->usergroup_rel_course_table} usergroup
-                    INNER JOIN {$this->table} u
-                    ON (u.id = usergroup.usergroup_id)
-                    INNER JOIN {$this->table_course} c
-                    ON (usergroup.course_id = c.id)
-                   ";
-            } else {
-                $sqlClasses = "SELECT".
-                    " $select ".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " INNER JOIN {$this->usergroup_table} u ON  u.id = ur.usergroup_id ".
-                    " INNER JOIN `{$this->session_table}` s ON  s.id = ur.session_id".
-                    " INNER JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
+            $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
+        }
+        if (!$getCount) {
+            $qb->distinct();
+        }
+        $this->applyGroupOptions($qb, $options, [
+            'usergroup.course_id' => 'usergroup.course_id',
+            'course_id' => 'usergroup.course_id',
+            'group_type' => 'u.group_type',
+            'title' => 'u.title',
+            'access_url_id' => 'a.access_url_id',
+        ], $type);
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+
+        return $getCount ? (int) ($rows[0]['count'] ?? 0) : $rows;
+    }
+
+    /**
+     * Applies the where/order/limit options (Database::parse_conditions() format, restricted: see
+     * ConditionOptionsAdapter), the group type and the access URL to a group listing query. Other option keys
+     * (course_id, session_id) are ignored here, as they always were.
+     *
+     * @param array<int|string, string> $columns allowlist of the option columns
+     */
+    private function applyGroupOptions(DbalQueryBuilder $qb, array $options, array $columns, $type): void
+    {
+        $conditions = [];
+        foreach ($options as $key => $value) {
+            if (\in_array(strtolower((string) $key), ['where', 'order', 'limit'], true)) {
+                $conditions[$key] = $value;
             }
         }
+        (new ConditionOptionsAdapter())->apply($qb, $conditions, $columns, 'group_opt');
+
         if (-1 != $type) {
-            $type = (int) $type;
-            $options['where']['AND group_type = ? '] = $type;
+            $qb->andWhere('u.group_type = :groupType')->setParameter('groupType', (int) $type);
         }
         if ($this->getUseMultipleUrl()) {
-            $urlId = api_get_current_access_url_id();
-            $options['where']['AND access_url_id = ? '] = $urlId;
+            $qb->andWhere('a.access_url_id = :accessUrlId')->setParameter('accessUrlId', (int) api_get_current_access_url_id());
         }
-
-        $conditions = Database::parse_conditions($options);
-        if (true == $withClasses) {
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $resultClasess = Database::query($sqlClasses);
-        } else {
-            $sql .= $conditions;
-
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $result = Database::query($sql);
-        }
-
-        if ($getCount) {
-            if (!empty($result)) {
-                if (Database::num_rows($result)) {
-                    $row = Database::fetch_array($result);
-                    $counts += $row['count'];
-                }
-            }
-            if (!empty($sqlClasses)) {
-                if (Database::num_rows($resultClasess)) {
-                    $row = Database::fetch_array($resultClasess);
-                    $counts += $row['count'];
-                }
-            }
-
-            return $counts;
-        }
-        if (!empty($result)) {
-            if (Database::num_rows($result) > 0) {
-                while ($row = Database::fetch_assoc($result)) {
-                    $data[] = $row;
-                }
-            }
-        }
-        if (!empty($sqlClasses)) {
-            if (Database::num_rows($resultClasess) > 0) {
-                while ($row = Database::fetch_assoc($resultClasess)) {
-                    $data[] = $row;
-                }
-            }
-        }
-
-        return $data;
     }
 
     /**
@@ -723,10 +685,6 @@ class UserGroupModel extends Model
         $getCount = false,
         $withClasses = false
     ) {
-        $data = [];
-        $sqlClasses = '';
-        $whereClasess = '';
-        $resultClasess = null;
         $course_id = null;
         if (isset($options['course_id'])) {
             $course_id = (int) $options['course_id'];
@@ -737,121 +695,60 @@ class UserGroupModel extends Model
             return false;
         }
 
-        $select = 'DISTINCT u.*';
-        if ($getCount) {
-            $select = 'count(u.id) as count';
-        }
+        $connection = Container::getEntityManager()->getConnection();
+        $select = $getCount ? 'COUNT(u.id) AS count' : 'u.*';
 
         if (
             true == $withClasses &&
             isset($options['session_id']) &&
             0 != (int) $options['session_id']
         ) {
-            $sessionId = (int) $options['session_id'];
-            unset($options['session_id']);
-            $whereClasess = " WHERE ur.session_id != $sessionId ";
-        } else {
-            $withClasses = false;
+            // Classes subscribed to other sessions: the where/order/limit options and the type are not applied.
+            $qb = $connection->createQueryBuilder()
+                ->select($select)
+                ->from($this->usergroup_rel_session_table, 'ur')
+                ->leftJoin('ur', $this->usergroup_table, 'u', 'u.id = ur.usergroup_id')
+            ;
+            if ($this->getUseMultipleUrl()) {
+                $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
+            }
+            $qb
+                ->leftJoin('ur', $connection->quoteIdentifier($this->session_table), 's', 's.id = ur.session_id')
+                ->leftJoin('s', $this->session_rel_course_table, 'sc', 's.id = sc.session_id')
+                ->where('ur.session_id <> :sessionId')
+                ->setParameter('sessionId', (int) $options['session_id'])
+            ;
+            if (!$getCount) {
+                $qb->distinct();
+            }
+            $rows = $qb->executeQuery()->fetchAllAssociative();
+
+            return $getCount ? ($rows[0]['count'] ?? 0) : $rows;
         }
 
+        $qb = $connection->createQueryBuilder()
+            ->select($select)
+            ->from($this->table, 'u')
+        ;
         if ($this->getUseMultipleUrl()) {
-            if (false == $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->table} u
-                    INNER JOIN {$this->access_url_rel_usergroup} a
-                    ON (a.usergroup_id = u.id)
-                    LEFT OUTER JOIN {$this->usergroup_rel_course_table} urc
-                    ON (u.id = urc.usergroup_id AND course_id = $course_id)
-            ";
-            } else {
-                $sqlClasses = " SELECT".
-                    " $select".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " LEFT OUTER  JOIN {$this->usergroup_table} u ON u.id = ur.usergroup_id".
-                    " INNER JOIN {$this->access_url_rel_usergroup} a ON (a.usergroup_id = u.id) ".
-                    " LEFT JOIN `{$this->session_table}` s ON s.id = ur.session_id".
-                    " LEFT JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
-            }
-        } else {
-            if (false == $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->table} u
-                    LEFT OUTER JOIN {$this->usergroup_rel_course_table} urc
-                    ON (u.id = urc.usergroup_id AND course_id = $course_id)
-            ";
-            } else {
-                $sqlClasses = " SELECT".
-                    " $select".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " LEFT OUTER  JOIN {$this->usergroup_table} u ON u.id = ur.usergroup_id".
-                    " LEFT JOIN `{$this->session_table}` s ON s.id = ur.session_id".
-                    " LEFT JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
-            }
+            $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
         }
-
-        if (-1 != $type) {
-            $type = (int) $type;
-            $options['where']['AND group_type = ? '] = $type;
+        $qb
+            ->leftJoin('u', $this->usergroup_rel_course_table, 'urc', 'u.id = urc.usergroup_id AND urc.course_id = :courseId')
+            ->setParameter('courseId', $course_id)
+        ;
+        if (!$getCount) {
+            $qb->distinct();
         }
-        if ($this->getUseMultipleUrl()) {
-            $urlId = api_get_current_access_url_id();
-            $options['where']['AND access_url_id = ? '] = $urlId;
-        }
+        $this->applyGroupOptions($qb, $options, [
+            'course_id' => 'urc.course_id',
+            'group_type' => 'u.group_type',
+            'title' => 'u.title',
+            'access_url_id' => 'a.access_url_id',
+        ], $type);
+        $rows = $qb->executeQuery()->fetchAllAssociative();
 
-        /*if ($this->allowTeachers()) {
-            if (!api_is_platform_admin()) {
-                $userId = api_get_user_id();
-                $options['where']['AND author_id = ? '] = $userId;
-            }
-        }*/
-
-        $conditions = Database::parse_conditions($options);
-
-        if (true == $withClasses) {
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $resultClasess = Database::query($sqlClasses);
-        } else {
-            $sql .= $conditions;
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $result = Database::query($sql);
-        }
-
-        if ($getCount) {
-            if (!empty($result)) {
-                // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-                $result = Database::query($sql);
-                $array = Database::fetch_assoc($result);
-
-                return $array['count'];
-            }
-            if (!empty($sqlClasses)) {
-                if (Database::num_rows($resultClasess)) {
-                    $row = Database::fetch_array($resultClasess);
-
-                    return $row['count'];
-                }
-            }
-        }
-        if (!empty($result)) {
-            if (Database::num_rows($result) > 0) {
-                while ($row = Database::fetch_assoc($result)) {
-                    $data[] = $row;
-                }
-            }
-        }
-        if (!empty($sqlClasses)) {
-            if (Database::num_rows($resultClasess) > 0) {
-                while ($row = Database::fetch_assoc($resultClasess)) {
-                    $data[] = $row;
-                }
-            }
-        }
-
-        return $data;
+        return $getCount ? ($rows[0]['count'] ?? 0) : $rows;
     }
 
     /**

@@ -545,7 +545,7 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
         $noUrl = $this->group('ug3nic_nourl', Usergroup::NORMAL_CLASS);
         $this->addCourse($in, $course);
         $this->conn()->executeStatement('DELETE FROM access_url_rel_usergroup WHERE usergroup_id = ?', [$noUrl->getId()]);
-        $base = ['course_id' => $course->getId(), 'session_id' => 0, 'where' => [' (course_id IS NULL OR course_id != ?) ' => $course->getId()]];
+        $base = ['course_id' => $course->getId(), 'session_id' => 0, 'where' => [' course_id IS NULL OR course_id <> ? ' => $course->getId()]];
         $mine = fn ($rows): array => array_values(array_filter(array_column($rows, 'title'), static fn (string $t): bool => str_starts_with($t, 'ug3nic_')));
         $prefix = $base;
         $prefix['where']['AND title like %?% '] = 'ug3nic_';
@@ -564,11 +564,11 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
             $keyword['where']['AND title like %?% '] = 'nic_b';
             $this->assertSame(['ug3nic_b'], array_column($this->model->getUserGroupNotInCourse($keyword), 'title'));
         }
-        // QUIRK of Database::parse_conditions(): "where" replaces what "order" and "limit" built before it, so the jqGrid
-        // callers (which set order and limit first) never sorted nor paged. Today they are ignored in that position.
+        // BEHAVIOUR CHANGE of the migration: Database::parse_conditions() used to let "where" replace what "order" and
+        // "limit" had built before it (the jqGrid callers set them first), so the grid never sorted nor paged.
         $this->model->useMultipleUrl = false;
-        $quirk = ['order' => 'title desc', 'limit' => '1'] + $prefix;
-        $this->assertEqualsCanonicalizing(['ug3nic_a', 'ug3nic_b', 'ug3nic_c', 'ug3nic_nourl'], $mine($this->model->getUserGroupNotInCourse($quirk)));
+        $sortedFirst = ['order' => 'title desc', 'limit' => '1'] + $prefix;
+        $this->assertSame(['ug3nic_nourl'], $mine($this->model->getUserGroupNotInCourse($sortedFirst)));
         // The group already in the course is only listed for another course.
         $this->model->useMultipleUrl = false;
         $this->assertNotContains('ug3nic_in', $mine($this->model->getUserGroupNotInCourse($prefix)));
@@ -598,7 +598,7 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
         }
         // Without a session id the withClasses flag falls back to the course query.
         unset($options['session_id']);
-        $options['where'] = [' (course_id IS NULL OR course_id != ?) ' => $course->getId()];
+        $options['where'] = [' course_id IS NULL OR course_id <> ? ' => $course->getId()];
         $this->model->useMultipleUrl = false;
         $this->assertContains('ug3nicc_in_a', array_column($this->model->getUserGroupNotInCourse($options, -1, false, true), 'title'));
     }

@@ -878,7 +878,7 @@ final class UserGroupCharacterizationTest extends KernelTestCase
 
         $options = [
             'course_id' => $course->getId(),
-            'where' => [' (course_id IS NULL OR course_id != ?) ' => $course->getId()],
+            'where' => [' course_id IS NULL OR course_id <> ? ' => $course->getId()],
         ];
         $titles = array_column($this->model->getUserGroupNotInCourse($options), 'title');
         $this->assertContains('ug_out', $titles);

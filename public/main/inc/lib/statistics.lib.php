@@ -1308,12 +1308,6 @@ class Statistics
      */
     public static function printCourseLastVisit(): string
     {
-        $access_url_rel_course_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-        $columns[0] = 'c_id';
-        $columns[1] = 'c_id';
-        $columns[2] = 'access_date';
-        $sql_order[SORT_ASC] = 'ASC';
-        $sql_order[SORT_DESC] = 'DESC';
         $per_page = isset($_GET['per_page']) ? intval($_GET['per_page']) : 50;
         $page_nr = isset($_GET['page_nr']) ? intval($_GET['page_nr']) : 1;
         $column = isset($_GET['column']) ? intval($_GET['column']) : 0;
@@ -1337,42 +1331,49 @@ class Statistics
 
         $values = $form->exportValues();
         $date_diff = (int) $values['date_diff'];
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LASTACCESS);
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        // The legacy DATEDIFF() compared whole calendar days: a course is listed when the day of its latest access
+        // is at least $date_diff days before today, i.e. when that access is before the start of the day after.
+        $days = max(-36500, min(36500, $date_diff));
+        $cutoff = (new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC')))
+            ->setTime(0, 0)
+            ->modify(sprintf('%+d days', 1 - $days))
+            ->format('Y-m-d H:i:s');
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT * FROM $table t , $access_url_rel_course_table a
-                   WHERE
-                        c_id = a.c_id AND
-                        access_url_id = $urlId
-                   GROUP BY c_id
-                   HAVING c_id <> ''
-                   AND DATEDIFF( '".api_get_utc_datetime()."' , access_date ) >= ".$date_diff;
-        } else {
-            $sql = "SELECT * FROM $table t
-                   GROUP BY c_id
-                   HAVING c_id <> ''
-                   AND DATEDIFF( '".api_get_utc_datetime()."' , access_date ) >= ".$date_diff;
+        // Sortable columns only: the ORDER BY never takes the request value.
+        $orderBy = [0 => 't.c_id', 1 => 't.c_id', 2 => 'MAX(t.access_date)'];
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('t.c_id', 'MAX(t.access_date) AS access_date')
+            ->from('track_e_lastaccess', 't')
+            ->where('t.c_id IS NOT NULL')
+            ->andWhere('t.c_id <> 0')
+            ->groupBy('t.c_id')
+            ->having('MAX(t.access_date) < :cutoff')
+            ->setParameter('cutoff', $cutoff)
+            ->orderBy($orderBy[$column] ?? $orderBy[0], SORT_DESC == $direction ? 'DESC' : 'ASC')
+            ->setFirstResult(max(0, ($page_nr - 1) * $per_page))
+            ->setMaxResults(max(0, $per_page))
+        ;
+        $urlId = self::getAccessUrlReportScope()->getScopeUrlId();
+        if (null !== $urlId) {
+            $qb
+                ->innerJoin('t', 'access_url_rel_course', 'a', 'a.c_id = t.c_id')
+                ->andWhere('a.access_url_id = :urlId')
+                ->setParameter('urlId', $urlId)
+            ;
         }
-        $sql .= ' ORDER BY `'.$columns[$column].'` '.$sql_order[$direction];
-        $from = ($page_nr - 1) * $per_page;
-        $sql .= ' LIMIT '.$from.','.$per_page;
 
         $content .= '<p>'.get_lang('Latest access').' &gt;= '.$date_diff.' '.get_lang('days').'</p>';
-        // TODO(db-neutral): DATEDIFF, GROUP BY with HAVING on a non-aggregate, SELECT *
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+        if (count($rows) > 0) {
             $courses = [];
-            while ($obj = Database::fetch_object($res)) {
-                $courseInfo = api_get_course_info_by_id($obj->c_id);
+            foreach ($rows as $obj) {
+                $courseInfo = api_get_course_info_by_id((int) $obj['c_id']);
                 $course = [];
-                $course[] = $obj->c_id;
+                $course[] = $obj['c_id'];
                 $courseTitle = htmlspecialchars($courseInfo['title'] ?? $courseInfo['code'] ?? '', ENT_QUOTES, 'UTF-8');
-                $course[] = '<a href="/course/'.(int) $obj->c_id.'/home">'.$courseTitle.'</a>';
+                $course[] = '<a href="/course/'.(int) $obj['c_id'].'/home">'.$courseTitle.'</a>';
                 // Allow sort by date hiding the numerical date
-                $course[] = '<span style="display:none;">'.$obj->access_date.'</span>'.api_convert_and_format_date($obj->access_date);
+                $course[] = '<span style="display:none;">'.$obj['access_date'].'</span>'.api_convert_and_format_date($obj['access_date']);
                 $courses[] = $course;
             }
             $parameters['date_diff'] = $date_diff;

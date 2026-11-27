@@ -17,6 +17,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
+use const SORT_ASC;
+use const SORT_DESC;
+
 /**
  * Characterization of the Statistics reports that are migrated away from raw MySQL SQL (tier 3, family by family),
  * complementing StatisticsCharacterizationTest. Dates are UTC; "now"-relative rows keep a safety margin of minutes.
@@ -255,5 +258,127 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         $this->rawLogin($u, '2012-08-10 10:00:00', '2012-08-10 10:20:00', $second);
 
         $this->assertSame(2, Statistics::getSessionsByDuration('2012-08-10', '2012-08-10')['15']);
+    }
+
+    // ---------------------------------------- family 5: courses not accessed
+
+    /**
+     * @return array<int, string> course id => hidden access date, in the order the table lists them
+     */
+    private function courseLastVisit(array $get): array
+    {
+        $_GET = $get + ['report' => 'courselastvisit'];
+        $html = Statistics::printCourseLastVisit();
+        $_GET = [];
+        preg_match_all('#/course/(\d+)/home.*?<span style="display:none;">([^<]*)</span>#s', $html, $m);
+
+        return array_combine($m[1], $m[2]) ?: [];
+    }
+
+    public function testCourseLastVisitListsCoursesNotAccessedForNDays(): void
+    {
+        $u = $this->rawUser('cl');
+        $old = $this->rawCourse('clold');
+        $recent = $this->rawCourse('clrecent');
+        $edge = $this->rawCourse('cledge');
+        $justIn = $this->rawCourse('cljustin');
+        $this->rawLastAccess($u, '2001-02-03 04:05:06', $old);
+        $this->rawLastAccess($u, gmdate('Y-m-d H:i:s'), $recent);
+        // DATEDIFF counts whole calendar days: 10 days ago at 23:59:59 is already "10 days"
+        $this->rawLastAccess($u, gmdate('Y-m-d', strtotime('-10 days')).' 23:59:59', $edge);
+        $this->rawLastAccess($u, gmdate('Y-m-d', strtotime('-9 days')).' 00:00:00', $justIn);
+
+        $rows = $this->courseLastVisit(['date_diff' => '10']);
+        $this->assertSame('2001-02-03 04:05:06', $rows[$old]);
+        $this->assertArrayHasKey($edge, $rows);
+        $this->assertArrayNotHasKey($recent, $rows);
+        $this->assertArrayNotHasKey($justIn, $rows);
+    }
+
+    /**
+     * The sortable table re-orders the rows it receives, so the SQL ordering is only observable through paging:
+     * one row per page, in the order of the query.
+     *
+     * @param int[] $keep
+     *
+     * @return int[]
+     */
+    private function courseLastVisitQueryOrder(array $get, array $keep): array
+    {
+        $order = [];
+        for ($page = 1; $page <= 60; ++$page) {
+            $rows = $this->courseLastVisit($get + ['date_diff' => '5000', 'per_page' => '1', 'page_nr' => (string) $page]);
+            if ([] === $rows) {
+                break;
+            }
+            $order[] = (int) array_key_first($rows);
+        }
+
+        return array_values(array_intersect($order, $keep));
+    }
+
+    public function testCourseLastVisitSortingFollowsTheColumnAndDirectionOfTheQuery(): void
+    {
+        $u = $this->rawUser('cs');
+        $a = $this->rawCourse('csa');
+        $b = $this->rawCourse('csb');
+        $c = $this->rawCourse('csc');
+        $this->rawLastAccess($u, '2001-01-03 00:00:00', $a);
+        $this->rawLastAccess($u, '2001-01-01 00:00:00', $b);
+        $this->rawLastAccess($u, '2001-01-02 00:00:00', $c);
+        $keep = [$a, $b, $c];
+
+        $this->assertSame([$a, $b, $c], $this->courseLastVisitQueryOrder(['column' => '0'], $keep), 'default: c_id ascending');
+        $this->assertSame([$c, $b, $a], $this->courseLastVisitQueryOrder(['column' => '1', 'direction' => (string) SORT_DESC], $keep));
+        $this->assertSame([$b, $c, $a], $this->courseLastVisitQueryOrder(['column' => '2', 'direction' => (string) SORT_ASC], $keep));
+        $this->assertSame([$a, $c, $b], $this->courseLastVisitQueryOrder(['column' => '2', 'direction' => (string) SORT_DESC], $keep));
+        $this->assertSame([$a, $b, $c], $this->courseLastVisitQueryOrder(['column' => '0', 'direction' => '99'], $keep), 'an unknown direction is ascending');
+    }
+
+    public function testCourseLastVisitIsScopedToTheCoursesOfTheCurrentUrlWhenMultiUrl(): void
+    {
+        $second = $this->enableMultiUrl();
+        $u = $this->rawUser('cu');
+        $mine = $this->rawCourse('cumine', 1);
+        $theirs = $this->rawCourse('cutheirs', $second);
+        $this->rawLastAccess($u, '2001-01-01 00:00:00', $mine);
+        $this->rawLastAccess($u, '2001-01-01 00:00:00', $theirs);
+
+        $rows = $this->courseLastVisit(['date_diff' => '10']);
+        $this->assertArrayHasKey($mine, $rows);
+        $this->assertArrayNotHasKey($theirs, $rows);
+    }
+
+    public function testCourseLastVisitIgnoresAccessRowsWithoutACourseAndUsesTheLatestAccess(): void
+    {
+        $u = $this->rawUser('cz');
+        $this->rawLastAccess($u, '2001-01-01 00:00:00', 0);
+        $course = $this->rawCourse('cz');
+        $this->rawLastAccess($u, '2001-01-01 00:00:00', $course);
+        $this->rawLastAccess($u, '2001-01-05 00:00:00', $course);
+
+        $rows = $this->courseLastVisit(['date_diff' => '10', 'per_page' => '1000']);
+        $this->assertArrayNotHasKey(0, $rows);
+        // the legacy query returned an arbitrary access_date of the course; it is now its latest one
+        $this->assertSame('2001-01-05 00:00:00', $rows[$course]);
+    }
+
+    public function testCourseLastVisitPagesTheOrderedList(): void
+    {
+        $u = $this->rawUser('cp');
+        $ids = [];
+        for ($i = 0; $i < 3; ++$i) {
+            $ids[$i] = $this->rawCourse('cp'.$i);
+            $this->rawLastAccess($u, '2001-01-0'.($i + 1).' 00:00:00', $ids[$i]);
+        }
+        $get = ['date_diff' => '5000', 'column' => '2', 'direction' => (string) SORT_DESC];
+        $all = array_keys($this->courseLastVisit($get + ['per_page' => '1000']));
+        $this->assertGreaterThanOrEqual(3, \count($all));
+        $this->assertSame(
+            [$all[1]],
+            array_keys($this->courseLastVisit($get + ['per_page' => '1', 'page_nr' => '2'])),
+            'page 2 of 1 row is the second row of the whole list'
+        );
+        $this->assertSame([], $this->courseLastVisit($get + ['per_page' => '1', 'page_nr' => '9999']));
     }
 }

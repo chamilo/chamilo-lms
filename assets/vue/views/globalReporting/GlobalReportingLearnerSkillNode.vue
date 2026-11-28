@@ -7,7 +7,7 @@
       :is="node.acquired ? 'a' : 'span'"
       :href="node.acquired ? skillUrl(node) : undefined"
       :class="{ 'opacity-40': !node.acquired, 'hover:text-primary': node.acquired }"
-      class="inline-flex items-center gap-2 text-sm text-gray-90"
+      class="inline-flex items-center gap-2 text-body-2 text-gray-90"
     >
       <img
         :src="node.image"
@@ -41,7 +41,7 @@
       :href="node.acquired ? skillUrl(node) : undefined"
       :title="caption"
       :class="{ 'opacity-40': !node.acquired, 'hover:text-primary': node.acquired }"
-      class="flex flex-col items-center gap-1 text-sm text-gray-90"
+      class="flex flex-col items-center gap-1 text-body-2 text-gray-90"
     >
       <img
         :src="node.image"

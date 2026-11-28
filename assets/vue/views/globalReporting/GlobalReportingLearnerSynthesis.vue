@@ -1,17 +1,17 @@
 <template>
   <section
-    class="overflow-hidden rounded-xl border border-gray-25 bg-white shadow-sm"
+    class="space-y-4"
     data-testid="learner-synthesis"
   >
-    <header class="flex items-center gap-3 border-b border-gray-25 p-4">
-      <BaseIcon
-        icon="tracking"
-        class="ch-tool-icon"
-      />
-      <h2 class="text-lg font-semibold text-gray-90">{{ t("Synthesis") }}</h2>
-    </header>
+    <SectionHeader
+      class="section-header--plain"
+      size="3"
+      icon="tracking"
+      :title="t('Synthesis')"
+      :show-student-view-button="false"
+    />
 
-    <div class="grid gap-4 p-4 md:grid-cols-2">
+    <div class="grid gap-4 md:grid-cols-2">
       <article
         class="flex items-start gap-3 rounded-lg border border-gray-25 bg-support-2 p-4"
         data-testid="learner-synthesis-average"
@@ -42,7 +42,7 @@
           <p class="mt-1 text-2xl font-semibold text-primary">{{ formatDuration(synthesis.lastWeek.timeSeconds) }}</p>
           <p class="text-caption text-gray-50">{{ synthesis.lastWeek.start }} - {{ synthesis.lastWeek.end }}</p>
         </div>
-        <div class="no-print flex shrink-0 flex-wrap justify-end gap-2">
+        <div class="flex shrink-0 flex-wrap justify-end gap-2">
           <BaseButton
             :label="t('Details')"
             icon="clock"
@@ -72,7 +72,7 @@
       </article>
     </div>
 
-    <div class="px-4 pb-4">
+    <div>
       <BaseAccordion
         v-model="openPanels"
         :panels="panels"
@@ -139,7 +139,7 @@
     >
       <p
         v-if="!synthesis.lastWeek.connections.length"
-        class="text-sm text-gray-50"
+        class="text-body-2 text-gray-50"
       >
         {{ t("No results found") }}
       </p>
@@ -199,6 +199,7 @@ import BaseAccordion from "../../components/basecomponents/BaseAccordion.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const props = defineProps({
   // meta.synthesis of the learner-detail report (tracking.improve_tracking_in_mystudent_php).

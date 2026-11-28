@@ -2194,11 +2194,7 @@ switch ($action) {
             $courseId,
             $date_from,
             $date_to,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_survey_overview':
@@ -2235,11 +2231,7 @@ switch ($action) {
             $surveyId,
             $date_from,
             $date_to,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_session_progress':

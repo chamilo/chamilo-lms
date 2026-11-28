@@ -31,6 +31,8 @@ use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Entity\CSurveyAnswer;
+use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
 use ExtraField as ExtraFieldModel;
@@ -1076,9 +1078,9 @@ class SessionManager
      * @param int    $courseId
      * @param string $date_from
      * @param string $date_to
-     * @param array options order and limit keys
+     * @param array options filters, group_operator, search_filter, order and limit keys (see applyGridReportOptions())
      *
-     * @return array table with user name, lp name, progress
+     * @return array table with user name, lp name, progress (the lesson columns are keyed by learning path iid)
      */
     public static function get_session_lp_progress(
         $sessionId,
@@ -1087,94 +1089,72 @@ class SessionManager
         $date_to,
         $options
     ) {
-        //escaping vars
-        $sessionId = $sessionId === 'T' ? 'T' : intval($sessionId);
-        $courseId = intval($courseId);
+        $allSessions = 'T' === $sessionId;
+        $sessionId = $allSessions ? 0 : (int) $sessionId;
+        $courseId = (int) $courseId;
 
-        //tables
         $session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
         $user = Database::get_main_table(TABLE_MAIN_USER);
         $tbl_course_lp_view = Database::get_course_table(TABLE_LP_VIEW);
+        $connection = Database::getManager()->getConnection();
 
         $course = api_get_course_info_by_id($courseId);
-        $sessionCond = 'and session_id = %s';
-        if ($sessionId === 'T') {
-            $sessionCond = '';
+        $courseRealId = (int) $course['real_id'];
+
+        $usersQuery = $connection->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.email', 's.c_id')
+            ->from($session_course_user, 's')
+            ->innerJoin('s', $user, 'u', 'u.id = s.user_id')
+            ->where('s.c_id = :courseId')
+            ->andWhere('s.status = :status')
+            ->setParameter('courseId', $courseRealId)
+            ->setParameter('status', Session::STUDENT)
+        ;
+        if (!$allSessions) {
+            $usersQuery->andWhere('s.session_id = :sessionId')->setParameter('sessionId', $sessionId);
+        }
+        self::applyGridReportOptions($usersQuery, (array) $options, self::GRID_REPORT_USER_COLUMNS, self::GRID_REPORT_USER_COLUMNS, 'username');
+
+        $users = [];
+        foreach ($usersQuery->executeQuery()->fetchAllAssociative() as $row) {
+            $users[$row['user_id']] = $row;
         }
 
-        $where = " WHERE c_id = '%s' AND s.status = ".Session::STUDENT." $sessionCond";
-
-        $limit = null;
-        if (!empty($options['limit'])) {
-            $limit = " LIMIT ".$options['limit'];
-        }
-
-        if (!empty($options['where'])) {
-            $where .= ' '.$options['where'];
-        }
-
-        $order = null;
-        if (!empty($options['order'])) {
-            $order = " ORDER BY ".$options['order']." ";
-        }
-
-        $sql = "SELECT u.id as user_id, u.lastname, u.firstname, u.username, u.email, s.c_id
-                FROM $session_course_user s
-                INNER JOIN $user u ON u.id = s.user_id
-                $where
-                $order
-                $limit";
-
-        $sql_query = sprintf($sql, Database::escape_string($course['real_id']), $sessionId);
-
-        // TODO(db-neutral): free-form jqGrid where/order/limit fragments, sprintf-built SQL. BROKEN today, not pinned nor migrated: LearnpathList::get_course_lessons() reads c_lp.c_id (Unknown column) and the grid search fragment lands after "session_id = N" (syntax error)
-        $rs = Database::query($sql_query);
-        while ($user = Database::fetch_array($rs)) {
-            $users[$user['user_id']] = $user;
-        }
-
-        // Get lessons
-        $lessons = LearnpathList::get_course_lessons($course['code'], $sessionId);
+        // Get lessons (keyed by learning path iid, the value of c_lp_view.lp_id)
+        $lessons = LearnpathList::get_course_lessons($course['code'], $allSessions ? 'T' : $sessionId);
 
         $table = [];
         foreach ($users as $user) {
             $data = [
-                'lastname' => $user[1],
-                'firstname' => $user[2],
-                'username' => $user[3],
+                'lastname' => $user['lastname'],
+                'firstname' => $user['firstname'],
+                'username' => $user['username'],
             ];
 
-            $sessionCond = 'AND v.session_id = %d';
-            if ($sessionId == 'T') {
-                $sessionCond = "";
+            // Get lessons progress by user
+            $viewQuery = $connection->createQueryBuilder()
+                ->select('v.lp_id AS id', 'v.progress')
+                ->from($tbl_course_lp_view, 'v')
+                ->where('v.c_id = :courseId')
+                ->andWhere('v.user_id = :userId')
+                ->orderBy('v.iid', 'ASC')
+                ->setParameter('courseId', $courseRealId)
+                ->setParameter('userId', (int) $user['user_id'])
+            ;
+            if (!$allSessions) {
+                $viewQuery->andWhere('v.session_id = :sessionId')->setParameter('sessionId', $sessionId);
             }
 
-            //Get lessons progress by user
-            $sql = "SELECT v.lp_id as id, v.progress
-                    FROM  $tbl_course_lp_view v
-                    WHERE v.c_id = %d
-                    AND v.user_id = %d
-            $sessionCond";
-
-            $sql_query = sprintf(
-                $sql,
-                intval($courseId),
-                intval($user['user_id']),
-                $sessionId
-            );
-
-            $result = Database::query($sql_query);
-
             $user_lessons = [];
-            while ($row = Database::fetch_array($result)) {
+            foreach ($viewQuery->executeQuery()->fetchAllAssociative() as $row) {
                 $user_lessons[$row['id']] = $row;
             }
 
-            //Match course lessons with user progress
+            // Match course lessons with user progress
             $progress = 0;
             $count = 0;
             foreach ($lessons as $lesson) {
-                $data[$lesson['id']] = (!empty($user_lessons[$lesson['id']]['progress'])) ? $user_lessons[$lesson['id']]['progress'] : 0;
+                $data[$lesson['id']] = (!empty($user_lessons[$lesson['id']]['progress'])) ? (int) $user_lessons[$lesson['id']]['progress'] : 0;
                 $progress += $data[$lesson['id']];
                 $data[$lesson['id']] = $data[$lesson['id']].'%';
                 $count++;
@@ -1196,9 +1176,7 @@ class SessionManager
      * @param int $sessionId
      * @param int $courseId
      * @param int $surveyId
-     * @param array options order and limit keys
-     *
-     * @todo fix the query
+     * @param array options filters, group_operator, search_filter, order and limit keys (see applyGridReportOptions())
      *
      * @return array table with username, lp name, progress
      */
@@ -1214,88 +1192,97 @@ class SessionManager
         $courseId = (int) $courseId;
         $surveyId = (int) $surveyId;
 
-        //tables
         $session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
         $user = Database::get_main_table(TABLE_MAIN_USER);
-        $c_survey = Database::get_course_table(TABLE_SURVEY);
-        $c_survey_answer = Database::get_course_table(TABLE_SURVEY_ANSWER);
-        $c_survey_question = Database::get_course_table(TABLE_SURVEY_QUESTION);
-        $c_survey_question_option = Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION);
+        $connection = Database::getManager()->getConnection();
+        $em = Database::getManager();
 
         $course = api_get_course_info_by_id($courseId);
 
-        $where = " WHERE c_id = '%s' AND s.status = ".Session::STUDENT." AND session_id = %s";
+        $usersQuery = $connection->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.email', 's.c_id')
+            ->from($session_course_user, 's')
+            ->innerJoin('s', $user, 'u', 'u.id = s.user_id')
+            ->where('s.c_id = :courseId')
+            ->andWhere('s.status = :status')
+            ->andWhere('s.session_id = :sessionId')
+            ->setParameter('courseId', (int) $course['real_id'])
+            ->setParameter('status', Session::STUDENT)
+            ->setParameter('sessionId', $sessionId)
+        ;
+        self::applyGridReportOptions($usersQuery, (array) $options, self::GRID_REPORT_USER_COLUMNS, self::GRID_REPORT_USER_COLUMNS, 'username');
 
-        $limit = null;
-        if (!empty($options['limit'])) {
-            $limit = " LIMIT ".$options['limit'];
+        $users = [];
+        foreach ($usersQuery->executeQuery()->fetchAllAssociative() as $row) {
+            $users[$row['user_id']] = $row;
         }
 
-        if (!empty($options['where'])) {
-            $where .= ' '.$options['where'];
+        /** @var CSurvey|null $survey */
+        $survey = Container::getSurveyRepository()->find($surveyId);
+        if (null === $survey) {
+            return [];
         }
-
-        $order = null;
-        if (!empty($options['order'])) {
-            $order = " ORDER BY ".$options['order'];
-        }
-
-        $sql = "SELECT u.id as user_id, u.lastname, u.firstname, u.username, u.email, s.c_id
-                FROM $session_course_user s
-                INNER JOIN $user u ON u.id = s.user_id
-                $where $order $limit";
-
-        $sql_query = sprintf($sql, intval($course['real_id']), $sessionId);
-        // TODO(db-neutral): free-form jqGrid where/order/limit fragments, sprintf-built SQL. BROKEN today, not pinned nor migrated: the per-learner answer query below reads c_survey_answer.c_id (Unknown column 'sa.c_id') and the grid search fragment lands after "session_id = N" (syntax error)
-        $rs = Database::query($sql_query);
-        while ($user = Database::fetch_array($rs)) {
-            $users[$user['user_id']] = $user;
-        }
-        $repo = Container::getSurveyRepository();
-        /** @var CSurvey $survey */
-        $survey = $repo->find($surveyId);
         $questions = $survey->getQuestions();
-        $anonymous = (1 == $survey->getAnonymous()) ? true : false;
+        $anonymous = 1 == $survey->getAnonymous();
 
         $table = [];
         foreach ($users as $user) {
             $data = [
-                'lastname' => ($anonymous ? '***' : $user[1]),
-                'firstname' => ($anonymous ? '***' : $user[2]),
-                'username' => ($anonymous ? '***' : $user[3]),
+                'lastname' => ($anonymous ? '***' : $user['lastname']),
+                'firstname' => ($anonymous ? '***' : $user['firstname']),
+                'username' => ($anonymous ? '***' : $user['username']),
             ];
 
-            //Get questions by user
-            $sql = "SELECT sa.question_id, sa.option_id, sqo.option_text, sq.type
-                    FROM $c_survey_answer sa
-                    INNER JOIN $c_survey_question sq
-                    ON sq.question_id = sa.question_id
-                    LEFT JOIN $c_survey_question_option sqo
-                    ON
-                      sqo.c_id = sa.c_id AND
-                      sqo.question_id = sq.question_id AND
-                      sqo.iid = sa.option_id AND
-                      sqo.survey_id = sq.survey_id
-                    WHERE
-                      sa.survey_id = %d AND
-                      sa.c_id = %d AND
-                      sa.user = %d
-            "; //. $where_survey;
-            $sql_query = sprintf($sql, $surveyId, $courseId, $user['user_id']);
-            $result = Database::query($sql_query);
-            $user_questions = [];
-            while ($row = Database::fetch_array($result)) {
-                $user_questions[$row['question_id']] = $row;
+            // Answers of the learner: the survey scopes them (the survey is a resource of the course); not
+            // filtered by session, as before.
+            $answerRows = $em->createQueryBuilder()
+                ->select('IDENTITY(a.question) AS question_id', 'a.optionId AS option_id', 'q.type AS type')
+                ->from(CSurveyAnswer::class, 'a')
+                ->innerJoin('a.question', 'q')
+                ->where('a.survey = :surveyId')
+                ->andWhere('a.user = :userId')
+                ->orderBy('a.iid', 'ASC')
+                ->setParameter('surveyId', $surveyId)
+                ->setParameter('userId', (string) $user['user_id'])
+                ->getQuery()
+                ->getArrayResult();
+
+            // option_id holds the option iid of a choice question: resolve their texts in one query.
+            $optionIds = [];
+            foreach ($answerRows as $row) {
+                if ('open' !== $row['type'] && ctype_digit((string) $row['option_id'])) {
+                    $optionIds[] = (int) $row['option_id'];
+                }
+            }
+            $optionTexts = [];
+            if ([] !== $optionIds) {
+                $optionRows = $em->createQueryBuilder()
+                    ->select('o.iid AS iid', 'o.optionText AS option_text')
+                    ->from(CSurveyQuestionOption::class, 'o')
+                    ->where('o.survey = :surveyId')
+                    ->andWhere('o.iid IN (:optionIds)')
+                    ->setParameter('surveyId', $surveyId)
+                    ->setParameter('optionIds', array_values(array_unique($optionIds)))
+                    ->getQuery()
+                    ->getArrayResult();
+                foreach ($optionRows as $row) {
+                    $optionTexts[(int) $row['iid']] = $row['option_text'];
+                }
             }
 
-            //Match course lessons with user progress
+            $user_questions = [];
+            foreach ($answerRows as $row) {
+                $value = $row['option_id'];
+                if ('open' !== $row['type']) {
+                    $value = ctype_digit((string) $row['option_id']) ? ($optionTexts[(int) $row['option_id']] ?? '') : '';
+                }
+                $user_questions[(int) $row['question_id']] = $value;
+            }
+
+            // Match the survey questions with the answers (an empty value when the learner skipped one)
             foreach ($questions as $question) {
                 $questionId = $question->getIid();
-                $option_text = 'option_text';
-                if ('open' === $user_questions[$questionId]['type']) {
-                    $option_text = 'option_id';
-                }
-                $data[$questionId] = $user_questions[$questionId][$option_text];
+                $data[$questionId] = $user_questions[$questionId] ?? '';
             }
             $table[] = $data;
         }

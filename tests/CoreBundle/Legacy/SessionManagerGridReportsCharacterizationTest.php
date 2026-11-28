@@ -25,8 +25,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * Characterization tests of the jqGrid report lists of SessionManager (progress, access overview): every search operator the grid can send, the OR/AND group operator, the single
  * search rule, the sort fields and the paging. Fixtures start with "smgr_".
  *
- * get_session_lp_progress() and get_survey_overview() are not pinned: they fail today with an SQL error
- * (LearnpathList::get_course_lessons() reads c_lp.c_id; the survey answer query reads c_survey_answer.c_id).
+ * get_session_lp_progress() and get_survey_overview() are covered by SessionManagerLpSurveyReportsTest.
  *
  * The grid options are built by gridOptions(): that single method is the contract between model.ajax.php and the
  * library, so the assertions never change when the shape of the options does.

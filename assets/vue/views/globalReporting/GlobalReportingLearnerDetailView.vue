@@ -393,139 +393,143 @@
           </p>
         </div>
 
-        <div class="overflow-x-auto rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-          <div
+        <BaseTable
+          v-model:rows="rowsPerPage"
+          v-model:selected-items="selectedCourses[subscription.sessionId]"
+          :values="coursesOf(subscription)"
+          :total-items="coursesOf(subscription).length"
+          data-key="id"
+          :row-class="(data) => (data.subscribed === false ? 'text-gray-50' : '')"
+          :text-for-empty="t('No results found')"
+        >
+          <template
             v-if="subscription.canManageSubscriptions"
-            class="mb-4 flex flex-wrap items-center gap-2"
-            data-testid="learner-bulk-subscription"
+            #header
           >
-            <BaseButton
-              :label="t('Subscribe')"
-              icon="plus"
-              size="small"
-              type="success"
-              :disabled="!selectedCourses[subscription.sessionId]?.length"
-              :is-loading="subscriptionLoading === `subscribe-${subscription.sessionId}`"
-              @click="updateSubscriptions(subscription.sessionId, selectedCourses[subscription.sessionId], 'subscribe')"
-            />
-            <BaseButton
-              :label="t('Unsubscribe')"
-              icon="delete"
-              size="small"
-              type="danger"
-              :disabled="!selectedCourses[subscription.sessionId]?.length"
-              :is-loading="subscriptionLoading === `unsubscribe-${subscription.sessionId}`"
-              @click="
-                updateSubscriptions(subscription.sessionId, selectedCourses[subscription.sessionId], 'unsubscribe')
-              "
-            />
-          </div>
-          <BaseTable
-            v-model:rows="rowsPerPage"
-            v-model:selected-items="selectedCourses[subscription.sessionId]"
-            :values="coursesOf(subscription)"
-            :total-items="coursesOf(subscription).length"
-            data-key="id"
-            :row-class="(data) => (data.subscribed === false ? 'text-gray-50' : '')"
-            :text-for-empty="t('No results found')"
+            <div
+              class="flex flex-wrap items-center gap-2"
+              data-testid="learner-bulk-subscription"
+            >
+              <BaseButton
+                :label="t('Subscribe')"
+                icon="plus"
+                size="small"
+                type="success"
+                :disabled="!selectedCourses[subscription.sessionId]?.length"
+                :is-loading="subscriptionLoading === `subscribe-${subscription.sessionId}`"
+                @click="
+                  updateSubscriptions(subscription.sessionId, selectedCourses[subscription.sessionId], 'subscribe')
+                "
+              />
+              <BaseButton
+                :label="t('Unsubscribe')"
+                icon="delete"
+                size="small"
+                type="danger"
+                :disabled="!selectedCourses[subscription.sessionId]?.length"
+                :is-loading="subscriptionLoading === `unsubscribe-${subscription.sessionId}`"
+                @click="
+                  updateSubscriptions(subscription.sessionId, selectedCourses[subscription.sessionId], 'unsubscribe')
+                "
+              />
+            </div>
+          </template>
+          <Column
+            v-if="subscription.canManageSubscriptions"
+            selection-mode="multiple"
+          />
+          <Column
+            field="title"
+            :header="t('Course')"
+            :footer="t('Total')"
           >
-            <Column
-              v-if="subscription.canManageSubscriptions"
-              selection-mode="multiple"
-            />
-            <Column
-              field="title"
-              :header="t('Course')"
-              :footer="t('Total')"
-            >
-              <template #body="{ data }">
-                <BaseAppLink
-                  :to="{ name: 'CourseHome', params: { id: data.id }, query: { sid: data.sessionId || undefined } }"
-                  class="table-link"
-                >
-                  {{ data.title }}
-                </BaseAppLink>
-              </template>
-            </Column>
-            <Column
-              field="timeSeconds"
-              :header="t('Time')"
-              :footer="formatDuration(subscription.totals.timeSeconds)"
-            >
-              <template #body="{ data }">{{ formatDuration(data.timeSeconds) }}</template>
-            </Column>
-            <Column
-              field="learningPathProgress"
-              :header="t('Progress')"
-              :footer="formatPercent(subscription.totals.learningPathProgress)"
-            >
-              <template #body="{ data }">{{ formatPercent(data.learningPathProgress) }}</template>
-            </Column>
-            <Column
-              field="score"
-              :header="t('Score')"
-              :footer="formatPercent(subscription.totals.score)"
-            >
-              <template #body="{ data }">{{ formatPercent(data.score) }}</template>
-            </Column>
-            <Column
-              v-if="displayTheoreticalTime"
-              field="theoreticalTime"
-              :header="t('Theoretical time')"
-              :footer="subscription.totals.theoreticalTime"
-            />
-            <Column
-              v-if="subscription.canManageSubscriptions"
-              :header="t('Subscription')"
-            >
-              <template #body="{ data }">
-                <BaseButton
-                  v-if="data.subscribed"
-                  :label="t('Unsubscribe')"
-                  icon="delete"
-                  only-icon
-                  size="small"
-                  type="danger-text"
-                  :disabled="!!subscriptionLoading"
-                  @click="updateSubscriptions(subscription.sessionId, [data], 'unsubscribe')"
-                />
-                <BaseButton
-                  v-else
-                  :label="t('Subscribe')"
-                  icon="plus"
-                  only-icon
-                  size="small"
-                  type="success-text"
-                  :disabled="!!subscriptionLoading"
-                  @click="updateSubscriptions(subscription.sessionId, [data], 'subscribe')"
-                />
-              </template>
-            </Column>
-            <Column
-              field="absences"
-              :header="t('Absences')"
-              :footer="subscription.totals.absences"
-            />
-            <Column
-              field="gradebook"
-              :header="t('Gradebooks')"
-              :footer="subscription.totals.gradebook"
-            />
-            <Column :header="t('Details')">
-              <template #body="{ data }">
-                <BaseButton
-                  v-if="data.subscribed !== false"
-                  :label="t('Details')"
-                  icon="next"
-                  only-icon
-                  size="small"
-                  type="primary-alternative"
-                  :route="courseDetailRoute(data)"
-                />
-              </template>
-            </Column>
-          </BaseTable>
-        </div>
+            <template #body="{ data }">
+              <BaseAppLink
+                :to="{ name: 'CourseHome', params: { id: data.id }, query: { sid: data.sessionId || undefined } }"
+                class="table-link"
+              >
+                {{ data.title }}
+              </BaseAppLink>
+            </template>
+          </Column>
+          <Column
+            field="timeSeconds"
+            :header="t('Time')"
+            :footer="formatDuration(subscription.totals.timeSeconds)"
+          >
+            <template #body="{ data }">{{ formatDuration(data.timeSeconds) }}</template>
+          </Column>
+          <Column
+            field="learningPathProgress"
+            :header="t('Progress')"
+            :footer="formatPercent(subscription.totals.learningPathProgress)"
+          >
+            <template #body="{ data }">{{ formatPercent(data.learningPathProgress) }}</template>
+          </Column>
+          <Column
+            field="score"
+            :header="t('Score')"
+            :footer="formatPercent(subscription.totals.score)"
+          >
+            <template #body="{ data }">{{ formatPercent(data.score) }}</template>
+          </Column>
+          <Column
+            v-if="displayTheoreticalTime"
+            field="theoreticalTime"
+            :header="t('Theoretical time')"
+            :footer="subscription.totals.theoreticalTime"
+          />
+          <Column
+            v-if="subscription.canManageSubscriptions"
+            :header="t('Subscription')"
+          >
+            <template #body="{ data }">
+              <BaseButton
+                v-if="data.subscribed"
+                :label="t('Unsubscribe')"
+                icon="delete"
+                only-icon
+                size="small"
+                type="danger-text"
+                :disabled="!!subscriptionLoading"
+                @click="updateSubscriptions(subscription.sessionId, [data], 'unsubscribe')"
+              />
+              <BaseButton
+                v-else
+                :label="t('Subscribe')"
+                icon="plus"
+                only-icon
+                size="small"
+                type="success-text"
+                :disabled="!!subscriptionLoading"
+                @click="updateSubscriptions(subscription.sessionId, [data], 'subscribe')"
+              />
+            </template>
+          </Column>
+          <Column
+            field="absences"
+            :header="t('Absences')"
+            :footer="subscription.totals.absences"
+          />
+          <Column
+            field="gradebook"
+            :header="t('Gradebooks')"
+            :footer="subscription.totals.gradebook"
+          />
+          <Column :header="t('Details')">
+            <template #body="{ data }">
+              <BaseButton
+                v-if="data.subscribed !== false"
+                :label="t('Details')"
+                icon="next"
+                only-icon
+                size="small"
+                type="primary-alternative"
+                :route="courseDetailRoute(data)"
+              />
+            </template>
+          </Column>
+        </BaseTable>
       </section>
 
       <GlobalReportingLearnerMessages
@@ -591,13 +595,14 @@ const InfoCard = defineComponent({
 
 // Heights of the loaded page at 1440 px (admin, learner with one session of two courses, no skill):
 // the profile row, its side cards (three cards and two 12 px gaps fill the row), the skills section (title
-// and card) and one session card. The synthesis depends on a setting, so the skeleton leaves it out.
+// and card) and one session section (title and table). The synthesis depends on a setting, so the skeleton
+// leaves it out.
 const SKELETON = {
   profileHeight: 266,
   asideCards: 3,
   asideCardHeight: 80.7,
   skillsHeight: 96,
-  sessionHeight: 375,
+  sessionHeight: 342,
 }
 
 const route = useRoute()

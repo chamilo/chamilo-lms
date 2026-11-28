@@ -24,14 +24,14 @@
         :label="t('Print')"
         icon="file-text"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         @click="printReport"
       />
       <BaseButton
         :label="t('Export to CSV')"
         icon="file-delimited-outline"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :is-loading="exportFormat === 'csv'"
         @click="downloadExport('csv')"
       />
@@ -39,7 +39,7 @@
         :label="t('Export to XLS')"
         icon="file-excel"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :is-loading="exportFormat === 'xlsx'"
         @click="downloadExport('xlsx')"
       />
@@ -48,7 +48,7 @@
         :label="t('Transcript')"
         icon="certificate-selected"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :route="{ name: 'Transcript', query: { userId } }"
       />
       <BaseButton
@@ -56,7 +56,7 @@
         :label="t('Access details')"
         icon="tracking"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :to-url="report.meta.actions.accessDetailsUrl"
       />
       <BaseButton
@@ -64,7 +64,7 @@
         :label="t('Send message by e-mail')"
         icon="email-outline"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :to-url="report.meta.actions.emailUrl"
       />
       <BaseButton
@@ -72,7 +72,7 @@
         :label="t('Login as')"
         icon="account-key"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :to-url="report.meta.actions.loginAsUrl"
       />
       <BaseButton
@@ -80,7 +80,7 @@
         :label="t('Assign skill')"
         icon="shield-star"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :to-url="report.meta.actions.assignSkillUrl"
       />
       <BaseButton
@@ -88,7 +88,7 @@
         :label="t('# attended')"
         icon="tracking"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :to-url="report.meta.actions.attendanceUrl"
       />
       <BaseButton
@@ -96,7 +96,7 @@
         :label="t('Blog')"
         icon="file-text"
         only-icon
-        type="primary-alternative"
+        type="tertiary-alternative"
         :to-url="report.meta.actions.blogUrl"
       />
     </SectionHeader>
@@ -351,7 +351,7 @@
               icon="file-delimited-outline"
               only-icon
               size="small"
-              type="primary-alternative"
+              type="tertiary-alternative"
               :is-loading="exportFormat === `csv-${subscription.sessionId}`"
               @click="downloadExport('csv', subscription.sessionId)"
             />
@@ -360,7 +360,7 @@
               icon="file-excel"
               only-icon
               size="small"
-              type="primary-alternative"
+              type="tertiary-alternative"
               :is-loading="exportFormat === `xlsx-${subscription.sessionId}`"
               @click="downloadExport('xlsx', subscription.sessionId)"
             />
@@ -370,7 +370,7 @@
                 icon="file-pdf"
                 only-icon
                 size="small"
-                type="primary-alternative"
+                type="tertiary-alternative"
                 :to-url="sessionPdfUrl(subscription.sessionId, 'attendance')"
               />
               <BaseButton
@@ -378,7 +378,7 @@
                 icon="certificate-selected"
                 only-icon
                 size="small"
-                type="primary-alternative"
+                type="tertiary-alternative"
                 :to-url="sessionPdfUrl(subscription.sessionId, 'achievement')"
               />
             </template>

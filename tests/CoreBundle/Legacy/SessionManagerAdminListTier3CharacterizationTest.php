@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -18,6 +20,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use ExtraField;
+use InvalidArgumentException;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -261,86 +264,46 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
      */
     private function options(array $spec): array
     {
-        $ops = ['eq' => '=', 'ne' => '<>', 'lt' => '<', 'le' => '<=', 'gt' => '>', 'ge' => '>=', 'bw' => 'LIKE', 'bn' => 'NOT LIKE',
-            'in' => 'LIKE', 'ni' => 'NOT LIKE', 'ew' => 'LIKE', 'en' => 'NOT LIKE', 'cn' => 'LIKE', 'nc' => 'NOT LIKE'];
-        $clause = static function (string $field, string $op, string $value) use ($ops): string {
-            if (\in_array($op, ['bw', 'bn'], true)) {
-                $value .= '%';
-            } elseif (\in_array($op, ['ew', 'en'], true)) {
-                $value = '%'.$value;
-            } elseif (\in_array($op, ['cn', 'nc', 'in', 'ni'], true)) {
-                $value = '%'.$value.'%';
-            }
-
-            return " $field {$ops[$op]} '".addslashes($value)."' ";
-        };
-
-        $where = '';
-        $extra = [];
-        $group = $spec['group'] ?? 'AND';
-        $conds = [];
-        foreach ($spec['rules'] ?? [] as [$field, $op, $value]) {
-            $conds[] = $clause($field, $op, $value);
+        $options = [];
+        if (isset($spec['search'])) {
+            $options['search_filter'] = new GridFilter(...$spec['search']);
         }
+        $options['group_operator'] = $spec['group'] ?? 'AND';
+        $options['filters'] = array_map(static fn (array $rule): GridFilter => new GridFilter(...$rule), $spec['rules'] ?? []);
+
+        $extra = [];
         foreach ($spec['extra'] ?? [] as [$variable, $type, $op, $value]) {
             $fieldId = $this->f[$variable];
             if ('exists' === $op) {
-                $extra[] = ['field' => 'extra_'.$variable.'_second', 'id' => $fieldId];
-
-                continue;
-            }
-            if (ExtraField::FIELD_TYPE_TAG === $type) {
-                $extra[] = ['field' => 'extra_'.$variable, 'id' => $fieldId, 'data' => (array) $value];
-
-                continue;
-            }
-            $conds[] = ' ('.$clause('extra_'.$variable, $op, $value).') ';
-            $extra[] = ['field' => 'extra_'.$variable, 'id' => $fieldId, 'data' => $value];
-        }
-        $hasSearch = isset($spec['search']);
-        if ($hasSearch || $conds || isset($spec['dates']) || isset($spec['status']) || isset($spec['statuses'])) {
-            $where = ' 1 = 1 ';
-        }
-        if ($hasSearch) {
-            $where .= ' AND (  ('.$clause(...$spec['search']).') ';
-        }
-        if ($conds) {
-            $where .= " $group ( ".implode($group, $conds).' ) ';
-        }
-        if (isset($spec['dates'])) {
-            [$start, $end] = $spec['dates'];
-            if (null === $end) {
-                $where .= " AND (
-                                (s.access_start_date >= '$start') OR
-                                ((s.access_start_date = '' OR s.access_start_date IS NULL) AND (s.access_end_date = '' OR s.access_end_date IS NULL))
-                            )";
+                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::ANY);
+            } elseif (ExtraField::FIELD_TYPE_TAG === $type) {
+                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::TAG, $op, (array) $value);
+            } elseif (ExtraField::FIELD_TYPE_SELECT === $type) {
+                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::OPTION, $op, (array) $value);
             } else {
-                $where .= " AND (
-                                (s.access_start_date >= '$start' AND s.access_end_date < '$end') OR
-                                (s.access_start_date >= '$start' AND (s.access_end_date = '' OR s.access_end_date IS NULL)) OR
-                                ((s.access_start_date = '' OR s.access_start_date IS NULL) AND (s.access_end_date = '' OR s.access_end_date IS NULL))
-                            )";
+                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::VALUE, $op, (array) $value);
             }
         }
-        if ($hasSearch) {
-            $where .= ' ) ';
+        $options['extra_filters'] = $extra;
+
+        if (isset($spec['dates'])) {
+            $options['access_dates'] = ['start' => $spec['dates'][0], 'end' => $spec['dates'][1]];
         }
         if (isset($spec['status'])) {
-            $where .= ' AND s.status = '.(int) $spec['status'];
+            $options['statuses'] = [$spec['status']];
         }
         if (isset($spec['statuses'])) {
-            $where .= ' AND (s.status IN ("'.implode('", "', $spec['statuses']).'") ) ';
+            $options['statuses'] = $spec['statuses'];
         }
-
-        $options = ['where' => $where, 'extra' => $extra];
         if (isset($spec['order'])) {
-            // The grid passes the bare column name; the bare "title" is ambiguous as soon as another table with a
-            // title (category, course) is joined, so the tests go through the qualified one.
-            $column = 'title' === $spec['order'][0] ? 's.title' : $spec['order'][0];
-            $options['order'] = $column.' '.$spec['order'][1].', s.title';
+            if (str_starts_with($spec['order'][0], 'extra_')) {
+                $options['order_by_extra_field'] = ['field_id' => $this->f[substr($spec['order'][0], 6)], 'direction' => $spec['order'][1]];
+            } else {
+                $options['order'] = $spec['order'];
+            }
         }
         if (isset($spec['limit'])) {
-            $options['limit'] = $spec['limit'][0].' , '.$spec['limit'][1];
+            $options['limit'] = $spec['limit'];
         }
 
         return $options;
@@ -488,6 +451,15 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame(['alpha', 'bravo', 'charlie', 'delta', 'echo'], $this->titles($this->list()), 'Without an order the list is sorted by title.');
     }
 
+    public function testTiesOfTheSortedColumnAreBrokenByTitleWhateverTheIdOrder(): void
+    {
+        $this->rawSession('tie_b', ['status' => Session::STATUS_CANCELLED + 1]);
+        $this->rawSession('tie_a', ['status' => Session::STATUS_CANCELLED + 1]);
+        $this->rawSession('tie_c', ['status' => Session::STATUS_CANCELLED + 1]);
+
+        $this->assertSame(['tie_a', 'tie_b', 'tie_c'], $this->titles($this->list(['order' => ['status', 'desc'], 'rules' => [['title', 'bw', 's3d_tie']]])));
+    }
+
     public function testDefaultOrderFollowsThePositionWhenTheSettingIsOn(): void
     {
         $this->fixture();
@@ -534,24 +506,23 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame(['alpha'], $this->titles($this->list(['rules' => [['title', 'cn', 'a'], ['status', 'in', '1']], 'group' => 'AND'] + $order)));
         $this->assertSame(['alpha'], $this->titles($this->list(['rules' => [['title', 'cn', 'a'], ['status', 'eq', '1']], 'group' => 'AND'] + $order)));
         $this->assertSame(
-            ['alpha', 'bravo', 'charlie', 'delta', 'echo'],
+            ['alpha', 'bravo', 'charlie', 'delta'],
             $this->titles($this->list(['rules' => [['title', 'cn', 'a'], ['status', 'eq', '2']], 'group' => 'OR', 'noscope' => true] + $order)),
-            'OR: every title containing an "a" plus the session in progress.'
+            'OR: every title containing an "a" plus the session in progress (not echo).'
         );
         $this->assertSame(
             ['bravo'],
             $this->titles($this->list(['search' => ['s.title', 'bw', 's3d_'], 'rules' => [['title', 'eq', 's3d_bravo'], ['title', 'cn', 'rav']], 'group' => 'AND'] + $order))
         );
         $this->assertSame(
-            ['alpha', 'bravo', 'charlie', 'delta', 'echo'],
+            ['bravo', 'charlie'],
             $this->titles($this->list(['rules' => [['title', 'eq', 's3d_bravo'], ['title', 'eq', 's3d_charlie']], 'group' => 'OR', 'noscope' => true] + $order)),
-            'PINNED QUIRK: an OR group without a search rule is "1 = 1 OR (...)": everything matches.'
+            'BEHAVIOUR CHANGE: an OR group without a search rule used to be "1 = 1 OR (...)" and matched every session.'
         );
-        // The single search rule is joined to the group by the group operator itself (legacy: "(search) OR (rules)").
         $this->assertSame(
-            ['alpha', 'bravo', 'charlie', 'delta', 'echo'],
+            ['alpha'],
             $this->titles($this->list(['search' => ['title', 'cn', 'a'], 'rules' => [['status', 'eq', '1'], ['status', 'eq', '4']], 'group' => 'OR'] + $order)),
-            'Titles with an "a" (all five), whatever the status rules say.'
+            'BEHAVIOUR CHANGE: the search rule is AND-ed with the group (it used to be OR-ed with it: "(search) OR (rules)").'
         );
         $this->assertSame(
             [],
@@ -595,6 +566,16 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame(
             ['charlie'],
             $this->titles($this->list(['dates' => [$now->modify('+50 days')->format('Y-m-d H:i:s'), null]] + $order))
+        );
+        $this->rawSession('openended', ['start' => $now->modify('-1 days')->format('Y-m-d H:i:s')]);
+        $this->assertSame(
+            ['alpha', 'charlie', 'openended'],
+            $this->titles($this->list(['dates' => [$from, $to]] + $order)),
+            'Starting inside the window with no end date counts.'
+        );
+        $this->assertSame(
+            ['alpha', 'charlie', 'delta', 'openended'],
+            $this->titles($this->list(['dates' => [$from, null]] + $order))
         );
     }
 
@@ -782,6 +763,7 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame(['alpha'], $this->extraIds([['tag', $t, 'cn', ['php']]]));
         $this->assertSame(['alpha', 'bravo'], $this->extraIds([['tag', $t, 'cn', ['php', 'js']]]), 'Several tags: a tag matching any of them.');
         $this->assertSame([], $this->extraIds([['tag', $t, 'cn', ['ruby']]]));
+        $this->assertSame(['alpha', 'bravo'], $this->extraIds([['tag', $t, 'cn', ['j']]]), 'A tag containing the value is enough.');
         $this->assertSame(['alpha'], $this->extraIds([['tag', $t, 'cn', ['js']]], ['rules' => [['title', 'cn', 'alpha']]]));
     }
 
@@ -790,9 +772,9 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
         $this->extraFixture();
 
         $this->assertSame(
-            ['alpha', 'bravo', 'delta'],
+            ['bravo'],
             $this->extraIds([['dbl', ExtraField::FIELD_TYPE_DOUBLE_SELECT, 'exists', '']]),
-            'PINNED QUIRK: the join has no field condition, so every session with ANY extra field value passes (only bravo has a value of that very field).'
+            'BEHAVIOUR CHANGE: the join had no field condition, so every session with ANY extra field value passed (alpha, bravo, delta); now only the sessions with a value of that field.'
         );
     }
 
@@ -832,13 +814,96 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
         $this->assertContains('position', array_keys($rows[0]), 'extraFieldsToLoad: every session column.');
     }
 
-    public function testOrderByAnExtraFieldOfAFilteredRule(): void
+    public function testOrderByAnExtraField(): void
     {
         $this->extraFixture();
         $t = ExtraField::FIELD_TYPE_TEXT;
 
         $rows = $this->list(['extra' => [['txt', $t, 'cn', 'r']], 'order' => ['extra_txt', 'desc']]);
-        $this->assertSame(['delta', 'alpha', 'bravo'], array_values(array_unique($this->titles($rows))), 'Sorted by the select alias of the filtered extra field: "red cherry", "red apple", "green pear" descending... by value.');
+        $this->assertSame(['delta', 'alpha', 'bravo'], $this->titles($rows), 'Descending by value: "red cherry", "red apple", "green pear".');
+        $this->assertSame(['bravo', 'alpha', 'delta'], $this->titles($this->list(['extra' => [['txt', $t, 'cn', 'r']], 'order' => ['extra_txt', 'asc']])));
+
+        // NEW: the sort no longer needs a filter on that field. Sessions without a value come first, then by title.
+        $this->assertSame(
+            ['charlie', 'echo', 'bravo', 'alpha', 'delta'],
+            $this->titles($this->list(['order' => ['extra_txt', 'asc']])),
+            'BEHAVIOUR CHANGE: sorting by an extra field without filtering on it used to be an SQL error.'
+        );
+    }
+
+    public function testASessionIsListedOnceWhateverTheNumberOfMatchingExtraValues(): void
+    {
+        $this->extraFixture();
+        $this->value($this->f['txt'], $this->s['alpha'], 'red again');
+        $this->tag($this->f['tag'], $this->s['alpha'], 'jsx');
+
+        $rows = $this->list(['extra' => [
+            ['txt', ExtraField::FIELD_TYPE_TEXT, 'cn', 'red'],
+            ['tag', ExtraField::FIELD_TYPE_TAG, 'cn', ['js', 'php']],
+        ], 'order' => ['title', 'asc']]);
+
+        $this->assertSame(['alpha'], $this->titles($rows), 'BEHAVIOUR CHANGE: the old joins listed a session once per matching value/tag combination.');
+        $this->assertSame(1, (int) $this->list(['extra' => [['tag', ExtraField::FIELD_TYPE_TAG, 'cn', ['js', 'php']]], 'rules' => [['title', 'cn', 'alpha']]], 'all', ['count' => true]));
+    }
+
+    public function testMultipleValuesOfATextFilterAreMatchedByAnyOfThem(): void
+    {
+        $this->extraFixture();
+        $t = ExtraField::FIELD_TYPE_TEXT;
+
+        $this->assertSame(['alpha', 'bravo'], $this->extraIds([['txt', $t, 'cn', ['apple', 'pear']]]));
+        $this->assertSame(['alpha', 'bravo', 'delta'], $this->extraIds([['txt', $t, 'in', ['red', 'green']]]));
+        $this->assertSame([], $this->extraIds([['txt', $t, 'cn', ['kiwi', 'plum']]]));
+        // PINNED QUIRK: only the first alternative gets the negation ("NOT LIKE '%apple;pear%' OR LIKE '%apple%' OR ..."),
+        // so every session with a value matches a "not containing" filter with several values.
+        $this->assertSame(['alpha', 'bravo', 'delta'], $this->extraIds([['txt', $t, 'nc', ['apple', 'pear']]]));
+    }
+
+    public function testCountIgnoresOrderAndLimit(): void
+    {
+        $this->fixture();
+
+        $this->assertSame(5, (int) $this->list(['order' => ['title', 'desc'], 'limit' => [2, 1]], 'all', ['count' => true]), 'BEHAVIOUR CHANGE: a limit on a count used to hide the only row.');
+    }
+
+    public function testSqlFragmentsAreRefused(): void
+    {
+        $this->fixture();
+
+        foreach (['where' => ' s.id = 1 ', 'order' => 's.title ASC', 'limit' => '0, 10'] as $key => $value) {
+            try {
+                SessionManager::getSessionsForAdmin($this->getAdmin()->getId(), [$key => $value]);
+                $this->fail('A free-form "'.$key.'" must be refused.');
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString($key, $e->getMessage());
+            }
+        }
+        $this->assertIsArray(SessionManager::getSessionsForAdmin($this->getAdmin()->getId(), ['where' => '', 'order' => ' ', 'limit' => ''], false, [], 'replication'), 'Blank strings are no fragment.');
+    }
+
+    public function testOnlyAllowedColumnsCanBeFilteredOrSorted(): void
+    {
+        $this->fixture();
+
+        foreach ([
+            ['filters' => [new GridFilter('password', 'eq', 'x')]],
+            ['search_filter' => new GridFilter('s.title; DROP TABLE session', 'eq', 'x')],
+            ['order' => ['users', 'asc']],
+            ['order' => ['title; DROP TABLE session', 'asc']],
+        ] as $options) {
+            try {
+                SessionManager::getSessionsForAdmin($this->getAdmin()->getId(), $options);
+                $this->fail('A column outside the allowlist must be refused.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        $injection = SessionManager::getSessionsForAdmin(
+            $this->getAdmin()->getId(),
+            ['search_filter' => new GridFilter('title', 'bw', "s3d_'; DROP TABLE session; --")]
+        );
+        $this->assertSame([], $injection, 'A value is only ever a bound parameter.');
+        $this->assertSame(5, (int) $this->conn()->fetchOne("SELECT COUNT(*) FROM session WHERE title LIKE 's3d_%'"));
     }
 
     // ---------------------------------------------------------------- formatted rows

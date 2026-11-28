@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
 
@@ -298,6 +299,142 @@ function getReportGridOptions($sidx, $sord, int $start, int $limit): array
         'order' => [(string) $sidx, (string) $sord],
         'limit' => [$start, $limit],
     ];
+}
+
+/**
+ * The options of the sessions admin grid (SessionManager::getSessionsForAdmin()) as structured values, no SQL: the
+ * search rules of the request (single search rule, jqGrid filters, the extra field rules as SessionExtraFieldFilter,
+ * the custom access dates), the status filters, and for a list ($paged) the sort and the page.
+ *
+ * @return array<string, mixed>
+ */
+function getSessionGridOptions($sidx, $sord, int $start, int $limit, string $listType, bool $paged): array
+{
+    $options = [
+        'filters' => [],
+        'group_operator' => 'AND',
+        'search_filter' => null,
+        'extra_filters' => [],
+    ];
+
+    $search = $_REQUEST['_search'] ?? false;
+    $forceSearch = $_REQUEST['_force_search'] ?? false;
+    if (!empty($search)) {
+        $search = 'true';
+    }
+    $filters = false;
+    if (($search || $forceSearch) && 'false' !== $search) {
+        $clean = static fn ($field): string => preg_replace('/[^a-zA-Z0-9_.]/', '', (string) $field);
+        $searchField = $clean($_REQUEST['searchField'] ?? '');
+        if ('' !== $searchField) {
+            $options['search_filter'] = new GridFilter(
+                $searchField,
+                (string) ($_REQUEST['searchOper'] ?? ''),
+                (string) ($_REQUEST['searchString'] ?? '')
+            );
+        }
+
+        $filters = isset($_REQUEST['filters']) && !is_array($_REQUEST['filters']) ? json_decode((string) $_REQUEST['filters']) : false;
+        if (isset($_REQUEST['filters2']) && !is_array($_REQUEST['filters2'])) {
+            $filters = json_decode((string) $_REQUEST['filters2']);
+        }
+
+        if (is_object($filters)) {
+            $options['group_operator'] = isset($filters->groupOp) && 'OR' === strtoupper((string) $filters->groupOp) ? 'OR' : 'AND';
+            $extraField = new ExtraField('session');
+            foreach (is_array($filters->rules ?? null) ? $filters->rules : [] as $rule) {
+                if (!is_object($rule)) {
+                    continue;
+                }
+                $field = (string) ($rule->field ?? '');
+                $operator = (string) ($rule->op ?? '');
+                if (in_array($field, ['extra_access_start_date', 'extra_access_end_date'], true)) {
+                    continue;
+                }
+
+                if (false === strpos($field, 'extra_')) {
+                    // A column of the grid: a rule without a string value (or with -1) is no rule.
+                    if (isset($rule->data) && is_string($rule->data) && -1 != $rule->data && '' !== $clean($field)) {
+                        $options['filters'][] = new GridFilter($clean($field), $operator, $rule->data);
+                    }
+
+                    continue;
+                }
+
+                // An extra field of the session: "extra_<variable>", "extra_<variable>_second" for a double select.
+                $variable = str_replace(['_second', 'extra_'], '', $field);
+                $info = $extraField->get_handler_field_info_by_field_variable($variable);
+                if (empty($info)) {
+                    continue;
+                }
+                $fieldId = (int) $info['id'];
+                if (false !== strpos($field, '_second')) {
+                    $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::ANY);
+
+                    continue;
+                }
+                if (!isset($rule->data) || (is_int($rule->data) && -1 === $rule->data)) {
+                    continue;
+                }
+                $values = array_values(array_map('strval', array_filter((array) $rule->data, 'is_scalar')));
+                if ([] === $values) {
+                    continue;
+                }
+
+                switch ((int) $info['value_type']) {
+                    case ExtraField::FIELD_TYPE_DOUBLE_SELECT:
+                        // The first select of a double select has never produced a condition
+                        break;
+                    case ExtraField::FIELD_TYPE_TAG:
+                        $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::TAG, $operator, $values);
+                        break;
+                    case ExtraField::FIELD_TYPE_SELECT:
+                        $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::OPTION, $operator, $values);
+                        break;
+                    default:
+                        $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::VALUE, $operator, $values);
+                        break;
+                }
+            }
+
+            $customDates = $filters->custom_dates ?? null;
+            if (!empty($customDates) && !empty($customDates->start_date)) {
+                $options['access_dates'] = [
+                    'start' => (string) $customDates->start_date,
+                    'end' => !empty($customDates->end_date) ? (string) $customDates->end_date : null,
+                ];
+            }
+        }
+    }
+
+    if (is_object($filters) && isset($filters->filter_status)) {
+        $options['statuses'] = [(int) $filters->filter_status];
+    } elseif ('custom' === $listType) {
+        $options['statuses'] = [SessionManager::STATUS_PLANNED, SessionManager::STATUS_PROGRESS];
+    }
+
+    if (!$paged) {
+        return $options;
+    }
+
+    $column = (string) $sidx;
+    $direction = (string) $sord;
+    if (isset(SessionManager::ADMIN_LIST_COLUMNS[$column])) {
+        $options['order'] = [$column, $direction];
+    } else {
+        // The sort of an extra field column: "extra_<variable>" or "<variable>"
+        $info = (new ExtraField('session'))->get_handler_field_info_by_field_variable(
+            0 === strpos($column, 'extra_') ? substr($column, 6) : $column
+        );
+        if (!empty($info)) {
+            $options['order_by_extra_field'] = ['field_id' => (int) $info['id'], 'direction' => $direction];
+        } else {
+            $options['order'] = ['title', $direction];
+        }
+    }
+    $options['limit'] = [$start, $limit];
+
+    return $options;
 }
 
 // If there is no search request sent by jqgrid, $where should be empty
@@ -1012,7 +1149,7 @@ switch ($action) {
             case 'simple':
                 $count = SessionManager::getSessionsForAdmin(
                     api_get_user_id(),
-                    ['where' => $whereCondition, 'extra' => $extra_fields],
+                    getSessionGridOptions('', '', 0, 0, $listType, false),
                     true,
                     [],
                     $listType,
@@ -1026,7 +1163,7 @@ switch ($action) {
             case 'all':
             default:
                 $count = SessionManager::formatSessionsAdminForGrid(
-                    ['where' => $whereCondition, 'extra' => $extra_fields],
+                    getSessionGridOptions('', '', 0, 0, $listType, false),
                     true,
                     [],
                     [],
@@ -2097,12 +2234,7 @@ switch ($action) {
             case 'replication':
                 $result = SessionManager::getSessionsForAdmin(
                     api_get_user_id(),
-                    [
-                        'where' => $whereCondition,
-                        'order' => $orderBy,
-                        'extra' => $extra_fields,
-                        'limit' => "$start , $limit",
-                    ],
+                    getSessionGridOptions($sidx, $sord, $start, $limit, $listType, true),
                     false,
                     $sessionColumns,
                     $listType,
@@ -2115,12 +2247,7 @@ switch ($action) {
             case 'close':
             case 'all':
                 $result = SessionManager::formatSessionsAdminForGrid(
-                    [
-                        'where' => $whereCondition,
-                        'order' => $orderBy,
-                        'extra' => $extra_fields,
-                        'limit' => "$start , $limit",
-                    ],
+                    getSessionGridOptions($sidx, $sord, $start, $limit, $listType, true),
                     false,
                     $sessionColumns,
                     $extraFieldsToLoad,

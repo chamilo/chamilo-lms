@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridOrder;
+use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -34,6 +35,7 @@ use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
 use ExtraField as ExtraFieldModel;
 use Monolog\Logger;
@@ -504,10 +506,39 @@ class SessionManager
     }
 
     /**
+     * Columns of the sessions admin grid (name as the grid sends it => SQL column) it may filter and sort on.
+     */
+    public const ADMIN_LIST_COLUMNS = [
+        'id' => 's.id',
+        's.id' => 's.id',
+        'title' => 's.title',
+        's.title' => 's.title',
+        'category_name' => 'sc.title',
+        'sc.title' => 'sc.title',
+        'display_start_date' => 's.display_start_date',
+        'display_end_date' => 's.display_end_date',
+        'access_start_date' => 's.access_start_date',
+        'access_end_date' => 's.access_end_date',
+        'visibility' => 's.visibility',
+        'status' => 's.status',
+    ];
+
+    /**
      * Get session list for a session admin or platform admin.
      *
+     * The grid request comes as structured values, never as SQL ($options keys, all optional):
+     * - filters: GridFilter[] on the columns of ADMIN_LIST_COLUMNS, joined by group_operator (AND or OR) together
+     *   with extra_filters (SessionExtraFieldFilter[]); search_filter: the single GridFilter of the grid, AND-ed;
+     * - access_dates: ['start' => string, 'end' => ?string], the custom access dates of the search form;
+     * - statuses: int[], the session statuses to keep;
+     * - order: [column, direction] (column of ADMIN_LIST_COLUMNS), or order_by_extra_field:
+     *   ['field_id' => int, 'direction' => string] to sort by the value of a session extra field; ties are broken
+     *   by title. Without an order the list is sorted by title (by position when session_list_order is on);
+     * - limit: [start, count]. Order and limit are ignored by a count.
+     * A non-empty string in where, order or limit throws InvalidArgumentException.
+     *
      * @param int   $userId   User Id for the session admin.
-     * @param array $options  Order and limit keys.
+     * @param array $options  Grid options, see above.
      * @param bool  $getCount Whether to get all the results or only the count.
      * @param array $columns  Columns from jqGrid.
      * @param string $listType
@@ -526,218 +557,47 @@ class SessionManager
         $formatted = false,
         $language = ''
     ) {
-        $tblSession = Database::get_main_table(TABLE_MAIN_SESSION);
-        $sessionCategoryTable = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
-        $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-
-        $where = 'WHERE 1 = 1 ';
-
         $userId = (int) $userId;
+        $qb = self::sessionsForAdminQueryBuilder(
+            $userId,
+            (array) $options,
+            true === $getCount,
+            (string) $listType,
+            (array) $extraFieldsToLoad,
+            (string) $language
+        );
 
-        $extraFieldModel = new ExtraFieldModel('session');
-        $conditions = $extraFieldModel->parseConditions($options);
-
-        $sqlInjectJoins = $conditions['inject_joins'];
-        $where .= $conditions['where'];
-        $sqlInjectWhere = $conditions['inject_where'];
-        $injectExtraFields = $conditions['inject_extra_fields'];
-        $order = empty($conditions['order']) ? ' ORDER BY s.title ASC' : $conditions['order'];
-        $limit = $conditions['limit'];
-
-        // When session_list_order is enabled, sort by position by default
-        if ('true' === api_get_setting('session.session_list_order') && empty($conditions['order'])) {
-            $order = ' ORDER BY s.position ASC';
-        }
-
-        $isMakingOrder = false;
         $showCountUsers = false;
-
-        if (true === $getCount) {
-            $select = ' SELECT count(DISTINCT s.id) as total_rows ';
-        } else {
-            if (!empty($columns['column_model'])) {
-                foreach ($columns['column_model'] as $column) {
-                    if ('users' == $column['name']) {
-                        $showCountUsers = true;
-                        break;
-                    }
+        if (true !== $getCount && !empty($columns['column_model'])) {
+            foreach ($columns['column_model'] as $column) {
+                if ('users' == $column['name']) {
+                    $showCountUsers = true;
+                    break;
                 }
             }
-
-            $select =
-                "SELECT DISTINCT
-                     s.title,
-                     s.display_start_date,
-                     s.display_end_date,
-                     s.access_start_date,
-                     s.access_end_date,
-                     s.visibility,
-                     s.session_category_id,
-                     s.id
-             ";
-
-            // ofaj fix
-            if (!empty($extraFieldsToLoad)) {
-                $select = "SELECT DISTINCT s.* ";
-            }
-            $select .= ', status';
-
-            if ('replication' === $listType) {
-                $select .= ', parent_id';
-            }
-
-            if (isset($options['order'])) {
-                $isMakingOrder = 0 === strpos($options['order'], 'category_name');
-            }
         }
 
-        $isFilteringSessionCategory = false !== strpos($where, 'category_name');
-        $isFilteringSessionCategoryWithName = false !== strpos($where, 'sc.title');
-
-        if ($isMakingOrder || $isFilteringSessionCategory || $isFilteringSessionCategoryWithName) {
-            $sqlInjectJoins .= " LEFT JOIN $sessionCategoryTable sc ON s.session_category_id = sc.id ";
-
-            if ($isFilteringSessionCategory) {
-                $where = str_replace('category_name', 'sc.title', $where);
-            }
-
-            if ($isMakingOrder) {
-                $order = str_replace('category_name', 'sc.title', $order);
-            }
+        if ('replication' === $listType) {
+            $formatted = false;
         }
 
-        if (!empty($language)) {
-            $table = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-            $tableCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-            $sqlInjectJoins .= " INNER JOIN $table sc ON (sc.session_id = s.id)
-                               INNER JOIN $tableCourse c ON (sc.c_id = c.id)";
-            $language = Database::escape_string($language);
-
-            $languageId = (int) api_get_language_id($language);
-            if ('true' === api_get_setting('language.allow_course_multiple_languages')) {
-                $tblExtraField = Database::get_main_table(TABLE_EXTRA_FIELD);
-                $tblExtraFieldValue = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-                $extraFieldType = ExtraField::COURSE_FIELD_TYPE;
-                $sql = "SELECT id FROM $tblExtraField WHERE item_type = $extraFieldType AND variable = 'multiple_language'";
-                // TODO(db-neutral): free-form jqGrid where/order/limit fragments, string-built conditions; the main queries and the language/user-count helpers are not pinned (all queries of this function)
-                $rs = Database::query($sql);
-                if (Database::num_rows($rs) > 0) {
-                    $fieldId = Database::result($rs, 0, 0);
-                    $sqlInjectJoins .= " LEFT JOIN $tblExtraFieldValue cfv ON (c.id = cfv.item_id AND cfv.field_id = $fieldId)";
-                    if ($languageId > 0) {
-                        $where .= " AND (c.language_id = $languageId OR cfv.field_value LIKE '%$language%')";
-                    } else {
-                        $where .= " AND cfv.field_value LIKE '%$language%'";
-                    }
-                } elseif ($languageId > 0) {
-                    $where .= " AND c.language_id = $languageId ";
-                } else {
-                    $where .= ' AND 1 = 0 ';
-                }
-            } elseif ($languageId > 0) {
-                $where .= " AND c.language_id = $languageId ";
-            } else {
-                $where .= ' AND 1 = 0 ';
-            }
-        }
-
-        $allowSessionAdminsToManageAllSessions = !api_is_platform_admin()
-            && api_is_session_admin()
-            && 'false' === api_get_setting('allow_session_admins_to_manage_all_sessions');
-
-        $allowTeachersToCreateSessions = !api_is_platform_admin()
-            && api_is_teacher()
-            && 'true' === api_get_setting('allow_teachers_to_create_sessions');
-
-        if ($allowSessionAdminsToManageAllSessions || $allowTeachersToCreateSessions) {
-            $sqlInjectJoins .= " INNER JOIN $tblSessionRelUser sru ON sru.session_id = s.id ";
-
-            $relationTypeList = [];
-
-            if ($allowSessionAdminsToManageAllSessions) {
-                $relationTypeList[] = Session::SESSION_ADMIN;
-            }
-
-            if ($allowTeachersToCreateSessions) {
-                $relationTypeList[] = Session::GENERAL_COACH;
-            }
-
-            $where .= " AND (sru.user_id = $userId AND sru.relation_type IN(".implode(',', $relationTypeList)."))";
-        }
-
-        $query = "$select";
-        if (!empty($injectExtraFields)) {
-            $injectExtraFields = rtrim(trim($injectExtraFields), ',');
-            $query .= ", $injectExtraFields";
-        }
-        $query .= " FROM $tblSession s $sqlInjectJoins $where $sqlInjectWhere";
-
-        if (api_is_multiple_url_enabled()) {
-            $tblAccessUrlRelSession = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-            $accessUrlId = api_get_current_access_url_id();
-
-            if (-1 != $accessUrlId) {
-                $where .= " AND ar.access_url_id = $accessUrlId ";
-                $query = "$select
-                    FROM $tblSession s $sqlInjectJoins
-                    INNER JOIN $tblAccessUrlRelSession ar
-                    ON (ar.session_id = s.id) $where";
-            }
-        }
-
-        $date = api_get_utc_datetime();
-
-        switch ($listType) {
-            case 'all':
-                break;
-            case 'active':
-                $query .= "AND (
-                    (s.access_end_date IS NULL)
-                    OR
-                    (
-                    s.access_start_date IS NOT NULL AND
-                    s.access_end_date IS NOT NULL AND
-                    s.access_start_date <= '$date' AND s.access_end_date >= '$date')
-                    OR
-                    (
-                        s.access_start_date IS NULL AND
-                        s.access_end_date IS NOT NULL AND
-                        s.access_end_date >= '$date'
-                    )
-                )";
-                break;
-            case 'close':
-                $query .= "AND (
-                    (
-                    s.access_start_date IS NOT NULL AND
-                    s.access_end_date IS NOT NULL AND
-                    s.access_start_date <= '$date' AND s.access_end_date <= '$date')
-                    OR
-                    (
-                        s.access_start_date IS NULL AND
-                        s.access_end_date IS NOT NULL AND
-                        s.access_end_date <= '$date'
-                    )
-                )";
-                break;
-            case 'replication':
-                $formatted = false;
-                $query .= "AND s.days_to_new_repetition IS NOT NULL
-               AND (SELECT COUNT(id) FROM session AS child WHERE child.parent_id = s.id) <= 1";
-                break;
-        }
-
-        $query .= $order;
-        $query .= $limit;
         if (!$formatted) {
-            $result = Database::query($query);
-            $sessions = Database::store_result($result, 'ASSOC');
+            $sessions = $qb->executeQuery()->fetchAllAssociative();
             if ($showCountUsers && !$getCount) {
+                $countQuery = Database::getManager()->getConnection()->createQueryBuilder()
+                    ->select('COUNT(sru.session_id) AS nbr')
+                    ->from('session_rel_user', 'sru')
+                    ->where('sru.session_id = :sessionId')
+                    ->andWhere('sru.relation_type = :relationType')
+                    ->setParameter('relationType', Session::STUDENT)
+                ;
                 foreach ($sessions as &$session) {
-                    $result = Database::query("SELECT COUNT(session_id) AS nbr
-                    FROM session_rel_user WHERE session_id = {$session['id']} AND relation_type = ".Session::STUDENT);
-                    $session['users'] = Database::fetch_assoc($result)['nbr'];
+                    $session['users'] = $countQuery
+                        ->setParameter('sessionId', (int) $session['id'])
+                        ->executeQuery()
+                        ->fetchAssociative()['nbr'];
                 }
+                unset($session);
             }
 
             if ('replication' === $listType) {
@@ -773,10 +633,9 @@ class SessionManager
                 $orderedCategories[$category['id']] = $category['title'];
             }
         }
-        $result = Database::query($query);
+        $sessions = $qb->executeQuery()->fetchAllAssociative();
         $formattedSessions = [];
-        if (Database::num_rows($result)) {
-            $sessions = Database::store_result($result, 'ASSOC');
+        if (\count($sessions) > 0) {
             if ($getCount) {
                 return $sessions[0]['total_rows'];
             }
@@ -879,6 +738,341 @@ class SessionManager
     }
 
     /**
+     * The query of the sessions admin list (see getSessionsForAdmin() for the options): every condition is a bound
+     * parameter or an allowlisted column, the joins that could duplicate a session (language, session admin /
+     * teacher restriction, access url, extra fields) are EXISTS predicates, so a session is listed once.
+     */
+    private static function sessionsForAdminQueryBuilder(
+        int $userId,
+        array $options,
+        bool $getCount,
+        string $listType,
+        array $extraFieldsToLoad,
+        string $language
+    ): QueryBuilder {
+        foreach (['where', 'order', 'limit'] as $key) {
+            if (isset($options[$key]) && \is_string($options[$key]) && '' !== trim($options[$key])) {
+                throw new InvalidArgumentException('The grid option "'.$key.'" is not an SQL fragment: use filters, search_filter, extra_filters, order and limit.');
+            }
+        }
+
+        $connection = Database::getManager()->getConnection();
+        $qb = $connection->createQueryBuilder()
+            ->from('session', 's')
+            ->leftJoin('s', 'session_category', 'sc', 's.session_category_id = sc.id')
+        ;
+
+        if ($getCount) {
+            $qb->select('COUNT(DISTINCT s.id) AS total_rows');
+        } elseif (!empty($extraFieldsToLoad)) {
+            $qb->select('s.*');
+        } else {
+            $qb->select(
+                's.title',
+                's.display_start_date',
+                's.display_end_date',
+                's.access_start_date',
+                's.access_end_date',
+                's.visibility',
+                's.session_category_id',
+                's.id',
+                's.status'
+            );
+            if ('replication' === $listType) {
+                $qb->addSelect('s.parent_id');
+            }
+        }
+
+        self::applyAdminListFilters($qb, $options);
+
+        if (!empty($language)) {
+            self::applyAdminListLanguage($qb, $connection, $language);
+        }
+
+        $allowSessionAdminsToManageAllSessions = !api_is_platform_admin()
+            && api_is_session_admin()
+            && 'false' === api_get_setting('allow_session_admins_to_manage_all_sessions');
+
+        $allowTeachersToCreateSessions = !api_is_platform_admin()
+            && api_is_teacher()
+            && 'true' === api_get_setting('allow_teachers_to_create_sessions');
+
+        if ($allowSessionAdminsToManageAllSessions || $allowTeachersToCreateSessions) {
+            $relationTypeList = [];
+            if ($allowSessionAdminsToManageAllSessions) {
+                $relationTypeList[] = Session::SESSION_ADMIN;
+            }
+            if ($allowTeachersToCreateSessions) {
+                $relationTypeList[] = Session::GENERAL_COACH;
+            }
+
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM session_rel_user sru WHERE sru.session_id = s.id AND sru.user_id = :restrict_user_id'
+                .' AND sru.relation_type IN (:restrict_relation_types))'
+            )
+                ->setParameter('restrict_user_id', $userId)
+                ->setParameter('restrict_relation_types', $relationTypeList, ArrayParameterType::INTEGER)
+            ;
+        }
+
+        if (api_is_multiple_url_enabled()) {
+            $accessUrlId = (int) api_get_current_access_url_id();
+            if (-1 !== $accessUrlId) {
+                $qb->andWhere('EXISTS (SELECT 1 FROM access_url_rel_session ar WHERE ar.session_id = s.id AND ar.access_url_id = :access_url_id)')
+                    ->setParameter('access_url_id', $accessUrlId)
+                ;
+            }
+        }
+
+        self::applyAdminListType($qb, $listType);
+
+        if ($getCount) {
+            return $qb;
+        }
+
+        $extraSort = $options['order_by_extra_field'] ?? null;
+        $order = $options['order'] ?? null;
+        if (\is_array($extraSort) && isset($extraSort['field_id'])) {
+            $direction = 'DESC' === strtoupper((string) ($extraSort['direction'] ?? 'ASC')) ? 'DESC' : 'ASC';
+            $qb->addOrderBy(
+                '(SELECT MIN(xs.field_value) FROM extra_field_values xs WHERE xs.item_id = s.id AND xs.field_id = :sort_extra_field_id)',
+                $direction
+            )
+                ->setParameter('sort_extra_field_id', (int) $extraSort['field_id'])
+                ->addOrderBy('s.title', 'ASC')
+            ;
+        } elseif (\is_array($order) && [] !== $order) {
+            $gridOrder = new GridOrder((string) ($order[0] ?? ''), (string) ($order[1] ?? 'ASC'), self::ADMIN_LIST_COLUMNS);
+            $gridOrder->apply($qb);
+            if ('s.title' !== $gridOrder->sqlColumn) {
+                $qb->addOrderBy('s.title', 'ASC');
+            }
+        } elseif ('true' === api_get_setting('session.session_list_order')) {
+            // When session_list_order is enabled, sort by position by default
+            $qb->orderBy('s.position', 'ASC');
+        } else {
+            $qb->orderBy('s.title', 'ASC');
+        }
+
+        if (\is_array($options['limit'] ?? null)) {
+            $qb->setFirstResult(max(0, (int) ($options['limit'][0] ?? 0)))
+                ->setMaxResults(max(0, (int) ($options['limit'][1] ?? 0)))
+            ;
+        }
+
+        return $qb;
+    }
+
+    /**
+     * The grid rules of the sessions admin list (see getSessionsForAdmin()): the single search rule, the rules and
+     * extra field filters joined by the group operator, the custom access dates and the statuses.
+     */
+    private static function applyAdminListFilters(QueryBuilder $qb, array $options): void
+    {
+        $searchFilter = $options['search_filter'] ?? null;
+        if ($searchFilter instanceof GridFilter) {
+            GridFilterApplier::apply($qb, $searchFilter, self::ADMIN_LIST_COLUMNS, 'grid_search');
+        }
+
+        $groupOperator = 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
+        $predicates = [];
+        foreach (array_values((array) ($options['filters'] ?? [])) as $index => $filter) {
+            $predicate = GridFilterApplier::predicate($qb, $filter, self::ADMIN_LIST_COLUMNS, 'grid_rule_'.$index);
+            if (null !== $predicate) {
+                $predicates[] = $predicate;
+            }
+        }
+        foreach (array_values((array) ($options['extra_filters'] ?? [])) as $index => $filter) {
+            $predicates[] = self::adminListExtraFieldPredicate($qb, $filter, 'grid_extra_'.$index);
+        }
+        if ([] !== $predicates) {
+            $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
+        }
+
+        $dates = $options['access_dates'] ?? null;
+        if (\is_array($dates) && !empty($dates['start'])) {
+            $qb->setParameter('access_from_1', (string) $dates['start'])
+                ->setParameter('access_from_2', (string) $dates['start'])
+                ->setParameter('access_from_3', (string) $dates['start'])
+            ;
+            if (empty($dates['end'])) {
+                $qb->andWhere(
+                    '(s.access_start_date >= :access_from_1'
+                    .' OR (s.access_start_date IS NULL AND s.access_end_date IS NULL))'
+                );
+            } else {
+                $qb->setParameter('access_to_1', (string) $dates['end']);
+                $qb->andWhere(
+                    '((s.access_start_date >= :access_from_1 AND s.access_end_date < :access_to_1)'
+                    .' OR (s.access_start_date >= :access_from_2 AND s.access_end_date IS NULL)'
+                    .' OR (s.access_start_date IS NULL AND s.access_end_date IS NULL))'
+                );
+            }
+        }
+
+        if (!empty($options['statuses'])) {
+            $qb->andWhere('s.status IN (:grid_statuses)')
+                ->setParameter('grid_statuses', array_map('intval', (array) $options['statuses']), ArrayParameterType::INTEGER)
+            ;
+        }
+    }
+
+    /**
+     * EXISTS predicate of one extra field filter (bound parameters named after $parameter).
+     */
+    private static function adminListExtraFieldPredicate(QueryBuilder $qb, SessionExtraFieldFilter $filter, string $parameter): string
+    {
+        $fieldParameter = $parameter.'_field';
+        $qb->setParameter($fieldParameter, $filter->fieldId);
+
+        if (SessionExtraFieldFilter::ANY === $filter->kind) {
+            return 'EXISTS (SELECT 1 FROM extra_field_values efv WHERE efv.item_id = s.id AND efv.field_id = :'.$fieldParameter.')';
+        }
+
+        if (SessionExtraFieldFilter::TAG === $filter->kind) {
+            $likes = [];
+            foreach (array_values($filter->values) as $index => $value) {
+                $qb->setParameter($parameter.'_'.$index, '%'.$value.'%');
+                $likes[] = 't.tag LIKE :'.$parameter.'_'.$index;
+            }
+
+            return 'EXISTS (SELECT 1 FROM extra_field_rel_tag efrt INNER JOIN tag t ON t.id = efrt.tag_id'
+                .' WHERE efrt.item_id = s.id AND efrt.field_id = :'.$fieldParameter.' AND ('.implode(' OR ', $likes).'))';
+        }
+
+        $column = SessionExtraFieldFilter::OPTION === $filter->kind ? 'efo.option_value' : 'efv.field_value';
+        if (1 === \count($filter->values)) {
+            $condition = GridFilterApplier::predicate(
+                $qb,
+                new GridFilter('value', $filter->operator, $filter->values[0]),
+                ['value' => $column],
+                $parameter.'_0'
+            );
+        } else {
+            // Several values (cn, nc, in, ni): the operator on the values joined with ";", then LIKE on each one
+            $items = array_map('trim', $filter->values);
+            $first = GridFilterApplier::predicate(
+                $qb,
+                new GridFilter('value', $filter->operator, implode(';', $items)),
+                ['value' => $column],
+                $parameter.'_0'
+            );
+            $conditions = [$first];
+            foreach (array_values($items) as $index => $item) {
+                $conditions[] = GridFilterApplier::predicate(
+                    $qb,
+                    new GridFilter('value', 'cn', $item),
+                    ['value' => $column],
+                    $parameter.'_'.($index + 1)
+                );
+            }
+            $condition = '('.implode(' OR ', $conditions).')';
+        }
+
+        $from = 'extra_field_values efv';
+        if (SessionExtraFieldFilter::OPTION === $filter->kind) {
+            $from .= ' INNER JOIN extra_field_options efo ON (efv.field_id = efo.field_id AND efv.field_value = efo.option_value)';
+        }
+
+        return 'EXISTS (SELECT 1 FROM '.$from.' WHERE efv.item_id = s.id AND efv.field_id = :'.$fieldParameter.' AND '.$condition.')';
+    }
+
+    /**
+     * Keeps the sessions with a course of the given language (the course language, or the "multiple_language"
+     * extra field of the course when the platform allows courses in several languages).
+     */
+    private static function applyAdminListLanguage(QueryBuilder $qb, Connection $connection, string $language): void
+    {
+        $languageId = (int) api_get_language_id($language);
+
+        $course = $connection->createQueryBuilder()
+            ->select('1')
+            ->from('session_rel_course', 'src')
+            ->innerJoin('src', 'course', 'c', 'src.c_id = c.id')
+            ->where('src.session_id = s.id')
+        ;
+
+        if ('true' === api_get_setting('language.allow_course_multiple_languages')) {
+            $fieldId = $connection->createQueryBuilder()
+                ->select('ef.id')
+                ->from('extra_field', 'ef')
+                ->where('ef.item_type = :course_field_type')
+                ->andWhere('ef.variable = :multiple_language')
+                ->setParameter('course_field_type', ExtraField::COURSE_FIELD_TYPE)
+                ->setParameter('multiple_language', 'multiple_language')
+                ->executeQuery()
+                ->fetchOne()
+            ;
+            if (false !== $fieldId) {
+                $course->leftJoin('c', 'extra_field_values', 'cfv', 'c.id = cfv.item_id AND cfv.field_id = :language_field_id');
+                $qb->setParameter('language_field_id', (int) $fieldId)
+                    ->setParameter('language_like', '%'.$language.'%')
+                ;
+                if ($languageId > 0) {
+                    $course->andWhere('(c.language_id = :language_id OR cfv.field_value LIKE :language_like)');
+                } else {
+                    $course->andWhere('cfv.field_value LIKE :language_like');
+                }
+            } elseif ($languageId > 0) {
+                $course->andWhere('c.language_id = :language_id');
+            } else {
+                $course->andWhere('1 = 0');
+            }
+        } elseif ($languageId > 0) {
+            $course->andWhere('c.language_id = :language_id');
+        } else {
+            $course->andWhere('1 = 0');
+        }
+
+        if ($languageId > 0) {
+            $qb->setParameter('language_id', $languageId);
+        }
+        $qb->andWhere('EXISTS ('.$course->getSQL().')');
+    }
+
+    /**
+     * The access date conditions of the list types of the sessions admin list (all adds none).
+     */
+    private static function applyAdminListType(QueryBuilder $qb, string $listType): void
+    {
+        $date = api_get_utc_datetime();
+
+        switch ($listType) {
+            case 'active':
+                $qb->andWhere(
+                    '(s.access_end_date IS NULL'
+                    .' OR (s.access_start_date IS NOT NULL AND s.access_end_date IS NOT NULL AND s.access_start_date <= :active_now_1 AND s.access_end_date >= :active_now_2)'
+                    .' OR (s.access_start_date IS NULL AND s.access_end_date IS NOT NULL AND s.access_end_date >= :active_now_3))'
+                )
+                    ->setParameter('active_now_1', $date)
+                    ->setParameter('active_now_2', $date)
+                    ->setParameter('active_now_3', $date)
+                ;
+
+                break;
+
+            case 'close':
+                $qb->andWhere(
+                    '((s.access_start_date IS NOT NULL AND s.access_end_date IS NOT NULL AND s.access_start_date <= :close_now_1 AND s.access_end_date <= :close_now_2)'
+                    .' OR (s.access_start_date IS NULL AND s.access_end_date IS NOT NULL AND s.access_end_date <= :close_now_3))'
+                )
+                    ->setParameter('close_now_1', $date)
+                    ->setParameter('close_now_2', $date)
+                    ->setParameter('close_now_3', $date)
+                ;
+
+                break;
+
+            case 'replication':
+                $qb->andWhere('s.days_to_new_repetition IS NOT NULL')
+                    ->andWhere('(SELECT COUNT(child.id) FROM session child WHERE child.parent_id = s.id) <= 1')
+                ;
+
+                break;
+        }
+    }
+
+    /**
      * Get the count of users by language and session
      *
      * @param $sid
@@ -924,7 +1118,8 @@ class SessionManager
     /**
      * Gets the admin session list callback of the session/session_list.php page.
      *
-     * @param array  $options           order and limit keys
+     * @param array  $options           structured grid options (filters, search_filter, extra_filters, access_dates,
+     *                                  statuses, order, order_by_extra_field, limit), see getSessionsForAdmin()
      * @param bool   $getCount          Whether to get all the results or only the count
      * @param array  $columns
      * @param array  $extraFieldsToLoad

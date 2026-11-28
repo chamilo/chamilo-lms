@@ -18,7 +18,7 @@ services:
 
     Chamilo\CoreBundle\:
       resource: '../../*'
-      exclude: '../../{Repository,Component,DependencyInjection,EventListener,Form/DataTransformer/ResourceToIdentifierTransformer.php,Framework,Migrations,Settings,ChamiloCoreBundle.php,Entity,ApiResource,Security/Badge,Security/ExerciseAttemptScope.php,Helpers/GridFilter.php,Helpers/GridOrder.php,Tool/LegacyPluginCourseTool.php}'
+      exclude: '../../{Repository,Component,DependencyInjection,EventListener,Form/DataTransformer/ResourceToIdentifierTransformer.php,Framework,Migrations,Settings,ChamiloCoreBundle.php,Entity,ApiResource,Security/Badge,Security/ExerciseAttemptScope.php,Helpers/GridFilter.php,Helpers/GridOrder.php,Helpers/SessionExtraFieldFilter.php,Tool/LegacyPluginCourseTool.php}'
       public: true
 
     Chamilo\CoreBundle\Migrations\MigrationIssueReporter:

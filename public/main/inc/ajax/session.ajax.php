@@ -462,8 +462,7 @@ switch ($action) {
         $q = strtolower(trim($_GET['q']));
         $options = [];
         if ('true' === api_get_setting('session.session_model_list_field_ordered_by_id')) {
-            $orderBy = "s.id";
-            $options['order'] = $orderBy;
+            $options['order'] = ['s.id', 'asc'];
         }
         $list = array_map(
             function ($session) {

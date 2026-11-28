@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -707,7 +708,7 @@ class SessionManagerReportsCharacterizationTest extends AbstractApiTest
 
     private function adminListIds(int $userId, string $listType = 'all'): array
     {
-        $rows = SessionManager::getSessionsForAdmin($userId, ['order' => 's.title ASC'], false, [], $listType);
+        $rows = SessionManager::getSessionsForAdmin($userId, ['order' => ['title', 'asc']], false, [], $listType);
 
         return array_map('intval', array_column($rows, 'id'));
     }
@@ -761,10 +762,10 @@ class SessionManagerReportsCharacterizationTest extends AbstractApiTest
         $this->assertSame([$past], array_values($closed));
         $this->assertSame(
             [$endless, $open],
-            array_map('intval', array_column(SessionManager::getSessionsForAdmin($admin, ['where' => " s.title LIKE 's2_lt_%' AND s.id IN ($open, $endless)", 'order' => 's.title ASC']), 'id')),
-            'The where clause of the grid filters is appended to the query.'
+            array_map('intval', array_column(SessionManager::getSessionsForAdmin($admin, ['filters' => [new GridFilter('s.id', 'eq', (string) $open), new GridFilter('s.id', 'eq', (string) $endless)], 'group_operator' => 'OR', 'search_filter' => new GridFilter('title', 'bw', 's2_lt_'), 'order' => ['title', 'asc']]), 'id')),
+            'The grid filters are applied to the query.'
         );
-        $this->assertSame(2, (int) SessionManager::getSessionsForAdmin($admin, ['where' => " s.id IN ($open, $endless)"], true));
+        $this->assertSame(2, (int) SessionManager::getSessionsForAdmin($admin, ['filters' => [new GridFilter('s.id', 'eq', (string) $open), new GridFilter('s.id', 'eq', (string) $endless)], 'group_operator' => 'OR'], true));
     }
 
     // ---------------------------------------------------------------- coached sessions and subscription helpers
@@ -1047,7 +1048,7 @@ class SessionManagerReportsCharacterizationTest extends AbstractApiTest
         $cat = SessionManager::create_category_session('s2_grid_cat', 2030, 1, 1, 0, 0, 0);
         $a = $this->rawSession('grid_a', ['category' => $cat, 'visibility' => Session::INVISIBLE, 'status' => Session::STATUS_PLANNED]);
         $b = $this->rawSession('grid_b', ['start' => '2020-01-01 00:00:00', 'end' => '2020-02-01 00:00:00', 'visibility' => Session::READ_ONLY]);
-        $where = ['where' => 's.id IN ('.$a.', '.$b.')', 'order' => 's.title ASC'];
+        $where = ['filters' => [new GridFilter('s.id', 'eq', (string) $a), new GridFilter('s.id', 'eq', (string) $b)], 'group_operator' => 'OR', 'order' => ['title', 'asc']];
 
         $this->assertSame(2, SessionManager::formatSessionsAdminForGrid($where, true));
         $rows = SessionManager::formatSessionsAdminForGrid($where);
@@ -1070,7 +1071,7 @@ class SessionManagerReportsCharacterizationTest extends AbstractApiTest
         $this->conn()->executeStatement("UPDATE user SET locale = 'es' WHERE id = ?", [$u]);
         $columns = ['column_model' => [['name' => 'users']]];
 
-        $rows = SessionManager::formatSessionsAdminForGrid(['where' => 's.id = '.$s], false, $columns);
+        $rows = SessionManager::formatSessionsAdminForGrid(['filters' => [new GridFilter('s.id', 'eq', (string) $s)]], false, $columns);
 
         $this->assertSame(1, (int) strip_tags($rows[0]['users']), 'The coach is not counted, only students.');
         $this->assertStringContainsString('title="ES 1"', $rows[0]['users']);

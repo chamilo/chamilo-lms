@@ -925,10 +925,10 @@ class SessionManagerCharacterizationTest extends AbstractApiTest
         $b = $this->newSession('sm_adm_a');
         $admin = $this->getAdmin()->getId();
 
-        $count = SessionManager::getSessionsForAdmin($admin, ['where' => [], 'order' => 'title ASC'], true);
+        $count = SessionManager::getSessionsForAdmin($admin, ['order' => ['title', 'asc']], true);
         $this->assertGreaterThanOrEqual(2, (int) $count);
 
-        $rows = SessionManager::getSessionsForAdmin($admin, ['order' => 'title ASC', 'limit' => '0,1000']);
+        $rows = SessionManager::getSessionsForAdmin($admin, ['order' => ['title', 'asc'], 'limit' => [0, 1000]]);
         $ids = array_map('intval', array_column($rows, 'id'));
         $this->assertContains($a, $ids);
         $this->assertContains($b, $ids);

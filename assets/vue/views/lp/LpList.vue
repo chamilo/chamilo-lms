@@ -19,6 +19,14 @@
         ref="mLpList"
         :model="mItems"
       />
+      <BaseButton
+        v-if="!loading && !canEdit && completionNotification.visible"
+        :label="t('I have finished the lessons, notify the teacher')"
+        :disabled="!completionNotification.canSend || notificationBusy || notificationSent"
+        :is-loading="notificationBusy"
+        type="primary"
+        @click="notifyTeacher"
+      />
     </SectionHeader>
 
     <div class="flex flex-col gap-4 flex-1 min-h-0">
@@ -193,6 +201,10 @@ const securityStore = useSecurityStore()
 const { showErrorNotification, showSuccessNotification } = useNotification()
 
 const loading = ref(true)
+const completionNotification = ref({ visible: false, canSend: false })
+const notificationBusy = ref(false)
+const sentNotificationContext = ref("")
+const notificationSent = computed(() => sentNotificationContext.value === JSON.stringify(completionQuery()))
 const layoutBusy = ref(false)
 const layoutSaveQueued = ref(false)
 
@@ -669,8 +681,40 @@ const withCidSid = (url) => {
   return path + (qs ? `?${qs}` : "") + (hash ? `#${hash}` : "")
 }
 
+const completionQuery = () => ({
+  cid: legacyContext.value.cid,
+  sid: legacyContext.value.sid,
+  gid: legacyContext.value.gid,
+})
+
+async function notifyTeacher() {
+  if (notificationBusy.value || notificationSent.value || !completionNotification.value.canSend) {
+    return
+  }
+
+  notificationBusy.value = true
+  try {
+    const query = completionQuery()
+    await lpService.sendCompletionNotification(query)
+    sentNotificationContext.value = JSON.stringify(query)
+    showSuccessNotification(t("Message Sent"))
+  } catch (error) {
+    const status = error?.response?.status
+    if (422 === status) {
+      showErrorNotification(t("No teacher is available to receive the notification."))
+    } else if (409 === status) {
+      showErrorNotification(t("Complete all learning paths before notifying the teacher."))
+    } else {
+      showErrorNotification(t("An unexpected error occurred. Please try again later."))
+    }
+  } finally {
+    notificationBusy.value = false
+  }
+}
+
 const load = async (notifyOnError = true) => {
   loading.value = true
+  completionNotification.value = { visible: false, canSend: false }
   let firstError = null
 
   try {
@@ -720,6 +764,14 @@ const load = async (notifyOnError = true) => {
 
     await loadVisibilityFor(items.value.map((lp) => lp.iid))
     syncLayoutFromServer()
+
+    if (!canEdit.value) {
+      try {
+        completionNotification.value = await lpService.getCompletionNotification(completionQuery())
+      } catch {
+        // The optional notification must not prevent the learning-path list from loading.
+      }
+    }
   } catch (error) {
     firstError ??= error
   } finally {

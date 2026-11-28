@@ -5312,3 +5312,48 @@ When("I activate the skills wheel node of the skill {string}", async ({ page }, 
   await node.focus()
   await page.keyboard.press("Enter")
 })
+
+// The completion-notification API's real authorization, progress and message persistence are
+// covered by LearningPathCompletionNotificationTest. Isolate its response here to cover the Vue
+// button without modifying a platform setting or sending real e-mails from a browser test.
+Given("the learning path completion notification state is {string}", async ({ page }, state: string) => {
+  if (!["hidden", "incomplete", "complete", "rejected"].includes(state)) {
+    throw new Error(`Unknown learning path notification state: ${state}`)
+  }
+  await page.route("**/api/learning_paths/completion-notification*", async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ json: { visible: state !== "hidden", canSend: ["complete", "rejected"].includes(state) } })
+      return
+    }
+    if (route.request().method() === "POST") {
+      if (state === "rejected") {
+        // A rejected request must show the domain message even without a JSON error detail.
+        await route.fulfill({ status: 422, contentType: "text/html", body: "Unprocessable Entity" })
+      } else {
+        await route.fulfill({ status: 204 })
+      }
+      return
+    }
+    await route.continue()
+  })
+})
+
+Then("the learning path completion notification button is {string}", async ({ page }, state: string) => {
+  const button = page.getByRole("button", { name: "I have finished the lessons, notify the teacher" })
+  if (state === "hidden") {
+    await expect(button).toHaveCount(0)
+  } else if (state === "disabled" || state === "enabled") {
+    await expect(button).toBeVisible()
+    const headerButton = page.locator(".section-header__actions").getByRole("button", {
+      name: "I have finished the lessons, notify the teacher",
+    })
+    await expect(headerButton).toBeVisible()
+    if (state === "disabled") {
+      await expect(headerButton).toBeDisabled()
+    } else {
+      await expect(headerButton).toBeEnabled()
+    }
+  } else {
+    throw new Error(`Unknown learning path notification button state: ${state}`)
+  }
+})

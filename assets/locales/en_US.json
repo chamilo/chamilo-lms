@@ -4917,5 +4917,8 @@
     "Last sent work date": "Last sent work date",
     "Email preview": "Email preview",
     "This preview uses your own recipient details. Remote images and links are disabled.": "This preview uses your own recipient details. Remote images and links are disabled.",
-    "The email preview is unavailable.": "The email preview is unavailable."
+    "The email preview is unavailable.": "The email preview is unavailable.",
+    "I have finished the lessons, notify the teacher": "I have finished the lessons, notify the teacher",
+    "Complete all learning paths before notifying the teacher.": "Complete all learning paths before notifying the teacher.",
+    "No teacher is available to receive the notification.": "No teacher is available to receive the notification."
 }

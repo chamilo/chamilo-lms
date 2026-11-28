@@ -44027,3 +44027,9 @@ msgstr ""
 
 msgid "The email preview is unavailable."
 msgstr ""
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr ""
+
+msgid "No teacher is available to receive the notification."
+msgstr ""

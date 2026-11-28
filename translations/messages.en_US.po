@@ -44098,3 +44098,9 @@ msgstr "This preview uses your own recipient details. Remote images and links ar
 
 msgid "The email preview is unavailable."
 msgstr "The email preview is unavailable."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Complete all learning paths before notifying the teacher."
+
+msgid "No teacher is available to receive the notification."
+msgstr "No teacher is available to receive the notification."

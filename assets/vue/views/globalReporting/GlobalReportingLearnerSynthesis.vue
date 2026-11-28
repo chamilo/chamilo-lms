@@ -72,68 +72,63 @@
       </article>
     </div>
 
-    <div class="grid gap-4 px-4 pb-4">
-      <details
-        class="rounded-lg border border-gray-25 p-4"
-        data-testid="learner-synthesis-sessions"
-        open
+    <div class="px-4 pb-4">
+      <BaseAccordion
+        v-model="openPanels"
+        :panels="panels"
+        multiple
       >
-        <summary class="cursor-pointer text-body-1 font-semibold text-gray-90">{{ t("Session progress") }}</summary>
-        <p
-          v-if="!synthesis.sessions.length"
-          class="mt-3 text-body-2 text-gray-50"
-        >
-          {{ t("No results found") }}
-        </p>
-        <div
-          v-for="session in synthesis.sessions"
-          :key="session.sessionId"
-          class="mt-3"
-        >
-          <div class="flex justify-between gap-2 text-body-2">
-            <span class="text-gray-90">{{ session.title }}</span>
-            <span class="text-gray-50">{{ formatPercent(session.progress) }}</span>
-          </div>
-          <ProgressBar
-            :value="Number(session.progress || 0)"
-            :show-value="false"
-            class="mt-1 h-2"
-          />
-        </div>
-      </details>
-
-      <details
-        class="rounded-lg border border-gray-25 p-4"
-        data-testid="learner-synthesis-weeks"
-      >
-        <summary class="cursor-pointer text-body-1 font-semibold text-gray-90">
-          {{ t("Weekly time spent summary") }}
-        </summary>
-        <div class="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <table
-            v-for="(weekGroup, index) in weekGroups"
-            :key="index"
-            class="w-full text-body-2"
+        <template #sessions>
+          <p
+            v-if="!synthesis.sessions.length"
+            class="text-body-2 text-gray-50"
           >
-            <thead>
-              <tr class="border-b border-gray-25 text-left text-caption text-gray-50">
-                <th class="py-2 font-semibold">{{ t("Week") }}</th>
-                <th class="py-2 text-right font-semibold">{{ t("Time spent") }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="week in weekGroup"
-                :key="week.label"
-                class="border-b border-gray-20 text-gray-90"
-              >
-                <td class="py-2">{{ week.label }}</td>
-                <td class="py-2 text-right">{{ formatDuration(week.timeSeconds) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
+            {{ t("No results found") }}
+          </p>
+          <div
+            v-for="(session, index) in synthesis.sessions"
+            :key="session.sessionId"
+            :class="{ 'mt-3': index > 0 }"
+          >
+            <div class="flex justify-between gap-2 text-body-2">
+              <span class="text-gray-90">{{ session.title }}</span>
+              <span class="text-gray-50">{{ formatPercent(session.progress) }}</span>
+            </div>
+            <ProgressBar
+              :value="Number(session.progress || 0)"
+              :show-value="false"
+              class="mt-1 h-2"
+            />
+          </div>
+        </template>
+
+        <template #weeks>
+          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <table
+              v-for="(weekGroup, index) in weekGroups"
+              :key="index"
+              class="w-full text-body-2"
+            >
+              <thead>
+                <tr class="border-b border-gray-25 text-left text-caption text-gray-50">
+                  <th class="py-2 font-semibold">{{ t("Week") }}</th>
+                  <th class="py-2 text-right font-semibold">{{ t("Time spent") }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="week in weekGroup"
+                  :key="week.label"
+                  class="border-b border-gray-20 text-gray-90"
+                >
+                  <td class="py-2">{{ week.label }}</td>
+                  <td class="py-2 text-right">{{ formatDuration(week.timeSeconds) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
+      </BaseAccordion>
     </div>
 
     <BaseDialog
@@ -200,6 +195,7 @@
 import ProgressBar from "primevue/progressbar"
 import { computed, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import BaseAccordion from "../../components/basecomponents/BaseAccordion.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
@@ -214,6 +210,13 @@ const emit = defineEmits(["export"])
 
 const { t } = useI18n()
 const detailsVisible = ref(false)
+
+const panels = computed(() => [
+  { value: "sessions", title: t("Session progress"), testid: "learner-synthesis-sessions" },
+  { value: "weeks", title: t("Weekly time spent summary"), testid: "learner-synthesis-weeks" },
+])
+// The session progress starts open, the weekly summary closed.
+const openPanels = ref(["sessions"])
 
 // Four columns of weeks, as in the legacy page.
 const weekGroups = computed(() => {

@@ -93,7 +93,7 @@ Feature: Learner report tracking settings
     And I should see "Average progress in sessions"
     And I should see "Time spent in courses last week"
     And I should see the "[data-testid='learner-synthesis-sessions']:has-text('Learner report settings test')" element
-    When I click the "[data-testid='learner-synthesis-weeks'] summary" element
+    When I click the "[data-testid='learner-synthesis-weeks'] button.p-accordionheader" element
     Then I should see "Weekly time spent summary"
     When I click the "[data-testid='learner-synthesis-last-week'] button:has-text('Details')" element
     Then I wait up to 10 seconds for the element ".p-dialog:has-text('Time report')" to appear

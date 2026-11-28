@@ -306,6 +306,13 @@
         </div>
       </section>
 
+      <GlobalReportingLearnerSynthesis
+        v-if="synthesis"
+        :synthesis="synthesis"
+        :export-format="exportFormat"
+        @export="(format) => downloadExport(format, null, true)"
+      />
+
       <section
         v-for="subscription in subscriptions"
         :key="subscription.sessionId"
@@ -368,13 +375,46 @@
         </header>
 
         <div class="overflow-x-auto p-4">
+          <div
+            v-if="subscription.canManageSubscriptions"
+            class="no-print mb-4 flex flex-wrap items-center gap-2"
+            data-testid="learner-bulk-subscription"
+          >
+            <BaseButton
+              :label="t('Subscribe')"
+              icon="plus"
+              size="small"
+              type="success"
+              :disabled="!selectedCourses[subscription.sessionId]?.length"
+              :is-loading="subscriptionLoading === `subscribe-${subscription.sessionId}`"
+              @click="updateSubscriptions(subscription.sessionId, selectedCourses[subscription.sessionId], 'subscribe')"
+            />
+            <BaseButton
+              :label="t('Unsubscribe')"
+              icon="delete"
+              size="small"
+              type="danger"
+              :disabled="!selectedCourses[subscription.sessionId]?.length"
+              :is-loading="subscriptionLoading === `unsubscribe-${subscription.sessionId}`"
+              @click="
+                updateSubscriptions(subscription.sessionId, selectedCourses[subscription.sessionId], 'unsubscribe')
+              "
+            />
+          </div>
           <BaseTable
             v-model:rows="rowsPerPage"
+            v-model:selected-items="selectedCourses[subscription.sessionId]"
             :values="coursesOf(subscription)"
             :total-items="coursesOf(subscription).length"
             data-key="id"
+            :row-class="(data) => (data.subscribed === false ? 'text-gray-50' : '')"
             :text-for-empty="t('No results found')"
           >
+            <Column
+              v-if="subscription.canManageSubscriptions"
+              selection-mode="multiple"
+              class="no-print"
+            />
             <Column
               field="title"
               :header="t('Course')"
@@ -411,6 +451,40 @@
               <template #body="{ data }">{{ formatPercent(data.score) }}</template>
             </Column>
             <Column
+              v-if="displayTheoreticalTime"
+              field="theoreticalTime"
+              :header="t('Theoretical time')"
+              :footer="subscription.totals.theoreticalTime"
+            />
+            <Column
+              v-if="subscription.canManageSubscriptions"
+              :header="t('Subscription')"
+              class="no-print"
+            >
+              <template #body="{ data }">
+                <BaseButton
+                  v-if="data.subscribed"
+                  :label="t('Unsubscribe')"
+                  icon="delete"
+                  only-icon
+                  size="small"
+                  type="danger-text"
+                  :disabled="!!subscriptionLoading"
+                  @click="updateSubscriptions(subscription.sessionId, [data], 'unsubscribe')"
+                />
+                <BaseButton
+                  v-else
+                  :label="t('Subscribe')"
+                  icon="plus"
+                  only-icon
+                  size="small"
+                  type="success-text"
+                  :disabled="!!subscriptionLoading"
+                  @click="updateSubscriptions(subscription.sessionId, [data], 'subscribe')"
+                />
+              </template>
+            </Column>
+            <Column
               field="absences"
               :header="t('Absences')"
               :footer="subscription.totals.absences"
@@ -423,6 +497,7 @@
             <Column :header="t('Details')">
               <template #body="{ data }">
                 <BaseButton
+                  v-if="data.subscribed !== false"
                   :label="t('Details')"
                   icon="next"
                   only-icon
@@ -461,6 +536,7 @@ import globalReportingService from "../../services/globalReportingService"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
 import GlobalReportingLearnerMessages from "./GlobalReportingLearnerMessages.vue"
 import GlobalReportingLearnerSkillTree from "./GlobalReportingLearnerSkillTree.vue"
+import GlobalReportingLearnerSynthesis from "./GlobalReportingLearnerSynthesis.vue"
 import legalAgreementService from "../../services/legalAgreementService"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useFormatDate } from "../../composables/formatDate"
@@ -517,6 +593,12 @@ const skills = computed(() => report.meta.skills || [])
 const skillTree = computed(() => report.meta.skillTree || null)
 const classes = computed(() => report.meta.classes || [])
 const subscriptions = computed(() => report.meta.subscriptions || [])
+// Null when tracking.improve_tracking_in_mystudent_php is off.
+const synthesis = computed(() => report.meta.synthesis || null)
+const displayTheoreticalTime = computed(() => Boolean(report.meta.displayTheoreticalTime))
+// The selected courses of each session table, by session id.
+const selectedCourses = reactive({})
+const subscriptionLoading = ref("")
 // Null when message.private_messages_about_user is off.
 const messages = computed(() => report.meta.messages || null)
 
@@ -626,14 +708,26 @@ function printReport() {
   window.print()
 }
 
-async function downloadExport(format, subscriptionSessionId = null) {
-  exportFormat.value = null === subscriptionSessionId ? format : `${format}-${subscriptionSessionId}`
+/**
+ * Downloads the learner report, one session block of it, or the time report of last week.
+ *
+ * @param {string} format csv or xlsx
+ * @param {number|null} subscriptionSessionId
+ * @param {boolean} timeReport
+ */
+async function downloadExport(format, subscriptionSessionId = null, timeReport = false) {
+  exportFormat.value = timeReport
+    ? `time-${format}`
+    : null === subscriptionSessionId
+      ? format
+      : `${format}-${subscriptionSessionId}`
   errorMessage.value = ""
 
   try {
     const response = await globalReportingService.downloadSection("learner-detail", format, {
       userId: userId.value,
       subscriptionSessionId,
+      timeReport: timeReport ? 1 : undefined,
     })
     const disposition = String(response.headers?.["content-disposition"] || "")
     const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";]+)/iu)
@@ -677,6 +771,54 @@ async function loadReport(showSpinner = true) {
 }
 
 const { requireConfirmation } = useConfirmation()
+
+/**
+ * Subscribes the learner to, or unsubscribes them from, courses of a session, then reloads the report.
+ *
+ * @param {number} sessionId
+ * @param {Array<{id: number}>} courses
+ * @param {"subscribe"|"unsubscribe"} action
+ */
+async function performSubscriptionUpdate(sessionId, courses, action) {
+  subscriptionLoading.value = `${action}-${sessionId}`
+
+  try {
+    await globalReportingService.updateLearnerSessionCourses(
+      userId.value,
+      sessionId,
+      courses.map((course) => course.id),
+      action,
+    )
+    selectedCourses[sessionId] = []
+    showSuccessNotification(t("Updated"))
+    await loadReport(false)
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    subscriptionLoading.value = ""
+  }
+}
+
+/**
+ * Asks for confirmation before an unsubscription, which removes the learner from the course.
+ *
+ * @param {number} sessionId
+ * @param {Array<{id: number}>} courses
+ * @param {"subscribe"|"unsubscribe"} action
+ */
+function updateSubscriptions(sessionId, courses, action) {
+  if (!courses?.length) {
+    return
+  }
+
+  if ("unsubscribe" === action) {
+    requireConfirmation({ accept: () => performSubscriptionUpdate(sessionId, courses, action) })
+
+    return
+  }
+
+  performSubscriptionUpdate(sessionId, courses, action)
+}
 const { showSuccessNotification, showErrorNotification } = useNotification()
 const legalActionLoading = ref(false)
 

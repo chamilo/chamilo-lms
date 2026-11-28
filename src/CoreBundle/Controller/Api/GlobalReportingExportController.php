@@ -55,6 +55,8 @@ final readonly class GlobalReportingExportController
             $exportData = $this->createAdminCourseExportData($data);
         } elseif ('admin-users' === $section) {
             $exportData = $this->createAdminUserExportData($data);
+        } elseif ('learner-detail' === $section && '1' === (string) $request->query->get('timeReport', '')) {
+            $exportData = ['columns' => $data['columns'], 'items' => $data['items']];
         } elseif ('learner-detail' === $section && (int) $request->query->get('courseId', '0') > 0) {
             $exportData = $this->createLearnerCourseExportData($data);
         } elseif ('learner-detail' === $section) {

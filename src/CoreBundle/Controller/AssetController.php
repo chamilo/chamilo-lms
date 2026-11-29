@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\GlideAssetHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
+use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use Chamilo\CourseBundle\Repository\CLpRepository;
@@ -43,6 +44,7 @@ class AssetController
         UserHelper $userHelper,
         CLpRepository $lpRepository,
         ResourceAccessResolver $resourceAccessResolver,
+        SystemTemplateRepository $systemTemplateRepository,
     ): Response {
         try {
             // Flysystem resolves ".." and "\" itself: decide on the path it will really read.
@@ -51,6 +53,11 @@ class AssetController
             throw new FileNotFoundException(\sprintf('File not found: %s', $path));
         }
         $category = explode('/', $filePath, 2)[0];
+        $isSystemTemplate = 'system_templates' === $category;
+        if ($isSystemTemplate && ($filePath !== 'system_templates/'.basename($filePath)
+            || !$systemTemplateRepository->isVisibleImage(basename($filePath)))) {
+            throw new AccessDeniedHttpException();
+        }
 
         // A SCORM package is course content: only who can follow one of its learning paths reads it.
         if (Asset::SCORM === $category
@@ -72,7 +79,12 @@ class AssetController
                 $request = $requestStack->getCurrentRequest();
                 $params = $request->query->all();
 
-                return $server->getImageResponse($filePath, $params);
+                $response = $server->getImageResponse($filePath, $params);
+                if ($isSystemTemplate) {
+                    $response->headers->set('Cache-Control', 'private, no-store');
+                }
+
+                return $response;
             }
 
             // Only SCORM packages are meant to render markup here. Any other asset may come from a
@@ -103,6 +115,10 @@ class AssetController
 
             if ($forceDownload) {
                 $response->headers->set('X-Content-Type-Options', 'nosniff');
+            }
+
+            if ($isSystemTemplate) {
+                $response->headers->set('Cache-Control', 'private, no-store');
             }
 
             return $response;

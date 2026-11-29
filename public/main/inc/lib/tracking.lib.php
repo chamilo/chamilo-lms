@@ -7049,7 +7049,7 @@ class Tracking
         }
 
         $rowsAccess = self::dbalQueryBuilder()
-            ->select('*')
+            ->select('id', 'current_id', 'date_reg', 'tool', 'tool_id', 'tool_id_detail', 'action', 'action_details', 'url')
             ->from('track_e_access_complete')
             ->where('user_id = :userId')
             ->andWhere('c_id = :courseId')
@@ -7059,17 +7059,19 @@ class Tracking
             ->setParameter('userId', $userId)
             ->setParameter('courseId', $courseId)
             ->setParameter('sessionId', $sessionId)
+            ->orderBy('current_id', 'ASC')
+            ->addOrderBy('date_reg', 'ASC')
+            ->addOrderBy('id', 'ASC')
             ->executeQuery()
             ->fetchAllAssociative();
-        $reg = [];
-        foreach ($rowsAccess as $row) {
-            $reg[$row['id']] = $row;
-            $reg[$row['id']]['date_reg'] = strtotime($row['date_reg']);
-        }
 
         $sessions = [];
-        foreach ($reg as $key => $value) {
-            $sessions[$value['current_id']][$value['tool']][] = $value;
+        foreach ($rowsAccess as $row) {
+            $row['date_reg'] = strtotime($row['date_reg'].' UTC');
+            if (false === $row['date_reg']) {
+                continue;
+            }
+            $sessions[$row['current_id']][] = $row;
         }
 
         $quizTime = 0;
@@ -7077,94 +7079,75 @@ class Tracking
         $totalTime = 0;
         $lpTime = [];
         $lpDetailTime = [];
-        foreach ($sessions as $listPerTool) {
-            $min = 0;
-            $max = 0;
-            $sessionDiff = 0;
-            foreach ($listPerTool as $tool => $results) {
-                $beforeItem = [];
-                foreach ($results as $item) {
-                    if (empty($beforeItem)) {
-                        $beforeItem = $item;
-                        if (empty($min)) {
-                            $min = $item['date_reg'];
-                        }
+        foreach ($sessions as $events) {
+            $totalTime += max(0, $events[\count($events) - 1]['date_reg'] - $events[0]['date_reg']);
+            $previous = null;
+            $previousByTool = [];
+            foreach ($events as $item) {
+                $tool = $item['tool'];
+                // LP and quiz intervals must not cross an intervening event in another tool.
+                // Preserve the existing per-tool aggregation for the other reports.
+                $beforeItem = \in_array($tool, [TOOL_LEARNPATH, TOOL_QUIZ], true)
+                    ? $previous
+                    : ($previousByTool[$tool] ?? null);
+                $previous = $item;
+                $previousByTool[$tool] = $item;
 
-                        if (empty($max)) {
-                            $max = $item['date_reg'];
-                        }
-                        continue;
-                    }
-
-                    $partialTime = $item['date_reg'] - $beforeItem['date_reg'];
-                    if ($item['date_reg'] > $max) {
-                        $max = $item['date_reg'];
-                    }
-
-                    if (empty($min)) {
-                        $min = $item['date_reg'];
-                    }
-
-                    if ($item['date_reg'] < $min) {
-                        $min = $item['date_reg'];
-                    }
-
-                    switch ($tool) {
-                        case TOOL_AGENDA:
-                        case TOOL_FORUM:
-                        case TOOL_ANNOUNCEMENT:
-                        case TOOL_COURSE_DESCRIPTION:
-                        case TOOL_SURVEY:
-                        case TOOL_NOTEBOOK:
-                        case TOOL_GRADEBOOK:
-                        case TOOL_DROPBOX:
-                        case 'Reports':
-                        case 'Videoconference':
-                        case TOOL_LINK:
-                        case TOOL_CHAT:
-                        case 'course-main':
-                            if (!isset($result[$tool])) {
-                                $result[$tool] = 0;
-                            }
-                            $result[$tool] += $partialTime;
-                            break;
-                        case TOOL_LEARNPATH:
-                            if ($item['tool_id'] != $beforeItem['tool_id']) {
-                                break;
-                            }
-                            if (!isset($lpTime[$item['tool_id']])) {
-                                $lpTime[$item['tool_id']] = 0;
-                            }
-
-                            // Saving the attempt id "action_details"
-                            if (!empty($item['tool_id'])) {
-                                if (!empty($item['tool_id_detail'])) {
-                                    if (!isset($lpDetailTime[$item['tool_id']][$item['tool_id_detail']][$item['action_details']])) {
-                                        $lpDetailTime[$item['tool_id']][$item['tool_id_detail']][$item['action_details']] = 0;
-                                    }
-                                    $lpDetailTime[$item['tool_id']][$item['tool_id_detail']][$item['action_details']] += $partialTime;
-                                }
-                                $lpTime[$item['tool_id']] += $partialTime;
-                            }
-                            break;
-                        case TOOL_QUIZ:
-                            if (!isset($lpTime[$item['action_details']])) {
-                                $lpTime[$item['action_details']] = 0;
-                            }
-                            if ('learnpath_id' === $beforeItem['action']) {
-                                $lpTime[$item['action_details']] += $partialTime;
-                            } else {
-                                $quizTime += $partialTime;
-                            }
-                            break;
-                    }
-                    $beforeItem = $item;
+                if (null === $beforeItem || $tool !== $beforeItem['tool']) {
+                    continue;
                 }
-            }
+                $partialTime = $item['date_reg'] - $beforeItem['date_reg'];
+                if ($partialTime < 0) {
+                    continue;
+                }
 
-            $sessionDiff += $max - $min;
-            if ($sessionDiff > 0) {
-                $totalTime += $sessionDiff;
+                switch ($tool) {
+                    case TOOL_AGENDA:
+                    case TOOL_FORUM:
+                    case TOOL_ANNOUNCEMENT:
+                    case TOOL_COURSE_DESCRIPTION:
+                    case TOOL_SURVEY:
+                    case TOOL_NOTEBOOK:
+                    case TOOL_GRADEBOOK:
+                    case TOOL_DROPBOX:
+                    case 'Reports':
+                    case 'Videoconference':
+                    case TOOL_LINK:
+                    case TOOL_CHAT:
+                    case 'course-main':
+                        $result[$tool] = ($result[$tool] ?? 0) + $partialTime;
+                        break;
+                    case TOOL_LEARNPATH:
+                        $lpId = (int) $item['tool_id'];
+                        if ($lpId <= 0 || $lpId !== (int) $beforeItem['tool_id']) {
+                            break;
+                        }
+                        if (!empty($item['tool_id_detail'])) {
+                            $itemId = (int) $item['tool_id_detail'];
+                            $attempt = $item['action_details'];
+                            $lpDetailTime[$lpId][$itemId][$attempt] = ($lpDetailTime[$lpId][$itemId][$attempt] ?? 0) + $partialTime;
+                        }
+                        $lpTime[$lpId] = ($lpTime[$lpId] ?? 0) + $partialTime;
+                        break;
+                    case TOOL_QUIZ:
+                        $quizId = (int) $item['tool_id'];
+                        $lpId = (int) $item['action_details'];
+                        // A new introduction starts a new interval, including standalone quizzes.
+                        $script = basename((string) parse_url($item['url'], PHP_URL_PATH));
+                        if (
+                            $partialTime <= 0 || $quizId <= 0 || $quizId !== (int) $beforeItem['tool_id']
+                            || $lpId !== (int) $beforeItem['action_details']
+                            || 'learnpath_id' === $item['action']
+                            || \in_array($script, ['exercise.php', 'overview.php'], true)
+                        ) {
+                            break;
+                        }
+                        $quizTime += $partialTime;
+                        if ($lpId > 0) {
+                            $lpTime[$lpId] = ($lpTime[$lpId] ?? 0) + $partialTime;
+                        }
+                        break;
+                }
             }
         }
 

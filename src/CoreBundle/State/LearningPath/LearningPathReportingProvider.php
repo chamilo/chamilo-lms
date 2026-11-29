@@ -1089,12 +1089,19 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
         ?Session $session,
         ?CGroup $group,
     ): string {
-        return '/main/exercise/exercise_show.php?'.http_build_query([
-            'id' => $exercise->getExeId(),
-            'origin' => 'correct_exercise_in_lp',
+        $courseNodeId = (int) ($course->getResourceNode()?->getId() ?? 0);
+        $exerciseId = (int) ($exercise->getQuiz()?->getIid() ?? 0);
+        if ($courseNodeId <= 0 || $exerciseId <= 0) {
+            return '';
+        }
+
+        return '/resources/exercise/'.$courseNodeId.'/'.$exerciseId.'/result/'.$exercise->getExeId().'?'.http_build_query([
             'cid' => (int) $course->getId(),
             'sid' => (int) ($session?->getId() ?? 0),
             'gid' => (int) ($group?->getIid() ?? 0),
+            'origin' => 'tracking',
+            'review' => 1,
+            'mode' => 'review',
         ]);
     }
 }

@@ -1388,6 +1388,9 @@ msgstr "Month view"
 msgid "Weekly"
 msgstr "Weekly"
 
+msgid "At once"
+msgstr "At once"
+
 msgid "Daily"
 msgstr "Daily"
 

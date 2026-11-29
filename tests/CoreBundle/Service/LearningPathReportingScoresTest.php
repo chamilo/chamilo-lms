@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingSectionQueryService;
 use Chamilo\CoreBundle\State\LearningPath\LearningPathReportingProvider;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -65,6 +66,15 @@ final class LearningPathReportingScoresTest extends KernelTestCase
         $detail = $detailMethod->invoke($provider, $lp, $course, null, null, $user, $metrics);
         $items = array_column($detail['items'], null, 'id');
         self::assertSame($completed, $items[$quizItem]['attempts'][0]['exerciseAttemptId']);
+        $courseNodeId = (int) $course->getResourceNode()?->getId();
+        self::assertGreaterThan(0, $courseNodeId);
+        self::assertSame(
+            '/resources/exercise/'.$courseNodeId.'/'.$quiz.'/result/'.$completed.'?cid=1&sid=0&gid=0&origin=tracking&review=1&mode=review',
+            $items[$quizItem]['attempts'][0]['exerciseResultUrl']
+        );
+        self::assertSame('', $items[$document]['attempts'][0]['exerciseResultUrl']);
+        // A historical attempt whose quiz was deleted must not expose a broken review link.
+        self::assertSame('', (new ReflectionMethod($provider, 'buildExerciseResultUrl'))->invoke($provider, new TrackEExercise(), $course, null, null));
         self::assertSame(10.0, $items[$quizItem]['attempts'][0]['score']);
         self::assertNull($items[$document]['attempts'][0]['maxScore']);
         self::assertNull($items[$video]['attempts'][0]['score']);

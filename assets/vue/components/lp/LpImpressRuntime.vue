@@ -71,9 +71,11 @@
               playsinline
               preload="metadata"
               @loadedmetadata="handleMediaLoad"
-              @ended="emit('video-ended')"
+              @ended="emit('video-ended', $event)"
               @play="emit('video-playing')"
               @seeking="emit('video-playing')"
+              @pause="emit('video-bookmark-change', $event)"
+              @seeked="emit('video-bookmark-change', $event)"
             />
 
             <iframe
@@ -137,7 +139,15 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(["active-change", "iframe-load", "media-load", "open-item", "video-ended", "video-playing"])
+const emit = defineEmits([
+  "active-change",
+  "iframe-load",
+  "media-load",
+  "open-item",
+  "video-ended",
+  "video-playing",
+  "video-bookmark-change",
+])
 const { t } = useI18n()
 
 const activeItemId = ref(0)
@@ -313,10 +323,10 @@ function handleIframeLoad(event) {
   attachFrameKeyboardNavigation()
 }
 
-function handleMediaLoad() {
+function handleMediaLoad(event) {
   contentFrame.value = null
   detachFrameKeyboardNavigation()
-  emit("media-load")
+  emit("media-load", event)
 }
 
 function attachFrameKeyboardNavigation() {

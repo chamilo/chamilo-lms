@@ -139,6 +139,13 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
         }
 
         $itemView = $this->progressManager->findLatestItemView($view, $item);
+        // Normal navigation can create a new item attempt within the same LP attempt.
+        // Carry only the native video bookmark; a whole-LP restart creates fresh item views.
+        $videoPosition = $runtime->videoResumeItemViewId > 0
+            && $itemView instanceof CLpItemView
+            && $runtime->videoResumeItemViewId === $itemView->getIid()
+                ? $runtime->videoResumePosition
+                : null;
         $itemStatus = $itemView instanceof CLpItemView ? strtolower(trim($itemView->getStatus())) : '';
         if ($itemView instanceof CLpItemView
             && $data->allowNewAttempt
@@ -164,6 +171,9 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
                 $itemView->setMaxScore((string) $maxScore);
             }
 
+            if (null !== $videoPosition) {
+                $itemView->setVideoResumePosition($videoPosition);
+            }
             $this->entityManager->persist($itemView);
         } else {
             $itemView->setStartTime(time());

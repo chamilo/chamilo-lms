@@ -5357,3 +5357,121 @@ Then("the learning path completion notification button is {string}", async ({ pa
     throw new Error(`Unknown learning path notification button state: ${state}`)
   }
 })
+
+// The native video bookmark API is covered with real persistence in LearningPathVideoResumeTest.
+// Mock only the runtime transport here so browser tests create no shared course or tracking data.
+const videoResumeState = new WeakMap<Page, { position: number; active: number; writes: number }>()
+
+Given("I open a native video learning path in {string} mode", async ({ page }, mode: string) => {
+  if (!["embedded", "impress"].includes(mode)) {
+    throw new Error(`Unsupported display mode: ${mode}`)
+  }
+  await gotoReliably(page, "/main/course_home/redirect.php?cidReq=TEMP")
+  const courseId = /\/course\/(\d+)\/home/.exec(new URL(page.url()).pathname)?.[1]
+  expect(courseId).toBeTruthy()
+  await page.locator("a.course-tool__title").filter({ hasText: /^\s*Learning paths\s*$/ }).first().click()
+  await page.waitForURL(/\/resources\/lp\/\d+/)
+  const nodeId = /\/resources\/lp\/(\d+)/.exec(new URL(page.url()).pathname)?.[1]
+  expect(nodeId).toBeTruthy()
+  const lpId = 999999991
+  const mediaUrl = "/__playwright__/lp-video-resume.mp4"
+  const state = { position: 35, active: 101, writes: 0 }
+  videoResumeState.set(page, state)
+  const media = fs.readFileSync(path.join(repoRoot, "tests/playwright/fixtures/lp-video-resume.mp4"))
+  await page.route(`**${mediaUrl}`, async (route) => {
+    const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers()["range"] ?? "")
+    const start = range ? Number(range[1]) : 0
+    const end = range && range[2] ? Math.min(Number(range[2]), media.length - 1) : media.length - 1
+    if (start > end) {
+      await route.fulfill({ status: 416, headers: { "content-range": `bytes */${media.length}` } })
+      return
+    }
+    await route.fulfill({
+      status: range ? 206 : 200,
+      contentType: "video/mp4",
+      headers: {
+        "accept-ranges": "bytes",
+        "content-length": String(end - start + 1),
+        ...(range ? { "content-range": `bytes ${start}-${end}/${media.length}` } : {}),
+      },
+      body: media.subarray(start, end + 1),
+    })
+  })
+  await page.route("**/__playwright__/lp-video-resume-document", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>QA document</h1>" }),
+  )
+  await page.route(`**/api/learning_paths/${lpId}/runtime**`, async (route) => {
+    const request = route.request()
+    const pathname = new URL(request.url()).pathname
+    if (request.method() === "POST") {
+      const data = request.postDataJSON()
+      if (pathname.endsWith("/item")) {
+        state.active = Number(data.itemId)
+      } else if (pathname.endsWith("/sync") && data.videoResumeItemViewId === 201 && state.active === 101) {
+        state.position = Number(data.videoResumePosition)
+        state.writes += 1
+      }
+      await route.fulfill({ status: 204 })
+      return
+    }
+    const active = Number(new URL(request.url()).searchParams.get("itemId")) || state.active
+    await route.fulfill({
+      json: {
+        lpId,
+        title: "Video resume QA",
+        lpType: 1,
+        runtimeSupported: true,
+        canEdit: false,
+        canManage: false,
+        displayMode: mode,
+        currentAttempt: 1,
+        currentItemId: active,
+        currentItemAttempt: 1,
+        previousItemId: active === 102 ? 101 : 0,
+        nextItemId: active === 101 ? 102 : 0,
+        videoResumeItemViewId: active === 101 ? 201 : 0,
+        videoResumePosition: active === 101 ? state.position : 0,
+        contentUrl: active === 101 ? mediaUrl : "/__playwright__/lp-video-resume-document",
+        items: [
+          { id: 101, title: "QA video", itemType: "video", available: true, isSection: false },
+          { id: 102, title: "QA document", itemType: "document", available: true, isSection: false },
+        ],
+      },
+    })
+  })
+  await gotoReliably(page, `/resources/lp/${nodeId}/${lpId}/runtime?cid=${courseId}&sid=0&gid=0`)
+})
+
+Then("the native video should resume at {int} seconds", async ({ page }, position: number) => {
+  const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
+  await expect(video).toBeVisible()
+  await expect.poll(async () => video.evaluate((element) => {
+    const media = element as HTMLVideoElement
+    return media.readyState >= 1 ? Math.round(media.currentTime) : -1
+  })).toBe(position)
+})
+
+When("I seek the native video to {int} seconds", async ({ page }, position: number) => {
+  const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
+  const state = videoResumeState.get(page)!
+  const previousWrites = state.writes
+  await video.evaluate((element, seconds) => { (element as HTMLVideoElement).currentTime = seconds }, position)
+  await expect.poll(() => state.writes).toBeGreaterThan(previousWrites)
+  await expect.poll(() => state.position).toBe(position)
+})
+
+When("I reload the native video learning path", async ({ page }) => {
+  await page.reload()
+})
+
+When("I navigate {string} in the video learning path", async ({ page }, direction: string) => {
+  const selector = direction === "next"
+    ? "#lp-runtime-navigation-next, .lp-impress-edge--next"
+    : "#lp-runtime-navigation-previous, .lp-impress-edge--previous"
+  await page.locator(selector).click()
+  if (direction === "next") {
+    await expect(page.locator("iframe[title='QA document']")).toBeVisible()
+  } else {
+    await expect(page.locator("video.lp-runtime-video, video.lp-impress-frame")).toBeVisible()
+  }
+})

@@ -1381,6 +1381,9 @@ msgstr ""
 msgid "Weekly"
 msgstr ""
 
+msgid "At once"
+msgstr ""
+
 msgid "Daily"
 msgstr ""
 

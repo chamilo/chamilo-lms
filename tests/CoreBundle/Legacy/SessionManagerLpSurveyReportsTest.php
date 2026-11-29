@@ -416,4 +416,155 @@ final class SessionManagerLpSurveyReportsTest extends KernelTestCase
         $this->expectException(InvalidArgumentException::class);
         SessionManager::get_survey_overview($session->getId(), $course->getId(), 987654, '', '', ['order' => 'username asc']);
     }
+
+    public function testSurveyOverviewOfASurveyOfAnotherCourseIsEmpty(): void
+    {
+        [$course, $session, , $survey] = $this->surveyScenario('lps_idor');
+        [$otherCourse, $otherSession] = $this->classroom('lps_idor2');
+
+        $this->assertNotSame([], SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', []), 'the normal case still works');
+        $this->assertSame([], SessionManager::get_survey_overview($otherSession->getId(), $otherCourse->getId(), $survey->getIid(), '', '', []), 'a survey of another course is not readable through a course of the report');
+    }
+
+    public function testSurveyOverviewOfACourseThatIsNotInTheSessionIsEmpty(): void
+    {
+        [$course, $session, , $survey] = $this->surveyScenario('lps_nin');
+        [, $otherSession] = $this->classroom('lps_nin2');
+        $this->enrol($otherSession, $course, $this->learner('lps_nin_intruder', 'In', 'Truder'));
+
+        $this->assertSame([], SessionManager::get_survey_overview($otherSession->getId(), $course->getId(), $survey->getIid(), '', '', []));
+        $this->assertNotSame([], SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', []));
+    }
+
+    public function testSurveyOverviewAcceptsASurveyLinkedToTheSessionOnlyButNotToAnotherSession(): void
+    {
+        [$course, $session] = $this->classroom('lps_sl');
+        $survey = $this->survey($course, 'lps_sl');
+        foreach ($survey->getResourceNode()->getResourceLinks() as $link) {
+            $this->getEntityManager()->remove($link);
+        }
+        $this->getEntityManager()->flush();
+        $this->getEntityManager()->refresh($survey);
+        $survey->addCourseLink($course, $session);
+        $this->getEntityManager()->flush();
+        $otherSession = $this->createSession('lps_sl_other');
+        $this->conn()->executeStatement('INSERT INTO session_rel_course (session_id, c_id, position, nbr_users) VALUES (?, ?, 0, 0)', [$otherSession->getId(), $course->getId()]);
+
+        $this->assertCount(3, SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', []));
+        $this->assertSame([], SessionManager::get_survey_overview($otherSession->getId(), $course->getId(), $survey->getIid(), '', '', []));
+    }
+
+    public function testSurveyOverviewOfASurveyWithoutAnyLinkIsEmpty(): void
+    {
+        [$course, $session] = $this->classroom('lps_nol');
+        $survey = $this->survey($course, 'lps_nol');
+        foreach ($survey->getResourceNode()->getResourceLinks() as $link) {
+            $this->getEntityManager()->remove($link);
+        }
+        $this->getEntityManager()->flush();
+
+        $this->assertSame([], SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', []), 'a deleted link does not count');
+    }
+
+    public function testLpProgressOfACourseThatIsNotInTheSessionIsEmpty(): void
+    {
+        [$course, $session] = $this->classroom('lps_lpn');
+        [, $otherSession] = $this->classroom('lps_lpn2');
+        $this->enrol($otherSession, $course, $this->learner('lps_lpn_intruder', 'In', 'Truder'));
+
+        $this->assertSame([], SessionManager::get_session_lp_progress($otherSession->getId(), $course->getId(), '', '', []));
+        $this->assertCount(3, SessionManager::get_session_lp_progress($session->getId(), $course->getId(), '', '', []));
+    }
+
+    public function testAnonymousSurveyOverviewIgnoresIdentityFiltersAndOrder(): void
+    {
+        [$course, $session, , $survey, $open] = $this->surveyScenario('lps_ano', true);
+        $overview = fn (array $options): array => SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', $options);
+
+        $plain = $overview([]);
+        $this->assertCount(3, $plain);
+        $this->assertCount(3, $overview($this->gridOptions(null, null, ['username', 'eq', 'lps_ano_alpha'])), 'the search filter is ignored');
+        $this->assertCount(3, $overview($this->gridOptions(null, null, null, [['lastname', 'eq', 'Zed']])), 'the rule filters are ignored');
+        $this->assertCount(3, $overview($this->gridOptions(null, null, null, [['email', 'eq', 'nobody@example.com']])));
+        $this->assertSame($plain, $overview($this->gridOptions(['username', 'desc'])), 'the identity order is ignored');
+        $this->assertSame($plain, $overview($this->gridOptions(['lastname', 'asc'])));
+        $this->assertSame('free text of alpha', $plain[0][$open->getIid()], 'the order is the one of the first answers, then the learners without answer');
+        $this->assertSame('free text of beta', $plain[1][$open->getIid()]);
+        $page = $overview($this->gridOptions(['username', 'asc'], [1, 1]));
+        $this->assertCount(1, $page);
+        $this->assertSame('free text of beta', $page[0][$open->getIid()], 'the page is cut after the stable order');
+        foreach ($plain as $row) {
+            $this->assertArrayNotHasKey('email', $row);
+            $this->assertSame('***', $row['username']);
+        }
+    }
+
+    public function testAnonymousSurveyOverviewOrderIsTheOrderOfTheFirstAnswers(): void
+    {
+        [$course, $session, $learners] = $this->classroom('lps_ord');
+        $survey = $this->survey($course, 'lps_ord', true);
+        $open = $this->question($survey, 'open', 1);
+        $this->answer($survey, $open, $learners['gamma'], 'first', $session);
+        $this->answer($survey, $open, $learners['alpha'], 'second', $session);
+        $this->getEntityManager()->refresh($survey);
+
+        $rows = SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', $this->gridOptions(['username', 'asc']));
+
+        $this->assertSame(['first', 'second', ''], array_column($rows, $open->getIid()), 'first answer first, learners without answer last');
+    }
+
+    public function testSurveyOverviewDoesNotFilterOrSortOnEmail(): void
+    {
+        [$course, $session, , $survey] = $this->surveyScenario('lps_eml');
+        $overview = fn (array $options): array => SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', $options);
+
+        $this->assertSame(['lps_eml_gamma', 'lps_eml_beta', 'lps_eml_alpha'], array_column($overview($this->gridOptions(['email', 'desc'])), 'username'), 'an email order falls back to the username');
+        foreach ($overview([]) as $row) {
+            $this->assertArrayNotHasKey('email', $row);
+        }
+    }
+
+    public function testSurveyOverviewRefusesAnEmailFilter(): void
+    {
+        [$course, $session, , $survey] = $this->surveyScenario('lps_emf');
+
+        $this->expectException(InvalidArgumentException::class);
+        SessionManager::get_survey_overview($session->getId(), $course->getId(), $survey->getIid(), '', '', $this->gridOptions(null, null, ['email', 'eq', 'x@example.com']));
+    }
+
+    private function loadScopeFunction(): void
+    {
+        if (\function_exists('reportScopeIsConsistent')) {
+            return;
+        }
+        $source = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/model.ajax.php');
+        $start = strpos($source, "/**\n * Whether the session, course and survey ids");
+        $end = strpos($source, '//@todo move this in the display_class');
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        eval(substr($source, $start, $end - $start));
+    }
+
+    public function testReportRequestScopeChecksTheCourseInTheSessionAndTheSurveyInTheCourse(): void
+    {
+        $this->loadScopeFunction();
+        [$course, $session, , $survey] = $this->surveyScenario('lps_req');
+        [$otherCourse, $otherSession] = $this->classroom('lps_req2');
+        $s = $session->getId();
+        $c = $course->getId();
+        $sv = $survey->getIid();
+
+        $this->assertTrue(reportScopeIsConsistent('get_survey_overview', (string) $s, (string) $c, (string) $sv));
+        $this->assertFalse(reportScopeIsConsistent('get_survey_overview', (string) $s, (string) $otherCourse->getId(), (string) $sv), 'course not in the session');
+        $this->assertFalse(reportScopeIsConsistent('get_survey_overview', (string) $otherSession->getId(), (string) $otherCourse->getId(), (string) $sv), 'survey of another course');
+        $this->assertFalse(reportScopeIsConsistent('get_survey_overview', (string) $s, (string) $c, '987654'), 'no such survey');
+        $this->assertFalse(reportScopeIsConsistent('get_survey_overview', '', '', ''), 'a survey report needs its three ids');
+
+        foreach (['get_session_lp_progress', 'get_session_progress', 'get_exercise_progress', 'get_session_access_overview'] as $action) {
+            $this->assertTrue(reportScopeIsConsistent($action, (string) $s, (string) $c, 0), $action);
+            $this->assertFalse(reportScopeIsConsistent($action, (string) $s, (string) $otherCourse->getId(), 0), $action.': course not in the session');
+        }
+        $this->assertTrue(reportScopeIsConsistent('get_session_lp_progress', 'T', (string) $c, 0), 'all the sessions');
+        $this->assertTrue(reportScopeIsConsistent('get_user_list', (string) $s, (string) $otherCourse->getId(), 0), 'not a session report');
+    }
 }

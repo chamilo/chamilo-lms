@@ -1288,6 +1288,11 @@ class SessionManager
         $sessionId = $allSessions ? 0 : (int) $sessionId;
         $courseId = (int) $courseId;
 
+        // The course must be one of the session (the "all sessions" report is the only one without a session).
+        if (!$allSessions && !self::relation_session_course_exist($sessionId, $courseId)) {
+            return [];
+        }
+
         $session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
         $user = Database::get_main_table(TABLE_MAIN_USER);
         $tbl_course_lp_view = Database::get_course_table(TABLE_LP_VIEW);
@@ -1387,6 +1392,22 @@ class SessionManager
         $courseId = (int) $courseId;
         $surveyId = (int) $surveyId;
 
+        self::assertStructuredGridOptions((array) $options);
+
+        // The course must be one of the session and the survey a resource of that course (or of the session).
+        if (!self::relation_session_course_exist($sessionId, $courseId)
+            || !self::surveyBelongsToCourseSession($surveyId, $courseId, $sessionId)
+        ) {
+            return [];
+        }
+
+        /** @var CSurvey|null $survey */
+        $survey = Container::getSurveyRepository()->find($surveyId);
+        if (null === $survey) {
+            return [];
+        }
+        $anonymous = 1 == $survey->getAnonymous();
+
         $session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
         $user = Database::get_main_table(TABLE_MAIN_USER);
         $connection = Database::getManager()->getConnection();
@@ -1394,8 +1415,10 @@ class SessionManager
 
         $course = api_get_course_info_by_id($courseId);
 
+        // The identity columns (names, username, email) are never selected for an anonymous survey, and its grid
+        // filters and order are ignored: they would let the viewer re-identify the rows.
         $usersQuery = $connection->createQueryBuilder()
-            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.email', 's.c_id')
+            ->select('u.id AS user_id', 's.c_id')
             ->from($session_course_user, 's')
             ->innerJoin('s', $user, 'u', 'u.id = s.user_id')
             ->where('s.c_id = :courseId')
@@ -1405,18 +1428,41 @@ class SessionManager
             ->setParameter('status', Session::STUDENT)
             ->setParameter('sessionId', $sessionId)
         ;
-        self::applyGridReportOptions($usersQuery, (array) $options, self::GRID_REPORT_USER_COLUMNS, self::GRID_REPORT_USER_COLUMNS, 'username');
+        if (!$anonymous) {
+            $usersQuery->addSelect('u.lastname', 'u.firstname', 'u.username');
+            self::applyGridReportOptions($usersQuery, (array) $options, self::GRID_SURVEY_USER_COLUMNS, self::GRID_SURVEY_USER_COLUMNS, 'username');
+        }
 
         $users = [];
         foreach ($usersQuery->executeQuery()->fetchAllAssociative() as $row) {
             $users[$row['user_id']] = $row;
         }
 
-        /** @var CSurvey|null $survey */
-        $survey = Container::getSurveyRepository()->find($surveyId);
-        if (null === $survey) {
-            return [];
+        if ($anonymous) {
+            // Order by the first answer of the learner (the order the answers were given in), then by user id for
+            // the learners without answer: nothing that identifies a learner. The page is cut here, after it.
+            $firstAnswers = [];
+            $firstAnswerRows = $em->createQueryBuilder()
+                ->select('a.user AS user_id', 'MIN(a.iid) AS first_answer')
+                ->from(CSurveyAnswer::class, 'a')
+                ->where('a.survey = :surveyId')
+                ->groupBy('a.user')
+                ->setParameter('surveyId', $surveyId)
+                ->getQuery()
+                ->getArrayResult();
+            foreach ($firstAnswerRows as $row) {
+                $firstAnswers[(string) $row['user_id']] = (int) $row['first_answer'];
+            }
+            uasort($users, static function (array $a, array $b) use ($firstAnswers): int {
+                return [$firstAnswers[(string) $a['user_id']] ?? PHP_INT_MAX, (int) $a['user_id']]
+                    <=> [$firstAnswers[(string) $b['user_id']] ?? PHP_INT_MAX, (int) $b['user_id']];
+            });
+            $limit = ((array) $options)['limit'] ?? null;
+            if (\is_array($limit)) {
+                $users = \array_slice($users, max(0, (int) ($limit[0] ?? 0)), max(0, (int) ($limit[1] ?? 0)), true);
+            }
         }
+
         $questions = $survey->getQuestions();
         $anonymous = 1 == $survey->getAnonymous();
 
@@ -1486,6 +1532,45 @@ class SessionManager
     }
 
     /**
+     * Columns of the user table the survey overview may filter or sort on: no email.
+     */
+    private const GRID_SURVEY_USER_COLUMNS = [
+        'username' => 'u.username',
+        'firstname' => 'u.firstname',
+        'lastname' => 'u.lastname',
+        'u.username' => 'u.username',
+        'u.firstname' => 'u.firstname',
+        'u.lastname' => 'u.lastname',
+    ];
+
+    /**
+     * Whether the survey is a resource of the course: it has a live resource link with the course, in the base
+     * course or in the given session.
+     */
+    public static function surveyBelongsToCourseSession(int $surveyId, int $courseId, int $sessionId): bool
+    {
+        if ($surveyId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(CSurvey::class, 'sv')
+            ->innerJoin('sv.resourceNode', 'n')
+            ->innerJoin('n.resourceLinks', 'l')
+            ->where('sv.iid = :surveyId')
+            ->andWhere('IDENTITY(l.course) = :courseId')
+            ->andWhere('l.session IS NULL OR IDENTITY(l.session) = :sessionId')
+            ->setParameter('surveyId', $surveyId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $count > 0;
+    }
+
+    /**
      * Columns of the user table the jqGrid report lists (session progress, access overview) may filter or sort on
      * (logical name, with or without the "u." prefix => SQL column).
      */
@@ -1499,6 +1584,15 @@ class SessionManager
         'u.lastname' => 'u.lastname',
         'u.email' => 'u.email',
     ];
+
+    private static function assertStructuredGridOptions(array $options): void
+    {
+        foreach (['where', 'order', 'limit'] as $key) {
+            if (isset($options[$key]) && \is_string($options[$key]) && '' !== trim($options[$key])) {
+                throw new InvalidArgumentException('The grid option "'.$key.'" is not an SQL fragment: use filters, search_filter, order and limit.');
+            }
+        }
+    }
 
     /**
      * Applies the grid options of a report list to a DBAL query: no SQL fragment is accepted, only structured values
@@ -1519,11 +1613,7 @@ class SessionManager
         array $orderColumns,
         string $fallbackOrder
     ): void {
-        foreach (['where', 'order', 'limit'] as $key) {
-            if (isset($options[$key]) && \is_string($options[$key]) && '' !== trim($options[$key])) {
-                throw new InvalidArgumentException('The grid option "'.$key.'" is not an SQL fragment: use filters, search_filter, order and limit.');
-            }
-        }
+        self::assertStructuredGridOptions($options);
 
         $searchFilter = $options['search_filter'] ?? null;
         if ($searchFilter instanceof GridFilter) {

@@ -82,7 +82,7 @@ final readonly class LearningPathCategorySubscriptionProcessor implements Proces
             default => throw new BadRequestHttpException('Unsupported learning path category subscription section.'),
         };
 
-        $this->entityManager->persist($category);
+        // No persist($category): it cascades to the resource links and would cancel the removals above.
         $this->entityManager->flush();
     }
 

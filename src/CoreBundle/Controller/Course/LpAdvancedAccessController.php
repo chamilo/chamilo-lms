@@ -354,7 +354,7 @@ final class LpAdvancedAccessController extends AbstractController
             }
         }
 
-        $entityManager->persist($lp);
+        // No persist($lp): it cascades to the links and would cancel the removals above.
         $entityManager->flush();
 
         return $this->json(['success' => true]);
@@ -480,6 +480,7 @@ final class LpAdvancedAccessController extends AbstractController
             ->join('rn.resourceLinks', 'rl')
             ->where('lp = :lp')
             ->andWhere('rl.course = :course')
+            ->andWhere('rl.userGroup IS NULL')
             ->setParameter('lp', (int) $lp->getIid())
             ->setParameter('course', (int) $course->getId())
         ;

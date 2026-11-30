@@ -145,6 +145,8 @@ if ($allowUserGroups) {
                 if (!in_array($userGroupId, $userGroups, true)) {
                     if (isset($userGroupLinks[$userGroupId])) {
                         $em->remove($userGroupLinks[$userGroupId]);
+                        // Flushed now: a later persist() of the category would cascade to the link and cancel it.
+                        $em->flush();
                     }
                     $userList = $userGroup->get_users_by_usergroup($userGroupId);
                     foreach ($userList as $userId) {
@@ -197,6 +199,7 @@ if ($allowUserGroups) {
             foreach ($userGroupLinks as $link) {
                 $em->remove($link);
             }
+            $em->flush();
             $em->persist($category);
             $em->flush();
         }

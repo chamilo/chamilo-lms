@@ -38,6 +38,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use JsonException;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
+use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -48,6 +49,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
+use const COURSEMANAGER;
 use const FILTER_VALIDATE_BOOLEAN;
 use const JSON_THROW_ON_ERROR;
 
@@ -657,12 +659,7 @@ final readonly class LearningPathConfigurationProcessor implements ProcessorInte
 
     private function sanitizeHtml(string $value, string $allowedTags): string
     {
-        $value = strip_tags($value, $allowedTags);
-        $value = preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $value) ?? '';
-        $value = preg_replace('/\s+(style|srcdoc)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $value) ?? '';
-        $value = preg_replace('/href\s*=\s*(["\'])\s*(javascript:|data:)[^"\']*\1/i', 'href="#"', $value) ?? '';
-
-        return trim($value);
+        return trim((string) LegacySecurity::remove_XSS(strip_tags($value, $allowedTags), COURSEMANAGER));
     }
 
     private function parseDate(mixed $value): DateTime

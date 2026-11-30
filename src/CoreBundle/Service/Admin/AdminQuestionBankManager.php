@@ -17,11 +17,13 @@ use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
+use const COURSEMANAGER;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 
@@ -842,6 +844,7 @@ final readonly class AdminQuestionBankManager
             $html
         );
 
-        return trim($html);
+        // The regexes above miss attribute forms a browser still parses, so finish with a real HTML parser.
+        return trim((string) Security::remove_XSS($html, COURSEMANAGER));
     }
 }

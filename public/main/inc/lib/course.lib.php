@@ -2953,7 +2953,6 @@ class CourseManager
             ->executeQuery();
 
         $course_title_precedent = '';
-        $counter = 0;
         $course_found = false;
         $course_sort = 1;
 
@@ -2967,35 +2966,22 @@ class CourseManager
                     if (!empty($courses['sort'])) {
                         $course_sort = $courses['sort'];
                     }
-                    if (0 == $counter) {
-                        $connection->createQueryBuilder()
-                            ->update($TABLECOURSUSER)
-                            ->set('sort', 'sort + 1')
-                            ->where('user_id = :userId')
-                            ->andWhere('relation_type <> :rrhh')
-                            ->andWhere('user_course_cat = 0')
-                            ->andWhere('sort > :sort')
-                            ->setParameter('userId', $user_id)
-                            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
-                            ->setParameter('sort', (int) $course_sort)
-                            ->executeStatement();
-                        $course_sort++;
-                    } else {
-                        // Not pinned by a test: this branch cannot be reached, the title compared is always the first one
-                        // TODO(db-neutral): left raw, unreachable and untested
-                        $sql = "UPDATE $TABLECOURSUSER SET sort = sort+1
-                                WHERE
-                                    user_id= $user_id AND
-                                    relation_type <> ".COURSE_RELATION_TYPE_RRHH." AND
-                                    user_course_cat = 0 AND
-                                    sort >= $course_sort";
-                        Database::query($sql);
-                    }
+                    $connection->createQueryBuilder()
+                        ->update($TABLECOURSUSER)
+                        ->set('sort', 'sort + 1')
+                        ->where('user_id = :userId')
+                        ->andWhere('relation_type <> :rrhh')
+                        ->andWhere('user_course_cat = 0')
+                        ->andWhere('sort > :sort')
+                        ->setParameter('userId', $user_id)
+                        ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
+                        ->setParameter('sort', (int) $course_sort)
+                        ->executeStatement();
+                    $course_sort++;
                     break;
                 } else {
                     $course_title_precedent = $courses['title'];
                 }
-                $counter++;
             }
 
             // We must register the course in the beginning of the list
@@ -3371,19 +3357,26 @@ class CourseManager
      */
     public static function getCourseCodeFromDirectory($path)
     {
-        $path = Database::escape_string(str_replace('.', '', str_replace('/', '', $path)));
-        // TODO(db-neutral): LIKE BINARY (case-sensitive match)
-        $res = Database::query("SELECT code FROM ".Database::get_main_table(TABLE_MAIN_COURSE)."
-                WHERE directory LIKE BINARY '$path'");
-        if (false === $res) {
+        $path = str_replace('.', '', str_replace('/', '', (string) $path));
+        // The database collation decides whether "=" is case sensitive: the exact comparison is done here.
+        $rows = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('code', 'directory')
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE))
+            ->where('directory = :path')
+            ->setParameter('path', $path)
+            ->executeQuery()
+            ->fetchAllAssociative();
+        $codes = [];
+        foreach ($rows as $row) {
+            if ($path === $row['directory']) {
+                $codes[] = $row['code'];
+            }
+        }
+        if (1 !== count($codes)) {
             return false;
         }
-        if (1 != Database::num_rows($res)) {
-            return false;
-        }
-        $row = Database::fetch_array($res);
 
-        return $row['code'];
+        return $codes[0];
     }
 
     /**

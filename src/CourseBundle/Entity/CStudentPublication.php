@@ -186,7 +186,7 @@ class CStudentPublication extends AbstractResource implements ResourceInterface,
     #[Groups(['student_publication:read'])]
     protected Collection $comments;
 
-    #[Groups(['c_student_publication:write', 'student_publication:read', 'student_publication_comment:read'])]
+    #[Groups(['student_publication:read', 'student_publication_comment:read'])]
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'children')]
     #[ORM\JoinColumn(name: 'parent_id', referencedColumnName: 'iid')]
     protected ?CStudentPublication $publicationParent;

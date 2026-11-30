@@ -86,6 +86,14 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         if ($parentId > 0) {
             $parentEntity = $repo->find($parentId);
             if ($parentEntity) {
+                $courseId = (int) $cidReqHelper->getCourseEntity()?->getId();
+                if ('folder' !== $parentEntity->getFiletype()
+                    || !$this->isLinkedToCourse($parentEntity, $courseId)
+                    || !$security->isGranted('VIEW', $parentEntity->getResourceNode())
+                ) {
+                    throw new AccessDeniedHttpException('The assignment is not available in the current course.');
+                }
+
                 if ('true' === $settingsManager->getSetting('work.allow_only_one_student_publication_per_user')) {
                     $existingCount = (int) $em->createQueryBuilder()
                         ->select('COUNT(sp.iid)')
@@ -108,6 +116,21 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         }
 
         return $studentPublication;
+    }
+
+    private function isLinkedToCourse(CStudentPublication $publication, int $courseId): bool
+    {
+        if ($courseId <= 0) {
+            return false;
+        }
+
+        foreach ($publication->getResourceNode()->getResourceLinks() as $link) {
+            if ($link->getCourse()?->getId() === $courseId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function extractAuthenticatedUserId(mixed $authUser): ?int

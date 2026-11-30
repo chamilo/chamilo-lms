@@ -454,8 +454,25 @@ class StudentPublicationController extends AbstractController
 
         $newParent = $repo->find($newAssignmentId);
 
-        if (!$newParent) {
+        if (!$newParent instanceof CStudentPublication || 'folder' !== $newParent->getFiletype()) {
             return new JsonResponse(['error' => 'Target assignment not found.'], 404);
+        }
+
+        $this->denyAccessUnlessGranted('EDIT', $newParent->getResourceNode());
+
+        $courseId = (int) $this->cidReqHelper->getCourseEntity()?->getId();
+        $isLinkedToCourse = static function (CStudentPublication $publication) use ($courseId): bool {
+            foreach ($publication->getResourceNode()->getResourceLinks() as $link) {
+                if ($courseId > 0 && $link->getCourse()?->getId() === $courseId) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        if (!$isLinkedToCourse($submission) || !$isLinkedToCourse($newParent)) {
+            throw new AccessDeniedHttpException('The submission and the target assignment must belong to the current course.');
         }
 
         $submission->setPublicationParent($newParent);

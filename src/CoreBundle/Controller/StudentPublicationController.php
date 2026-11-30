@@ -461,9 +461,13 @@ class StudentPublicationController extends AbstractController
         $this->denyAccessUnlessGranted('EDIT', $newParent->getResourceNode());
 
         $courseId = (int) $this->cidReqHelper->getCourseEntity()?->getId();
-        $isLinkedToCourse = static function (CStudentPublication $publication) use ($courseId): bool {
+        $sessionId = $this->cidReqHelper->getSessionEntity()?->getId();
+        $hasContextLink = static function (CStudentPublication $publication) use ($courseId, $sessionId): bool {
             foreach ($publication->getResourceNode()->getResourceLinks() as $link) {
-                if ($courseId > 0 && $link->getCourse()?->getId() === $courseId) {
+                if ($courseId > 0
+                    && $link->getCourse()?->getId() === $courseId
+                    && $link->getSession()?->getId() === $sessionId
+                ) {
                     return true;
                 }
             }
@@ -471,8 +475,15 @@ class StudentPublicationController extends AbstractController
             return false;
         };
 
-        if (!$isLinkedToCourse($submission) || !$isLinkedToCourse($newParent)) {
-            throw new AccessDeniedHttpException('The submission and the target assignment must belong to the current course.');
+        $oldParent = $submission->getPublicationParent();
+        if (!$oldParent instanceof CStudentPublication
+            || !$hasContextLink($submission)
+            || !$hasContextLink($oldParent)
+            || !$hasContextLink($newParent)
+            || $oldParent->getGroupCategoryWorkId() !== $newParent->getGroupCategoryWorkId()
+            || $oldParent->getPostGroupId() !== $newParent->getPostGroupId()
+        ) {
+            throw new AccessDeniedHttpException('The source and target assignments must belong to the same course, session and group context.');
         }
 
         $submission->setPublicationParent($newParent);

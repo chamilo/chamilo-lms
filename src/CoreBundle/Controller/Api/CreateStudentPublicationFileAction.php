@@ -86,12 +86,8 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         if ($parentId > 0) {
             $parentEntity = $repo->find($parentId);
             if ($parentEntity) {
-                $courseId = (int) $cidReqHelper->getCourseEntity()?->getId();
-                if ('folder' !== $parentEntity->getFiletype()
-                    || !$this->isLinkedToCourse($parentEntity, $courseId)
-                    || !$security->isGranted('VIEW', $parentEntity->getResourceNode())
-                ) {
-                    throw new AccessDeniedHttpException('The assignment is not available in the current course.');
+                if (!$this->isVisibleInContext($parentEntity, $repo, $cidReqHelper)) {
+                    throw new AccessDeniedHttpException('The assignment is not available in the current course, session or group.');
                 }
 
                 if ('true' === $settingsManager->getSetting('work.allow_only_one_student_publication_per_user')) {
@@ -118,15 +114,45 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         return $studentPublication;
     }
 
-    private function isLinkedToCourse(CStudentPublication $publication, int $courseId): bool
-    {
-        if ($courseId <= 0) {
+    /**
+     * The assignment must be one the learner sees in the current course, session and group.
+     * A base course assignment counts inside a session only when it has no link of its own there.
+     */
+    private function isVisibleInContext(
+        CStudentPublication $assignment,
+        CStudentPublicationRepository $repo,
+        CidReqHelper $cidReqHelper,
+    ): bool {
+        $course = $cidReqHelper->getCourseEntity();
+        if (null === $course) {
             return false;
         }
 
-        foreach ($publication->getResourceNode()->getResourceLinks() as $link) {
-            if ($link->getCourse()?->getId() === $courseId) {
-                return true;
+        $session = $cidReqHelper->getSessionEntity();
+        $groupId = (int) $cidReqHelper->getGroupEntity()?->getIid();
+
+        $sessions = [$session];
+        if (null !== $session) {
+            $hasSessionLink = false;
+            foreach ($assignment->getResourceNode()->getResourceLinks() as $link) {
+                if ($link->getCourse()?->getId() === $course->getId() && $link->getSession()?->getId() === $session->getId()) {
+                    $hasSessionLink = true;
+
+                    break;
+                }
+            }
+
+            if (!$hasSessionLink) {
+                $sessions[] = null;
+            }
+        }
+
+        foreach ($sessions as $candidateSession) {
+            foreach ($repo->findVisibleAssignmentsForStudent($course, $candidateSession, $groupId) as $row) {
+                $visible = \is_array($row) ? ($row[0] ?? null) : $row;
+                if ($visible instanceof CStudentPublication && $visible->getIid() === $assignment->getIid()) {
+                    return true;
+                }
             }
         }
 

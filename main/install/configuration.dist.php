@@ -168,7 +168,11 @@ $_configuration['password_encryption'] = '{ENCRYPT_PASSWORD}';
 $_configuration['session_stored_in_db'] = false;
 // Session lifetime
 $_configuration['session_lifetime'] = SESSION_LIFETIME;
-// Exclude platform administrators and session administrators from the session lifetime limit
+// Exclude platform administrators and session administrators from the session lifetime limit.
+// Warning: this removes the inactivity timeout of the most sensitive accounts (forgotten open
+// computer, stolen session cookie), so only enable it when it is really needed.
+// It only has an effect when session_lifetime is lower than the PHP session.gc_maxlifetime
+// setting: after session.gc_maxlifetime seconds of inactivity, PHP deletes the session anyway.
 //$_configuration['session_lifetime_exclude_admins'] = false;
 // Activation for multi-url access
 // When enabling multi-url, settings can be configured by multi-url using a simple

@@ -56,7 +56,8 @@ class ChamiloSession extends System\Session
     }
 
     /**
-     * Returns whether the current user is excluded from the configured session lifetime.
+     * Returns whether the current user is excluded from the configured session lifetime
+     * (platform and session administrators when "session_lifetime_exclude_admins" is enabled).
      *
      * @return bool
      */
@@ -66,7 +67,7 @@ class ChamiloSession extends System\Session
             return false;
         }
 
-        return api_is_platform_admin() || api_is_session_admin();
+        return api_is_platform_admin(true);
     }
 
     /**
@@ -132,7 +133,7 @@ class ChamiloSession extends System\Session
 
         // If the session time has expired, refresh the starttime value,
         //  so we're starting to count down from a later time
-        if (!self::is_lifetime_excluded() && self::has('starttime') && $session->is_expired()) {
+        if (self::has('starttime') && $session->is_expired()) {
             self::destroy();
         } else {
             //error_log('Time not expired, extend session for a bit more');
@@ -158,6 +159,7 @@ class ChamiloSession extends System\Session
      */
     public function end_time()
     {
+        // The session of excluded users never expires: is_expired() relies on this value.
         if (self::is_lifetime_excluded()) {
             return PHP_INT_MAX;
         }
@@ -175,6 +177,6 @@ class ChamiloSession extends System\Session
      */
     public function is_expired()
     {
-        return !self::is_lifetime_excluded() && $this->end_time() < time();
+        return $this->end_time() < time();
     }
 }

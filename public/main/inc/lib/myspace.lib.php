@@ -356,7 +356,6 @@ class MySpace
      */
     public static function check_all_usernames($users, $course_list, $id_session)
     {
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
         $usernames = [];
         $new_users = [];
         foreach ($users as $index => $user) {
@@ -374,11 +373,8 @@ class MySpace
                 } else {
                     $is_session_avail = self::user_available_in_session($user['UserName'], $course_list, $id_session);
                     if (0 == $is_session_avail) {
-                        $user_name = $user['UserName'];
-                        $sql_select = "SELECT user_id FROM $table_user WHERE username ='$user_name' ";
-                        // TODO(db-neutral): broken today (Unknown column 'user_id': the user table has 'id'; the username is also unescaped), left raw
-                        $rs = Database::query($sql_select);
-                        $user['create'] = Database::result($rs, 0, 0);
+                        $existingUser = Container::getUserRepository()->findOneBy(['username' => $user['UserName']]);
+                        $user['create'] = $existingUser->getId();
                     } else {
                         $user['create'] = $is_session_avail;
                     }

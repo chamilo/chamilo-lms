@@ -2774,11 +2774,35 @@ function searchSetting($search)
     if (empty($search)) {
         return [];
     }
-    $table_settings_current = Database::get_main_table(TABLE_MAIN_SETTINGS);
-    $sql = "SELECT * FROM $table_settings_current
-            WHERE category <> 'Plugins' ORDER BY id ASC ";
-    // TODO(db-neutral): broken today, left raw: get_lang() receives the NULL comment of some rows (TypeError)
-    $result = Database::store_result(Database::query($sql), 'ASSOC');
+    $result = Container::getEntityManager()->createQueryBuilder()
+        ->select(
+            's.id AS id',
+            'IDENTITY(s.url) AS access_url',
+            'IDENTITY(s.valueTemplate) AS value_template_id',
+            's.variable AS variable',
+            's.subkey AS subkey',
+            's.type AS type',
+            's.category AS category',
+            's.selectedValue AS selected_value',
+            's.title AS title',
+            's.comment AS comment',
+            's.scope AS scope',
+            's.subkeytext AS subkeytext',
+            's.accessUrlLocked AS access_url_locked',
+            's.accessUrlChangeable AS access_url_changeable',
+            's.confidential AS confidential'
+        )
+        ->from(SettingsCurrent::class, 's')
+        ->where('s.category <> :plugins')
+        ->setParameter('plugins', 'Plugins')
+        ->orderBy('s.id', 'ASC')
+        ->getQuery()
+        ->getArrayResult();
+    foreach ($result as &$row) {
+        // The raw table row exposed the flag as an integer, not a boolean.
+        $row['confidential'] = (int) $row['confidential'];
+    }
+    unset($row);
     $settings = [];
 
     $search = api_strtolower($search);
@@ -2790,7 +2814,7 @@ function searchSetting($search)
             $title = api_strtolower(get_lang($setting['title']));
             // try the title
             if (false === strpos($title, $search)) {
-                $comment = api_strtolower(get_lang($setting['comment']));
+                $comment = api_strtolower(get_lang((string) $setting['comment']));
                 //Try the comment
                 if (false === strpos($comment, $search)) {
                     //Try the variable name

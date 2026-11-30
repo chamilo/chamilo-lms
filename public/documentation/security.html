@@ -27,16 +27,51 @@
 
 <h2><b>Contents</b></h2>
 <ol>
+    <li><a href="#web-root">Pointing the web root to public/</a></li>
     <li><a href="#install-folder">Remove the install folder</a></li>
+    <li><a href="#lock-configuration">Locking the configuration</a></li>
+    <li><a href="#production-mode">Errors and debug mode</a></li>
     <li><a href="#1.Disclosing-server-info">Disclosing server info</a></li>
     <li><a href="#2.Keeping-up-to-date">Keeping up to date</a></li>
     <li><a href="#3.Using-safe-browsers">Using safe browsers</a></li>
     <li><a href="#4.Files-permissions">Restricting files permissions</a></li>
     <li><a href="#5.HSTS">HTTP Headers Security</a></li>
     <li><a href="#6.SSL">SSL</a></li>
+    <li><a href="#session-cookies">Session cookies</a></li>
+    <li><a href="#platform-features">Security features of the platform</a></li>
 </ol>
 
-<h2><a id="install-folder"></a>1. Remove the install folder</h2>
+<h2><a id="web-root"></a>1. Pointing the web root to public/</h2>
+<p>
+Only the <code>public/</code> folder of Chamilo is meant to be reachable from the web. The other folders and files
+    of the Chamilo root folder (<code>.env</code>, <code>config/</code>, <code>var/</code>, <code>src/</code>,
+    <code>vendor/</code>...) contain your configuration, your logs and data, and the code itself, and should never be
+    served directly by the web server.
+</p>
+<p>
+Make sure the <i>DocumentRoot</i> (Apache) or the <i>root</i> (Nginx) of your virtual host points to the
+    <code>public/</code> subfolder, never to the Chamilo root folder itself:
+</p>
+<pre>
+  # Apache
+  DocumentRoot /var/www/chamilo/public/
+  &lt;Directory /var/www/chamilo/public&gt;
+    AllowOverride All
+    Require all granted
+  &lt;/Directory&gt;
+
+  # Nginx
+  root /var/www/chamilo/public;
+</pre>
+<p>
+A complete Apache example is provided in <code>public/main/install/apache.dist.conf</code> (copy it somewhere else
+    before you remove the install folder, see below), and an Nginx example is given in the
+    <a href="installation_guide.html">installation guide</a>. If the web root points to the Chamilo root folder by
+    mistake, the home page only shows a message asking you to fix your virtual host, but that message does not
+    protect the other files of the root folder, so check your configuration carefully.
+</p>
+
+<h2><a id="install-folder"></a>2. Remove the install folder</h2>
 <p>
 The install folder (<code>public/main/install</code>) has very specific requirements, because it has to be able to
     install and update Chamilo, sometimes on a platform that is not fully configured yet. For this reason, it has
@@ -53,7 +88,64 @@ This is also why Chamilo's <i>Health check</i> section (in the administration pa
     package only when you need to run an update, and remove it again afterwards.
 </p>
 
-<h2><a id="1.Disclosing-server-info"></a>2. Disclosing server info</h2>
+<h2><a id="lock-configuration"></a>3. Locking the configuration</h2>
+<p>
+The installation wizard needs to write to the <code>config/</code> folder and to the <code>.env</code> file: it
+    creates <code>.env</code> (with your database credentials and the application secret) and generates the keys in
+    <code>config/jwt/</code>. Once the installation is over, Chamilo does not need to write there during normal
+    operation. The settings you change in the administration panel and the plugins you install are stored in the
+    database. The web server only needs to read these files.
+</p>
+<p>
+The last page of the installer suggests making <code>config/</code> read-only (<code>chmod -R 0555 config/</code>).
+    This is a good start, but as long as the web server user owns these files, it can change their permissions back.
+    It is better to make them owned by another user (for example root), to let the web server only read them, and
+    to do the same for <code>.env</code>:
+</p>
+<pre>
+sudo chown -R root:www-data config/ .env
+sudo chmod -R u=rwX,g=rX,o= config/ .env
+</pre>
+<p>
+Replace <i>www-data</i> by the group your web server runs as. A simpler <code>chown -R root: config/ .env</code>
+    also works, but then the files stay readable by every user of the server, which is not ideal for
+    <code>.env</code>. The <i>Health check</i> block of the administration page shows whether <code>.env</code> and
+    <code>config/</code> are still writable by the web server.
+</p>
+<p>
+There are two exceptions, during which you have to give the write access back temporarily, then remove it again
+    afterwards:
+</p>
+<ul>
+    <li>upgrading to a new version, because the upgrade can add new values to <code>.env</code> and to
+        <code>config/</code>;</li>
+    <li>updating through the <i>System update</i> page of the administration, which needs write access to the files
+        it replaces.</li>
+</ul>
+
+<h2><a id="production-mode"></a>4. Errors and debug mode</h2>
+<p>
+Error messages displayed on screen and debugging tools can reveal paths, queries or configuration details to your
+    visitors. On a production server:
+</p>
+<ul>
+    <li>Set <i>display_errors</i> (and <i>display_startup_errors</i>) to "Off" in your PHP configuration, or with
+        <code>php_admin_value display_errors 0</code> in your Apache VirtualHost. Keep <i>log_errors</i> "On", so that
+        errors still end up in your logs. The <i>System status</i> page of the administration warns you when
+        <i>display_errors</i> is "On".</li>
+    <li>Make sure your <code>.env</code> file sets Symfony's production mode:
+        <pre>
+APP_ENV='prod'
+APP_DEBUG='0'
+        </pre>
+        The release packages come with these values, but installations made from a Git clone start with
+        <code>APP_ENV='dev'</code> and <code>APP_DEBUG='1'</code> (taken from <code>.env.dist</code>), which show
+        detailed error pages and the Symfony debug toolbar and profiler. Only use them on development machines.
+        After you change <code>.env</code>, clear the cache with <code>php bin/console cache:clear</code> (as the web
+        server user).</li>
+</ul>
+
+<h2><a id="1.Disclosing-server-info"></a>5. Disclosing server info</h2>
 <p>
 It is considered safer behaviour not to disclose server information from your Chamilo page. In order to avoid
     both web server and PHP information disclosure, you might want to take the following actions:
@@ -67,14 +159,20 @@ It is considered safer behaviour not to disclose server information from your Ch
 
 If you are using Nginx, set <i>server_tokens off;</i> and PHP's expose_php to "Off".
 
-<h2><a id="2.Keeping-up-to-date"></a>3. Keeping up to date</h2>
+<h2><a id="2.Keeping-up-to-date"></a>6. Keeping up to date</h2>
 <p>
 Make sure you check <a href="https://github.com/chamilo/chamilo-lms/wiki/security-issues">our security issues page</a> regularly.
+Published security advisories are listed in the <a href="https://github.com/chamilo/chamilo-lms/security/advisories">Security tab of our GitHub repository</a>,
+and security fixes are committed with a "Security:" prefix in their commit message.
 Follow our security X/Twitter feed: <a href="https://x.com/chamilosecurity">http://twitter.com/chamilosecurity</a>.
-In Chamilo 3.0, we intend to send you security-related notifications through the "Chamilo News" block on the admin page. Make sure you enable it and check the page regularly.
+</p>
+<p>
+In Chamilo 3.0, the administration page also shows the latest news from Chamilo, including new releases with security
+fixes. This is controlled by the <i>Latest news</i> setting (Administration &gt; Settings &gt; Admin), which is enabled by
+default. Keep it enabled and check the administration page regularly.
 </p>
 
-<h2><a id="3.Using-safe-browsers"></a>4. Using safe browsers</h2>
+<h2><a id="3.Using-safe-browsers"></a>7. Using safe browsers</h2>
 <p> Additionally to lacking the implementation of features that really improve the quality of your browsing the
     Internet, older browsers tend to have many unresolved security flaws. Using an old browser, you put in danger the
     security of your computer and the data it contains, but you can also put others in danger by letting crackers take
@@ -82,7 +180,7 @@ In Chamilo 3.0, we intend to send you security-related notifications through the
 <p>To  avoid being a risk to yourself and others, you should download and install a recent browser. We recommend
     <a href="https://getfirefox.com" target="_blank">the latest stable version of Firefox</a>.</p>
 
-<h2><a id="4.Files-permissions"></a>5. Restricting files permissions</h2>
+<h2><a id="4.Files-permissions"></a>8. Restricting files permissions</h2>
         <p>Making all the Chamilo files world-writable will help you install quickly, and it solves many
         issues for people without much admin experience. However, it is much more
         secure to make a distinct user owner of all the chamilo files and folders,
@@ -96,7 +194,8 @@ In Chamilo 3.0, we intend to send you security-related notifications through the
         it might be a bit more expensive now, but you'll be happy not to have to loose
         all of your data to a hacker who attacked your site.</p>
     <p>Only the following directory has required write
-        permissions from the web server during operation (the installation requires config/ and .env to be writeable):<br />
+        permissions from the web server during operation (the installation requires config/ and .env to be writeable,
+        see <a href="#lock-configuration">Locking the configuration</a>):<br />
         <ul>
           <li>var/</li>
         </ul>
@@ -124,7 +223,7 @@ In Chamilo 3.0, we intend to send you security-related notifications through the
   }
         </pre>
     <br />
-<h2><a id="5.HSTS">6. HTTP Headers Security</a></h2>
+<h2><a id="5.HSTS">9. HTTP Headers Security</a></h2>
     <p>A valuable addition in web security, HTTP headers can be modified either
     from the web server or from the application (like Chamilo) to increase the security
         of your visitors.</p>
@@ -140,7 +239,7 @@ In Chamilo 3.0, we intend to send you security-related notifications through the
         website. If you want to read more about CSP and all related headers
         security techniques, check <a href="https://scotthelme.co.uk/">Scott Helme's blog</a>.
 
-<h2><a id="6.SSL">7. SSL</a></h2>
+<h2><a id="6.SSL">10. SSL</a></h2>
     <p>SSL helps you protect all communications from and to your Chamilo portal, and it is now considered such
     a fundamental piece of a website's security that it is difficult to ignore. Some features like WebRTC even limit
     their offer considerably if you don't use SSL</p>
@@ -152,6 +251,79 @@ In Chamilo 3.0, we intend to send you security-related notifications through the
     right after the update, each time.</p>
     <p>To test the level of security of your SSL certificate and its configuration in your web server, you can
     use online checkers like <a href="https://www.ssllabs.com/ssltest/analyze.html">SSLLabs'</a>.</p>
+
+<h2><a id="session-cookies"></a>11. Session cookies</h2>
+    <p>The session cookie is what keeps your users logged in. It should not be readable by JavaScript, and it should
+    only travel over encrypted connections when you use HTTPS.</p>
+    <p>Chamilo 3.0 already takes care of this through Symfony's session configuration (the <i>framework.session</i>
+    section of <code>config/packages/framework.yaml</code>): the session cookie is always sent with the
+    <i>HttpOnly</i> flag and with <i>SameSite=Lax</i>, and with the <i>Secure</i> flag whenever the request
+    comes over HTTPS (<code>cookie_secure: auto</code>). For the HttpOnly flag, this configuration takes
+    precedence over php.ini. A few things remain worth doing:</p>
+    <ul>
+        <li>Set <i>session.cookie_httponly</i> to "On" in your PHP configuration anyway (the sample Apache configuration
+            does it with <code>php_value session.cookie_httponly 1</code>), so other PHP applications on the same
+            server get the same protection.</li>
+        <li>If your portal runs behind a reverse proxy or a load balancer that handles HTTPS, Chamilo has to know that
+            the original request was secure, or it will not add the <i>Secure</i> flag. Declare the address of your
+            proxy in <code>TRUSTED_PROXIES</code> in <code>.env</code> and make sure the proxy sends the
+            <i>X-Forwarded-Proto</i> header.</li>
+        <li>If your portal is only reachable over HTTPS (which we recommend, see <a href="#6.SSL">SSL</a> above), also
+            set <i>session.cookie_secure</i> to "On" in your PHP configuration. Chamilo adds the flag itself on the
+            requests it detects as secure, and this setting makes sure the flag is also there when the detection
+            fails. Don't set it if your portal is still served over plain HTTP, or your users will not be able to log
+            in.</li>
+        <li>Only enable the <i>Session cookie samesite</i> setting (SameSite=None, in Administration &gt; Settings &gt;
+            Security) if you need to embed Chamilo in another website, for example in an iframe. It only applies to
+            HTTPS requests.</li>
+    </ul>
+
+<h2><a id="platform-features"></a>12. Security features of the platform</h2>
+    <p>Chamilo 3.0 also comes with several security features that you can enable and use from the administration
+    panel.</p>
+    <h3>Two-factor authentication</h3>
+    <p>Chamilo includes native two-factor authentication with time-based one-time passwords (TOTP), which works with
+    any authenticator app. Enable it with the <i>Enable 2FA</i> setting (<code>security.2fa_enable</code>, in
+    Administration &gt; Settings &gt; Security, disabled by default). It is then opt-in for each user: users activate
+    it on the page where they change their password (<code>/account/change-password</code>), by scanning the QR code
+    with their app and confirming a code. We recommend asking at least administrators and teachers to activate it.</p>
+    <h3>Password policies</h3>
+    <p>The <i>Minimal password syntax requirements</i> setting (<code>security.password_requirements</code>, in
+    Administration &gt; Settings &gt; Security) defines the structure required for passwords, in JSON, for example:</p>
+    <pre>{"min":{"length":12,"lowercase":1,"uppercase":1,"numeric":1,"specials":1}}</pre>
+    <p>These requirements are only enforced when the <i>Check password requirements</i> setting
+    (<code>security.check_password</code>, disabled by default) is enabled, when users or administrators create or
+    change a password, so enable both together. Other settings of the same page help you further: <i>Max login
+    attempts before lockdown</i>, <i>Force password renewal at first login</i> and <i>Password rotation interval
+    (days)</i>. The <i>Password strength checker</i> setting only shows a visual indicator, it does not prevent weak
+    passwords.</p>
+    <h3>Security audit pages</h3>
+    <p>The <i>Security</i> block of the administration page gives access to:</p>
+    <ul>
+        <li><i>Activities audit</i>: a report of the important activities on the platform;</li>
+        <li><i>Login attempts</i> (<code>/admin/security/login-attempts</code>): failed logins, with statistics by day,
+            username and IP address, to spot brute force attempts;</li>
+        <li><i>Simple IDS</i> (<code>/admin/security/simple-ids</code>): the requests that the built-in intrusion
+            detection system flagged as matching common attack patterns. It is enabled by default and only logs
+            requests. You can change its behaviour with <code>IDS_ENABLED</code> and <code>IDS_BLOCK</code> in
+            <code>.env</code> (see <code>config/packages/chamilo_ids.yaml</code>);</li>
+        <li><i>Password strength checker</i> (<code>/admin/security/password-strength</code>): finds the accounts that
+            use very common passwords, so you can ask these users to change them;</li>
+        <li><i>File integrity</i> (<code>/admin/security/file-integrity</code>): see below.</li>
+    </ul>
+    <h3>File integrity monitoring</h3>
+    <p>Chamilo can detect unexpected changes to its own files, which are a common sign of a compromised server. Once
+    your installation is finished and secured (install folder removed, permissions set), record the reference state
+    of your files once, as the web server user:</p>
+    <pre>php bin/console app:file-integrity:baseline</pre>
+    <p>Then run the scan every night from cron, for example in the crontab of the web server user:</p>
+    <pre>0 3 * * *  cd /var/www/chamilo &amp;&amp; php bin/console app:file-integrity:scan</pre>
+    <p>When a scan finds a change, it notifies the addresses listed in the <i>File integrity check notification
+    recipients</i> setting (Administration &gt; Settings &gt; Security), or all global administrators if the list is
+    empty, and the result appears on the <i>File integrity</i> page. Before a planned update, pause the alerts with
+    <code>php bin/console app:file-integrity:snooze</code> (it asks for the username and password of a global
+    administrator, and the pause lasts one hour by default, 24 hours at most). A scan run during the pause adopts the
+    updated files as the new reference instead of raising an alert.</p>
 
 <hr />
 <h2>Authors</h2>

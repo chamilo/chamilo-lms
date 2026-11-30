@@ -384,6 +384,12 @@ class SessionManager
     }
 
     /**
+     * Largest id list bound in one IN condition of getAllUsersFromCoursesFromAllSessionFromStatus() (the database
+     * allows about 65000 placeholders per statement). Public only so that a test can lower it.
+     */
+    public static int $inListChunkSize = 30000;
+
+    /**
      * Columns of the sessions admin grid (name as the grid sends it => SQL column) it may filter and sort on.
      */
     public const ADMIN_LIST_COLUMNS = [
@@ -7314,9 +7320,9 @@ class SessionManager
                     }
                 }
 
-                if (!empty($sessionIdList)) {
-                    $sessionIds = array_map('intval', $sessionIdList);
-                }
+                // A manager who follows no session (or no course) sees the users of none: the condition is never dropped.
+                $sessionIds = !empty($sessionIdList) ? array_map('intval', $sessionIdList) : [];
+                $courseIds = $courseIds ?? [];
 
                 break;
             case 'teacher':
@@ -7367,60 +7373,74 @@ class SessionManager
             return $qb;
         };
 
-        // The three selects of the former UNION: they are run apart and merged (without duplicates) here.
-        $selects = [];
+        // The three selects of the former UNION: they are run apart and merged (without duplicates) here. Every
+        // id list is cut in chunks so that no query exceeds the placeholder limit of the database.
+        $chunks = static fn (?array $list): array => null === $list ? [null] : array_chunk($list, self::$inListChunkSize);
 
-        // An empty list of sessions (general coach without any session) selects nobody in this branch.
-        if (null === $sessionIds || !empty($sessionIds)) {
-            $qb = $newSelect()
-                ->innerJoin('u', 'session_rel_course_rel_user', 'su', 'u.id = su.user_id')
-                ->innerJoin('su', 'session', 's', 's.id = su.session_id')
-                ->innerJoin('s', 'access_url_rel_session', 'url', 'url.session_id = s.id')
-                ->andWhere('url.access_url_id = :urlId')
-                ->setParameter('urlId', $urlId);
-            if (!empty($sessionIds)) {
-                $qb->andWhere('s.id IN (:sessionIds)')
-                    ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER);
+        $found = [];
+        $collect = function (QueryBuilder $qb) use (&$found): void {
+            foreach ($qb->executeQuery()->fetchFirstColumn() as $id) {
+                $found[(int) $id] = true;
             }
-            if (!empty($userIds)) {
+        };
+        $restrictUsers = static function (QueryBuilder $qb, ?array $chunk): void {
+            if (null !== $chunk) {
                 $qb->andWhere('u.id IN (:userIds)')
-                    ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER);
+                    ->setParameter('userIds', $chunk, ArrayParameterType::INTEGER);
             }
-            $selects[] = $qb;
+        };
+
+        // An empty list of sessions (or of courses) selects nobody in its branch.
+        if ([] !== $sessionIds) {
+            foreach ($chunks($sessionIds) as $sessionChunk) {
+                foreach ($chunks($userIds) as $userChunk) {
+                    $qb = $newSelect()
+                        ->innerJoin('u', 'session_rel_course_rel_user', 'su', 'u.id = su.user_id')
+                        ->innerJoin('su', 'session', 's', 's.id = su.session_id')
+                        ->innerJoin('s', 'access_url_rel_session', 'url', 'url.session_id = s.id')
+                        ->andWhere('url.access_url_id = :urlId')
+                        ->setParameter('urlId', $urlId);
+                    if (null !== $sessionChunk) {
+                        $qb->andWhere('s.id IN (:sessionIds)')
+                            ->setParameter('sessionIds', $sessionChunk, ArrayParameterType::INTEGER);
+                    }
+                    $restrictUsers($qb, $userChunk);
+                    $collect($qb);
+                }
+            }
         }
 
-        $qb = $newSelect()
-            ->innerJoin('u', 'course_rel_user', 'cu', 'u.id = cu.user_id')
-            ->innerJoin('cu', 'course', 'c', 'cu.c_id = c.id')
-            ->innerJoin('c', 'access_url_rel_course', 'url', 'url.c_id = c.id')
-            ->andWhere('url.access_url_id = :urlId')
-            ->setParameter('urlId', $urlId);
-        if (!empty($courseIds)) {
-            $qb->andWhere('c.id IN (:courseIds)')
-                ->setParameter('courseIds', $courseIds, ArrayParameterType::INTEGER);
+        if ([] !== $courseIds) {
+            foreach ($chunks($courseIds) as $courseChunk) {
+                foreach ($chunks($userIds) as $userChunk) {
+                    $qb = $newSelect()
+                        ->innerJoin('u', 'course_rel_user', 'cu', 'u.id = cu.user_id')
+                        ->innerJoin('cu', 'course', 'c', 'cu.c_id = c.id')
+                        ->innerJoin('c', 'access_url_rel_course', 'url', 'url.c_id = c.id')
+                        ->andWhere('url.access_url_id = :urlId')
+                        ->setParameter('urlId', $urlId);
+                    if (null !== $courseChunk) {
+                        $qb->andWhere('c.id IN (:courseIds)')
+                            ->setParameter('courseIds', $courseChunk, ArrayParameterType::INTEGER);
+                    }
+                    $restrictUsers($qb, $userChunk);
+                    $collect($qb);
+                }
+            }
         }
-        if (!empty($userIds)) {
-            $qb->andWhere('u.id IN (:userIds)')
-                ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER);
-        }
-        $selects[] = $qb;
 
         // The followed students themselves, even when they are in no session nor course.
         if (!empty($userIds)) {
-            $selects[] = $newSelect()
-                ->innerJoin('u', 'access_url_rel_user', 'url', 'url.user_id = u.id')
-                ->andWhere('url.access_url_id = :urlId')
-                ->setParameter('urlId', $urlId)
-                ->andWhere('u.id IN (:userIds)')
-                ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER);
-        }
-
-        $found = [];
-        foreach ($selects as $select) {
-            foreach ($select->executeQuery()->fetchFirstColumn() as $id) {
-                $found[(int) $id] = true;
+            foreach ($chunks($userIds) as $userChunk) {
+                $qb = $newSelect()
+                    ->innerJoin('u', 'access_url_rel_user', 'url', 'url.user_id = u.id')
+                    ->andWhere('url.access_url_id = :urlId')
+                    ->setParameter('urlId', $urlId);
+                $restrictUsers($qb, $userChunk);
+                $collect($qb);
             }
         }
+
         $found = array_keys($found);
 
         if ($getCount) {
@@ -7441,6 +7461,29 @@ class SessionManager
             $column = api_is_western_name_order() ? 'firstname' : 'lastname';
         }
 
+        $offset = isset($from) && isset($numberItems) ? (int) $from : 0;
+        $length = isset($from) && isset($numberItems) ? (int) $numberItems : null;
+
+        if (count($found) > self::$inListChunkSize) {
+            // Too many ids for one IN list: read every user id in the requested order and keep the found ones.
+            $wanted = array_flip($found);
+            $ordered = $connection->createQueryBuilder()
+                ->select('u.id')
+                ->from('user', 'u')
+                ->orderBy('u.'.$column, $direction)
+                ->addOrderBy('u.id', 'ASC')
+                ->executeQuery()
+                ->fetchFirstColumn();
+            $rows = [];
+            foreach ($ordered as $id) {
+                if (isset($wanted[(int) $id])) {
+                    $rows[] = ['id' => (int) $id, 'user_id' => (int) $id];
+                }
+            }
+
+            return array_slice($rows, $offset, $length);
+        }
+
         $qb = $connection->createQueryBuilder()
             ->select('u.id AS id', 'u.id AS user_id')
             ->from('user', 'u')
@@ -7449,8 +7492,8 @@ class SessionManager
             ->orderBy('u.'.$column, $direction)
             ->addOrderBy('u.id', 'ASC');
 
-        if (isset($from) && isset($numberItems)) {
-            $qb->setFirstResult((int) $from)->setMaxResults((int) $numberItems);
+        if (null !== $length) {
+            $qb->setFirstResult($offset)->setMaxResults($length);
         }
 
         return $qb->executeQuery()->fetchAllAssociative();

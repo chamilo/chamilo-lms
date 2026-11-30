@@ -366,21 +366,77 @@ final class SessionManagerTier3dCharacterizationTest extends AbstractApiTest
         $this->assertSame([$u['u2'], $u['u3'], $u['u4']], $get('u.id', 'sideways'));
     }
 
-    public function testDrhWithoutFollowedCoursesIsNotRestrictedToCourses(): void
+    public function testDrhAllWithoutFollowedSessionsOrCoursesSeesNobody(): void
     {
-        // Pinned as it is today: a manager who follows no course gets no course restriction at all in the
-        // second branch (the condition is only added when the list is not empty).
+        // A manager who follows nothing (and no student) must not get the users of every session and course.
         $hrm = $this->rawUser('hrm', ['status' => DRH]);
-        $this->rawUser('u1');
+        $this->rawUser('u2');
+        $s = $this->rawSession('s1');
+        $c = $this->rawCourse('c1');
+        $this->sessionUser($s, $c, $this->ids['u2']);
+        $this->courseUser($c, $this->ids['u2']);
+
+        $this->assertSame([], SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh_all', $hrm));
+        $this->assertSame(0, (int) SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh_all', $hrm, true));
+
+        // He follows the session but no course: only the session branch brings users.
+        $this->sessionDrh($s, $hrm);
+        $this->getEntityManager()->clear();
+        $u3 = $this->rawUser('u3');
+        $c2 = $this->rawCourse('c2');
+        $this->courseUser($c2, $u3);
+        $rows = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh_all', $hrm);
+        $this->assertSame($this->expected('u2'), $this->ours($rows), 'u3 is in a course the manager does not follow.');
+    }
+
+    public function testStatusesWithoutRestrictionStillSeeEveryCourseAndSession(): void
+    {
+        // The admin and drh statuses never restrict by followed sessions or courses.
+        $hrm = $this->rawUser('hrm', ['status' => DRH]);
         $this->rawUser('u2');
         $c = $this->rawCourse('c1');
         $this->courseUser($c, $this->ids['u2']);
-        $rows = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh_all', $hrm, false, null, null, '', 'asc', null, null, null, [], [$this->ids['u1'], $this->ids['u2']]);
-        $this->assertSame($this->expected('u1', 'u2'), $this->ours($rows));
 
-        // Without any list nor followed user, the first two branches are not restricted either.
         $rows = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh', $hrm);
         $this->assertContains($this->ids['u2'], $this->ours($rows));
-        $this->assertNotContains($this->ids['u1'], $this->ours($rows), 'u1 is in no session nor course.');
+        $this->assertNotContains($this->ids['hrm'], $this->ours($rows));
+    }
+
+    public function testListsLargerThanTheInListLimitGiveTheSameAnswer(): void
+    {
+        $w = $this->world();
+        $u = $this->ids;
+        $students = [$u['u1'], $u['u2'], $u['u3'], $u['u4'], $u['u5'], $u['u6']];
+        $call = fn (bool $count, $from = null, $n = null, string $dir = 'asc') => SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus(
+            'drh_all',
+            $w['hrm'],
+            $count,
+            $from,
+            $n,
+            'u.id',
+            $dir,
+            null,
+            null,
+            null,
+            [],
+            $students
+        );
+        $ids = static fn (array $rows): array => array_map(static fn ($r) => (int) $r['id'], $rows);
+
+        $normal = [$ids($call(false)), $ids($call(false, 1, 2, 'desc')), (int) $call(true)];
+        $keep = SessionManager::$inListChunkSize;
+        SessionManager::$inListChunkSize = 2;
+
+        try {
+            $chunked = [$ids($call(false)), $ids($call(false, 1, 2, 'desc')), (int) $call(true)];
+            $rowShape = $call(false)[0];
+        } finally {
+            SessionManager::$inListChunkSize = $keep;
+        }
+
+        $this->assertSame($normal, $chunked);
+        $this->assertSame(6, $normal[2]);
+        $this->assertSame([$u['u1'], $u['u2'], $u['u3'], $u['u4'], $u['u5'], $u['u6']], $normal[0]);
+        $this->assertSame(['id', 'user_id'], array_keys($rowShape));
     }
 }

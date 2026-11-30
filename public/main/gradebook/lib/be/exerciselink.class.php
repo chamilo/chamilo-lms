@@ -5,8 +5,10 @@
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
+use Doctrine\DBAL\ArrayParameterType;
 
 /**
  * Class ExerciseLink
@@ -104,18 +106,16 @@ class ExerciseLink extends AbstractLink
         $tbl_stats = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
         $sessionId = $this->get_session_id();
         $course_id = ($this->getCourseId());
-        $sessionCondition = api_get_session_condition($sessionId);
 
-        // TODO(db-neutral): SQL fragment built by api_get_session_condition()
-        $sql = "SELECT count(exe_id) AS number
-                FROM $tbl_stats
-                WHERE
-                    c_id = $course_id AND
-                    exe_exo_id = ".$this->get_ref_id()."
-                    $sessionCondition
-                    ";
-        $result = Database::query($sql);
-        $number = Database::fetch_row($result);
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('count(exe_id) AS number')
+            ->from($tbl_stats)
+            ->where('c_id = :course_id')
+            ->andWhere('exe_exo_id = :exercise_id')
+            ->setParameter('course_id', $course_id)
+            ->setParameter('exercise_id', (int) $this->get_ref_id());
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
+        $number = Database::fetch_row($qb->executeQuery());
 
         return 0 != $number[0];
     }
@@ -219,30 +219,25 @@ class ExerciseLink extends AbstractLink
         $exercise = new Exercise($courseId);
         $exercise->read($exerciseId);
 
+        $qb = null;
+        $sql = null;
         if (!$this->is_hp) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('*')
+                ->from($tblStats)
+                ->where("status <> 'incomplete'")
+                ->andWhere('c_id = :course_id')
+                ->setParameter('course_id', (int) $courseId);
             if (!empty($completionTrackingIds)) {
-                $trackingIdList = implode(', ', array_map('intval', $completionTrackingIds));
-                $sessionCondition = $sessionId > 0
-                    ? 'session_id = '.(int) $sessionId
-                    : '(session_id IS NULL OR session_id = 0)';
-                $sql = "SELECT * FROM $tblStats
-                        WHERE
-                            exe_exo_id IN ($trackingIdList) AND
-                            status <> 'incomplete' AND
-                            c_id = $courseId AND
-                            $sessionCondition
-                        ";
+                $qb->andWhere('exe_exo_id IN (:tracking_ids)')
+                    ->setParameter('tracking_ids', array_map('intval', $completionTrackingIds), ArrayParameterType::INTEGER);
+                SessionConditionHelper::applyToDbal($qb, $sessionId > 0 ? (int) $sessionId : 0);
             } elseif (false == $exercise->exercise_was_added_in_lp) {
-                $sessionCondition = api_get_session_condition($sessionId);
-                $sql = "SELECT * FROM $tblStats
-                        WHERE
-                            exe_exo_id = $exerciseId AND
-                            orig_lp_id = 0 AND
-                            orig_lp_item_id = 0 AND
-                            status <> 'incomplete' AND
-                            c_id = $courseId
-                            $sessionCondition
-                        ";
+                $qb->andWhere('exe_exo_id = :exercise_id')
+                    ->andWhere('orig_lp_id = 0')
+                    ->andWhere('orig_lp_item_id = 0')
+                    ->setParameter('exercise_id', $exerciseId);
+                SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
             } else {
                 $lpCondition = null;
                 if (!empty($exercise->lpList)) {
@@ -269,26 +264,30 @@ class ExerciseLink extends AbstractLink
                         }
                     }
 
-                    $lpCondition = ' (orig_lp_id = 0 OR (orig_lp_id IN ("'.implode('", "', $lpList).'"))) AND ';
+                    // Legacy compared against the quoted ids: a non numeric id is the same as 0 for the column.
+                    $lpIds = array_map('intval', $lpList);
+                    if (empty($lpIds)) {
+                        $qb->andWhere('orig_lp_id = 0');
+                    } else {
+                        $qb->andWhere('(orig_lp_id = 0 OR orig_lp_id IN (:lp_ids))')
+                            ->setParameter('lp_ids', $lpIds, ArrayParameterType::INTEGER);
+                    }
                 }
 
-                $sql = "SELECT *
-                        FROM $tblStats
-                        WHERE
-                            exe_exo_id = $exerciseId AND
-                            $lpCondition
-                            status <> 'incomplete' AND
-                            session_id = $sessionId AND
-                            c_id = $courseId ";
+                $qb->andWhere('exe_exo_id = :exercise_id')
+                    ->andWhere('session_id = :session_id')
+                    ->setParameter('exercise_id', $exerciseId)
+                    ->setParameter('session_id', (int) $sessionId);
             }
 
             if (!empty($studentId) && 'ranking' !== $type) {
-                $sql .= " AND exe_user_id = $studentId ";
+                $qb->andWhere('exe_user_id = :student_id')->setParameter('student_id', $studentId);
             }
             if (!empty($completionTrackingIds)) {
-                $sql .= ' ORDER BY CASE WHEN max_score > 0 THEN score / max_score ELSE 0 END DESC, exe_id DESC';
+                $qb->orderBy('CASE WHEN max_score > 0 THEN score / max_score ELSE 0 END', 'DESC')
+                    ->addOrderBy('exe_id', 'DESC');
             } else {
-                $sql .= ' ORDER BY exe_id DESC';
+                $qb->orderBy('exe_id', 'DESC');
             }
         } else {
             $sql = "SELECT * FROM $tblHp hp
@@ -301,14 +300,15 @@ class ExerciseLink extends AbstractLink
             }
         }
 
-        // TODO(db-neutral): $sql is assembled from api_get_session_condition() fragments, an IN list of
-        // learning path ids and a hotpotatoes join, then run twice
-        $scores = Database::query($sql);
+        // The hotpotatoes query is run through a closure so that both branches can be executed twice.
+        // TODO(db-neutral): hotpotatoes branch kept raw; it is already broken (c_document has no "path" column).
+        $runQuery = static fn () => null !== $qb ? $qb->executeQuery() : Database::query((string) $sql);
+        $scores = $runQuery();
 
         if (isset($studentId) && empty($type)) {
             // for 1 student
             if ($data = Database::fetch_assoc($scores)) {
-                $attempts = Database::query($sql);
+                $attempts = $runQuery();
                 $counter = 0;
                 while ($attempt = Database::fetch_array($attempts)) {
                     $counter++;

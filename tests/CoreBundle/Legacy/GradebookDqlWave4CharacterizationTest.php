@@ -547,7 +547,11 @@ final class GradebookDqlWave4CharacterizationTest extends KernelTestCase
         $this->attempt($tracked, $b, null, 5.0, 10.0);
         $this->attempt($tracked, $a, $sessionId, 1.0, 10.0);
         $this->attempt($quiz, $b, null, 10.0, 10.0);
+        $e = $this->user();
+        $this->attempt($tracked, $e, null, 5.0, 10.0);
+        $this->attempt($tracked, $e, null, 10.0, 20.0);
         $link = $this->exerciseLink($quiz);
+        $this->assertEquals(10.0, $link->calc_score($e)[0], 'equal ratios: the latest attempt comes first');
 
         $row = $link->calc_score($a);
         $this->assertEquals(9.0, $row[0], 'the best ratio comes first, not the latest attempt');

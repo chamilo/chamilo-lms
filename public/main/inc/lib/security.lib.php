@@ -347,6 +347,9 @@ class Security
 
         static $purifier = [];
         if (!isset($purifier[$user_status])) {
+            // Defines the $allowed_html_* profiles read below; no bootstrap loads it any more.
+            require_once __DIR__.'/formvalidator/Rule/allowed_tags.inc.php';
+
             $cache_dir = api_get_path(SYS_ARCHIVE_PATH).'Serializer';
 
             if (!is_dir($cache_dir)) {

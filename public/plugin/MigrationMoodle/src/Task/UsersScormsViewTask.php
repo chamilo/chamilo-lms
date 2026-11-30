@@ -41,6 +41,7 @@ class UsersScormsViewTask extends BaseTask
                     sst.userid,
                     s.id scormid,
                     ss.id scoid,
+                    ss.identifier scoidentifier,
                     sst.attempt,
                     s.course,
                     GROUP_CONCAT(sst.element, '==>>', sst.value ORDER BY sst.id SEPARATOR '|@|') track_data
@@ -71,7 +72,7 @@ class UsersScormsViewTask extends BaseTask
                 ],
                 'lp_item_id' => [
                     'class' => LoadedScormScoLookup::class,
-                    'properties' => ['scoid'],
+                    'properties' => ['scormid', 'scoidentifier'],
                 ],
                 'lp_item_view_count' => 'attempt',
                 'c_id' => [

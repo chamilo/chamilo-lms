@@ -163,12 +163,6 @@ class MigrationMoodlePlugin extends Plugin
                 'question_short_answer',
                 'question_gapselect',
             ],
-            'course_modules_scorm' => [
-                'scorm_scoes',
-            ],
-            'scorm_scoes' => [
-                'files_for_scorm_scoes',
-            ],
             'course_introductions' => [
                 'files_for_course_introductions',
             ],
@@ -247,8 +241,6 @@ class MigrationMoodlePlugin extends Plugin
             'urls',
             'sort_section_modules',
             'course_modules_scorm',
-            'scorm_scoes',
-            'files_for_scorm_scoes',
             'users',
             'users_last_login',
             'track_login',

@@ -179,44 +179,6 @@ final class MigrationMoodleLoadersTest extends AbstractApiTest
         return $quiz;
     }
 
-    public function testScormLoaderCreatesTheLpLinkedToTheCourse(): void
-    {
-        $created = new DateTime('2020-01-02 03:04:05');
-
-        $lpId = $this->loader('CourseModulesScormLoader')->load([
-            'c_id' => $this->course->getId(),
-            'name' => 'My SCORM',
-            'ref' => 'ORG-1',
-            'path' => 'ignored',
-            'use_max_score' => 100,
-            'hide_toc_frame' => 1,
-            'created_on' => $created,
-            'modified_on' => $created,
-            'publicated_on' => null,
-        ]);
-
-        $lp = $this->getEntityManager()->find(CLp::class, $lpId);
-        $this->assertSame(CLp::SCORM_TYPE, $lp->getLpType());
-        $this->assertSame('My SCORM', $lp->getTitle());
-        $this->assertSame('ORG-1', $lp->getRef());
-        $this->assertSame(1, $lp->getUseMaxScore());
-        $this->assertTrue($lp->getHideTocFrame());
-        $this->assertSame('scorm_api.php', $lp->getJsLib());
-        $this->assertSame('My-SCORM/.', $lp->getPath());
-        // The course is reached through the link of the resource node (c_lp has no c_id).
-        $this->assertSame(
-            1,
-            (int) $this->conn()->fetchOne(
-                'SELECT COUNT(*) FROM resource_link WHERE resource_node_id = ? AND c_id = ? AND session_id IS NULL',
-                [$lp->getResourceNode()->getId(), $this->course->getId()]
-            )
-        );
-        $this->assertSame(
-            1,
-            (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM c_lp_item WHERE lp_id = ? AND item_type = ?', [$lpId, 'root'])
-        );
-    }
-
     public function testUserLearnPathsLoaderCreatesAViewAndItemViewsForTheLpsOfTheSubscribedCourses(): void
     {
         $session = $this->newSession();

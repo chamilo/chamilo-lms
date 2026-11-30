@@ -44107,3 +44107,9 @@ msgstr "Complete all learning paths before notifying the teacher."
 
 msgid "No teacher is available to receive the notification."
 msgstr "No teacher is available to receive the notification."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Enroll the new user as a learner (optional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."

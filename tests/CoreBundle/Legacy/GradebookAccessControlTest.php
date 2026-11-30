@@ -262,7 +262,7 @@ final class GradebookAccessControlTest extends KernelTestCase
         $this->assertFalse(GradebookUtils::certificateBelongsToCourse($certificateId, 0));
     }
 
-    public function testTaughtCoursesConditionKeepsOnlyTaughtOrCoachedCourses(): void
+    public function testApplyTaughtCoursesKeepsOnlyTaughtOrCoachedCourses(): void
     {
         $cat = $this->cat(1);
         $this->evaluation($cat, 1);
@@ -282,10 +282,17 @@ final class GradebookAccessControlTest extends KernelTestCase
              VALUES (?, 2, ?, 2, 1, 0, 0)',
             [$sessionId, $coach]
         );
-        $count = fn (int $userId, int $courseId): int => (int) $this->conn->fetchOne(
-            'SELECT COUNT(*) FROM gradebook_evaluation WHERE c_id = ? AND '.GradebookUtils::taughtCoursesCondition($userId),
-            [$courseId]
-        );
+        $count = function (int $userId, int $courseId): int {
+            $qb = $this->conn->createQueryBuilder()
+                ->select('COUNT(*)')
+                ->from('gradebook_evaluation')
+                ->where('c_id = :course')
+                ->setParameter('course', $courseId)
+            ;
+            GradebookUtils::applyTaughtCourses($qb, $userId);
+
+            return (int) $qb->executeQuery()->fetchOne();
+        };
 
         $this->assertSame(1, $count($teacher, 1));
         $this->assertSame(0, $count($teacher, 2), 'a course the user does not teach');

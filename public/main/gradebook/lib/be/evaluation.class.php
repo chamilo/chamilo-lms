@@ -239,67 +239,36 @@ class Evaluation implements GradebookItem
         ?int $visible = -1,
         ?int $locked = -1
     ): array {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        // TODO(db-neutral): SQL fragment built by another class (GradebookUtils::taughtCoursesCondition) for the user filter
-        $sql = 'SELECT * FROM '.$table;
-        $parametersCount = 0;
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION));
 
         if (!empty($id)) {
-            $sql .= ' WHERE id = '.$id;
-            $parametersCount++;
+            $qb->andWhere('id = :id')->setParameter('id', (int) $id);
         }
 
         if (!empty($userId)) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
             // The user_id column is gone: the user now selects the evaluations of the courses taught or coached.
-            $sql .= ' '.GradebookUtils::taughtCoursesCondition((int) $userId);
-            $parametersCount++;
+            GradebookUtils::applyTaughtCourses($qb, (int) $userId);
         }
 
         if (!empty($courseId) && 0 < $courseId) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= " c_id = $courseId";
-            $parametersCount++;
+            $qb->andWhere('c_id = :course_id')->setParameter('course_id', $courseId);
         }
 
         if (!empty($categoryId)) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' category_id = '.$categoryId;
-            $parametersCount++;
+            $qb->andWhere('category_id = :category_id')->setParameter('category_id', $categoryId);
         }
 
         if (isset($visible) && -1 < $visible) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' visible = '.$visible;
-            $parametersCount++;
+            $qb->andWhere('visible = :visible')->setParameter('visible', $visible);
         }
 
         if (isset($locked) && -1 < $locked) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' locked = '.$locked;
+            $qb->andWhere('locked = :locked')->setParameter('locked', $locked);
         }
 
-        $result = Database::query($sql);
+        $result = $qb->executeQuery();
 
         return self::create_evaluation_objects_from_sql_result($result);
     }

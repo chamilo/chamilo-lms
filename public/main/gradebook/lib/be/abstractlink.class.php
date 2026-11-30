@@ -345,21 +345,14 @@ abstract class AbstractLink implements GradebookItem
         $category_id = null,
         $visible = null
     ) {
-        $tbl_grade_links = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $sql = 'SELECT * FROM '.$tbl_grade_links;
-        $paramcount = 0;
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK));
         if (isset($id)) {
-            $sql .= ' WHERE id = '.intval($id);
-            $paramcount++;
+            $qb->andWhere('id = :id')->setParameter('id', (int) $id);
         }
         if (isset($type)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' type = '.intval($type);
-            $paramcount++;
+            $qb->andWhere('type = :type')->setParameter('type', (int) $type);
         }
         if (isset($ref_id)) {
             if (isset($type)) {
@@ -370,53 +363,23 @@ abstract class AbstractLink implements GradebookItem
                 $ref_id = (int) $resourceNode->getId();
             }
 
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' ref_id = '.intval($ref_id);
-            $paramcount++;
+            $qb->andWhere('ref_id = :ref_id')->setParameter('ref_id', (int) $ref_id);
         }
         if (isset($user_id)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
             // The user_id column is gone: the user now selects the links of the courses taught or coached.
-            $sql .= ' '.GradebookUtils::taughtCoursesCondition((int) $user_id);
-            $paramcount++;
+            GradebookUtils::applyTaughtCourses($qb, (int) $user_id);
         }
         if (!empty($courseId)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' c_id = '.intval($courseId);
-            $paramcount++;
+            $qb->andWhere('c_id = :course_id')->setParameter('course_id', (int) $courseId);
         }
         if (isset($category_id)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' category_id = '.intval($category_id);
-            $paramcount++;
+            $qb->andWhere('category_id = :category_id')->setParameter('category_id', (int) $category_id);
         }
         if (isset($visible)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' visible = '.intval($visible);
+            $qb->andWhere('visible = :visible')->setParameter('visible', (int) $visible);
         }
 
-        // TODO(db-neutral): WHERE built from GradebookUtils::taughtCoursesCondition() (SQL fragment of another class)
-        $result = Database::query($sql);
+        $result = $qb->executeQuery();
         $links = self::create_objects_from_sql_result($result);
 
         $em = Database::getManager();

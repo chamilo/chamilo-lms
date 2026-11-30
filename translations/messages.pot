@@ -44036,3 +44036,9 @@ msgstr ""
 
 msgid "No teacher is available to receive the notification."
 msgstr ""
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr ""
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr ""

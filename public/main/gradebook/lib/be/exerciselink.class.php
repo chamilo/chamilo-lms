@@ -301,7 +301,11 @@ class ExerciseLink extends AbstractLink
         }
 
         // The hotpotatoes query is run through a closure so that both branches can be executed twice.
-        // TODO(db-neutral): hotpotatoes branch kept raw; it is already broken (c_document has no "path" column).
+        // TODO(db-neutral): hotpotatoes branch kept raw and DEAD, candidate for removal. It cannot work in 3.x:
+        // (1) c_document has no "path" column; (2) get_exercise_data() has its hot potatoes branch commented out, so
+        // for is_hp the exercise id is 0 and calc_score() returns null before reaching it; (3) nothing writes
+        // track_e_hotpotatoes any more (the tool now records launches/completions in hotpotatoes_attempt, with no
+        // score), so there is no score/weight to compute; (4) the link type is no longer offered in LinkForm.
         $runQuery = static fn () => null !== $qb ? $qb->executeQuery() : Database::query((string) $sql);
         $scores = $runQuery();
 

@@ -26,8 +26,7 @@ use Symfony\Component\Uid\Uuid;
  *   LIVE  get_document_data_by_id (35 callers), get_document_id (8), get_course_quota (9), enough_space (2),
  *         folderExists (3: upload and session AJAX), get_all_document_folders (2)
  *   DEAD  attach_gradebook_certificate, get_default_certificate_id,
- *         remove_attach_certificate (no callers),
- *         delete_document_from_search_engine (no callers, needs the search engine)
+ *         remove_attach_certificate (no callers)
  *
  * Fixtures: documents are raw resource_node + c_document + resource_link rows under course 1 (no repository
  * creation, which deadlocks under concurrent suites). Titles start with "dl_".

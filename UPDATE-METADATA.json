@@ -27,6 +27,7 @@
         "public/main/course_copy/recycle_course.php",
         "public/main/course_info/delete_course.php",
         "public/main/course_info/maintenance.php",
+        "public/main/cron/document/index_all_docs.php",
         "public/main/dropbox/dropbox_class.inc.php",
         "public/main/dropbox/dropbox_download.php",
         "public/main/dropbox/dropbox_functions.inc.php",

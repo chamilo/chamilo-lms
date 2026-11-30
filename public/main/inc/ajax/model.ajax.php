@@ -1185,11 +1185,6 @@ switch ($action) {
         }
 
         switch ($listType) {
-            case 'complete':
-                $count = SessionManager::get_count_admin_complete(
-                    ['where' => $whereCondition, 'extra' => $extra_fields]
-                );
-                break;
             case 'replication':
             case 'custom':
             case 'simple':
@@ -2265,16 +2260,6 @@ switch ($action) {
             $start = 0;
         }
         switch ($listType) {
-            case 'complete':
-                $result = SessionManager::get_sessions_admin_complete(
-                    [
-                        'where' => $whereCondition,
-                        'order' => $orderBy,
-                        'extra' => $extra_fields,
-                        'limit' => "$start , $limit",
-                    ]
-                );
-                break;
             case 'custom':
             case 'simple':
             case 'replication':

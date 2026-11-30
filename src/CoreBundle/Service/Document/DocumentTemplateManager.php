@@ -233,7 +233,7 @@ final readonly class DocumentTemplateManager
             ? $this->systemTemplateRepository->findForLanguageFilter(
                 $this->getTemplateLanguageCandidates($this->getRequest()->getLocale(), $course)
             )
-            : $this->systemTemplateRepository->findAll();
+            : $this->systemTemplateRepository->findVisible();
 
         $templates = $this->formatSystemTemplates($systemTemplates, $this->assetRepository);
         foreach ($this->templatesRepository->findCourseDocumentTemplates($course) as $template) {

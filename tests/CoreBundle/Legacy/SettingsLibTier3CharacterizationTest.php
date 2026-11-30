@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Characterization tests for the template and checkbox functions of public/main/admin/settings.lib.php.
@@ -141,16 +142,16 @@ final class SettingsLibTier3CharacterizationTest extends KernelTestCase
         $this->assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM system_template WHERE id = ?', [$b]));
     }
 
-    public function testDeleteTemplateOfAnUnknownIdStillReportsSuccess(): void
+    public function testDeleteTemplateOfAnUnknownIdIsDenied(): void
     {
         $b = $this->template('zzt3_del_c');
 
-        ob_start();
-        deleteTemplate(99999999);
-        $out = ob_get_clean();
-
-        $this->assertStringContainsString(get_lang('Template deleted'), $out);
-        $this->assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM system_template WHERE id = ?', [$b]));
+        try {
+            deleteTemplate(99999999);
+            self::fail('Deleting an unknown template must be denied.');
+        } catch (AccessDeniedHttpException) {
+            $this->assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM system_template WHERE id = ?', [$b]));
+        }
     }
 
     public function testGenerateSettingsFormChecksTheCheckboxesStoredAsTrue(): void

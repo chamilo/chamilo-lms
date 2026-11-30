@@ -394,9 +394,9 @@ final readonly class AdminQuestionBankManager
 
             $items[] = [
                 'id' => $questionId,
-                'titleHtml' => $this->sanitizeRichText($question->getQuestion()),
+                'titleHtml' => Security::remove_XSS($question->getQuestion(), COURSEMANAGER),
                 'titleText' => trim(strip_tags($question->getQuestion())),
-                'descriptionHtml' => $this->sanitizeRichText((string) $question->getDescription()),
+                'descriptionHtml' => Security::remove_XSS((string) $question->getDescription(), COURSEMANAGER),
                 'descriptionText' => trim(strip_tags((string) $question->getDescription())),
                 'type' => $type,
                 'typeLabel' => $this->getQuestionTypeLabel($type),
@@ -645,7 +645,7 @@ final readonly class AdminQuestionBankManager
             }
 
             $items[] = [
-                'html' => $this->sanitizeRichText($answerText),
+                'html' => Security::remove_XSS($answerText, COURSEMANAGER),
                 'text' => trim(strip_tags($answerText)),
                 'correct' => 0 !== (int) $answer->getCorrect(),
                 'score' => (float) $answer->getPonderation(),
@@ -813,14 +813,5 @@ final readonly class AdminQuestionBankManager
             ['type' => 30, 'label' => 'Answer in Office document', 'icon' => 'file_upload_question.png'],
             ['type' => 31, 'label' => 'Page break', 'icon' => 'page_end.png'],
         ];
-    }
-
-    private function sanitizeRichText(string $html): string
-    {
-        if ('' === trim($html)) {
-            return '';
-        }
-
-        return trim((string) Security::remove_XSS($html, COURSEMANAGER));
     }
 }

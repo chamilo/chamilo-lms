@@ -352,20 +352,25 @@ final class GradebookDqlWave4CharacterizationTest extends KernelTestCase
         $this->lpView($lp, $c, 1, $sessionId, 10);
         $this->lpView($lp, $a, 2, null, 99);
         $this->lpView($other, $a, 1, null, 77);
+        $d = $this->user();
+        $this->lpView($lp, $d, 1, null, 10, 3);
+        $this->lpView($lp, $d, 1, null, 30, 3);
         $base = $this->lpLink($lp);
         $inSession = $this->lpLink($lp, 1, $sessionId);
 
         $this->assertEquals([60, 100], $base->calc_score($a), 'the highest view_count is the latest attempt');
         $this->assertEquals([20, 100], $base->calc_score($b));
+        $this->assertEquals([30, 100], $base->calc_score($d), 'same view_count: the highest iid is the latest');
         $this->assertNull($base->calc_score($c), 'only a session attempt: not counted in the base course');
         $this->assertNull($base->calc_score($this->user()));
         $this->assertEquals([90, 100], $inSession->calc_score($a));
         $this->assertEquals([10, 100], $inSession->calc_score($c));
         $this->assertNull($inSession->calc_score($b), 'a base-course attempt does not count inside a session');
 
-        $this->assertEquals([0.8, 2], $base->calc_score());
+        $this->assertEqualsWithDelta(1.1, $base->calc_score()[0], 0.0001);
+        $this->assertSame(3, $base->calc_score()[1]);
         $this->assertEquals([60, 100], $base->calc_score(null, 'best'));
-        $this->assertEquals([40.0, 100], $base->calc_score(null, 'average'));
+        $this->assertEqualsWithDelta(36.6667, $base->calc_score(null, 'average')[0], 0.001);
         $this->assertEquals([1.0, 2], $inSession->calc_score());
         $this->assertEquals([90, 100], $inSession->calc_score(null, 'best'));
         $this->assertEquals([50.0, 100], $inSession->calc_score(null, 'average'));

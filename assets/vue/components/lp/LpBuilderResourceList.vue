@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from "vue-i18n"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../basecomponents/BaseIcon.vue"
 
 defineOptions({ name: "LpBuilderResourceList" })
@@ -10,9 +11,11 @@ const props = defineProps({
   items: { type: Array, default: () => [] },
   canManage: { type: Boolean, default: false },
   depth: { type: Number, default: 0 },
+  selectable: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(["add"])
+const selectedIds = defineModel("selectedIds", { type: Array, default: () => [] })
 
 function iconFor(item) {
   if (item.isFolder) {
@@ -80,6 +83,17 @@ function addItem(item) {
         ]"
         @dragstart="startDrag($event, item)"
       >
+        <BaseCheckbox
+          v-if="selectable && item.canAdd"
+          :id="`lp-builder-exercise-${item.id}`"
+          v-model="selectedIds"
+          :aria-label="`${t('Select')}: ${displayTitle(item)}`"
+          :disabled="!canManage"
+          :label="''"
+          :value="Number(item.id)"
+          name="selectedExercises"
+          @click.stop
+        />
         <BaseIcon
           v-if="canManage && item.canAdd"
           icon="cursor-move"

@@ -210,14 +210,14 @@
             {% endif %}
 
             <dt>{{ 'OfficialCode'|get_lang }}</dt>
-            <dd>{{ user.code == '' ? 'NoOfficialCode'|get_lang : user.code }}</dd>
+            <dd>{{ user.code == '' ? 'NoOfficialCode'|get_lang : user.code|e }}</dd>
             <dt>{{ 'OnLine'|get_lang }}</dt>
             <dd>
                 {{ user.user_is_online }}
                 {{ user.online }}
             </dd>
             <dt>{{ 'Tel'|get_lang }}</dt>
-            <dd>{{ user.phone == '' ? 'NoTel'|get_lang : user.phone }}</dd>
+            <dd>{{ user.phone == '' ? 'NoTel'|get_lang : user.phone|e }}</dd>
 
             {% if user.timezone %}
                 <dt>{{ 'Timezone'|get_lang }}</dt>

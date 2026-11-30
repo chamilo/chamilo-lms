@@ -29,26 +29,36 @@ class Auth
     {
         $user_id = api_get_user_id();
 
-        $TABLECOURS = Database::get_main_table(TABLE_MAIN_COURSE);
-        $TABLECOURSUSER = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $avoidCoursesCondition = CoursesAndSessionsCatalog::getAvoidCourseCondition();
-        $visibilityCondition = CourseManager::getCourseVisibilitySQLCondition('course', true, $hidePrivate);
-
-        $sql = "SELECT
-                    course.id as real_id,
-                    course.code, course.visual_code, course.subscribe subscr, course.unsubscribe unsubscr,
-                    course.title title, course.tutor_name tutor, course.directory, course_rel_user.status status,
-                    course_rel_user.sort sort, course_rel_user.user_course_cat user_course_cat
-                FROM $TABLECOURS course,
-                $TABLECOURSUSER  course_rel_user
-                WHERE
-                    course.id = course_rel_user.c_id AND
-                    course_rel_user.user_id = '".$user_id."' AND
-                    course_rel_user.relation_type <> ".COURSE_RELATION_TYPE_RRHH."
-                    $avoidCoursesCondition
-                    $visibilityCondition
-                ORDER BY course_rel_user.user_course_cat, course_rel_user.sort ASC";
-        $result = Database::query($sql);
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select(
+                'course.id AS real_id',
+                'course.code',
+                'course.visual_code',
+                'course.subscribe AS subscr',
+                'course.unsubscribe AS unsubscr',
+                'course.title AS title',
+                'course.tutor_name AS tutor',
+                'course.directory',
+                'course_rel_user.status AS status',
+                'course_rel_user.sort AS sort',
+                'course_rel_user.user_course_cat AS user_course_cat'
+            )
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
+            ->innerJoin(
+                'course',
+                Database::get_main_table(TABLE_MAIN_COURSE_USER),
+                'course_rel_user',
+                'course.id = course_rel_user.c_id'
+            )
+            ->where('course_rel_user.user_id = :userId')
+            ->andWhere('course_rel_user.relation_type <> :rrhh')
+            ->setParameter('userId', (int) $user_id)
+            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
+            ->orderBy('course_rel_user.user_course_cat')
+            ->addOrderBy('course_rel_user.sort', 'ASC');
+        CoursesAndSessionsCatalog::applyAvoidCourseCondition($qb);
+        CourseManager::applyCourseVisibilityCondition($qb, 'course', true, $hidePrivate);
+        $result = $qb->executeQuery();
         $data = [];
         while ($course = Database::fetch_array($result)) {
             $data[$course['user_course_cat']][] = $course;

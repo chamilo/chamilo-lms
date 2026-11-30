@@ -2073,7 +2073,10 @@ registerSettingsGuard("@settings-createUser", [
 // (the setting has no actual effect on session display in the current Vue
 // frontend — see that file's own header comment).
 registerSettingsGuard("@settings-relativeSessionAnnouncement", [
-  { path: "/admin/settings/search_settings?keyword=allow_scheduled_announcements", field: "form_allow_scheduled_announcements" },
+  {
+    path: "/admin/settings/search_settings?keyword=allow_scheduled_announcements",
+    field: "form_allow_scheduled_announcements",
+  },
 ])
 
 registerSettingsGuard("@settings-sessionManagement", [
@@ -3014,7 +3017,10 @@ Then("I click the {string} icon in the row for {string}", async ({ page }, selec
 Then(
   "I click the {string} icon in the row for {string} if it is visible",
   async ({ page }, selector: string, rowText: string) => {
-    const icon = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) }).locator(selector)
+    const icon = page
+      .locator("tr")
+      .filter({ has: page.getByText(rowText, { exact: true }) })
+      .locator(selector)
     if (await isSoonVisible(icon, 5000)) {
       await icon.first().click()
     }
@@ -3346,7 +3352,10 @@ Then("I delete the document {string} if present", async ({ page }, rowText: stri
   // The Documents table is filled by an async request that lands after "the page is loaded": a bare count() right away
   // read zero rows, skipped the delete and left the document behind on every run. Give the row a bounded time to
   // show up before deciding it is absent (an absent row then costs this wait, nothing more).
-  await row.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {})
+  await row
+    .first()
+    .waitFor({ state: "visible", timeout: 10_000 })
+    .catch(() => {})
   if ((await row.count()) === 0) {
     return
   }
@@ -3804,7 +3813,7 @@ async function findUserIdByUsername(page: Page, username: string): Promise<strin
     }
     throw new Error(
       `find_users returned no match for username "${username}" (it only lists friends to a non-administrator: ` +
-        'resolve the id while an administrator is logged in)',
+        "resolve the id while an administrator is logged in)",
     )
   }
   resolvedUserIds.set(username, String(id))
@@ -3812,6 +3821,32 @@ async function findUserIdByUsername(page: Page, username: string): Promise<strin
 
   return String(id)
 }
+
+When(
+  "I open compose with repeated recipients {string} and {string}",
+  async ({ page }, first: string, second: string) => {
+    const firstId = await findUserIdByUsername(page, first)
+    const secondId = await findUserIdByUsername(page, second)
+    const names = await page.evaluate(
+      async (ids) => {
+        return Promise.all(
+          ids.map(async (id) => {
+            const response = await fetch(`/api/users/${id}`, { headers: { Accept: "application/ld+json" } })
+            if (!response.ok) throw new Error(`Unable to load user ${id}`)
+            const user = await response.json()
+            return user.fullName || user.username
+          }),
+        )
+      },
+      [firstId, secondId],
+    )
+    await gotoReliably(page, `/resources/messages/new?send_to_users=${firstId},${secondId},${firstId}`)
+    const recipients = page.locator(".field").filter({ has: page.locator("#to") })
+    for (const name of names) {
+      await expect(recipients.getByText(name, { exact: true })).toHaveCount(1)
+    }
+  },
+)
 
 When("I resolve the user id for {string}", async ({ page }, username: string) => {
   lastResolvedUserId = await findUserIdByUsername(page, username)
@@ -5373,7 +5408,11 @@ Given("I open a native video learning path in {string} mode", async ({ page }, m
   await gotoReliably(page, "/main/course_home/redirect.php?cidReq=TEMP")
   const courseId = /\/course\/(\d+)\/home/.exec(new URL(page.url()).pathname)?.[1]
   expect(courseId).toBeTruthy()
-  await page.locator("a.course-tool__title").filter({ hasText: /^\s*Learning paths\s*$/ }).first().click()
+  await page
+    .locator("a.course-tool__title")
+    .filter({ hasText: /^\s*Learning paths\s*$/ })
+    .first()
+    .click()
   await page.waitForURL(/\/resources\/lp\/\d+/)
   const nodeId = /\/resources\/lp\/(\d+)/.exec(new URL(page.url()).pathname)?.[1]
   expect(nodeId).toBeTruthy()
@@ -5449,17 +5488,23 @@ Given("I open a native video learning path in {string} mode", async ({ page }, m
 Then("the native video should resume at {int} seconds", async ({ page }, position: number) => {
   const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
   await expect(video).toBeVisible()
-  await expect.poll(async () => video.evaluate((element) => {
-    const media = element as HTMLVideoElement
-    return media.readyState >= 1 ? Math.round(media.currentTime) : -1
-  })).toBe(position)
+  await expect
+    .poll(async () =>
+      video.evaluate((element) => {
+        const media = element as HTMLVideoElement
+        return media.readyState >= 1 ? Math.round(media.currentTime) : -1
+      }),
+    )
+    .toBe(position)
 })
 
 When("I seek the native video to {int} seconds", async ({ page }, position: number) => {
   const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
   const state = videoResumeState.get(page)!
   const previousWrites = state.writes
-  await video.evaluate((element, seconds) => { (element as HTMLVideoElement).currentTime = seconds }, position)
+  await video.evaluate((element, seconds) => {
+    ;(element as HTMLVideoElement).currentTime = seconds
+  }, position)
   await expect.poll(() => state.writes).toBeGreaterThan(previousWrites)
   await expect.poll(() => state.position).toBe(position)
 })
@@ -5469,9 +5514,10 @@ When("I reload the native video learning path", async ({ page }) => {
 })
 
 When("I navigate {string} in the video learning path", async ({ page }, direction: string) => {
-  const selector = direction === "next"
-    ? "#lp-runtime-navigation-next, .lp-impress-edge--next"
-    : "#lp-runtime-navigation-previous, .lp-impress-edge--previous"
+  const selector =
+    direction === "next"
+      ? "#lp-runtime-navigation-next, .lp-impress-edge--next"
+      : "#lp-runtime-navigation-previous, .lp-impress-edge--previous"
   await page.locator(selector).click()
   if (direction === "next") {
     await expect(page.locator("iframe[title='QA document']")).toBeVisible()

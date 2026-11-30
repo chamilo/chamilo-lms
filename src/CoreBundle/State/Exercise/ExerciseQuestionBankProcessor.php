@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseQuestionBankClassification;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseQuestionBankMutationGuard;
+use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -182,6 +183,9 @@ final readonly class ExerciseQuestionBankProcessor implements ProcessorInterface
                     $answers = $this->getAnswers($question);
                     if (1 !== (int) $question->getType() || !ExerciseQuestionBankMutationGuard::hasValidSingleAnswer($answers)) {
                         throw new BadRequestHttpException('Only unused, valid single-answer questions can receive bulk scores.');
+                    }
+                    if (SimpleTrueFalseQuestion::isMarked($question) && 0.0 !== (float) $data->incorrectScore) {
+                        throw new BadRequestHttpException('Simple true/false questions require a zero score for the incorrect answer.');
                     }
                     $answersByQuestion[$id] = $answers;
                 }

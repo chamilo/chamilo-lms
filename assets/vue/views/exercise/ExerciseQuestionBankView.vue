@@ -338,14 +338,14 @@
           <div class="flex items-center justify-center">
             <img
               v-if="data.typeIcon"
-              :alt="t(data.typeLabel)"
+              :alt="translatedQuestionTypeLabel(data.typeLabel)"
               class="h-9 w-9 object-contain"
               :src="`/img/icons/64/${data.typeIcon}`"
               @error="useFallbackIcon"
             />
           </div>
           <div class="mt-1 text-center text-xs text-gray-600">
-            {{ t(data.typeLabel) }}
+            {{ translatedQuestionTypeLabel(data.typeLabel) }}
           </div>
         </template>
       </Column>
@@ -486,6 +486,10 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+
+function translatedQuestionTypeLabel(label) {
+  return label === "True / False" ? `${t("True")} / ${t("False")}` : t(label)
+}
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 

@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -37,6 +38,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const ENT_HTML5;
@@ -93,6 +95,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         private Security $security,
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -258,6 +261,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     {
         $calculatedAnswers = self::CALCULATED_ANSWER === (int) $data->type ? ExerciseCalculatedAnswerHelper::generate($data) : null;
         $question = new CQuizQuestion();
+        $this->normalizeSimpleTrueFalse($data, $course);
         $this->applyQuestionFields($quiz, $question, $data, $this->getNextQuestionOrder($quiz));
         $question
             ->setParent($course)
@@ -287,6 +291,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     {
         $calculatedAnswers = self::CALCULATED_ANSWER === (int) $data->type ? ExerciseCalculatedAnswerHelper::generate($data) : null;
         $question = new CQuizQuestion();
+        $this->normalizeSimpleTrueFalse($data, $course);
         $this->applyQuestionFields(null, $question, $data, 0);
         $question
             ->setParent($course)
@@ -305,6 +310,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateGlobalQuestion(int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromCurrentContext($questionId, $course, $session);
+        $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields(null, $question, $data, (int) $question->getPosition());
         $this->replaceAnswers($question, $data);
         $this->updateQuestionCategory($question, $data, $course, $session);
@@ -316,6 +322,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateQuestion(CQuiz $quiz, int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromExercise($quiz, $questionId);
+        $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields($quiz, $question, $data, (int) $question->getPosition());
         $this->addOnlyofficeTemplateOnSave($quiz, $question, $data, $course);
         $this->replaceAnswers($question, $data);
@@ -327,6 +334,27 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->entityManager->persist($question);
 
         return $question;
+    }
+
+    private function normalizeSimpleTrueFalse(ExerciseQuestionEditor $data, Course $course, ?CQuizQuestion $question = null): void
+    {
+        if (!$data->simpleTrueFalse) {
+            return;
+        }
+
+        $labels = SimpleTrueFalseQuestion::labels($this->translator, $course->getCourseLanguage());
+        if ($question instanceof CQuizQuestion) {
+            $existing = $this->getExistingAnswers($question);
+            if (!SimpleTrueFalseQuestion::isMarked($question) || 2 !== \count($existing) || 1 !== $existing[0]->getPosition() || 2 !== $existing[1]->getPosition()) {
+                throw new BadRequestHttpException('Only an existing simple true/false question can be edited in this mode.');
+            }
+            // Keep the original course-language labels when editing a copied or shared question.
+            $labels = array_map(static fn (CQuizAnswer $answer): string => html_entity_decode($answer->getAnswer(), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $existing);
+            if ('' === trim($labels[0]) || '' === trim($labels[1])) {
+                throw new BadRequestHttpException('The existing true/false answers are invalid.');
+            }
+        }
+        SimpleTrueFalseQuestion::normalize($data, $labels);
     }
 
     private function applyQuestionFields(?CQuiz $quiz, CQuizQuestion $question, ExerciseQuestionEditor $data, int $position): void
@@ -356,6 +384,18 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function replaceAnswers(CQuizQuestion $question, ExerciseQuestionEditor $data, ?array $calculatedAnswers = null): void
     {
         $existing = $this->getExistingAnswers($question);
+        if ($data->simpleTrueFalse && 2 === \count($existing) && 1 === $existing[0]->getPosition() && 2 === $existing[1]->getPosition()) {
+            foreach ($this->getCleanAnswers($data) as $index => $answerData) {
+                $existing[$index]
+                    ->setAnswer($answerData['answer'])
+                    ->setCorrect((int) $answerData['correct'])
+                    ->setComment($answerData['comment'])
+                    ->setPonderation($answerData['score'])
+                ;
+            }
+
+            return;
+        }
         if (self::CALCULATED_ANSWER === (int) $data->type) {
             if (ExerciseCalculatedAnswerHelper::matchesDefinition($data, $existing)) {
                 foreach ($existing as $answer) {
@@ -441,6 +481,12 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
 
         if (!$this->isVueSupportedQuestionType((int) $data->type)) {
             throw new BadRequestHttpException('This question type is still managed by the legacy exercise tool.');
+        }
+
+        if ($data->simpleTrueFalse) {
+            SimpleTrueFalseQuestion::validate($data);
+
+            return;
         }
 
         $type = (int) $data->type;
@@ -1648,6 +1694,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
 
     private function buildQuestionExtra(int $type, ExerciseQuestionEditor $data, CQuizQuestion $question): ?string
     {
+        if ($data->simpleTrueFalse) {
+            return SimpleTrueFalseQuestion::MARKER;
+        }
         if ($this->usesTrueFalseScoreOptions($type)) {
             if (self::MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY === $type) {
                 return implode(':', [
@@ -1668,7 +1717,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             return \in_array($data->matchingOrientation, ['h', 'v'], true) ? $data->matchingOrientation : 'h';
         }
 
-        return $question->getExtra();
+        return SimpleTrueFalseQuestion::MARKER === $question->getExtra() ? null : $question->getExtra();
     }
 
     private function validateDraggablePayload(ExerciseQuestionEditor $data): void
@@ -2890,6 +2939,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $response->categoryId = $this->getFirstCategoryId($question);
         $response->parentMediaId = 0;
         $response->answers = $this->getResponseAnswers($question);
+        SimpleTrueFalseQuestion::prepareResponse($response, $question);
         $this->addAnnotationData($operation, $response, $question, $course, $session);
         $this->addCalculatedData($response, $question);
         $this->addFillBlanksData($response, $question);
@@ -2930,6 +2980,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $response->categoryId = $this->getFirstCategoryId($question);
         $response->parentMediaId = (int) ($question->getParentMediaId() ?? 0);
         $response->answers = $this->getResponseAnswers($question);
+        SimpleTrueFalseQuestion::prepareResponse($response, $question);
         $this->addAnnotationData($operation, $response, $question, $course, $session);
         $this->addHotspotData($operation, $response, $quiz, $question, $course, $session);
         $this->addCalculatedData($response, $question);

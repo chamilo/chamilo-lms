@@ -3422,14 +3422,17 @@ class UserGroupModel extends Model
     public function getGroupsByLp($lpId, $courseId, $sessionId)
     {
         $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
-            ->select('usergroup_id')
-            ->from(Database::get_course_table(TABLE_LP_REL_USERGROUP))
-            ->where('c_id = :courseId')
-            ->andWhere('lp_id = :lpId')
+            ->select('rl.usergroup_id')
+            ->from('resource_link', 'rl')
+            ->innerJoin('rl', 'c_lp', 'lp', 'lp.resource_node_id = rl.resource_node_id')
+            ->where('lp.iid = :lpId')
+            ->andWhere('rl.c_id = :courseId')
+            ->andWhere('rl.usergroup_id IS NOT NULL')
+            ->andWhere('rl.deleted_at IS NULL')
             ->setParameter('courseId', (int) $courseId)
             ->setParameter('lpId', (int) $lpId)
         ;
-        SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId, false, 'rl.session_id');
 
         return $qb->executeQuery()->fetchAllAssociative();
     }

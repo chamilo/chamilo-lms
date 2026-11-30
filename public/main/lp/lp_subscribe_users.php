@@ -6,6 +6,7 @@ use Chamilo\CourseBundle\Repository\CLpRelUserRepository;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -197,23 +198,28 @@ if ($allowUserGroups) {
 
     $formUserGroup->setDefaults(['usergroups' => $selectedUserGroupChoices]);
     $formUserGroup->addButtonSave(get_lang('Save'));
-    $sessionCondition = api_get_session_condition($sessionId, true);
     if ($formUserGroup->validate()) {
         $values = $formUserGroup->getSubmitValues();
-        $table = Database::get_course_table(TABLE_LP_REL_USERGROUP);
+        // The class subscriptions of the learning path in this context are the links of its resource node to a usergroup.
+        $userGroupLinks = [];
+        foreach ($entity->getResourceNode()->getResourceLinks() as $link) {
+            $linkedGroupId = $link->getUserGroup()?->getId();
+            if (null !== $linkedGroupId
+                && $link->getCourse()?->getId() === $courseId
+                && $link->getSession()?->getId() === $session?->getId()
+            ) {
+                $userGroupLinks[(int) $linkedGroupId] = $link;
+            }
+        }
         if (isset($values['usergroups'])) {
-            $userGroups = $values['usergroups'];
+            $userGroups = array_map('intval', $values['usergroups']);
             foreach ($selectedUserGroupChoices as $userGroupId) {
                 $userGroupId = (int) $userGroupId;
-                if (!in_array($userGroupId, $userGroups)) {
-                    $sql = "DELETE FROM $table
-                            WHERE
-                                c_id = $courseId AND
-                                lp_id = $lpId AND
-                                usergroup_id = $userGroupId
-                                $sessionCondition
-                            ";
-                    Database::query($sql);
+                if (!in_array($userGroupId, $userGroups, true)) {
+                    if (isset($userGroupLinks[$userGroupId])) {
+                        $em->remove($userGroupLinks[$userGroupId]);
+                        $em->flush();
+                    }
 
                     $userList = $userGroup->get_users_by_usergroup($userGroupId);
                     $cLpRelUserRepo->unsubcribeUsersToItem(
@@ -226,34 +232,21 @@ if ($allowUserGroups) {
             }
 
             foreach ($userGroups as $userGroupId) {
-                $userGroupId = (int) $userGroupId;
-                $sql = "SELECT id FROM $table
-                        WHERE
-                            c_id = $courseId AND
-                            lp_id = $lpId AND
-                            usergroup_id = $userGroupId
-                            $sessionCondition
-                            ";
-                $result = Database::query($sql);
-
-                if (0 == Database::num_rows($result)) {
-                    $params = [
-                        'lp_id' => $lpId,
-                        'c_id' => $courseId,
-                        'usergroup_id' => $userGroupId,
-                        'created_at' => api_get_utc_datetime(),
-                    ];
-                    if (!empty($sessionId)) {
-                        $params['session_id'] = $sessionId;
-                    }
-                    Database::insert($table, $params);
+                // Only the classes of the course can be subscribed.
+                $groupEntity = isset($allOptions[$userGroupId])
+                    ? $em->getRepository(Usergroup::class)->find($userGroupId)
+                    : null;
+                if ($groupEntity) {
+                    $entity->addUserGroupLink($course, $groupEntity, $session);
                 }
             }
+            $em->persist($entity);
+            $em->flush();
 
             $groups = $userGroup->getGroupsByLp($lpId, $courseId, $sessionId);
             $userList = [];
-            foreach ($groups as $groupId) {
-                $userList = $userGroup->get_users_by_usergroup($groupId);
+            foreach (array_column($groups, 'usergroup_id') as $groupId) {
+                $userList = $userGroup->get_users_by_usergroup((int) $groupId);
                 $cLpRelUserRepo->subscribeUsersToItem(
                     $currentUser,
                     $course,
@@ -277,13 +270,10 @@ if ($allowUserGroups) {
             }
 
             // Clean all
-            $sql = "DELETE FROM $table
-                    WHERE
-                        c_id = $courseId AND
-                        lp_id = $lpId
-                        $sessionCondition
-                    ";
-            Database::query($sql);
+            foreach ($userGroupLinks as $link) {
+                $em->remove($link);
+            }
+            $em->flush();
         }
         header("Location: $url");
         exit;

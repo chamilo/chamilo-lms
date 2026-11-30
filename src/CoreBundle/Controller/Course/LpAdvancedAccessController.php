@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller\Course;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
@@ -16,7 +17,6 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
-use Chamilo\CourseBundle\Entity\CLpRelUserGroup;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -335,13 +335,9 @@ final class LpAdvancedAccessController extends AbstractController
             return $this->json(['error' => 'A selected class is outside the current course context.'], 403);
         }
 
-        $existingRelations = $this->getUserGroupRelations($entityManager, $course, $lp, $session);
         $existingByUserGroupId = [];
-        foreach ($existingRelations as $relation) {
-            $userGroup = $relation->getUserGroup();
-            if ($userGroup instanceof Usergroup && null !== $userGroup->getId()) {
-                $existingByUserGroupId[(int) $userGroup->getId()] = $relation;
-            }
+        foreach ($this->getUserGroupRelations($course, $lp, $session) as $relation) {
+            $existingByUserGroupId[(int) $relation->getUserGroup()?->getId()] = $relation;
         }
 
         foreach ($existingByUserGroupId as $userGroupId => $relation) {
@@ -351,29 +347,14 @@ final class LpAdvancedAccessController extends AbstractController
         }
 
         foreach ($selectedIds as $userGroupId) {
-            if (isset($existingByUserGroupId[$userGroupId])) {
-                continue;
-            }
-
             $userGroup = $allowedUserGroups[$userGroupId] ?? null;
-            if (!$userGroup instanceof Usergroup) {
-                continue;
+            if ($userGroup instanceof Usergroup) {
+                // Does nothing when the class is already linked in this context.
+                $lp->addUserGroupLink($course, $userGroup, $session);
             }
-
-            $relation = (new CLpRelUserGroup())
-                ->setCourse($course)
-                ->setLp($lp)
-                ->setUserGroup($userGroup)
-                ->setCreatedAt(new DateTime())
-            ;
-
-            if ($session instanceof Session) {
-                $relation->setSession($session);
-            }
-
-            $entityManager->persist($relation);
         }
 
+        $entityManager->persist($lp);
         $entityManager->flush();
 
         return $this->json(['success' => true]);
@@ -525,7 +506,7 @@ final class LpAdvancedAccessController extends AbstractController
     ): array {
         $allowedUserGroups = $this->getAllowedUserGroups($entityManager, $course);
         $selectedIds = [];
-        foreach ($this->getUserGroupRelations($entityManager, $course, $lp, $session) as $relation) {
+        foreach ($this->getUserGroupRelations($course, $lp, $session) as $relation) {
             $userGroup = $relation->getUserGroup();
             if ($userGroup instanceof Usergroup && null !== $userGroup->getId()) {
                 $selectedIds[] = (int) $userGroup->getId();
@@ -573,22 +554,24 @@ final class LpAdvancedAccessController extends AbstractController
     }
 
     /**
-     * @return list<CLpRelUserGroup>
+     * The class subscriptions of the learning path in this context: its resource node links to a usergroup.
+     *
+     * @return list<ResourceLink>
      */
-    private function getUserGroupRelations(
-        EntityManagerInterface $entityManager,
-        Course $course,
-        CLp $lp,
-        ?Session $session,
-    ): array {
-        $criteria = [
-            'course' => $course,
-            'lp' => $lp,
-            'session' => $session,
-        ];
+    private function getUserGroupRelations(Course $course, CLp $lp, ?Session $session): array
+    {
+        $relations = [];
+        foreach ($lp->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ($link instanceof ResourceLink
+                && null !== $link->getUserGroup()
+                && $link->getCourse()?->getId() === $course->getId()
+                && $link->getSession()?->getId() === $session?->getId()
+            ) {
+                $relations[] = $link;
+            }
+        }
 
-        /** @var list<CLpRelUserGroup> $relations */
-        return $entityManager->getRepository(CLpRelUserGroup::class)->findBy($criteria);
+        return $relations;
     }
 
     /**

@@ -10,10 +10,14 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\LpAdvancedAccessHelper;
 use Chamilo\CoreBundle\Migrations\Schema\V310\Version20261130100000;
+use Chamilo\CoreBundle\Migrations\Schema\V310\Version20261130110000;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Repository\CLpCategoryRepository;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
@@ -445,32 +449,111 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
         $this->assertSame([], $this->model->getUserListByUserGroup($group->getId() + 100000));
     }
 
-    public function testGetGroupsByLpFiltersOnSessionAndKeepsTheBaseContent(): void
+    public function testGetGroupsByLpReadsTheUsergroupLinksOfThePathInTheSessionContext(): void
     {
         $course = $this->createCourse('ug3_lp_course');
+        $teacher = $this->createUser('ug3_lp_teacher');
         $g0 = $this->group('ug3_lp_0');
-        $gNull = $this->group('ug3_lp_null');
         $g5 = $this->group('ug3_lp_5');
         $g6 = $this->group('ug3_lp_6');
         $gOtherLp = $this->group('ug3_lp_other');
-        $gOtherCourse = $this->group('ug3_lp_course2');
         $sessionA = $this->createSession('ug3_lp_session_a');
         $sessionB = $this->createSession('ug3_lp_session_b');
-        $this->lpRel(77, $course->getId(), 0, $g0);
-        $this->lpRel(77, $course->getId(), null, $gNull);
-        $this->lpRel(77, $course->getId(), $sessionA->getId(), $g5);
-        $this->lpRel(77, $course->getId(), $sessionB->getId(), $g6);
-        $this->lpRel(78, $course->getId(), 0, $gOtherLp);
-        $this->lpRel(77, $course->getId() + 100000, 0, $gOtherCourse);
+        $lp = $this->learningPath('ug3_lp', $course, $teacher);
+        $otherLp = $this->learningPath('ug3_lp_2', $course, $teacher);
+        $lp->addUserGroupLink($course, $g0);
+        $lp->addUserGroupLink($course, $g5, $sessionA);
+        $lp->addUserGroupLink($course, $g6, $sessionB);
+        $lp->addUserGroupLink($course, $g0);
+        $otherLp->addUserGroupLink($course, $gOtherLp);
+        $this->getEntityManager()->flush();
 
         $ids = fn ($rows): array => array_map('intval', array_column($rows, 'usergroup_id'));
-        $rows = $this->model->getGroupsByLp(77, $course->getId(), 0);
+        $rows = $this->model->getGroupsByLp($lp->getIid(), $course->getId(), 0);
         $this->assertSame(['usergroup_id'], array_keys($rows[0]));
-        $this->assertEqualsCanonicalizing([$g0->getId(), $gNull->getId()], $ids($rows));
-        // api_get_session_condition($sessionId, true): the 2nd argument is $and, so there is NO base content.
-        $this->assertSame([$g5->getId()], $ids($this->model->getGroupsByLp(77, $course->getId(), $sessionA->getId())));
-        $this->assertSame([$g6->getId()], $ids($this->model->getGroupsByLp(77, $course->getId(), $sessionB->getId())));
-        $this->assertSame([], $this->model->getGroupsByLp(99, $course->getId(), 0));
+        $this->assertSame([$g0->getId()], $ids($rows), 'one link per class, base context only');
+        // The session context has NO base content.
+        $this->assertSame([$g5->getId()], $ids($this->model->getGroupsByLp($lp->getIid(), $course->getId(), $sessionA->getId())));
+        $this->assertSame([$g6->getId()], $ids($this->model->getGroupsByLp($lp->getIid(), $course->getId(), $sessionB->getId())));
+        $this->assertSame([], $this->model->getGroupsByLp($lp->getIid(), $course->getId() + 100000, 0));
+        $this->assertSame([$gOtherLp->getId()], $ids($this->model->getGroupsByLp($otherLp->getIid(), $course->getId(), 0)));
+    }
+
+    public function testAClassSubscribedLearningPathIsOnlyOpenToTheMembersOfItsClasses(): void
+    {
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->updateSetting('lp.allow_lp_subscription_to_usergroups', 'true');
+        $course = $this->createCourse('ug3_acc_course');
+        $teacher = $this->createUser('ug3_acc_teacher');
+        $member = $this->createUser('ug3_acc_member');
+        $stranger = $this->createUser('ug3_acc_stranger');
+        $class = $this->group('ug3_acc_class');
+        $this->addUser($class, $member);
+        $lp = $this->learningPath('ug3_acc', $course, $teacher);
+        $lp->setSubscribeUsers(1);
+        $helper = self::getContainer()->get(LpAdvancedAccessHelper::class);
+        $this->getEntityManager()->flush();
+
+        // No subscription of any kind: nobody is allowed.
+        $this->assertFalse($helper->isAllowed($course, $lp, null, $member));
+        $lp->addUserGroupLink($course, $class);
+        $this->getEntityManager()->flush();
+
+        $this->assertTrue($helper->isAllowed($course, $lp, null, $member));
+        $this->assertFalse($helper->isAllowed($course, $lp, null, $stranger));
+        // The class links of the base context do not open the path inside a session.
+        $session = $this->createSession('ug3_acc_session');
+        $this->assertFalse($helper->isAllowed($course, $lp, $session, $member));
+        // ... and the links of a session do not open it outside that session.
+        $sessionOnly = $this->learningPath('ug3_acc_session_only', $course, $teacher);
+        $sessionOnly->setSubscribeUsers(1);
+        $sessionOnly->addUserGroupLink($course, $class, $session);
+        $this->getEntityManager()->flush();
+        $this->assertTrue($helper->isAllowed($course, $sessionOnly, $session, $member));
+        $this->assertFalse($helper->isAllowed($course, $sessionOnly, null, $member));
+        // The class subscription of another path opens nothing here.
+        $untouched = $this->learningPath('ug3_acc_untouched', $course, $teacher);
+        $untouched->setSubscribeUsers(1);
+        $this->getEntityManager()->flush();
+        $this->assertFalse($helper->isAllowed($course, $untouched, null, $member));
+    }
+
+    public function testTheMigrationCopiesTheOldLearningPathSubscriptionsWithoutTheRemovedEntity(): void
+    {
+        $course = $this->createCourse('ug3_lpmig_course');
+        $teacher = $this->createUser('ug3_lpmig_teacher');
+        $session = $this->createSession('ug3_lpmig_session');
+        $a = $this->group('ug3_lpmig_a');
+        $b = $this->group('ug3_lpmig_b');
+        $lp = $this->learningPath('ug3_lpmig', $course, $teacher);
+        $this->conn()->executeStatement('CREATE TEMPORARY TABLE c_lp_rel_usergroup (id INT AUTO_INCREMENT PRIMARY KEY, lp_id INT NULL, session_id INT NULL, c_id INT NOT NULL, usergroup_id INT NULL, created_at DATETIME NOT NULL)');
+        foreach ([[$a, null], [$b, null], [$a, null], [$a, $session->getId()]] as [$group, $sessionId]) {
+            $this->conn()->insert('c_lp_rel_usergroup', ['lp_id' => $lp->getIid(), 'c_id' => $course->getId(), 'session_id' => $sessionId, 'usergroup_id' => $group->getId(), 'created_at' => '2025-05-05 10:00:00']);
+        }
+
+        $this->conn()->executeStatement(Version20261130110000::copySql());
+        $this->conn()->executeStatement(Version20261130110000::copySql());
+        $this->conn()->executeStatement('DROP TEMPORARY TABLE c_lp_rel_usergroup');
+
+        $ids = array_map('intval', array_column($this->model->getGroupsByLp($lp->getIid(), $course->getId(), 0), 'usergroup_id'));
+        $this->assertEqualsCanonicalizing([$a->getId(), $b->getId()], $ids);
+        $this->assertSame([$a->getId()], array_map('intval', array_column($this->model->getGroupsByLp($lp->getIid(), $course->getId(), $session->getId()), 'usergroup_id')));
+    }
+
+    private function learningPath(string $title, $course, $teacher): CLp
+    {
+        $lp = (new CLp())
+            ->setTitle($title)
+            ->setTheme('chamilo')
+            ->setAuthor('author')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->setLpType(CLp::LP_TYPE)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
+
+        return $lp;
     }
 
     public function testGetUserGroupInCourseHonoursTypeOrderLimitKeywordAndTheUrlScope(): void
@@ -722,20 +805,6 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
     {
         self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
         ChamiloSession::write('_user', ['id' => $user->getId()]);
-    }
-
-    private function lpRel(int $lpId, int $courseId, ?int $sessionId, Usergroup $group): void
-    {
-        // The learning paths themselves are irrelevant here: only the relation table is read.
-        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-        $this->conn()->insert('c_lp_rel_usergroup', [
-            'lp_id' => $lpId,
-            'c_id' => $courseId,
-            'session_id' => $sessionId,
-            'usergroup_id' => $group->getId(),
-            'created_at' => '2026-01-01 00:00:00',
-        ]);
-        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
     }
 
     /**

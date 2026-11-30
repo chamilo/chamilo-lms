@@ -38,6 +38,34 @@ final class AdminQuestionBankManagerTest extends KernelTestCase
         ];
     }
 
+    /**
+     * @dataProvider scriptUrlPayloads
+     */
+    public function testScriptUrlsAreRemoved(string $payload): void
+    {
+        $html = $this->sanitize('Question '.$payload);
+
+        self::assertStringNotContainsStringIgnoringCase('javascript:', $html);
+        self::assertStringNotContainsStringIgnoringCase('vbscript:', $html);
+        self::assertStringContainsString('Question', $html);
+    }
+
+    public static function scriptUrlPayloads(): array
+    {
+        return [
+            'space before href' => ['<a href="javascript:alert(1)">x</a>'],
+            'slash as separator' => ['<a/href="javascript:alert(1)">x</a>'],
+            'vbscript scheme' => ['<a href="vbscript:msgbox(1)">x</a>'],
+        ];
+    }
+
+    public function testEncodedQueryStringsAreNotEncodedTwice(): void
+    {
+        $html = $this->sanitize('<a href="https://example.com/?a=1&amp;b=2">x</a>');
+
+        self::assertStringContainsString('href="https://example.com/?a=1&amp;b=2"', $html);
+    }
+
     public function testRegularFormattingIsKept(): void
     {
         $html = $this->sanitize('<p><strong>Bold</strong> <span lang="fr" class="mce-translatehtml">Bonjour</span></p>');

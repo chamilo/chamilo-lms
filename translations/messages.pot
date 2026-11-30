@@ -44042,3 +44042,57 @@ msgstr ""
 
 msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
 msgstr ""
+
+msgid "Enrollment-relative announcement"
+msgstr ""
+
+msgid "Enrollment-relative announcements"
+msgstr ""
+
+msgid "Add enrollment-relative announcement"
+msgstr ""
+
+msgid "Days after enrollment"
+msgstr ""
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr ""
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr ""
+
+msgid "Needs review"
+msgstr ""
+
+msgid "Delete announcement and delivery history"
+msgstr ""
+
+msgid "Based on learner enrollment"
+msgstr ""
+
+msgid "Browser local time"
+msgstr ""
+
+msgid "Fixed-date announcements processed"
+msgstr ""
+
+msgid "Invalid dispatch date."
+msgstr ""
+
+msgid "Reference date"
+msgstr ""
+
+msgid "Remove attachment"
+msgstr ""
+
+msgid "Schedule type"
+msgstr ""
+
+msgid "Send pending announcements"
+msgstr ""
+
+msgid "Send pending announcements for this session?"
+msgstr ""
+
+msgid "Some announcement deliveries need review."
+msgstr ""

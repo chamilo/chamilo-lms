@@ -44113,3 +44113,57 @@ msgstr "Enroll the new user as a learner (optional)."
 
 msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
 msgstr "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+
+msgid "Enrollment-relative announcement"
+msgstr "Enrollment-relative announcement"
+
+msgid "Enrollment-relative announcements"
+msgstr "Enrollment-relative announcements"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Add enrollment-relative announcement"
+
+msgid "Days after enrollment"
+msgstr "Days after enrollment"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Enter a valid subject, message and number of days within the session duration."
+
+msgid "Needs review"
+msgstr "Needs review"
+
+msgid "Delete announcement and delivery history"
+msgstr "Delete announcement and delivery history"
+
+msgid "Based on learner enrollment"
+msgstr "Based on learner enrollment"
+
+msgid "Browser local time"
+msgstr "Browser local time"
+
+msgid "Fixed-date announcements processed"
+msgstr "Fixed-date announcements processed"
+
+msgid "Invalid dispatch date."
+msgstr "Invalid dispatch date."
+
+msgid "Reference date"
+msgstr "Reference date"
+
+msgid "Remove attachment"
+msgstr "Remove attachment"
+
+msgid "Schedule type"
+msgstr "Schedule type"
+
+msgid "Send pending announcements"
+msgstr "Send pending announcements"
+
+msgid "Send pending announcements for this session?"
+msgstr "Send pending announcements for this session?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Some announcement deliveries need review."

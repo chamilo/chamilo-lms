@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Command;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ScheduledAnnouncementHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Service\Announcement\RelativeSessionAnnouncementService;
 use Chamilo\CoreBundle\State\Announcement\ScheduledCourseAnnouncementProcessor;
 use Database;
 use Doctrine\ORM\EntityManager;
@@ -33,6 +34,7 @@ class SendScheduledAnnouncementsCommand extends Command
         private readonly ScheduledCourseAnnouncementProcessor $scheduledCourseAnnouncementProcessor,
         private readonly EntityManager $em,
         private readonly KernelInterface $kernel,
+        private readonly RelativeSessionAnnouncementService $relativeSessionAnnouncementService,
     ) {
         parent::__construct();
     }
@@ -41,6 +43,9 @@ class SendScheduledAnnouncementsCommand extends Command
     {
         $this
             ->addOption('debug', null, InputOption::VALUE_NONE, 'If set, debug messages will be shown.')
+            ->addOption('relative-session', null, InputOption::VALUE_REQUIRED, 'Process only enrollment-relative announcements for this session.')
+            ->addOption('relative-portal', null, InputOption::VALUE_REQUIRED, 'Access URL for the relative-session run.')
+            ->addOption('relative-dry-run', null, InputOption::VALUE_NONE, 'Count due recipients without sending; requires relative-session and relative-portal.')
             ->addOption(
                 'also-internal-message',
                 null,
@@ -61,6 +66,21 @@ class SendScheduledAnnouncementsCommand extends Command
         $debug = (bool) $input->getOption('debug');
         $alsoInternalMessage = (bool) $input->getOption('also-internal-message');
 
+        $relativeSession = $input->getOption('relative-session');
+        $relativePortal = $input->getOption('relative-portal');
+        $relativeDryRun = (bool) $input->getOption('relative-dry-run');
+        if (null !== $relativeSession || null !== $relativePortal || $relativeDryRun) {
+            if (!ctype_digit((string) $relativeSession) || (int) $relativeSession < 1 || !ctype_digit((string) $relativePortal) || (int) $relativePortal < 1) {
+                $io->error('Both relative-session and relative-portal must be positive integers.');
+
+                return Command::INVALID;
+            }
+            $result = $this->relativeSessionAnnouncementService->dispatch((int) $relativePortal, (int) $relativeSession, $relativeDryRun);
+            $io->writeln(\sprintf('Relative announcements: due=%d sent=%d failed=%d', $result['due'], $result['sent'], $result['failed']));
+
+            return $result['failed'] > 0 ? Command::FAILURE : Command::SUCCESS;
+        }
+
         $urlList = $this->accessUrlRepository->findAll();
 
         if (empty($urlList)) {
@@ -76,6 +96,11 @@ class SendScheduledAnnouncementsCommand extends Command
             try {
                 $messagesSent = $this->scheduledAnnouncementHelper->sendPendingMessages($urlId, $debug);
                 $io->writeln('Session scheduled announcements sent: '.$messagesSent);
+                $relative = $this->relativeSessionAnnouncementService->dispatch($urlId);
+                $io->writeln(\sprintf('Relative announcements: due=%d sent=%d failed=%d', $relative['due'], $relative['sent'], $relative['failed']));
+                if ($relative['failed'] > 0) {
+                    $io->warning('Some relative announcement deliveries need review.');
+                }
             } catch (Throwable $throwable) {
                 $io->error(
                     'Error processing session scheduled announcements for portal #'.$urlId.': '.

@@ -2072,6 +2072,10 @@ registerSettingsGuard("@settings-createUser", [
 // toggle this between No and Yes to test the settings-toggle UI itself
 // (the setting has no actual effect on session display in the current Vue
 // frontend — see that file's own header comment).
+registerSettingsGuard("@settings-relativeSessionAnnouncement", [
+  { path: "/admin/settings/search_settings?keyword=allow_scheduled_announcements", field: "form_allow_scheduled_announcements" },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])

@@ -821,30 +821,6 @@ final readonly class AdminQuestionBankManager
             return '';
         }
 
-        $html = (string) preg_replace('#<(script|style|iframe|object|embed|form|input|button|meta|link|base)[^>]*>.*?</\1>#is', '', $html);
-        $html = strip_tags(
-            $html,
-            '<div><p><br><strong><b><em><i><u><s><ul><ol><li><span><mark><img><a><table><thead><tbody><tfoot><tr><th><td><blockquote><h1><h2><h3><h4><h5><h6><sub><sup><code><pre>'
-        );
-        $html = (string) preg_replace('/\s(?:on[a-z]+|style|srcdoc)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-        $html = (string) preg_replace_callback(
-            '/\s(href|src)\s*=\s*(["\'])(.*?)\2/i',
-            static function (array $matches): string {
-                $attribute = strtolower((string) $matches[1]);
-                $value = trim((string) $matches[3]);
-                $lowerValue = strtolower($value);
-                $allowedDataImage = 'src' === $attribute && 1 === preg_match('#^data:image/(?:png|gif|jpe?g|webp);base64,#i', $value);
-
-                if (!$allowedDataImage && preg_match('#^(?:javascript|vbscript|data):#i', $lowerValue)) {
-                    return '';
-                }
-
-                return ' '.$attribute.'="'.htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"';
-            },
-            $html
-        );
-
-        // The regexes above miss attribute forms a browser still parses, so finish with a real HTML parser.
         return trim((string) Security::remove_XSS($html, COURSEMANAGER));
     }
 }

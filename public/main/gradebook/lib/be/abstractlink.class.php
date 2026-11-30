@@ -4,6 +4,7 @@
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -800,28 +801,24 @@ abstract class AbstractLink implements GradebookItem
         }
         $resourceNodeId = (int) $resourceNode->getId();
 
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $tableCategory = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
-        $sessionId = (int) $sessionId;
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('DISTINCT l.*')
+            ->from(Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK), 'l')
+            ->innerJoin(
+                'l',
+                Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY),
+                'c',
+                'c.c_id = l.c_id AND c.id = l.category_id'
+            )
+            ->where('ref_id = :ref_id')
+            ->andWhere('type = :type')
+            ->andWhere('l.c_id = :course_id')
+            ->setParameter('ref_id', $resourceNodeId)
+            ->setParameter('type', $linkType)
+            ->setParameter('course_id', $courseId);
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId, false, 'c.session_id');
 
-        $sessionCondition = api_get_session_condition($sessionId, true, false, 'c.session_id');
-
-        $sql = "SELECT DISTINCT l.*
-                FROM $table l INNER JOIN $tableCategory c
-                ON (c.c_id = l.c_id AND c.id = l.category_id)
-                WHERE
-                    ref_id = $resourceNodeId AND
-                    type = $linkType AND
-                    l.c_id = $courseId
-                    $sessionCondition ";
-
-        // TODO(db-neutral): $sessionCondition comes from api_get_session_condition() (SQL fragment)
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            return Database::store_result($result);
-        }
-
-        return [];
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     public static function getResourceNodeIdForLegacyRef(int $type, int $refId): int

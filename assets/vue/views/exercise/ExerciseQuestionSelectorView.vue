@@ -118,7 +118,7 @@
           <div class="flex flex-wrap items-center gap-3">
             <a
               v-for="questionType in questionTypes"
-              :key="`question-type-${questionType.type}`"
+              :key="`question-type-${questionType.type}-${questionType.simpleTrueFalse ? 'simple' : 'standard'}`"
               :aria-disabled="isQuestionTypeDisabled(questionType)"
               :aria-label="questionTypeTitle(questionType)"
               :class="questionTypeCardClass(questionType)"
@@ -128,14 +128,14 @@
             >
               <span :class="questionTypeIconClass(questionType)">
                 <img
-                  :alt="t(questionType.label)"
+                  :alt="translatedQuestionTypeLabel(questionType.label)"
                   class="h-16 w-16 object-contain"
                   :src="questionIconUrl(questionType)"
                   @error="useFallbackIcon"
                 />
               </span>
               <span class="sr-only">
-                {{ t(questionType.label) }}
+                {{ translatedQuestionTypeLabel(questionType.label) }}
               </span>
             </a>
           </div>
@@ -255,11 +255,11 @@
                   <td class="px-3 py-3 text-center align-middle">
                     <span
                       class="inline-flex items-center justify-center"
-                      :title="t(question.typeLabel)"
+                      :title="translatedQuestionTypeLabel(question.typeLabel)"
                     >
                       <img
                         v-if="question.typeIcon"
-                        :alt="t(question.typeLabel)"
+                        :alt="translatedQuestionTypeLabel(question.typeLabel)"
                         class="h-10 w-10 object-contain"
                         :src="`/img/icons/64/${question.typeIcon}`"
                         @error="useSmallFallbackIcon"
@@ -267,7 +267,7 @@
                       <span
                         v-else
                         class="sr-only"
-                        >{{ t(question.typeLabel) }}</span
+                        >{{ translatedQuestionTypeLabel(question.typeLabel) }}</span
                       >
                     </span>
                   </td>
@@ -344,7 +344,7 @@
                       <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <h3 class="text-lg font-semibold text-gray-90">
-                            {{ t(question.typeLabel) }}
+                            {{ translatedQuestionTypeLabel(question.typeLabel) }}
                           </h3>
                           <div
                             class="prose prose-sm max-w-none text-gray-90"
@@ -926,8 +926,12 @@ function questionTypeHref(questionType) {
   return buildLegacyCreateQuestionUrl(questionType.type)
 }
 
+function translatedQuestionTypeLabel(label) {
+  return label === "True / False" ? `${t("True")} / ${t("False")}` : t(label)
+}
+
 function questionTypeTitle(questionType) {
-  const label = t(questionType.label)
+  const label = translatedQuestionTypeLabel(questionType.label)
 
   if (isReadOnlyFromLearningPath.value) {
     return `${label} - ${t("This exercise is read-only because it is included in a learning path.")}`
@@ -1017,7 +1021,7 @@ function questionCreateRoute(questionType) {
   return {
     name: "ExerciseQuestionCreate",
     params: { ...route.params, exerciseId, questionType: Number(questionType.type) },
-    query: getContextParams(),
+    query: { ...getContextParams(), ...(questionType.simpleTrueFalse ? { simpleTrueFalse: 1 } : {}) },
   }
 }
 

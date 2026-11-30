@@ -159,6 +159,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $courseId, $sessionId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -316,6 +317,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $courseId, $sessionId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -803,6 +805,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher-only: exposes every student's presence + signature for the date.
         $this->denyAccessUnlessGranted('EDIT', $calendar->getAttendance()->getResourceNode());
+        $this->denyUnlessAttendanceInContext($calendar->getAttendance(), $cid, $sid);
 
         $users = $userRepository->findUsersByContext($cid, $sid, $gid);
         $presence = [];

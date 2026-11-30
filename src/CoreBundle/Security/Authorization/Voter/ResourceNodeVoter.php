@@ -342,6 +342,11 @@ class ResourceNodeVoter extends Voter
         $link = null;
 
         foreach ($links as $link) {
+            // A link to a class only records a subscription: it never grants access by itself.
+            if (null !== $link->getUserGroup()) {
+                continue;
+            }
+
             // Check if resource was sent to the current user.
             $linkUser = $link->getUser();
             if ($linkUser instanceof UserInterface

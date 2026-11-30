@@ -291,34 +291,20 @@ final readonly class LearningPathCategorySubscriptionProvider implements Provide
      */
     private function getSelectedUserGroupIds(CLpCategory $category, Course $course, ?Session $session): array
     {
-        $parameters = [
-            'courseId' => (int) $course->getId(),
-            'categoryId' => (int) $category->getIid(),
-        ];
-        $types = [
-            'courseId' => Types::INTEGER,
-            'categoryId' => Types::INTEGER,
-        ];
-        $sessionCondition = 'session_id IS NULL';
-
-        if (null !== $session) {
-            $sessionCondition = 'session_id = :sessionId';
-            $parameters['sessionId'] = (int) $session->getId();
-            $types['sessionId'] = Types::INTEGER;
+        $ids = [];
+        foreach ($category->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            $userGroupId = $link->getUserGroup()?->getId();
+            if ($link instanceof ResourceLink
+                && null !== $userGroupId
+                && $link->getCourse()?->getId() === $course->getId()
+                && $link->getSession()?->getId() === $session?->getId()
+            ) {
+                $ids[] = (int) $userGroupId;
+            }
         }
-
-        $ids = $this->entityManager->getConnection()->executeQuery(
-            'SELECT usergroup_id FROM c_lp_category_rel_usergroup
-             WHERE c_id = :courseId
-               AND lp_category_id = :categoryId
-               AND '.$sessionCondition,
-            $parameters,
-            $types,
-        )->fetchFirstColumn();
-
-        $ids = array_map('intval', $ids);
+        $ids = array_values(array_unique($ids));
         sort($ids);
 
-        return array_values(array_unique($ids));
+        return $ids;
     }
 }

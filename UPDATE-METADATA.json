@@ -99,6 +99,7 @@
         "public/plugin/Pens/lib/tests/test_pens_server.php",
         "src/CoreBundle/Controller/Api/CreateBlogAttachmentAction.php",
         "src/CoreBundle/Controller/Api/SurveyQuestionController.php",
-        "src/CoreBundle/State/LpCollectionStateProvider.php"
+        "src/CoreBundle/State/LpCollectionStateProvider.php",
+        "src/CourseBundle/Entity/CLpCategoryRelUserGroup.php"
     ]
 }

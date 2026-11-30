@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Entity\CLpCategoryRelUser;
@@ -122,23 +123,29 @@ if ($allowUserGroups) {
     $formUserGroup->setDefaults(['usergroups' => $selectedUserGroupChoices]);
     $formUserGroup->addButtonSave(get_lang('Save'));
     $formUserGroup->protect();
-    $sessionCondition = api_get_session_condition($sessionId, true);
     if ($formUserGroup->validate()) {
         $values = $formUserGroup->getSubmitValues();
-        $table = Database::get_course_table(TABLE_LP_CATEGORY_REL_USERGROUP);
+        $courseEntity = api_get_course_entity($courseId);
+        $sessionEntity = empty($sessionId) ? null : api_get_session_entity($sessionId);
+        // The class subscriptions of the category in this context are the links of its resource node to a usergroup.
+        $userGroupLinks = [];
+        foreach ($category->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            $linkedGroupId = $link->getUserGroup()?->getId();
+            if (null !== $linkedGroupId
+                && $link->getCourse()?->getId() === $courseId
+                && $link->getSession()?->getId() === $sessionEntity?->getId()
+            ) {
+                $userGroupLinks[(int) $linkedGroupId] = $link;
+            }
+        }
         if (isset($values['usergroups'])) {
-            $userGroups = $values['usergroups'];
+            $userGroups = array_map('intval', $values['usergroups']);
             foreach ($selectedUserGroupChoices as $userGroupId) {
                 $userGroupId = (int) $userGroupId;
-                if (!in_array($userGroupId, $userGroups)) {
-                    $sql = "DELETE FROM $table
-                            WHERE
-                                c_id = $courseId AND
-                                lp_category_id = $categoryId AND
-                                usergroup_id = $userGroupId
-                                $sessionCondition
-                                ";
-                    Database::query($sql);
+                if (!in_array($userGroupId, $userGroups, true)) {
+                    if (isset($userGroupLinks[$userGroupId])) {
+                        $em->remove($userGroupLinks[$userGroupId]);
+                    }
                     $userList = $userGroup->get_users_by_usergroup($userGroupId);
                     foreach ($userList as $userId) {
                         $user = api_get_user_entity($userId);
@@ -154,34 +161,20 @@ if ($allowUserGroups) {
             }
 
             foreach ($userGroups as $userGroupId) {
-                $userGroupId = (int) $userGroupId;
-                $sql = "SELECT id FROM $table
-                        WHERE
-                            c_id = $courseId AND
-                            lp_category_id = $categoryId AND
-                            usergroup_id = $userGroupId
-                            $sessionCondition
-                        ";
-                $result = Database::query($sql);
-
-                if (0 == Database::num_rows($result)) {
-                    $params = [
-                        'lp_category_id' => $categoryId,
-                        'c_id' => $courseId,
-                        'usergroup_id' => $userGroupId,
-                        'created_at' => api_get_utc_datetime(),
-                    ];
-                    if (!empty($sessionId)) {
-                        $params['session_id'] = $sessionId;
-                    }
-                    Database::insert($table, $params);
+                // Only the classes of the course can be subscribed.
+                $groupEntity = isset($allOptions[$userGroupId])
+                    ? $em->getRepository(Usergroup::class)->find($userGroupId)
+                    : null;
+                if ($groupEntity) {
+                    $category->addUserGroupLink($courseEntity, $groupEntity, $sessionEntity);
                 }
             }
+            $em->persist($category);
+            $em->flush();
 
             $groups = $userGroup->getGroupsByLpCategory($categoryId, $courseId, $sessionId);
-            $userList = [];
-            foreach ($groups as $groupId) {
-                $userList = $userGroup->get_users_by_usergroup($groupId);
+            foreach (array_column($groups, 'usergroup_id') as $groupId) {
+                $userList = $userGroup->get_users_by_usergroup((int) $groupId);
                 foreach ($userList as $userId) {
                     $user = api_get_user_entity($userId);
                     if ($user) {
@@ -201,13 +194,9 @@ if ($allowUserGroups) {
             }
 
             // Clean all
-            $sql = "DELETE FROM $table
-                    WHERE
-                        c_id = $courseId AND
-                        lp_category_id = $categoryId
-                        $sessionCondition
-                    ";
-            Database::query($sql);
+            foreach ($userGroupLinks as $link) {
+                $em->remove($link);
+            }
             $em->persist($category);
             $em->flush();
         }

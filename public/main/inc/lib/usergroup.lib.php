@@ -3436,22 +3436,21 @@ class UserGroupModel extends Model
 
     public function getGroupsByLpCategory($categoryId, $courseId, $sessionId)
     {
-        $categoryId = (int) $categoryId;
-        $courseId = (int) $courseId;
-        $sessionId = (int) $sessionId;
-        $sessionCondition = api_get_session_condition($sessionId, true);
+        // The classes subscribed to a category are the links of its resource node to a usergroup.
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('rl.usergroup_id')
+            ->from('resource_link', 'rl')
+            ->innerJoin('rl', 'c_lp_category', 'c', 'c.resource_node_id = rl.resource_node_id')
+            ->where('c.iid = :categoryId')
+            ->andWhere('rl.c_id = :courseId')
+            ->andWhere('rl.usergroup_id IS NOT NULL')
+            ->andWhere('rl.deleted_at IS NULL')
+            ->setParameter('categoryId', (int) $categoryId)
+            ->setParameter('courseId', (int) $courseId)
+        ;
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId, false, 'rl.session_id');
 
-        $table = Database::get_course_table(TABLE_LP_CATEGORY_REL_USERGROUP);
-        $sql = "SELECT usergroup_id FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    lp_category_id = $categoryId
-                    $sessionCondition
-                ";
-        // TODO(db-neutral): broken today, left raw: the table c_lp_category_rel_usergroup does not exist (SQL error "table doesn't exist"); callers: lp_subscribe_users_to_category.php
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     public function getUsersInAndOutOfCourse(int $usergroupId, int $courseId): array

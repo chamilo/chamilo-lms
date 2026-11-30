@@ -10,7 +10,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Migrations\Schema\V310\Version20261130100000;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CLpCategory;
+use Chamilo\CourseBundle\Repository\CLpCategoryRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
@@ -601,6 +604,103 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
         $options['where'] = [' course_id IS NULL OR course_id <> ? ' => $course->getId()];
         $this->model->useMultipleUrl = false;
         $this->assertContains('ug3nicc_in_a', array_column($this->model->getUserGroupNotInCourse($options, -1, false, true), 'title'));
+    }
+
+    public function testGetGroupsByLpCategoryReadsTheUsergroupLinksOfTheCategoryInTheSessionContext(): void
+    {
+        $course = $this->createCourse('ug3_cat_course');
+        $teacher = $this->createUser('ug3_cat_teacher');
+        $session = $this->createSession('ug3_cat_session');
+        $inCourse = $this->group('ug3_cat_course_group');
+        $inSession = $this->group('ug3_cat_session_group');
+        $category = $this->category('ug3_cat', $course, $teacher);
+        $other = $this->category('ug3_cat_other', $course, $teacher);
+        $category->addUserGroupLink($course, $inCourse);
+        $category->addUserGroupLink($course, $inSession, $session);
+        $other->addUserGroupLink($course, $this->group('ug3_cat_foreign'));
+        // Adding the same class twice must not create a second link.
+        $category->addUserGroupLink($course, $inCourse);
+        $this->getEntityManager()->flush();
+
+        $ids = fn ($rows): array => array_map('intval', array_column($rows, 'usergroup_id'));
+        $rows = $this->model->getGroupsByLpCategory($category->getIid(), $course->getId(), 0);
+        $this->assertSame(['usergroup_id'], array_keys($rows[0]));
+        $this->assertSame([$inCourse->getId()], $ids($rows));
+        $this->assertSame([$inSession->getId()], $ids($this->model->getGroupsByLpCategory($category->getIid(), $course->getId(), $session->getId())));
+        $this->assertSame([], $this->model->getGroupsByLpCategory($category->getIid(), $course->getId() + 100000, 0));
+
+        // The class links never become a place where the category lives or the link of a plain context.
+        $repo = self::getContainer()->get(CLpCategoryRepository::class);
+        $this->getEntityManager()->clear();
+        $listed = $repo->getResourcesByCourse($this->getCourse($course->getId()), null, null, $this->getCourse($course->getId())->getResourceNode(), false)->getQuery()->getResult();
+        $this->assertSame(2, \count($listed));
+        foreach ($listed as $listedCategory) {
+            foreach ($listedCategory->getResourceNode()->getResourceLinks() as $listedLink) {
+                $this->assertNull($listedLink->getUserGroup(), 'the class links are not part of the course listing');
+            }
+        }
+        // The listing hydrated the links collection with its own filter: start again from a clean identity map.
+        $this->getEntityManager()->clear();
+        $category = $this->getEntityManager()->find(CLpCategory::class, $category->getIid());
+        $course = $this->getCourse($course->getId());
+        $inCourse = $this->getEntityManager()->find(Usergroup::class, $inCourse->getId());
+        $link = $category->getResourceNode()->getResourceLinkByContext($course);
+        $this->assertNull($link->getUserGroup());
+        $this->assertSame($inCourse->getId(), $category->getResourceNode()->getResourceLinkByContext($course, null, null, $inCourse)->getUserGroup()->getId());
+
+        // Removing the link unsubscribes the class.
+        $link = $category->getResourceNode()->getResourceLinkByContext($course, null, null, $inCourse);
+        $this->getEntityManager()->remove($link);
+        $this->getEntityManager()->flush();
+        $this->assertSame([], $this->model->getGroupsByLpCategory($category->getIid(), $course->getId(), 0));
+    }
+
+    public function testAClassLinkCreatedBeforeTheCourseLinkIsNeverTheLinkOfTheCourseContext(): void
+    {
+        $course = $this->createCourse('ug3_first_course');
+        $teacher = $this->createUser('ug3_first_teacher');
+        $group = $this->group('ug3_first_group');
+        $category = (new CLpCategory())->setTitle('ug3_first')->setParent($course)->setCreator($teacher)
+            ->addUserGroupLink($course, $group)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CLpCategoryRepository::class)->create($category);
+        $this->getEntityManager()->clear();
+        $node = $this->getEntityManager()->find(CLpCategory::class, $category->getIid())->getResourceNode();
+
+        $link = $node->getResourceLinkByContext($this->getCourse($course->getId()));
+        $this->assertNotNull($link);
+        $this->assertNull($link->getUserGroup());
+    }
+
+    public function testTheMigrationCopiesTheOldCategorySubscriptionsAndDoesNotDuplicateThem(): void
+    {
+        $course = $this->createCourse('ug3_mig_course');
+        $teacher = $this->createUser('ug3_mig_teacher');
+        $a = $this->group('ug3_mig_a');
+        $b = $this->group('ug3_mig_b');
+        $category = $this->category('ug3_mig_cat', $course, $teacher);
+        // A TEMPORARY table shadows the (absent) real one without committing the test transaction.
+        $this->conn()->executeStatement('CREATE TEMPORARY TABLE c_lp_category_rel_usergroup (id INT AUTO_INCREMENT PRIMARY KEY, lp_category_id INT NOT NULL, usergroup_id INT NOT NULL, c_id INT NOT NULL, session_id INT NULL, created_at DATETIME NOT NULL)');
+        foreach ([[$a], [$b], [$a]] as [$group]) {
+            $this->conn()->insert('c_lp_category_rel_usergroup', ['lp_category_id' => $category->getIid(), 'usergroup_id' => $group->getId(), 'c_id' => $course->getId(), 'created_at' => '2025-05-05 10:00:00']);
+        }
+
+        $this->conn()->executeStatement(Version20261130100000::copySql());
+        $this->conn()->executeStatement(Version20261130100000::copySql());
+        $this->conn()->executeStatement('DROP TEMPORARY TABLE c_lp_category_rel_usergroup');
+
+        $ids = array_map('intval', array_column($this->model->getGroupsByLpCategory($category->getIid(), $course->getId(), 0), 'usergroup_id'));
+        $this->assertEqualsCanonicalizing([$a->getId(), $b->getId()], $ids);
+        $this->assertSame(2, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM resource_link WHERE resource_node_id = ? AND usergroup_id IS NOT NULL', [$category->getResourceNode()->getId()]));
+    }
+
+    private function category(string $title, $course, $teacher): CLpCategory
+    {
+        $category = (new CLpCategory())->setTitle($title)->setParent($course)->setCreator($teacher)->addCourseLink($course);
+        self::getContainer()->get(CLpCategoryRepository::class)->create($category);
+
+        return $category;
     }
 
     private function countByRule(string $field, string $operator, string $value, ?string $prefix = null): int

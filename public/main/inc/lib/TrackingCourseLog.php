@@ -7,6 +7,8 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Entity\ExtraField as EntityExtraField;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use ChamiloSession as Session;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
@@ -1517,42 +1519,43 @@ class TrackingCourseLog
         $courseId = (int) $courseId;
         $sessionId = (int) $sessionId;
         $limit = max(1, min(1000, (int) $limit));
-        $sinceDate = Database::escape_string($since->format('Y-m-d H:i:s'));
 
         $courseAccessTable = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
         $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $userCondition = self::buildUserIdCondition($userIds, 'ca.user_id');
 
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query, and UNIX_TIMESTAMP()
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('ca.login_course_date', 'ca.logout_course_date', $maxSeconds);
-        $sql = "SELECT
-                    u.id AS user_id,
-                    u.firstname,
-                    u.lastname,
-                    u.username,
-                    COUNT(ca.course_access_id) AS connection_count,
-                    MIN(ca.login_course_date) AS first_access,
-                    MAX(ca.login_course_date) AS last_access,
-                    SUM(
-                        CASE
-                            WHEN UNIX_TIMESTAMP(ca.logout_course_date) > UNIX_TIMESTAMP(ca.login_course_date)
-                            THEN $durationSql
-                            ELSE 0
-                        END
-                    ) AS total_seconds
-                FROM $courseAccessTable ca
-                INNER JOIN $userTable u
-                    ON u.id = ca.user_id
-                WHERE ca.c_id = $courseId
-                    AND ca.session_id = $sessionId
-                    AND ca.login_course_date >= '$sinceDate'
-                    $userCondition
-                GROUP BY u.id, u.firstname, u.lastname, u.username
-                ORDER BY last_access DESC
-                LIMIT $limit";
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'ca.login_course_date',
+            'ca.logout_course_date',
+            $maxSeconds
+        );
 
-        return self::fetchAllAssoc($sql);
+        $qb = self::dbalQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.firstname',
+                'u.lastname',
+                'u.username',
+                'COUNT(ca.course_access_id) AS connection_count',
+                'MIN(ca.login_course_date) AS first_access',
+                'MAX(ca.login_course_date) AS last_access',
+                'SUM(CASE WHEN ca.logout_course_date > ca.login_course_date THEN '.$durationSql.' ELSE 0 END) AS total_seconds'
+            )
+            ->from($courseAccessTable, 'ca')
+            ->innerJoin('ca', $userTable, 'u', 'u.id = ca.user_id')
+            ->where('ca.c_id = :courseId')
+            ->andWhere('ca.session_id = :sessionId')
+            ->andWhere('ca.login_course_date >= :sinceDate')
+            ->groupBy('u.id', 'u.firstname', 'u.lastname', 'u.username')
+            ->orderBy('last_access', 'DESC')
+            ->setMaxResults($limit)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('sinceDate', $since->format('Y-m-d H:i:s'));
+        self::andUserIdIn($qb, $userIds, 'ca.user_id');
+
+        return self::fetchRows($qb);
     }
 
     /**

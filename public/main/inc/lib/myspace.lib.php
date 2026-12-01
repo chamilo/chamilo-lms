@@ -5,6 +5,9 @@ use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use ChamiloSession as Session;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
@@ -208,20 +211,20 @@ class MySpace
         $userId = (int) $userId;
         $courseId = (int) $courseInfo['real_id'];
         $sessionId = (int) $sessionId;
-        $sessionCondition = api_get_session_condition($sessionId);
 
-        $sql = 'SELECT login_course_date, logout_course_date
-                FROM '.$table.'
-                WHERE
-                    user_id = '.$userId.' AND
-                    c_id = '.$courseId.'
-                    '.$sessionCondition.'
-                ORDER BY login_course_date ASC';
-        // TODO(db-neutral): api_get_session_condition() returns a raw SQL fragment
-        $rs = Database::query($sql);
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('login_course_date', 'logout_course_date')
+            ->from($table)
+            ->where('user_id = :userId')
+            ->andWhere('c_id = :courseId')
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->orderBy('login_course_date', 'ASC')
+        ;
+        SessionConditionHelper::applyToDbal($qb, $sessionId);
         $connections = [];
 
-        while ($row = Database::fetch_array($rs)) {
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
             $connections[] = [
                 'login' => $row['login_course_date'],
                 'logout' => $row['logout_course_date'],

@@ -281,6 +281,34 @@ final class AnswerCharacterizationTest extends KernelTestCase
         $this->assertSame(['an_c1', 'an_c2', 'an_c3', 'an_c4', 'an_c5', 'an_c6', 'an_c7', 'an_c8'], $natural, 'calculated answers are never shuffled');
     }
 
+    public function testRandomAnswersKeepEveryFieldOfARowTogetherAndReallyShuffle(): void
+    {
+        $q = $this->question();
+        $iids = [];
+        for ($i = 1; $i <= 8; ++$i) {
+            $iids['an_k'.$i] = $this->answer($q, 'an_k'.$i, $i, $i % 2);
+        }
+
+        $orders = [];
+        for ($attempt = 0; $attempt < 5; ++$attempt) {
+            $ans = $this->load($q, 1);
+            $order = [];
+            for ($i = 1; $i <= $ans->selectNbrAnswers(); ++$i) {
+                $text = $ans->selectAnswer($i);
+                $order[] = $text;
+                $this->assertSame($iids[$text], (int) $ans->selectAutoId($i), 'the id travels with its text');
+                $this->assertSame('comment of '.$text, $ans->selectComment($i));
+                $this->assertSame((int) substr($text, 4) % 2, (int) $ans->isCorrect($i));
+                $this->assertSame(2, (int) $ans->selectWeighting($i));
+            }
+            $this->assertCount(8, $order);
+            $orders[] = implode(',', $order);
+        }
+
+        // five identical natural orders in a row would have a probability of (1/40320)^4
+        $this->assertGreaterThan(1, \count(array_unique($orders)), 'the answers are shuffled');
+    }
+
     public function testSelectAnswerByAutoIdReturnsIdAndTextOrFalse(): void
     {
         $q = $this->question();

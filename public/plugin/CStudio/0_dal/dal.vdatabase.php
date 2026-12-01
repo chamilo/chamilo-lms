@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Framework\Container;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -263,22 +264,27 @@ class VirtualDatabase
             if ($course) {
                 $courseLang = trim((string) $course->getCourseLanguage());
                 if ('' !== $courseLang) {
-                    $langTable = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-                    $safe = Database::escape_string($courseLang);
-                    $safeLower = Database::escape_string(strtolower(str_replace('-', '_', $courseLang)));
+                    $safeLower = strtolower(str_replace('-', '_', $courseLang));
 
-                    // english_name lookup (e.g. 'french' → 'fr_FR') or already stored isocode.
-                    // TODO(db-neutral): REPLACE() is not available in DQL (not a registered DQL function)
-                    $result = Database::query(
-                        "SELECT isocode FROM $langTable ".
-                        "WHERE english_name = '$safe' ".
-                        "OR LOWER(english_name) = '$safeLower' ".
-                        "OR isocode = '$safe' ".
-                        "OR LOWER(REPLACE(isocode, '-', '_')) = '$safeLower' ".
-                        "LIMIT 1"
-                    );
-                    if ($row = Database::fetch_assoc($result)) {
-                        return $row['isocode'];
+                    // english_name lookup (e.g. 'french' → 'fr_FR') or already stored isocode. The comparisons are
+                    // case-insensitive, like the database collation; the first language row wins.
+                    $languages = Container::getEntityManager()->createQueryBuilder()
+                        ->select('l.isocode AS isocode', 'l.englishName AS english_name')
+                        ->from(Language::class, 'l')
+                        ->orderBy('l.id', 'ASC')
+                        ->getQuery()
+                        ->getArrayResult();
+                    foreach ($languages as $language) {
+                        $englishName = (string) $language['english_name'];
+                        $isocode = (string) $language['isocode'];
+                        if (0 === strcasecmp($englishName, $courseLang)
+                            || strtolower($englishName) === $safeLower
+                            || 0 === strcasecmp($isocode, $courseLang)
+                            // REPLACE() is not a DQL function: the hyphen is turned into an underscore here
+                            || strtolower(str_replace('-', '_', $isocode)) === $safeLower
+                        ) {
+                            return $isocode;
+                        }
                     }
 
                     $languageAliases = [

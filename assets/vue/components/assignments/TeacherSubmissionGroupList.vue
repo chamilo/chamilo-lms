@@ -7,6 +7,7 @@
       :is-loading="loading"
       :total-items="totalRecords"
       :values="students"
+      :expanded-rows="expandedRows"
       data-key="userId"
       lazy
       @page="onPage"
@@ -45,33 +46,35 @@
           />
         </template>
       </Column>
-    </BaseTable>
 
-    <section
-      v-if="selectedStudent"
-      class="mt-6 rounded-lg border border-gray-25 p-4"
-      data-testid="assignment-student-submission-details"
-    >
-      <div class="mb-4 flex items-center justify-between gap-3">
-        <h3 class="text-body-1 font-semibold">
-          {{ t("Submissions") }} — {{ selectedStudent.firstname }} {{ selectedStudent.lastname }}
-        </h3>
-        <BaseButton
-          :label="t('Close')"
-          icon="close"
-          only-icon
-          size="small"
-          type="black"
-          @click="selectedStudent = null"
-        />
-      </div>
-      <TeacherSubmissionList
-        :key="`${assignmentId}-${selectedStudent.userId}`"
-        :assignment-id="assignmentId"
-        :user-id="selectedStudent.userId"
-        @submissions-changed="loadData"
-      />
-    </section>
+      <!-- Right under the learner's row: at the bottom of a long list, it was out of sight -->
+      <template #expansion>
+        <section
+          class="rounded-lg border border-gray-25 p-4"
+          data-testid="assignment-student-submission-details"
+        >
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <h3 class="text-body-1 font-semibold">
+              {{ t("Submissions") }} — {{ selectedStudent.firstname }} {{ selectedStudent.lastname }}
+            </h3>
+            <BaseButton
+              :label="t('Close')"
+              icon="close"
+              only-icon
+              size="small"
+              type="tertiary-alternative"
+              @click="selectedStudent = null"
+            />
+          </div>
+          <TeacherSubmissionList
+            :key="`${assignmentId}-${selectedStudent.userId}`"
+            :assignment-id="assignmentId"
+            :user-id="selectedStudent.userId"
+            @submissions-changed="loadData"
+          />
+        </section>
+      </template>
+    </BaseTable>
   </div>
 </template>
 
@@ -102,6 +105,7 @@ const loading = ref(false)
 const students = ref([])
 const totalRecords = ref(0)
 const selectedStudent = ref(null)
+const expandedRows = computed(() => (selectedStudent.value ? { [selectedStudent.value.userId]: true } : {}))
 const loadParams = reactive({ page: 1, itemsPerPage: null })
 const securityStore = useSecurityStore()
 const sortableFields = ["user.fullName", "submissionCount"]
@@ -110,11 +114,17 @@ const sortStorageKey = computed(() =>
 )
 const sortField = ref("user.fullName")
 const sortOrder = ref(1)
+let userChoseSort = false
 
 watch(
   sortStorageKey,
   (key) => {
     if (!key) return
+    if (userChoseSort) {
+      // The key arrived after the user already sorted: keep that choice and store it under the key.
+      saveAssignmentSort(key, sortField.value, sortOrder.value)
+      return
+    }
     const saved = loadAssignmentSort(key, sortableFields, "user.fullName", 1)
     sortField.value = saved.field
     sortOrder.value = saved.order
@@ -162,6 +172,7 @@ function onPage(event) {
 function onSort(event) {
   if (!sortableFields.includes(event.sortField)) return
 
+  userChoseSort = true
   sortField.value = event.sortField
   sortOrder.value = event.sortOrder === -1 ? -1 : 1
   saveAssignmentSort(sortStorageKey.value, sortField.value, sortOrder.value)

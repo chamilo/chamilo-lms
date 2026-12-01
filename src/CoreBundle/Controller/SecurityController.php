@@ -6,26 +6,25 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
-use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Legal;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\ValidationToken;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
-use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\ValidationTokenHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
-use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Repository\TrackEOnlineRepository;
 use Chamilo\CoreBundle\Repository\ValidationTokenRepository;
 use Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator;
 use Chamilo\CoreBundle\Security\Authenticator\LoginTokenAuthenticator;
+use Chamilo\CoreBundle\Security\Authenticator\OAuth2\AbstractAuthenticator as OAuth2Authenticator;
+use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Security\RememberMeLifetime;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
@@ -35,21 +34,26 @@ use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use OTPHP\TOTP;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const FILTER_VALIDATE_BOOLEAN;
+use const JSON_THROW_ON_ERROR;
 use const OPENSSL_RAW_DATA;
 
 class SecurityController extends AbstractController
@@ -62,6 +66,7 @@ class SecurityController extends AbstractController
 
     private const int SESSION_EXPIRATION_WARNING_SECONDS = 180;
     private const string SESSION_KEEP_ALIVE_KEY = '_session_keep_alive_at';
+    private const int PENDING_2FA_MAX_ATTEMPTS = 5;
 
     public function __construct(
         private SerializerInterface $serializer,
@@ -72,10 +77,10 @@ class SecurityController extends AbstractController
         private AuthorizationCheckerInterface $authorizationChecker,
         private readonly UserHelper $userHelper,
         private readonly RouterInterface $router,
-        private readonly AccessUrlHelper $accessUrlHelper,
-        private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly AccessUrlRepository $accessUrlRepo,
         private readonly RememberMeLifetime $rememberMeLifetime,
+        private readonly ClockInterface $clock,
+        private readonly LoginRedirectResolver $loginRedirectResolver,
     ) {}
 
     #[Route('/login_json', name: 'login_json', methods: ['POST'])]
@@ -188,7 +193,7 @@ class SecurityController extends AbstractController
                     $request->getSession()->start();
                     $request->getSession()->set('term_and_condition', $tempTermAndCondition);
 
-                    $afterLogin = $this->getRedirectAfterLoginPath($user);
+                    $afterLogin = $this->loginRedirectResolver->resolve($user);
 
                     return $this->json([
                         'load_terms' => true,
@@ -230,28 +235,15 @@ class SecurityController extends AbstractController
             ]);
         }
 
-        $redirectUrl = $this->calculateRedirectUrl(
-            $user,
-            $this->entityManager->getRepository(Course::class),
+        $data = json_decode(
+            $this->serializer->serialize($user, 'jsonld', ['groups' => ['user_json:read']]),
+            true,
+            flags: JSON_THROW_ON_ERROR,
         );
+        // The client goes there: only the server reads the redirect settings.
+        $data['afterLogin'] = $this->loginRedirectResolver->resolve($user);
 
-        if (null !== $redirectUrl) {
-            return $this->withRememberMeCookie(
-                $this->json(['redirect' => $redirectUrl]),
-                $request,
-                $user,
-                $rememberRequested
-            );
-        }
-
-        $data = null;
-        if ($user) {
-            $data = $this->serializer->serialize($user, 'jsonld', ['groups' => ['user_json:read']]);
-        }
-
-        $response = new JsonResponse($data, Response::HTTP_OK, [], true);
-
-        return $this->withRememberMeCookie($response, $request, $user, $rememberRequested);
+        return $this->withRememberMeCookie(new JsonResponse($data), $request, $user, $rememberRequested);
     }
 
     /**
@@ -495,6 +487,67 @@ class SecurityController extends AbstractController
     }
 
     /**
+     * TOTP step of a login that the identity provider already confirmed, for users who
+     * turned on 2FA. The session stays anonymous until a valid code is entered.
+     *
+     * @see OAuth2Authenticator::onAuthenticationSuccess()
+     */
+    #[Route('/login/2fa', name: 'login_2fa', methods: ['GET', 'POST'])]
+    public function loginTwoFactor(
+        Request $request,
+        Security $security,
+        UserRepository $userRepository,
+        CsrfTokenManagerInterface $csrfTokenManager,
+        TranslatorInterface $translator,
+    ): Response {
+        $session = $request->getSession();
+        $pending = $session->get(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
+
+        $user = null;
+        if (\is_array($pending) && (int) ($pending['expires_at'] ?? 0) >= time()) {
+            $user = $userRepository->find((int) ($pending['user_id'] ?? 0));
+        }
+
+        if (!$user instanceof User || !$user->isActive() || !$user->getMfaEnabled()) {
+            $session->remove(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
+
+            return new RedirectResponse($this->router->generate('login'));
+        }
+
+        $error = null;
+
+        if ($request->isMethod('POST')) {
+            $submittedToken = (string) $request->request->get('_token', '');
+            $code = trim((string) $request->request->get('totp', ''));
+
+            if ($csrfTokenManager->isTokenValid(new CsrfToken('login_2fa', $submittedToken))
+                && '' !== $code
+                && $this->isTOTPValid($user, $code)
+            ) {
+                $session->remove(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
+                $security->login($user, 'json_login', 'main');
+
+                return new RedirectResponse($this->loginRedirectResolver->resolve($user));
+            }
+
+            $pending['attempts'] = (int) ($pending['attempts'] ?? 0) + 1;
+
+            if ($pending['attempts'] >= self::PENDING_2FA_MAX_ATTEMPTS) {
+                $session->remove(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
+
+                return new RedirectResponse($this->router->generate('login'));
+            }
+
+            $session->set(OAuth2Authenticator::PENDING_2FA_SESSION_KEY, $pending);
+            $error = $translator->trans('The 2FA code is invalid or expired.');
+        }
+
+        return $this->render('@ChamiloCore/Security/login_2fa.html.twig', [
+            'error' => $error,
+        ]);
+    }
+
+    /**
      * Validates the provided TOTP code for the given user.
      *
      * @param mixed $user
@@ -508,7 +561,7 @@ class SecurityController extends AbstractController
             return false;
         }
 
-        $totp = TOTP::create($decryptedSecret);
+        $totp = TOTP::create($decryptedSecret, clock: $this->clock);
 
         return $totp->verify($totpCode);
     }
@@ -627,113 +680,6 @@ class SecurityController extends AbstractController
         $diffDays = (new DateTimeImmutable())->diff($lastUpdate)->days;
 
         return $diffDays > $days;
-    }
-
-    private function calculateRedirectUrl(
-        User $user,
-        CourseRepository $courseRepo,
-    ): ?string {
-        if ('true' !== $this->settingsManager->getSetting('workflows.go_to_course_after_login')) {
-            return null;
-        }
-
-        $personalCourseList = $courseRepo->getPersonalSessionCourses(
-            $user,
-            $this->accessUrlHelper->getCurrent(),
-            $this->isAllowedToEditHelper->canCreateCourse()
-        );
-
-        $mySessionList = [];
-        $countOfCoursesNoSessions = 0;
-
-        foreach ($personalCourseList as $course) {
-            if (!empty($course['sid'])) {
-                $mySessionList[$course['sid']] = true;
-            } else {
-                $countOfCoursesNoSessions++;
-            }
-        }
-
-        $countOfSessions = \count($mySessionList);
-
-        if (1 === $countOfSessions && 0 === $countOfCoursesNoSessions) {
-            $key = array_keys($personalCourseList);
-
-            return $this->router->generate(
-                'chamilo_core_course_home',
-                [
-                    'cid' => $personalCourseList[$key[0]]['cid'],
-                    'sid' => $personalCourseList[$key[0]]['sid'] ?? 0,
-                ]
-            );
-        }
-
-        if (0 === $countOfSessions && 1 === $countOfCoursesNoSessions) {
-            $key = array_keys($personalCourseList);
-
-            return $this->router->generate(
-                'chamilo_core_course_home',
-                [
-                    'cid' => $personalCourseList[$key[0]]['cid'],
-                    'sid' => 0,
-                ]
-            );
-        }
-
-        return null;
-    }
-
-    private function getRedirectAfterLoginPath(User $user): string
-    {
-        $setting = $this->settingsManager->getSetting('registration.redirect_after_login');
-
-        if (!\is_string($setting) || '' === trim($setting)) {
-            return '/home';
-        }
-
-        $map = json_decode($setting, true);
-        if (!\is_array($map)) {
-            return '/home';
-        }
-
-        $roles = $user->getRoles();
-
-        $profile = null;
-        if (\in_array('ROLE_ADMIN', $roles, true)) {
-            $profile = 'ADMIN';
-        } elseif (\in_array('ROLE_SESSION_MANAGER', $roles, true)) {
-            $profile = 'SESSIONADMIN';
-        } elseif (\in_array('ROLE_TEACHER', $roles, true)) {
-            $profile = 'COURSEMANAGER';
-        } elseif (\in_array('ROLE_STUDENT_BOSS', $roles, true)) {
-            $profile = 'STUDENT_BOSS';
-        } elseif (\in_array('ROLE_HR', $roles, true) || \in_array('ROLE_DRH', $roles, true)) {
-            $profile = 'HRM';
-        } elseif (\in_array('ROLE_INVITEE', $roles, true)) {
-            $profile = 'INVITEE';
-        } elseif (\in_array('ROLE_STUDENT', $roles, true)) {
-            $profile = 'STUDENT';
-        }
-
-        $value = 'HRM' === $profile
-            ? (string) ($map['HRM'] ?? $map['DRH'] ?? '')
-            : ($profile && \array_key_exists($profile, $map) ? (string) $map[$profile] : '');
-        if ('' === trim($value)) {
-            return '/home';
-        }
-
-        // Normalize a relative path
-        $value = ltrim($value, '/');
-
-        // Keep backward compatibility with old known values
-        if ('index.php' === $value || 'user_portal.php' === $value) {
-            return '/home';
-        }
-        if ('main/auth/courses.php' === $value) {
-            return '/courses';
-        }
-
-        return '/'.$value;
     }
 
     private function getSessionLifetime(Request $request): int

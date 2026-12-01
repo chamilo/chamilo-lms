@@ -28,7 +28,6 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * copy): constructor, read, readOrderedBy, getQuestionType, selectAnswerByAutoId, getAnswers (MigrationMoodle
  * plugin), getAnswersList (QTI export), getGradesList (QTI hotspot export), getAnswerByAutoId, isCorrectByAutoId,
  * createAnswer, updateAnswers, save, duplicate and the select* accessors.
- * DEAD (no caller, marked @deprecated): selectAnswerId (repaired, it used to throw).
  *
  * Scoping: Answer reads rows by question id only; nothing here checks that the question belongs to the course
  * of the request. The callers decide (stats.php and exercise_submit_modal.php take their ids from an exercise
@@ -200,6 +199,31 @@ final class AnswerCharacterizationTest extends KernelTestCase
         $this->assertSame(['an_b', 'an_c', 'an_a'], [$ans->selectAnswer(1), $ans->selectAnswer(2), $ans->selectAnswer(3)]);
     }
 
+    public function testReadOrderedByMapsEachColumnNameToItsOwnColumn(): void
+    {
+        $q = $this->question();
+        $this->answer($q, 'an_p', 1, 2, ['comment' => 'cm_c', 'ponderation' => 1.5, 'hotspot_type' => 'b']);
+        $this->answer($q, 'an_q', 2, 3, ['comment' => 'cm_a', 'ponderation' => 9, 'hotspot_type' => 'c']);
+        $this->answer($q, 'an_r', 3, 1, ['comment' => 'cm_b', 'ponderation' => 4, 'hotspot_type' => 'a']);
+        $ans = new Answer($q, 1, $this->exercise(), false);
+        $order = static function (Answer $a): array {
+            return [$a->selectAnswer(1), $a->selectAnswer(2), $a->selectAnswer(3)];
+        };
+
+        $ans->readOrderedBy('position', 'ASC');
+        $this->assertSame(['an_p', 'an_q', 'an_r'], $order($ans));
+        $ans->readOrderedBy('answer', 'DESC');
+        $this->assertSame(['an_r', 'an_q', 'an_p'], $order($ans));
+        $ans->readOrderedBy('comment', 'ASC');
+        $this->assertSame(['an_q', 'an_r', 'an_p'], $order($ans));
+        $ans->readOrderedBy('ponderation', 'ASC');
+        $this->assertSame(['an_p', 'an_r', 'an_q'], $order($ans));
+        $ans->readOrderedBy('correct', 'ASC');
+        $this->assertSame(['an_r', 'an_p', 'an_q'], $order($ans));
+        $ans->readOrderedBy('hotspot_type', 'ASC');
+        $this->assertSame(['an_r', 'an_p', 'an_q'], $order($ans));
+    }
+
     public function testReadOrderedByKeepsTheDoubtOptionOfAUniqueAnswerNoOptionQuestionLast(): void
     {
         $q = $this->question(UNIQUE_ANSWER_NO_OPTION);
@@ -330,20 +354,6 @@ final class AnswerCharacterizationTest extends KernelTestCase
         $this->assertFalse($ans->isCorrectByAutoId(2000000000));
         $this->assertSame(2, $ans->selectAnswerIdByPosition(5));
         $this->assertFalse($ans->selectAnswerIdByPosition(99));
-    }
-
-    public function testSelectAnswerIdListsTheAnswerIdsOfTheQuestion(): void
-    {
-        $q = $this->question();
-        $first = $this->answer($q, 'an_dead1', 1);
-        $second = $this->answer($q, 'an_dead2', 2);
-        $this->answer($this->question(), 'an_foreign', 1);
-        $ans = $this->load($q);
-
-        // Dead code (no caller, @deprecated). It used to select "id"/"c_id" (columns dropped; the key is iid) and
-        // read the undefined property $this->course_id, so it was a SQL error.
-        $this->assertEqualsCanonicalizing([$first, $second], array_map('intval', $ans->selectAnswerId()));
-        $this->assertSame([], $this->load($this->question())->selectAnswerId());
     }
 
     // ---------------------------------------------------------------- writing

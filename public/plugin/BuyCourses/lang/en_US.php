@@ -889,6 +889,7 @@ $strings['PublicFreePlanTeachersOnly'] = 'Only teachers and administrators may c
 $strings['PublicFreePlanLimitReached'] = 'Your standard course allowance is full. Choose an eligible purchased service to add a course.';
 $strings['PublicFreePlanUnavailable'] = 'Course creation availability cannot be verified. Please try again later.';
 
+$strings['MessageSelectionInvalid'] = 'The selection is no longer valid. Select up to 100 sales for active buyers in this portal and try again.';
 $strings['purchase_reminders_enable'] = 'Enable purchase-attempt reminders';
 $strings['purchase_reminders_enable_help'] = 'When enabled, a system cron must run <code>php bin/console buycourses:send-purchase-reminders</code> regularly (for example every hour). Only sales created after the feature is first enabled are reminded. Configure the reminder messages under BuyCourses &gt; Purchase reminders.';
 $strings['PurchaseReminders'] = 'Purchase reminders';

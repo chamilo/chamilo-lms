@@ -2,7 +2,11 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Language;
+use Chamilo\CoreBundle\Entity\SettingsCurrent;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\ORM\Exception\NotSupported;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  * This is used in some scripts inside tests.
@@ -26,20 +30,46 @@ class SubLanguageManager
      */
     public static function getAllLanguages($onlyActive = false)
     {
-        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = 'SELECT * FROM '.$table;
+        $qb = self::languageRowsQueryBuilder()->orderBy('l.englishName', 'ASC');
         if ($onlyActive) {
-            $sql .= ' WHERE available = 1';
+            $qb->where('l.available = true');
         }
-        $sql .= ' ORDER BY english_name ASC';
 
-        $rs = Database::query($sql);
         $all_languages = [];
-        while ($row = Database::fetch_assoc($rs)) {
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $row = self::toLegacyLanguageRow($row);
             $all_languages[$row['english_name']] = $row;
         }
 
         return $all_languages;
+    }
+
+    /**
+     * Every column of the language table, aliased to the snake_case keys the legacy callers read.
+     */
+    private static function languageRowsQueryBuilder(): QueryBuilder
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'l.id AS id',
+                'l.originalName AS original_name',
+                'l.englishName AS english_name',
+                'l.isocode AS isocode',
+                'l.available AS available',
+                'IDENTITY(l.parent) AS parent_id'
+            )
+            ->from(Language::class, 'l')
+        ;
+    }
+
+    /**
+     * The raw table row used to come back as strings with a NULL parent: keep that shape.
+     */
+    private static function toLegacyLanguageRow(array $row): array
+    {
+        $row['available'] = (string) (int) $row['available'];
+
+        return $row;
     }
 
     /**
@@ -50,7 +80,7 @@ class SubLanguageManager
      *
      * @return array All file of lang folder
      *
-     * @deprecated Only used by the gettext migration scripts under tests/scripts.
+     * Used by the gettext migration scripts under tests/scripts.
      */
     public static function get_lang_folder_files_list($path, $only_main_name = false)
     {
@@ -84,15 +114,13 @@ class SubLanguageManager
      */
     public static function get_all_information_of_language($parent_id)
     {
-        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = 'SELECT * FROM '.$table.' WHERE id = "'.intval($parent_id).'"';
-        $rs = Database::query($sql);
-        $all_information = [];
-        while ($row = Database::fetch_assoc($rs)) {
-            $all_information = $row;
-        }
+        $row = self::languageRowsQueryBuilder()
+            ->where('l.id = :id')
+            ->setParameter('id', (int) $parent_id)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
 
-        return $all_information;
+        return null === $row ? [] : self::toLegacyLanguageRow($row);
     }
 
     /**
@@ -214,17 +242,16 @@ class SubLanguageManager
      */
     public static function get_name_of_language_by_id($language_id)
     {
-        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $language_id = intval($language_id);
-        $sql = "SELECT original_name
-                FROM $table
-                WHERE id = $language_id";
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs) > 0) {
-            return Database::result($rs, 0, 'original_name');
-        } else {
-            return '';
-        }
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.originalName AS original_name')
+            ->from(Language::class, 'l')
+            ->where('l.id = :id')
+            ->setParameter('id', (int) $language_id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return [] === $rows ? '' : $rows[0]['original_name'];
     }
 
     /**
@@ -236,16 +263,17 @@ class SubLanguageManager
      */
     public static function check_if_language_is_sub_language($language_id)
     {
-        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = 'SELECT count(*) AS count FROM '.$table.'
-                WHERE id = '.intval($language_id).' AND NOT ISNULL(parent_id)';
-        $rs = Database::query($sql);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(Language::class, 'l')
+            ->where('l.id = :id')
+            ->andWhere('l.parent IS NOT NULL')
+            ->setParameter('id', (int) $language_id)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        if (Database::num_rows($rs) > 0 && 1 == Database::result($rs, '0', 'count')) {
-            return true;
-        } else {
-            return false;
-        }
+        return 1 === (int) $count;
     }
 
     /**
@@ -256,15 +284,18 @@ class SubLanguageManager
     public static function check_if_language_is_used(int $language_id): bool
     {
         $language_info = self::get_all_information_of_language($language_id);
-        $table = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = 'SELECT count(*) AS count FROM '.$table.'
-                WHERE locale ="'.Database::escape_string($language_info['isocode'] ?? '').'" AND active <> '.USER_SOFT_DELETED;
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs) > 0 && Database::result($rs, '0', 'count') >= 1) {
-            return true;
-        } else {
-            return false;
-        }
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(u.id)')
+            ->from(User::class, 'u')
+            ->where('u.locale = :locale')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('locale', $language_info['isocode'] ?? '')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return (int) $count >= 1;
     }
 
     /**
@@ -276,16 +307,16 @@ class SubLanguageManager
      */
     public static function check_if_language_is_father($language_id)
     {
-        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = 'SELECT count(*) AS count FROM '.$table.'
-                WHERE parent_id= '.intval($language_id).' AND NOT ISNULL(parent_id);';
-        $rs = Database::query($sql);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(Language::class, 'l')
+            ->where('IDENTITY(l.parent) = :id')
+            ->setParameter('id', (int) $language_id)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        if (Database::num_rows($rs) > 0 && Database::result($rs, '0', 'count') >= 1) {
-            return true;
-        } else {
-            return false;
-        }
+        return (int) $count >= 1;
     }
 
     /**
@@ -297,12 +328,17 @@ class SubLanguageManager
      */
     public static function make_unavailable_language($language_id)
     {
-        $tbl_admin_languages = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = "UPDATE $tbl_admin_languages SET available='0'
-                WHERE id = ".intval($language_id)."";
-        $result = Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(Language::class, 'l')
+            ->set('l.available', ':available')
+            ->where('l.id = :id')
+            ->setParameter('available', false)
+            ->setParameter('id', (int) $language_id)
+            ->getQuery()
+            ->execute()
+        ;
 
-        return false !== $result; //only return false on sql error
+        return true;
     }
 
     /**
@@ -314,12 +350,17 @@ class SubLanguageManager
      */
     public static function make_available_language($language_id)
     {
-        $tbl_admin_languages = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = "UPDATE $tbl_admin_languages SET available='1'
-                WHERE id = ".intval($language_id)."";
-        $result = Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(Language::class, 'l')
+            ->set('l.available', ':available')
+            ->where('l.id = :id')
+            ->setParameter('available', true)
+            ->setParameter('id', (int) $language_id)
+            ->getQuery()
+            ->execute()
+        ;
 
-        return false !== $result; //only return false on sql error
+        return true;
     }
 
     /**
@@ -335,22 +376,23 @@ class SubLanguageManager
             return false;
         }
         $language_id = intval($language_id);
-        $tbl_admin_languages = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $tbl_settings_current = Database::get_main_table(TABLE_MAIN_SETTINGS);
-        $sql = "SELECT * FROM $tbl_admin_languages
-                WHERE id = $language_id";
-        $result = Database::query($sql);
-        $lang = Database::fetch_array($result);
-        $sql_update_2 = "UPDATE $tbl_settings_current SET selected_value = '".$lang['isocode']."'
-                         WHERE variable = 'platform_language'";
-        $result_2 = Database::query($sql_update_2);
+        $lang = self::get_all_information_of_language($language_id);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(SettingsCurrent::class, 's')
+            ->set('s.selectedValue', ':isocode')
+            ->where('s.variable = :variable')
+            ->setParameter('isocode', $lang['isocode'])
+            ->setParameter('variable', 'platform_language')
+            ->getQuery()
+            ->execute()
+        ;
         Event::addEvent(
             LOG_PLATFORM_LANGUAGE_CHANGE,
             LOG_PLATFORM_LANGUAGE,
             $lang['english_name']
         );
 
-        return false !== $result_2;
+        return true;
     }
 
     /**
@@ -360,110 +402,16 @@ class SubLanguageManager
      */
     public static function get_platform_language_id()
     {
-        $isocode = Database::escape_string((string) api_get_setting('language.platform_language'));
-        $tbl_admin_languages = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = "SELECT id FROM $tbl_admin_languages WHERE isocode ='$isocode'";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) < 1) {
-            return false;
-        }
-        $row = Database::fetch_array($res);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.id')
+            ->from(Language::class, 'l')
+            ->where('l.isocode = :isocode')
+            ->setParameter('isocode', (string) api_get_setting('language.platform_language'))
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        return (int) $row['id'];
-    }
-
-    /**
-     * Get parent language path (or null if no parent).
-     *
-     * @deprecated
-     *
-     * @param string $language_path Children language path
-     *
-     * @return string Parent language path or null
-     */
-    public static function get_parent_language_path($language_path)
-    {
-        $tbl_admin_languages = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $sql = "SELECT dokeos_folder
-                FROM ".$tbl_admin_languages."
-                WHERE id = (
-                    SELECT parent_id FROM ".$tbl_admin_languages."
-                    WHERE dokeos_folder = '".Database::escape_string($language_path)."'
-                )
-                ";
-        $result = Database::query($sql);
-        if (0 == Database::num_rows($result)) {
-            return null;
-        }
-        $row = Database::fetch_array($result);
-
-        return $row['dokeos_folder'];
-    }
-
-    /**
-     * Get language matching isocode.
-     *
-     * @param string $isocode The language isocode (en, es, fr, zh-TW, etc)
-     *
-     * @return mixed English name of the matching language, or false if no active language could be found
-     *
-     * @deprecated Only called by getLanguageFromBrowserPreference(), which nothing calls.
-     */
-    public static function getLanguageFromIsocode($isocode)
-    {
-        $isocode = Database::escape_string($isocode);
-        $adminLanguagesTable = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        // select language - if case several languages match, get the last (more recent) one
-        $sql = "SELECT english_name
-                FROM ".$adminLanguagesTable."
-                WHERE
-                    isocode ='$isocode' AND
-                    available = 1
-                ORDER BY id
-                DESC LIMIT 1";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) < 1) {
-            return false;
-        }
-        $row = Database::fetch_assoc($res);
-
-        return $row['english_name'];
-    }
-
-    /**
-     * Get best language in browser preferences.
-     *
-     * @param string $preferences The browser-configured language preferences (e.g. "en,es;q=0.7;en-us;q=0.3", etc)
-     *
-     * @return mixed English name of the matching language, or false if no active language could be found
-     *
-     * @deprecated No caller left in public/ or src/.
-     */
-    public static function getLanguageFromBrowserPreference($preferences)
-    {
-        if (empty($preferences)) {
-            return false;
-        }
-
-        $preferencesArray = explode(',', $preferences);
-
-        if (count($preferencesArray) > 0) {
-            foreach ($preferencesArray as $pref) {
-                $s = strpos($pref, ';');
-                if ($s >= 2) {
-                    $code = substr($pref, 0, $s);
-                } else {
-                    $code = $pref;
-                }
-                $name = self::getLanguageFromIsocode($code);
-
-                if (false !== $name) {
-                    return $name;
-                }
-            }
-        }
-
-        return false;
+        return [] === $rows ? false : (int) $rows[0]['id'];
     }
 
     /**
@@ -487,7 +435,7 @@ class SubLanguageManager
      * @param int $languageId
      * @return array [childIsoCode, parentIsoCode]
      *
-     * @deprecated Only called by searchTranslations(), which nothing calls.
+     * Called by searchTranslations(), which public/main/admin/sub_language.php uses.
      */
     public static function getIsoCodes($languageId)
     {
@@ -519,7 +467,7 @@ class SubLanguageManager
      *
      * @return array An array of matched translations.
      *
-     * @deprecated No caller left in public/ or src/.
+     * Called by public/main/admin/sub_language.php (search_language_term()).
      */
     public static function searchTranslations($term, $languageId): array
     {

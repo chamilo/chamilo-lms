@@ -31,7 +31,6 @@ use Throwable;
  * getListOfCategoriesIDForTest/ForTest/NameForTest/IDForTestObject, getNumberOfQuestionsInCategoryForTest,
  * getNumberOfQuestionRandomByCategory, getNumberMaxQuestionByCat, getQuestionsByCat, getCategoryExerciseTree,
  * get_category_id_for_title, addCategoryToQuestion, sortTabByBracketLabel, getNElementsFromArray.
- * DEAD (no caller, marked @deprecated): getCategoryQuestionsNumber (and it throws: c_id column gone).
  * Doctrine/UI-only (save, modifyCategory, getCategories, displayCategories, forms, tables) hold no raw SQL.
  *
  * Scoping: c_quiz_question_category has no course column any more (the course is the resource_link of its
@@ -281,6 +280,16 @@ final class TestCategoryCharacterizationTest extends KernelTestCase
         $this->assertSame(0, TestCategory::get_category_id_for_title('tc_no_course_at_all', 1));
     }
 
+    public function testGetCategoryIdForTitleReturnsTheOldestCategoryWhenTitlesRepeat(): void
+    {
+        $first = $this->category('tc_same_title');
+        $this->linkCategory($first, 0, 1);
+        $second = $this->category('tc_same_title');
+        $this->linkCategory($second, 1, 1);
+
+        $this->assertSame($first, (int) TestCategory::get_category_id_for_title('tc_same_title', 1), 'ORDER BY iid ASC');
+    }
+
     public function testRemoveCategoryReturnsFalseForAnUnknownCategory(): void
     {
         $this->assertFalse((new TestCategory())->removeCategory(2000000000));
@@ -307,21 +316,6 @@ final class TestCategoryCharacterizationTest extends KernelTestCase
         $this->assertSame($keep, TestCategory::getCategoryForQuestion($q2), 'other links untouched');
         $this->assertSame(0, TestCategory::getCategoryForQuestion($q1));
         $this->assertContains($ok, [true, null]);
-    }
-
-    public function testGetCategoryQuestionsNumberCountsTheLinkedQuestions(): void
-    {
-        $quiz = $this->quiz();
-        $cat = new TestCategory();
-        $cat->id = $this->category();
-        $this->question($quiz, 1, (int) $cat->id);
-        $this->question($quiz, 2, (int) $cat->id);
-        $this->question($quiz, 3, $this->category());
-
-        // Dead code (no caller, @deprecated). It used to filter on the c_id column the link table lost, which
-        // made it a SQL error.
-        $this->assertSame(2, (int) $cat->getCategoryQuestionsNumber());
-        $this->assertSame(0, (int) (new TestCategory())->getCategoryQuestionsNumber());
     }
 
     // ---------------------------------------------------------------- per exercise
@@ -509,6 +503,22 @@ final class TestCategoryCharacterizationTest extends KernelTestCase
         $this->assertSame([$a, $b], $asc);
         $this->assertSame([$b, $a], $desc);
         $this->assertSame([], (new TestCategory())->getCategoryExerciseTree($this->exercise($this->quiz())));
+    }
+
+    public function testCategoryExerciseTreeOrdersByTheCountColumnItself(): void
+    {
+        $quiz = $this->quiz();
+        $a = $this->category('tc_c_a');
+        $b = $this->category('tc_c_b');
+        $this->treeRow($quiz, $a, 2);
+        $this->treeRow($quiz, $b, 1);
+        $exercise = $this->exercise($quiz);
+
+        $asc = array_map('intval', array_keys((new TestCategory())->getCategoryExerciseTree($exercise, 'count_questions ASC')));
+        $desc = array_map('intval', array_keys((new TestCategory())->getCategoryExerciseTree($exercise, 'count_questions DESC')));
+
+        $this->assertSame([$b, $a], $asc, 'fewest questions first, although the titles sort the other way');
+        $this->assertSame([$a, $b], $desc);
     }
 
     // ---------------------------------------------------------------- pure helpers over the above

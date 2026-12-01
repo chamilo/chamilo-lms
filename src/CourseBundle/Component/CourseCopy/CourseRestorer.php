@@ -1366,9 +1366,10 @@ class CourseRestorer
             $resolveItemVisibility,
             &$docResources
         ): void {
-            // Documents created from the learning path editor are stored with the 'html'
-            // filetype, not DOCUMENT ('file'); skipping them left the copied LP items empty.
-            if (!\in_array($item->file_type, [DOCUMENT, 'html'], true)) {
+            // Chamilo ZIP exports use 'document' for regular files, while the
+            // resource model uses DOCUMENT ('file') or 'html'. Accept both formats.
+            $fileType = 'document' === $item->file_type ? DOCUMENT : $item->file_type;
+            if (!\in_array($fileType, [DOCUMENT, 'html'], true)) {
                 return;
             }
 
@@ -1496,7 +1497,7 @@ class CourseRestorer
             $entity = DocumentManager::addDocument(
                 ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
                 $rel,
-                $item->file_type,
+                'document' === $item->file_type && $isHtml ? 'html' : $fileType,
                 (int) ($item->size ?? 0),
                 $finalTitle,
                 $item->comment ?? '',
@@ -3743,6 +3744,26 @@ class CourseRestorer
             return;
         }
 
+        // The backup's optional order describes relative presentation order.
+        // Create links in that order, allowing the existing Sortable listener to append them.
+        // Keep the original iteration order of legacy backups and existing destination links.
+        $positions = [];
+        foreach ($items as $id => $item) {
+            $position = filter_var(\is_object($item) ? ($item->display_order ?? null) : null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0],
+            ]);
+            if (false === $position) {
+                $positions = [];
+
+                break;
+            }
+            $positions[$id] = $position;
+        }
+        if ([] !== $positions) {
+            asort($positions, SORT_NUMERIC);
+            $items = array_replace($positions, $items);
+        }
+
         // Preload existing by type in SAME scope (session vs base)
         $existingByType = [];
         $existingCustomByTitle = [];
@@ -4577,6 +4598,7 @@ class CourseRestorer
                 ->setSaveCorrectAnswers(isset($quiz->save_correct_answers) ? (int) $quiz->save_correct_answers : 0)
                 ->setPropagateNeg((int) ($quiz->propagate_neg ?? 0))
                 ->setHideQuestionTitle((bool) ($quiz->hide_question_title ?? false))
+                ->setHideQuestionType((bool) ($quiz->hide_question_type ?? false))
                 ->setHideQuestionNumber((int) ($quiz->hide_question_number ?? 0))
                 ->setPreventBackwards((int) ($quiz->prevent_backwards ?? 0))
                 ->setShowPreviousButton((bool) ($quiz->show_previous_button ?? true))
@@ -8498,6 +8520,8 @@ class CourseRestorer
 
                 $extensions = isset($p['extensions']) ? trim((string) $p['extensions']) : '';
                 $extensions = '' !== $extensions ? $extensions : null;
+                $allowMultipleFiles = filter_var($p['allow_multiple_files'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $maxSubmissions = max(0, min(1000, (int) ($p['max_submissions'] ?? 0)));
 
                 $groupCategoryWorkId = 0;
                 $postGroupId = 0;
@@ -8585,6 +8609,8 @@ class CourseRestorer
                     $assignment = (new CStudentPublicationAssignment())
                         ->setPublication($pub)
                         ->setEnableQualification($enableQualification || $qualification > 0.0)
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
                         ->setExpiresOn($expiresOn)
                         ->setEndsOn($endsOn)
                     ;
@@ -8660,6 +8686,12 @@ class CourseRestorer
                     ->setPostGroupId($postGroupId)
                 ;
 
+                if (null !== $existing->getAssignment()) {
+                    $existing->getAssignment()
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
+                    ;
+                }
                 $em->persist($existing);
                 $em->flush();
 

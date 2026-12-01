@@ -1,12 +1,16 @@
 <template>
   <section
-    class="overflow-hidden rounded-xl border border-gray-25 bg-white shadow-sm"
+    class="space-y-4"
     data-testid="learner-messages"
   >
-    <header class="border-b border-gray-25 p-4">
-      <h2 class="text-lg font-semibold text-gray-90">{{ t("Messages") }}</h2>
-    </header>
-    <div class="space-y-3 p-4">
+    <SectionHeader
+      class="section-header--plain"
+      size="3"
+      icon="email-outline"
+      :title="t('Messages')"
+      :show-student-view-button="false"
+    />
+    <div class="space-y-3">
       <Panel
         v-for="message in messages"
         :key="message.id"
@@ -30,10 +34,10 @@
           />
         </template>
         <div
-          class="text-sm text-gray-90"
+          class="text-body-2 text-gray-90"
           v-html="sanitizeHtml(message.content)"
         />
-        <p class="mt-3 text-xs text-gray-50">{{ t("Author") }}: {{ message.sender.username }}</p>
+        <p class="mt-3 text-caption text-gray-50">{{ t("Author") }}: {{ message.sender.username }}</p>
       </Panel>
 
       <BaseButton
@@ -80,7 +84,7 @@
           <BaseButton
             :label="t('Cancel')"
             icon="close"
-            type="black"
+            type="tertiary-alternative"
             @click="composing = false"
           />
         </div>
@@ -96,6 +100,7 @@ import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"

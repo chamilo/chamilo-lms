@@ -681,28 +681,30 @@ class MySpace
             $courseId = (int) $course_info['real_id'];
             $end_date = self::add_day_to($end_date);
 
-            $start_date = Database::escape_string($start_date);
-            $end_date = Database::escape_string($end_date);
-            $sessionCondition = api_get_session_condition($sessionId);
-            $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-            $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-            $sql = "SELECT
-                        login_course_date,
-                        logout_course_date,
-                        $durationSql duration,
-                        user_ip
-                    FROM $table
-                    WHERE
-                        user_id = $user_id AND
-                        c_id = $courseId AND
-                        login_course_date BETWEEN '$start_date' AND '$end_date' AND
-                        logout_course_date BETWEEN '$start_date' AND '$end_date'
-                        $sessionCondition
-                    ORDER BY login_course_date ASC";
-            // TODO(db-neutral): api_get_session_condition() and SessionTimeLimit::sqlForSeconds() return raw SQL fragments
-            $rs = Database::query($sql);
+            $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+            $connection = Database::getManager()->getConnection();
+            $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+                ReportSqlDialect::fromConnection($connection),
+                'login_course_date',
+                'logout_course_date',
+                $maxSeconds
+            );
+            $qb = $connection->createQueryBuilder()
+                ->select('login_course_date', 'logout_course_date', $durationSql.' AS duration', 'user_ip')
+                ->from($table)
+                ->where('user_id = :userId')
+                ->andWhere('c_id = :courseId')
+                ->andWhere('login_course_date BETWEEN :startDate AND :endDate')
+                ->andWhere('logout_course_date BETWEEN :startDate AND :endDate')
+                ->setParameter('userId', $user_id)
+                ->setParameter('courseId', $courseId)
+                ->setParameter('startDate', (string) $start_date)
+                ->setParameter('endDate', (string) $end_date)
+                ->orderBy('login_course_date', 'ASC')
+            ;
+            SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
 
-            while ($row = Database::fetch_array($rs)) {
+            foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
                 $item = [
                     'login' => $row['login_course_date'],
                     'logout' => $row['logout_course_date'],

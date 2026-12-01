@@ -4,12 +4,17 @@
 use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Plugin as PluginEntity;
+use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
+use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
+use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
 use ChamiloSession as Session;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Library of the settings.php file.
@@ -1819,7 +1824,7 @@ function handleSearch()
 
         $sf_values = [];
         foreach ($specific_fields as $sf) {
-            $sf_values[$sf['code']] = $sf['name'];
+            $sf_values[$sf['code']] = $sf['title'];
         }
         $url = Display::div(
             Display::url(
@@ -1935,7 +1940,7 @@ function handleTemplates()
         echo '</div>';
     }
 
-    if ('add' == $action || ('edit' == $action && is_numeric($_GET['id']))) {
+    if ('add' == $action || ('edit' == $action && is_numeric($_GET['id'] ?? null))) {
         addEditTemplate();
 
         // Add event to the system log.
@@ -1949,8 +1954,19 @@ function handleTemplates()
             $user_id
         );
     } else {
-        if ('delete' == $action && is_numeric($_GET['id'])) {
-            deleteTemplate($_GET['id']);
+        if ('delete' == $action && is_numeric($_GET['id'] ?? null)) {
+            $id = (int) $_GET['id'];
+            systemTemplateRepository()->requireManageable($id);
+            if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? 'GET')) {
+                displayTemplateDeleteForm($id);
+
+                return;
+            }
+            if (!Security::check_token('post')) {
+                throw new AccessDeniedHttpException('Invalid security token.');
+            }
+            deleteTemplate($id);
+            Security::clear_token();
 
             // Add event to the system log
             $user_id = api_get_user_id();
@@ -2008,16 +2024,11 @@ function displayTemplates()
  */
 function getNumberOfTemplates()
 {
-    // Database table definition.
-    $table = Database::get_main_table('system_template');
-
-    // The sql statement.
-    $sql = "SELECT COUNT(id) AS total FROM $table";
-    $result = Database::query($sql);
-    $row = Database::fetch_array($result);
-
-    // Returning the number of templates.
-    return $row['total'];
+    // Returning the number of templates visible in the current portal.
+    return (int) systemTemplateRepository()->createVisibleQueryBuilder('t')
+        ->select('COUNT(t.id)')
+        ->getQuery()
+        ->getSingleScalarResult();
 }
 
 /**
@@ -2038,20 +2049,24 @@ function getNumberOfTemplates()
  */
 function getTemplateData($from, $number_of_items, $column, $direction)
 {
-    // Database table definition.
-    $table_system_template = Database::get_main_table('system_template');
-
     $from = (int) $from;
     $number_of_items = (int) $number_of_items;
     $column = (int) $column;
-    $direction = !in_array(strtolower(trim($direction)), ['asc', 'desc']) ? 'asc' : $direction;
-    // The sql statement.
-    $sql = "SELECT id as col0, title as col1, id as col2 FROM $table_system_template";
-    $sql .= " ORDER BY col$column $direction ";
-    $sql .= " LIMIT $from,$number_of_items";
-    $result = Database::query($sql);
+    $direction = strtolower(trim($direction));
+    $direction = 'desc' === $direction ? 'DESC' : 'ASC';
+    // col0 and col2 are the id, col1 the title; an unknown column sorts by title (the table default).
+    $orderFields = [0 => 't.id', 1 => 't.title', 2 => 't.id'];
+    $rows = systemTemplateRepository()->createVisibleQueryBuilder('t')
+        ->select('t.id AS col0', 't.title AS col1', 't.id AS col2')
+        ->orderBy($orderFields[$column] ?? 't.title', $direction)
+        ->setFirstResult($from)
+        ->setMaxResults($number_of_items)
+        ->getQuery()
+        ->getArrayResult();
     $return = [];
-    while ($row = Database::fetch_array($result)) {
+    foreach ($rows as $row) {
+        // The raw rows came back with the numeric keys as well.
+        $row = array_merge($row, array_values($row));
         $row['1'] = get_lang($row['1']);
         $return[] = $row;
     }
@@ -2074,27 +2089,49 @@ function getTemplateData($from, $number_of_items, $column, $direction)
  */
 function actionsFilter($id)
 {
-    $return = '<a href="settings.php?category=Templates&action=edit&id='.Security::remove_XSS($id).'">'.Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
-    $return .= '<a href="settings.php?category=Templates&action=delete&id='.Security::remove_XSS($id).'" onClick="javascript:if(!confirm('."'".get_lang('Please confirm your choice')."'".')) return false;">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
+    $id = (int) $id;
+    if (null === systemTemplateRepository()->findManageable($id)) {
+        return '';
+    }
+
+    $return = '<a href="settings.php?category=Templates&action=edit&id='.$id.'">'.Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
+    $return .= '<a href="settings.php?category=Templates&action=delete&id='.$id.'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
 
     return $return;
 }
 
+function systemTemplateRepository(): SystemTemplateRepository
+{
+    return Container::getEntityManager()->getRepository(SystemTemplate::class);
+}
+
+function displayTemplateDeleteForm(int $id): void
+{
+    $template = systemTemplateRepository()->requireManageable($id);
+    $form = new FormValidator('delete_template', 'post', 'settings.php?category=Templates&action=delete&id='.$id);
+    $form->addElement('header', '', get_lang('Please confirm your choice'));
+    $form->addElement('static', 'template_title', get_lang('Title'), htmlspecialchars($template->getTitle(), ENT_QUOTES, 'UTF-8'));
+    $form->addElement('hidden', 'sec_token');
+    $form->setConstants(['sec_token' => Security::get_token()]);
+    $form->addButtonSave(get_lang('Delete'), 'submit');
+    $form->display();
+}
+
 function searchImageFilter(int $id): string
 {
-    $em = Database::getManager();
+    $template = systemTemplateRepository()->createVisibleQueryBuilder()
+        ->andWhere('template.id = :imageTemplateId')
+        ->setParameter('imageTemplateId', $id)
+        ->getQuery()->getOneOrNullResult();
 
-    /** @var SystemTemplate $template */
-    $template = $em->find(SystemTemplate::class, $id);
-
-    if (null !== $template->getImage()) {
+    if ($template instanceof SystemTemplate && $template->hasImage()) {
         $assetRepo = Container::getAssetRepository();
         $imageUrl = $assetRepo->getAssetUrl($template->getImage());
 
-        return '<img src="'.$imageUrl.'" alt="'.get_lang('Template preview').'"/>';
-    } else {
-        return '<img src="'.api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/noimage.gif" alt="'.get_lang('Preview not available').'"/>';
+        return '<img src="'.htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8').'" alt="'.get_lang('Template preview').'"/>';
     }
+
+    return '<img src="'.api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/noimage.gif" alt="'.get_lang('Preview not available').'"/>';
 }
 
 /**
@@ -2110,12 +2147,13 @@ function searchImageFilter(int $id): string
 function addEditTemplate()
 {
     $em = Database::getManager();
-    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    // Never let an id on an add URL select an existing template.
+    $isAdd = 'add' === ($_GET['action'] ?? '');
+    $id = $isAdd ? 0 : (int) ($_GET['id'] ?? 0);
+    $portal = Container::$container->get(SystemTemplatePortalContext::class)->requireCurrent();
 
     $assetRepo = Container::getAssetRepository();
-
-    /** @var SystemTemplate $template */
-    $template = $id ? $em->find(SystemTemplate::class, $id) : new SystemTemplate();
+    $template = $isAdd ? (new SystemTemplate())->setLanguage('') : systemTemplateRepository()->requireManageable($id);
 
     $form = new FormValidator(
         'template',
@@ -2178,7 +2216,7 @@ function addEditTemplate()
                 'static',
                 'template_image_preview',
                 '',
-                '<img src="'.$imageUrl
+                '<img src="'.htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8')
                     .'" alt="'.get_lang('Template preview')
                     .'"/>'
             );
@@ -2210,9 +2248,12 @@ function addEditTemplate()
 
     // if the form validates (complies to all rules) we save the information,
     // else we display the form again (with error message if needed)
-    if ($form->validate()) {
+    if ('POST' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $form->validate()) {
         $check = Security::check_token('post');
 
+        if (!$check) {
+            throw new AccessDeniedHttpException('Invalid security token.');
+        }
         if ($check) {
             // Exporting the values.
             $values = $form->exportValues();
@@ -2249,6 +2290,7 @@ function addEditTemplate()
                     ->setContent(Security::remove_XSS($templateContent, COURSEMANAGERLOWSECURITY))
                     ->setImage($asset);
                 $em->persist($template);
+                $em->persist(new SystemTemplatePortal($template, $portal));
                 $em->flush();
 
                 // Display a feedback message.
@@ -2296,49 +2338,52 @@ function addEditTemplate()
  */
 function deleteTemplateImage($id)
 {
-    $em = Database::getManager();
-
-    /** @var SystemTemplate $template */
-    $template = $em->find(SystemTemplate::class, $id);
-
-    if ($template && $template->hasImage()) {
-        $image = $template->getImage();
-        $em->remove($image);
-        $em->flush();
+    $template = systemTemplateRepository()->requireManageable((int) $id);
+    if ($template->hasImage()) {
+        // Detach rather than deleting an asset that another template may reference.
+        $template->setImage(null);
+        Database::getManager()->flush();
     }
 }
 
 /**
- * Delete a template.
- *
- * @param int $id the id of the template that has to be deleted
- *
- * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University, Belgium
- *
- * @version August 2008
- *
- * @since v1.8.6
+ * Delete a template from the current portal. The foreign key removes its ownership row.
  */
 function deleteTemplate($id)
 {
-    $id = intval($id);
-    // First we remove the image.
-    $table = Database::get_main_table('system_template');
-    $sql = "SELECT * FROM $table WHERE id = $id";
-    $result = Database::query($sql);
-    $row = Database::fetch_array($result);
-    if (!empty($row['image'])) {
-        @unlink(api_get_path(SYS_APP_PATH).'home/default_platform_document/template_thumb/'.$row['image']);
-    }
+    $em = Database::getManager();
+    $template = systemTemplateRepository()->requireManageable((int) $id);
+    $em->remove($template);
+    $em->flush();
 
-    // Now we remove it from the database.
-    $sql = "DELETE FROM $table WHERE id = $id";
-    Database::query($sql);
-
-    deleteTemplateImage($id);
-
-    // Display a feedback message.
     echo Display::return_message(get_lang('Template deleted'), 'confirm');
+}
+
+/**
+ * Every column of the settings table, aliased to the snake_case keys the legacy callers read.
+ */
+function settingsRowsQueryBuilder(): \Doctrine\ORM\QueryBuilder
+{
+    return Container::getEntityManager()->createQueryBuilder()
+        ->select(
+            's.id AS id',
+            'IDENTITY(s.url) AS access_url',
+            'IDENTITY(s.valueTemplate) AS value_template_id',
+            's.variable AS variable',
+            's.subkey AS subkey',
+            's.type AS type',
+            's.category AS category',
+            's.selectedValue AS selected_value',
+            's.title AS title',
+            's.comment AS comment',
+            's.scope AS scope',
+            's.subkeytext AS subkeytext',
+            's.accessUrlLocked AS access_url_locked',
+            's.accessUrlChangeable AS access_url_changeable',
+            's.confidential AS confidential'
+        )
+        ->from(SettingsCurrent::class, 's')
+    ;
 }
 
 /**
@@ -2355,7 +2400,6 @@ function generateSettingsForm($settings, $settings_by_access_list)
 {
     global $_configuration, $settings_to_avoid, $convert_byte_to_mega_list;
     $em = Database::getManager();
-    $table_settings_current = Database::get_main_table(TABLE_MAIN_SETTINGS);
 
     $form = new FormValidator(
         'settings',
@@ -2572,12 +2616,17 @@ function generateSettingsForm($settings, $settings_by_access_list)
                 break;
             case 'checkbox':
                 // 1. We collect all the options of this variable.
-                $sql = "SELECT * FROM $table_settings_current
-                        WHERE variable='".$row['variable']."' AND access_url =  1";
-
-                $result = Database::query($sql);
+                $rowsOfVariable = settingsRowsQueryBuilder()
+                    ->where('s.variable = :variable')
+                    ->andWhere('IDENTITY(s.url) = 1')
+                    ->orderBy('s.id', 'ASC')
+                    ->setParameter('variable', (string) $row['variable'])
+                    ->getQuery()
+                    ->getArrayResult();
                 $group = [];
-                while ($rowkeys = Database::fetch_array($result)) {
+                foreach ($rowsOfVariable as $rowkeys) {
+                    // The raw rows came back with the numeric keys as well.
+                    $rowkeys = array_merge($rowkeys, array_values($rowkeys));
                     // Profile tab option should be hidden when the social tool is enabled.
                     if ('true' == api_get_setting('allow_social_tool')) {
                         if ('show_tabs' === $rowkeys['variable'] && 'my_profile' === $rowkeys['subkey']) {
@@ -2603,14 +2652,20 @@ function generateSettingsForm($settings, $settings_by_access_list)
                         if (empty($access_url)) {
                             $access_url = 1;
                         }
-                        $sql = "SELECT selected_value FROM $table_settings_current
-                                WHERE
-                                    variable='".$rowkeys['variable']."' AND
-                                    subkey='".$rowkeys['subkey']."' AND
-                                    subkeytext='".$rowkeys['subkeytext']."' AND
-                                    access_url =  $access_url";
-                        $result_access = Database::query($sql);
-                        $row_access = Database::fetch_array($result_access);
+                        $row_access = Container::getEntityManager()->createQueryBuilder()
+                            ->select('s.selectedValue AS selected_value')
+                            ->from(SettingsCurrent::class, 's')
+                            ->where('s.variable = :variable')
+                            ->andWhere('s.subkey = :subkey')
+                            ->andWhere('s.subkeytext = :subkeytext')
+                            ->andWhere('IDENTITY(s.url) = :url')
+                            ->setParameter('variable', (string) $rowkeys['variable'])
+                            ->setParameter('subkey', (string) $rowkeys['subkey'])
+                            ->setParameter('subkeytext', (string) $rowkeys['subkeytext'])
+                            ->setParameter('url', (int) $access_url)
+                            ->setMaxResults(1)
+                            ->getQuery()
+                            ->getArrayResult()[0] ?? [];
                         if ('true' === $row_access['selected_value'] && !$form->isSubmitted()) {
                             $element->setChecked(true);
                         }
@@ -2730,6 +2785,7 @@ function searchSetting($search)
     $table_settings_current = Database::get_main_table(TABLE_MAIN_SETTINGS);
     $sql = "SELECT * FROM $table_settings_current
             WHERE category <> 'Plugins' ORDER BY id ASC ";
+    // TODO(db-neutral): broken today, left raw: get_lang() receives the NULL comment of some rows (TypeError)
     $result = Database::store_result(Database::query($sql), 'ASSOC');
     $settings = [];
 

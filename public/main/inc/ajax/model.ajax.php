@@ -154,6 +154,11 @@ if ($isDiagnosisLoadSearch) {
     api_protect_admin_script(true);
 }
 
+// Scheduled announcements are private to the managed session, including for platform admins in multi-URL mode.
+if ('get_programmed_announcements' === $action && !SessionManager::canManageSessionId((int) ($_REQUEST['session_id'] ?? 0))) {
+    api_not_allowed(true);
+}
+
 // The session reports take the session id from the request, and api_protect_admin_script(true) lets every
 // session admin in: a session admin who may not manage every session only gets the ones he manages, and no
 // unscoped (empty id) report.
@@ -468,7 +473,10 @@ switch ($action) {
         break;
     case 'get_programmed_announcements':
         $object = new ScheduledAnnouncement();
-        $count = $object->get_count();
+        $count = (int) Container::getEntityManager()->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM scheduled_announcements WHERE session_id = ? AND date IS NOT NULL',
+            [(int) ($_REQUEST['session_id'] ?? 0)]
+        );
         break;
     case 'get_group_reporting':
         $course_id = isset($_REQUEST['course_id']) ? $_REQUEST['course_id'] : null;
@@ -690,12 +698,6 @@ switch ($action) {
                 ['where' => $whereCondition, 'extra' => $extra_fields]
             );
         }
-        break;
-    case 'get_course_exercise_medias':
-        $course_id = api_get_course_int_id();
-        // Close the session as we don't need it any further
-        session_write_close();
-        $count = Question::get_count_course_medias($course_id);
         break;
     case 'get_work_teacher':
         $countResult = getWorkListTeacher(0, $limit, null, null, $whereCondition, true);
@@ -1313,16 +1315,14 @@ switch ($action) {
         $columns = ['subject', 'date', 'sent', 'actions'];
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
-        $sidx = in_array($sidx, $columns) ? $sidx : 'subject';
-        $result = Database::select(
-            '*',
-            $object->table,
-            [
-                'where' => ['session_id = ? ' => $sessionId],
-                'order' => "$sidx $sord",
-                'LIMIT' => "$start , $limit",
-            ]
-        );
+        $sidx = in_array($sidx, ['subject', 'date', 'sent'], true) ? $sidx : 'subject';
+        $result = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')->from('scheduled_announcements')
+            ->where('session_id = :sessionId AND date IS NOT NULL')
+            ->setParameter('sessionId', $sessionId)
+            ->orderBy($sidx, $sord)
+            ->setFirstResult(max(0, (int) $start))->setMaxResults(max(1, (int) $limit))
+            ->executeQuery()->fetchAllAssociative();
         if ($result) {
             foreach ($result as &$item) {
                 $item['sent'] = 1 == $item['sent'] ? get_lang('Yes') : get_lang('No');
@@ -1339,18 +1339,6 @@ switch ($action) {
             $sessionId,
             $group_id,
             'all',
-            $start,
-            $limit,
-            $sidx,
-            $sord,
-            $whereCondition
-        );
-        break;
-    case 'get_course_exercise_medias':
-        $columns = ['question'];
-        $sidx = in_array($sidx, $columns) ? $sidx : 'question';
-        $result = Question::get_course_medias(
-            $course_id,
             $start,
             $limit,
             $sidx,
@@ -2266,13 +2254,20 @@ switch ($action) {
             'session',
         ];
         $sessionId = 0;
+        $courseId = 0;
+        $studentId = 0;
+        $profile = 0;
+        $date_from = '';
+        $date_to = '';
         if (!empty($_GET['course_id']) && !empty($_GET['session_id'])) {
             $sessionId = intval($_GET['session_id']);
             $courseId = intval($_GET['course_id']);
-            $studentId = intval($_GET['student_id']);
-            $profile = intval($_GET['profile']);
-            $date_from = intval($_GET['date_from']);
-            $date_to = intval($_GET['date_to']);
+            $studentId = intval($_GET['student_id'] ?? 0);
+            $profile = intval($_GET['profile'] ?? 0);
+            // The overview filters on whole days given as YYYY-MM-DD strings; anything else means no date filter.
+            $dateFormat = '/^\d{4}-\d{2}-\d{2}$/';
+            $date_from = preg_match($dateFormat, (string) ($_GET['date_from'] ?? '')) ? $_GET['date_from'] : '';
+            $date_to = preg_match($dateFormat, (string) ($_GET['date_to'] ?? '')) ? $_GET['date_to'] : '';
         }
         $sidx = in_array($sidx, $columns) ? $sidx : 'logindate';
 
@@ -2281,8 +2276,8 @@ switch ($action) {
             $courseId,
             $studentId,
             $profile,
-            $date_to,
             $date_from,
+            $date_to,
             [
                 'where' => $whereCondition,
                 'order' => "$sidx $sord",
@@ -2628,22 +2623,34 @@ switch ($action) {
         $isAllow = api_is_allowed_to_edit();
         if (!empty($result)) {
             $urlUserGroup = '/admin/usergroup-users/';
+            // Admins and session admins may preview any class; course editors only the classes
+            // linked to this course (see UsergroupMembersController, which enforces the same rule).
+            $canPreviewAnyClass = api_is_platform_admin()
+                || (api_is_session_admin() && 'true' !== api_get_setting('session.limit_session_admin_role'));
             foreach ($result as $group) {
-                $countUsers = count($obj->get_users_by_usergroup($group['id']));
+                // Same members, and so the same number, as the members preview.
+                $countUsers = (int) $obj->getUserGroupUsers($group['id'], true);
                 $group['users'] = $countUsers;
-
-                if (!empty($countUsers)) {
-                    $group['users'] = Display::url(
-                        $countUsers,
-                        $urlUserGroup.'&id='.$group['id']
-                    );
-                }
-
-                if ($obj->usergroup_was_added_in_course(
+                $wasAddedInCourse = $obj->usergroup_was_added_in_course(
                     $group['id'],
                     $course_id,
                     api_get_session_id()
-                )) {
+                );
+
+                if ($countUsers > 0 && ($wasAddedInCourse || $canPreviewAnyClass)) {
+                    $group['users'] = Display::url(
+                        (string) $countUsers,
+                        '#',
+                        [
+                            'class' => 'usergroup-members-link',
+                            'data-usergroup-id' => (int) $group['id'],
+                            'data-usergroup-title' => htmlspecialchars((string) $group['title'], ENT_QUOTES, 'UTF-8'),
+                            'title' => get_lang('Class members'),
+                        ]
+                    );
+                }
+
+                if ($wasAddedInCourse) {
                     $actions = [
                         [
                             'icon' => Display::getMdiIcon(ActionIcon::VIEW_LIST, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview students subscribed to the class')),
@@ -2741,7 +2748,6 @@ $allowed_actions = [
     'get_grade_models',
     'get_extra_fields',
     'get_extra_field_options',
-    //'get_course_exercise_medias',
     'get_user_course_report',
     'get_user_course_report_resumed',
     'get_exercise_grade',

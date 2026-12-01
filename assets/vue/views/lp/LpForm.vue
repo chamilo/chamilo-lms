@@ -9,7 +9,7 @@
         :label="t('Back')"
         icon="back"
         only-icon
-        type="primary-text"
+        type="tertiary-alternative-text"
         @click="cancel"
       />
     </SectionHeader>
@@ -63,7 +63,7 @@
           v-model="form.title"
           :editor-config="titleEditorConfig"
           :title="t('Learning path name')"
-          required
+          show-required-marker
         />
         <BaseInputText
           v-else
@@ -73,7 +73,6 @@
           :label="isEdit ? t('Title') : t('Learning path name')"
           required
         />
-
       </div>
 
       <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
@@ -378,7 +377,7 @@
       <div class="flex justify-end gap-2">
         <BaseButton
           :label="t('Cancel')"
-          type="black"
+          type="tertiary-alternative"
           @click="cancel"
         />
         <BaseButton

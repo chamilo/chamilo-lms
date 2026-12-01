@@ -13,6 +13,15 @@
     @apply pb-4 mb-4;
   }
 
+  // A section inside a page (the "Tools" header of the Figma course home): no line, no outer spacing.
+  &--plain {
+    @apply m-0 p-0 border-b-0;
+
+    .section-header__title {
+      @apply text-h5;
+    }
+  }
+
   &__title {
     @apply sm:me-auto;
 
@@ -22,7 +31,7 @@
   }
 
   &__icon {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary;
+    @apply inline-flex shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary;
   }
 
   &__actions {

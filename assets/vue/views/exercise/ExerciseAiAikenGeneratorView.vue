@@ -92,13 +92,13 @@
         <div class="flex flex-wrap gap-2">
           <BaseButton
             :label="t('Test from topic')"
-            :type="activeTab === 'topic' ? 'primary' : 'black'"
+            :type="activeTab === 'topic' ? 'primary' : 'tertiary-alternative'"
             @click="activeTab = 'topic'"
           />
           <BaseButton
             v-if="hasDocumentTab"
             :label="t('Test from document')"
-            :type="activeTab === 'document' ? 'primary' : 'black'"
+            :type="activeTab === 'document' ? 'primary' : 'tertiary-alternative'"
             @click="activeTab = 'document'"
           />
         </div>
@@ -356,7 +356,7 @@
           <BaseButton
             :label="t('Clear')"
             icon="close"
-            type="black"
+            type="tertiary-alternative"
             @click="clearGeneratedContent"
           />
           <BaseButton
@@ -426,7 +426,11 @@ const documentForm = reactive({
 
 const textProviderOptions = computed(() => Array.isArray(config.value.textProviders) ? config.value.textProviders : [])
 const documentProviderOptions = computed(() => Array.isArray(config.value.documentProviders) ? config.value.documentProviders : [])
-const questionTypeOptions = computed(() => Array.isArray(config.value.questionTypes) ? config.value.questionTypes : [])
+const questionTypeOptions = computed(() =>
+  Array.isArray(config.value.questionTypes)
+    ? config.value.questionTypes.map((questionType) => ({ ...questionType, label: t(questionType.label) }))
+    : [],
+)
 const documents = computed(() => Array.isArray(config.value.documents) ? config.value.documents : [])
 const hasDocumentTab = computed(() => documentProviderOptions.value.length > 0)
 const filteredDocuments = computed(() => {

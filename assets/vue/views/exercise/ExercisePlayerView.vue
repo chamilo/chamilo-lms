@@ -66,10 +66,23 @@
           </h1>
           <div
             v-if="description"
-            class="exercise-runtime-html text-sm text-gray-700"
-            dir="auto"
-            v-html="displayTranslatedHtml(description)"
-          />
+            class="exercise-description"
+          >
+            <!-- Folded as the legacy page did, so a long description does not push the questions down -->
+            <BaseButton
+              :aria-expanded="isDescriptionVisible ? 'true' : 'false'"
+              :icon="isDescriptionVisible ? 'fold' : 'unfold'"
+              :label="t('Description')"
+              type="primary-text"
+              @click="isDescriptionVisible = !isDescriptionVisible"
+            />
+            <div
+              v-show="isDescriptionVisible"
+              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              dir="auto"
+              v-html="displayTranslatedHtml(description)"
+            />
+          </div>
         </div>
 
         <div class="flex flex-wrap gap-2 text-xs">
@@ -328,7 +341,7 @@
             :disabled="isReviewFlagSaving"
             :label="t('Select all')"
             icon="checkbox-marked-outline"
-            type="black"
+            type="tertiary-alternative"
             @click="setAllReviewQuestions(true)"
           />
           <BaseButton
@@ -336,7 +349,7 @@
             :disabled="isReviewFlagSaving"
             :label="t('Unselect all')"
             icon="checkbox-blank-outline"
-            type="black"
+            type="tertiary-alternative"
             @click="setAllReviewQuestions(false)"
           />
           <BaseButton
@@ -409,8 +422,9 @@
         >
           <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div class="space-y-1">
-              <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                {{ questionNumberLabel(question, index) }} · {{ t(question.typeLabel) }}
+              <div class="exercise-question-label text-xs font-semibold uppercase tracking-wide text-gray-500">
+                {{ questionNumberLabel(question, index)
+                }}<template v-if="!settings.hideQuestionType"> · {{ t(question.typeLabel) }}</template>
               </div>
               <h2
                 v-if="!settings.hideQuestionTitle && (!isReadingQuestion(question) || isReadingComplete(question))"
@@ -987,9 +1001,40 @@
                   {{ t("Record answer") }}
                 </div>
                 <AudioRecorder
+                  :ref="(recorder) => setOralRecorder(question.id, recorder)"
+                  :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
                   :multiple="false"
+                  :pausable="true"
                   :show-recorded-audios="false"
                   @recorded-audio="onOralRecorded(question, $event)"
+                />
+                <div class="flex flex-wrap gap-2">
+                  <BaseButton
+                    :label="t('Recording help')"
+                    icon="information"
+                    size="small"
+                    type="primary-text"
+                    @click="isRecordingHelpVisible = true"
+                  />
+                  <BaseButton
+                    :label="t('Add text')"
+                    icon="edit"
+                    size="small"
+                    type="success-text"
+                    @click="answers[question.id].oralTextVisible = !answers[question.id].oralTextVisible"
+                  />
+                </div>
+              </div>
+
+              <div
+                v-if="answers[question.id]?.oralTextVisible"
+                class="rounded-lg border border-gray-20 bg-white p-3"
+              >
+                <BaseTinyEditor
+                  v-model="answers[question.id].oralText"
+                  :editor-id="`question_${question.id}_oral_text`"
+                  :full-page="false"
+                  :title="t('Add text')"
                 />
               </div>
 
@@ -1000,6 +1045,7 @@
                 <input
                   class="block w-full text-sm text-gray-700"
                   :name="`question_${question.id}_audio`"
+                  :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
                   type="file"
                   accept=".wav,.ogg,audio/wav,audio/ogg"
                   @change="onOralFileChange(question, $event)"
@@ -1690,7 +1736,7 @@
               query: getContextParams(),
             }"
             icon="format-list-bulleted"
-            type="black"
+            type="tertiary-alternative"
           />
         </div>
       </section>
@@ -1728,7 +1774,7 @@
           <BaseButton
             :disabled="isSubmittingQuestionFeedbackReport"
             :label="t('Cancel')"
-            type="black"
+            type="tertiary-alternative"
             @click="closeQuestionFeedbackReport"
           />
           <BaseButton
@@ -1864,7 +1910,7 @@
             :disabled="isCategoryReminderProceeding"
             :label="t('Go back')"
             icon="back"
-            type="black"
+            type="tertiary-alternative"
             @click="closeCategoryReminder"
           />
           <BaseButton
@@ -1880,7 +1926,7 @@
             :disabled="isCategoryReminderProceeding"
             :label="t('Select all')"
             icon="checkbox-marked-outline"
-            type="black"
+            type="tertiary-alternative"
             @click="setCategoryReminderQuestions(true)"
           />
           <BaseButton
@@ -1888,7 +1934,7 @@
             :disabled="isCategoryReminderProceeding"
             :label="t('Unselect all')"
             icon="checkbox-blank-outline"
-            type="black"
+            type="tertiary-alternative"
             @click="setCategoryReminderQuestions(false)"
           />
           <BaseButton
@@ -1899,6 +1945,29 @@
             @click="confirmCategoryReminder"
           />
         </div>
+      </template>
+    </BaseDialog>
+
+    <BaseDialog
+      v-model:is-visible="isRecordingHelpVisible"
+      :show-close-button="false"
+      :title="t('Recording help')"
+      header-icon="microphone"
+    >
+      <p class="text-sm text-gray-800">
+        {{
+          t(
+            "While recording, you can pause whenever you want. If you are not satisfied, register again. This will overwrite the previous version. Satisfied ? To send the recording to your teacher, click on “Stop recording” then select “End exercise”. The teacher will be able to listen to your recording and give you feedback! All your transmitted recordings can be viewed on the exercise home page.",
+          )
+        }}
+      </p>
+
+      <template #footer>
+        <BaseButton
+          :label="t('Close')"
+          type="tertiary-alternative"
+          @click="isRecordingHelpVisible = false"
+        />
       </template>
     </BaseDialog>
 
@@ -1920,7 +1989,7 @@
       <template #footer>
         <BaseButton
           :label="t('Close')"
-          type="black"
+          type="tertiary-alternative"
           @click="isZoomDialogVisible = false"
         />
       </template>
@@ -1936,6 +2005,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import AudioRecorder from "../../components/AudioRecorder.vue"
 import ExerciseFillBlanksRuntime from "./components/ExerciseFillBlanksRuntime.vue"
 import exerciseService from "../../services/exerciseService"
@@ -1947,9 +2017,11 @@ const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
+const isRecordingHelpVisible = ref(false)
 const errorMessage = ref("")
 const title = ref("")
 const description = ref("")
+const isDescriptionVisible = ref(false)
 const settings = ref({})
 const questions = ref([])
 const legacyUrls = ref({})
@@ -1960,6 +2032,7 @@ const canStartAttempt = ref(false)
 const canSubmit = ref(false)
 const usesLegacySubmit = ref(true)
 const answers = ref({})
+const oralRecorders = new Map()
 const activeAttempt = ref(null)
 const currentQuestionIndex = ref(0)
 const isStartingAttempt = ref(false)
@@ -2768,7 +2841,7 @@ function updateQuestionCountdown() {
 }
 
 async function handleQuestionTimeLimit() {
-  if (isAutoAdvancingTimedQuestion.value || isSavingAnswer.value || isFinishingAttempt.value) {
+  if (isTimeExpired.value || isAutoAdvancingTimedQuestion.value || isSavingAnswer.value || isFinishingAttempt.value) {
     return
   }
 
@@ -2776,8 +2849,11 @@ async function handleQuestionTimeLimit() {
   isAutoAdvancingTimedQuestion.value = true
   answerSaveMessage.value = t("Question time reached. Saving your answer.")
 
-  const saved = await saveVisibleAnswers({ afterFeedback: canMoveNext.value ? "next" : "finish" })
-  if (!saved || feedbackShownOnLastSave.value) {
+  const saved = await saveVisibleAnswers({
+    afterFeedback: canMoveNext.value ? "next" : "finish",
+    stopOralRecording: true,
+  })
+  if (!saved || feedbackShownOnLastSave.value || isTimeExpired.value) {
     isAutoAdvancingTimedQuestion.value = false
     return
   }
@@ -3122,6 +3198,18 @@ async function startAttempt() {
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
     if (response.success) {
+      if (response.attemptId && !response.usesLegacyRuntime && questions.value.some(isCalculatedQuestion)) {
+        const runtime = await exerciseService.getExerciseRuntime(
+          { ...getContextParams(), attemptId: response.attemptId },
+          exerciseId,
+        )
+        const calculatedById = new Map(
+          (runtime.questions || []).filter(isCalculatedQuestion).map((question) => [question.id, question.calculated]),
+        )
+        questions.value = questions.value.map((question) =>
+          calculatedById.has(question.id) ? { ...question, calculated: calculatedById.get(question.id) } : question,
+        )
+      }
       activeAttempt.value = response
       canSubmit.value = true === response.canFinish && true !== response.usesLegacyRuntime
       usesLegacySubmit.value = true === response.usesLegacyRuntime
@@ -3315,6 +3403,10 @@ async function saveVisibleAnswers(options = {}) {
 
   try {
     for (const question of saveTargets) {
+      if (options.stopOralRecording && isOralQuestion(question)) {
+        // The recorded-audio event must populate the draft before the multipart upload.
+        await oralRecorders.get(question.id)?.stop()
+      }
       await saveQuestionDraftAnswer(question, options.afterFeedback || "none")
     }
 
@@ -3494,7 +3586,10 @@ async function saveQuestionDraftAnswer(question, afterFeedback = "none", options
 
 async function saveUploadQuestionAnswer(question, exerciseId, attemptId, afterFeedback = "none", options = {}) {
   const questionAnswer = answers.value[question.id] || {}
-  if (!questionAnswer.uploadFile && !questionAnswer.oralFile) {
+  // The written text sent with the audio is saved on its own when it is the only change
+  const oralTextChanged =
+    isOralQuestion(question) && (questionAnswer.oralText || "") !== (questionAnswer.oralTextSaved || "")
+  if (!questionAnswer.uploadFile && !questionAnswer.oralFile && !oralTextChanged) {
     return null
   }
 
@@ -3504,7 +3599,12 @@ async function saveUploadQuestionAnswer(question, exerciseId, attemptId, afterFe
   formData.append("reviewLater", isQuestionMarkedForReview(question.id) ? "1" : "0")
   formData.append("navigationAction", afterFeedback)
   formData.append("confirmCategory", true === options.confirmCategory ? "1" : "0")
-  formData.append("file", questionAnswer.uploadFile || questionAnswer.oralFile)
+  if (questionAnswer.uploadFile || questionAnswer.oralFile) {
+    formData.append("file", questionAnswer.uploadFile || questionAnswer.oralFile)
+  }
+  if (isOralQuestion(question)) {
+    formData.append("answerText", questionAnswer.oralText || "")
+  }
 
   const response = await exerciseService.uploadExerciseRuntimeAnswer(
     formData,
@@ -3520,7 +3620,12 @@ async function saveUploadQuestionAnswer(question, exerciseId, attemptId, afterFe
     questionAnswer.oralFile = null
     questionAnswer.oralFileName = ""
     questionAnswer.oralPreviewUrl = ""
-    questionAnswer.uploadedFiles = Array.isArray(response.files) ? response.files : []
+    questionAnswer.oralTextSaved = questionAnswer.oralText || ""
+    if (Array.isArray(response.files) && response.files.length > 0) {
+      questionAnswer.uploadedFiles = response.files
+    } else if (!isOralQuestion(question)) {
+      questionAnswer.uploadedFiles = []
+    }
   }
 
   return response
@@ -3969,9 +4074,9 @@ function applySavedAnswer(question, rows) {
 
   if (isCalculatedQuestion(question)) {
     const [answerId, value] = parseSavedCalculatedAnswer(rows[0]?.answer || "")
-    questionAnswer.calculatedAnswerId =
-      answerId || question.calculated?.answerId || currentCalculatedVariation(question).id || null
-    questionAnswer.calculated = value
+    const assignedId = Number(question.calculated?.answerId || 0)
+    questionAnswer.calculatedAnswerId = assignedId || null
+    questionAnswer.calculated = !answerId || answerId === assignedId ? value : ""
     return
   }
 
@@ -4012,7 +4117,11 @@ function applySavedAnswer(question, rows) {
 
   if (isOralQuestion(question)) {
     const files = extractSavedAttemptFiles(rows)
-    questionAnswer.uploadedFiles = files.length > 0 ? files : rows.length > 0 ? [{ name: t("Uploaded audio") }] : []
+    questionAnswer.oralText = rows[0]?.answer || ""
+    questionAnswer.oralTextSaved = questionAnswer.oralText
+    questionAnswer.oralTextVisible = "" !== questionAnswer.oralText
+    questionAnswer.uploadedFiles =
+      files.length > 0 ? files : rows.length > 0 && !questionAnswer.oralText ? [{ name: t("Uploaded audio") }] : []
   }
 }
 
@@ -4093,7 +4202,7 @@ function initializeAnswerState() {
       draggableOrder: draggableInitialOrder(question),
       dropdown: [],
       calculated: "",
-      calculatedAnswerId: currentCalculatedVariation(question).id || question.calculated?.answerId || null,
+      calculatedAnswerId: question.calculated?.answerId || null,
       text: "",
       uploadFile: null,
       uploadFileName: "",
@@ -4105,6 +4214,9 @@ function initializeAnswerState() {
       oralFile: null,
       oralFileName: "",
       oralPreviewUrl: "",
+      oralText: "",
+      oralTextSaved: "",
+      oralTextVisible: false,
       annotationMode: "path",
       annotationPaths: [[]],
       annotationTexts: [],
@@ -4198,6 +4310,14 @@ function onUploadAnswerFileChange(question, event) {
 
   questionAnswer.uploadFile = file
   questionAnswer.uploadFileName = file?.name || ""
+}
+
+function setOralRecorder(questionId, recorder) {
+  if (recorder) {
+    oralRecorders.set(questionId, recorder)
+  } else {
+    oralRecorders.delete(questionId)
+  }
 }
 
 function onOralRecorded(question, audioBlob) {
@@ -5181,12 +5301,27 @@ function isPageBreak(question) {
   return Number(question.type) === 31
 }
 
+// The default options are stored with their English title, which the legacy page translated
+function translateOptionTitle(title) {
+  switch (title) {
+    case "True":
+      return t("True")
+    case "False":
+      return t("False")
+    case "Don't know":
+    case "DoubtScore":
+      return t("Don't know")
+    default:
+      return title
+  }
+}
+
 function trueFalseOptions(question) {
   if (Array.isArray(question.trueFalseOptions) && question.trueFalseOptions.length > 0) {
     return question.trueFalseOptions.map((option) => ({
       value: Number(option.id || option.position),
       position: Number(option.position || 0),
-      label: displayText(option.title),
+      label: translateOptionTitle(displayText(option.title)),
     }))
   }
 

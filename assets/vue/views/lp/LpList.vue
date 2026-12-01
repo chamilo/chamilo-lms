@@ -10,7 +10,7 @@
         icon="dots-vertical"
         only-icon
         popup-identifier="lp-list-tmenu"
-        type="black"
+        type="tertiary-alternative"
         @click="mLpList.toggle($event)"
       />
       <BaseMenu
@@ -18,6 +18,14 @@
         id="lp-list-tmenu"
         ref="mLpList"
         :model="mItems"
+      />
+      <BaseButton
+        v-if="!loading && !canEdit && completionNotification.visible"
+        :label="t('I have finished the lessons, notify the teacher')"
+        :disabled="!completionNotification.canSend || notificationBusy || notificationSent"
+        :is-loading="notificationBusy"
+        type="primary"
+        @click="notifyTeacher"
       />
     </SectionHeader>
 
@@ -193,6 +201,10 @@ const securityStore = useSecurityStore()
 const { showErrorNotification, showSuccessNotification } = useNotification()
 
 const loading = ref(true)
+const completionNotification = ref({ visible: false, canSend: false })
+const notificationBusy = ref(false)
+const sentNotificationContext = ref("")
+const notificationSent = computed(() => sentNotificationContext.value === JSON.stringify(completionQuery()))
 const layoutBusy = ref(false)
 const layoutSaveQueued = ref(false)
 
@@ -239,8 +251,6 @@ function syncCStudioCreateButtonVisibility() {
 
 const mLpList = ref(null)
 const mItems = computed(() => {
-  const ctx = legacyContext.value
-
   if (!canEdit.value) {
     return []
   }
@@ -297,44 +307,6 @@ const legacyContext = computed(() => {
     origin,
   }
 })
-
-function exposeLegacyCidContext() {
-  const query = new URLSearchParams()
-
-  if (legacyContext.value.cid) {
-    query.set("cid", legacyContext.value.cid)
-  }
-
-  if (legacyContext.value.sid) {
-    query.set("sid", legacyContext.value.sid)
-  }
-
-  if (legacyContext.value.gid) {
-    query.set("gid", legacyContext.value.gid)
-  }
-
-  if (legacyContext.value.gradebook) {
-    query.set("gradebook", legacyContext.value.gradebook)
-  }
-
-  const queryParams = query.toString()
-
-  try {
-    const currentCidReq = window.chamiloCidReq
-
-    if (currentCidReq && typeof currentCidReq === "object") {
-      currentCidReq.queryParams = queryParams
-
-      return
-    }
-
-    window.chamiloCidReq = {
-      queryParams,
-    }
-  } catch (error) {
-    console.warn("Unable to expose legacy course context.", error)
-  }
-}
 
 const canCopy = computed(
   () =>
@@ -709,8 +681,40 @@ const withCidSid = (url) => {
   return path + (qs ? `?${qs}` : "") + (hash ? `#${hash}` : "")
 }
 
+const completionQuery = () => ({
+  cid: legacyContext.value.cid,
+  sid: legacyContext.value.sid,
+  gid: legacyContext.value.gid,
+})
+
+async function notifyTeacher() {
+  if (notificationBusy.value || notificationSent.value || !completionNotification.value.canSend) {
+    return
+  }
+
+  notificationBusy.value = true
+  try {
+    const query = completionQuery()
+    await lpService.sendCompletionNotification(query)
+    sentNotificationContext.value = JSON.stringify(query)
+    showSuccessNotification(t("Message Sent"))
+  } catch (error) {
+    const status = error?.response?.status
+    if (422 === status) {
+      showErrorNotification(t("No teacher is available to receive the notification."))
+    } else if (409 === status) {
+      showErrorNotification(t("Complete all learning paths before notifying the teacher."))
+    } else {
+      showErrorNotification(t("An unexpected error occurred. Please try again later."))
+    }
+  } finally {
+    notificationBusy.value = false
+  }
+}
+
 const load = async (notifyOnError = true) => {
   loading.value = true
+  completionNotification.value = { visible: false, canSend: false }
   let firstError = null
 
   try {
@@ -760,6 +764,14 @@ const load = async (notifyOnError = true) => {
 
     await loadVisibilityFor(items.value.map((lp) => lp.iid))
     syncLayoutFromServer()
+
+    if (!canEdit.value) {
+      try {
+        completionNotification.value = await lpService.getCompletionNotification(completionQuery())
+      } catch {
+        // The optional notification must not prevent the learning-path list from loading.
+      }
+    }
   } catch (error) {
     firstError ??= error
   } finally {
@@ -776,18 +788,12 @@ const load = async (notifyOnError = true) => {
 }
 
 onMounted(async () => {
-  exposeLegacyCidContext()
   await load()
 
   await nextTick()
 
-  exposeLegacyCidContext()
   document.dispatchEvent(new CustomEvent(LP_LIST_LOADED))
   syncCStudioCreateButtonVisibility()
-})
-
-watch(legacyContext, () => {
-  exposeLegacyCidContext()
 })
 
 /**

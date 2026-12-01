@@ -33,12 +33,20 @@ class Ims2Question extends Question
         switch ($this->type) {
             case TF:
             case MCUA:
+            case UNIQUE_ANSWER_NO_OPTION:
             case MCMA:
+            case MULTIPLE_ANSWER_COMBINATION:
+            case MULTIPLE_ANSWER_DROPDOWN:
                 $answer = new ImsAnswerMultipleChoice($questionId);
                 break;
 
             case FIB:
                 $answer = new ImsAnswerFillInBlanks($questionId);
+                break;
+
+            case DRAGGABLE:
+                require_once __DIR__.'/ImsAnswerOrdering.php';
+                $answer = new ImsAnswerOrdering($questionId);
                 break;
 
             case MATCHING:

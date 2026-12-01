@@ -191,7 +191,7 @@ if (!empty($details)) {
         }
     } elseif ('teacher_details' === $origin) {
         $this_section = SECTION_TRACKING;
-        $interbreadcrumb[] = ['url' => api_get_path(WEB_PATH).'reporting', 'name' => get_lang('Reporting')];
+        $interbreadcrumb[] = ['url' => '/reporting', 'name' => get_lang('Reporting')];
         $interbreadcrumb[] = ['url' => 'teachers.php', 'name' => get_lang('Trainers')];
         $nameTools = $completeName;
     } else {
@@ -1148,23 +1148,6 @@ foreach ($studentBossList as $boss) {
     }
 }
 $userInfoExtra['boss_list'] = $bossList;
-
-if (!empty($courseCode)) {
-    $userInfoExtra['url_access'] = Display::url(
-        get_lang('See accesses'),
-        'access_details.php?'
-        .http_build_query(
-            [
-                'student' => $studentId,
-                'course' => $courseCode,
-                'origin' => $origin,
-                'cid' => $courseId,
-                'sid' => $sessionId,
-            ]
-        ),
-        ['class' => 'btn btn--plain']
-    );
-}
 
 // Display timezone if the user selected one and if the admin allows the use of user's timezone
 $timezone = null;

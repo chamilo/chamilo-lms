@@ -11,6 +11,7 @@ use Category;
 use Chamilo\CoreBundle\Controller\LegalAgreementController;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\Session;
@@ -33,9 +34,13 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Types;
+use SessionManager;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Throwable;
+use Tracking;
+use UserManager;
 
 use const PATHINFO_FILENAME;
 use const PHP_QUERY_RFC3986;
@@ -783,6 +788,7 @@ final readonly class GlobalReportingSectionQueryService
                         SELECT SUM('.$this->sessionTimeLimit->sql('login.login_date', 'COALESCE(login.logout_date, login.login_date)').')
                           FROM track_e_login login
                          WHERE login.login_user_id = usr.id
+                           AND (login.access_url_id = :loginUrlId OR login.access_url_id IS NULL)
                     ), 0) AS timeSeconds
                FROM user usr
               WHERE '.implode(' AND ', $where).'
@@ -790,11 +796,13 @@ final readonly class GlobalReportingSectionQueryService
               LIMIT :limit OFFSET :offset',
             [
                 ...$parameters,
+                'loginUrlId' => $context->accessUrlId,
                 'limit' => $filters['itemsPerPage'],
                 'offset' => $filters['offset'],
             ],
             [
                 ...$types,
+                'loginUrlId' => Types::INTEGER,
                 'limit' => Types::INTEGER,
                 'offset' => Types::INTEGER,
             ],
@@ -1053,12 +1061,74 @@ final readonly class GlobalReportingSectionQueryService
                     'lastLogin' => $user['lastLogin'],
                 ],
                 'isSelfProgress' => true,
+                'careers' => $this->myProgressCareers($context, $userId),
                 'selectedCourse' => $selectedCourse,
                 'supportsKeyword' => true,
                 'canExportCsv' => true,
                 'canExportXlsx' => true,
             ],
         );
+    }
+
+    /**
+     * Careers of the user, as the legacy my_progress.php listed them. The diagram is identified by the
+     * external career id when the platform says so, and a career without one has no diagram.
+     *
+     * @return array<int, array{id: int, title: string, diagramUrl: ?string}>
+     */
+    private function myProgressCareers(GlobalReportingContext $context, int $userId): array
+    {
+        if (!$this->getBooleanSetting($context, 'allow_career_users')
+            || !$this->hasTables(['user_career', 'career'])
+        ) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT career.id, career.title
+               FROM user_career
+               INNER JOIN career ON career.id = user_career.career_id
+              WHERE user_career.user_id = :userId
+           ORDER BY user_career.created_at ASC, user_career.id ASC',
+            ['userId' => $userId],
+        );
+
+        $useExternalId = $this->getBooleanSetting($context, 'use_career_external_id_as_identifier_in_diagrams');
+        $externalIds = [];
+        // DESC so that the oldest value wins, like ExtraFieldValue::get_values_by_handler_and_field_variable().
+        if ([] !== $rows && $useExternalId) {
+            $externalIds = $this->connection->fetchAllKeyValue(
+                'SELECT field_value.item_id, field_value.field_value
+                   FROM extra_field_values field_value
+                   INNER JOIN extra_field field ON field.id = field_value.field_id
+                  WHERE field.variable = :variable
+                    AND field.item_type = :itemType
+                    AND field_value.item_id IN (:careerIds)
+               ORDER BY field_value.id DESC',
+                [
+                    'variable' => 'external_career_id',
+                    'itemType' => ExtraField::CAREER_FIELD_TYPE,
+                    'careerIds' => array_map(static fn (array $row): int => (int) $row['id'], $rows),
+                ],
+                ['careerIds' => ArrayParameterType::INTEGER],
+            );
+        }
+
+        $careers = [];
+        foreach ($rows as $row) {
+            $careerId = (int) $row['id'];
+            $identifier = $useExternalId ? (string) ($externalIds[$careerId] ?? '') : (string) $careerId;
+
+            $careers[] = [
+                'id' => $careerId,
+                'title' => (string) $row['title'],
+                'diagramUrl' => '' === $identifier
+                    ? null
+                    : '/main/user/career_diagram.php?'.http_build_query(['career_id' => $identifier]),
+            ];
+        }
+
+        return $careers;
     }
 
     private function getLearnerDetail(
@@ -1078,7 +1148,6 @@ final readonly class GlobalReportingSectionQueryService
                     lastname,
                     username,
                     email,
-                    phone,
                     timezone,
                     status,
                     active,
@@ -1117,13 +1186,12 @@ final readonly class GlobalReportingSectionQueryService
         // As in the legacy page, only administrators, human resources managers, student bosses and
         // session administrators see every subscription; a teacher, tutor or coach sees the courses
         // and sessions they follow. A course teacher also follows that course inside sessions.
-        if (
-            !$context->isAdministrator
-            && !$context->isHumanResourcesManager
-            && !$context->isStudentBoss
-            && !$context->isSessionAdministrator
-            && $context->currentUserId() !== $userId
-        ) {
+        $hasWideScope = $context->isAdministrator
+            || $context->isHumanResourcesManager
+            || $context->isStudentBoss
+            || $context->isSessionAdministrator
+            || $context->currentUserId() === $userId;
+        if (!$hasWideScope) {
             $detailWhere[] = '(
                 EXISTS (
                     SELECT 1
@@ -1269,9 +1337,22 @@ final readonly class GlobalReportingSectionQueryService
             $detailTypes,
         );
 
+        $subscriptionColumnEnabled = $this->getBooleanSetting($context, 'display_session_subscription_column');
+        $theoreticalTimeEnabled = $this->getBooleanSetting($context, 'display_theoretical_time');
+        $managedSessionIds = [];
+        if ($subscriptionColumnEnabled && 0 === (int) $filters['courseId']) {
+            $managedSessionIds = $this->getLearnerManagedSessionIds($userId, $sessionFilter);
+            $rows = $this->addUnsubscribedSessionCourses($userId, $rows, $managedSessionIds);
+        }
+        $theoreticalMinutes = $theoreticalTimeEnabled
+            ? $this->getTheoreticalMinutes(array_map(static fn (array $row): int => (int) $row['id'], $rows))
+            : [];
+
         $totalTime = 0;
         $progressSum = 0.0;
+        $subscribedCount = 0;
         foreach ($rows as &$row) {
+            $row['subscribed'] = (bool) ($row['subscribed'] ?? true);
             $row['id'] = (int) $row['id'];
             $row['resourceNodeId'] = (int) ($row['resourceNodeId'] ?? 0);
             $row['sessionId'] = (int) $row['sessionId'];
@@ -1283,13 +1364,26 @@ final readonly class GlobalReportingSectionQueryService
             $row['assignments'] = (int) $row['assignments'];
             $row['forumPosts'] = (int) $row['forumPosts'];
             $row['sessionTitle'] = null === $row['sessionTitle'] ? null : (string) $row['sessionTitle'];
-            $row += $this->getLearnerAttendanceAndGradebook($userId, $row['id'], $row['sessionId']);
+            $row += $row['subscribed']
+                ? $this->getLearnerAttendanceAndGradebook($userId, $row['id'], $row['sessionId'])
+                : ['attendanceFaults' => 0.0, 'attendanceTotal' => 0.0, 'gradebookScore' => 0.0, 'gradebookMax' => 0.0];
             $row['absences'] = $this->formatFraction($row['attendanceFaults'], $row['attendanceTotal']);
             $row['gradebook'] = $this->formatFraction($row['gradebookScore'], $row['gradebookMax']);
-            $totalTime += $row['timeSeconds'];
-            $progressSum += $row['learningPathProgress'];
+            if ($theoreticalTimeEnabled) {
+                $row['theoreticalMinutes'] = $theoreticalMinutes[$row['id']] ?? 0.0;
+                $row['theoreticalTime'] = $this->formatMinutes($row['theoreticalMinutes']);
+            }
+            if ($row['subscribed']) {
+                $totalTime += $row['timeSeconds'];
+                $progressSum += $row['learningPathProgress'];
+                $subscribedCount++;
+            }
         }
         unset($row);
+
+        if ($filters['timeReport']) {
+            return $this->getLearnerTimeReport($context, $user, $rows, $hasWideScope, $filters);
+        }
 
         $platformConnections = $this->getLearnerPlatformConnections($userId, $context->accessUrlId);
         $fullName = trim((string) $user['firstname'].' '.(string) $user['lastname']);
@@ -1342,22 +1436,30 @@ final readonly class GlobalReportingSectionQueryService
         }
 
         $skills = $this->getLearnerSkills($context, $userId);
+        $subscriptionBlocks = $this->getLearnerSubscriptionBlocks($rows, $managedSessionIds);
+        $columns = [
+            ['key' => 'sessionTitle', 'label' => 'Session', 'type' => 'text'],
+            ['key' => 'title', 'label' => 'Course', 'type' => 'text'],
+            ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
+            ['key' => 'learningPathProgress', 'label' => 'Progress', 'type' => 'percent'],
+            ['key' => 'score', 'label' => 'Score', 'type' => 'percent'],
+        ];
+        if ($theoreticalTimeEnabled) {
+            $columns[] = ['key' => 'theoreticalTime', 'label' => 'Theoretical time', 'type' => 'text'];
+        }
+        if ($subscriptionColumnEnabled) {
+            $columns[] = ['key' => 'subscribed', 'label' => 'Subscription', 'type' => 'boolean'];
+        }
+        $columns[] = ['key' => 'absences', 'label' => 'Absences', 'type' => 'text'];
+        $columns[] = ['key' => 'gradebook', 'label' => 'Gradebooks', 'type' => 'text'];
+        $columns[] = ['key' => 'details', 'label' => 'Details', 'type' => 'course-reporting-detail'];
 
         return $this->result(
             $filters,
             $selfProgress ? 'View my progress' : 'Learner details',
             $courseCount,
             [],
-            [
-                ['key' => 'sessionTitle', 'label' => 'Session', 'type' => 'text'],
-                ['key' => 'title', 'label' => 'Course', 'type' => 'text'],
-                ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
-                ['key' => 'learningPathProgress', 'label' => 'Progress', 'type' => 'percent'],
-                ['key' => 'score', 'label' => 'Score', 'type' => 'percent'],
-                ['key' => 'absences', 'label' => 'Absences', 'type' => 'text'],
-                ['key' => 'gradebook', 'label' => 'Gradebooks', 'type' => 'text'],
-                ['key' => 'details', 'label' => 'Details', 'type' => 'course-reporting-detail'],
-            ],
+            $columns,
             $rows,
             $courseDetailSections,
             [
@@ -1368,7 +1470,7 @@ final readonly class GlobalReportingSectionQueryService
                     'lastname' => (string) $user['lastname'],
                     'fullName' => $fullName,
                     'username' => (string) $user['username'],
-                    'phone' => (string) ($user['phone'] ?? ''),
+                    'phone' => $targetUser instanceof User ? (string) ($targetUser->getPhone() ?? '') : '',
                     'timezone' => $showTimezone ? (string) ($user['timezone'] ?? '') : '',
                     'status' => $this->statusLabel((int) $user['status']),
                     'active' => 1 === (int) $user['active'],
@@ -1379,7 +1481,13 @@ final readonly class GlobalReportingSectionQueryService
                     ...($context->showEmailAddresses ? ['email' => (string) $user['email']] : []),
                 ],
                 'course' => $courseDetail,
-                'subscriptions' => $this->getLearnerSubscriptionBlocks($rows),
+                'subscriptions' => $subscriptionBlocks,
+                'synthesis' => $this->getBooleanSetting($context, 'improve_tracking_in_mystudent_php')
+                    && 0 === (int) $filters['courseId']
+                    && null === $filters['subscriptionSessionId']
+                    ? $this->getLearnerSynthesis($context, $userId, $rows, $subscriptionBlocks, $hasWideScope)
+                    : null,
+                'displayTheoreticalTime' => $theoreticalTimeEnabled,
                 'classes' => $this->getLearnerClasses($userId, $context->accessUrlId),
                 'messages' => $this->getBooleanSetting($context, 'private_messages_about_user')
                     && $context->currentUserId() !== $userId
@@ -1415,9 +1523,9 @@ final readonly class GlobalReportingSectionQueryService
                         : null,
                 ],
                 'totals' => [
-                    'courses' => $courseCount,
+                    'courses' => $subscribedCount,
                     'timeSeconds' => $totalTime,
-                    'progress' => $courseCount > 0 ? round($progressSum / $courseCount, 2) : 0,
+                    'progress' => $subscribedCount > 0 ? round($progressSum / $subscribedCount, 2) : 0,
                 ],
                 'supportsKeyword' => false,
                 'canExportCsv' => true,
@@ -1466,13 +1574,16 @@ final readonly class GlobalReportingSectionQueryService
 
     /**
      * The direct courses (session 0) then each session, with the totals the legacy page showed under each table.
+     * The totals only count the courses the learner is subscribed to.
      *
      * @param array<int, array<string, mixed>> $rows
+     * @param int[]                            $managedSessionIds sessions whose subscriptions the user manages
      *
      * @return array<int, array<string, mixed>>
      */
-    private function getLearnerSubscriptionBlocks(array $rows): array
+    private function getLearnerSubscriptionBlocks(array $rows, array $managedSessionIds = []): array
     {
+        $sumKeys = ['timeSeconds', 'learningPathProgress', 'score', 'attendanceFaults', 'attendanceTotal', 'gradebookScore', 'gradebookMax'];
         $blocks = [];
         foreach ($rows as $row) {
             $sessionId = (int) $row['sessionId'];
@@ -1482,37 +1593,442 @@ final readonly class GlobalReportingSectionQueryService
                     'title' => $row['sessionTitle'],
                     'accessStartDate' => $row['sessionAccessStartDate'],
                     'accessEndDate' => $row['sessionAccessEndDate'],
-                    'totals' => [
-                        'courses' => 0,
-                        'timeSeconds' => 0,
-                        'learningPathProgress' => 0.0,
-                        'score' => 0.0,
-                        'attendanceFaults' => 0.0,
-                        'attendanceTotal' => 0.0,
-                        'gradebookScore' => 0.0,
-                        'gradebookMax' => 0.0,
-                    ],
+                    'canManageSubscriptions' => \in_array($sessionId, $managedSessionIds, true),
+                    'totals' => array_fill_keys($sumKeys, 0) + ['courses' => 0, 'theoreticalMinutes' => 0.0],
                 ];
+            }
+            if (!($row['subscribed'] ?? true)) {
+                continue;
             }
 
             $totals = $blocks[$sessionId]['totals'];
             $totals['courses']++;
-            foreach (['timeSeconds', 'learningPathProgress', 'score', 'attendanceFaults', 'attendanceTotal', 'gradebookScore', 'gradebookMax'] as $key) {
+            foreach ($sumKeys as $key) {
                 $totals[$key] += $row[$key];
             }
+            $totals['theoreticalMinutes'] += (float) ($row['theoreticalMinutes'] ?? 0);
             $blocks[$sessionId]['totals'] = $totals;
         }
 
         foreach ($blocks as $sessionId => $block) {
             $totals = $block['totals'];
-            $totals['learningPathProgress'] = round($totals['learningPathProgress'] / $totals['courses'], 2);
-            $totals['score'] = round($totals['score'] / $totals['courses'], 2);
-            $totals['absences'] = $this->formatFraction($totals['attendanceFaults'], $totals['attendanceTotal']);
-            $totals['gradebook'] = $this->formatFraction($totals['gradebookScore'], $totals['gradebookMax']);
+            $courses = max(1, $totals['courses']);
+            $totals['learningPathProgress'] = round($totals['learningPathProgress'] / $courses, 2);
+            $totals['score'] = round($totals['score'] / $courses, 2);
+            $totals['absences'] = $this->formatFraction((float) $totals['attendanceFaults'], (float) $totals['attendanceTotal']);
+            $totals['gradebook'] = $this->formatFraction((float) $totals['gradebookScore'], (float) $totals['gradebookMax']);
+            $totals['theoreticalTime'] = $this->formatMinutes($totals['theoreticalMinutes']);
             $blocks[$sessionId]['totals'] = $totals;
         }
 
         return array_values($blocks);
+    }
+
+    /**
+     * The sessions where the learner is a student and whose subscriptions the current user may manage.
+     *
+     * @return int[]
+     */
+    private function getLearnerManagedSessionIds(int $userId, ?int $sessionFilter): array
+    {
+        if (0 === $sessionFilter) {
+            return [];
+        }
+
+        $sql = 'SELECT DISTINCT session_id
+                  FROM session_rel_user
+                 WHERE user_id = :userId
+                   AND relation_type = :student';
+        $parameters = ['userId' => $userId, 'student' => Session::STUDENT];
+        if (null !== $sessionFilter) {
+            $sql .= ' AND session_id = :sessionId';
+            $parameters['sessionId'] = $sessionFilter;
+        }
+        $sessionIds = $this->fetchIntegerColumn($sql, $parameters);
+
+        return array_values(array_filter(
+            $sessionIds,
+            static fn (int $sessionId): bool => SessionManager::canManageSessionId($sessionId),
+        ));
+    }
+
+    /**
+     * Adds the courses of the managed sessions that the learner is not subscribed to, with empty figures, and lists
+     * the courses of those sessions in the order of the session.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @param int[]                            $managedSessionIds
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function addUnsubscribedSessionCourses(int $userId, array $rows, array $managedSessionIds): array
+    {
+        if ([] === $managedSessionIds) {
+            return $rows;
+        }
+
+        // A subscribed course that the user cannot see is in no row: it must not come back as not subscribed.
+        $sessionCourses = $this->connection->fetchAllAssociative(
+            'SELECT session_course.session_id AS sessionId,
+                    course.id,
+                    course.resource_node_id AS resourceNodeId,
+                    course.code,
+                    course.title,
+                    session.title AS sessionTitle,
+                    session.access_start_date AS sessionAccessStartDate,
+                    session.access_end_date AS sessionAccessEndDate,
+                    EXISTS (
+                        SELECT 1
+                          FROM session_rel_course_rel_user subscription
+                         WHERE subscription.session_id = session_course.session_id
+                           AND subscription.c_id = course.id
+                           AND subscription.user_id = :userId
+                    ) AS subscribed
+               FROM session_rel_course session_course
+               INNER JOIN course ON course.id = session_course.c_id
+               INNER JOIN session ON session.id = session_course.session_id
+              WHERE session_course.session_id IN (:sessionIds)
+           ORDER BY session_course.session_id ASC, session_course.position ASC, course.title ASC',
+            ['userId' => $userId, 'sessionIds' => $managedSessionIds],
+            ['userId' => Types::INTEGER, 'sessionIds' => ArrayParameterType::INTEGER],
+        );
+
+        $groups = [];
+        foreach ($rows as $row) {
+            $groups[(int) $row['sessionId']][(int) $row['id']] = $row;
+        }
+        $ordered = [];
+        foreach ($sessionCourses as $course) {
+            $sessionId = (int) $course['sessionId'];
+            $courseId = (int) $course['id'];
+            if (isset($groups[$sessionId][$courseId])) {
+                $ordered[$sessionId][] = $groups[$sessionId][$courseId];
+
+                continue;
+            }
+            if (1 === (int) $course['subscribed']) {
+                continue;
+            }
+            $ordered[$sessionId][] = [
+                'id' => $courseId,
+                'resourceNodeId' => $course['resourceNodeId'],
+                'code' => $course['code'],
+                'title' => $course['title'],
+                'sessionId' => $sessionId,
+                'sessionTitle' => $course['sessionTitle'],
+                'sessionAccessStartDate' => $course['sessionAccessStartDate'],
+                'sessionAccessEndDate' => $course['sessionAccessEndDate'],
+                'subscriptionProgress' => 0,
+                'timeSeconds' => 0,
+                'firstAccess' => null,
+                'lastAccess' => null,
+                'learningPathProgress' => 0,
+                'score' => 0,
+                'attempts' => 0,
+                'assignments' => 0,
+                'forumPosts' => 0,
+                'subscribed' => false,
+            ];
+        }
+        foreach ($ordered as $sessionId => $sessionRows) {
+            $groups[$sessionId] = $sessionRows;
+        }
+        ksort($groups);
+
+        return array_merge(...array_map('array_values', array_values($groups)));
+    }
+
+    /**
+     * The "theoretical_time" course extra field, in minutes.
+     *
+     * @param int[] $courseIds
+     *
+     * @return array<int, float>
+     */
+    private function getTheoreticalMinutes(array $courseIds): array
+    {
+        if ([] === $courseIds) {
+            return [];
+        }
+
+        $values = $this->connection->fetchAllKeyValue(
+            'SELECT field_value.item_id, field_value.field_value
+               FROM extra_field_values field_value
+               INNER JOIN extra_field field ON field.id = field_value.field_id
+              WHERE field.variable = :variable
+                AND field.item_type = :itemType
+                AND field_value.item_id IN (:courseIds)',
+            ['variable' => 'theoretical_time', 'itemType' => ExtraField::COURSE_FIELD_TYPE, 'courseIds' => array_values(array_unique($courseIds))],
+            ['itemType' => Types::INTEGER, 'courseIds' => ArrayParameterType::INTEGER],
+        );
+
+        $minutes = [];
+        foreach ($values as $courseId => $value) {
+            if (is_numeric($value)) {
+                $minutes[(int) $courseId] = max(0.0, (float) $value);
+            }
+        }
+
+        return $minutes;
+    }
+
+    private function formatMinutes(float $minutes): string
+    {
+        $minutes = (int) $minutes;
+
+        return \sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+    }
+
+    /**
+     * The "Synthesis" block of the legacy page (tracking.improve_tracking_in_mystudent_php): the progress in each
+     * session, the time spent in courses last week with its connections, and the time spent in each of the 52 weeks
+     * before the current one, the most recent first. A connection counts in a week when it starts and ends in it.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @param array<int, array<string, mixed>> $subscriptionBlocks
+     *
+     * @return array<string, mixed>
+     */
+    private function getLearnerSynthesis(
+        GlobalReportingContext $context,
+        int $userId,
+        array $rows,
+        array $subscriptionBlocks,
+        bool $hasWideScope,
+    ): array {
+        $sessions = [];
+        foreach ($subscriptionBlocks as $block) {
+            if ((int) $block['sessionId'] > 0) {
+                $sessions[] = [
+                    'sessionId' => (int) $block['sessionId'],
+                    'title' => (string) $block['title'],
+                    'progress' => (float) $block['totals']['learningPathProgress'],
+                ];
+            }
+        }
+        $averageProgress = [] === $sessions
+            ? 0
+            : round(array_sum(array_column($sessions, 'progress')) / \count($sessions), 2);
+
+        $weeks = $this->getPreviousWeeks($context, 52);
+        $connections = $this->getLearnerCourseConnections(
+            $context,
+            $userId,
+            $weeks[\count($weeks) - 1]['startUtc'],
+            $weeks[0]['endUtc'],
+            $hasWideScope ? null : $rows,
+        );
+        $lastWeekConnections = [];
+        foreach ($connections as $connection) {
+            foreach ($weeks as $index => $week) {
+                if ($connection['loginUtc'] < $week['startUtc'] || $connection['loginUtc'] > $week['endUtc']) {
+                    continue;
+                }
+                if ($connection['logoutUtc'] <= $week['endUtc']) {
+                    $weeks[$index]['timeSeconds'] += $connection['timeSeconds'];
+                    if (0 === $index) {
+                        $lastWeekConnections[] = $connection;
+                    }
+                }
+
+                break;
+            }
+        }
+
+        return [
+            'averageProgress' => $averageProgress,
+            'sessions' => $sessions,
+            'lastWeek' => [
+                'start' => $weeks[0]['start'],
+                'end' => $weeks[0]['end'],
+                'timeSeconds' => $weeks[0]['timeSeconds'],
+                'connections' => array_map(
+                    static fn (array $connection): array => array_diff_key($connection, ['loginUtc' => 0, 'logoutUtc' => 0]),
+                    $lastWeekConnections,
+                ),
+            ],
+            'weeks' => array_map(
+                static fn (array $week): array => ['label' => $week['label'], 'timeSeconds' => $week['timeSeconds']],
+                $weeks,
+            ),
+        ];
+    }
+
+    /**
+     * The connections of last week, for the export of the "Time spent in courses last week" detail.
+     *
+     * @param array<string, mixed>             $user
+     * @param array<int, array<string, mixed>> $rows
+     * @param array<string, mixed>             $filters
+     *
+     * @return array<string, mixed>
+     */
+    private function getLearnerTimeReport(
+        GlobalReportingContext $context,
+        array $user,
+        array $rows,
+        bool $hasWideScope,
+        array $filters,
+    ): array {
+        if (!$this->getBooleanSetting($context, 'improve_tracking_in_mystudent_php')) {
+            throw new AccessDeniedHttpException('The time report is disabled.');
+        }
+
+        $week = $this->getPreviousWeeks($context, 1)[0];
+        $items = [];
+        foreach ($this->getLearnerCourseConnections(
+            $context,
+            (int) $user['id'],
+            $week['startUtc'],
+            $week['endUtc'],
+            $hasWideScope ? null : $rows,
+        ) as $connection) {
+            $items[] = [
+                'lastname' => (string) $user['lastname'],
+                'firstname' => (string) $user['firstname'],
+            ] + $connection;
+        }
+
+        return $this->result(
+            $filters,
+            'Time report',
+            \count($items),
+            [],
+            [
+                ['key' => 'lastname', 'label' => 'Last name', 'type' => 'text'],
+                ['key' => 'firstname', 'label' => 'First name', 'type' => 'text'],
+                ['key' => 'sessionTitle', 'label' => 'Session name', 'type' => 'text'],
+                ['key' => 'courseTitle', 'label' => 'Course name', 'type' => 'text'],
+                ['key' => 'loginDate', 'label' => 'Starting access date', 'type' => 'text'],
+                ['key' => 'logoutDate', 'label' => 'Ending access date', 'type' => 'text'],
+                ['key' => 'timeSeconds', 'label' => 'Time spent', 'type' => 'duration'],
+            ],
+            $items,
+            [],
+            ['canExportCsv' => true, 'canExportXlsx' => true],
+        );
+    }
+
+    /**
+     * The weeks (Monday to Sunday, in the time zone of the current user) before the current one, the most recent
+     * first, with their limits in UTC.
+     *
+     * @return array<int, array{label: string, start: string, end: string, startUtc: string, endUtc: string, timeSeconds: int}>
+     */
+    private function getPreviousWeeks(GlobalReportingContext $context, int $count): array
+    {
+        $utc = new DateTimeZone('UTC');
+        $currentMonday = new DateTimeImmutable('monday this week', $this->getViewerTimezone($context));
+        $weeks = [];
+        for ($i = 1; $i <= $count; $i++) {
+            $start = $currentMonday->modify('-'.$i.' week');
+            $end = $start->modify('+6 days')->setTime(23, 59, 59);
+            $weeks[] = [
+                // The ISO year, which differs from the calendar year in the first and last days of a year.
+                'label' => $start->format('o - W'),
+                'start' => $start->format('Y-m-d'),
+                'end' => $end->format('Y-m-d'),
+                'startUtc' => $start->setTimezone($utc)->format('Y-m-d H:i:s'),
+                'endUtc' => $end->setTimezone($utc)->format('Y-m-d H:i:s'),
+                'timeSeconds' => 0,
+            ];
+        }
+
+        return $weeks;
+    }
+
+    /**
+     * The course connections of a learner that start and end between two UTC dates, oldest first. Without wide scope,
+     * only the connections in the courses and sessions of $scopeRows count.
+     *
+     * @param array<int, array<string, mixed>>|null $scopeRows
+     *
+     * @return array<int, array{sessionId: int, courseId: int, sessionTitle: string, courseTitle: string, loginUtc: string, logoutUtc: string, loginDate: string, logoutDate: string, timeSeconds: int}>
+     */
+    private function getLearnerCourseConnections(
+        GlobalReportingContext $context,
+        int $userId,
+        string $startUtc,
+        string $endUtc,
+        ?array $scopeRows,
+    ): array {
+        $scope = null;
+        if (null !== $scopeRows) {
+            $scope = [];
+            foreach ($scopeRows as $row) {
+                if ($row['subscribed'] ?? true) {
+                    $scope[(int) $row['sessionId']][(int) $row['id']] = true;
+                }
+            }
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT COALESCE(access.session_id, 0) AS sessionId,
+                    access.c_id AS courseId,
+                    COALESCE(session.title, \'\') AS sessionTitle,
+                    course.title AS courseTitle,
+                    access.login_course_date AS loginUtc,
+                    access.logout_course_date AS logoutUtc,
+                    '.$this->sessionTimeLimit->sql('access.login_course_date', 'access.logout_course_date').' AS timeSeconds
+               FROM track_e_course_access access
+               INNER JOIN course ON course.id = access.c_id
+               LEFT JOIN session ON session.id = access.session_id
+              WHERE access.user_id = :userId
+                AND access.login_course_date >= :startUtc
+                AND access.login_course_date <= :endUtc
+                AND access.logout_course_date IS NOT NULL
+                AND access.logout_course_date >= access.login_course_date
+                AND access.logout_course_date <= :endUtc
+           ORDER BY access.login_course_date ASC',
+            ['userId' => $userId, 'startUtc' => $startUtc, 'endUtc' => $endUtc],
+            ['userId' => Types::INTEGER],
+        );
+
+        $timezone = $this->getViewerTimezone($context);
+        $connections = [];
+        foreach ($rows as $row) {
+            $sessionId = (int) $row['sessionId'];
+            $courseId = (int) $row['courseId'];
+            if (null !== $scope && !isset($scope[$sessionId][$courseId])) {
+                continue;
+            }
+            $connections[] = [
+                'sessionId' => $sessionId,
+                'courseId' => $courseId,
+                'sessionTitle' => (string) $row['sessionTitle'],
+                'courseTitle' => (string) $row['courseTitle'],
+                'loginUtc' => (string) $row['loginUtc'],
+                'logoutUtc' => (string) $row['logoutUtc'],
+                'loginDate' => $this->toLocalDate((string) $row['loginUtc'], $timezone),
+                'logoutDate' => $this->toLocalDate((string) $row['logoutUtc'], $timezone),
+                'timeSeconds' => max(0, (int) $row['timeSeconds']),
+            ];
+        }
+
+        return $connections;
+    }
+
+    /**
+     * The time zone of the current user, or the platform one, as the legacy api_get_timezone().
+     */
+    private function getViewerTimezone(GlobalReportingContext $context): DateTimeZone
+    {
+        $timezone = trim($this->getSettingValue($context, 'timezone') ?? '');
+        $userTimezone = trim((string) $context->currentUser->getTimezone());
+        if ('' !== $userTimezone && $this->getBooleanSetting($context, 'use_users_timezone')) {
+            $timezone = $userTimezone;
+        }
+
+        try {
+            return new DateTimeZone('' !== $timezone ? $timezone : date_default_timezone_get());
+        } catch (Throwable) {
+            return new DateTimeZone('UTC');
+        }
+    }
+
+    private function toLocalDate(string $utcDate, DateTimeZone $timezone): string
+    {
+        return (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))->setTimezone($timezone)->format('Y-m-d H:i:s');
     }
 
     /**
@@ -1599,9 +2115,10 @@ final readonly class GlobalReportingSectionQueryService
             'SELECT MIN(login_date) AS firstLogin,
                     MAX(COALESCE(logout_date, login_date)) AS lastLogin
                FROM track_e_login
-              WHERE login_user_id = :userId',
-            ['userId' => $userId],
-            ['userId' => Types::INTEGER],
+              WHERE login_user_id = :userId
+                AND (access_url_id = :accessUrlId OR access_url_id IS NULL)',
+            ['userId' => $userId, 'accessUrlId' => $accessUrlId],
+            ['userId' => Types::INTEGER, 'accessUrlId' => Types::INTEGER],
         );
         $online = false;
         if ($this->hasTables(['track_e_online'])) {
@@ -2031,7 +2548,7 @@ final readonly class GlobalReportingSectionQueryService
      */
     private function learningPathScoreByCourse(int $userId, array $courseIds, int $sessionId): array
     {
-        if ([] === $courseIds || !$this->hasTables(['c_lp_view', 'c_lp_item_view'])) {
+        if ([] === $courseIds || !$this->hasTables(['c_lp_view', 'c_lp_item_view', 'c_lp_item'])) {
             return [];
         }
 
@@ -2055,7 +2572,9 @@ final readonly class GlobalReportingSectionQueryService
                 AND latest_view.lp_id = selected_view.lp_id
                 AND latest_view.latestViewCount = selected_view.view_count
                INNER JOIN c_lp_item_view item_view ON item_view.lp_view_id = selected_view.iid
-              WHERE selected_view.user_id = :userId
+               INNER JOIN c_lp_item item ON item.iid = item_view.lp_item_id AND item.lp_id = selected_view.lp_id
+              WHERE item.item_type IN (\'quiz\', \'sco\', \'toolbox\')
+                AND selected_view.user_id = :userId
                 AND COALESCE(selected_view.session_id, 0) = :sessionId
                 AND selected_view.c_id IN (:courseIds)
            GROUP BY selected_view.c_id',
@@ -2773,7 +3292,7 @@ final readonly class GlobalReportingSectionQueryService
      */
     private function learningPathDetailRows(int $userId, int $courseId, int $sessionId): array
     {
-        if (!$this->hasTables(['c_lp', 'resource_link', 'c_lp_view', 'c_lp_item_view'])) {
+        if (!$this->hasTables(['c_lp', 'resource_link', 'c_lp_view', 'c_lp_item_view', 'c_lp_item'])) {
             return [];
         }
 
@@ -2787,8 +3306,9 @@ final readonly class GlobalReportingSectionQueryService
                     COALESCE(selected_view.progress, 0) AS progress,
                     COALESCE(SUM(item_view.total_time), 0) AS timeSeconds,
                     CASE
-                        WHEN SUM(CAST(item_view.max_score AS DECIMAL(18, 4))) > 0
-                        THEN 100 * SUM(item_view.score) / SUM(CAST(item_view.max_score AS DECIMAL(18, 4)))
+                        WHEN SUM(CASE WHEN item.item_type IN (\'quiz\', \'sco\', \'toolbox\') THEN CAST(item_view.max_score AS DECIMAL(18, 4)) END) > 0
+                        THEN 100 * SUM(CASE WHEN item.item_type IN (\'quiz\', \'sco\', \'toolbox\') THEN item_view.score END)
+                            / SUM(CASE WHEN item.item_type IN (\'quiz\', \'sco\', \'toolbox\') THEN CAST(item_view.max_score AS DECIMAL(18, 4)) END)
                         ELSE NULL
                     END AS score,
                     MAX(
@@ -2812,6 +3332,7 @@ final readonly class GlobalReportingSectionQueryService
                      LIMIT 1
                  )
                LEFT JOIN c_lp_item_view item_view ON item_view.lp_view_id = selected_view.iid
+               LEFT JOIN c_lp_item item ON item.iid = item_view.lp_item_id AND item.lp_id = learning_path.iid
               WHERE resource_link.c_id = :courseId
                 AND resource_link.deleted_at IS NULL
                 AND '.$sessionFilter.'
@@ -3322,13 +3843,13 @@ final readonly class GlobalReportingSectionQueryService
             'courseIds' => $courseIds,
             'sessionId' => $sessionId,
             'studentStatus' => $studentStatus,
-            'completedStatus' => '',
+            'completedStatuses' => ['', 'completed'],
         ];
         $types = [
             'courseIds' => ArrayParameterType::INTEGER,
             'sessionId' => Types::INTEGER,
             'studentStatus' => Types::INTEGER,
-            'completedStatus' => Types::STRING,
+            'completedStatuses' => ArrayParameterType::STRING,
         ];
         if ($sessionId <= 0) {
             $parameters['managerRelation'] = 1;
@@ -3361,7 +3882,7 @@ final readonly class GlobalReportingSectionQueryService
                             WHERE exercise.c_id IN (:courseIds)
                               AND exercise.orig_lp_id > 0
                               AND exercise.max_score > 0
-                              AND exercise.status = :completedStatus
+                              AND exercise.status IN (:completedStatuses)
                               AND COALESCE(exercise.session_id, 0) = :sessionId
                       ) ranked
                      WHERE ranked.rowNumber = 1
@@ -4202,6 +4723,7 @@ final readonly class GlobalReportingSectionQueryService
                                WHERE course_session_url.session_id = course_relation.session_id
                                  AND course_session_url.access_url_id = :accessUrlId)
                LEFT JOIN track_e_login login ON login.login_user_id = usr.id
+                   AND (login.access_url_id = :accessUrlId OR login.access_url_id IS NULL)
               WHERE usr.status = :teacherStatus
            GROUP BY usr.id, usr.official_code, usr.firstname, usr.lastname, usr.username, usr.email
            ORDER BY usr.lastname ASC, usr.firstname ASC
@@ -6375,97 +6897,273 @@ final readonly class GlobalReportingSectionQueryService
     }
 
     /**
+     * Port of main/mySpace/works_in_session_report.php (1.11.x): one row per learner of the session, with the
+     * best score, the progress and the last sent work date of each course.
+     *
      * @param array<string, mixed> $filters
      *
      * @return array<string, mixed>
      */
     private function getWorksInSession(GlobalReportingContext $context, array $filters): array
     {
+        $title = 'Works in session report';
         $sessionIds = $context->isAdministrator
             ? $this->allAccessUrlSessionIds($context)
             : $this->getTrackedSessionIds($context);
-        $requestedSessionId = (int) $filters['sessionId'];
-        if ($requestedSessionId > 0) {
-            if (!\in_array($requestedSessionId, $sessionIds, true)) {
-                throw new AccessDeniedHttpException('The requested session is outside your reporting scope.');
-            }
-            $sessionIds = [$requestedSessionId];
+        $meta = [
+            'supportsKeyword' => false,
+            'supportsReset' => false,
+            'supportsSession' => true,
+            'requiresSession' => true,
+            'sessionOptions' => $this->getSessionOptionsByIds($sessionIds),
+            'canExportCsv' => true,
+            'canExportXlsx' => true,
+        ];
+
+        $sessionId = (int) $filters['sessionId'];
+        if ($sessionId <= 0) {
+            return $this->emptyResult($filters, $title, [], $meta);
+        }
+        if (!\in_array($sessionId, $sessionIds, true)) {
+            throw new AccessDeniedHttpException('The requested session is outside your reporting scope.');
+        }
+        $session = $this->sessionRepository->find($sessionId);
+        if (!$session instanceof Session) {
+            return $this->emptyResult($filters, $title, [], $meta);
         }
 
-        if ([] === $sessionIds || !$this->hasTables(['c_student_publication', 'resource_link'])) {
-            return $this->emptyResult($filters, 'Works in session report', []);
+        // A coach only sees the courses he coaches, and their learners.
+        $isCoach = !$context->isAdministrator
+            && !$context->isHumanResourcesManager
+            && !$context->isSessionAdministratorOnly;
+        $coachedCourseIds = $isCoach
+            ? $this->getCoachedCourseIdsInSession($context->currentUserId(), $sessionId)
+            : null;
+
+        /** @var array<int, User> $users */
+        $users = [];
+        if (!$isCoach) {
+            foreach ($session->getUsers() as $sessionRelUser) {
+                if (Session::STUDENT === $sessionRelUser->getRelationType()) {
+                    $users[(int) $sessionRelUser->getUser()->getId()] = $sessionRelUser->getUser();
+                }
+            }
         }
-        $parameters = ['sessionIds' => $sessionIds];
-        $types = ['sessionIds' => ArrayParameterType::INTEGER];
-        $coachCondition = '';
-        if (!$context->isAdministrator && !$context->isHumanResourcesManager && !$context->isSessionAdministratorOnly) {
-            // A coach: the courses he coaches (every course of a session he is general coach of), not every course
-            // of the session. The works definitions of the other courses are an agenda matter only.
-            $coachCondition = ' AND (
+
+        /** @var array<int, Course> $courses */
+        $courses = [];
+        foreach ($session->getCourses() as $sessionRelCourse) {
+            $course = $sessionRelCourse->getCourse();
+            $courseId = (int) $course->getId();
+            if (null !== $coachedCourseIds && !\in_array($courseId, $coachedCourseIds, true)) {
+                continue;
+            }
+            $courses[$courseId] = $course;
+            foreach ($session->getSessionRelCourseRelUsersByStatus($course, Session::STUDENT) as $subscription) {
+                $student = $subscription->getUser();
+                if ($student instanceof User) {
+                    $users[(int) $student->getId()] = $student;
+                }
+            }
+        }
+
+        uasort(
+            $users,
+            static fn (User $a, User $b): int => [mb_strtolower($a->getLastname()), mb_strtolower($a->getFirstname()), $a->getId()]
+                <=> [mb_strtolower($b->getLastname()), mb_strtolower($b->getFirstname()), $b->getId()],
+        );
+
+        $columns = [
+            ['key' => 'code', 'label' => 'Code', 'type' => 'text'],
+            ['key' => 'learner', 'label' => 'Learner name', 'type' => 'text'],
+            ['key' => 'timeSpent', 'label' => 'Time spent in portal', 'type' => 'duration'],
+            ['key' => 'firstLogin', 'label' => 'First login in platform', 'type' => 'date'],
+            ['key' => 'lastLogin', 'label' => 'Latest login in platform', 'type' => 'date'],
+        ];
+        foreach ($courses as $courseId => $course) {
+            // The page groups the three columns under the course (group); the export names it in the first one (prefix).
+            $group = ['group' => $course->getCode(), 'groupTitle' => $course->getTitle()];
+            $columns[] = [
+                'key' => 'score'.$courseId,
+                'label' => 'Best score',
+                'prefix' => $course->getCode(),
+                'type' => 'percent',
+            ] + $group;
+            $columns[] = ['key' => 'progress'.$courseId, 'label' => 'Progress', 'type' => 'percent', 'bar' => true] + $group;
+            $columns[] = ['key' => 'lastSentDate'.$courseId, 'label' => 'Last sent work date', 'type' => 'datetime'] + $group;
+        }
+
+        $pageUsers = \array_slice($users, $filters['offset'], $filters['itemsPerPage'], true);
+        $connections = $this->getPlatformConnectionsByUser(array_keys($pageUsers), $context->accessUrlId);
+        $lastSentDates = $this->getLastSentWorkDates($sessionId, array_keys($courses), array_keys($pageUsers));
+
+        $rows = [];
+        foreach ($pageUsers as $userId => $user) {
+            $row = [
+                'id' => $userId,
+                'code' => $user->getOfficialCode(),
+                'learner' => UserManager::formatUserFullName($user),
+                'timeSpent' => $connections[$userId]['timeSeconds'] ?? 0,
+                'firstLogin' => $connections[$userId]['firstLogin'] ?? null,
+                'lastLogin' => $connections[$userId]['lastLogin'] ?? null,
+            ];
+            foreach ($courses as $courseId => $course) {
+                $row['score'.$courseId] = null;
+                $row['progress'.$courseId] = null;
+                $row['lastSentDate'.$courseId] = null;
+                if (!$session->hasStudentInCourse($user, $course)) {
+                    continue;
+                }
+
+                $score = Tracking::get_avg_student_score($userId, $course, [], $session, false, false, true);
+                $progress = Tracking::get_avg_student_progress($userId, $course, [], $session);
+                $row['score'.$courseId] = is_numeric($score) ? (float) $score : null;
+                $row['progress'.$courseId] = is_numeric($progress) ? (float) $progress : null;
+                $row['lastSentDate'.$courseId] = $lastSentDates[$userId][$courseId] ?? null;
+            }
+            $rows[] = $row;
+        }
+
+        return $this->result($filters, $title, \count($users), [], $columns, $rows, [], $meta);
+    }
+
+    /**
+     * @param int[] $sessionIds
+     *
+     * @return array<int, array{id: int, label: string}>
+     */
+    private function getSessionOptionsByIds(array $sessionIds): array
+    {
+        if ([] === $sessionIds) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT id, title FROM session WHERE id IN (:sessionIds) ORDER BY title ASC, id ASC',
+            ['sessionIds' => $sessionIds],
+            ['sessionIds' => ArrayParameterType::INTEGER],
+        );
+
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['id'], 'label' => (string) $row['title']],
+            $rows,
+        );
+    }
+
+    /**
+     * Port of Tracking::get_courses_followed_by_coach() for one session: every course when the user is a general
+     * coach of the session, otherwise the courses he is course coach of.
+     *
+     * @return int[]
+     */
+    private function getCoachedCourseIdsInSession(int $userId, int $sessionId): array
+    {
+        return $this->fetchIntegerColumn(
+            'SELECT session_course.c_id
+               FROM session_rel_course session_course
+              WHERE session_course.session_id = :sessionId
+                AND (
                     EXISTS (SELECT 1 FROM session_rel_user general_coach
-                             WHERE general_coach.session_id = resource_link.session_id
-                               AND general_coach.user_id = :coachId
+                             WHERE general_coach.session_id = session_course.session_id
+                               AND general_coach.user_id = :userId
                                AND general_coach.relation_type = :generalCoachRelationType)
                  OR EXISTS (SELECT 1 FROM session_rel_course_rel_user course_coach
-                             WHERE course_coach.session_id = resource_link.session_id
-                               AND course_coach.c_id = resource_link.c_id
-                               AND course_coach.user_id = :coachId
-                               AND course_coach.status = :courseCoachStatus))';
-            $parameters += [
-                'coachId' => $context->currentUserId(),
+                             WHERE course_coach.session_id = session_course.session_id
+                               AND course_coach.c_id = session_course.c_id
+                               AND course_coach.user_id = :userId
+                               AND course_coach.status = :courseCoachStatus)
+                )',
+            [
+                'sessionId' => $sessionId,
+                'userId' => $userId,
                 'generalCoachRelationType' => self::SESSION_RELATION_TYPE_GENERAL_COACH,
                 'courseCoachStatus' => self::SESSION_STATUS_COURSE_COACH,
-            ];
-            $types += [
-                'coachId' => Types::INTEGER,
+            ],
+            [
+                'sessionId' => Types::INTEGER,
+                'userId' => Types::INTEGER,
                 'generalCoachRelationType' => Types::INTEGER,
                 'courseCoachStatus' => Types::INTEGER,
-            ];
-        }
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT publication.iid AS id,
-                    session.title AS session,
-                    course.title AS course,
-                    publication.title,
-                    publication.author,
-                    publication.sent_date AS sentAt,
-                    publication.qualification,
-                    publication.weight,
-                    publication.accepted
-               FROM c_student_publication publication
-               INNER JOIN resource_link ON resource_link.resource_node_id = publication.resource_node_id
-               INNER JOIN course ON course.id = resource_link.c_id
-               INNER JOIN session ON session.id = resource_link.session_id
-              WHERE resource_link.session_id IN (:sessionIds)
-                AND resource_link.deleted_at IS NULL
-                AND publication.parent_id IS NOT NULL'.$coachCondition.'
-           ORDER BY session.title, course.title, publication.sent_date DESC',
-            $parameters,
-            $types,
-        );
-        foreach ($rows as &$row) {
-            $row['id'] = (int) $row['id'];
-            $row['qualification'] = null === $row['qualification'] ? null : (float) $row['qualification'];
-            $row['weight'] = null === $row['weight'] ? null : (float) $row['weight'];
-            $row['accepted'] = 1 === (int) $row['accepted'] ? 'Yes' : 'No';
-        }
-        unset($row);
-
-        return $this->simpleRowsResult(
-            $filters,
-            'Works in session report',
-            $rows,
-            [
-                ['key' => 'session', 'label' => 'Session', 'type' => 'text'],
-                ['key' => 'course', 'label' => 'Course', 'type' => 'text'],
-                ['key' => 'title', 'label' => 'Title', 'type' => 'text'],
-                ['key' => 'author', 'label' => 'Learner name', 'type' => 'text'],
-                ['key' => 'sentAt', 'label' => 'Sent date', 'type' => 'datetime'],
-                ['key' => 'qualification', 'label' => 'Score', 'type' => 'number'],
-                ['key' => 'weight', 'label' => 'Weight', 'type' => 'number'],
-                ['key' => 'accepted', 'label' => 'Accepted', 'type' => 'status'],
             ],
         );
+    }
+
+    /**
+     * @param int[] $userIds
+     *
+     * @return array<int, array{timeSeconds: int, firstLogin: ?string, lastLogin: ?string}>
+     */
+    private function getPlatformConnectionsByUser(array $userIds, int $accessUrlId): array
+    {
+        if ([] === $userIds) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT login.login_user_id AS userId,
+                    MIN(login.login_date) AS firstLogin,
+                    MAX(login.login_date) AS lastLogin,
+                    SUM('.$this->sessionTimeLimit->sql('login.login_date', 'COALESCE(login.logout_date, login.login_date)').') AS timeSeconds
+               FROM track_e_login login
+              WHERE login.login_user_id IN (:userIds)
+                AND (login.access_url_id = :accessUrlId OR login.access_url_id IS NULL)
+           GROUP BY login.login_user_id',
+            ['userIds' => $userIds, 'accessUrlId' => $accessUrlId],
+            ['userIds' => ArrayParameterType::INTEGER, 'accessUrlId' => Types::INTEGER],
+        );
+
+        $connections = [];
+        foreach ($rows as $row) {
+            $connections[(int) $row['userId']] = [
+                'timeSeconds' => (int) ($row['timeSeconds'] ?? 0),
+                'firstLogin' => null === $row['firstLogin'] ? null : (string) $row['firstLogin'],
+                'lastLogin' => null === $row['lastLogin'] ? null : (string) $row['lastLogin'],
+            ];
+        }
+
+        return $connections;
+    }
+
+    /**
+     * @param int[] $courseIds
+     * @param int[] $userIds
+     *
+     * @return array<int, array<int, string>> sent date by user ID and course ID
+     */
+    private function getLastSentWorkDates(int $sessionId, array $courseIds, array $userIds): array
+    {
+        if ([] === $courseIds || [] === $userIds || !$this->hasTables(['c_student_publication', 'resource_link'])) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT publication.user_id AS userId,
+                    resource_link.c_id AS courseId,
+                    MAX(publication.sent_date) AS sentDate
+               FROM c_student_publication publication
+               INNER JOIN resource_link ON resource_link.resource_node_id = publication.resource_node_id
+              WHERE resource_link.session_id = :sessionId
+                AND resource_link.c_id IN (:courseIds)
+                AND resource_link.deleted_at IS NULL
+                AND publication.parent_id IS NOT NULL
+                AND publication.user_id IN (:userIds)
+           GROUP BY publication.user_id, resource_link.c_id',
+            ['sessionId' => $sessionId, 'courseIds' => $courseIds, 'userIds' => $userIds],
+            [
+                'sessionId' => Types::INTEGER,
+                'courseIds' => ArrayParameterType::INTEGER,
+                'userIds' => ArrayParameterType::INTEGER,
+            ],
+        );
+
+        $dates = [];
+        foreach ($rows as $row) {
+            if (null !== $row['sentDate']) {
+                $dates[(int) $row['userId']][(int) $row['courseId']] = (string) $row['sentDate'];
+            }
+        }
+
+        return $dates;
     }
 
     /**
@@ -6589,6 +7287,7 @@ final readonly class GlobalReportingSectionQueryService
             'endDate' => $this->dateFilter($filters['endDate'] ?? null),
             'mode' => (string) ($filters['mode'] ?? ''),
             'language' => trim((string) ($filters['language'] ?? '')),
+            'timeReport' => '1' === (string) ($filters['timeReport'] ?? ''),
         ];
     }
 

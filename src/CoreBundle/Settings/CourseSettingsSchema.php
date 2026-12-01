@@ -126,6 +126,8 @@ class CourseSettingsSchema extends AbstractSettingsSchema
                     'course_creation_user_course_extra_field_relation_to_prefill' => '',
                     'show_course_duration' => 'false',
                     'profiling_filter_adding_users' => 'false',
+                    'show_clock_time_spent_on_all_course_page_for_learner' => 'false',
+                    'show_clock_time_spent_can_be_modified_in_course' => 'false',
                     CourseSettingPolicy::SETTING => '{}',
                 ]
             )
@@ -156,7 +158,15 @@ class CourseSettingsSchema extends AbstractSettingsSchema
 
     public function getHiddenSettings(): array
     {
-        return [CourseSettingPolicy::SETTING];
+        return [
+            CourseSettingPolicy::SETTING,
+            'show_navigation_menu',
+            'breadcrumbs_course_homepage',
+            'course_creation_splash_screen',
+            'view_grid_courses',
+            'hide_course_sidebar',
+            'course_creation_donate_link',
+        ];
     }
 
     public function buildForm(FormBuilderInterface $builder): void
@@ -259,6 +269,8 @@ class CourseSettingsSchema extends AbstractSettingsSchema
             ])
             ->add('show_course_duration', YesNoType::class)
             ->add('profiling_filter_adding_users', YesNoType::class)
+            ->add('show_clock_time_spent_on_all_course_page_for_learner', YesNoType::class)
+            ->add('show_clock_time_spent_can_be_modified_in_course', YesNoType::class)
         ;
 
         $this->updateFormFieldsFromSettingsInfo($builder);

@@ -124,7 +124,8 @@ class CourseDeletedRowTest extends AbstractApiTest
         $this->assertSame($coursesBefore - 1, (int) CourseManager::count_courses());
         $this->assertSame($statsBefore - 1, Statistics::countCourses());
         $this->assertFalse((bool) CourseManager::course_exists($code));
-        $this->assertSame([], CourseManager::get_course_information($code) ?: []);
+        // CourseManager::get_course_information() was removed from master: api_get_course_info() is its replacement.
+        $this->assertEmpty(api_get_course_info($code));
         $this->assertSame(0, (int) api_get_course_int_id($code));
         $this->assertStringContainsString('course.deleted_at IS NULL', CoursesAndSessionsCatalog::getAvoidCourseCondition());
 

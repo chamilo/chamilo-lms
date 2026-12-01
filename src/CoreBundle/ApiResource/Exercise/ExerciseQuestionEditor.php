@@ -244,6 +244,9 @@ final class ExerciseQuestionEditor
     public int $type = 1;
 
     #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]
+    public bool $simpleTrueFalse = false;
+
+    #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]
     public string $typeLabel = '';
 
     #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]

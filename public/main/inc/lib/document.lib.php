@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
@@ -14,6 +15,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  *  Class DocumentManager
@@ -867,16 +869,33 @@ class DocumentManager
         $course_id  = (int) $course_info['real_id'];
         $session_id = empty($session_id) ? api_get_session_id() : $session_id;
 
-        $TABLE_DOCUMENT = Database::get_course_table(TABLE_DOCUMENT);
         $id = (int) $id;
 
-        $sql = "SELECT * FROM $TABLE_DOCUMENT WHERE iid = $id";
-        $result = Database::query($sql);
-        if (!$result || Database::num_rows($result) != 1) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'd.iid AS iid',
+                'IDENTITY(d.resourceNode) AS resource_node_id',
+                'd.title AS title',
+                'd.comment AS comment',
+                'd.filetype AS filetype',
+                'd.readonly AS readonly',
+                'd.template AS template'
+            )
+            ->from(CDocument::class, 'd')
+            ->where('d.iid = :iid')
+            ->setParameter('iid', $id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if (1 != \count($rows)) {
             return false;
         }
 
-        $row = Database::fetch_assoc($result);
+        // The raw c_document row used to come back with integer columns (0/1 flags): keep that shape.
+        $row = $rows[0];
+        $row['resource_node_id'] = null === $row['resource_node_id'] ? null : (int) $row['resource_node_id'];
+        $row['readonly'] = (int) $row['readonly'];
+        $row['template'] = (int) $row['template'];
 
         // The document must be linked to the requested course (any session/group/visibility), otherwise the
         // data of a document of another course would be returned.
@@ -1005,98 +1024,6 @@ class DocumentManager
     }
 
     /**
-     * Check document visibility.
-     *
-     * @param string $doc_path the relative complete path of the document
-     * @param array  $course   the _course array info of the document's course
-     * @param int
-     * @param string
-     *
-     * @return bool
-     *
-     * @deprecated Queries c_document.c_id/path/session_id, columns that no longer exist: it always fails and has no caller.
-     */
-    public static function is_visible(
-        $doc_path,
-        $course,
-        $session_id = 0,
-        $file_type = 'file'
-    ) {
-        $docTable = Database::get_course_table(TABLE_DOCUMENT);
-
-        $course_id = $course['real_id'];
-        // note the extra / at the end of doc_path to match every path in
-        // the document table that is part of the document path
-        $session_id = (int) $session_id;
-        $condition = " AND d.session_id IN  ('$session_id', '0') ";
-        // The " d.filetype='file' " let the user see a file even if the folder is hidden see #2198
-
-        /*
-          When using hotpotatoes files, a new html files are generated
-          in the hotpotatoes folder to display the test.
-          The genuine html file is copied to math4.htm(user_id).t.html
-          Images files are not copied, and keep same name.
-          To check the html file visibility, we don't have to check file math4.htm(user_id).t.html but file math4.htm
-          In this case, we have to remove (user_id).t.html to check the visibility of the file
-          For images, we just check the path of the image file.
-
-          Exemple of hotpotatoes folder :
-          A.jpg
-          maths4-consigne.jpg
-          maths4.htm
-          maths4.htm1.t.html
-          maths4.htm52.t.html
-          maths4.htm654.t.html
-          omega.jpg
-          theta.jpg
-         */
-
-        if (strpos($doc_path, 'HotPotatoes_files') && preg_match("/\.t\.html$/", $doc_path)) {
-            $doc_path = substr($doc_path, 0, strlen($doc_path) - 7 - strlen(api_get_user_id()));
-        }
-
-        if (!in_array($file_type, ['file', 'folder'])) {
-            $file_type = 'file';
-        }
-        $doc_path = Database::escape_string($doc_path).'/';
-
-        $sql = "SELECT iid
-                FROM $docTable d
-        		WHERE
-        		    d.c_id  = $course_id AND
-        		    $condition AND
-        			filetype = '$file_type' AND
-        			locate(concat(path,'/'), '$doc_path')=1
-                ";
-
-        $result = Database::query($sql);
-        $is_visible = false;
-        if (Database::num_rows($result) > 0) {
-            $row = Database::fetch_assoc($result);
-
-            $em = Database::getManager();
-
-            $repo = $em->getRepository(CDocument::class);
-            /** @var CDocument $document */
-            $document = $repo->find($row['iid']);
-            if (ResourceLink::VISIBILITY_PUBLISHED === $document->getVisibility()) {
-                $is_visible = api_is_allowed_in_course() || api_is_platform_admin();
-            }
-        }
-
-        /* improved protection of documents viewable directly through the url:
-            incorporates the same protections of the course at the url of
-            documents:
-            access allowed for the whole world Open, access allowed for
-            users registered on the platform Private access, document accessible
-            only to course members (see the Users list), Completely closed;
-            the document is only accessible to the course admin and
-            teaching assistants.*/
-        //return $_SESSION ['is_allowed_in_course'] || api_is_platform_admin();
-        return $is_visible;
-    }
-
-    /**
      * Allow attach a certificate to a course.
      *
      * @todo move to certificate.lib.php
@@ -1107,23 +1034,35 @@ class DocumentManager
      */
     public static function attach_gradebook_certificate($courseId, $document_id, $sessionId = 0)
     {
-        $tbl_category = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
         $sessionId = intval($sessionId);
         $courseId = (int) $courseId;
         if (empty($sessionId)) {
             $sessionId = api_get_session_id();
         }
 
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->update(GradebookCategory::class, 'c')
+            ->set('c.document', ':document')
+            ->where('IDENTITY(c.course) = :course')
+            ->setParameter('document', (int) $document_id)
+            ->setParameter('course', $courseId)
+        ;
+        self::filterGradebookCategoriesBySession($qb, $sessionId);
+        $qb->getQuery()->execute();
+    }
+
+    /**
+     * Restricts a GradebookCategory (alias "c") query to a session: no session (0) matches the base-course
+     * categories, a positive id that session, a negative id every category.
+     * (The old SQL also tested session_id = 0, which no row can hold: the column is a foreign key to session.)
+     */
+    private static function filterGradebookCategoriesBySession(QueryBuilder $qb, int $sessionId): void
+    {
         if (empty($sessionId)) {
-            $sql_session = 'AND (session_id = 0 OR isnull(session_id)) ';
+            $qb->andWhere('c.session IS NULL');
         } elseif ($sessionId > 0) {
-            $sql_session = 'AND session_id='.$sessionId;
-        } else {
-            $sql_session = '';
+            $qb->andWhere('IDENTITY(c.session) = :session')->setParameter('session', $sessionId);
         }
-        $sql = 'UPDATE '.$tbl_category.' SET document_id="'.intval($document_id).'"
-                WHERE c_id ="'.$courseId.'" '.$sql_session;
-        Database::query($sql);
     }
 
     /**
@@ -1138,32 +1077,29 @@ class DocumentManager
      */
     public static function get_default_certificate_id($courseId, $session_id = 0)
     {
-        $tbl_category = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
         $session_id = (int) $session_id;
         $courseId = (int) $courseId;
         if (empty($session_id)) {
             $session_id = api_get_session_id();
         }
 
-        if (empty($session_id)) {
-            $sql_session = 'AND (session_id = 0 OR isnull(session_id)) ';
-        } elseif ($session_id > 0) {
-            $sql_session = 'AND session_id='.$session_id;
-        } else {
-            $sql_session = '';
-        }
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(c.document) AS document_id')
+            ->from(GradebookCategory::class, 'c')
+            ->where('IDENTITY(c.course) = :course')
+            ->setParameter('course', $courseId)
+        ;
+        self::filterGradebookCategoriesBySession($qb, (int) $session_id);
 
-        $sql = 'SELECT document_id FROM '.$tbl_category.'
-                WHERE c_id ="'.$courseId.'" '.$sql_session;
-
-        $rs = Database::query($sql);
-        $num = Database::num_rows($rs);
-        if (0 == $num) {
+        // Without ORDER BY the first row was whatever the database returned first: the primary key is the usual
+        // order, keep it explicit.
+        $rows = $qb->orderBy('c.id', 'ASC')->getQuery()->getArrayResult();
+        if ([] === $rows) {
             return null;
         }
-        $row = Database::fetch_array($rs);
+        $documentId = $rows[0]['document_id'];
 
-        return $row['document_id'];
+        return null === $documentId ? null : (int) $documentId;
     }
 
     /**
@@ -1282,9 +1218,10 @@ class DocumentManager
 
         // Teacher information
         $info_teacher_id = UserManager::get_user_id_of_course_admin_or_session_admin($course_info);
-        $teacher_info = api_get_user_info($info_teacher_id);
-        $teacher_first_name = $teacher_info['firstname'];
-        $teacher_last_name = $teacher_info['lastname'];
+        // A course without teacher returns 0, and api_get_user_info(0) would return the current user.
+        $teacher_info = $info_teacher_id ? api_get_user_info($info_teacher_id) : false;
+        $teacher_first_name = $teacher_info['firstname'] ?? '';
+        $teacher_last_name = $teacher_info['lastname'] ?? '';
 
         // info gradebook certificate
         $info_grade_certificate = UserManager::get_info_gradebook_certificate($course_info, $sessionId, $user_id);
@@ -1448,72 +1385,19 @@ class DocumentManager
 
         $default_certificate = self::get_default_certificate_id($course_id);
         if ((int) $default_certificate == (int) $default_certificate_id) {
-            $tbl_category = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
             $session_id = api_get_session_id();
-            if (0 == $session_id || is_null($session_id)) {
-                $sql_session = 'AND (session_id='.intval($session_id).' OR isnull(session_id)) ';
-            } elseif ($session_id > 0) {
-                $sql_session = 'AND session_id='.intval($session_id);
-            } else {
-                $sql_session = '';
-            }
 
-            $sql = 'UPDATE '.$tbl_category.' SET document_id = null
-                    WHERE
-                        c_id = "'.Database::escape_string($course_id).'" AND
-                        document_id="'.$default_certificate_id.'" '.$sql_session;
-            Database::query($sql);
+            $qb = Container::getEntityManager()->createQueryBuilder()
+                ->update(GradebookCategory::class, 'c')
+                ->set('c.document', 'NULL')
+                ->where('IDENTITY(c.course) = :course')
+                ->andWhere('IDENTITY(c.document) = :document')
+                ->setParameter('course', (int) $course_id)
+                ->setParameter('document', (int) $default_certificate_id)
+            ;
+            self::filterGradebookCategoriesBySession($qb, (int) $session_id);
+            $qb->getQuery()->execute();
         }
-    }
-
-    /**
-     * Create directory certificate.
-     *
-     * @param array $courseInfo
-     */
-    public static function create_directory_certificate_in_course($courseInfo)
-    {
-        if (!empty($courseInfo)) {
-            $dir_name = '/certificates';
-            $post_dir_name = get_lang('Certificates');
-            $id = self::get_document_id_of_directory_certificate();
-            if (empty($id)) {
-                create_unexisting_directory(
-                    $courseInfo,
-                    api_get_user_id(),
-                    api_get_session_id(),
-                    0,
-                    0,
-                    '',
-                    $dir_name,
-                    $post_dir_name,
-                    null,
-                    false,
-                    false
-                );
-            }
-        }
-    }
-
-    /**
-     * Get the document id of the directory certificate.
-     *
-     * @return int The document id of the directory certificate
-     *
-     * @todo move to certificate.lib.php
-     *
-     * @deprecated Queries c_document.c_id/path, columns that no longer exist: it always fails and has no caller.
-     */
-    public static function get_document_id_of_directory_certificate()
-    {
-        $tbl_document = Database::get_course_table(TABLE_DOCUMENT);
-        $course_id = api_get_course_int_id();
-        $sql = "SELECT id FROM $tbl_document
-                WHERE c_id = $course_id AND path='/certificates' ";
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
-
-        return $row['id'];
     }
 
     /**
@@ -3167,117 +3051,28 @@ jQuery(function ($) {
 
         // Documents are resource nodes: the course and the session live on the resource link, the folder name is
         // the document title (the legacy path was "/title").
-        $folder = Database::escape_string(ltrim($folder, '/'));
-        $folderWithSuffix = Database::escape_string(ltrim($folderWithSuffix, '/'));
+        $folder = ltrim($folder, '/');
+        $folderWithSuffix = ltrim($folderWithSuffix, '/');
 
-        $tbl_document = Database::get_course_table(TABLE_DOCUMENT);
-        $sql = "SELECT d.iid FROM $tbl_document d
-                INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id
-                WHERE
-                    d.filetype = 'folder' AND
-                    l.c_id = $courseId AND
-                    l.deleted_at IS NULL AND
-                    d.title IN ('$folder', '$folderWithSuffix') AND
-                    (l.session_id IS NULL OR l.session_id = $sessionId)
-                LIMIT 1
-        ";
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('d.iid AS iid')
+            ->from(CDocument::class, 'd')
+            ->innerJoin('d.resourceNode', 'n')
+            ->innerJoin('n.resourceLinks', 'l')
+            ->where("d.filetype = 'folder'")
+            ->andWhere('IDENTITY(l.course) = :course')
+            ->andWhere('l.deletedAt IS NULL')
+            ->andWhere('d.title IN (:titles)')
+            ->andWhere('(l.session IS NULL OR IDENTITY(l.session) = :session)')
+            ->setParameter('course', $courseId)
+            ->setParameter('titles', [$folder, $folderWithSuffix])
+            ->setParameter('session', $sessionId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Check if file exist in the course base or in the session course.
-     *
-     * @param string $fileName   Example: /folder/picture.jpg
-     * @param array  $courseInfo
-     * @param int    $sessionId
-     * @param int    $groupId
-     *
-     * @return bool
-     *
-     * @deprecated Queries c_document.c_id/title/session_id, columns that no longer exist: it always fails and has no caller.
-     */
-    public static function documentExists(
-        $fileName,
-        $courseInfo,
-        $sessionId,
-        $groupId
-    ) {
-        $courseId = $courseInfo['real_id'];
-
-        if (empty($courseId)) {
-            return false;
-        }
-
-        $sessionId = (int) $sessionId;
-        $fileNameEscape = Database::escape_string($fileName);
-
-        $fileNameWithSuffix = self::fixDocumentName(
-            $fileName,
-            'file',
-            $courseInfo,
-            $sessionId,
-            $groupId
-        );
-
-        $fileNameWithSuffix = Database::escape_string($fileNameWithSuffix);
-
-        // Check if pathname already exists inside document table
-        $table = Database::get_course_table(TABLE_DOCUMENT);
-        $sql = "SELECT iid, title FROM $table
-                WHERE
-                    filetype = 'file' AND
-                    c_id = $courseId AND
-                    (
-                        title = '".$fileNameEscape."' OR
-                        title = '$fileNameWithSuffix'
-                    ) AND
-                    (session_id = 0 OR session_id = $sessionId)
-        ";
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * @param string $path
-     * @param string $name
-     * @param array  $courseInfo
-     * @param int    $sessionId
-     * @param int    $groupId
-     *
-     * @return string
-     */
-    public static function getUniqueFileName($path, $name, $courseInfo, $sessionId, $groupId)
-    {
-        $counter = 1;
-        $filePath = $path.$name;
-        $uniqueName = $name;
-        $baseName = pathinfo($name, PATHINFO_FILENAME);
-        $extension = pathinfo($name, PATHINFO_EXTENSION);
-
-        return uniqid($baseName.'-', true).'.'.$extension;
-
-        while ($documentExists = self::documentExists(
-            $filePath,
-            $courseInfo,
-            $sessionId,
-            $groupId
-        )) {
-            $uniqueName = self::addSuffixToFileName($name, '_'.$counter);
-            $filePath = $path.$uniqueName;
-            $counter++;
-        }
-
-        return $uniqueName;
+        return [] !== $rows;
     }
 
     /**
@@ -3301,40 +3096,33 @@ jQuery(function ($) {
         &$form = null,
         $selectName = 'id'
     ) {
-        $doc_table = Database::get_course_table(TABLE_DOCUMENT);
         $course_id = api_get_course_int_id();
         $folder_titles = [];
 
         if (is_array($folders)) {
-            $escaped_folders = [];
-            foreach ($folders as $key => &$val) {
-                $escaped_folders[$key] = Database::escape_string($val);
+            $paths = [];
+            foreach ($folders as $val) {
+                $paths[] = (string) $val;
             }
-            $folder_sql = implode("','", $escaped_folders);
 
-            $sql = "SELECT DISTINCT docs.title, n.path
-                    FROM resource_node AS n
-                    INNER JOIN $doc_table AS docs
-                    ON (docs.resource_node_id = n.id)
-                    INNER JOIN resource_link l
-                    ON (l.resource_node_id = n.id)
-                    WHERE
-                        l.c_id = $course_id AND
-                        docs.filetype = 'folder' AND
-                        n.path IN ('".$folder_sql."') AND
-                        l.deleted_at IS NULL
-                         ";
-
-            /*$sql = "SELECT path, title
-                    FROM $doc_table
-                    WHERE
-                        filetype = 'folder' AND
-                        c_id = $course_id AND
-                        path IN ('".$folder_sql."') ";*/
-            $res = Database::query($sql);
+            $rows = Container::getEntityManager()->createQueryBuilder()
+                ->select('docs.title AS title', 'n.path AS path')
+                ->distinct()
+                ->from(CDocument::class, 'docs')
+                ->innerJoin('docs.resourceNode', 'n')
+                ->innerJoin('n.resourceLinks', 'l')
+                ->where('IDENTITY(l.course) = :course')
+                ->andWhere("docs.filetype = 'folder'")
+                ->andWhere('n.path IN (:paths)')
+                ->andWhere('l.deletedAt IS NULL')
+                ->setParameter('course', (int) $course_id)
+                ->setParameter('paths', $paths)
+                ->getQuery()
+                ->getArrayResult()
+            ;
             $folder_titles = [];
-            while ($obj = Database::fetch_object($res)) {
-                $folder_titles[$obj->path] = $obj->title;
+            foreach ($rows as $row) {
+                $folder_titles[$row['path']] = $row['title'];
             }
         }
 
@@ -3615,7 +3403,7 @@ This folder contains all sessions that have been opened in the chat. Although th
             ->setTitle($title)
             ->setComment($comment)
             ->setReadonly(1 === $readonly)
-            ->setCreator(api_get_user_entity())
+            ->setCreator($userEntity)
             ->setParent($parentResource)
             ->addCourseLink($courseEntity, $session, $group)
         ;

@@ -2,11 +2,9 @@
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookLink;
-use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
@@ -14,9 +12,12 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumAttachment;
 use Chamilo\CourseBundle\Entity\CForumCategory;
+use Chamilo\CourseBundle\Entity\CForumMailcue;
 use Chamilo\CourseBundle\Entity\CForumNotification;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
+use Chamilo\CourseBundle\Entity\CForumThreadQualify;
+use Chamilo\CourseBundle\Entity\CForumThreadQualifyLog;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -24,516 +25,6 @@ use ChamiloSession as Session;
 use Doctrine\Common\Collections\Criteria;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-
-/**
- * @todo convert this library into a class
- *
- * @deprecated No caller left: the forum tool is served by Vue and API Platform. Do not wire it back: every
- *             action takes its id from the request and acts on it without checking that the resource belongs to
- *             the current course, and the state-changing actions are GET requests without a token.
- */
-function handleForum($url)
-{
-    $id = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : null;
-    $lp_id = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : null;
-    $content = $_REQUEST['content'] ?? '';
-    $action = $_REQUEST['action'] ?? null;
-    $isAllowedToEdit = api_is_allowed_to_edit(false, true);
-    if (!$isAllowedToEdit) {
-        $isAllowedToEdit = ('notify' === $action && !api_is_anonymous() && api_is_allowed_to_session_edit(false, true));
-    }
-
-    if ($isAllowedToEdit) {
-        $course = api_get_course_entity();
-        $session = api_get_session_entity();
-        $linksRepo = Database::getManager()->getRepository(ResourceLink::class);
-        $repo = null;
-        switch ($content) {
-            case 'forumcategory':
-                $repo = Container::getForumCategoryRepository();
-                break;
-            case 'forum':
-                $repo = Container::getForumRepository();
-                break;
-            case 'thread':
-                $repo = Container::getForumThreadRepository();
-                break;
-        }
-
-        /** @var AbstractResource|null $resource */
-        $resource = null;
-        if ($repo && $id) {
-            $resource = $repo->find($id);
-        }
-
-        switch ($action) {
-            case 'add_forum':
-                $formContent = forumForm(null, $lp_id);
-
-                return $formContent;
-                break;
-            case 'edit_forum':
-                $repo = Container::getForumRepository();
-                $resource = $repo->find($id);
-                $formContent = forumForm($resource, $lp_id);
-
-                return $formContent;
-                break;
-            case 'add_category':
-                $formContent = getForumCategoryAddForm($lp_id);
-
-                return $formContent;
-                break;
-            case 'edit_category':
-                $repo = Container::getForumCategoryRepository();
-                $category = $repo->find($id);
-                $formContent = editForumCategoryForm($category);
-
-                return $formContent;
-                break;
-            case 'notify':
-                $message = set_notification($content, $id);
-                Display::addFlash(Display::return_message($message, 'confirm', false));
-
-                header('Location: '.$url);
-                exit;
-                break;
-            case 'lock':
-            case 'unlock':
-                if (null !== $resource) {
-                    if ('lock' === $action) {
-                        $locked = 1;
-                        $message = get_lang('Locked: students can no longer post new messages in this forum category, forum or thread but they can still read the messages that were already posted');
-                    } else {
-                        $locked = 0;
-                        $message = get_lang('Unlocked: learners can post new messages in this forum category, forum or thread');
-                    }
-
-                    $resource->setLocked($locked);
-                    $repo->update($resource);
-
-                    Display::addFlash(
-                        Display::return_message($message, 'confirmation', false)
-                    );
-                }
-
-                header('Location: '.$url);
-                exit;
-                break;
-            case 'move':
-                moveUpDown($content, $_REQUEST['direction'] ?? '', $id);
-                header('Location: '.$url);
-                exit;
-                break;
-            case 'move_thread':
-                $message = move_thread_form();
-
-                return $message;
-                break;
-            case 'visible':
-            case 'invisible':
-                if (null !== $resource) {
-                    if ('visible' === $action) {
-                        $repo->setVisibilityPublished($resource, $course, $session);
-                    } else {
-                        $repo->setVisibilityPending($resource, $course, $session);
-                    }
-
-                    if ('visible' === $action) {
-                        handle_mail_cue($content, $id);
-                    }
-
-                    Display::addFlash(
-                        Display::return_message(get_lang('Updated'), 'confirmation', false)
-                    );
-                }
-                header('Location: '.$url);
-                exit;
-                break;
-            case 'delete_category':
-                if ($resource) {
-                    $linksRepo->removeByResourceInContext($resource, $course, $session);
-
-                    // Manually register thread deletion event because the resource is not removed via Doctrine
-                    if ($node = $resource->getResourceNode()) {
-                        Container::getResourceHelper()->createAndSaveResourceEvent(
-                            $node,
-                            'deletion',
-                            api_get_user_id(),
-                            api_get_course_int_id(),
-                            api_get_session_id()
-                        );
-                    }
-
-                    Display::addFlash(
-                        Display::return_message(get_lang('Forum category deleted'), 'confirmation', false)
-                    );
-                }
-                header('Location: '.$url);
-                exit;
-                break;
-            case 'delete_forum':
-                if ($resource) {
-                    $linksRepo->removeByResourceInContext($resource, $course, $session);
-
-                    // Register forum deletion manually as it's not deleted via Doctrine
-                    if ($node = $resource->getResourceNode()) {
-                        Container::getResourceHelper()->createAndSaveResourceEvent(
-                            $node,
-                            'deletion',
-                            api_get_user_id(),
-                            api_get_course_int_id(),
-                            api_get_session_id()
-                        );
-                    }
-
-                    Display::addFlash(Display::return_message(get_lang('Forum deleted'), 'confirmation', false));
-                }
-
-                header('Location: '.$url);
-                exit;
-                break;
-            case 'delete_thread':
-                $locked = api_resource_is_locked_by_gradebook($id, LINK_FORUM_THREAD);
-                if ($resource && false === $locked) {
-                    $linksRepo->removeByResourceInContext($resource, $course, $session);
-
-                    SkillModel::deleteSkillsFromItem($id, ITEM_TYPE_FORUM_THREAD);
-                    $link_info = GradebookUtils::isResourceInCourseGradebook(
-                        api_get_course_int_id(),
-                        5,
-                        $id,
-                        api_get_session_id()
-                    );
-
-                    if (false !== $link_info) {
-                        $link_id = $link_info['id'];
-                        GradebookUtils::remove_resource_from_course_gradebook($link_id);
-                    }
-
-                    // Manually register thread deletion event because the resource is not removed via Doctrine
-                    if ($node = $resource->getResourceNode()) {
-                        Container::getResourceHelper()->createAndSaveResourceEvent(
-                            $node,
-                            'deletion',
-                            api_get_user_id(),
-                            api_get_course_int_id(),
-                            api_get_session_id()
-                        );
-                    }
-
-                    Display::addFlash(Display::return_message(get_lang('Thread deleted'), 'confirmation', false));
-                }
-
-                header('Location: '.$url);
-                exit;
-                break;
-        }
-    }
-}
-
-/**
- * This function displays the form that is used to add a forum category
- * or validates the form input, depending on the context.
- *
- * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
- * @author Juan Carlos Raña Trabado (return to lp_id)
- *
- * @version may 2011, Chamilo 1.8.8
- * @throws Exception
- */
-function getForumCategoryAddForm(?int $lp_id = null): string
-{
-    $form = new FormValidator(
-        'forumcategory',
-        'post',
-        'index.php?'.api_get_cidreq().'&action=add_category'
-    );
-    // hidden field if from learning path
-    $form->addHidden('lp_id', $lp_id);
-    $form->addHidden('action', 'add_category');
-    // Setting the form elements.
-    $form->addHeader(get_lang('Add forum category'));
-    $form->addText('forum_category_title', get_lang('Title'), true, ['autofocus']);
-    $form->applyFilter('forum_category_title', 'html_filter');
-    $form->addHtmlEditor(
-        'forum_category_comment',
-        get_lang('Description'),
-        false,
-        false,
-        ['ToolbarSet' => 'Forum', 'Width' => '98%', 'Height' => '200']
-    );
-
-    $extraField = new ExtraField('forum_category');
-    $extraField->addElements(
-        $form,
-        null,
-        [], //exclude
-        false, // filter
-        false, // tag as select
-        [], //show only fields
-        [], // order fields
-        [] // extra data
-    );
-
-    $form->addButtonCreate(get_lang('Create category'), 'SubmitForumCategory');
-
-    // Setting the rules.
-    $form->addRule('forum_category_title', get_lang('Required field'), 'required');
-
-    // The validation or display
-    if ($form->validate()) {
-        $check = Security::check_token('post');
-        if ($check) {
-            $values = $form->exportValues();
-            saveForumCategory($values);
-        }
-        Security::clear_token();
-        $url = api_get_path(WEB_CODE_PATH).'forum/index.php?'.api_get_cidreq();
-        header('Location: '.$url);
-        exit;
-    } else {
-        $token = Security::get_token();
-        $form->addElement('hidden', 'sec_token');
-        $form->setConstants(['sec_token' => $token]);
-
-        return $form->returnForm();
-    }
-}
-
-/**
- * Generates a forum creation or edition form
- */
-function forumForm(?CForum $forum = null, ?int $lp_id = null): string
-{
-    $_course = api_get_course_info();
-    // The header for the form
-    $form_title = get_lang('Add a forum');
-    $action = 'add_forum';
-    $id = 0;
-    if ($forum) {
-        $id = $forum->getIid();
-        $action = 'edit_forum';
-        $form_title = get_lang('Edit forum');
-    }
-
-    $form = new FormValidator(
-        'forumcategory',
-        'post',
-        'index.php?'.api_get_cidreq().'&action='.$action.'&id='.$id
-    );
-    $form->addHidden('action', $action);
-    $form->addHeader($form_title);
-
-    // We have a hidden field if we are editing.
-    if ($forum) {
-        $form->addHidden('forum_id', $id);
-    }
-
-    // hidden field if from learning path
-    $form->addHidden('lp_id', $lp_id);
-
-    // The title of the forum
-    $form->addText('forum_title', get_lang('Title'), true, ['autofocus']);
-    $form->applyFilter('forum_title', 'html_filter');
-
-    // The comment of the forum.
-    $form->addHtmlEditor(
-        'forum_comment',
-        get_lang('Description'),
-        false,
-        false,
-        ['ToolbarSet' => 'Forum', 'Width' => '98%', 'Height' => '200']
-    );
-
-    // Dropdown list: Forum categories
-    $forum_categories = get_forum_categories();
-    $forum_categories_titles = [];
-    foreach ($forum_categories as $value) {
-        $forum_categories_titles[$value->getIid()] = $value->getTitle();
-    }
-    $form->addSelect(
-        'forum_category',
-        get_lang('Create in category'),
-        $forum_categories_titles
-    );
-    $form->applyFilter('forum_category', 'html_filter');
-
-    if (COURSE_VISIBILITY_OPEN_WORLD == $_course['visibility']) {
-        // This is for horizontal
-        $group = [];
-        $group[] = $form->createElement('radio', 'allow_anonymous', null, get_lang('Yes'), 1);
-        $group[] = $form->createElement('radio', 'allow_anonymous', null, get_lang('No'), 0);
-        $form->addGroup($group, 'allow_anonymous_group', get_lang('Allow anonymous posts?'));
-    }
-
-    $form->addButtonAdvancedSettings('advanced_params');
-    $form->addHtml('<div id="advanced_params_options" style="display:none">');
-
-    $form->addDateTimePicker(
-        'start_time',
-        [
-            get_lang('Publication date'),
-            get_lang('The forum will be visible starting from this date'),
-        ],
-        ['id' => 'start_time']
-    );
-
-    $form->addDateTimePicker(
-        'end_time',
-        [get_lang('Closing date'), get_lang('Once this date has passed, the forum will be closed')],
-        ['id' => 'end_time']
-    );
-
-    $form->addRule(
-        ['start_time', 'end_time'],
-        get_lang('Start date must be before the end date'),
-        'compare_datetime_text',
-        '< allow_empty'
-    );
-
-    $group = [];
-    $group[] = $form->createElement('radio', 'moderated', null, get_lang('Yes'), 1);
-    $group[] = $form->createElement('radio', 'moderated', null, get_lang('No'), 0);
-    $form->addGroup($group, 'moderated', get_lang('Moderated forum'));
-
-    $group = [];
-    $group[] = $form->createElement('radio', 'students_can_edit', null, get_lang('Yes'), 1);
-    $group[] = $form->createElement('radio', 'students_can_edit', null, get_lang('No'), 0);
-    $form->addGroup($group, 'students_can_edit_group', get_lang('Can learners edit their own posts?'));
-
-    $group = [];
-    $group[] = $form->createElement('radio', 'approval_direct', null, get_lang('Approval'), 1);
-    $group[] = $form->createElement('radio', 'approval_direct', null, get_lang('Direct'), 0);
-
-    $group = [];
-    $group[] = $form->createElement('radio', 'allow_attachments', null, get_lang('Yes'), 1);
-    $group[] = $form->createElement('radio', 'allow_attachments', null, get_lang('No'), 0);
-
-    $group = [];
-    $group[] = $form->createElement('radio', 'allow_new_threads', null, get_lang('Yes'), 1);
-    $group[] = $form->createElement('radio', 'allow_new_threads', null, get_lang('No'), 0);
-    $form->addGroup($group, 'allow_new_threads_group', get_lang('Allow users to start new threads'));
-
-    $group = [];
-    $group[] = $form->createElement('radio', 'default_view_type', null, get_lang('Flat'), 'flat');
-    $group[] = $form->createElement('radio', 'default_view_type', null, get_lang('Threaded'), 'threaded');
-    $group[] = $form->createElement('radio', 'default_view_type', null, get_lang('Nested'), 'nested');
-    $form->addGroup($group, 'default_view_type_group', get_lang('Default view type'));
-
-    // Drop down list: Groups
-    $groups = GroupManager::get_group_list();
-    $groups_titles[0] = get_lang('Not a group forum');
-    foreach ($groups as $value) {
-        $groups_titles[$value['iid']] = $value['name'];
-    }
-    $form->addSelect('group_forum', get_lang('For Group'), $groups_titles);
-
-    // Public or private group forum
-    $group = [];
-    $group[] = $form->createElement(
-        'radio',
-        'public_private_group_forum',
-        null,
-        get_lang('Public access (access authorized to any member of the course)'),
-        'public'
-    );
-    $group[] = $form->createElement(
-        'radio',
-        'public_private_group_forum',
-        null,
-        get_lang('Private access (access authorized to group members only)'),
-        'private'
-    );
-    $form->addGroup(
-        $group,
-        'public_private_group_forum_group',
-        get_lang(
-            'Public access (access authorized to any member of the course)'
-        )
-    );
-
-    // Forum image
-    $form->addProgress();
-
-    $form->addElement('html', '</div>');
-
-    // The OK button
-    if ($forum) {
-        $form->addButtonUpdate(get_lang('Edit forum'), 'SubmitForum');
-    } else {
-        $form->addButtonCreate(get_lang('Create forum'), 'SubmitForum');
-    }
-
-    // setting the rules
-    $form->addRule('forum_title', get_lang('Required field'), 'required');
-    $form->addRule('forum_category', get_lang('Required field'), 'required');
-
-    // Settings the defaults
-    if (null === $forum) {
-        $defaults['moderated']['moderated'] = 0;
-        $defaults['allow_anonymous_group']['allow_anonymous'] = 0;
-        $defaults['students_can_edit_group']['students_can_edit'] = 0;
-        $defaults['approval_direct_group']['approval_direct'] = 0;
-        $defaults['allow_attachments_group']['allow_attachments'] = 1;
-        $defaults['allow_new_threads_group']['allow_new_threads'] = 1;
-        $defaults['default_view_type_group']['default_view_type'] = api_get_setting('default_forum_view');
-        $defaults['public_private_group_forum_group']['public_private_group_forum'] = 'public';
-        if (isset($_GET['forumcategory'])) {
-            $defaults['forum_category'] = Security::remove_XSS($_GET['forumcategory']);
-        }
-    } else {
-        // The default values when editing = the data stored in the entity.
-        $startTime = $forum->getStartTime();
-        $endTime = $forum->getEndTime();
-
-        $defaults['forum_id'] = $forum->getIid();
-        $defaults['forum_title'] = prepare4display($forum->getTitle());
-        $defaults['forum_comment'] = prepare4display($forum->getForumComment());
-        $defaults['start_time'] = $startTime ? api_get_local_time($startTime) : '';
-        $defaults['end_time'] = $endTime ? api_get_local_time($endTime) : '';
-        $defaults['moderated']['moderated'] = $forum->isModerated();
-        $defaults['forum_category'] = $forum->getForumCategory()->getIid();
-        $defaults['allow_anonymous_group']['allow_anonymous'] = $forum->getAllowAnonymous();
-        $defaults['students_can_edit_group']['students_can_edit'] = $forum->getAllowEdit();
-        $defaults['approval_direct_group']['approval_direct'] = $forum->getApprovalDirectPost();
-        $defaults['allow_attachments_group']['allow_attachments'] = $forum->getAllowAttachments();
-        $defaults['allow_new_threads_group']['allow_new_threads'] = $forum->getAllowNewThreads();
-        $defaults['default_view_type_group']['default_view_type'] = $forum->getDefaultView();
-        $defaults['public_private_group_forum_group']['public_private_group_forum'] = $forum->getForumGroupPublicPrivate();
-        $defaults['group_forum'] = $forum->getForumOfGroup();
-    }
-
-    $form->setDefaults($defaults);
-    // Validation or display
-    if ($form->validate()) {
-        $check = Security::check_token('post');
-        if ($check) {
-            $values = $form->getSubmitValues();
-            $forumId = store_forum($values, [], true);
-            if ($forumId) {
-                // SkillModel::saveSkills($form, ITEM_TYPE_FORUM, $forumId);
-                if (isset($values['forum_id'])) {
-                    Display::addFlash(Display::return_message(get_lang('The forum has been modified'), 'confirmation'));
-                } else {
-                    Display::addFlash(Display::return_message(get_lang('The forum has been added'), 'confirmation'));
-                }
-            }
-            $url = api_get_path(WEB_CODE_PATH).'forum/index.php?'.api_get_cidreq();
-            header('Location: '.$url);
-            exit;
-        }
-        Security::clear_token();
-    } else {
-        $token = Security::get_token();
-        $form->addElement('hidden', 'sec_token');
-        $form->setConstants(['sec_token' => $token]);
-
-        return $form->returnForm();
-    }
-
-    return '';
-}
 
 /**
  * This function deletes the forum image if exists.
@@ -547,77 +38,6 @@ function deleteForumImage(CForum $forum): bool
     throw new Exception('delete_forum_image');
 
     return false;
-}
-
-/**
- * Generates an HTML form to edit the forum category
- * @throws Exception
- */
-function editForumCategoryForm(CForumCategory $category): string
-{
-    $categoryId = $category->getIid();
-    $form = new FormValidator(
-        'forumcategory',
-        'post',
-        'index.php?action=edit_category&'.api_get_cidreq().'&id='.$categoryId
-    );
-    // Setting the form elements.
-    $form->addElement('header', '', get_lang('Edit forum category'));
-
-    $form->addElement('hidden', 'action', 'edit_category');
-    $form->addElement('hidden', 'forum_category_id');
-    $form->addElement('text', 'forum_category_title', get_lang('Title'));
-    $form->applyFilter('forum_category_title', 'html_filter');
-
-    $form->addElement(
-        'html_editor',
-        'forum_category_comment',
-        get_lang('Comment'),
-        null,
-        ['ToolbarSet' => 'Forum', 'Width' => '98%', 'Height' => '200']
-    );
-
-    $extraField = new ExtraField('forum_category');
-    $extraField->addElements(
-        $form,
-        $categoryId,
-        [], //exclude
-        false, // filter
-        false, // tag as select
-        [], //show only fields
-        [], // order fields
-        [] // extra data
-    );
-
-    $form->addButtonUpdate(get_lang('Edit category'), 'SubmitEdit forumCategory');
-
-    // Setting the default values.
-    $defaultvalues['forum_category_id'] = $categoryId;
-    $defaultvalues['forum_category_title'] = $category->getTitle();
-    $defaultvalues['forum_category_comment'] = $category->getCatComment();
-    $form->setDefaults($defaultvalues);
-
-    // Setting the rules.
-    $form->addRule('forum_category_title', get_lang('Required field'), 'required');
-
-    // Validation or display
-    if ($form->validate()) {
-        $check = Security::check_token('post');
-        if ($check) {
-            $values = $form->exportValues();
-            saveForumCategory($values);
-        }
-        Security::clear_token();
-        $url = api_get_path(WEB_CODE_PATH).'forum/index.php?'.api_get_cidreq();
-        header('Location: '.$url);
-        exit;
-    } else {
-        $token = Security::get_token();
-        $form->addElement('hidden', 'sec_token');
-        $form->setConstants(['sec_token' => $token]);
-
-        return $form->returnForm();
-    }
 }
 
 /**
@@ -873,7 +293,6 @@ function store_forum(array $values, array $courseInfo = [], bool $returnId = fal
 
 function deletePost(CForumPost $post): void
 {
-    $table_threads = Database::get_course_table(TABLE_FORUM_THREAD);
     $em = Database::getManager();
     $em
         ->createQuery('
@@ -906,30 +325,37 @@ function deletePost(CForumPost $post): void
 
     if (!empty($lastPostOfTheTread)) {
         // Decreasing the number of replies only if > 0
-        $threadReplies = Database::fetch_array(Database::query("SELECT thread_replies FROM $table_threads WHERE iid = $threadId"));
-        $replyCount = (int) $threadReplies['thread_replies'];
+        $threadReplies = $em->createQueryBuilder()
+            ->select('t.threadReplies AS thread_replies')
+            ->from(CForumThread::class, 't')
+            ->where('t.iid = :threadId')
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->getArrayResult()[0] ?? false;
+        $replyCount = (int) ($threadReplies['thread_replies'] ?? 0);
 
+        $update = $em->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadLastPost', ':lastPost')
+            ->set('t.threadDate', ':threadDate')
+            ->where('t.iid = :threadId')
+            ->setParameter('lastPost', (int) $lastPostOfTheTread['iid'])
+            ->setParameter('threadDate', $lastPostOfTheTread['post_date'])
+            ->setParameter('threadId', $threadId);
         if ($replyCount > 0) {
-            $sql = "UPDATE $table_threads
-                    SET
-                        thread_replies = thread_replies - 1,
-                        thread_last_post = ".$lastPostOfTheTread['iid'].",
-                        thread_date = '".$lastPostOfTheTread['post_date']."'
-                    WHERE iid = $threadId";
-        } else {
-            $sql = "UPDATE $table_threads
-                    SET
-                        thread_last_post = ".$lastPostOfTheTread['iid'].",
-                        thread_date = '".$lastPostOfTheTread['post_date']."'
-                    WHERE iid = $threadId";
+            // Decreasing the number of replies only if > 0
+            $update->set('t.threadReplies', 't.threadReplies - 1');
         }
-
-        Database::query($sql);
+        $update->getQuery()->execute();
         Display::addFlash(Display::return_message(get_lang('Post has been deleted')));
     } else {
         // We deleted the very last post of the thread, so we need to delete the thread as well.
-        $sql = "DELETE FROM $table_threads WHERE iid = $threadId";
-        Database::query($sql);
+        $em->createQueryBuilder()
+            ->delete(CForumThread::class, 't')
+            ->where('t.iid = :threadId')
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute();
 
         Display::addFlash(Display::return_message(get_lang('Thread deleted')));
     }
@@ -1077,55 +503,6 @@ function returnUpDownIcon(string $content, int $id, array $list): string {
 
 
     return $upIcon . $downIcon;
-}
-
-/**
- * Moves a forum or forum category up or down in the display order.
- */
-function moveUpDown(string $content, string $direction, int $id): string
-{
-    $em = Database::getManager();
-
-    if ('forumcategory' === $content) {
-        $entityRepo = $em->getRepository(CForumCategory::class);
-    } elseif ('forum' === $content) {
-        $entityRepo = $em->getRepository(CForum::class);
-    }
-
-    if (null === $entityRepo) {
-        return false;
-    }
-
-    $entity = $entityRepo->find($id);
-    if (null === $entity) {
-        return false;
-    }
-
-    $resourceNode = $entity->getResourceNode();
-    if (null === $resourceNode) {
-        return false;
-    }
-
-    $course = api_get_course_entity();
-    $session = api_get_session_entity();
-
-    $link = $resourceNode->getResourceLinkByContext($course, $session);
-
-    if (!$link) {
-        return false;
-    }
-
-    if ('down' === $direction) {
-        $link->moveDownPosition();
-    } else {
-        $link->moveUpPosition();
-    }
-
-    $em->flush();
-
-    Display::addFlash(Display::return_message(get_lang('Updated')));
-
-    return true;
 }
 
 /**
@@ -1423,276 +800,6 @@ function getPosts(
 }
 
 /**
- * This function retrieves forum thread users details.
- *
- * @return Doctrine\DBAL\Driver\Statement|null array Array of type
- *                                             ([user_id=>w,lastname=>x,firstname=>y,threadId=>z],[])
- *
- * @author Christian Fasanando <christian.fasanando@beeznest.com>,
- *
- * @todo     this function needs to be improved
- *
- * @version October 2008, dokeos 1.8
- */
-function get_thread_users_details(int $threadId)
-{
-    $t_posts = Database::get_course_table(TABLE_FORUM_POST);
-    $t_users = Database::get_main_table(TABLE_MAIN_USER);
-    $t_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-    $t_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-
-    $courseId = (int) api_get_course_int_id();
-    $threadId = (int) $threadId;
-    $sessionId = (int) api_get_session_id();
-
-    $isWesternNameOrder = api_is_western_name_order();
-    $orderBy = $isWesternNameOrder
-        ? 'ORDER BY user.firstname, user.lastname'
-        : 'ORDER BY user.lastname, user.firstname';
-
-    if ($sessionId > 0) {
-        // We are inside a session: use session_rel_course_rel_user
-        $session = api_get_session_entity();
-        $coachIds = [];
-
-        if ($session instanceof SessionEntity) {
-            // Collect general coaches and session admins to exclude them
-            $generalCoachesId = $session
-                ->getGeneralCoaches()
-                ->map(fn (User $coach) => $coach->getId())
-                ->getValues();
-
-            $sessionAdminsId = $session
-                ->getSessionAdmins()
-                ->map(fn (User $admin) => $admin->getId())
-                ->getValues();
-
-            $coachIds = array_unique(array_merge($generalCoachesId, $sessionAdminsId));
-        }
-
-        $avoidClause = '';
-        if (!empty($coachIds)) {
-            // Avoid empty NOT IN () clause
-            $ids = implode(',', array_map('intval', $coachIds));
-            $avoidClause = "AND session_rel.user_id NOT IN ($ids)";
-        }
-
-        $sql = "
-            SELECT DISTINCT user.id, user.lastname, user.firstname, p.thread_id
-            FROM $t_posts p
-            INNER JOIN $t_users user
-                ON p.poster_id = user.id
-            INNER JOIN $t_session_rel_user session_rel
-                ON session_rel.user_id = user.id
-            WHERE
-                p.thread_id = $threadId
-                AND (p.status IS NULL OR p.status = ".CForumPost::STATUS_VALIDATED.")
-                AND session_rel.c_id = $courseId
-                AND session_rel.session_id = $sessionId
-                AND session_rel.status = ".SessionEntity::STUDENT."
-                $avoidClause
-            $orderBy
-        ";
-    } else {
-        // No session: use course_rel_user
-        $sql = "
-            SELECT DISTINCT user.id, user.lastname, user.firstname, p.thread_id
-            FROM $t_posts p
-            INNER JOIN $t_users user
-                ON p.poster_id = user.id
-            INNER JOIN $t_course_user course_user
-                ON course_user.user_id = user.id
-            WHERE
-                p.thread_id = $threadId
-                AND (p.status IS NULL OR p.status = ".CForumPost::STATUS_VALIDATED.")
-                AND course_user.c_id = $courseId
-                AND course_user.status = ".CourseRelUser::STUDENT."
-                AND course_user.relation_type <> ".COURSE_RELATION_TYPE_RRHH."
-            $orderBy
-        ";
-    }
-
-    return Database::query($sql);
-}
-
-/**
- * This function retrieves forum thread users qualify.
- *
- * @return Doctrine\DBAL\Driver\Statement|null Array of type ([user_id=>w,lastname=>x,firstname=>y,threadId=>z],[])
- * @author Jhon Hinojosa
- * @todo     this function needs to be improved
- */
-function get_thread_users_qualify(int $thread_id)
-{
-    $t_posts = Database::get_course_table(TABLE_FORUM_POST);
-    $t_qualify = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY);
-    $t_users = Database::get_main_table(TABLE_MAIN_USER);
-    $t_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-    $t_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-
-    $course_id = api_get_course_int_id();
-    $sessionId = api_get_session_id();
-
-    $is_western_name_order = api_is_western_name_order();
-    if ($is_western_name_order) {
-        $orderby = 'ORDER BY user.firstname, user.lastname ';
-    } else {
-        $orderby = 'ORDER BY user.lastname, user.firstname';
-    }
-
-    $session = api_get_session_entity();
-
-    if ($session) {
-        $generalCoachesId = $session->getGeneralCoaches()->map(fn(User $coach) => $coach->getId())->getValues();
-        $sessionAdminsId = $session->getSessionAdmins()->map(fn(User $admin) => $admin->getId())->getValues();
-        $coachesId = array_merge($generalCoachesId, $sessionAdminsId);
-        // An empty NOT IN () is a SQL error: a session may have neither general coach nor session admin.
-        $user_to_avoid = implode(', ', array_map('intval', $coachesId ?: [0]));
-        //not showing coaches
-        $sql = "SELECT DISTINCT post.poster_id, user.lastname, user.firstname, post.thread_id,user.id,forum_qualify.`qualify`
-                FROM $t_posts post , $t_users user, $t_session_rel_user scu, $t_qualify forum_qualify
-                WHERE poster_id = user.id
-                    AND post.poster_id = forum_qualify.user_id
-                    AND user.id = scu.user_id
-                    AND scu.status = ".SessionEntity::STUDENT."
-                    AND scu.user_id NOT IN ($user_to_avoid)
-                    AND forum_qualify.thread_id = $thread_id
-                    AND post.thread_id = $thread_id
-                    AND scu.session_id = $sessionId
-                    AND scu.c_id = $course_id AND
-                    forum_qualify.c_id = $course_id
-                $orderby ";
-    } else {
-        $sql = "SELECT DISTINCT post.poster_id, user.lastname, user.firstname, post.thread_id,user.id,forum_qualify.`qualify`
-                FROM $t_posts post,
-                     $t_qualify forum_qualify,
-                     $t_users user,
-                     $t_course_user course_user
-                WHERE
-                     post.poster_id = user.id
-                     AND post.poster_id = forum_qualify.user_id
-                     AND user.id = course_user.user_id
-                     AND course_user.relation_type<>".COURSE_RELATION_TYPE_RRHH."
-                     AND forum_qualify.thread_id = $thread_id
-                     AND post.thread_id = $thread_id
-                     AND course_user.status not in('1')
-                     AND course_user.c_id = $course_id
-                     AND forum_qualify.c_id = $course_id
-                 $orderby ";
-    }
-
-    return Database::query($sql);
-}
-
-/**
- * This function retrieves forum thread users not qualify.
- *
- * @param int $threadId Thread ID
- * @param   string  Course DB name (optional)
- *
- * @return Doctrine\DBAL\Driver\Statement|null Array of type ([user_id=>w,lastname=>x,firstname=>y,threadId=>z],[])
- *
- * @author   Jhon Hinojosa<jhon.hinojosa@dokeos.com>,
- *
- * @version oct 2008, dokeos 1.8
- *
- * @deprecated no caller; the forum tool is served by Vue and the API.
- */
-function get_thread_users_not_qualify(int $thread_id)
-{
-    $t_posts = Database::get_course_table(TABLE_FORUM_POST);
-    $t_qualify = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY);
-    $t_users = Database::get_main_table(TABLE_MAIN_USER);
-    $t_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-    $t_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-
-    $is_western_name_order = api_is_western_name_order();
-    if ($is_western_name_order) {
-        $orderby = 'ORDER BY user.firstname, user.lastname ';
-    } else {
-        $orderby = 'ORDER BY user.lastname, user.firstname';
-    }
-
-    $course_id = api_get_course_int_id();
-
-    $sql1 = "SELECT user_id FROM  $t_qualify
-             WHERE c_id = ".(int) $course_id." AND thread_id = ".(int) $thread_id;
-    $result1 = Database::query($sql1);
-    $cad = '';
-    while ($row = Database::fetch_array($result1)) {
-        $cad .= $row['user_id'].',';
-    }
-    if ('' == $cad) {
-        $cad = '0';
-    } else {
-        $cad = substr($cad, 0, strlen($cad) - 1);
-    }
-
-    $session = api_get_session_entity();
-
-    if ($session) {
-        $generalCoachesId = $session->getGeneralCoaches()->map(fn(User $coach) => $coach->getId())->getValues();
-        $sessionAdminsId = $session->getSessionAdmins()->map(fn(User $admin) => $admin->getId())->getValues();
-        $coachesId = array_merge($generalCoachesId, $sessionAdminsId);
-        // An empty NOT IN () is a SQL error: a session may have neither general coach nor session admin.
-        $user_to_avoid = implode(', ', array_map('intval', $coachesId ?: [0]));
-        //not showing coaches
-        $sql = "SELECT DISTINCT user.id, user.lastname, user.firstname, post.thread_id
-                FROM $t_posts post , $t_users user, $t_session_rel_user session_rel_user_rel_course
-                WHERE poster_id = user.id
-                    AND user.id NOT IN (".$cad.")
-                    AND user.id = session_rel_user_rel_course.user_id
-                    AND session_rel_user_rel_course.status = ".SessionEntity::STUDENT."
-                    AND session_rel_user_rel_course.user_id NOT IN ($user_to_avoid)
-                    AND post.thread_id = ".(int) $thread_id.'
-                    AND session_id = '.api_get_session_id()."
-                    AND session_rel_user_rel_course.c_id = $course_id $orderby ";
-    } else {
-        $sql = "SELECT DISTINCT user.id, user.lastname, user.firstname, post.thread_id
-                FROM $t_posts post, $t_users user,$t_course_user course_user
-                WHERE post.poster_id = user.id
-                AND user.id NOT IN (".$cad.')
-                AND user.id = course_user.user_id
-                AND course_user.relation_type<>'.COURSE_RELATION_TYPE_RRHH.'
-                AND post.thread_id = '.(int) $thread_id."
-                AND course_user.status not in('1')
-                AND course_user.c_id = $course_id $orderby";
-    }
-
-    return Database::query($sql);
-}
-
-/**
- * This function counts the number of forums inside a given category.
- *
- * @param int $cat_id the id of the forum category
- *
- * @todo an additional parameter that takes the visibility into account. For instance $countinvisible=0 would return
- *       the number of visible forums, $countinvisible=1 would return the number of visible and invisible forums
- *
- * @return int the number of forums inside the given category
- *
- * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
- *
- * @version february 2006, dokeos 1.8
- *
- * @deprecated no caller; the forum tool is served by Vue and the API.
- */
-function count_number_of_forums_in_category($cat_id)
-{
-    $table_forums = Database::get_course_table(TABLE_FORUM);
-    $course_id = api_get_course_int_id();
-    $cat_id = (int) $cat_id;
-    $sql = "SELECT count(*) AS number_of_forums
-            FROM $table_forums
-            WHERE forum_category = $cat_id";
-    $result = Database::query($sql);
-    $row = Database::fetch_array($result);
-
-    return $row['number_of_forums'];
-}
-
-/**
  * This function update a thread.
  *
  * @param array $values - The form Values
@@ -1812,7 +919,6 @@ function saveThread(
     $course_id = $courseInfo['real_id'];
     $courseCode = $courseInfo['code'];
     $sessionId = $sessionId ?: api_get_session_id();
-    $table_threads = Database::get_course_table(TABLE_FORUM_THREAD);
 
     $post_date = new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
     $visible = true;
@@ -1925,11 +1031,14 @@ function saveThread(
 
     // Now we have to update the thread table to fill the thread_last_post
     // field (so that we know when the thread has been updated for the last time).
-    $sql = "UPDATE $table_threads
-            SET thread_last_post = '".$postId."'
-            WHERE
-                iid = '".$thread->getIid()."'";
-    Database::query($sql);
+    Database::getManager()->createQueryBuilder()
+        ->update(CForumThread::class, 't')
+        ->set('t.threadLastPost', ':postId')
+        ->where('t.iid = :threadId')
+        ->setParameter('postId', (int) $postId)
+        ->setParameter('threadId', (int) $thread->getIid())
+        ->getQuery()
+        ->execute();
 
     $message = '';
     if ($showMessage) {
@@ -2282,31 +1391,33 @@ function render_thread_preview_html(
     int $limit = 20,
     string $heightClass = 'h-72'
 ): string {
-    $tablePosts = Database::get_course_table(TABLE_FORUM_POST); // c_forum_post
-    $tableUsers = Database::get_main_table(TABLE_MAIN_USER);    // user
-
-    $sql = "SELECT
-                p.iid,
-                p.post_date,
-                p.title      AS post_title,
-                p.post_text,
-                u.id         AS user_id,
-                u.username,
-                u.firstname,
-                u.lastname
-            FROM $tablePosts p
-            INNER JOIN $tableUsers u ON u.id = p.poster_id
-            WHERE p.thread_id = ".(int)$threadId."
-              AND p.visible = 1
-              AND (p.status IS NULL OR p.status = ".(int) CForumPost::STATUS_VALIDATED.")
-            ORDER BY p.post_date ASC
-            LIMIT ".(int)$limit;
-
-    $res  = Database::query($sql);
-    $rows = [];
-    while ($r = Database::fetch_array($res)) {
-        $rows[] = $r;
+    $rows = Database::getManager()->createQueryBuilder()
+        ->select(
+            'p.iid AS iid',
+            'p.postDate AS post_date',
+            'p.title AS post_title',
+            'p.postText AS post_text',
+            'u.id AS user_id',
+            'u.username AS username',
+            'u.firstname AS firstname',
+            'u.lastname AS lastname'
+        )
+        ->from(CForumPost::class, 'p')
+        ->innerJoin('p.user', 'u')
+        ->where('IDENTITY(p.thread) = :threadId')
+        ->andWhere('p.visible = true')
+        ->andWhere('(p.status IS NULL OR p.status = :validated)')
+        ->setParameter('threadId', (int) $threadId)
+        ->setParameter('validated', (int) CForumPost::STATUS_VALIDATED)
+        ->orderBy('p.postDate', 'ASC')
+        ->setMaxResults((int) $limit)
+        ->getQuery()
+        ->getArrayResult();
+    foreach ($rows as &$row) {
+        // The raw row used to carry the datetime as a string.
+        $row['post_date'] = $row['post_date']->format('Y-m-d H:i:s');
     }
+    unset($row);
 
     ob_start(); ?>
     <div class="mt-6 w-full">
@@ -2636,6 +1747,7 @@ function saveThreadScore(
     $session_id
 ) {
     $table_threads_qualify = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY);
+    $em = Database::getManager();
 
     $course_id = api_get_course_int_id();
     $session_id = (int) $session_id;
@@ -2643,30 +1755,40 @@ function saveThreadScore(
     $user_id = (int) $user_id;
     $thread_qualify = (float) $thread_qualify;
     $currentUserId = api_get_user_id();
-    $qualify_time = Database::escape_string($qualify_time);
 
     $max = $threadEntity->getThreadQualifyMax();
     if ($thread_qualify <= $max) {
+        $countQb = $em->createQueryBuilder()
+            ->select('COUNT(q.iid)')
+            ->from(CForumThreadQualify::class, 'q')
+            ->where('IDENTITY(q.user) = :userId')
+            ->andWhere('IDENTITY(q.thread) = :threadId')
+            ->setParameter('userId', $user_id)
+            ->setParameter('threadId', $thread_id);
         if ($threadEntity->isThreadPeerQualify()) {
-            $sql = "SELECT COUNT(*) FROM $table_threads_qualify
-                    WHERE
-                        user_id = $user_id AND
-                        qualify_user_id = $currentUserId AND
-                        thread_id = ".$thread_id;
-        } else {
-            $sql = "SELECT COUNT(*) FROM $table_threads_qualify
-                    WHERE
-                        user_id = $user_id AND
-                        thread_id = ".$thread_id;
+            $countQb->andWhere('IDENTITY(q.qualifyUser) = :qualifyUserId')
+                ->setParameter('qualifyUserId', (int) $currentUserId);
         }
 
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-
-        if (0 == $row[0]) {
-            $sql = "INSERT INTO $table_threads_qualify (c_id, user_id, thread_id, `qualify`, qualify_user_id, qualify_time)
-                    VALUES (".$course_id.", '".$user_id."','".$thread_id."',".$thread_qualify.", '".$currentUserId."','".$qualify_time."')";
-            Database::query($sql);
+        if (0 == $countQb->getQuery()->getSingleScalarResult()) {
+            $connection = $em->getConnection();
+            $connection->createQueryBuilder()
+                ->insert($table_threads_qualify)
+                ->values([
+                    'c_id' => ':courseId',
+                    'user_id' => ':userId',
+                    'thread_id' => ':threadId',
+                    $connection->quoteIdentifier('qualify') => ':qualify',
+                    'qualify_user_id' => ':qualifyUserId',
+                    'qualify_time' => ':qualifyTime',
+                ])
+                ->setParameter('courseId', (int) $course_id)
+                ->setParameter('userId', $user_id)
+                ->setParameter('threadId', $thread_id)
+                ->setParameter('qualify', $thread_qualify)
+                ->setParameter('qualifyUserId', (int) $currentUserId)
+                ->setParameter('qualifyTime', (string) $qualify_time)
+                ->executeStatement();
 
             return 'insert';
         } else {
@@ -2678,16 +1800,20 @@ function saveThreadScore(
             );
 
             // Update
-            $sql = "UPDATE $table_threads_qualify
-                    SET
-                        `qualify` = '".$thread_qualify."',
-                        qualify_time = '".$qualify_time."'
-                    WHERE
-                        user_id=".$user_id.' AND
-                        thread_id='.$thread_id." AND
-                        qualify_user_id = $currentUserId
-                    ";
-            Database::query($sql);
+            $em->createQueryBuilder()
+                ->update(CForumThreadQualify::class, 'q')
+                ->set('q.qualify', ':qualify')
+                ->set('q.qualifyTime', ':qualifyTime')
+                ->where('IDENTITY(q.user) = :userId')
+                ->andWhere('IDENTITY(q.thread) = :threadId')
+                ->andWhere('IDENTITY(q.qualifyUser) = :qualifyUserId')
+                ->setParameter('qualify', $thread_qualify)
+                ->setParameter('qualifyTime', (string) $qualify_time)
+                ->setParameter('userId', $user_id)
+                ->setParameter('threadId', $thread_id)
+                ->setParameter('qualifyUserId', (int) $currentUserId)
+                ->getQuery()
+                ->execute();
 
             return 'update';
         }
@@ -2712,9 +1838,6 @@ function saveThreadScore(
  */
 function showQualify($option, $user_id, $thread_id)
 {
-    $table_threads_qualify = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY);
-    $table_threads = Database::get_course_table(TABLE_FORUM_THREAD);
-
     $course_id = api_get_course_int_id();
     $user_id = (int) $user_id;
     $thread_id = (int) $thread_id;
@@ -2723,28 +1846,34 @@ function showQualify($option, $user_id, $thread_id)
         return 0;
     }
 
-    $sql = '';
+    $qb = null;
     switch ($option) {
         case 1:
-            $sql = "SELECT `qualify` FROM $table_threads_qualify
-                    WHERE
-                        c_id = $course_id AND
-                        user_id=".$user_id.' AND
-                        thread_id='.$thread_id;
+            $qb = Database::getManager()->createQueryBuilder()
+                ->select('q.qualify AS value')
+                ->from(CForumThreadQualify::class, 'q')
+                ->where('q.cId = :courseId')
+                ->andWhere('IDENTITY(q.user) = :userId')
+                ->andWhere('IDENTITY(q.thread) = :threadId')
+                ->setParameter('courseId', (int) $course_id)
+                ->setParameter('userId', $user_id)
+                ->setParameter('threadId', $thread_id);
 
             break;
         case 2:
-            $sql = "SELECT thread_qualify_max FROM $table_threads
-                    WHERE iid=".$thread_id;
+            $qb = Database::getManager()->createQueryBuilder()
+                ->select('t.threadQualifyMax AS value')
+                ->from(CForumThread::class, 't')
+                ->where('t.iid = :threadId')
+                ->setParameter('threadId', $thread_id);
 
             break;
     }
 
-    if (!empty($sql)) {
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
+    if (null !== $qb) {
+        $row = $qb->setMaxResults(1)->getQuery()->getArrayResult()[0] ?? false;
         if ($row) {
-            return $row[0];
+            return $row['value'];
         }
     }
 
@@ -2770,27 +1899,33 @@ function getThreadScoreHistory($user_id, $thread_id, $opt)
     $user_id = (int) $user_id;
     $thread_id = (int) $thread_id;
 
-    $table_threads_qualify_log = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY_LOG);
     $course_id = api_get_course_int_id();
 
-    if ('false' == $opt) {
-        $sql = "SELECT * FROM $table_threads_qualify_log
-                WHERE
-                    c_id = $course_id AND
-                    thread_id='".$thread_id."' AND
-                    user_id='".$user_id."'
-                ORDER BY qualify_time";
-    } else {
-        $sql = "SELECT * FROM $table_threads_qualify_log
-                WHERE
-                    c_id = $course_id AND
-                    thread_id='".$thread_id."' AND
-                    user_id='".$user_id."'
-                ORDER BY qualify_time DESC";
-    }
-    $rs = Database::query($sql);
+    $rows = Database::getManager()->createQueryBuilder()
+        ->select(
+            'l.iid AS iid',
+            'l.cId AS c_id',
+            'l.userId AS user_id',
+            'l.threadId AS thread_id',
+            'l.qualify AS qualify',
+            'l.qualifyUserId AS qualify_user_id',
+            'l.qualifyTime AS qualify_time',
+            'l.sessionId AS session_id'
+        )
+        ->from(CForumThreadQualifyLog::class, 'l')
+        ->where('l.cId = :courseId')
+        ->andWhere('l.threadId = :threadId')
+        ->andWhere('l.userId = :userId')
+        ->setParameter('courseId', (int) $course_id)
+        ->setParameter('threadId', $thread_id)
+        ->setParameter('userId', $user_id)
+        ->orderBy('l.qualifyTime', 'false' == $opt ? 'ASC' : 'DESC')
+        ->getQuery()
+        ->getArrayResult();
     $log = [];
-    while ($row = Database::fetch_assoc($rs)) {
+    foreach ($rows as $row) {
+        // The raw row used to carry the datetime as a string.
+        $row['qualify_time'] = $row['qualify_time']?->format('Y-m-d H:i:s');
         $log[] = $row;
     }
 
@@ -2821,7 +1956,6 @@ function saveThreadScoreHistory(
     $user_id,
     $thread_id
 ) {
-    $table_threads_qualify = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY);
     $table_threads_qualify_log = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY_LOG);
 
     $thread_id = (int) $thread_id;
@@ -2831,70 +1965,49 @@ function saveThreadScoreHistory(
 
     if (1 == $option) {
         // Extract information of thread_qualify.
-        $sql = "SELECT `qualify`, qualify_time
-                FROM $table_threads_qualify
-                WHERE
-                    c_id = $course_id AND
-                    user_id = ".$user_id.' AND
-                    thread_id = '.$thread_id." AND
-                    qualify_user_id = $qualify_user_id
-                ";
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
+        $em = Database::getManager();
+        $row = $em->createQueryBuilder()
+            ->select('q.qualify AS qualify', 'q.qualifyTime AS qualify_time')
+            ->from(CForumThreadQualify::class, 'q')
+            ->where('q.cId = :courseId')
+            ->andWhere('IDENTITY(q.user) = :userId')
+            ->andWhere('IDENTITY(q.thread) = :threadId')
+            ->andWhere('IDENTITY(q.qualifyUser) = :qualifyUserId')
+            ->setParameter('courseId', $course_id)
+            ->setParameter('userId', $user_id)
+            ->setParameter('threadId', $thread_id)
+            ->setParameter('qualifyUserId', (int) $qualify_user_id)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? false;
 
         // Nothing to archive when this grader has not graded the thread before.
         if (empty($row)) {
             return;
         }
 
-        $qualifyTime = empty($row[1]) ? 'NULL' : "'".Database::escape_string($row[1])."'";
+        $qualifyTime = empty($row['qualify_time']) ? null : $row['qualify_time']->format('Y-m-d H:i:s');
 
         // Insert thread_historical.
-        $sql = "INSERT INTO $table_threads_qualify_log (c_id, user_id, thread_id, `qualify`, qualify_user_id, qualify_time)
-                VALUES(".$course_id.", ".$user_id.", ".$thread_id.", ".(float) $row[0].", ".(int) $qualify_user_id.", ".$qualifyTime.")";
-        Database::query($sql);
+        $connection = $em->getConnection();
+        $connection->createQueryBuilder()
+            ->insert($table_threads_qualify_log)
+            ->values([
+                'c_id' => ':courseId',
+                'user_id' => ':userId',
+                'thread_id' => ':threadId',
+                $connection->quoteIdentifier('qualify') => ':qualify',
+                'qualify_user_id' => ':qualifyUserId',
+                'qualify_time' => ':qualifyTime',
+            ])
+            ->setParameter('courseId', $course_id)
+            ->setParameter('userId', $user_id)
+            ->setParameter('threadId', $thread_id)
+            ->setParameter('qualify', (float) $row['qualify'])
+            ->setParameter('qualifyUserId', (int) $qualify_user_id)
+            ->setParameter('qualifyTime', $qualifyTime)
+            ->executeStatement();
     }
-}
-
-/**
- * This function shows current thread qualify .
- *
- * @param int $threadId
- * @param int $sessionId
- * @param int $userId
- *
- * @return array or null if is empty
- *
- * @author Isaac Flores <isaac.flores@dokeos.com>, U.N.A.S University
- *
- * @version December 2008, dokeos  1.8.6
- *
- * @deprecated no caller; the forum tool is served by Vue and the API.
- */
-function current_qualify_of_thread($threadId, $sessionId, $userId)
-{
-    $table_threads_qualify = Database::get_course_table(TABLE_FORUM_THREAD_QUALIFY);
-
-    $course_id = api_get_course_int_id();
-    $currentUserId = api_get_user_id();
-    $sessionId = (int) $sessionId;
-    $threadId = (int) $threadId;
-
-    $sql = "SELECT `qualify` FROM $table_threads_qualify
-            WHERE
-                c_id = $course_id AND
-                thread_id = $threadId AND
-                qualify_user_id = $currentUserId AND
-                user_id = $userId
-            ";
-    $res = Database::query($sql);
-    $row = Database::fetch_assoc($res);
-
-    if ($row) {
-        return $row['qualify'];
-    }
-
-    return 0;
 }
 
 /**
@@ -3332,17 +2445,20 @@ function displayUserImage(User $user)
  */
 function updateThreadInfo($threadId, $lastPostId, $post_date)
 {
-    $table_threads = Database::get_course_table(TABLE_FORUM_THREAD);
     $threadId = (int) $threadId;
     $lastPostId = (int) $lastPostId;
 
-    $sql = "UPDATE $table_threads SET
-            thread_replies = thread_replies+1,
-            thread_last_post = '".$lastPostId."',
-            thread_date = '".Database::escape_string($post_date)."'
-            WHERE
-                iid ='".$threadId."'"; // this needs to be cleaned first
-    Database::query($sql);
+    Database::getManager()->createQueryBuilder()
+        ->update(CForumThread::class, 't')
+        ->set('t.threadReplies', 't.threadReplies + 1')
+        ->set('t.threadLastPost', ':lastPostId')
+        ->set('t.threadDate', ':postDate')
+        ->where('t.iid = :threadId')
+        ->setParameter('lastPostId', $lastPostId)
+        ->setParameter('postDate', (string) $post_date)
+        ->setParameter('threadId', $threadId)
+        ->getQuery()
+        ->execute();
 }
 
 function approvePost(CForumPost $post, $action): string
@@ -3380,15 +2496,16 @@ function approvePost(CForumPost $post, $action): string
  */
 function get_unaproved_messages($forum_id)
 {
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
-
     $return_array = [];
-    $sql = "SELECT DISTINCT thread_id FROM $table_posts
-            WHERE
-                forum_id = ".(int) $forum_id." AND
-                visible = 0";
-    $result = Database::query($sql);
-    while ($row = Database::fetch_array($result)) {
+    $rows = Database::getManager()->createQueryBuilder()
+        ->select('DISTINCT IDENTITY(p.thread) AS thread_id')
+        ->from(CForumPost::class, 'p')
+        ->where('IDENTITY(p.forum) = :forumId')
+        ->andWhere('p.visible = false')
+        ->setParameter('forumId', (int) $forum_id)
+        ->getQuery()
+        ->getArrayResult();
+    foreach ($rows as $row) {
         $return_array[] = $row['thread_id'];
     }
 
@@ -3411,8 +2528,6 @@ function send_notification_mails(CForum $forum, CForumThread $thread, $reply_inf
 
     $sessionId = api_get_session_id();
     $sessionEntity = api_get_session_entity($sessionId);
-
-    $table = Database::get_course_table(TABLE_FORUM_MAIL_QUEUE);
 
     // First we need to check if
     // 1. the forum category is visible
@@ -3439,21 +2554,28 @@ function send_notification_mails(CForum $forum, CForumThread $thread, $reply_inf
         $postId = isset($reply_info['new_post_id']) ? $reply_info['new_post_id'] : 0;
         send_notifications($forum, $thread, $postId);
     } else {
-        $table_notification = Database::get_course_table(TABLE_FORUM_NOTIFICATION);
         if ($forum) {
-            $sql = "SELECT * FROM $table_notification
-                    WHERE
-                        c_id = ".$courseId." AND
-                        (
-                            forum_id = '".$forum->getIid()."' OR
-                            thread_id = '".$thread->getIid()."'
-                        ) ";
-            $result = Database::query($sql);
+            $em = Database::getManager();
+            $notificationCount = count($em->createQueryBuilder()
+                ->select('n.iid AS iid')
+                ->from(CForumNotification::class, 'n')
+                ->where('n.cId = :courseId')
+                ->andWhere('(n.forumId = :forumId OR n.threadId = :threadId)')
+                ->setParameter('courseId', (int) $courseId)
+                ->setParameter('forumId', (int) $forum->getIid())
+                ->setParameter('threadId', (int) $thread->getIid())
+                ->getQuery()
+                ->getArrayResult());
             $user_id = api_get_user_id();
-            while ($row = Database::fetch_array($result)) {
-                $sql = "INSERT INTO $table (c_id, thread_id, post_id, user_id)
-                        VALUES (".$courseId.", '".$thread->getIid()."', '".(int) ($reply_info['new_post_id'])."', '$user_id' )";
-                Database::query($sql);
+            for ($i = 0; $i < $notificationCount; $i++) {
+                $em->getConnection()->createQueryBuilder()
+                    ->insert(Database::get_course_table(TABLE_FORUM_MAIL_QUEUE))
+                    ->values(['c_id' => ':courseId', 'thread_id' => ':threadId', 'post_id' => ':postId', 'user_id' => ':userId'])
+                    ->setParameter('courseId', (int) $courseId)
+                    ->setParameter('threadId', (int) $thread->getIid())
+                    ->setParameter('postId', (int) ($reply_info['new_post_id']))
+                    ->setParameter('userId', (int) $user_id)
+                    ->executeStatement();
             }
         }
     }
@@ -3475,11 +2597,7 @@ function send_notification_mails(CForum $forum, CForumThread $thread, $reply_inf
  */
 function handle_mail_cue($content, $id)
 {
-    $table_mailcue = Database::get_course_table(TABLE_FORUM_MAIL_QUEUE);
-    $table_forums = Database::get_course_table(TABLE_FORUM);
-    $table_threads = Database::get_course_table(TABLE_FORUM_THREAD);
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
-    $table_users = Database::get_main_table(TABLE_MAIN_USER);
+    $em = Database::getManager();
 
     $course_id = api_get_course_int_id();
     $id = (int) $id;
@@ -3493,58 +2611,86 @@ function handle_mail_cue($content, $id)
         $thread_id = $post->getThread()->getIid();
 
         // Sending the mail to all the users that wanted to be informed for replies on this thread.
-        $sql = "SELECT users.firstname, users.lastname, users.id as user_id, users.email
-                FROM $table_mailcue mailcue, $table_posts posts, $table_users users
-                WHERE
-                    mailcue.c_id = $course_id AND
-                    posts.thread_id = $thread_id AND
-                    posts.post_notification = '1' AND
-                    mailcue.thread_id = $thread_id AND
-                    users.id = posts.poster_id AND
-                    users.active = 1
-                GROUP BY users.email";
-
-        $result = Database::query($sql);
+        $rows = $em->createQueryBuilder()
+            ->select('users.firstname AS firstname', 'users.lastname AS lastname', 'users.id AS user_id', 'users.email AS email')
+            ->from(CForumMailcue::class, 'mailcue')
+            ->from(CForumPost::class, 'posts')
+            ->from(User::class, 'users')
+            ->where('mailcue.cId = :courseId')
+            ->andWhere('IDENTITY(posts.thread) = :threadId')
+            ->andWhere('posts.postNotification = true')
+            ->andWhere('mailcue.threadId = :threadId')
+            ->andWhere('users.id = IDENTITY(posts.user)')
+            ->andWhere('users.active = 1')
+            ->groupBy('users.email')
+            ->setParameter('courseId', (int) $course_id)
+            ->setParameter('threadId', (int) $thread_id)
+            ->getQuery()
+            ->getArrayResult();
         $forum = Container::getForumRepository()->find($post->getForum()->getIid());
 
-        while ($row = Database::fetch_array($result)) {
+        foreach ($rows as $row) {
             send_mail($row, $forum, $post->getThread(), $post);
         }
     } elseif ('thread' === $content) {
         // Sending the mail to all the users that wanted to be informed for replies on this thread.
-        $sql = "SELECT users.firstname, users.lastname, users.id as user_id, users.email, posts.forum_id
-                FROM $table_mailcue mailcue, $table_posts posts, $table_users users
-                WHERE
-                    mailcue.c_id = $course_id AND
-                    posts.thread_id = $id AND
-                    posts.post_notification = '1' AND
-                    mailcue.thread_id = $id AND
-                    users.id = posts.poster_id AND
-                    users.active = 1
-                GROUP BY users.email";
-        $result = Database::query($sql);
-        while ($row = Database::fetch_array($result)) {
+        $rows = $em->createQueryBuilder()
+            ->select(
+                'users.firstname AS firstname',
+                'users.lastname AS lastname',
+                'users.id AS user_id',
+                'users.email AS email',
+                'IDENTITY(posts.forum) AS forum_id'
+            )
+            ->from(CForumMailcue::class, 'mailcue')
+            ->from(CForumPost::class, 'posts')
+            ->from(User::class, 'users')
+            ->where('mailcue.cId = :courseId')
+            ->andWhere('IDENTITY(posts.thread) = :threadId')
+            ->andWhere('posts.postNotification = true')
+            ->andWhere('mailcue.threadId = :threadId')
+            ->andWhere('users.id = IDENTITY(posts.user)')
+            ->andWhere('users.active = 1')
+            ->groupBy('users.email')
+            ->setParameter('courseId', (int) $course_id)
+            ->setParameter('threadId', $id)
+            ->getQuery()
+            ->getArrayResult();
+        foreach ($rows as $row) {
             $forum = Container::getForumRepository()->find($row['forum_id']);
             $thread = Container::getForumThreadRepository()->find($id);
             send_mail($row, $forum, $thread);
         }
 
         // Deleting the relevant entries from the mailcue.
-        $sql = "DELETE FROM $table_mailcue
-                WHERE c_id = $course_id AND thread_id = $id";
-        Database::query($sql);
+        $em->createQueryBuilder()
+            ->delete(CForumMailcue::class, 'mailcue')
+            ->where('mailcue.cId = :courseId')
+            ->andWhere('mailcue.threadId = :threadId')
+            ->setParameter('courseId', (int) $course_id)
+            ->setParameter('threadId', $id)
+            ->getQuery()
+            ->execute();
     } elseif ('forum' === $content) {
-        $sql = "SELECT iid FROM $table_threads
-                WHERE forum_id = $id";
-        $result = Database::query($sql);
-        while ($row = Database::fetch_array($result)) {
+        $rows = $em->createQueryBuilder()
+            ->select('t.iid AS iid')
+            ->from(CForumThread::class, 't')
+            ->where('IDENTITY(t.forum) = :forumId')
+            ->setParameter('forumId', $id)
+            ->getQuery()
+            ->getArrayResult();
+        foreach ($rows as $row) {
             handle_mail_cue('thread', $row['iid']);
         }
     } elseif ('forum_category' === $content) {
-        $sql = "SELECT iid FROM $table_forums
-                WHERE forum_category = $id";
-        $result = Database::query($sql);
-        while ($row = Database::fetch_array($result)) {
+        $rows = $em->createQueryBuilder()
+            ->select('f.iid AS iid')
+            ->from(CForum::class, 'f')
+            ->where('IDENTITY(f.forumCategory) = :categoryId')
+            ->setParameter('categoryId', $id)
+            ->getQuery()
+            ->getArrayResult();
+        foreach ($rows as $row) {
             handle_mail_cue('forum', $row['iid']);
         }
     } else {
@@ -3615,135 +2761,6 @@ function send_mail($userInfo, CForum $forum, CForumThread $thread, ?CForumPost $
             $user_id
         );
     }
-}
-
-/**
- * This function displays the form for moving a thread to a different (already existing) forum.
- *
- * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
- *
- * @version february 2006, dokeos 1.8
- */
-function move_thread_form()
-{
-    $form = new FormValidator(
-        'movepost',
-        'post',
-        api_get_self().'?forum='.(int) ($_GET['forum']).'&thread='.(int) ($_GET['thread']).'&action='.Security::remove_XSS($_GET['action']).'&'.api_get_cidreq()
-    );
-    $form->addHeader(get_lang('Move Thread'));
-    // Invisible form: the threadId
-    $form->addHidden('thread_id', (int) ($_GET['thread']));
-    $forum_categories = get_forum_categories();
-
-    $htmlcontent = '<div class="row">
-        <div class="label">
-            <span class="form_required">*</span>'.get_lang('Move to').'
-        </div>
-        <div class="formw">';
-    $htmlcontent .= '<select name="forum">';
-    foreach ($forum_categories as $category) {
-        $htmlcontent .= '<optgroup label="'.$category->getTitle().'">';
-        $forums = $category->getForums();
-        foreach ($forums as $forum) {
-            $htmlcontent .= '<option value="'.$forum->getIid().'">'.$forum->getTitle().'</option>';
-        }
-        $htmlcontent .= '</optgroup>';
-    }
-    $htmlcontent .= '</select>';
-    $htmlcontent .= '   </div>
-                    </div>';
-
-    $form->addElement('html', $htmlcontent);
-
-    // The OK button
-    $form->addButtonSave(get_lang('Move Thread'), 'SubmitForum');
-
-    // Validation or display
-    if ($form->validate()) {
-        $values = $form->exportValues();
-        if (isset($_POST['forum'])) {
-            store_move_thread($values);
-            Display::addFlash(Display::return_message(get_lang('Moved.')));
-        }
-    } else {
-        return $form->returnForm();
-    }
-}
-
-/**
- * @param array $values
- *
- * @return string HTML language variable
- *
- * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
- *
- * @version february 2006, dokeos 1.8
- *
- * @deprecated No caller besides move_thread_form(); it moves any thread id of $_POST to any forum id, whatever
- *             the course of either.
- */
-function store_move_thread($values)
-{
-    $table_threads = Database::get_course_table(TABLE_FORUM_THREAD);
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
-
-    $courseId = api_get_course_int_id();
-    $sessionId = api_get_session_id();
-
-    $forumId = (int) ($_POST['forum']);
-    $threadId = (int) ($_POST['thread_id']);
-    //$forumInfo = get_forums($forumId);
-
-    // Change the thread table: Setting the forum_id to the new forum.
-    $sql = "UPDATE $table_threads SET forum_id = $forumId
-            WHERE iid = $threadId";
-    Database::query($sql);
-
-    // Changing all the posts of the thread: setting the forum_id to the new forum.
-    $sql = "UPDATE $table_posts SET forum_id = $forumId
-            WHERE thread_id= $threadId";
-    Database::query($sql);
-
-    // Fix group id, if forum is moved to a different group
-    /*if (!empty($forumInfo['to_group_id'])) {
-        $groupId = $forumInfo['to_group_id'];
-        $item = api_get_item_property_info(
-            $courseId,
-            TABLE_FORUM_THREAD,
-            $threadId,
-            $sessionId,
-            $groupId
-        );
-        $table = Database::get_course_table(TABLE_ITEM_PROPERTY);
-        $sessionCondition = api_get_session_condition($sessionId);
-
-        if (!empty($item)) {
-            if ($item['to_group_id'] != $groupId) {
-                $sql = "UPDATE $table
-                    SET to_group_id = $groupId
-                    WHERE
-                      tool = '".TABLE_FORUM_THREAD."' AND
-                      c_id = $courseId AND
-                      ref = ".$item['ref']."
-                      $sessionCondition
-                ";
-                Database::query($sql);
-            }
-        } else {
-            $sql = "UPDATE $table
-                    SET to_group_id = $groupId
-                    WHERE
-                      tool = '".TABLE_FORUM_THREAD."' AND
-                      c_id = $courseId AND
-                      ref = ".$threadId."
-                      $sessionCondition
-            ";
-            Database::query($sql);
-        }
-    }*/
-
-    return get_lang('Thread moved');
 }
 
 /**
@@ -4107,24 +3124,22 @@ function edit_forum_attachment_file($file_comment, $post_id, $id_attach)
  */
 function get_attachment($postId)
 {
-    $table = Database::get_course_table(TABLE_FORUM_ATTACHMENT);
     $course_id = api_get_course_int_id();
-    $row = [];
     $postId = (int) $postId;
 
     if (empty($postId)) {
         return [];
     }
 
-    $sql = "SELECT iid, path, filename, comment
-            FROM $table
-            WHERE c_id = $course_id AND post_id = $postId";
-    $result = Database::query($sql);
-    if (0 != Database::num_rows($result)) {
-        $row = Database::fetch_array($result);
-    }
-
-    return $row;
+    return Database::getManager()->createQueryBuilder()
+        ->select('a.iid AS iid', 'a.path AS path', 'a.filename AS filename', 'a.comment AS comment')
+        ->from(CForumAttachment::class, 'a')
+        ->where('a.cId = :courseId')
+        ->andWhere('IDENTITY(a.post) = :postId')
+        ->setParameter('courseId', (int) $course_id)
+        ->setParameter('postId', $postId)
+        ->getQuery()
+        ->getArrayResult()[0] ?? [];
 }
 
 /**
@@ -4201,8 +3216,6 @@ function set_notification($content, $id, $addOnly = false, $userInfo = [], $cour
         return false;
     }
 
-    // Database table definition
-    $table_notification = Database::get_course_table(TABLE_FORUM_NOTIFICATION);
     $course_id = $courseInfo['real_id'];
 
     // Which database field do we have to store the id in?
@@ -4214,13 +3227,19 @@ function set_notification($content, $id, $addOnly = false, $userInfo = [], $cour
     $userId = $userInfo['user_id'];
 
     // First we check if the notification is already set for this.
-    $sql = "SELECT * FROM $table_notification
-            WHERE
-                c_id = $course_id AND
-                $field = $id AND
-                user_id = $userId ";
-    $result = Database::query($sql);
-    $total = Database::num_rows($result);
+    // $field is one of two fixed names, mapped to the entity property.
+    $property = 'forum_id' === $field ? 'forumId' : 'threadId';
+    $total = (int) Database::getManager()->createQueryBuilder()
+        ->select('COUNT(n.iid)')
+        ->from(CForumNotification::class, 'n')
+        ->where('n.cId = :courseId')
+        ->andWhere('n.'.$property.' = :id')
+        ->andWhere('n.userId = :userId')
+        ->setParameter('courseId', (int) $course_id)
+        ->setParameter('id', $id)
+        ->setParameter('userId', (int) $userId)
+        ->getQuery()
+        ->getSingleScalarResult();
 
     // If the user did not indicate that (s)he wanted to be notified already
     // then we store the notification request (to prevent double notification requests).
@@ -4247,12 +3266,16 @@ function set_notification($content, $id, $addOnly = false, $userInfo = [], $cour
         return get_lang('You will be notified of new posts by e-mail.');
     } else {
         if (!$addOnly) {
-            $sql = "DELETE FROM $table_notification
-                    WHERE
-                        c_id = $course_id AND
-                        $field = $id AND
-                        user_id = $userId ";
-            Database::query($sql);
+            Database::getManager()->createQueryBuilder()
+                ->delete(CForumNotification::class, 'n')
+                ->where('n.cId = :courseId')
+                ->andWhere('n.'.$property.' = :id')
+                ->andWhere('n.userId = :userId')
+                ->setParameter('courseId', (int) $course_id)
+                ->setParameter('id', $id)
+                ->setParameter('userId', (int) $userId)
+                ->getQuery()
+                ->execute();
             Session::erase('forum_notification');
             getNotificationsPerUser(0, true);
 
@@ -4280,27 +3303,26 @@ function set_notification($content, $id, $addOnly = false, $userInfo = [], $cour
 function get_notifications(string $content, int $id): array
 {
     // Database table definition
-    $table_users = Database::get_main_table(TABLE_MAIN_USER);
-    $table_notification = Database::get_course_table(TABLE_FORUM_NOTIFICATION);
     $course_id = api_get_course_int_id();
 
-    // Which database field contains the notification?
-    $field = 'thread_id';
-    if ('forum' === $content) {
-        $field = 'forum_id';
-    }
+    // Which entity property contains the notification?
+    $property = 'forum' === $content ? 'forumId' : 'threadId';
 
-    $sql = "SELECT user.id as user_id, user.firstname, user.lastname, user.email, user.id user
-            FROM $table_users user, $table_notification notification
-            WHERE
-                notification.c_id = $course_id AND user.active = 1 AND
-                user.id = notification.user_id AND
-                notification.$field = $id ";
-
-    $result = Database::query($sql);
+    $rows = Database::getManager()->createQueryBuilder()
+        ->select('user.id AS user_id', 'user.email AS email')
+        ->from(User::class, 'user')
+        ->from(CForumNotification::class, 'notification')
+        ->where('notification.cId = :courseId')
+        ->andWhere('user.active = 1')
+        ->andWhere('user.id = notification.userId')
+        ->andWhere('notification.'.$property.' = :id')
+        ->setParameter('courseId', (int) $course_id)
+        ->setParameter('id', $id)
+        ->getQuery()
+        ->getArrayResult();
     $return = [];
 
-    while ($row = Database::fetch_array($result)) {
+    foreach ($rows as $row) {
         $return['user'.$row['user_id']] = ['email' => $row['email'], 'user_id' => $row['user_id']];
     }
 
@@ -4381,7 +3403,6 @@ function send_notifications(CForum $forum, CForumThread $thread, $post_id = 0)
 function getNotificationsPerUser($user_id = 0, $force = false, $course_id = 0)
 {
     // Database table definition
-    $table_notification = Database::get_course_table(TABLE_FORUM_NOTIFICATION);
     $course_id = empty($course_id) ? api_get_course_int_id() : (int) $course_id;
     if (empty($course_id) || -1 == $course_id) {
         return null;
@@ -4394,11 +3415,16 @@ function getNotificationsPerUser($user_id = 0, $force = false, $course_id = 0)
         true == $force
     ) {
         $_SESSION['forum_notification']['course'] = $course_id;
-        $sql = "SELECT * FROM $table_notification
-                WHERE c_id = $course_id AND user_id='".$user_id."'";
-
-        $result = Database::query($sql);
-        while ($row = Database::fetch_array($result)) {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('n.forumId AS forum_id', 'n.threadId AS thread_id')
+            ->from(CForumNotification::class, 'n')
+            ->where('n.cId = :courseId')
+            ->andWhere('n.userId = :userId')
+            ->setParameter('courseId', (int) $course_id)
+            ->setParameter('userId', (int) $user_id)
+            ->getQuery()
+            ->getArrayResult();
+        foreach ($rows as $row) {
             if (!empty($row['forum_id'])) {
                 $_SESSION['forum_notification']['forum'][] = $row['forum_id'];
             }
@@ -4422,22 +3448,18 @@ function getNotificationsPerUser($user_id = 0, $force = false, $course_id = 0)
  */
 function count_number_of_post_in_thread($thread_id)
 {
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
     $course_id = api_get_course_int_id();
     if (empty($course_id)) {
         return 0;
     }
-    $sql = "SELECT count(*) count FROM $table_posts
-            WHERE thread_id='".(int) $thread_id."' ";
-    $result = Database::query($sql);
 
-    $count = 0;
-    if (Database::num_rows($result) > 0) {
-        $row = Database::fetch_array($result);
-        $count = $row['count'];
-    }
-
-    return $count;
+    return (int) Database::getManager()->createQueryBuilder()
+        ->select('COUNT(p.iid)')
+        ->from(CForumPost::class, 'p')
+        ->where('IDENTITY(p.thread) = :threadId')
+        ->setParameter('threadId', (int) $thread_id)
+        ->getQuery()
+        ->getSingleScalarResult();
 }
 
 /**
@@ -4450,21 +3472,16 @@ function count_number_of_post_in_thread($thread_id)
  */
 function count_number_of_post_for_user_thread($thread_id, $user_id)
 {
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
-    $sql = "SELECT count(iid) as count
-            FROM $table_posts
-            WHERE
-                  thread_id=".(int) $thread_id.' AND
-                  poster_id = '.(int) $user_id.' AND
-                  visible = 1 ';
-    $result = Database::query($sql);
-    $count = 0;
-    if (Database::num_rows($result) > 0) {
-        $count = Database::fetch_array($result);
-        $count = $count['count'];
-    }
-
-    return $count;
+    return (int) Database::getManager()->createQueryBuilder()
+        ->select('COUNT(p.iid)')
+        ->from(CForumPost::class, 'p')
+        ->where('IDENTITY(p.thread) = :threadId')
+        ->andWhere('IDENTITY(p.user) = :userId')
+        ->andWhere('p.visible = true')
+        ->setParameter('threadId', (int) $thread_id)
+        ->setParameter('userId', (int) $user_id)
+        ->getQuery()
+        ->getSingleScalarResult();
 }
 
 /**
@@ -4503,10 +3520,49 @@ function get_statistical_information($thread_id, $user_id, $course_id)
  *
  * @version oct 2008, dokeos 1.8
  */
+/**
+ * Every column of a forum post plus the main columns of its author (the legacy rows were SELECT * of both tables).
+ */
+function forumPostRowsQueryBuilder(): Doctrine\ORM\QueryBuilder
+{
+    return Database::getManager()->createQueryBuilder()
+        ->select(
+            'posts.iid AS iid',
+            'posts.title AS title',
+            'posts.postText AS post_text',
+            'posts.postDate AS post_date',
+            'posts.postNotification AS post_notification',
+            'posts.visible AS visible',
+            'posts.status AS status',
+            'IDENTITY(posts.thread) AS thread_id',
+            'IDENTITY(posts.forum) AS forum_id',
+            'IDENTITY(posts.user) AS poster_id',
+            'IDENTITY(posts.postParent) AS post_parent_id',
+            'IDENTITY(posts.resourceNode) AS resource_node_id',
+            'users.id AS user_id',
+            'users.username AS username',
+            'users.firstname AS firstname',
+            'users.lastname AS lastname',
+            'users.email AS email'
+        )
+        ->from(CForumPost::class, 'posts')
+        ->leftJoin('posts.user', 'users');
+}
+
+/**
+ * The raw rows carried the datetime as a string and the booleans as 0/1.
+ */
+function toLegacyForumPostRow(array $row): array
+{
+    $row['post_date'] = $row['post_date']->format('Y-m-d H:i:s');
+    $row['visible'] = (int) $row['visible'];
+    $row['post_notification'] = null === $row['post_notification'] ? null : (int) $row['post_notification'];
+
+    return $row;
+}
+
 function get_thread_user_post(Course $course, $thread_id, $user_id)
 {
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
-    $table_users = Database::get_main_table(TABLE_MAIN_USER);
     $thread_id = (int) $thread_id;
     $user_id = (int) $user_id;
     $course_id = $course->getId();
@@ -4514,26 +3570,28 @@ function get_thread_user_post(Course $course, $thread_id, $user_id)
     if (empty($course_id)) {
         $course_id = api_get_course_int_id();
     }
-    $sql = "SELECT *, user.id as user_id FROM $table_posts posts
-            LEFT JOIN $table_users user
-            ON posts.poster_id = user.id
-            WHERE posts.thread_id='$thread_id' AND
-                posts.poster_id='$user_id'
-            ORDER BY posts.iid ASC";
-
-    $result = Database::query($sql);
     $post_list = [];
-    while ($row = Database::fetch_array($result)) {
+    foreach (forumPostRowsQueryBuilder()
+        ->where('IDENTITY(posts.thread) = :threadId')
+        ->andWhere('IDENTITY(posts.user) = :userId')
+        ->setParameter('threadId', $thread_id)
+        ->setParameter('userId', $user_id)
+        ->orderBy('posts.iid', 'ASC')
+        ->getQuery()
+        ->getArrayResult() as $row) {
+        $row = toLegacyForumPostRow($row);
         $row['status'] = '1';
         $post_list[] = $row;
-        $sql = "SELECT *, users.id as user_id FROM $table_posts posts
-                LEFT JOIN $table_users users
-                ON (posts.poster_id=users.id)
-                WHERE posts.thread_id='$thread_id'
-                    AND posts.post_parent_id='".$row['iid']."'
-                ORDER BY posts.iid ASC";
-        $result2 = Database::query($sql);
-        while ($row2 = Database::fetch_array($result2)) {
+        $replyRows = forumPostRowsQueryBuilder()
+            ->where('IDENTITY(posts.thread) = :threadId')
+            ->andWhere('IDENTITY(posts.postParent) = :parentId')
+            ->setParameter('threadId', $thread_id)
+            ->setParameter('parentId', (int) $row['iid'])
+            ->orderBy('posts.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+        foreach ($replyRows as $row2) {
+            $row2 = toLegacyForumPostRow($row2);
             $row2['status'] = '0';
             $post_list[] = $row2;
         }
@@ -4554,15 +3612,15 @@ function get_thread_user_post(Course $course, $thread_id, $user_id)
  */
 function get_name_thread_by_id(int $threadId): string
 {
-    $tForumThread = Database::get_course_table(TABLE_FORUM_THREAD);
-    $course_id = api_get_course_int_id();
-    $sql = "SELECT title
-            FROM $tForumThread
-            WHERE iid = $threadId";
-    $result = Database::query($sql);
-    $row = Database::fetch_array($result);
+    $row = Database::getManager()->createQueryBuilder()
+        ->select('t.title AS title')
+        ->from(CForumThread::class, 't')
+        ->where('t.iid = :threadId')
+        ->setParameter('threadId', $threadId)
+        ->getQuery()
+        ->getArrayResult()[0] ?? false;
 
-    return $row[0];
+    return $row['title'];
 }
 
 /**
@@ -4654,21 +3712,21 @@ function get_all_post_from_user(int $user_id, int $courseId): string
  */
 function get_thread_user_post_limit($courseId, $thread_id, $user_id, $limit = 10)
 {
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
-    $table_users = Database::get_main_table(TABLE_MAIN_USER);
-
     $courseId = (int) $courseId;
     $limit = (int) $limit;
 
-    $sql = "SELECT * FROM $table_posts posts
-            LEFT JOIN $table_users users
-                ON posts.poster_id=users.id
-            WHERE posts.thread_id='".Database::escape_string($thread_id)."' AND
-                posts.poster_id='".Database::escape_string($user_id)."'
-            ORDER BY posts.iid DESC LIMIT $limit ";
-    $result = Database::query($sql);
+    $rows = forumPostRowsQueryBuilder()
+        ->where('IDENTITY(posts.thread) = :threadId')
+        ->andWhere('IDENTITY(posts.user) = :userId')
+        ->setParameter('threadId', (int) $thread_id)
+        ->setParameter('userId', (int) $user_id)
+        ->orderBy('posts.iid', 'DESC')
+        ->setMaxResults($limit)
+        ->getQuery()
+        ->getArrayResult();
     $post_list = [];
-    while ($row = Database::fetch_array($result)) {
+    foreach ($rows as $row) {
+        $row = toLegacyForumPostRow($row);
         $row['status'] = '1';
         $post_list[] = $row;
     }
@@ -4789,18 +3847,34 @@ function editAttachedFile($array, $id, $courseId = null)
      * and array of field values is not empty
      */
     if ($id > 0 && $courseId > 0 && !empty($array) && is_array($array)) {
-        foreach ($array as $key => &$item) {
-            $item = Database::escape_string($item);
-            $setString .= $key.' = "'.$item.'", ';
+        // Only these columns can be updated (the callers pass 'comment' and 'post_id').
+        $allowed = [
+            'comment' => 'a.comment',
+            'post_id' => 'a.post',
+            'filename' => 'a.filename',
+            'path' => 'a.path',
+            'size' => 'a.size',
+        ];
+        $qb = Database::getManager()->createQueryBuilder()
+            ->update(CForumAttachment::class, 'a')
+            ->where('a.cId = :courseId')
+            ->andWhere('a.iid = :attachmentId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('attachmentId', $id);
+        $i = 0;
+        foreach ($array as $key => $value) {
+            if (!isset($allowed[$key])) {
+                continue;
+            }
+            $qb->set($allowed[$key], ':value'.$i)->setParameter('value'.$i, 'post_id' === $key ? (int) $value : $value);
+            $i++;
         }
-        // Delete last comma
-        $setString = substr($setString, 0, strlen($setString) - 2);
-        $forumAttachmentTable = Database::get_course_table(TABLE_FORUM_ATTACHMENT);
-        $sql = "UPDATE $forumAttachmentTable
-                SET $setString WHERE c_id = $courseId AND iid = $id";
-        $result = Database::query($sql);
+        if (0 === $i) {
+            return 0;
+        }
+        $result = $qb->getQuery()->execute();
         if (false !== $result) {
-            $affectedRows = Database::affected_rows($result);
+            $affectedRows = (int) $result;
             if ($affectedRows > 0) {
                 /*
                  * If exist in $_SESSION variable, then delete them from it
@@ -4886,101 +3960,6 @@ function getAttachmentsAjaxTable($postId = 0)
 }
 
 /**
- * Return an array of prepared attachment data to build forum attachment table
- * Also, save this array into $_SESSION to do available the attachment data.
- *
- * @param int $forumId
- * @param int $threadId
- * @param int $postId
- * @param int $attachId
- * @param int $courseId
- *
- * @return array
- */
-function getAttachedFiles(
-    $forumId,
-    $threadId,
-    $postId = 0,
-    $attachId = 0,
-    $courseId = 0
-) {
-    $forumId = (int) $forumId;
-    $courseId = (int) $courseId;
-    $attachId = (int) $attachId;
-    $postId = (int) $postId;
-    $threadId = (int) $threadId;
-
-    if (empty($courseId)) {
-        // $courseId can be null, use api method
-        $courseId = api_get_course_int_id();
-    }
-    if (empty($forumId)) {
-        if (!empty($_REQUEST['forum'])) {
-            $forumId = (int) $_REQUEST['forum'];
-        } else {
-            // if forum ID is empty, cannot generate delete url
-
-            return [];
-        }
-    }
-    // Check if exist at least one of them to filter forum attachment select query
-    if (empty($postId) && empty($attachId)) {
-        return [];
-    }
-
-    if (empty($postId)) {
-        $filter = "AND iid = $attachId";
-    } elseif (empty($attachId)) {
-        $filter = "AND post_id = $postId";
-    } else {
-        $filter = "AND post_id = $postId AND iid = $attachId";
-    }
-    $forumAttachmentTable = Database::get_course_table(TABLE_FORUM_ATTACHMENT);
-    $sql = "SELECT iid
-            FROM $forumAttachmentTable
-            WHERE c_id = $courseId $filter";
-    $result = Database::query($sql);
-    $json = [];
-    if (Database::num_rows($result) > 0) {
-        $repo = Container::getForumAttachmentRepository();
-        while ($row = Database::fetch_assoc($result)) {
-            /** @var CForumAttachment $attachment */
-            $attachment = $repo->find($row['iid']);
-            $downloadUrl = $repo->getResourceFileDownloadUrl($attachment);
-
-            // name contains an URL to download attachment file and its filename
-            $json['name'] = Display::url(
-                api_htmlentities($attachment->getFilename()),
-                $downloadUrl,
-                ['target' => '_blank', 'class' => 'attachFilename']
-            );
-            $json['id'] = $row['iid'];
-            $json['comment'] = $attachment->getComment();
-            // Format file size
-            $json['size'] = \Chamilo\CoreBundle\Helpers\FormatHelper::formatFileSize($attachment->getSize());
-            // Check if $row is consistent
-            if ($attachment) {
-                // Set result as success and bring delete URL
-                $json['result'] = Display::getMdiIcon('check-circle', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Uploaded.'));
-                $url = api_get_path(WEB_CODE_PATH).'forum/viewthread.php?'.api_get_cidreq().'&action=delete_attach&forum='.$forumId.'&thread='.$threadId.'&id_attach='.$row['iid'];
-                $json['delete'] = Display::url(
-                    Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')),
-                    $url,
-                    ['class' => 'deleteLink']
-                );
-            } else {
-                // If not, set an exclamation result
-                $json['result'] = Display::getMdiIcon('close-circle', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Error'));
-            }
-            // Store array data into $_SESSION
-            $_SESSION['forum']['upload_file'][$courseId][$json['id']] = $json;
-        }
-    }
-
-    return $json;
-}
-
-/**
  * Clear forum attachment data stored in $_SESSION,
  * If is not defined post, it will clear all forum attachment data from course.
  *
@@ -5050,14 +4029,17 @@ function getAttachmentIdsByPostId($postId, $courseId = 0)
         $courseId = api_get_course_int_id();
     }
     if ($courseId > 0) {
-        $forumAttachmentTable = Database::get_course_table(TABLE_FORUM_ATTACHMENT);
-        $sql = "SELECT iid FROM $forumAttachmentTable
-                WHERE c_id = $courseId AND post_id = $postId";
-        $result = Database::query($sql);
-        if (false !== $result && Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $array[] = $row['iid'];
-            }
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('a.iid AS iid')
+            ->from(CForumAttachment::class, 'a')
+            ->where('a.cId = :courseId')
+            ->andWhere('IDENTITY(a.post) = :postId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('postId', $postId)
+            ->getQuery()
+            ->getArrayResult();
+        foreach ($rows as $row) {
+            $array[] = $row['iid'];
         }
     }
 

@@ -9,6 +9,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\InstallerState;
+use Chamilo\CoreBundle\Migrations\MigrationIssueReporter;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Doctrine\DBAL\Connection;
@@ -1182,7 +1183,8 @@ function display_configuration_settings_form(
     string $allowSelfReg,
     string $allowSelfRegProf,
     string $loginForm,
-    string $passForm
+    string $passForm,
+    string $timezoneForm = ''
 ): array {
     if ('update' !== $installType && empty($languageForm)) {
         $languageForm = $_SESSION['install_language'];
@@ -1210,8 +1212,53 @@ function display_configuration_settings_form(
     $stepData['encryptPassForm'] = $encryptPassForm;
     $stepData['allowSelfReg'] = $allowSelfReg;
     $stepData['allowSelfRegProf'] = $allowSelfRegProf;
+    $stepData['timezoneForm'] = isValidInstallerTimezone($timezoneForm) ? $timezoneForm : getInstallerDefaultTimezone();
+    $stepData['timezones'] = getInstallerTimezoneOptions();
 
     return $stepData;
+}
+
+/**
+ * Tells whether the given string is a PHP timezone identifier (DateTimeZone::listIdentifiers()).
+ */
+function isValidInstallerTimezone(string $timezone): bool
+{
+    return '' !== $timezone && in_array($timezone, DateTimeZone::listIdentifiers(), true);
+}
+
+/**
+ * Timezone preselected in the installer: the date.timezone PHP setting when it holds a valid
+ * identifier, else the timezone PHP uses by default, else UTC.
+ */
+function getInstallerDefaultTimezone(): string
+{
+    $iniTimezone = trim((string) ini_get('date.timezone'));
+    if (isValidInstallerTimezone($iniTimezone)) {
+        return $iniTimezone;
+    }
+
+    $serverTimezone = date_default_timezone_get();
+
+    return isValidInstallerTimezone($serverTimezone) ? $serverTimezone : 'UTC';
+}
+
+/**
+ * Timezone options for the installer, labelled like the "Default timezone" list of the
+ * platform settings page (Symfony's TimezoneType): "America / Argentina / Buenos Aires".
+ *
+ * @return array<int, array{value: string, label: string}>
+ */
+function getInstallerTimezoneOptions(): array
+{
+    $options = [];
+    foreach (DateTimeZone::listIdentifiers() as $timezone) {
+        $options[] = [
+            'value' => $timezone,
+            'label' => str_replace(['/', '_'], [' / ', ' '], $timezone),
+        ];
+    }
+
+    return $options;
 }
 
 /**
@@ -1357,6 +1404,7 @@ function installSettings(
     $mailerDsn = '',
     $mailerFromEmail = '',
     $mailerFromName = '',
+    string $timezone = '',
 ) {
     error_log('installSettings');
     $allowTeacherSelfRegistration = $allowTeacherSelfRegistration ? 'true' : 'false';
@@ -1375,6 +1423,11 @@ function installSettings(
         'mailer_from_email' => $mailerFromEmail,
         'mailer_from_name' => $mailerFromName,
     ];
+
+    // platform.timezone, the "Default timezone" of the platform settings page.
+    if (isValidInstallerTimezone($timezone)) {
+        $settings['timezone'] = $timezone;
+    }
 
     foreach ($settings as $variable => $value) {
         $sql = "UPDATE settings
@@ -1573,12 +1626,13 @@ function finishInstallationWithContainer(
     $mailerFromEmail,
     $mailerFromName,
     \Chamilo\Kernel $kernel,
-    string $urlForm = ''
+    string $urlForm = '',
+    string $timezoneForm = ''
 ) {
     Container::setContainer($container);
     Container::setLegacyServices($container);
 
-    $timezone = api_get_timezone();
+    $timezone = isValidInstallerTimezone($timezoneForm) ? $timezoneForm : api_get_timezone();
 
     $repo = Container::getUserRepository();
     /** @var User $admin */
@@ -1676,6 +1730,7 @@ function finishInstallationWithContainer(
         $mailerDsn,
         $mailerFromEmail ?: $emailForm,
         $mailerFromName,
+        $timezone,
     );
     lockSettings();
     updateDirAndFilesPermissions();
@@ -2144,6 +2199,12 @@ function executeMigration(): array
         $output = new BufferedOutput();
         $migrationExitCode = $application->run($input, $output);
         $migrationOutput = trim($output->fetch());
+
+        // Only expose the summary in the authorized upgrade response. The full
+        // report stays outside the web root and contains diagnostic identifiers.
+        $issueReporter = $kernel->getContainer()->get(MigrationIssueReporter::class);
+        $resultStatus['migration_issue_summary'] = $issueReporter->getLastSummary();
+        $resultStatus['migration_issue_summary_failed'] = $issueReporter->hasSummaryFailed();
 
         createExtraConfigFile();
 

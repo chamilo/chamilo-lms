@@ -160,6 +160,22 @@
         type="hidden"
       />
 
+      <!-- Default timezone of the portal (platform.timezone setting). -->
+      <template v-if="'update' !== installerData.installType">
+        <BaseSelect
+          id="timezoneForm"
+          v-model="installerData.stepData.timezoneForm"
+          :label="t('Default timezone')"
+          :options="installerData.stepData.timezones || []"
+          filter
+        />
+        <input
+          v-model="installerData.stepData.timezoneForm"
+          name="timezoneForm"
+          type="hidden"
+        />
+      </template>
+
       <!-- Second parameter: Chamilo URL -->
       <BaseInputText
         v-if="'install' === installerData.installType"
@@ -295,7 +311,7 @@
           icon="back"
           is-submit
           name="step3"
-          type="black"
+          type="tertiary-alternative"
         />
       </div>
 

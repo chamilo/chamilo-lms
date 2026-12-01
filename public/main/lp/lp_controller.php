@@ -428,7 +428,7 @@ $isAdvancedAccessAllowed = static function (
         $sessionEntity = $entityManager->getReference(Chamilo\CoreBundle\Entity\Session::class, $sessionId);
     }
 
-    $advancedAccessHelper = new LpAdvancedAccessHelper($entityManager);
+    $advancedAccessHelper = Container::$container->get(LpAdvancedAccessHelper::class);
 
     return $advancedAccessHelper->isAllowed($courseEntity, $lp, $sessionEntity, $userEntity);
 };
@@ -530,47 +530,9 @@ switch ($action) {
         $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder', ['panel' => 'author-price']));
         break;
     case 'send_notify_teacher':
-        $requireToken();
-        // Send notification to the teacher
-        $studentInfo = api_get_user_info();
-        $courseName = $courseInfo['title'];
-        $courseUrl = $courseInfo['course_public_url'];
-        if (!empty($sessionId)) {
-            $sessionInfo = api_get_session_info($sessionId);
-            $courseName = $sessionInfo['name'];
-            $courseUrl .= '?sid='.$sessionId;
-        }
-
-        $url = Display::url($courseName, $courseUrl, ['title' => get_lang('Go to the course')]);
-        $coachList = CourseManager::get_coachs_from_course($sessionId, $courseId);
-        foreach ($coachList as $coach_course) {
-            $recipientName = $coach_course['full_name'];
-            $coachInfo = api_get_user_info($coach_course['user_id']);
-
-            if (empty($coachInfo)) {
-                continue;
-            }
-            $email = $coachInfo['email'];
-
-            $tplContent = new Template(null, false, false, false, false, false);
-            $tplContent->assign('name_teacher', $recipientName);
-            $tplContent->assign('name_student', $studentInfo['complete_name']);
-            $tplContent->assign('course_name', $courseName);
-            $tplContent->assign('course_url', $url);
-            $layoutContent = $tplContent->get_template('mail/content_ending_learnpath.tpl');
-            $emailBody = $tplContent->fetch($layoutContent);
-
-            MessageManager::send_message_simple(
-                $coachInfo['user_id'],
-                sprintf(get_lang('Student %s has completed his/her learning paths.'), $studentInfo['complete_name']),
-                $emailBody,
-                $studentInfo['user_id']
-            );
-        }
-        Display::addFlash(Display::return_message(get_lang('Message Sent')));
+        // Notification is now a validated POST from the Vue learning-path list.
         $goList();
         exit;
-        break;
     case 'add_item':
         if (!$is_allowed_to_edit || !$lp_found) {
             api_not_allowed(true);

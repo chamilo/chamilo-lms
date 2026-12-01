@@ -135,6 +135,14 @@ const getActionToken = async (params = {}) => {
   return await baseService.get("/api/learning_paths/action-token", cleanParams(params))
 }
 
+/** Loads the learner's completion notification state. */
+const getCompletionNotification = async (params = {}) =>
+  await baseService.get("/api/learning_paths/completion-notification", cleanParams(params))
+
+/** Notifies the current course teachers or session course coaches. */
+const sendCompletionNotification = async (params = {}) =>
+  await baseService.post("/api/learning_paths/completion-notification", {}, {}, { params: cleanParams(params) })
+
 /** Toggles LP visibility in the current course/session/group context. */
 const toggleVisibility = async (lpId, params, payload) => {
   return await baseService.patch(`/api/learning_paths/${lpId}/toggle-visibility`, payload, {
@@ -536,6 +544,8 @@ export default {
   generateAiLearningHelper,
   saveAiLearningPath,
   getActionToken,
+  getCompletionNotification,
+  sendCompletionNotification,
   toggleVisibility,
   toggleCategoryVisibility,
   manageLearningPath,

@@ -1268,6 +1268,9 @@ msgstr "Exercise end button"
 msgid "Hide question title"
 msgstr "Hide question title"
 
+msgid "Hide question type"
+msgstr "Hide question type"
+
 msgid "Question selection type"
 msgstr "Question selection type"
 
@@ -1387,6 +1390,9 @@ msgstr "Month view"
 
 msgid "Weekly"
 msgstr "Weekly"
+
+msgid "At once"
+msgstr "At once"
 
 msgid "Daily"
 msgstr "Daily"
@@ -20596,6 +20602,9 @@ msgstr "Check your e-mail and follow the instructions."
 
 msgid "Link expired, please try again."
 msgstr "Link expired, please try again."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "This link has expired. Please use the link in the most recent notification email."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instructions for the password change procedure"
@@ -43762,3 +43771,438 @@ msgstr "Download configuration for debugging"
 
 msgid "The download excludes confidential values. Review the file before sharing it."
 msgstr "The download excludes confidential values. Review the file before sharing it."
+
+msgid "The selected file is empty."
+msgstr "The selected file is empty."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP uploads are unavailable on this server."
+
+msgid "The selected ZIP file is invalid."
+msgstr "The selected ZIP file is invalid."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "The selected ZIP file contains no non-empty files."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Teachers can use JavaScript in WYSIWYG editors"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+
+msgid "Already attempted"
+msgstr "Already attempted"
+
+msgid "Show learners the time spent in the course"
+msgstr "Show learners the time spent in the course"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Time spent clock can be changed by course"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+
+msgid "Access conditions before a test"
+msgstr "Access conditions before a test"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "You do not meet the conditions to start this test yet."
+
+msgid "Access conditions"
+msgstr "Access conditions"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "The learner can only start the test once these conditions are met. Teachers are not concerned."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Time spent in the course, as the course reports count it. 0 sets no minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimum time in the course before starting the test (in minutes)"
+
+msgid "Profile field required before starting the test"
+msgstr "Profile field required before starting the test"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "The learner can choose not to fill in this field"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+
+msgid "Question asked before filling in the field"
+msgstr "Question asked before filling in the field"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "You must spend {0} more in this course before starting this test."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Time spent in the course: {0} of {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Your {0} is required to start this test."
+
+msgid "Digits only"
+msgstr "Digits only"
+
+msgid "Please enter at least 3 digits."
+msgstr "Please enter at least 3 digits."
+
+msgid "The value could not be saved."
+msgstr "The value could not be saved."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Access conditions in JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+
+msgid "Edit the JSON"
+msgstr "Edit the JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "The JSON of the access conditions must be a JSON object."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+
+msgid "User authentication method not allowed"
+msgstr "User authentication method not allowed"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Two-factor authentication is required for this account."
+
+msgid "Migration completed with warnings"
+msgstr "Migration completed with warnings"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Recoverable data issues recorded:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Review affected content before use. The full report is available on the server at:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Download the migration report (global administrator login required)"
+
+msgid "Assign scores"
+msgstr "Assign scores"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Assign these scores to the selected questions?"
+
+msgid "Below-full-score attempts"
+msgstr "Below-full-score attempts"
+
+msgid "Edit classification"
+msgstr "Edit classification"
+
+msgid "Full-score attempts"
+msgstr "Full-score attempts"
+
+msgid "Occurrences"
+msgstr "Occurrences"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Only unused single-answer questions owned by this context can receive bulk scores."
+
+msgid "Question classification updated"
+msgstr "Question classification updated"
+
+msgid "Question scores updated"
+msgstr "Question scores updated"
+
+msgid "Questions in test"
+msgstr "Questions in test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+
+msgid "Antivirus scan report"
+msgstr "Antivirus scan report"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Enable antivirus upload scanning"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+
+msgid "Infected"
+msgstr "Infected"
+
+msgid "Scan error"
+msgstr "Scan error"
+
+msgid "Threat"
+msgstr "Threat"
+
+msgid "Size (bytes)"
+msgstr "Size (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Export includes up to 10000 matching scans. Dates are in UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "File upload rejected by antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "File upload rejected: antivirus scan could not be completed."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "File upload rejected: antivirus audit is unavailable."
+
+msgid "Session ID"
+msgstr "Session ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Each row represents a scan, not necessarily a separate upload."
+
+msgid "Total scans"
+msgstr "Total scans"
+
+msgid "No threat detected"
+msgstr "No threat detected"
+
+msgid "HTTP upload"
+msgstr "HTTP upload"
+
+msgid "Resource storage"
+msgstr "Resource storage"
+
+msgid "Asset storage"
+msgstr "Asset storage"
+
+msgid "ZIP entry"
+msgstr "ZIP entry"
+
+msgid "SCORM package"
+msgstr "SCORM package"
+
+msgid "SCORM entry"
+msgstr "SCORM entry"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+
+msgid "List by documents"
+msgstr "List by documents"
+
+msgid "List by users"
+msgstr "List by users"
+
+msgid "%s Completed"
+msgstr "%s Completed"
+
+msgid "Received invitations"
+msgstr "Received invitations"
+
+msgid "Quick test: %s"
+msgstr "Quick test: %s"
+
+msgid "Quick test: Document"
+msgstr "Quick test: Document"
+
+msgid "Invitation history"
+msgstr "Invitation history"
+
+msgid "No invitation history found"
+msgstr "No invitation history found"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+
+msgid "Additional email addresses"
+msgstr "Additional email addresses"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automatically invite newly enrolled learners"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Subscription column in the learner sessions report"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sessions progress summary in the learner report"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+
+msgid "Show the theoretical time of courses"
+msgstr "Show the theoretical time of courses"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+
+msgid "Theoretical time"
+msgstr "Theoretical time"
+
+msgid "Synthesis"
+msgstr "Synthesis"
+
+msgid "Average progress in sessions"
+msgstr "Average progress in sessions"
+
+msgid "Time spent in courses last week"
+msgstr "Time spent in courses last week"
+
+msgid "Session progress"
+msgstr "Session progress"
+
+msgid "Weekly time spent summary"
+msgstr "Weekly time spent summary"
+
+msgid "Time report"
+msgstr "Time report"
+
+msgid "Starting access date"
+msgstr "Starting access date"
+
+msgid "Ending access date"
+msgstr "Ending access date"
+
+msgid "Email preview"
+msgstr "Email preview"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "This preview uses your own recipient details. Remote images and links are disabled."
+
+msgid "The email preview is unavailable."
+msgstr "The email preview is unavailable."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Complete all learning paths before notifying the teacher."
+
+msgid "No teacher is available to receive the notification."
+msgstr "No teacher is available to receive the notification."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Enroll the new user as a learner (optional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+
+msgid "Enrollment-relative announcement"
+msgstr "Enrollment-relative announcement"
+
+msgid "Enrollment-relative announcements"
+msgstr "Enrollment-relative announcements"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Add enrollment-relative announcement"
+
+msgid "Days after enrollment"
+msgstr "Days after enrollment"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Enter a valid subject, message and number of days within the session duration."
+
+msgid "Needs review"
+msgstr "Needs review"
+
+msgid "Delete announcement and delivery history"
+msgstr "Delete announcement and delivery history"
+
+msgid "Based on learner enrollment"
+msgstr "Based on learner enrollment"
+
+msgid "Browser local time"
+msgstr "Browser local time"
+
+msgid "Fixed-date announcements processed"
+msgstr "Fixed-date announcements processed"
+
+msgid "Invalid dispatch date."
+msgstr "Invalid dispatch date."
+
+msgid "Reference date"
+msgstr "Reference date"
+
+msgid "Remove attachment"
+msgstr "Remove attachment"
+
+msgid "Schedule type"
+msgstr "Schedule type"
+
+msgid "Send pending announcements"
+msgstr "Send pending announcements"
+
+msgid "Send pending announcements for this session?"
+msgstr "Send pending announcements for this session?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Some announcement deliveries need review."
+
+msgid "Allow multiple files per submission"
+msgstr "Allow multiple files per submission"
+
+msgid "Maximum number of submissions"
+msgstr "Maximum number of submissions"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 means unlimited. The platform single-submission setting takes precedence."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Submissions used: {0} of {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "You have reached the maximum number of submissions."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+
+msgid "The file upload failed."
+msgstr "The file upload failed."
+
+msgid "File type not allowed."
+msgstr "File type not allowed."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Multiple files are not enabled for this assignment."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Select between 2 and 10 files for one submission."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP uploads are not allowed by the campus upload policy."
+
+msgid "The submission archive could not be created."
+msgstr "The submission archive could not be created."

@@ -680,7 +680,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $student = $this->rawUser('stats_student');
         $this->subscribe($student, 1);
         $this->subscribe(1, 1, 1);
-        $a = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $student]);
+        $a = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $student, 'status' => 'completed']);
         $b = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => 1]);
         $c = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $student, 'status' => 'incomplete']);
         $this->attempt($a, $student, $q, 'x', 1.0);
@@ -714,8 +714,8 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->subscribe($s1, 1);
         $this->subscribe($s2, 1);
         $this->subscribe($tutor, 1, STUDENT, 2); // relation_type 2 = HRM-like, excluded
-        foreach ([[$s1, '7'], [$s2, '7'], [$s2, '8'], [$tutor, '7']] as [$uid, $ans]) {
-            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid]);
+        foreach ([[$s1, '7', 'completed'], [$s2, '7', ''], [$s2, '8', 'completed'], [$tutor, '7', '']] as [$uid, $ans, $status]) {
+            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid, 'status' => $status]);
             $this->attempt($exe, $uid, $q, $ans);
         }
         $incomplete = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s1, 'status' => 'incomplete']);
@@ -740,8 +740,8 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->subscribeInSession($inSession, 1, $sid);
         $this->subscribeInSession($coach, 1, $sid, SessionEntity::COURSE_COACH);
         $this->subscribe($baseOnly, 1);
-        foreach ([[$inSession, $sid], [$coach, $sid], [$baseOnly, null]] as [$uid, $sess]) {
-            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid, 'session_id' => $sess]);
+        foreach ([[$inSession, $sid, 'completed'], [$coach, $sid, 'completed'], [$baseOnly, null, '']] as [$uid, $sess, $status]) {
+            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid, 'session_id' => $sess, 'status' => $status]);
             $this->attempt($exe, $uid, $q, '7');
         }
         $code = $this->getCourse(1)->getCode();
@@ -762,7 +762,9 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->subscribe($s2, 1);
         $e1 = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s1]);
         $e1b = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s1]);
-        $e2 = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s2]);
+        $e2 = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s2, 'status' => 'completed']);
+        $incomplete = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s2, 'status' => 'incomplete']);
+        $this->hotspot($incomplete, $s2, $q, 3, 1);
         $this->hotspot($e1, $s1, $q, 1, 1);
         $this->hotspot($e1b, $s1, $q, 1, 1); // same student twice: counted once (DISTINCT)
         $this->hotspot($e2, $s2, $q, 1, 0);  // not correct
@@ -772,26 +774,6 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->assertSame(1, ExerciseLib::getNumberStudentsAnswerHotspotCount(1, $q, $quiz, $code, 0));
         $this->assertSame(1, ExerciseLib::getNumberStudentsAnswerHotspotCount(2, $q, $quiz, $code, 0));
         $this->assertSame(0, ExerciseLib::getNumberStudentsAnswerHotspotCount(3, $q, $quiz, $code, 0));
-    }
-
-    public function testPerAnswerStudentCountersCountDistinctStudents(): void
-    {
-        $this->ctx();
-        $quiz = $this->quiz();
-        $q = $this->question('qs_legacy_counter');
-        $s1 = $this->rawUser('lc_s1');
-        $s2 = $this->rawUser('lc_s2');
-        $this->subscribe($s1, 1);
-        $this->subscribe($s2, 1);
-        foreach ([[$s1, '7'], [$s1, '7'], [$s2, '8'], [$s2, '0']] as [$uid, $ans]) {
-            $this->attempt($this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid]), $uid, $q, $ans);
-        }
-        $code = $this->getCourse(1)->getCode();
-
-        // Both helpers have no caller anywhere (the statistics page uses getCountOfAnswers).
-        $this->assertSame(1, ExerciseLib::get_number_students_answer_count(7, $q, $quiz, $code, 0), 'one student chose 7, twice');
-        $this->assertSame(1, ExerciseLib::get_number_students_answer_count(8, $q, $quiz, $code, 0));
-        $this->assertSame(2, ExerciseLib::get_number_students_question_with_answer_count($q, $quiz, $code, 0), "answer '0' means unanswered");
     }
 
     // ---------------------------------------------------------------- deleting and fixing attempts

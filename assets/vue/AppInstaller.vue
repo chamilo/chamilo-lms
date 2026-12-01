@@ -159,6 +159,11 @@
           type="hidden"
         />
         <input
+          :value="installerData.timezoneForm"
+          name="timezoneForm"
+          type="hidden"
+        />
+        <input
           :value="installerData.educationForm"
           name="educationForm"
           type="hidden"

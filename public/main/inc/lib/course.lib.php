@@ -174,6 +174,9 @@ class CourseManager
                 ->setParameter('visibility', $visibility);
         }
 
+        // Deleted courses keep their row (to never reuse their id), but are not listed.
+        $qb->andWhere('course.deleted_at IS NULL');
+
         if (!empty($urlId)) {
             $qb->andWhere('access_url_id = :urlId')
                 ->setParameter('urlId', (int) $urlId);
@@ -3038,6 +3041,7 @@ class CourseManager
                 ->select('1')
                 ->from(Database::get_main_table(TABLE_MAIN_COURSE))
                 ->where('code = :code')
+                ->andWhere('deleted_at IS NULL')
                 ->setParameter('code', (string) $courseCode)
                 ->executeQuery()
         );
@@ -3124,6 +3128,7 @@ class CourseManager
             ->select('id')
             ->from($courseTable)
             ->where('sticky = 1')
+            ->andWhere('deleted_at IS NULL')
             ->executeQuery();
         while ($row = Database::fetch_assoc($result)) {
             $courseList[] = $row['id'];
@@ -3374,7 +3379,7 @@ class CourseManager
         $path = Database::escape_string(str_replace('.', '', str_replace('/', '', $path)));
         // TODO(db-neutral): LIKE BINARY (case-sensitive match)
         $res = Database::query("SELECT code FROM ".Database::get_main_table(TABLE_MAIN_COURSE)."
-                WHERE directory LIKE BINARY '$path'");
+                WHERE directory LIKE BINARY '$path' AND deleted_at IS NULL");
         if (false === $res) {
             return false;
         }
@@ -3403,6 +3408,7 @@ class CourseManager
             ->from($courseTable, 'course')
             ->innerJoin('course', $languageTable, 'language', 'language.id = course.language_id')
             ->where('course.visual_code = :code')
+            ->andWhere('course.deleted_at IS NULL')
             ->setParameter('code', (string) $code)
             ->executeQuery();
         while ($virtual_course = Database::fetch_array($sql_result)) {
@@ -4584,8 +4590,8 @@ class CourseManager
                 $row = Database::fetch_array($result);
                 $count = $row['count'] + 1;
                 $wanted_code = $wanted_code.'_'.$count;
-                $result = api_get_course_info($wanted_code);
-                if (empty($result)) {
+                // course_code_exists() also sees deleted courses, whose code stays reserved.
+                if (!self::course_code_exists($wanted_code)) {
                     return $wanted_code;
                 }
             }
@@ -5118,8 +5124,9 @@ class CourseManager
                 $qb->andWhere('c.visibility = :visibility')->setParameter('visibility', (int) $visibility);
             }
         } else {
+            $qb->where('c.deleted_at IS NULL');
             if (null !== $visibility && '' !== $visibility) {
-                $qb->where('c.visibility = :visibility')->setParameter('visibility', (int) $visibility);
+                $qb->andWhere('c.visibility = :visibility')->setParameter('visibility', (int) $visibility);
             }
         }
 
@@ -5147,6 +5154,8 @@ class CourseManager
             $qb->innerJoin('c', $table_course_rel_access_url, 'u', 'c.id = u.c_id')
                 ->andWhere('u.access_url_id = :urlId')
                 ->setParameter('urlId', (int) $urlId);
+        } else {
+            $qb->andWhere('c.deleted_at IS NULL');
         }
 
         return $qb->executeQuery()->fetchOne();
@@ -6117,6 +6126,7 @@ class CourseManager
             ->select('course.*', 'language.isocode AS course_language', 'course.id as real_id')
             ->from($table, 'course')
             ->innerJoin('course', $languageTable, 'language', 'language.id = course.language_id')
+            ->where('course.deleted_at IS NULL')
             ->executeQuery()
             ->fetchAllAssociative();
     }
@@ -6173,9 +6183,10 @@ class CourseManager
 
         $qb = $connection->createQueryBuilder()
             ->select('id', 'code', 'title')
-            ->from(Database::get_main_table(TABLE_MAIN_COURSE));
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE))
+            ->where('deleted_at IS NULL');
         if (!$includeClosed) {
-            $qb->where('visibility NOT IN (0, 4)');
+            $qb->andWhere('visibility NOT IN (0, 4)');
         }
         $qb->andWhere('id NOT IN ('.$sessionCourses->getSQL().')')
             ->orderBy('id');
@@ -6681,7 +6692,8 @@ class CourseManager
         $result = Database::getManager()->getConnection()->createQueryBuilder()
             ->select('count(id) count')
             ->from($table)
-            ->where('visibility IN (:visibility)')
+            ->where('deleted_at IS NULL')
+            ->andWhere('visibility IN (:visibility)')
             ->setParameter('visibility', $visibility, ArrayParameterType::INTEGER)
             ->executeQuery();
         $row = Database::fetch_array($result);

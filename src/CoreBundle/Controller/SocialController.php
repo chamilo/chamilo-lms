@@ -92,7 +92,7 @@ class SocialController extends AbstractController
         return $this->json($mapService->getMarkers($viewer), Response::HTTP_OK, ['Cache-Control' => 'private, no-store']);
     }
 
-    #[Route('/personal-data/{userId}', name: 'chamilo_core_social_personal_data')]
+    #[Route('/personal-data/{userId}', name: 'chamilo_core_social_personal_data', requirements: ['userId' => '\d+'])]
     public function getPersonalData(
         int $userId,
         #[CurrentUser]

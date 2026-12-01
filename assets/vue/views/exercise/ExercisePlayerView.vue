@@ -66,10 +66,23 @@
           </h1>
           <div
             v-if="description"
-            class="exercise-runtime-html text-sm text-gray-700"
-            dir="auto"
-            v-html="displayTranslatedHtml(description)"
-          />
+            class="exercise-description"
+          >
+            <!-- Folded as the legacy page did, so a long description does not push the questions down -->
+            <BaseButton
+              :aria-expanded="isDescriptionVisible ? 'true' : 'false'"
+              :icon="isDescriptionVisible ? 'fold' : 'unfold'"
+              :label="t('Description')"
+              type="primary-text"
+              @click="isDescriptionVisible = !isDescriptionVisible"
+            />
+            <div
+              v-show="isDescriptionVisible"
+              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              dir="auto"
+              v-html="displayTranslatedHtml(description)"
+            />
+          </div>
         </div>
 
         <div class="flex flex-wrap gap-2 text-xs">
@@ -2008,6 +2021,7 @@ const isRecordingHelpVisible = ref(false)
 const errorMessage = ref("")
 const title = ref("")
 const description = ref("")
+const isDescriptionVisible = ref(false)
 const settings = ref({})
 const questions = ref([])
 const legacyUrls = ref({})

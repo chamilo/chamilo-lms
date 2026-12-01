@@ -1228,12 +1228,14 @@ switch ($action) {
         break;
     case 'get_exercise_progress':
         //@TODO replace this for a more efficient function (not retrieving the whole data)
+        // The count follows the search rules of the grid, but has neither sort nor page.
         $records = Tracking::get_exercise_progress(
             $_GET['session_id'],
             $_GET['course_id'],
             $_GET['exercise_id'],
             $_GET['date_from'],
-            $_GET['date_to']
+            $_GET['date_to'],
+            array_diff_key(getReportGridOptions('', '', 0, 0), ['order' => true, 'limit' => true])
         );
         $count = count($records);
         break;
@@ -2316,11 +2318,7 @@ switch ($action) {
             $exerciseId,
             $date_from,
             $date_to,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, $start, $limit)
         );
         break;
     case 'get_session_lp_progress':

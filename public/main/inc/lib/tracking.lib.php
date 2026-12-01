@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
 use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
@@ -6692,14 +6693,41 @@ class Tracking
     }
 
     /**
+     * Columns of the exercise progress grid that a grid rule can filter on (grid column => SQL column).
+     */
+    private const EXERCISE_PROGRESS_FILTER_COLUMNS = [
+        'session' => 's.title',
+        'quiz_title' => 'q.title',
+        'username' => 'u.username',
+        'lastname' => 'u.lastname',
+        'firstname' => 'u.firstname',
+        'time' => 'ta.tms',
+        'question_id' => 'ta.question_id',
+        'question' => 'qq.question',
+        'description' => 'qq.description',
+        'answer' => 'ta.answer',
+    ];
+
+    /**
+     * Columns of the exercise progress grid that can be sorted: the filter ones, plus the exercise id.
+     */
+    private const EXERCISE_PROGRESS_ORDER_COLUMNS = self::EXERCISE_PROGRESS_FILTER_COLUMNS + [
+        'exercise_id' => 'q.iid',
+    ];
+
+    /**
      * Get the progress of a exercise.
      *
      * @param int    $sessionId  The session ID (session.id)
      * @param int    $courseId   The course ID (course.id)
-     * @param int    $exerciseId The quiz ID (c_quiz.id)
+     * @param int    $exerciseId The quiz ID (c_quiz.iid)
      * @param string $date_from
      * @param string $date_to
-     * @param array  $options    An array of options you can pass to the query (limit, where and order)
+     * @param array  $options    Structured grid options, no SQL: filters (GridFilter[]), group_operator (AND/OR),
+     *                           search_filter (GridFilter), order ([column, direction]) and limit ([start, count]),
+     *                           applied to each course (see GridReportOptionsApplier). A non-empty string in
+     *                           where, order or limit throws InvalidArgumentException, so does a rule on a column
+     *                           that is not one of the grid.
      *
      * @return array An array with the data of exercise(s) progress
      */
@@ -6711,220 +6739,136 @@ class Tracking
         $date_to = null,
         $options = []
     ) {
-        $sessionId = intval($sessionId);
-        $courseId = intval($courseId);
-        $exerciseId = intval($exerciseId);
-        $date_from = Database::escape_string($date_from);
-        $date_to = Database::escape_string($date_to);
-        /*
-         * This method gets the data by blocks, as previous attempts at one single
-         * query made it take ages. The logic of query division is described below
-         */
-        // Get tables names
-        $tuser = Database::get_main_table(TABLE_MAIN_USER);
-        $tquiz = Database::get_course_table(TABLE_QUIZ_TEST);
-        $tquiz_answer = Database::get_course_table(TABLE_QUIZ_ANSWER);
-        $tquiz_question = Database::get_course_table(TABLE_QUIZ_QUESTION);
-        $tquiz_rel_question = Database::get_course_table(TABLE_QUIZ_TEST_QUESTION);
-        $ttrack_exercises = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $ttrack_attempt = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
+        $sessionId = (int) $sessionId;
+        $courseId = (int) $courseId;
+        $exerciseId = (int) $exerciseId;
+        $date_from = (string) $date_from;
+        $date_to = (string) $date_to;
 
         $sessions = [];
         $courses = [];
         // if session ID is defined but course ID is empty, get all the courses
         // from that session
         if (!empty($sessionId) && empty($courseId)) {
-            // $courses is an array of course int id as index and course details hash as value
-            $courses = SessionManager::get_course_list_by_session_id($sessionId);
+            foreach (array_keys(SessionManager::get_course_list_by_session_id($sessionId)) as $sessionCourseId) {
+                $courses[] = (int) $sessionCourseId;
+            }
             $sessions[$sessionId] = api_get_session_info($sessionId);
         } elseif (empty($sessionId) && !empty($courseId)) {
             // if, to the contrary, course is defined but not sessions, get the sessions that include this course
-            // $sessions is an array like: [0] => ('id' => 3, 'title' => 'Session 35'), [1] => () etc;
-            $course = api_get_course_info_by_id($courseId);
-            $sessionsTemp = SessionManager::get_session_by_course($courseId);
-            $courses[$courseId] = $course;
-            foreach ($sessionsTemp as $sessionItem) {
-                $sessions[$sessionItem['id']] = $sessionItem;
+            $courses[] = $courseId;
+            foreach (SessionManager::get_session_by_course($courseId) as $sessionItem) {
+                $sessions[(int) $sessionItem['id']] = $sessionItem;
             }
         } elseif (!empty($courseId) && !empty($sessionId)) {
-            //none is empty
-            $course = api_get_course_info_by_id($courseId);
-            $courses[$courseId] = [$course['code']];
-            $courses[$courseId]['code'] = $course['code'];
+            $courses[] = $courseId;
             $sessions[$sessionId] = api_get_session_info($sessionId);
         } else {
             //both are empty, not enough data, return an empty array
             return [];
         }
-        // Now we have two arrays of courses and sessions with enough data to proceed
         // If no course could be found, we shouldn't return anything.
         // Course sessions can be empty (then we only return the pure-course-context results)
-        if (count($courses) < 1) {
+        if ([] === $courses) {
             return [];
         }
 
+        $connection = Database::getManager()->getConnection();
+        $sessionIds = array_map('intval', array_keys($sessions));
+        $quizzes = [];
         $data = [];
-        // The following loop is less expensive than what it seems:
-        // - if a course was defined, then we only loop through sessions
-        // - if a session was defined, then we only loop through courses
-        // - if a session and a course were defined, then we only loop once
-        foreach ($courses as $courseIdx => $courseData) {
-            $where = '';
-            $whereParams = [];
-            $whereSessionParams = '';
-            if (count($sessions > 0)) {
-                foreach ($sessions as $sessionIdx => $sessionData) {
-                    if (!empty($sessionIdx)) {
-                        $whereSessionParams .= $sessionIdx.',';
-                    }
-                }
-                $whereSessionParams = substr($whereSessionParams, 0, -1);
+        foreach ($courses as $courseIdx) {
+            $qb = $connection->createQueryBuilder()
+                ->select(
+                    'te.session_id',
+                    'ta.id AS attempt_id',
+                    'te.exe_user_id AS user_id',
+                    'te.exe_id AS exercise_attempt_id',
+                    'ta.question_id',
+                    'ta.answer AS answer_id',
+                    'ta.tms AS time',
+                    'te.exe_exo_id AS quiz_id',
+                    'q.title AS quiz_title',
+                    'qq.question',
+                    'qq.description',
+                    's.title AS session',
+                    'u.username',
+                    'u.lastname',
+                    'u.firstname'
+                )
+                ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES), 'te')
+                ->innerJoin('te', Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT), 'ta', 'ta.exe_id = te.exe_id')
+                ->innerJoin('te', Database::get_course_table(TABLE_QUIZ_TEST), 'q', 'q.iid = te.exe_exo_id')
+                ->innerJoin('q', Database::get_course_table(TABLE_QUIZ_TEST_QUESTION), 'rq', 'rq.quiz_id = q.iid AND rq.question_id = ta.question_id')
+                ->innerJoin('rq', Database::get_course_table(TABLE_QUIZ_QUESTION), 'qq', 'qq.iid = rq.question_id')
+                ->leftJoin('te', Database::get_main_table(TABLE_MAIN_SESSION), 's', 's.id = te.session_id')
+                ->leftJoin('te', Database::get_main_table(TABLE_MAIN_USER), 'u', 'u.id = te.exe_user_id AND u.active <> :softDeleted')
+                ->where('te.c_id = :courseId')
+                ->setParameter('courseId', $courseIdx)
+                ->setParameter('softDeleted', USER_SOFT_DELETED);
+            if ([] !== $sessionIds) {
+                $qb->andWhere('te.session_id IN (:sessionIds)')
+                    ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER);
             }
-
             if (!empty($exerciseId)) {
-                $exerciseId = intval($exerciseId);
-                $where .= ' AND q.iid = %d ';
-                $whereParams[] = $exerciseId;
+                $qb->andWhere('q.iid = :exerciseId')->setParameter('exerciseId', $exerciseId);
             }
-
-            /*
-             * This feature has been disabled for now, to avoid having to
-             * join two very large tables
-            //2 = show all questions (wrong and correct answered)
-            if ($answer != 2) {
-                $answer = intval($answer);
-                //$where .= ' AND qa.correct = %d';
-                //$whereParams[] = $answer;
+            if ('' !== $date_from && '' !== $date_to) {
+                $qb->andWhere('te.start_date BETWEEN :dateFrom AND :dateTo')
+                    ->setParameter('dateFrom', $date_from.' 00:00:00')
+                    ->setParameter('dateTo', $date_to.' 23:59:59');
             }
-            */
+            GridReportOptionsApplier::apply(
+                $qb,
+                (array) $options,
+                self::EXERCISE_PROGRESS_FILTER_COLUMNS,
+                self::EXERCISE_PROGRESS_ORDER_COLUMNS,
+                'quiz_title'
+            );
 
-            $limit = '';
-            if (!empty($options['limit'])) {
-                $limit = " LIMIT ".$options['limit'];
-            }
-
-            if (!empty($options['where'])) {
-                $where .= ' AND '.Database::escape_string($options['where']);
-            }
-
-            $order = '';
-            if (!empty($options['order'])) {
-                $order = " ORDER BY ".$options['order'];
-            }
-
-            if (!empty($date_to) && !empty($date_from)) {
-                $where .= sprintf(" AND (te.start_date BETWEEN '%s 00:00:00' AND '%s 23:59:59')", $date_from, $date_to);
-            }
-
-            // TODO(db-neutral): CONCAT and the free-form $options['where'|'order'|'limit'] fragments passed by callers
-            $sql = "SELECT
-                te.session_id,
-                ta.id as attempt_id,
-                te.exe_user_id as user_id,
-                te.exe_id as exercise_attempt_id,
-                ta.question_id,
-                ta.answer as answer_id,
-                ta.tms as time,
-                te.exe_exo_id as quiz_id,
-                CONCAT ('c', q.c_id, '_e', q.iid) as exercise_id,
-                q.title as quiz_title,
-                qq.description as description
-                FROM $ttrack_exercises te
-                INNER JOIN $ttrack_attempt ta
-                ON ta.exe_id = te.exe_id
-                INNER JOIN $tquiz q
-                ON q.iid = te.exe_exo_id
-                INNER JOIN $tquiz_rel_question rq
-                ON rq.quiz_id = q.iid AND rq.c_id = q.c_id
-                INNER JOIN $tquiz_question qq
-                ON
-                    qq.iid = rq.question_id AND
-                    qq.c_id = rq.c_id AND
-                    qq.position = rq.question_order AND
-                    ta.question_id = rq.question_id
-                WHERE
-                    te.c_id = $courseIdx ".(empty($whereSessionParams) ? '' : "AND te.session_id IN ($whereSessionParams)")."
-                    AND q.c_id = $courseIdx
-                    $where $order $limit";
-            $sql_query = vsprintf($sql, $whereParams);
-
-            // Now browse through the results and get the data
-            $rs = Database::query($sql_query);
-            $userIds = [];
-            $questionIds = [];
+            $courseEntity = api_get_course_entity($courseIdx);
+            $rows = [];
             $answerIds = [];
-            while ($row = Database::fetch_array($rs)) {
-                //only show if exercise is visible
-                if (api_get_item_visibility($courseData, 'quiz', $row['exercise_id'])) {
-                    $userIds[$row['user_id']] = $row['user_id'];
-                    $questionIds[$row['question_id']] = $row['question_id'];
-                    $answerIds[$row['question_id']][$row['answer_id']] = $row['answer_id'];
-                    $row['session'] = $sessions[$row['session_id']];
-                    $data[] = $row;
+            foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
+                // Only show if the exercise is visible in the context of the attempt
+                $quizKey = $row['quiz_id'].'_'.$row['session_id'];
+                if (!isset($quizzes[$quizKey])) {
+                    $quiz = null !== $courseEntity ? Container::getQuizRepository()->find((int) $row['quiz_id']) : null;
+                    $sessionEntity = (int) $row['session_id'] > 0 ? api_get_session_entity((int) $row['session_id']) : null;
+                    $quizzes[$quizKey] = null !== $quiz && $quiz->isVisible($courseEntity, $sessionEntity);
+                }
+                if (!$quizzes[$quizKey]) {
+                    continue;
+                }
+                $row['exercise_id'] = 'c'.$courseIdx.'_e'.$row['quiz_id'];
+                $rows[] = $row;
+                if (ctype_digit((string) $row['answer_id'])) {
+                    $answerIds[(int) $row['answer_id']] = (int) $row['answer_id'];
                 }
             }
-            // Now fill questions data. Query all questions and answers for this test to avoid
-            $sqlQuestions = "SELECT tq.c_id, tq.iid as question_id, tq.question, tqa.iid,
-                            tqa.answer, tqa.correct, tq.position, tqa.iid as answer_id
-                            FROM $tquiz_question tq, $tquiz_answer tqa
-                            WHERE
-                                tqa.question_id = tq.iid AND
-                                tqa.c_id = tq.c_id AND
-                                tq.c_id = $courseIdx AND
-                                tq.iid IN (".implode(',', $questionIds).")";
 
-            $resQuestions = Database::query($sqlQuestions);
-            $answer = [];
-            $question = [];
-            while ($rowQuestion = Database::fetch_assoc($resQuestions)) {
-                $questionId = $rowQuestion['question_id'];
-                $answerId = $rowQuestion['answer_id'];
-                $answer[$questionId][$answerId] = [
-                    'position' => $rowQuestion['position'],
-                    'question' => $rowQuestion['question'],
-                    'answer' => $rowQuestion['answer'],
-                    'correct' => $rowQuestion['correct'],
-                ];
-                $question[$questionId]['question'] = $rowQuestion['question'];
+            // The answer chosen (the attempt stores the id of the answer) and whether it is the right one
+            $answers = [];
+            if ([] !== $answerIds) {
+                $answerRows = $connection->createQueryBuilder()
+                    ->select('qa.iid', 'qa.question_id', 'qa.answer', 'qa.correct')
+                    ->from(Database::get_course_table(TABLE_QUIZ_ANSWER), 'qa')
+                    ->where('qa.iid IN (:answerIds)')
+                    ->setParameter('answerIds', array_values($answerIds), ArrayParameterType::INTEGER)
+                    ->executeQuery()
+                    ->fetchAllAssociative();
+                foreach ($answerRows as $answerRow) {
+                    $answers[$answerRow['question_id']][$answerRow['iid']] = $answerRow;
+                }
             }
 
-            // Now fill users data
-            $sqlUsers = "SELECT id as user_id, username, lastname, firstname
-                         FROM $tuser
-                         WHERE active <> ".USER_SOFT_DELETED." AND id IN (".implode(',', $userIds).")";
-            $resUsers = Database::query($sqlUsers);
-            while ($rowUser = Database::fetch_assoc($resUsers)) {
-                $users[$rowUser['user_id']] = $rowUser;
+            foreach ($rows as $row) {
+                $answerRow = $answers[$row['question_id']][$row['answer_id']] ?? null;
+                $row['answer'] = $answerRow['answer'] ?? null;
+                $row['correct'] = (empty($answerRow['correct']) ? get_lang('No') : get_lang('Yes'));
+                $row['session'] = $row['session'] ?? '';
+                $data[] = $row;
             }
-
-            foreach ($data as $id => $row) {
-                $rowQuestId = $row['question_id'];
-                $rowAnsId = $row['answer_id'];
-                $data[$id]['session'] = $sessions[$row['session_id']]['title'];
-                $data[$id]['firstname'] = $users[$row['user_id']]['firstname'];
-                $data[$id]['lastname'] = $users[$row['user_id']]['lastname'];
-                $data[$id]['username'] = $users[$row['user_id']]['username'];
-                $data[$id]['answer'] = $answer[$rowQuestId][$rowAnsId]['answer'];
-                $data[$id]['correct'] = (0 == $answer[$rowQuestId][$rowAnsId]['correct'] ? get_lang('No') : get_lang('Yes'));
-                $data[$id]['question'] = $question[$rowQuestId]['question'];
-                $data[$id]['question_id'] = $rowQuestId;
-                $data[$id]['description'] = $row['description'];
-            }
-
-            /*
-            The minimum expected array structure at the end is:
-            attempt_id,
-            session title,
-            exercise_id,
-            quiz_title,
-            username,
-            lastname,
-            firstname,
-            time,
-            question_id,
-            question,
-            answer,
-            */
         }
 
         return $data;

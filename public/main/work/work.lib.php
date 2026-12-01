@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentFeedbackNotifier;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -2265,7 +2266,7 @@ function get_work_user_list(
                 }
 
                 $feedback = '';
-                $count = count($assignment->getComments()); // getWorkCommentCount($item_id, $course_info);
+                $count = count(getVisibleWorkComments($assignment));
                 if (null !== $count && !empty($count)) {
                     if ($qualification_exists) {
                         $feedback .= ' ';
@@ -3611,9 +3612,34 @@ function getWorkDescriptionToolbar()
     ];
 }
 
+/**
+ * Tells whether the current user may read the teacher-only comments of the submission $work: its teachers,
+ * tutors and coaches, and the platform admins.
+ */
+function workCanSeeTeacherOnlyComments(CStudentPublication $work): bool
+{
+    return StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($work, api_get_user_entity());
+}
+
+/**
+ * @return CStudentPublicationComment[] the comments of $work the current user may read
+ */
+function getVisibleWorkComments(CStudentPublication $work): array
+{
+    $showTeacherOnly = workCanSeeTeacherOnlyComments($work);
+    $comments = [];
+    foreach ($work->getComments() as $comment) {
+        if ($showTeacherOnly || !$comment->isTeacherOnly()) {
+            $comments[] = $comment;
+        }
+    }
+
+    return $comments;
+}
+
 function getWorkComments(CStudentPublication $work)
 {
-    $comments = $work->getComments();
+    $comments = getVisibleWorkComments($work);
     $commentList = [];
     if (!empty($comments)) {
         foreach ($comments as $comment) {
@@ -3681,15 +3707,23 @@ function getWorkCommentCount($id, $courseInfo = [])
         $courseInfo = api_get_course_info();
     }
 
+    $id = (int) $id;
+
     // The comment table has no c_id column any more: the work iid is unique platform-wide.
-    return (int) Container::getEntityManager()->createQueryBuilder()
+    $queryBuilder = Container::getEntityManager()->createQueryBuilder()
         ->select('COUNT(c.iid)')
         ->from(CStudentPublicationComment::class, 'c')
         ->where('IDENTITY(c.publication) = :workId')
-        ->setParameter('workId', (int) $id)
-        ->getQuery()
-        ->getSingleScalarResult()
+        ->setParameter('workId', $id)
     ;
+
+    // Teacher-only comments are counted for the teachers of the submission only.
+    $work = Container::getStudentPublicationRepository()->find($id);
+    if (!$work instanceof CStudentPublication || !workCanSeeTeacherOnlyComments($work)) {
+        $queryBuilder->andWhere('c.teacherOnly = false');
+    }
+
+    return (int) $queryBuilder->getQuery()->getSingleScalarResult();
 }
 
 /**

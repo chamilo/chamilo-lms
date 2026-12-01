@@ -215,7 +215,11 @@ final readonly class AssignmentSessionDuplicator
 
             $copy->setAssignment(new CStudentPublicationAssignment());
             if (null !== $original->getAssignment()) {
-                $copy->getAssignment()->setEnableQualification($original->getAssignment()->getEnableQualification());
+                $copy->getAssignment()
+                    ->setEnableQualification($original->getAssignment()->getEnableQualification())
+                    ->setAllowMultipleFiles($original->getAssignment()->getAllowMultipleFiles())
+                    ->setMaxSubmissions($original->getAssignment()->getMaxSubmissions())
+                ;
             }
             $copy->setViewProperties(true);
             $this->entityManager->persist($copy);

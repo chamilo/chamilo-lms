@@ -427,11 +427,13 @@
                 />
                 <div class="space-y-1">
                   <div
-                    class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                    class="exercise-question-label flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
                   >
                     <span>{{ questionLabel(question.position) }}</span>
-                    <span>·</span>
-                    <span>{{ t(question.typeLabel) }}</span>
+                    <template v-if="visibility.showQuestionType !== false">
+                      <span>·</span>
+                      <span>{{ t(question.typeLabel) }}</span>
+                    </template>
                   </div>
                   <h2
                     v-if="visibility.showQuestionTitle !== false"
@@ -2602,7 +2604,8 @@ function trueFalseClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "border-danger/40 bg-danger/10"
+    // Without the expected answer, a selection is not necessarily wrong.
+    return choice.correctOptionLabel ? "border-danger/40 bg-danger/10" : "border-info/40 bg-support-1"
   }
 
   return "border-gray-20 bg-white"
@@ -2618,7 +2621,7 @@ function trueFalseIconClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "mdi-alert-circle text-danger"
+    return choice.correctOptionLabel ? "mdi-alert-circle text-danger" : "mdi-radiobox-marked text-info"
   }
 
   return "mdi-help-circle-outline text-gray-50"

@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentFeedbackNotifier;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
@@ -4581,9 +4582,23 @@ function processWorkForm(
         ;
 
         $em = Database::getManager();
-        $em->persist($studentPublication);
-        $repo->addFile($studentPublication, $content);
-        $em->flush();
+        try {
+            Container::$container->get(AssignmentSubmissionLimit::class)->save(
+                $parentResource,
+                $userId,
+                static function () use ($em, $repo, $studentPublication, $content): void {
+                    $em->persist($studentPublication);
+                    $repo->addFile($studentPublication, $content);
+                    $em->flush();
+                }
+            );
+        } catch (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException) {
+            if ($showFlashMessage) {
+                Display::addFlash(Display::return_message(get_lang('You have reached the maximum number of submissions.'), 'error'));
+            }
+
+            return null;
+        }
 
         $workId = $studentPublication->getIid();
 

@@ -8,6 +8,7 @@ namespace Chamilo\CourseBundle\Entity;
 
 use Chamilo\CourseBundle\Repository\CLpItemViewRepository;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 
 /**
  * CLpItemView.
@@ -201,6 +202,34 @@ class CLpItemView
     public function getLessonLocation()
     {
         return $this->lessonLocation;
+    }
+
+    /**
+     * Native video bookmarks use a namespaced location, never SCORM suspend data.
+     * A null result means an existing location belongs to another format.
+     */
+    public function getVideoResumePosition(): ?int
+    {
+        if (null === $this->lessonLocation || '' === $this->lessonLocation) {
+            return 0;
+        }
+
+        if (1 === preg_match('/^chamilo-video:([0-9]{1,6})$/D', $this->lessonLocation, $matches)) {
+            $position = (int) $matches[1];
+
+            return $position <= 604800 ? $position : null;
+        }
+
+        return null;
+    }
+
+    public function setVideoResumePosition(int $position): self
+    {
+        if ($position < 0 || $position > 604800 || null === $this->getVideoResumePosition()) {
+            throw new InvalidArgumentException('Invalid native video bookmark.');
+        }
+
+        return $this->setLessonLocation('chamilo-video:'.$position);
     }
 
     public function setCoreExit(string $coreExit): self

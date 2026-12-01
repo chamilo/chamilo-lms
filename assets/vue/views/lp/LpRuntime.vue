@@ -368,6 +368,7 @@
           @open-item="openItem"
           @video-ended="handleVideoEnded"
           @video-playing="hideVideoNextOverlay"
+          @video-bookmark-change="handleVideoBookmarkChange"
         />
 
         <div
@@ -421,6 +422,8 @@
             @ended="handleVideoEnded"
             @play="hideVideoNextOverlay"
             @seeking="hideVideoNextOverlay"
+            @pause="handleVideoBookmarkChange"
+            @seeked="handleVideoBookmarkChange"
           />
 
           <iframe
@@ -604,6 +607,11 @@ let clockTimer = null
 let refreshTimer = null
 let trackingTimer = null
 let lastBeaconAt = 0
+let runtimeSyncQueue = Promise.resolve()
+let pendingRuntimeSyncs = 0
+let videoBookmarkElement = null
+let videoBookmarkViewId = 0
+let videoBookmarkLastPosition = null
 let scormRuntimeContext = null
 let scormRuntimeKey = ""
 let toolboxCommitQueue = Promise.resolve()
@@ -867,6 +875,7 @@ async function openRuntimeReporting() {
   }
 
   await waitForToolboxScormCommits()
+  await flushVideoBookmark()
   await flushScormRuntime("runtime-reporting")
   contentFrame.value = null
   iframeLoading.value = false
@@ -907,6 +916,7 @@ async function leaveRuntime(url) {
   }
 
   await waitForToolboxScormCommits()
+  await flushVideoBookmark()
   await flushScormRuntime("runtime-exit")
   await restoreTeacherViewAfterRuntime()
   window.location.assign(targetUrl)
@@ -1250,7 +1260,7 @@ async function returnToCStudio() {
 }
 
 function stopCurrentVideoPlayback() {
-  const video = runtimeVideo.value
+  const video = videoBookmarkElement || runtimeVideo.value
   if (!(video instanceof HTMLVideoElement)) {
     return
   }
@@ -1260,6 +1270,91 @@ function stopCurrentVideoPlayback() {
   } catch (error) {
     console.warn("Unable to stop the current LP video before changing item.", error)
   }
+}
+
+function clearVideoBookmark() {
+  videoBookmarkElement = null
+  videoBookmarkViewId = 0
+  videoBookmarkLastPosition = null
+}
+
+function prepareVideoBookmark(video) {
+  if (!(video instanceof HTMLVideoElement) || video.readyState < 1) {
+    return
+  }
+
+  const viewId = Number(runtime.value?.videoResumeItemViewId || 0)
+  if (videoBookmarkElement === video && videoBookmarkViewId === viewId) {
+    return
+  }
+
+  videoBookmarkElement = video
+  videoBookmarkViewId = viewId
+  const position = Number(runtime.value?.videoResumePosition || 0)
+  videoBookmarkLastPosition = position
+  if (viewId > 0 && Number.isFinite(video.duration) && position > 0 && position < video.duration) {
+    video.currentTime = position
+  }
+}
+
+function buildRuntimeSyncPayload() {
+  const payload = { itemId: Number(runtime.value?.currentItemId || 0) }
+  const video = videoBookmarkElement
+  if (
+    videoBookmarkViewId > 0 &&
+    videoBookmarkViewId === Number(runtime.value?.videoResumeItemViewId || 0) &&
+    video instanceof HTMLVideoElement &&
+    video.readyState >= 1 &&
+    Number.isFinite(video.duration) &&
+    Number.isFinite(video.currentTime)
+  ) {
+    payload.videoResumeItemViewId = videoBookmarkViewId
+    payload.videoResumePosition = video.ended ? 0 : Math.max(0, Math.min(604800, Math.floor(video.currentTime)))
+  }
+  return payload
+}
+
+// Serialize the existing sync requests so a pause/seek or navigation cannot overtake a timer sync.
+function enqueueRuntimeSync(payload) {
+  const id = lpId.value
+  const params = { ...contextParams.value }
+  if (payload.videoResumeItemViewId) {
+    videoBookmarkLastPosition = payload.videoResumePosition
+  }
+  pendingRuntimeSyncs += 1
+  isSyncingRuntime.value = true
+  runtimeSyncQueue = runtimeSyncQueue.then(async () => {
+    try {
+      await lpService.syncRuntime(id, params, payload)
+    } catch (error) {
+      if (
+        payload.videoResumeItemViewId === videoBookmarkViewId &&
+        payload.videoResumePosition === videoBookmarkLastPosition
+      ) {
+        videoBookmarkLastPosition = null
+      }
+      console.error("[LearningPathRuntime] Unable to synchronize runtime progress.", error)
+    } finally {
+      pendingRuntimeSyncs -= 1
+      isSyncingRuntime.value = pendingRuntimeSyncs > 0
+    }
+  })
+  return runtimeSyncQueue
+}
+
+function flushVideoBookmark() {
+  const payload = buildRuntimeSyncPayload()
+  if (!payload.videoResumeItemViewId || payload.videoResumePosition === videoBookmarkLastPosition) {
+    return runtimeSyncQueue
+  }
+  return enqueueRuntimeSync(payload)
+}
+
+function handleVideoBookmarkChange(event) {
+  if (event?.target !== videoBookmarkElement || isChangingItem.value || isLoading.value || isReportingMode.value) {
+    return
+  }
+  void flushVideoBookmark()
 }
 
 function hideVideoNextOverlay() {
@@ -1278,7 +1373,8 @@ async function leaveVideoFullscreen() {
   }
 }
 
-async function handleVideoEnded() {
+async function handleVideoEnded(event) {
+  handleVideoBookmarkChange(event)
   await leaveVideoFullscreen()
   showVideoNextOverlay()
 }
@@ -1620,6 +1716,7 @@ function applyRuntime(data, { contentChanged = false } = {}) {
 
   if (contentChanged) {
     stopCurrentVideoPlayback()
+    clearVideoBookmark()
     hideVideoNextOverlay()
     clearEmbeddedVideoWatchers()
     resetAiLearningHelper()
@@ -1628,6 +1725,9 @@ function applyRuntime(data, { contentChanged = false } = {}) {
 
   installScormRuntime(data, { forceRecreate: contentChanged })
   runtime.value = data
+  if (!contentChanged && videoBookmarkElement) {
+    prepareVideoBookmark(videoBookmarkElement)
+  }
   if (contentChanged) {
     activeContentUrl.value = String(data?.contentUrl || "")
   }
@@ -1689,17 +1789,7 @@ async function syncRuntimeState() {
     return
   }
 
-  isSyncingRuntime.value = true
-
-  try {
-    await lpService.syncRuntime(lpId.value, contextParams.value, {
-      itemId: Number(runtime.value.currentItemId),
-    })
-  } catch (error) {
-    console.error("[LearningPathRuntime] Unable to synchronize runtime progress.", error)
-  } finally {
-    isSyncingRuntime.value = false
-  }
+  await enqueueRuntimeSync(buildRuntimeSyncPayload())
 }
 
 async function refreshRuntimeState() {
@@ -1767,14 +1857,15 @@ async function openItem(itemId) {
   }
 
   impressActiveIsSection.value = false
+  isChangingItem.value = true
   stopCurrentVideoPlayback()
   hideVideoNextOverlay()
   clearEmbeddedVideoWatchers()
   resetAiLearningHelper()
-  isChangingItem.value = true
   iframeLoading.value = true
 
   try {
+    await flushVideoBookmark()
     await waitForToolboxScormCommits()
     await flushScormRuntime("navigation")
     contentFrame.value = null
@@ -1812,7 +1903,8 @@ function handleIframeLoad(event) {
   scheduleRuntimeRefresh()
 }
 
-function handleMediaLoad() {
+function handleMediaLoad(event) {
+  prepareVideoBookmark(event?.target)
   clearEmbeddedVideoWatchers()
   resetAiLearningHelper()
   contentFrame.value = null
@@ -1823,6 +1915,9 @@ function handleMediaLoad() {
 function handleImpressActiveChange(item) {
   const isSection = Boolean(item?.isSection)
   if (isSection && !impressActiveIsSection.value) {
+    stopCurrentVideoPlayback()
+    void flushVideoBookmark()
+    clearVideoBookmark()
     void flushScormRuntime("presentation-section")
     void syncRuntimeState()
   }
@@ -1909,8 +2004,11 @@ function handlePageHide() {
   const now = Date.now()
   flushPendingToolboxCommitBeacon("pagehide")
   scormRuntimeContext?.flushBeacon("pagehide")
+  const payload = buildRuntimeSyncPayload()
   if (
     isToolboxTeacherPreview.value ||
+    isChangingItem.value ||
+    isReportingMode.value ||
     isSyncingRuntime.value ||
     now - lastBeaconAt < 1000 ||
     !runtime.value ||
@@ -1920,12 +2018,11 @@ function handlePageHide() {
   }
 
   lastBeaconAt = now
-  lpService.syncRuntimeBeacon(lpId.value, contextParams.value, {
-    itemId: Number(runtime.value.currentItemId),
-  })
+  lpService.syncRuntimeBeacon(lpId.value, contextParams.value, payload)
 }
 
 onBeforeRouteLeave(async (to) => {
+  await flushVideoBookmark()
   await waitForToolboxScormCommits()
   await flushScormRuntime("route-leave")
 
@@ -1963,6 +2060,7 @@ onBeforeUnmount(() => {
   flushPendingToolboxCommitBeacon("unmount")
   scormRuntimeContext?.flushBeacon("unmount")
   stopCurrentVideoPlayback()
+  clearVideoBookmark()
   clearEmbeddedVideoWatchers()
   resetAiLearningHelper()
   clearScormRuntime()

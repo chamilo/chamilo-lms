@@ -237,6 +237,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             $bypassPrerequisites,
         );
         $currentItem = $itemsById[$currentItemId] ?? null;
+        $currentRuntimeType = '';
         if ($currentItem instanceof CLpItem) {
             $currentRuntimeType = $this->resolveRuntimeItemType($currentItem, $course, $session, $group);
             if ($currentRuntimeType !== strtolower(trim($currentItem->getItemType()))) {
@@ -352,6 +353,17 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
                     $canManage,
                 )
                 : '';
+        $currentView = $itemViews[$currentItemId] ?? null;
+        if (!$canEdit
+            && CLp::LP_TYPE === $runtime->lpType
+            && 'video' === $currentRuntimeType
+            && '' !== $runtime->contentUrl
+            && $currentView instanceof CLpItemView
+            && null !== ($position = $currentView->getVideoResumePosition())
+        ) {
+            $runtime->videoResumeItemViewId = (int) $currentView->getIid();
+            $runtime->videoResumePosition = $position;
+        }
         if ($currentItem instanceof CLpItem
             && 'link' === strtolower(trim($currentItem->getItemType()))
             && '' !== $runtime->contentUrl

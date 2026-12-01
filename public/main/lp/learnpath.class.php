@@ -6643,7 +6643,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             $router = Container::getRouter();
-            $url = $router->generate('all-templates', ['courseId' => $courseId]);
+            $url = $router->generate('get_document_template_catalog', [
+                'cid' => $courseId,
+                'sid' => api_get_session_id(),
+                'gid' => api_get_group_id(),
+            ]);
         } catch (\Throwable $e) {
             return '';
         }
@@ -6775,11 +6779,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 return null;
             }
 
-            fetch(url, { credentials: 'same-origin' })
+            fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
                 .then(function (response) {
+                    if (!response.ok) { throw new Error('Unable to load document templates'); }
                     return response.json();
                 })
-                .then(function (data) {
+                .then(function (response) {
+                    var data = response.templates;
                     if (!Array.isArray(data)) {
                         return;
                     }

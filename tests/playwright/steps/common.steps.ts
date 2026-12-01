@@ -2072,6 +2072,13 @@ registerSettingsGuard("@settings-createUser", [
 // toggle this between No and Yes to test the settings-toggle UI itself
 // (the setting has no actual effect on session display in the current Vue
 // frontend — see that file's own header comment).
+registerSettingsGuard("@settings-relativeSessionAnnouncement", [
+  {
+    path: "/admin/settings/search_settings?keyword=allow_scheduled_announcements",
+    field: "form_allow_scheduled_announcements",
+  },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
@@ -3010,7 +3017,10 @@ Then("I click the {string} icon in the row for {string}", async ({ page }, selec
 Then(
   "I click the {string} icon in the row for {string} if it is visible",
   async ({ page }, selector: string, rowText: string) => {
-    const icon = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) }).locator(selector)
+    const icon = page
+      .locator("tr")
+      .filter({ has: page.getByText(rowText, { exact: true }) })
+      .locator(selector)
     if (await isSoonVisible(icon, 5000)) {
       await icon.first().click()
     }
@@ -3034,6 +3044,27 @@ Then("the row for {string} should not contain {string}", async ({ page }, rowTex
   const row = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) })
   await expect(row.first()).toBeVisible()
   await expect(row.first()).not.toContainText(unexpected)
+})
+
+// Not ported — new, for toolExerciseHideQuestionType.feature: the exercise player and the result page
+// write "Question 1 · Unique answer" above each question, and the middle dot separates the number from
+// the question type in every language. The label of the type itself depends on the learner's language
+// (acostea is fr_69 on some dev instances, so "Unique answer" reads "Question à réponse unique"), so
+// the dot is what tells whether the type is shown. The label must be visible first, or a missing
+// question would make the negative check pass for nothing.
+async function exerciseQuestionLabel(page: Page, position: number) {
+  const label = page.locator(".exercise-question-label").nth(position - 1)
+  await expect(label).toBeVisible({ timeout: 30000 })
+
+  return label
+}
+
+Then("the label of question {int} should show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).toContainText("·")
+})
+
+Then("the label of question {int} should not show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
 })
 
 // Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
@@ -3342,7 +3373,10 @@ Then("I delete the document {string} if present", async ({ page }, rowText: stri
   // The Documents table is filled by an async request that lands after "the page is loaded": a bare count() right away
   // read zero rows, skipped the delete and left the document behind on every run. Give the row a bounded time to
   // show up before deciding it is absent (an absent row then costs this wait, nothing more).
-  await row.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {})
+  await row
+    .first()
+    .waitFor({ state: "visible", timeout: 10_000 })
+    .catch(() => {})
   if ((await row.count()) === 0) {
     return
   }
@@ -3800,7 +3834,7 @@ async function findUserIdByUsername(page: Page, username: string): Promise<strin
     }
     throw new Error(
       `find_users returned no match for username "${username}" (it only lists friends to a non-administrator: ` +
-        'resolve the id while an administrator is logged in)',
+        "resolve the id while an administrator is logged in)",
     )
   }
   resolvedUserIds.set(username, String(id))
@@ -3808,6 +3842,32 @@ async function findUserIdByUsername(page: Page, username: string): Promise<strin
 
   return String(id)
 }
+
+When(
+  "I open compose with repeated recipients {string} and {string}",
+  async ({ page }, first: string, second: string) => {
+    const firstId = await findUserIdByUsername(page, first)
+    const secondId = await findUserIdByUsername(page, second)
+    const names = await page.evaluate(
+      async (ids) => {
+        return Promise.all(
+          ids.map(async (id) => {
+            const response = await fetch(`/api/users/${id}`, { headers: { Accept: "application/ld+json" } })
+            if (!response.ok) throw new Error(`Unable to load user ${id}`)
+            const user = await response.json()
+            return user.fullName || user.username
+          }),
+        )
+      },
+      [firstId, secondId],
+    )
+    await gotoReliably(page, `/resources/messages/new?send_to_users=${firstId},${secondId},${firstId}`)
+    const recipients = page.locator(".field").filter({ has: page.locator("#to") })
+    for (const name of names) {
+      await expect(recipients.getByText(name, { exact: true })).toHaveCount(1)
+    }
+  },
+)
 
 When("I resolve the user id for {string}", async ({ page }, username: string) => {
   lastResolvedUserId = await findUserIdByUsername(page, username)
@@ -5311,4 +5371,178 @@ When("I activate the skills wheel node of the skill {string}", async ({ page }, 
   const node = skillsWheelNode(page, title)
   await node.focus()
   await page.keyboard.press("Enter")
+})
+
+// The completion-notification API's real authorization, progress and message persistence are
+// covered by LearningPathCompletionNotificationTest. Isolate its response here to cover the Vue
+// button without modifying a platform setting or sending real e-mails from a browser test.
+Given("the learning path completion notification state is {string}", async ({ page }, state: string) => {
+  if (!["hidden", "incomplete", "complete", "rejected"].includes(state)) {
+    throw new Error(`Unknown learning path notification state: ${state}`)
+  }
+  await page.route("**/api/learning_paths/completion-notification*", async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ json: { visible: state !== "hidden", canSend: ["complete", "rejected"].includes(state) } })
+      return
+    }
+    if (route.request().method() === "POST") {
+      if (state === "rejected") {
+        // A rejected request must show the domain message even without a JSON error detail.
+        await route.fulfill({ status: 422, contentType: "text/html", body: "Unprocessable Entity" })
+      } else {
+        await route.fulfill({ status: 204 })
+      }
+      return
+    }
+    await route.continue()
+  })
+})
+
+Then("the learning path completion notification button is {string}", async ({ page }, state: string) => {
+  const button = page.getByRole("button", { name: "I have finished the lessons, notify the teacher" })
+  if (state === "hidden") {
+    await expect(button).toHaveCount(0)
+  } else if (state === "disabled" || state === "enabled") {
+    await expect(button).toBeVisible()
+    const headerButton = page.locator(".section-header__actions").getByRole("button", {
+      name: "I have finished the lessons, notify the teacher",
+    })
+    await expect(headerButton).toBeVisible()
+    if (state === "disabled") {
+      await expect(headerButton).toBeDisabled()
+    } else {
+      await expect(headerButton).toBeEnabled()
+    }
+  } else {
+    throw new Error(`Unknown learning path notification button state: ${state}`)
+  }
+})
+
+// The native video bookmark API is covered with real persistence in LearningPathVideoResumeTest.
+// Mock only the runtime transport here so browser tests create no shared course or tracking data.
+const videoResumeState = new WeakMap<Page, { position: number; active: number; writes: number }>()
+
+Given("I open a native video learning path in {string} mode", async ({ page }, mode: string) => {
+  if (!["embedded", "impress"].includes(mode)) {
+    throw new Error(`Unsupported display mode: ${mode}`)
+  }
+  await gotoReliably(page, "/main/course_home/redirect.php?cidReq=TEMP")
+  const courseId = /\/course\/(\d+)\/home/.exec(new URL(page.url()).pathname)?.[1]
+  expect(courseId).toBeTruthy()
+  await page
+    .locator("a.course-tool__title")
+    .filter({ hasText: /^\s*Learning paths\s*$/ })
+    .first()
+    .click()
+  await page.waitForURL(/\/resources\/lp\/\d+/)
+  const nodeId = /\/resources\/lp\/(\d+)/.exec(new URL(page.url()).pathname)?.[1]
+  expect(nodeId).toBeTruthy()
+  const lpId = 999999991
+  const mediaUrl = "/__playwright__/lp-video-resume.mp4"
+  const state = { position: 35, active: 101, writes: 0 }
+  videoResumeState.set(page, state)
+  const media = fs.readFileSync(path.join(repoRoot, "tests/playwright/fixtures/lp-video-resume.mp4"))
+  await page.route(`**${mediaUrl}`, async (route) => {
+    const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers()["range"] ?? "")
+    const start = range ? Number(range[1]) : 0
+    const end = range && range[2] ? Math.min(Number(range[2]), media.length - 1) : media.length - 1
+    if (start > end) {
+      await route.fulfill({ status: 416, headers: { "content-range": `bytes */${media.length}` } })
+      return
+    }
+    await route.fulfill({
+      status: range ? 206 : 200,
+      contentType: "video/mp4",
+      headers: {
+        "accept-ranges": "bytes",
+        "content-length": String(end - start + 1),
+        ...(range ? { "content-range": `bytes ${start}-${end}/${media.length}` } : {}),
+      },
+      body: media.subarray(start, end + 1),
+    })
+  })
+  await page.route("**/__playwright__/lp-video-resume-document", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>QA document</h1>" }),
+  )
+  await page.route(`**/api/learning_paths/${lpId}/runtime**`, async (route) => {
+    const request = route.request()
+    const pathname = new URL(request.url()).pathname
+    if (request.method() === "POST") {
+      const data = request.postDataJSON()
+      if (pathname.endsWith("/item")) {
+        state.active = Number(data.itemId)
+      } else if (pathname.endsWith("/sync") && data.videoResumeItemViewId === 201 && state.active === 101) {
+        state.position = Number(data.videoResumePosition)
+        state.writes += 1
+      }
+      await route.fulfill({ status: 204 })
+      return
+    }
+    const active = Number(new URL(request.url()).searchParams.get("itemId")) || state.active
+    await route.fulfill({
+      json: {
+        lpId,
+        title: "Video resume QA",
+        lpType: 1,
+        runtimeSupported: true,
+        canEdit: false,
+        canManage: false,
+        displayMode: mode,
+        currentAttempt: 1,
+        currentItemId: active,
+        currentItemAttempt: 1,
+        previousItemId: active === 102 ? 101 : 0,
+        nextItemId: active === 101 ? 102 : 0,
+        videoResumeItemViewId: active === 101 ? 201 : 0,
+        videoResumePosition: active === 101 ? state.position : 0,
+        contentUrl: active === 101 ? mediaUrl : "/__playwright__/lp-video-resume-document",
+        items: [
+          { id: 101, title: "QA video", itemType: "video", available: true, isSection: false },
+          { id: 102, title: "QA document", itemType: "document", available: true, isSection: false },
+        ],
+      },
+    })
+  })
+  await gotoReliably(page, `/resources/lp/${nodeId}/${lpId}/runtime?cid=${courseId}&sid=0&gid=0`)
+})
+
+Then("the native video should resume at {int} seconds", async ({ page }, position: number) => {
+  const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
+  await expect(video).toBeVisible()
+  await expect
+    .poll(async () =>
+      video.evaluate((element) => {
+        const media = element as HTMLVideoElement
+        return media.readyState >= 1 ? Math.round(media.currentTime) : -1
+      }),
+    )
+    .toBe(position)
+})
+
+When("I seek the native video to {int} seconds", async ({ page }, position: number) => {
+  const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
+  const state = videoResumeState.get(page)!
+  const previousWrites = state.writes
+  await video.evaluate((element, seconds) => {
+    ;(element as HTMLVideoElement).currentTime = seconds
+  }, position)
+  await expect.poll(() => state.writes).toBeGreaterThan(previousWrites)
+  await expect.poll(() => state.position).toBe(position)
+})
+
+When("I reload the native video learning path", async ({ page }) => {
+  await page.reload()
+})
+
+When("I navigate {string} in the video learning path", async ({ page }, direction: string) => {
+  const selector =
+    direction === "next"
+      ? "#lp-runtime-navigation-next, .lp-impress-edge--next"
+      : "#lp-runtime-navigation-previous, .lp-impress-edge--previous"
+  await page.locator(selector).click()
+  if (direction === "next") {
+    await expect(page.locator("iframe[title='QA document']")).toBeVisible()
+  } else {
+    await expect(page.locator("video.lp-runtime-video, video.lp-impress-frame")).toBeVisible()
+  }
 })

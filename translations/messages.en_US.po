@@ -1268,6 +1268,9 @@ msgstr "Exercise end button"
 msgid "Hide question title"
 msgstr "Hide question title"
 
+msgid "Hide question type"
+msgstr "Hide question type"
+
 msgid "Question selection type"
 msgstr "Question selection type"
 
@@ -1387,6 +1390,9 @@ msgstr "Month view"
 
 msgid "Weekly"
 msgstr "Weekly"
+
+msgid "At once"
+msgstr "At once"
 
 msgid "Daily"
 msgstr "Daily"
@@ -44017,3 +44023,186 @@ msgstr "Quick test: %s"
 
 msgid "Quick test: Document"
 msgstr "Quick test: Document"
+
+msgid "Invitation history"
+msgstr "Invitation history"
+
+msgid "No invitation history found"
+msgstr "No invitation history found"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+
+msgid "Additional email addresses"
+msgstr "Additional email addresses"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automatically invite newly enrolled learners"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Subscription column in the learner sessions report"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sessions progress summary in the learner report"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+
+msgid "Show the theoretical time of courses"
+msgstr "Show the theoretical time of courses"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+
+msgid "Theoretical time"
+msgstr "Theoretical time"
+
+msgid "Synthesis"
+msgstr "Synthesis"
+
+msgid "Average progress in sessions"
+msgstr "Average progress in sessions"
+
+msgid "Time spent in courses last week"
+msgstr "Time spent in courses last week"
+
+msgid "Session progress"
+msgstr "Session progress"
+
+msgid "Weekly time spent summary"
+msgstr "Weekly time spent summary"
+
+msgid "Time report"
+msgstr "Time report"
+
+msgid "Starting access date"
+msgstr "Starting access date"
+
+msgid "Ending access date"
+msgstr "Ending access date"
+
+msgid "Email preview"
+msgstr "Email preview"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "This preview uses your own recipient details. Remote images and links are disabled."
+
+msgid "The email preview is unavailable."
+msgstr "The email preview is unavailable."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Complete all learning paths before notifying the teacher."
+
+msgid "No teacher is available to receive the notification."
+msgstr "No teacher is available to receive the notification."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Enroll the new user as a learner (optional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+
+msgid "Enrollment-relative announcement"
+msgstr "Enrollment-relative announcement"
+
+msgid "Enrollment-relative announcements"
+msgstr "Enrollment-relative announcements"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Add enrollment-relative announcement"
+
+msgid "Days after enrollment"
+msgstr "Days after enrollment"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Enter a valid subject, message and number of days within the session duration."
+
+msgid "Needs review"
+msgstr "Needs review"
+
+msgid "Delete announcement and delivery history"
+msgstr "Delete announcement and delivery history"
+
+msgid "Based on learner enrollment"
+msgstr "Based on learner enrollment"
+
+msgid "Browser local time"
+msgstr "Browser local time"
+
+msgid "Fixed-date announcements processed"
+msgstr "Fixed-date announcements processed"
+
+msgid "Invalid dispatch date."
+msgstr "Invalid dispatch date."
+
+msgid "Reference date"
+msgstr "Reference date"
+
+msgid "Remove attachment"
+msgstr "Remove attachment"
+
+msgid "Schedule type"
+msgstr "Schedule type"
+
+msgid "Send pending announcements"
+msgstr "Send pending announcements"
+
+msgid "Send pending announcements for this session?"
+msgstr "Send pending announcements for this session?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Some announcement deliveries need review."
+
+msgid "Allow multiple files per submission"
+msgstr "Allow multiple files per submission"
+
+msgid "Maximum number of submissions"
+msgstr "Maximum number of submissions"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 means unlimited. The platform single-submission setting takes precedence."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Submissions used: {0} of {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "You have reached the maximum number of submissions."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+
+msgid "The file upload failed."
+msgstr "The file upload failed."
+
+msgid "File type not allowed."
+msgstr "File type not allowed."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Multiple files are not enabled for this assignment."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Select between 2 and 10 files for one submission."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP uploads are not allowed by the campus upload policy."
+
+msgid "The submission archive could not be created."
+msgstr "The submission archive could not be created."

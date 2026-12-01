@@ -55,6 +55,8 @@ final readonly class GlobalReportingExportController
             $exportData = $this->createAdminCourseExportData($data);
         } elseif ('admin-users' === $section) {
             $exportData = $this->createAdminUserExportData($data);
+        } elseif ('learner-detail' === $section && '1' === (string) $request->query->get('timeReport', '')) {
+            $exportData = ['columns' => $data['columns'], 'items' => $data['items']];
         } elseif ('learner-detail' === $section && (int) $request->query->get('courseId', '0') > 0) {
             $exportData = $this->createLearnerCourseExportData($data);
         } elseif ('learner-detail' === $section) {
@@ -311,7 +313,7 @@ final readonly class GlobalReportingExportController
 
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, CsvFormulaEscaper::escapeRow(array_map(
-                static fn (array $column): string => (string) ($column['label'] ?? $column['key'] ?? ''),
+                $this->columnHeader(...),
                 $data['columns'],
             )));
 
@@ -340,7 +342,7 @@ final readonly class GlobalReportingExportController
         $sheet = $spreadsheet->getActiveSheet();
         $columnIndex = 1;
         foreach ($data['columns'] as $column) {
-            $sheet->setCellValue([$columnIndex, 1], (string) ($column['label'] ?? $column['key'] ?? ''));
+            $sheet->setCellValue([$columnIndex, 1], $this->columnHeader($column));
             ++$columnIndex;
         }
 
@@ -424,6 +426,17 @@ final readonly class GlobalReportingExportController
         }
 
         return strip_tags((string) $value);
+    }
+
+    /**
+     * @param array<string, mixed> $column
+     */
+    private function columnHeader(array $column): string
+    {
+        $label = (string) ($column['label'] ?? $column['key'] ?? '');
+        $prefix = (string) ($column['prefix'] ?? '');
+
+        return '' === $prefix ? $label : $prefix.' ('.$label.')';
     }
 
     private function neutralizeSpreadsheetFormula(string $value): string

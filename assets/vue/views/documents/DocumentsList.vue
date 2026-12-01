@@ -2120,7 +2120,8 @@ const isDocumentTemplate = async (documentId) => {
     return data.isTemplate
   } catch (error) {
     console.error("[Documents] Error verifying template status:", error)
-    return false
+    notification.showErrorNotification(t("Error submitting the form"))
+    return null
   }
 }
 
@@ -2154,6 +2155,9 @@ const closeTemplateForm = () => {
 
 const openTemplateForm = async (documentId) => {
   const isTemplate = await isDocumentTemplate(documentId)
+  if (isTemplate === null) {
+    return
+  }
 
   if (isTemplate) {
     await deleteDocumentTemplate(documentId)
@@ -2186,7 +2190,11 @@ const submitTemplateForm = async () => {
     triggerTableLoad()
   } catch (error) {
     console.error("[Documents] Error submitting template form:", error)
-    notification.showErrorNotification(error?.response?.data?.error || t("Error submitting the form"))
+    const data = error?.response?.data
+    const detail = data?.error || data?.detail || data?.["hydra:description"]
+    notification.showErrorNotification(
+      [400, 409].includes(error?.response?.status) && typeof detail === "string" ? detail : t("Error submitting the form"),
+    )
   }
 }
 

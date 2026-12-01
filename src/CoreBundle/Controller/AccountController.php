@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Form\ProfileType;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use DateTimeImmutable;
@@ -64,7 +65,8 @@ class AccountController extends BaseController
         Request $request,
         UserRepository $userRepository,
         IllustrationRepository $illustrationRepo,
-        SettingsManager $settingsManager
+        SettingsManager $settingsManager,
+        ProfileNotificationPreferences $notificationPreferences,
     ): Response {
         $user = $this->userHelper->getCurrent();
 
@@ -95,6 +97,7 @@ class AccountController extends BaseController
             $showTermsIfProfileCompleted = 'true' === $settingsManager->getSetting('profile.show_terms_if_profile_completed');
             $user->setProfileCompleted($showTermsIfProfileCompleted);
 
+            $notificationPreferences->applySubmittedValues($form, $user);
             $userRepository->updateUser($user);
             $this->addFlash('success', $this->trans('Updated'));
             $url = $this->generateUrl('chamilo_core_account_home');

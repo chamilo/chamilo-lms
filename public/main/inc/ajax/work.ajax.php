@@ -94,6 +94,14 @@ switch ($action) {
         if (!($isCourseMember || api_is_platform_admin()) || api_is_invitee()) {
             api_not_allowed(true);
         }
+        // Batch-enabled assignments must use the modern single-submission upload endpoint.
+        if ($repo->find($workId)?->getAssignment()?->getAllowMultipleFiles()) {
+            http_response_code(422);
+            header('Content-Type: application/json');
+            echo json_encode(['error' => 'Use the assignment upload page for batch submissions.']);
+            exit;
+        }
+
         // Close the session as we don't need it any further
         session_write_close();
 

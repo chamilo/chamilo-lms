@@ -257,7 +257,7 @@ class ScheduledAnnouncement extends Model
     public function getAttachmentToString($id)
     {
         $file = $this->getAttachment($id);
-        if (!empty($file) && !empty($file['value'])) {
+        if (!empty($file) && !empty($file['value']) && !empty($file['url'])) {
             $url = $file['url'];
 
             return get_lang('Attachment').': '.Display::url(basename($file['url']), $url, ['target' => '_blank']);
@@ -275,7 +275,7 @@ class ScheduledAnnouncement extends Model
     {
         $extraFieldValue = new ExtraFieldValue('scheduled_announcement');
 
-        return $extraFieldValue->get_values_by_handler_and_field_variable($id, 'attachment');
+        return $extraFieldValue->get_values_by_handler_and_field_variable($id, 'attachment', true);
     }
 
     /**
@@ -335,7 +335,13 @@ class ScheduledAnnouncement extends Model
                             $coachList = array_unique($coachList);
                         }
 
-                        $this->update(['id' => $result['id'], 'sent' => 1]);
+                        // The Symfony dispatcher can be running at the same time. Claim only once.
+                        if (1 !== Database::getManager()->getConnection()->executeStatement(
+                            'UPDATE scheduled_announcements SET sent = 1 WHERE id = ? AND sent = 0 AND date = ?',
+                            [(int) $result['id'], $result['date']]
+                        )) {
+                            continue;
+                        }
                         $attachments = $this->getAttachmentToString($result['id']);
                         $subject = $result['subject'];
 

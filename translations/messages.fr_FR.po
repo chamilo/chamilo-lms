@@ -1357,6 +1357,9 @@ msgstr "Bouton de fin d'exercice"
 msgid "Hide question title"
 msgstr "Cacher le titre des questions"
 
+msgid "Hide question type"
+msgstr "Cacher le type des questions"
+
 msgid "Question selection type"
 msgstr "Ordre de sélection des questions"
 

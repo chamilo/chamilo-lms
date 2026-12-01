@@ -361,11 +361,86 @@ final class TrackingCharacterizationTest extends AbstractApiTest
         $this->assertSame([5 => 270], $result[TOOL_LEARNPATH]);
         $this->assertSame(270, $result['total_learnpath']);
         $this->assertSame([5 => [9 => ['att' => 180]]], $result['learnpath_detailed']);
-        // The quiz gap was attributed to the LP, so the stand-alone quiz time is zero.
-        $this->assertSame(0, $result[TOOL_QUIZ]);
+        // Embedded quiz intervals also contribute to the exercise aggregate (as in 1.11.x #8853).
+        $this->assertSame(90, $result[TOOL_QUIZ]);
         // first/last come from MIN/MAX(date_reg) of every non "login as" row, even connection 0 rows.
         $this->assertSame('2001-03-01 10:00:00', $result['first']);
         $this->assertSame('2001-03-03 10:00:00', $result['last']);
+    }
+
+    public function testCalculateTimeCountsAllEmbeddedQuizPagesInChronologicalOrder(): void
+    {
+        // Deliberately insert out of order: timestamps, then IDs, determine the intervals.
+        $this->insertAccessComplete(21, '2001-03-01 10:03:00', TOOL_QUIZ, 55, 0, '5', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:00:00', TOOL_QUIZ, 55, 0, 'learnpath_id', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:01:00', TOOL_QUIZ, 55, 0, '5', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:02:00', TOOL_QUIZ, 55, 0, '5', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:02:00', TOOL_QUIZ, 55, 0, '5', '5');
+        $result = Tracking::getCalculateTime($this->alice->getId(), $this->course->getId(), 0);
+
+        $this->assertSame([5 => 180], $result[TOOL_LEARNPATH]);
+        $this->assertSame(180, $result[TOOL_QUIZ]);
+        $this->assertSame(180, $result['total_learnpath']);
+        $this->assertSame(180, $result['total_time']);
+    }
+
+    public function testCalculateTimeDoesNotCountTimeAwayFromReopenedQuizOrDoubleCountDocuments(): void
+    {
+        $this->insertAccessComplete(21, '2001-03-01 10:00:00', TOOL_LEARNPATH, 5, 9, 'view', '1');
+        $this->insertAccessComplete(21, '2001-03-01 10:02:00', TOOL_LEARNPATH, 5, 9, 'save_item', '1');
+        $this->insertAccessComplete(21, '2001-03-01 10:02:00', TOOL_QUIZ, 55, 0, 'learnpath_id', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:02:00', TOOL_LEARNPATH, 5, 10, 'view', '1');
+        $this->insertAccessComplete(21, '2001-03-01 10:10:00', TOOL_LEARNPATH, 5, 10, 'save_item', '1');
+        $this->insertAccessComplete(21, '2001-03-01 10:10:00', TOOL_QUIZ, 55, 0, 'learnpath_id', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:11:00', TOOL_QUIZ, 55, 0, '5', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:15:00', TOOL_QUIZ, 55, 0, '5', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:15:00', TOOL_LEARNPATH, 5, 10, 'view', '1');
+        $result = Tracking::getCalculateTime($this->alice->getId(), $this->course->getId(), 0);
+
+        $this->assertSame([5 => 900], $result[TOOL_LEARNPATH]);
+        $this->assertSame(300, $result[TOOL_QUIZ]);
+        $this->assertSame([5 => [9 => [1 => 120], 10 => [1 => 480]]], $result['learnpath_detailed']);
+        $this->assertSame(900, $result['total_time']);
+    }
+
+    public function testCalculateTimeSeparatesExercisesLearningPathsAndConnections(): void
+    {
+        $this->insertAccessComplete(21, '2001-03-01 10:00:00', TOOL_QUIZ, 55, 0, 'learnpath_id', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:01:00', TOOL_QUIZ, 55, 0, '5', '5');
+        $this->insertAccessComplete(21, '2001-03-01 10:05:00', TOOL_QUIZ, 55, 0, 'learnpath_id', '6');
+        $this->insertAccessComplete(21, '2001-03-01 10:06:00', TOOL_QUIZ, 55, 0, '6', '6');
+        $this->insertAccessComplete(21, '2001-03-01 10:09:00', TOOL_QUIZ, 66, 0, '6', '6');
+        $this->insertAccessComplete(21, '2001-03-01 10:10:00', TOOL_QUIZ, 66, 0, '6', '6');
+        $this->insertAccessComplete(22, '2001-03-01 10:20:00', TOOL_QUIZ, 66, 0, '6', '6');
+        $this->insertAccessComplete(22, '2001-03-01 10:21:00', TOOL_QUIZ, 66, 0, '6', '6');
+        $this->insertAccessComplete(22, '2001-03-01 10:22:00', TOOL_QUIZ, 66, 0, '6', '6', 1);
+        $this->insertAccessComplete(21, '2001-03-01 10:00:00', TOOL_QUIZ, 55, 0, 'learnpath_id', '7', 0, '', 99999);
+        $this->insertAccessComplete(21, '2001-03-01 10:02:00', TOOL_QUIZ, 55, 0, '7', '7', 0, '', 99999);
+        $result = Tracking::getCalculateTime($this->alice->getId(), $this->course->getId(), 0);
+
+        $this->assertSame([5 => 60, 6 => 180], $result[TOOL_LEARNPATH]);
+        $this->assertSame(240, $result[TOOL_QUIZ]);
+        $this->assertSame(2, $result['number_connections']);
+        $sessionResult = Tracking::getCalculateTime($this->alice->getId(), $this->course->getId(), 99999);
+        $this->assertSame([7 => 120], $sessionResult[TOOL_LEARNPATH]);
+        $this->assertSame(120, $sessionResult[TOOL_QUIZ]);
+    }
+
+    public function testCalculateTimeStandaloneQuizAndInterveningToolDoNotInflateLearningPathTime(): void
+    {
+        $this->insertAccessComplete(21, '2001-03-01 10:00:00', TOOL_QUIZ, 55, 0, '', '', 0, '/main/exercise/overview.php');
+        $this->insertAccessComplete(21, '2001-03-01 10:01:00', TOOL_QUIZ, 55, 0, '0', '0');
+        $this->insertAccessComplete(21, '2001-03-01 10:10:00', TOOL_QUIZ, 55, 0, '', '', 0, '/main/exercise/exercise.php?cid=1');
+        $this->insertAccessComplete(21, '2001-03-01 10:11:00', TOOL_QUIZ, 55, 0, '0', '0');
+        $this->insertAccessComplete(21, '2001-03-01 10:12:00', TOOL_FORUM);
+        $this->insertAccessComplete(21, '2001-03-01 10:20:00', TOOL_QUIZ, 55, 0, '0', '0');
+        $this->insertAccessComplete(21, '2001-03-01 10:21:00', TOOL_QUIZ, 55, 0, '0', '0');
+        $result = Tracking::getCalculateTime($this->alice->getId(), $this->course->getId(), 0);
+
+        $this->assertSame([], $result[TOOL_LEARNPATH]);
+        $this->assertSame(180, $result[TOOL_QUIZ]);
+        $this->assertSame(0, $result['total_learnpath']);
+        $this->assertSame(1260, $result['total_time']);
     }
 
     public function testCalculateTimeWithoutDataAndWithEmptyIds(): void
@@ -921,7 +996,7 @@ final class TrackingCharacterizationTest extends AbstractApiTest
         $this->insertCourseAccess($a, $cid, '2001-03-05 11:00:00', '2001-03-05 11:01:00', 99999); // 60
     }
 
-    private function insertAccessComplete(int $currentId, string $date, string $tool, int $toolId = 0, int $detail = 0, string $action = '', string $actionDetails = '', int $loginAs = 0): void
+    private function insertAccessComplete(int $currentId, string $date, string $tool, int $toolId = 0, int $detail = 0, string $action = '', string $actionDetails = '', int $loginAs = 0, string $url = '', int $sessionId = 0): void
     {
         $this->conn->insert('track_e_access_complete', [
             'user_id' => $this->alice->getId(),
@@ -934,12 +1009,12 @@ final class TrackingCharacterizationTest extends AbstractApiTest
             'current_id' => $currentId,
             'ip_user' => '127.0.0.1',
             'user_agent' => 'tk',
-            'session_id' => 0,
+            'session_id' => $sessionId,
             'c_id' => $this->course->getId(),
             'ch_sid' => 'tk',
             'login_as' => $loginAs,
             'info' => '',
-            'url' => '',
+            'url' => $url,
         ]);
     }
 
@@ -950,8 +1025,8 @@ final class TrackingCharacterizationTest extends AbstractApiTest
         $this->insertAccessComplete(11, '2001-03-01 10:01:00', 'course-main');
         $this->insertAccessComplete(11, '2001-03-01 10:02:00', TOOL_LEARNPATH, 5, 9, 'view', 'att');
         $this->insertAccessComplete(11, '2001-03-01 10:05:00', TOOL_LEARNPATH, 5, 9, 'view', 'att');
-        $this->insertAccessComplete(11, '2001-03-01 10:06:00', TOOL_QUIZ, 0, 0, 'learnpath_id', '5');
-        $this->insertAccessComplete(11, '2001-03-01 10:07:30', TOOL_QUIZ, 0, 0, 'other', '5');
+        $this->insertAccessComplete(11, '2001-03-01 10:06:00', TOOL_QUIZ, 55, 0, 'learnpath_id', '5');
+        $this->insertAccessComplete(11, '2001-03-01 10:07:30', TOOL_QUIZ, 55, 0, '5', '5');
         $this->insertAccessComplete(11, '2001-03-01 10:08:00', TOOL_FORUM);
         $this->insertAccessComplete(11, '2001-03-01 10:08:45', TOOL_FORUM);
         // Connection 12: a single row, so a zero-length connection that adds no time.

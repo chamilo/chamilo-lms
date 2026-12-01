@@ -10695,6 +10695,7 @@ class BuyCoursesPlugin extends Plugin
     public static function getSalesReportScript(array $sales = [], bool $invoicingEnable = false)
     {
         $cols = "
+    '".preg_replace("/'/", "\\'", get_lang('Select'))."',
     '".preg_replace("/'/", "\\'", get_plugin_lang('OrderReference', 'BuyCoursesPlugin'))."',
     '".preg_replace("/'/", "\\'", get_plugin_lang('OrderStatus', 'BuyCoursesPlugin'))."',
     '".preg_replace("/'/", "\\'", get_plugin_lang('OrderDate', 'BuyCoursesPlugin'))."',
@@ -10707,6 +10708,13 @@ class BuyCoursesPlugin extends Plugin
     '".preg_replace("/'/", "\\'", get_lang('UserName'))."',
     '".preg_replace("/'/", "\\'", get_lang('Email'))."',";
         $model = "
+        {name:'message_sale_id', index:'message_sale_id', width:60, sortable:false, align:'center', formatter: function(value) {
+            var id = Number(value);
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                return '';
+            }
+            return '<input type=\"checkbox\" class=\"buycourses-sale-choice\" name=\"sale_choice\" value=\"' + id + '\" aria-label=\"' + ".json_encode(htmlspecialchars(get_lang('Select'), \ENT_QUOTES, 'UTF-8'), \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT)." + '\">';
+        }},
         {name:'reference', index:'reference', width:155, sorttype:'string'},
         {name:'status', index:'status', width:135, sorttype:'string'},
         {name:'date', index:'date', width:145, sorttype:'date'},
@@ -10761,6 +10769,7 @@ class BuyCoursesPlugin extends Plugin
             } elseif (self::SALE_STATUS_COMPLETED == $item['status']) {
                 $item['status'] = get_plugin_lang('SaleStatusCompleted', 'BuyCoursesPlugin');
             }
+            $item['message_sale_id'] = (int) $item['id'];
             $item['options'] = $option;
             $item['date'] = api_get_local_time($item['date']);
             $data .= json_encode($item, \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT).',';

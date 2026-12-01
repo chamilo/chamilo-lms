@@ -153,6 +153,14 @@
         {{ t("You can no longer submit. The deadline has passed.") }}
       </div>
 
+      <p
+        v-if="forceStudentView && maxSubmissions > 0 && studentSubmissionCount !== null"
+        class="text-gray-600"
+      >
+        {{ t("Submissions used: {0} of {1}", [studentSubmissionCount, maxSubmissions]) }}
+        <span v-if="!canSubmitMore">{{ t("You have reached the maximum number of submissions.") }}</span>
+      </p>
+
       <h2 class="text-2xl font-bold">{{ assignment.title }}</h2>
 
       <div class="bg-gray-10 border border-gray-25 rounded-lg shadow-sm">
@@ -274,7 +282,7 @@ function switchSubmissionView(view) {
   submissionView.value = view
   saveAssignmentView(submissionViewStorageKey.value, view)
 }
-const studentSubmissionCount = ref(0)
+const studentSubmissionCount = ref(null)
 // null until loaded: the toggle stays hidden rather than showing a wrong state.
 const following = ref(null)
 const followBusy = ref(false)
@@ -282,7 +290,14 @@ const followBusy = ref(false)
 const oneSubmissionPerUser = computed(
   () => platformConfigStore.getSetting("work.allow_only_one_student_publication_per_user") === "true",
 )
-const canSubmitMore = computed(() => !oneSubmissionPerUser.value || studentSubmissionCount.value === 0)
+const maxSubmissions = computed(() =>
+  oneSubmissionPerUser.value ? 1 : Number(assignment.value?.assignment?.maxSubmissions ?? 0),
+)
+const canSubmitMore = computed(
+  () =>
+    maxSubmissions.value === 0 ||
+    (studentSubmissionCount.value !== null && studentSubmissionCount.value < maxSubmissions.value),
+)
 function buildCidParams() {
   return {
     cid,
@@ -296,10 +311,8 @@ function fromApiLocal(str) {
   const s = String(str).includes("T") ? String(str) : String(str).replace(" ", "T")
   return new Date(s)
 }
-const expiresOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.expiresOn))
 const endsOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.endsOn))
 const isAfterEndDate = computed(() => (endsOnDate.value ? new Date() > endsOnDate.value : false))
-const isAfterDeadline = isAfterEndDate
 
 const allowTextFlag = computed(
   () => assignment.value?.allowTextAssignment === 0 || assignment.value?.allowTextAssignment === 1,
@@ -355,23 +368,6 @@ function goToSubmit(flags) {
   router.push({
     name: "AssignmentSubmit",
     params: { id: assignmentId, node: route.params.node },
-    query: {
-      ...route.query,
-      cid,
-      sid,
-      gid,
-      allowText: flags.text ? "1" : "0",
-      allowFile: flags.file ? "1" : "0",
-    },
-  })
-}
-function uploadMyAssignment(flags) {
-  router.push({
-    name: "AssignmentSubmit",
-    params: {
-      id: assignmentId,
-      node: route.params.node,
-    },
     query: {
       ...route.query,
       cid,

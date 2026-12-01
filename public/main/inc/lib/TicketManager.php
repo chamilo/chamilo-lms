@@ -545,19 +545,19 @@ class TicketManager
                 '<table>
                         <tr>
                             <td width="100px"><b>'.get_lang('User').'</b></td>
-                            <td width="400px">'.($currentUserInfo['complete_name'] ?? '').'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['complete_name'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('Username').'</b></td>
-                            <td width="400px">'.($currentUserInfo['username'] ?? '').'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['username'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('E-mail').'</b></td>
-                            <td width="400px">'.($currentUserInfo['email'] ?? '').'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['email'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('Phone').'</b></td>
-                            <td width="400px">'.($currentUserInfo['phone'] ?? '').'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['phone'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('Date').'</b></td>
@@ -577,7 +577,7 @@ class TicketManager
                 $href = api_get_path(WEB_CODE_PATH).'ticket/ticket_details.php?ticket_id='.$ticketId;
                 $helpDeskMessage .= sprintf(
                     get_lang("Ticket assigned to %s. Follow-up at <a href='%s'>#%s</a>."),
-                    $assignedUserInfo['complete_name'],
+                    htmlspecialchars((string) $assignedUserInfo['complete_name'], ENT_QUOTES),
                     $href,
                     $ticketId
                 );

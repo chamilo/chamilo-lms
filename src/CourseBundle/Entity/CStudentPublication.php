@@ -30,6 +30,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Filter\CidFilter;
 use Chamilo\CoreBundle\Filter\ParentNullFilter;
 use Chamilo\CoreBundle\Filter\SidFilter;
+use Chamilo\CoreBundle\State\AssignmentSubmissionUploadProcessor;
 use Chamilo\CoreBundle\State\CStudentPublicationDeleteProcessor;
 use Chamilo\CoreBundle\State\CStudentPublicationPostStateProcessor;
 use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
@@ -94,7 +95,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             controller: CreateStudentPublicationFileAction::class,
             security: "is_granted('ROLE_STUDENT') or is_granted('ROLE_STUDENT_BOSS')",
             validationContext: ['groups' => ['Default', 'c_student_publication:write']],
-            deserialize: false
+            deserialize: false,
+            processor: AssignmentSubmissionUploadProcessor::class
         ),
     ],
     normalizationContext: [

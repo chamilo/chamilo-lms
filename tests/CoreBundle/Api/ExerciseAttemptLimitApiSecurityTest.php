@@ -24,6 +24,7 @@ use Chamilo\CourseBundle\Repository\CQuizQuestionRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -119,6 +120,57 @@ final class ExerciseAttemptLimitApiSecurityTest extends AbstractApiTest
         $this->assertSame($lpId, (int) $created->getOrigLpId());
         $this->assertSame($lpItemId, (int) $created->getOrigLpItemId());
         $this->assertSame($lpItemViewId, (int) $created->getOrigLpItemViewId(), 'The row is sealed with the validated view id.');
+    }
+
+    public function testFinishingLearnpathQuizRebasesTheElapsedTimeCursor(): void
+    {
+        $context = $this->createExerciseWithAttemptLimit('lp_time', 0);
+        [$lpId, $lpItemId, $lpItemViewId] = $this->createLearnpathQuizContext($context, true);
+        $query = '?cid='.$context['course']->getId().'&sid=0&origin=learnpath&learnpath_id='.$lpId.'&learnpath_item_id='.$lpItemId.'&learnpath_item_view_id='.$lpItemViewId;
+        $token = $this->getUserTokenFromUser($context['student']);
+        $baseUrl = '/api/exercise/runtime/'.$context['quiz']->getIid();
+        $start = $this->createClientWithCredentials($token)
+            ->request('POST', $baseUrl.'/attempt'.$query, ['json' => []])->toArray()
+        ;
+        $this->assertTrue($start['success']);
+        $attemptId = (int) $start['attemptId'];
+
+        $em = $this->getEntityManager();
+        $attempt = $em->find(TrackEExercise::class, $attemptId);
+        $itemView = $em->find(CLpItemView::class, $lpItemViewId);
+        $this->assertInstanceOf(TrackEExercise::class, $attempt);
+        $this->assertInstanceOf(CLpItemView::class, $itemView);
+        $now = time();
+        // Simulate two minutes already recorded by LP heartbeats and a third minute not yet recorded.
+        $attempt->setStartDate((new DateTime())->setTimestamp($now - 180))->setExpiredTimeControl(null);
+        $itemView->setTotalTime(120)->setStartTime($now - 60);
+        $em->flush();
+
+        $finish = $this->createClientWithCredentials($token)
+            ->request('POST', $baseUrl.'/attempt/'.$attemptId.'/finish'.$query, ['json' => []])->toArray()
+        ;
+        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->assertTrue($finish['success']);
+        $em = $this->getEntityManager();
+        $em->clear();
+        $attempt = $em->find(TrackEExercise::class, $attemptId);
+        $itemView = $em->find(CLpItemView::class, $lpItemViewId);
+        $this->assertGreaterThanOrEqual(180, (int) $attempt->getExeDuration());
+        $this->assertSame((int) $attempt->getExeDuration(), (int) $itemView->getTotalTime());
+        $this->assertGreaterThanOrEqual($now, (int) $itemView->getStartTime(), 'The next LP heartbeat must not start from the pre-finish timestamp.');
+        $this->assertLessThanOrEqual(time(), (int) $itemView->getStartTime());
+        $duration = (int) $attempt->getExeDuration();
+        $cursor = (int) $itemView->getStartTime();
+
+        $syncUrl = '/api/learning_paths/'.$lpId.'/runtime/sync?cid='.$context['course']->getId().'&sid=0&gid=0';
+        $this->createClientWithCredentials($token)->request('POST', $syncUrl, ['json' => ['itemId' => $lpItemId]]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        $em = $this->getEntityManager();
+        $em->clear();
+        $itemView = $em->find(CLpItemView::class, $lpItemViewId);
+        $this->assertInstanceOf(CLpItemView::class, $itemView);
+        $this->assertGreaterThanOrEqual($duration, (int) $itemView->getTotalTime());
+        $this->assertLessThanOrEqual($duration + max(0, time() - $cursor), (int) $itemView->getTotalTime());
     }
 
     public function testLearnpathResultAllowsRetryInTheSameItemView(): void

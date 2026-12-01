@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -152,8 +153,8 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
                 'title' => $question->getQuestion(),
                 'description' => (string) $question->getDescription(),
                 'type' => $type,
-                'typeLabel' => $this->getQuestionTypeLabel($type),
-                'typeIcon' => $this->getQuestionTypeIcon($type),
+                'typeLabel' => SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::LABEL : $this->getQuestionTypeLabel($type),
+                'typeIcon' => SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::ICON : $this->getQuestionTypeIcon($type),
                 'score' => (float) $question->getPonderation(),
                 'position' => (int) $relation->getQuestionOrder(),
                 'mandatory' => 1 === (int) $question->getMandatory(),
@@ -673,6 +674,13 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
                 'migratedToVue' => $isVueEditor,
                 'editor' => $isVueEditor ? 'vue' : 'legacy',
             ];
+            if (1 === $type) {
+                $types[] = array_replace($types[array_key_last($types)], [
+                    'label' => SimpleTrueFalseQuestion::LABEL,
+                    'icon' => SimpleTrueFalseQuestion::ICON,
+                    'simpleTrueFalse' => true,
+                ]);
+            }
         }
 
         return $types;

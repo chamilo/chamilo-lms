@@ -57,10 +57,10 @@
     </div>
 
     <div
-      v-if="errorMessage"
+      v-if="errorMessage || actionErrorMessage"
       class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
     >
-      {{ errorMessage }}
+      {{ errorMessage || actionErrorMessage }}
     </div>
 
     <template v-if="!isLoading && !errorMessage">
@@ -118,7 +118,7 @@
           <div class="flex flex-wrap items-center gap-3">
             <a
               v-for="questionType in questionTypes"
-              :key="`question-type-${questionType.type}`"
+              :key="`question-type-${questionType.type}-${questionType.simpleTrueFalse ? 'simple' : 'standard'}`"
               :aria-disabled="isQuestionTypeDisabled(questionType)"
               :aria-label="questionTypeTitle(questionType)"
               :class="questionTypeCardClass(questionType)"
@@ -128,14 +128,14 @@
             >
               <span :class="questionTypeIconClass(questionType)">
                 <img
-                  :alt="t(questionType.label)"
+                  :alt="translatedQuestionTypeLabel(questionType.label)"
                   class="h-16 w-16 object-contain"
                   :src="questionIconUrl(questionType)"
                   @error="useFallbackIcon"
                 />
               </span>
               <span class="sr-only">
-                {{ t(questionType.label) }}
+                {{ translatedQuestionTypeLabel(questionType.label) }}
               </span>
             </a>
           </div>
@@ -143,6 +143,29 @@
       </section>
 
       <section class="space-y-3">
+        <div
+          v-if="!isReadOnlyFromLearningPath && questions.length"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <BaseCheckbox
+            id="exercise-select-all-questions"
+            :model-value="allQuestionsSelected"
+            :disabled="isActionSaving"
+            :indeterminate="selectedQuestionIds.length > 0 && !allQuestionsSelected"
+            :label="t('Select all')"
+            name="selectAllQuestions"
+            @update:model-value="selectAllQuestions"
+          />
+          <BaseButton
+            :disabled="isActionSaving || selectedQuestionIds.length === 0"
+            :is-loading="isActionSaving"
+            :label="t('Delete selected')"
+            icon="delete"
+            type="danger"
+            @click="confirmDeleteSelectedQuestions"
+          />
+          <span class="text-sm text-gray-600">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
+        </div>
         <div
           v-if="0 === questions.length"
           class="rounded-lg border border-yellow-100 bg-yellow-50 px-4 py-3 text-sm text-yellow-800"
@@ -157,6 +180,12 @@
           <table class="min-w-full border-collapse text-sm">
             <thead class="bg-gray-15 text-gray-90">
               <tr>
+                <th
+                  v-if="!isReadOnlyFromLearningPath"
+                  class="w-12 px-3 py-3"
+                >
+                  <span class="sr-only">{{ t("Select") }}</span>
+                </th>
                 <th class="w-14 px-3 py-3 text-start font-semibold">{{ t("Order") }}</th>
                 <th class="px-3 py-3 text-start font-semibold">{{ t("Question") }}</th>
                 <th class="w-32 px-3 py-3 text-center font-semibold">{{ t("Type") }}</th>
@@ -177,11 +206,26 @@
                     expandedQuestionId === question.id ? 'bg-gray-10' : 'bg-white',
                     draggedQuestionId === question.id ? 'opacity-50' : '',
                   ]"
-                  draggable="true"
+                  :draggable="!isReadOnlyFromLearningPath && !isActionSaving"
                   @dragstart="startDrag(question)"
                   @dragover.prevent
                   @drop="dropQuestion(question)"
                 >
+                  <td
+                    v-if="!isReadOnlyFromLearningPath"
+                    class="px-3 py-3 align-middle"
+                    @click.stop
+                  >
+                    <BaseCheckbox
+                      :id="`exercise-question-${question.id}`"
+                      v-model="selectedQuestionIds"
+                      :aria-label="`${t('Select')}: ${displayText(question.title, t('Untitled'))}`"
+                      :disabled="isActionSaving"
+                      :label="''"
+                      :value="Number(question.id)"
+                      name="selectedQuestions"
+                    />
+                  </td>
                   <td class="px-3 py-3 align-middle">
                     <button
                       class="cursor-move text-gray-70 hover:text-primary"
@@ -211,11 +255,11 @@
                   <td class="px-3 py-3 text-center align-middle">
                     <span
                       class="inline-flex items-center justify-center"
-                      :title="t(question.typeLabel)"
+                      :title="translatedQuestionTypeLabel(question.typeLabel)"
                     >
                       <img
                         v-if="question.typeIcon"
-                        :alt="t(question.typeLabel)"
+                        :alt="translatedQuestionTypeLabel(question.typeLabel)"
                         class="h-10 w-10 object-contain"
                         :src="`/img/icons/64/${question.typeIcon}`"
                         @error="useSmallFallbackIcon"
@@ -223,7 +267,7 @@
                       <span
                         v-else
                         class="sr-only"
-                        >{{ t(question.typeLabel) }}</span
+                        >{{ translatedQuestionTypeLabel(question.typeLabel) }}</span
                       >
                     </span>
                   </td>
@@ -293,14 +337,14 @@
                   class="border-t border-gray-20 bg-white"
                 >
                   <td
-                    colspan="7"
+                    :colspan="isReadOnlyFromLearningPath ? 7 : 8"
                     class="px-6 py-4"
                   >
                     <article class="space-y-4 rounded-lg border border-gray-20 bg-gray-5 p-4">
                       <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <h3 class="text-lg font-semibold text-gray-90">
-                            {{ t(question.typeLabel) }}
+                            {{ translatedQuestionTypeLabel(question.typeLabel) }}
                           </h3>
                           <div
                             class="prose prose-sm max-w-none text-gray-90"
@@ -664,6 +708,7 @@ import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import exerciseService from "../../services/exerciseService"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -679,11 +724,16 @@ const isLoading = ref(false)
 const isActionSaving = ref(false)
 const isAttachingToLearningPath = ref(false)
 const errorMessage = ref("")
+const actionErrorMessage = ref("")
 const title = ref("")
 const questionCount = ref(0)
 const totalScore = ref(0)
 const questionTypes = ref([])
 const questions = ref([])
+const selectedQuestionIds = ref([])
+const allQuestionsSelected = computed(
+  () => questions.value.length > 0 && selectedQuestionIds.value.length === questions.value.length,
+)
 const canRecycleQuestions = ref(true)
 const isReadOnlyFromLearningPath = ref(false)
 const learningPathReadOnlyMessage = ref(
@@ -876,8 +926,12 @@ function questionTypeHref(questionType) {
   return buildLegacyCreateQuestionUrl(questionType.type)
 }
 
+function translatedQuestionTypeLabel(label) {
+  return label === "True / False" ? `${t("True")} / ${t("False")}` : t(label)
+}
+
 function questionTypeTitle(questionType) {
-  const label = t(questionType.label)
+  const label = translatedQuestionTypeLabel(questionType.label)
 
   if (isReadOnlyFromLearningPath.value) {
     return `${label} - ${t("This exercise is read-only because it is included in a learning path.")}`
@@ -967,7 +1021,7 @@ function questionCreateRoute(questionType) {
   return {
     name: "ExerciseQuestionCreate",
     params: { ...route.params, exerciseId, questionType: Number(questionType.type) },
-    query: getContextParams(),
+    query: { ...getContextParams(), ...(questionType.simpleTrueFalse ? { simpleTrueFalse: 1 } : {}) },
   }
 }
 
@@ -1060,7 +1114,7 @@ function startDrag(question) {
 }
 
 async function dropQuestion(targetQuestion) {
-  if (isReadOnlyFromLearningPath.value) {
+  if (isReadOnlyFromLearningPath.value || isActionSaving.value) {
     draggedQuestionId.value = null
     return
   }
@@ -1088,6 +1142,23 @@ async function dropQuestion(targetQuestion) {
   await runQuestionAction({
     action: "reorder",
     questionIds: questions.value.map((question) => Number(question.id)),
+  })
+}
+
+function selectAllQuestions(checked) {
+  selectedQuestionIds.value = checked ? questions.value.map((question) => Number(question.id)) : []
+}
+
+function confirmDeleteSelectedQuestions() {
+  if (isReadOnlyFromLearningPath.value || isActionSaving.value || selectedQuestionIds.value.length === 0) {
+    return
+  }
+
+  const questionIds = [...selectedQuestionIds.value]
+  requireConfirmation({
+    title: t("Delete selected"),
+    message: t("Are you sure you want to delete the selected items?"),
+    accept: () => runQuestionAction({ action: "bulk_delete", questionIds }),
   })
 }
 
@@ -1122,12 +1193,12 @@ async function duplicateQuestion(question) {
 }
 
 async function runQuestionAction(payload) {
-  if (isActionSaving.value) {
+  if (isActionSaving.value || isReadOnlyFromLearningPath.value) {
     return
   }
 
   isActionSaving.value = true
-  errorMessage.value = ""
+  actionErrorMessage.value = ""
 
   try {
     await exerciseService.saveExerciseQuestionAction(
@@ -1138,10 +1209,11 @@ async function runQuestionAction(payload) {
       getContextParams(),
       exerciseId,
     )
+    selectedQuestionIds.value = []
     await loadQuestionSelector()
   } catch (error) {
     console.error("Error processing exercise question action", error)
-    errorMessage.value =
+    actionErrorMessage.value =
       error?.response?.data?.detail ||
       error?.response?.data?.["hydra:description"] ||
       t("Could not update exercise questions")
@@ -1203,6 +1275,10 @@ async function loadQuestionSelector() {
     totalScore.value = Number(response.totalScore || 0)
     questionTypes.value = Array.isArray(response.questionTypes) ? response.questionTypes : []
     questions.value = Array.isArray(response.questions) ? response.questions : []
+    const currentIds = new Set(questions.value.map((question) => Number(question.id)))
+    selectedQuestionIds.value = isReadOnlyFromLearningPath.value
+      ? []
+      : selectedQuestionIds.value.filter((id) => currentIds.has(id))
     canRecycleQuestions.value = response.canRecycleQuestions !== false
   } catch (error) {
     console.error("Error loading exercise questions", error)

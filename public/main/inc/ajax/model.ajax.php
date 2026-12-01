@@ -156,6 +156,11 @@ if ($isDiagnosisLoadSearch) {
     api_protect_admin_script(true);
 }
 
+// Scheduled announcements are private to the managed session, including for platform admins in multi-URL mode.
+if ('get_programmed_announcements' === $action && !SessionManager::canManageSessionId((int) ($_REQUEST['session_id'] ?? 0))) {
+    api_not_allowed(true);
+}
+
 // The session reports take the session id from the request, and api_protect_admin_script(true) lets every
 // session admin in: a session admin who may not manage every session only gets the ones he manages, and no
 // unscoped (empty id) report.
@@ -767,7 +772,10 @@ switch ($action) {
         break;
     case 'get_programmed_announcements':
         $object = new ScheduledAnnouncement();
-        $count = $object->get_count();
+        $count = (int) Container::getEntityManager()->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM scheduled_announcements WHERE session_id = ? AND date IS NOT NULL',
+            [(int) ($_REQUEST['session_id'] ?? 0)]
+        );
         break;
     case 'get_group_reporting':
         $course_id = isset($_REQUEST['course_id']) ? $_REQUEST['course_id'] : null;
@@ -1540,16 +1548,14 @@ switch ($action) {
         $columns = ['subject', 'date', 'sent', 'actions'];
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
-        $sidx = in_array($sidx, $columns) ? $sidx : 'subject';
-        $result = Database::select(
-            '*',
-            $object->table,
-            [
-                'where' => ['session_id = ? ' => $sessionId],
-                'order' => "$sidx $sord",
-                'LIMIT' => "$start , $limit",
-            ]
-        );
+        $sidx = in_array($sidx, ['subject', 'date', 'sent'], true) ? $sidx : 'subject';
+        $result = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')->from('scheduled_announcements')
+            ->where('session_id = :sessionId AND date IS NOT NULL')
+            ->setParameter('sessionId', $sessionId)
+            ->orderBy($sidx, $sord)
+            ->setFirstResult(max(0, (int) $start))->setMaxResults(max(1, (int) $limit))
+            ->executeQuery()->fetchAllAssociative();
         if ($result) {
             foreach ($result as &$item) {
                 $item['sent'] = 1 == $item['sent'] ? get_lang('Yes') : get_lang('No');

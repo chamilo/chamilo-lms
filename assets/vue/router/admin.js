@@ -304,6 +304,12 @@ export default {
       component: () => import("../views/admin/SystemUpdate.vue"),
     },
     {
+      name: "AdminSessionScheduledAnnouncements",
+      path: "session-scheduled-announcements/:sessionId(\\d+)",
+      meta: { breadcrumbParents: [...sectionCrumbs("sessions"), { label: "Session list", route: { name: "AdminSessionList" } }], requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Scheduled announcements" },
+      component: () => import("../views/admin/SessionScheduledAnnouncements.vue"),
+    },
+    {
       name: "AdminSessionList",
       path: "session-list",
       meta: { breadcrumbParents: sectionCrumbs("sessions"), requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Session list" },

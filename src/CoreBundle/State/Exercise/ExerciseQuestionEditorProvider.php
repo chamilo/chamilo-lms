@@ -17,6 +17,8 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -37,6 +39,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const ENT_HTML5;
@@ -93,6 +96,7 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         private Security $security,
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -139,6 +143,15 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $response = $this->buildNewQuestionResponse($quiz, $type, $course, $session);
         if (!$this->shouldGenerateDefaultContent($request)) {
             $this->clearDefaultContent($response);
+        }
+
+        if ($request->query->getBoolean('simpleTrueFalse')) {
+            if (self::UNIQUE_ANSWER !== $type) {
+                throw new BadRequestHttpException('Simple true/false questions use the unique answer type.');
+            }
+            $response->simpleTrueFalse = true;
+            $response->typeLabel = SimpleTrueFalseQuestion::LABEL;
+            $response->answers = SimpleTrueFalseQuestion::defaultAnswers(SimpleTrueFalseQuestion::labels($this->translator, $course->getCourseLanguage()));
         }
 
         return $response;
@@ -290,6 +303,7 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $response->categoryId = $this->getFirstCategoryId($question);
         $response->parentMediaId = (int) ($question->getParentMediaId() ?? 0);
         $response->answers = $this->getAnswers($question);
+        SimpleTrueFalseQuestion::prepareResponse($response, $question);
         $this->addAnnotationData($operation, $response, $question, $course, $session);
         $this->addOnlyofficeData($operation, $response, $quiz, $question, $course, $session);
         $this->addHotspotData($operation, $response, $quiz, $question, $course, $session);
@@ -341,6 +355,7 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $response->categoryId = $this->getFirstCategoryId($question);
         $response->parentMediaId = (int) ($question->getParentMediaId() ?? 0);
         $response->answers = $this->getAnswers($question);
+        SimpleTrueFalseQuestion::prepareResponse($response, $question);
         $this->addAnnotationData($operation, $response, $question, $course, $session);
         $this->addHotspotData($operation, $response, null, $question, $course, $session);
         $this->addCalculatedData($response, $question);
@@ -1597,30 +1612,18 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
             return;
         }
 
-        $parsed = $this->parseCalculatedAnswer((string) $firstAnswer->getAnswer());
+        $parsed = ExerciseCalculatedAnswerHelper::definition($firstAnswer->getAnswer());
         $response->calculatedText = $parsed['text'];
         $response->calculatedFormula = $parsed['formula'];
-        $response->calculatedRanges = $this->buildCalculatedRanges($parsed['text'], []);
+        $ranges = [];
+        foreach ($parsed['ranges'] as $token => $range) {
+            $ranges[] = ['token' => $token, 'low' => $range['low'], 'high' => $range['high']];
+        }
+        $response->calculatedRanges = $this->buildCalculatedRanges($parsed['text'], $ranges);
         $response->calculatedVariations = max(1, \count($answers));
         $response->calculatedComment = (string) $firstAnswer->getComment();
         $response->score = (float) $question->getPonderation();
         $response->answers = [];
-    }
-
-    /**
-     * @return array{text: string, formula: string}
-     */
-    private function parseCalculatedAnswer(string $encodedAnswer): array
-    {
-        $parts = explode('@@', $encodedAnswer);
-        $formula = \count($parts) > 1 ? (string) array_pop($parts) : '';
-        $text = (string) array_shift($parts);
-        $text = preg_replace('/\[[^\]]*\]/', '[]', $text) ?? $text;
-
-        return [
-            'text' => $text,
-            'formula' => $formula,
-        ];
     }
 
     /**

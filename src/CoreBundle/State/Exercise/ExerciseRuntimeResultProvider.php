@@ -144,10 +144,11 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             $visibility = $this->getManagerResultVisibility($visibility);
         }
         $visibility['isReviewMode'] = $isReviewMode;
-        // A teacher correcting someone else's attempt needs the title to know which question it is,
-        // but sees it hidden in their own preview, as the learner does
+        // A teacher correcting someone else's attempt needs the title and the type to know which question
+        // it is and how to grade it, but sees them hidden in their own preview, as the learner does
         if ($isReviewMode) {
             $visibility['showQuestionTitle'] = true;
+            $visibility['showQuestionType'] = true;
         }
 
         $categoryScores = $this->getCategoryScores($questionIds, $rowsByQuestion, $attempt, $visibility);
@@ -583,6 +584,12 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         // column, the teacher's comments stay visible.
         if (true === $pageResultConfiguration['hideExpectedAnswers']) {
             $showExpectedAnswers = false;
+            // The correct-answers-only mode would disclose the answer key by filtering
+            // the choices even without their correctness flags. Keep the global score,
+            // but omit question details when these two settings conflict.
+            if ($showOnlyCorrectAnswers) {
+                $showQuestionDetails = false;
+            }
         }
 
         $showQuestionScore = $showScore
@@ -602,6 +609,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'hideQuestionStatusLabel' => $this->isSettingEnabled('exercise.exercise_hide_label'),
             'showQuestionDetails' => $showQuestionDetails,
             'showQuestionTitle' => !$quiz->isHideQuestionTitle(),
+            'showQuestionType' => !$quiz->isHideQuestionType(),
             'showCorrections' => $showExpectedAnswers,
             'showExpectedAnswers' => $showExpectedAnswers,
             'showStudentAnswers' => !$showOnlyCorrectAnswers,
@@ -1330,7 +1338,9 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         return [
             'kind' => 'fill_blanks',
-            'text' => (string) ($teacherInfo['text'] ?? ''),
+            // The original template contains the correct words in brackets. The result
+            // UI uses the structured blanks, so do not return that template when hidden.
+            'text' => $showExpectedAnswers ? (string) ($teacherInfo['text'] ?? '') : '',
             'blanks' => $blanks,
             'comment' => $showFeedback && $answer instanceof CQuizAnswer ? (string) $answer->getComment() : '',
             'showStudentAnswers' => $showStudentAnswers,

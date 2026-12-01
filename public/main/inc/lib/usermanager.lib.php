@@ -5247,29 +5247,35 @@ class UserManager
     public static function get_info_gradebook_certificate($course_info, $session_id, $user_id)
     {
         $tbl_grade_certificate = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CERTIFICATE);
-        $tbl_grade_category = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
         $session_id = (int) $session_id;
         $user_id = (int) $user_id;
-        $courseId = $course_info['real_id'];
+        $courseId = (int) $course_info['real_id'];
 
+        // Step 1: the first gradebook category of the course (and session), if any.
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('gc.id')
+            ->from(GradebookCategory::class, 'gc')
+            ->where('gc.course = :courseId')
+            ->setParameter('courseId', $courseId)
+            ->orderBy('gc.id', 'ASC')
+            ->setMaxResults(1)
+        ;
         if (empty($session_id)) {
-            $session_condition = ' AND (session_id = "" OR session_id = 0 OR session_id IS NULL )';
+            $qb->andWhere('gc.session IS NULL');
         } else {
-            $session_condition = " AND session_id = $session_id";
+            $qb->andWhere('gc.session = :sessionId')->setParameter('sessionId', $session_id);
+        }
+        $categoryIds = $qb->getQuery()->getSingleColumnResult();
+        if (empty($categoryIds)) {
+            return false;
         }
 
-        $sql = 'SELECT * FROM '.$tbl_grade_certificate.'
-                WHERE cat_id = (
-                    SELECT id FROM '.$tbl_grade_category.'
-                    WHERE
-                        c_id = "'.$courseId.'" '.$session_condition.'
-                    LIMIT 1
-                ) AND user_id='.$user_id;
-
-        // TODO(db-neutral): LIMIT in a subquery (cat_id = (SELECT ... LIMIT 1))
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs) > 0) {
-            $row = Database::fetch_assoc($rs);
+        // Step 2: the user's certificate for that category.
+        $row = Container::getEntityManager()->getConnection()->fetchAssociative(
+            'SELECT * FROM '.$tbl_grade_certificate.' WHERE cat_id = :catId AND user_id = :userId',
+            ['catId' => (int) $categoryIds[0], 'userId' => $user_id]
+        );
+        if (false !== $row) {
             $score = $row['score_certificate'];
             $category_id = $row['cat_id'];
             $cat = Category::load($category_id);

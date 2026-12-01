@@ -203,6 +203,49 @@ final class SessionManagerLpSurveyReportsTest extends KernelTestCase
         $this->assertSame([], LearnpathList::get_course_lessons($course->getCode(), $session->getId()), 'the session link wins');
     }
 
+    /**
+     * @param array<string, int> $orders title => display order of the links of the learning path
+     *
+     * @return array<string, CLp>
+     */
+    private function orderedPaths(Course $course, ?SessionEntity $session, array $orders): array
+    {
+        $paths = [];
+        foreach ($orders as $title => $order) {
+            $paths[$title] = $this->lp($title, $course, $session);
+            // Straight in the table: the sortable position of the entity would renumber the ties away.
+            $this->conn()->executeStatement(
+                'UPDATE resource_link SET display_order = ? WHERE resource_node_id = ?',
+                [$order, $paths[$title]->getResourceNode()->getId()]
+            );
+        }
+        $this->getEntityManager()->clear();
+
+        return $paths;
+    }
+
+    public function testLessonsAreOrderedByDisplayOrderThenByIid(): void
+    {
+        [$course, $session] = $this->classroom('lps_ord');
+        $paths = $this->orderedPaths($course, $session, ['lps_ord_c' => 3, 'lps_ord_a' => 1, 'lps_ord_d' => 2, 'lps_ord_b' => 2]);
+        $iid = static fn (string $title): int => (int) $paths[$title]->getIid();
+
+        $expected = [$iid('lps_ord_a'), $iid('lps_ord_d'), $iid('lps_ord_b'), $iid('lps_ord_c')];
+        $this->assertSame($expected, array_keys(LearnpathList::get_course_lessons($course->getCode(), $session->getId())), 'the same display order: the oldest learning path first');
+        $this->assertSame($expected, array_keys(LearnpathList::get_course_lessons($course->getCode(), 'T')));
+    }
+
+    public function testLessonsWithoutSessionAreOrderedByDisplayOrderToo(): void
+    {
+        [$course] = $this->classroom('lps_ordb');
+        $paths = $this->orderedPaths($course, null, ['lps_ordb_x' => 2, 'lps_ordb_y' => 1]);
+
+        $this->assertSame(
+            [$paths['lps_ordb_y']->getIid(), $paths['lps_ordb_x']->getIid()],
+            array_keys(LearnpathList::get_course_lessons($course->getCode(), 0))
+        );
+    }
+
     public function testUnknownCourseHasNoLessons(): void
     {
         $this->assertSame([], LearnpathList::get_course_lessons('LPS_NO_SUCH_COURSE', 0));

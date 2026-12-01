@@ -194,7 +194,8 @@ class LearnpathList
      *  @param string     $course_code Text code of the course
      *  @param int|string $session_id  Id of session, or 'T' for all the sessions
      *
-     *  @return array List of lessons with the learning path iid as keys (id, iid, name, lp_type)
+     *  @return array List of lessons with the learning path iid as keys (id, iid, name, lp_type), by display order
+     *                then iid
      */
     public static function get_course_lessons($course_code, $session_id)
     {
@@ -217,6 +218,9 @@ class LearnpathList
             $qb = $repo->getResources();
             $repo->addCourseSessionGroupQueryBuilder($course, $session, null, $qb, true);
         }
+
+        // The order of the learning paths of the course: their display order, then the oldest first.
+        $qb->orderBy('links.displayOrder', 'ASC')->addOrderBy('resource.iid', 'ASC');
 
         $lessons = [];
         /** @var CLp $lp */

@@ -20,7 +20,7 @@
           icon="back"
           only-icon
           size="small"
-          type="black"
+          type="tertiary-alternative"
           @click="goBack"
         />
         <template v-if="forceStudentView && !isAfterEndDate && canSubmitMore">
@@ -57,11 +57,29 @@
         </template>
         <template v-else-if="isTeacherUI && !forceStudentView">
           <BaseButton
+            v-if="'users' === submissionView"
+            :label="t('List by documents')"
+            icon="file-text"
+            size="small"
+            type="primary"
+            data-testid="assignment-view-documents"
+            @click="switchSubmissionView('documents')"
+          />
+          <BaseButton
+            v-else
+            :label="t('List by users')"
+            icon="account-group"
+            size="small"
+            type="primary"
+            data-testid="assignment-view-users"
+            @click="switchSubmissionView('users')"
+          />
+          <BaseButton
             v-if="following !== null"
             :label="following ? t('Following') : t('Follow')"
             :title="t('Get an e-mail when a learner comments on a submission of this assignment')"
             :icon="following ? 'bell' : 'bell-off-outline'"
-            :type="following ? 'primary' : 'black'"
+            :type="following ? 'primary' : 'tertiary-alternative'"
             size="small"
             data-testid="assignment-follow-toggle"
             :is-loading="followBusy"
@@ -88,7 +106,7 @@
             icon="file-pdf"
             only-icon
             size="small"
-            type="black"
+            type="tertiary-alternative"
             :is-loading="exportPdfBusy"
             data-testid="assignment-export-pdf"
             @click="exportPdf"
@@ -98,7 +116,7 @@
             icon="edit"
             only-icon
             size="small"
-            type="black"
+            type="tertiary-alternative"
             @click="editAssignment"
           />
           <BaseButton
@@ -106,7 +124,7 @@
             icon="list"
             only-icon
             size="small"
-            type="black"
+            type="tertiary-alternative"
             @click="showUnsubmittedUsers"
           />
           <BaseButton
@@ -136,6 +154,14 @@
       >
         {{ t("You can no longer submit. The deadline has passed.") }}
       </div>
+
+      <p
+        v-if="forceStudentView && maxSubmissions > 0 && studentSubmissionCount !== null"
+        class="text-gray-600"
+      >
+        {{ t("Submissions used: {0} of {1}", [studentSubmissionCount, maxSubmissions]) }}
+        <span v-if="!canSubmitMore">{{ t("You have reached the maximum number of submissions.") }}</span>
+      </p>
 
       <h2 class="text-2xl font-bold">{{ assignment.title }}</h2>
 
@@ -175,9 +201,16 @@
           @update:submission-count="studentSubmissionCount = $event"
         />
         <TeacherSubmissionGroupList
-          v-else
+          v-else-if="'users' === submissionView"
           :key="submissionListKey"
           :assignment-id="assignmentId"
+        />
+        <!-- Every submission, latest first, as the 1.11 list did -->
+        <TeacherSubmissionList
+          v-else
+          :key="`documents-${submissionListKey}`"
+          :assignment-id="assignmentId"
+          selectable
         />
       </div>
     </div>
@@ -202,7 +235,7 @@
   </BaseDialogConfirmCancel>
 </template>
 <script setup>
-import { ref, computed, onMounted } from "vue"
+import { ref, computed, onMounted, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { getCourseContext } from "../../utils/courseContext"
@@ -216,6 +249,12 @@ import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogC
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import StudentSubmissionList from "../../components/assignments/StudentSubmissionList.vue"
 import TeacherSubmissionGroupList from "../../components/assignments/TeacherSubmissionGroupList.vue"
+import TeacherSubmissionList from "../../components/assignments/TeacherSubmissionList.vue"
+import {
+  getAssignmentSortStorageKey,
+  loadAssignmentView,
+  saveAssignmentView,
+} from "../../utils/assignmentSubmissionSort"
 const { t } = useI18n()
 const { cid, sid, gid } = getCourseContext()
 const route = useRoute()
@@ -238,7 +277,34 @@ const forceStudentView = computed(
 const assignment = ref(null)
 const addedDocuments = ref([])
 const submissionListKey = ref(0)
-const studentSubmissionCount = ref(0)
+// "users": one row per learner, their submissions on demand; "documents": every submission at once.
+// Kept for the session like the sort; the key waits for the user, who loads asynchronously.
+const submissionViews = ["users", "documents"]
+const submissionView = ref("users")
+const submissionViewStorageKey = computed(() =>
+  getAssignmentSortStorageKey("view", securityStore.user?.id, getCourseContext()),
+)
+let userChoseSubmissionView = false
+watch(
+  submissionViewStorageKey,
+  (key) => {
+    if (!key) return
+    if (userChoseSubmissionView) {
+      // The key arrived after the user already switched: keep that choice and store it under the key.
+      saveAssignmentView(key, submissionView.value)
+      return
+    }
+    submissionView.value = loadAssignmentView(key, submissionViews, "users")
+  },
+  { immediate: true },
+)
+
+function switchSubmissionView(view) {
+  userChoseSubmissionView = true
+  submissionView.value = view
+  saveAssignmentView(submissionViewStorageKey.value, view)
+}
+const studentSubmissionCount = ref(null)
 // null until loaded: the toggle stays hidden rather than showing a wrong state.
 const following = ref(null)
 const followBusy = ref(false)
@@ -249,7 +315,14 @@ const includeTeacherOnlyComments = ref(false)
 const oneSubmissionPerUser = computed(
   () => platformConfigStore.getSetting("work.allow_only_one_student_publication_per_user") === "true",
 )
-const canSubmitMore = computed(() => !oneSubmissionPerUser.value || studentSubmissionCount.value === 0)
+const maxSubmissions = computed(() =>
+  oneSubmissionPerUser.value ? 1 : Number(assignment.value?.assignment?.maxSubmissions ?? 0),
+)
+const canSubmitMore = computed(
+  () =>
+    maxSubmissions.value === 0 ||
+    (studentSubmissionCount.value !== null && studentSubmissionCount.value < maxSubmissions.value),
+)
 function buildCidParams() {
   return {
     cid,
@@ -263,10 +336,8 @@ function fromApiLocal(str) {
   const s = String(str).includes("T") ? String(str) : String(str).replace(" ", "T")
   return new Date(s)
 }
-const expiresOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.expiresOn))
 const endsOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.endsOn))
 const isAfterEndDate = computed(() => (endsOnDate.value ? new Date() > endsOnDate.value : false))
-const isAfterDeadline = isAfterEndDate
 
 const allowTextFlag = computed(
   () => assignment.value?.allowTextAssignment === 0 || assignment.value?.allowTextAssignment === 1,
@@ -322,23 +393,6 @@ function goToSubmit(flags) {
   router.push({
     name: "AssignmentSubmit",
     params: { id: assignmentId, node: route.params.node },
-    query: {
-      ...route.query,
-      cid,
-      sid,
-      gid,
-      allowText: flags.text ? "1" : "0",
-      allowFile: flags.file ? "1" : "0",
-    },
-  })
-}
-function uploadMyAssignment(flags) {
-  router.push({
-    name: "AssignmentSubmit",
-    params: {
-      id: assignmentId,
-      node: route.params.node,
-    },
     query: {
       ...route.query,
       cid,

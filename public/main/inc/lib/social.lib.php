@@ -2,8 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageAttachment;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
@@ -150,31 +152,41 @@ class SocialManager extends UserManager
     ) {
         $user_id = (int) $user_id;
 
-        $tbl_my_friend = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $tbl_my_user = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = 'SELECT friend_user_id FROM '.$tbl_my_friend.'
-                WHERE
-                    relation_type NOT IN ('.UserRelUser::USER_RELATION_TYPE_DELETED.', '.UserRelUser::USER_RELATION_TYPE_RRHH.') AND
-                    friend_user_id<>'.$user_id.' AND
-                    user_id='.$user_id;
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select('IDENTITY(r.friend) AS friend_user_id')
+            ->from(UserRelUser::class, 'r')
+            ->where('r.relationType NOT IN (:excludedTypes)')
+            ->andWhere('IDENTITY(r.friend) <> :userId')
+            ->andWhere('IDENTITY(r.user) = :userId')
+            ->setParameter('excludedTypes', [
+                UserRelUser::USER_RELATION_TYPE_DELETED,
+                UserRelUser::USER_RELATION_TYPE_RRHH,
+            ])
+            ->setParameter('userId', $user_id)
+        ;
         if (isset($id_group) && $id_group > 0) {
-            $sql .= ' AND relation_type='.$id_group;
+            $qb->andWhere('r.relationType = :groupId')->setParameter('groupId', (int) $id_group);
         }
         if (isset($search_name)) {
             $search_name = trim($search_name);
             $search_name = str_replace(' ', '', $search_name);
-            $sql .= ' AND friend_user_id IN (
-                SELECT id FROM '.$tbl_my_user.'
-                WHERE
-                    firstName LIKE "%'.Database::escape_string($search_name).'%" OR
-                    lastName LIKE "%'.Database::escape_string($search_name).'%" OR
-                    '.(api_is_western_name_order() ? 'concat(firstName, lastName)' : 'concat(lastName, firstName)').' LIKE concat("%","'.Database::escape_string($search_name).'","%")
-                ) ';
+            $glued = api_is_western_name_order() ? 'CONCAT(u.firstname, u.lastname)' : 'CONCAT(u.lastname, u.firstname)';
+            $matchingUsers = $em->createQueryBuilder()
+                ->select('u.id')
+                ->from(User::class, 'u')
+                ->where('u.firstname LIKE :search OR u.lastname LIKE :search OR '.$glued.' LIKE :search')
+                ->getDQL()
+            ;
+            $qb->andWhere('IDENTITY(r.friend) IN ('.$matchingUsers.')')
+                ->setParameter('search', '%'.$search_name.'%')
+            ;
         }
 
-        $res = Database::query($sql);
+        $res = $qb->getQuery()->getArrayResult();
         $list = [];
-        while ($row = Database::fetch_assoc($res)) {
+        foreach ($res as $row) {
+            $row['friend_user_id'] = (int) $row['friend_user_id'];
             if ($load_extra_info) {
                 $userInfo = api_get_user_info($row['friend_user_id']);
                 $list[] = [
@@ -194,82 +206,6 @@ class SocialManager extends UserManager
     }
 
     /**
-     * Get number of messages sent to other users.
-     *
-     * @param int $userId
-     *
-     * @return int
-     *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
-     */
-    public static function getCountMessagesSent($userId)
-    {
-        $userId = (int) $userId;
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT COUNT(*) FROM '.$table.'
-                WHERE
-                    user_sender_id='.$userId.' AND
-                    msg_status < 5';
-        $res = Database::query($sql);
-        $row = Database::fetch_row($res);
-
-        return $row[0];
-    }
-
-    /**
-     * Get number of messages received from other users.
-     *
-     * @param int $receiver_id
-     *
-     * @return int
-     *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
-     */
-    public static function getCountMessagesReceived($receiver_id)
-    {
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT COUNT(*) FROM '.$table.'
-                WHERE
-                    user_receiver_id='.intval($receiver_id).' AND
-                    msg_status < 4';
-        $res = Database::query($sql);
-        $row = Database::fetch_row($res);
-
-        return $row[0];
-    }
-
-    /**
-     * Get number of messages posted on own wall.
-     *
-     * @param int $userId
-     *
-     * @return int
-     *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
-     */
-    public static function getCountWallPostedMessages($userId)
-    {
-        $userId = (int) $userId;
-
-        if (empty($userId)) {
-            return 0;
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT COUNT(*)
-                FROM '.$table.'
-                WHERE
-                    user_sender_id='.$userId.' AND
-                    (msg_status = '.MESSAGE_STATUS_WALL.' OR
-                    msg_status = '.MESSAGE_STATUS_WALL_POST.') AND
-                    parent_id = 0';
-        $res = Database::query($sql);
-        $row = Database::fetch_row($res);
-
-        return $row[0];
-    }
-
-    /**
      * Get invitation list received by user.
      *
      * @author isaac flores paz
@@ -279,7 +215,7 @@ class SocialManager extends UserManager
      *
      * @return array
      *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
+     * Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails. Still called from inc/ajax/message.ajax.php (get_notifications_friends).
      */
     public static function get_list_invitation_of_friends_by_user_id($userId, $limit = 0)
     {
@@ -306,135 +242,6 @@ class SocialManager extends UserManager
         }
 
         return $list;
-    }
-
-    /**
-     * Get invitation list sent by user.
-     *
-     * @author Julio Montoya <gugli100@gmail.com>
-     *
-     * @param int $userId
-     *
-     * @return array
-     *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
-     */
-    public static function get_list_invitation_sent_by_user_id($userId)
-    {
-        $userId = (int) $userId;
-
-        if (empty($userId)) {
-            return [];
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT user_receiver_id, send_date,title,content
-                FROM '.$table.'
-                WHERE
-                    user_sender_id = '.$userId.' AND
-                    msg_status = '.MESSAGE_STATUS_INVITATION_PENDING;
-        $res = Database::query($sql);
-        $list = [];
-        while ($row = Database::fetch_assoc($res)) {
-            $list[$row['user_receiver_id']] = $row;
-        }
-
-        return $list;
-    }
-
-    /**
-     * Get count invitation sent by user.
-     *
-     * @author Julio Montoya <gugli100@gmail.com>
-     *
-     * @param int $userId
-     *
-     * @return int
-     *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
-     */
-    public static function getCountInvitationSent($userId)
-    {
-        $userId = (int) $userId;
-
-        if (empty($userId)) {
-            return 0;
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT count(user_receiver_id) count
-                FROM '.$table.'
-                WHERE
-                    user_sender_id = '.$userId.' AND
-                    msg_status = '.MESSAGE_STATUS_INVITATION_PENDING;
-        $res = Database::query($sql);
-        if (Database::num_rows($res)) {
-            $row = Database::fetch_assoc($res);
-
-            return (int) $row['count'];
-        }
-
-        return 0;
-    }
-
-    /**
-     * Accepts invitation.
-     *
-     * @param int $user_send_id
-     * @param int $user_receiver_id
-     *
-     * @return bool
-     *
-     * @author isaac flores paz
-     * @author Julio Montoya <gugli100@gmail.com> Cleaning code
-     *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
-     */
-    public static function invitation_accepted($user_send_id, $user_receiver_id)
-    {
-        if (empty($user_send_id) || empty($user_receiver_id)) {
-            return false;
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = "UPDATE $table
-                SET msg_status = ".MESSAGE_STATUS_INVITATION_ACCEPTED."
-                WHERE
-                    user_sender_id = ".((int) $user_send_id)." AND
-                    user_receiver_id=".((int) $user_receiver_id)." AND
-                    msg_status = ".MESSAGE_STATUS_INVITATION_PENDING;
-        Database::query($sql);
-
-        return true;
-    }
-
-    /**
-     * Denies invitation.
-     *
-     * @param int user sender id
-     * @param int user receiver id
-     *
-     * @return bool
-     *
-     * @author isaac flores paz
-     * @author Julio Montoya <gugli100@gmail.com> Cleaning code
-     *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
-     */
-    public static function invitation_denied($user_send_id, $user_receiver_id)
-    {
-        if (empty($user_send_id) || empty($user_receiver_id)) {
-            return false;
-        }
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'DELETE FROM '.$table.'
-                WHERE
-                    user_sender_id =  '.((int) $user_send_id).' AND
-                    user_receiver_id='.((int) $user_receiver_id).' AND
-                    msg_status = '.MESSAGE_STATUS_INVITATION_PENDING;
-        Database::query($sql);
-
-        return true;
     }
 
     /**
@@ -660,7 +467,7 @@ class SocialManager extends UserManager
      *
      * @author Yannick Warnier
      *
-     * @deprecated Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails and has no working caller.
+     * Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails. Still called from inc/ajax/social.ajax.php (list_wall_message).
      */
     public static function getWallMessages(
         $userId,
@@ -1328,7 +1135,6 @@ class SocialManager extends UserManager
             $fieldVisibilityKeys = array_keys($fieldVisibility);
         }
 
-        $t_ufo = Database::get_main_table(TABLE_EXTRA_FIELD_OPTIONS);
         $extra_user_data = UserManager::get_extra_user_data($user_id);
 
         $extra_information = '';
@@ -1439,12 +1245,16 @@ class SocialManager extends UserManager
                             $value_options = [];
                             // get option display text from user_field_options table
                             foreach ($id_options as $id_option) {
-                                $sql = "SELECT display_text
-                                    FROM $t_ufo
-                                    WHERE id = '$id_option'";
-                                $res_options = Database::query($sql);
-                                $row_options = Database::fetch_row($res_options);
-                                $value_options[] = $row_options[0];
+                                $optionRows = Container::getEntityManager()->createQueryBuilder()
+                                    ->select('o.displayText AS display_text')
+                                    ->from(ExtraFieldOptions::class, 'o')
+                                    ->where('o.id = :optionId')
+                                    ->setParameter('optionId', (int) $id_option)
+                                    ->setMaxResults(1)
+                                    ->getQuery()
+                                    ->getArrayResult()
+                                ;
+                                $value_options[] = $optionRows[0]['display_text'] ?? null;
                             }
                             $extra_information_value .= '<li class="list-group-item">'.ucfirst($extraFieldInfo['display_text']).': '
                                 .' '.implode(' ', $value_options).'</li>';

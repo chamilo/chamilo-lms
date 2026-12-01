@@ -161,9 +161,10 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-25">
+            <table id="buycourses-service-sales-table" class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-gray-15">
                     <tr>
+                        <th class="px-4 py-3 text-start text-xs font-semibold text-gray-50">{{ 'Select'|get_lang|e }}</th>
                         <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
                             {{ 'OrderReference'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
@@ -209,6 +210,10 @@
                 <tbody class="divide-y divide-gray-25 bg-white">
                     {% for sale in sale_list %}
                         <tr class="transition hover:bg-support-2" id="service-sale-row-{{ sale.id }}">
+                            <td class="px-4 py-3">
+                                <input type="checkbox" name="sale_choice" value="{{ sale.id|e('html_attr') }}"
+                                       class="buycourses-sale-choice rounded border-gray-25" aria-label="{{ 'Select'|get_lang|e('html_attr') }}">
+                            </td>
                             <td class="px-4 py-4 text-sm font-medium text-gray-90">
                                 {{ sale.reference|default('') }}
                             </td>
@@ -312,7 +317,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="13" class="px-4 py-10 text-center">
+                            <td colspan="14" class="px-4 py-10 text-center">
                                 <div class="mx-auto max-w-md space-y-2">
                                     <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-support-2 text-primary">
                                         <em class="mdi mdi-briefcase text-xl"></em>
@@ -333,6 +338,7 @@
 
         <div class="border-t border-gray-25 bg-gray-15 px-6 py-4">
             {% include 'BuyCourses/view/pagination.tpl' %}
+            {% include 'BuyCourses/view/sales_message_selection.tpl' with {sales_message_table: 'buycourses-service-sales-table'} %}
         </div>
     </section>
 </div>

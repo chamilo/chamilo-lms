@@ -106,6 +106,7 @@ yarn build                # Production build
 ```bash
 composer install                              # Install PHP dependencies
 php bin/console doctrine:migrations:migrate   # Run database migrations
+php bin/console chamilo:install-demo-courses-on-update  # After migrating an existing platform from the CLI
 php bin/console doctrine:fixtures:load        # Load test fixtures
 php bin/console cache:clear                   # Clear Symfony cache
 ```
@@ -136,10 +137,21 @@ column; makes one `NOT NULL`; adds a relation or a table the entity needs), do t
    ```
    Then read the hits that go through `entityManager`/`container->get`; a plain `addSql()` or
    `$this->connection` query is not affected.
+
+   This search only finds the migrations that **name** the entity. It misses the ones that load it
+   **indirectly**, through a shared service, a listener or legacy code. The worst case is
+   `SettingsCurrent`: any `SettingsManager::getSetting()` or `api_get_setting()` loads it, and many
+   services and listeners read settings (`CourseListener`, `ResourceNodeRepository`, ...). For an
+   entity like that, assume that **every** migration that uses the ORM may load it, and place the
+   early add at the start of each directory (see step 3).
 2. If none use the entity through the ORM, nothing else is needed.
 3. If one does, add an **early-add migration** that applies your change before the **first** of
    them, in that migration's directory and namespace, with a timestamp just below it. Before creating
-   it, check that the file name is free: never overwrite an existing migration. Rules:
+   it, check that the version name is free on disk **and has never existed in the history**
+   (`git log --all --oneline -- <path>` must print nothing): never overwrite or reuse an existing
+   migration. A platform that ran a deleted migration keeps its version marked as executed, so
+   Doctrine never runs the new content under the same name. `V200/Version20240112103359` is such a
+   reused name. Rules:
    - Same guard as the real migration (`hasTable`/`hasColumn`/column type check), so whichever runs
      second does nothing.
    - Only what the ORM needs to work. Data refills and constraints stay in the real migration,
@@ -149,13 +161,25 @@ column; makes one `NOT NULL`; adds a relation or a table the entity needs), do t
      starting with "Add early …".
    - If several columns of the same period are missing, extend the existing early-add migration
      instead of adding another one: `V200/Version20201218132718.php` already gathers some.
+   - **Not every platform runs every directory.** One that has already done `V200` and only runs the
+     newer directories (`V300` and `V310`, or `V210` onwards for one coming from 2.0) never runs an
+     early add placed in `V200`. When a later directory also loads the entity through the ORM before
+     the real migration, put the same early add at the start of that directory too, before its first
+     migration. `SettingsCurrent.confidential` has one in `V200`, `V210` and `V300`.
 4. Make the **real** migration tolerate the early add: its guard must skip what is already there,
    with a comment pointing to the early migration (e.g. `// Version20250310215800 adds it first on a migration from 1.11`).
 5. The reverse case works the same way: when the ORM stops writing a column that the old schema
    requires (`NOT NULL`, no default), relax it before the first migration that creates rows through
    the ORM, then let the real migration drop it.
+6. **Content that is created through the ORM does not belong in a migration of an older directory.**
+   Importing courses, documents or other resources touches many entities, so every later column
+   breaks it on a platform that skips the earlier directories, one early add at a time. Do it in a
+   console command run after the migrations instead. `V300/Version20260822212700` used to install the
+   bundled demo courses this way; it now does nothing, and `chamilo:install-demo-courses-on-update`
+   installs them. The web update runs that command right after `doctrine:migrations:migrate`
+   (`public/main/install/install.lib.php`); from the CLI, run it yourself after migrating.
 
-The table below lists only the first three cases, as examples of how it was done; it is not an
+The table below lists only the first cases, as examples of how it was done; it is not an
 exhaustive list of early migrations.
 
 | Early migration | Needed by | Real migration |
@@ -163,6 +187,13 @@ exhaustive list of early migrations.
 | `V200/Version20201212114907` (`subscription_date`) | `V200/Version20201212114912` (users), `V200/Version20230204150030` (sessions) | `V310/Version20261109180000` |
 | `V200/Version20250310215800` (`conference_activity.metrics`) | `V200/Version20250310215900` (BBB/Zoom) | `V200/Version20250925215200` |
 | `V300/Version20260822212650` (makes `course.course_language` optional) | `V300/Version20260822212700` (demo courses) | `V310/Version20261005120000` |
+| `V200/Version20170523105900`, `V210/Version20260419000000`, `V300/Version20260726000000` (`settings.confidential`) | any migration that reads a setting | `V310/Version20261113193000` |
+
+`V200/Version20240112103359` also adds `settings.confidential` early, but too late: it sorts after
+every V200 migration from 2017 to 2023, and a migration from 1.11 failed on `t0.confidential` in
+`V200/Version20201212203625`. `V200/Version20170523105900` now runs right after `Version20`, which
+renames `settings_current` to `settings`. "The start of each directory" is literal: check where the
+new version sorts before choosing its name.
 
 ### Code Quality
 ```bash
@@ -429,22 +460,13 @@ Adding a variable to a `*SettingsSchema.php` file (e.g. `SecuritySettingsSchema.
 So a new setting needs both:
 
 1. An entry under the right category key in `SettingsCurrentFixtures::getNewConfigurationSettings()` (`src/CoreBundle/DataFixtures/SettingsCurrentFixtures.php`) — `['name' => ..., 'title' => ..., 'comment' => ...]`.
-2. A fixtures-upsert migration: it reads every setting from `SettingsCurrentFixtures` plus the schema-declared defaults (`SettingsManager::getSchemas()`), `UPDATE`s category/title/comment for settings that already have a row (never touching `selected_value` — an admin's configured value survives being re-synced), and `INSERT`s a row (using the schema default) for ones that don't yet exist. Its `down()` is intentionally a no-op — this is a one-way sync, not meant to be reversed.
+2. A **targeted** migration in the current directory that registers only the new setting(s). Copy `V310/Version20261118100000.php`: it lists its variables in `VARIABLES`, reads their title/comment from `SettingsCurrentFixtures::getNewConfigurationSettings()[CATEGORY]`, `UPDATE`s category/title/comment when the row already exists (never `selected_value`, so an admin's value survives) and `INSERT`s the row with the default otherwise. Its `down()` is a no-op. Put it under the directory's own namespace (`Chamilo\CoreBundle\Migrations\Schema\V310`), not the one of the file you copied.
 
-**Only one such migration is needed per version** — i.e. per `Schema/V<nnn>/` directory. The directories registered in `config/packages/doctrine_migrations.yaml` (keep `public/main/install/migrations.php` in sync) are `V200`, `V210`, `V300` and `V310`; **`V310` is the current one**. Each version carries its own copy under its own namespace, each one derived from the previous generation and slightly grown (294 → 303 → 310 lines), so always start from the newest:
+**Why a migration per setting, even though the directory already has a full sync.** Each directory also has fixtures-upsert migrations that re-sync **every** setting from the fixtures and `SettingsManager::getSchemas()` at run time (`V200/Version20250926174000`, `V210/Version20260721125301`, `V300/Version20260728130000`, and several in `V310` from `Version20261006163000` on). A platform upgrading from an older version runs them and gets the new row anyway. But an installation that follows the current branch has already executed them, and Doctrine never runs an executed migration again: without a new migration, the setting stays invisible there until someone re-runs one by hand. The targeted migration costs nothing on an upgrade (it finds the row and only refreshes the labels) and needs no manual step anywhere. Do not add another copy of the full fixtures-upsert migration for a new setting.
 
-| Directory | Fixtures-upsert migration |
-|-----------|---------------------------|
-| `V200`    | `Version20250926174000.php` (the original) |
-| `V210`    | `Version20260721125301.php` |
-| `V300`    | `Version20260728130000.php` (**copy this one** — most recent) |
-| `V310`    | **none yet** |
+The directories registered in `config/packages/doctrine_migrations.yaml` (keep `public/main/install/migrations.php` in sync) are `V200`, `V210`, `V300` and `V310`; **`V310` is the current one**.
 
-**Check the current directory first**, since the table above goes stale:
-- If one already exists there, **don't create a second one**. Just add the fixture entry from step 1; whoever needs the DB updated re-executes the existing migration manually (`doctrine:migrations:execute '<FQCN>' --up`), since Doctrine won't automatically re-run a migration already marked as executed. Developers/ops are expected to know this and re-run it after pulling changes that add settings.
-- Only create a **new** migration if it doesn't. Copy the newest existing one's body verbatim into a freshly dated `Version<timestamp>` class **in the current directory, under that directory's own namespace** (`Chamilo\CoreBundle\Migrations\Schema\V310`) — not the namespace of the file you copied from.
-
-`AbstractMigrationChamilo::addSettingCurrent()` (`src/CoreBundle/Migrations/AbstractMigrationChamilo.php`) exists as a single-setting-insert helper but has zero callers repo-wide — the fixtures-upsert migration above is the actual convention to copy, not that helper.
+`AbstractMigrationChamilo::addSettingCurrent()` (`src/CoreBundle/Migrations/AbstractMigrationChamilo.php`) is an older single-setting-insert helper with one caller (`V300/Version20260727210000`); copy the targeted migration above instead.
 
 ### Legacy link locations
 
@@ -531,7 +553,7 @@ CRUD color convention (`type` prop):
 - Read/view/export/list → blue → `type="primary"`
 - Update/edit/configure/move → orange → `type="secondary"`
 - Delete/disable/remove → red → `type="danger"`
-- Cancel/dismiss/back → dark outline → `type="black"` (also the inactive buttons of a button-tab group). There is no `plain` type: `BaseButton` rejects it.
+- Cancel/dismiss/back → outline in the theme's tertiary colour → `type="tertiary-alternative"` (also the inactive buttons of a button-tab group; `tertiary-alternative-text` for an icon-only back button in a page header). There is no `black` type (an administrator can change the tertiary colour) and no `plain` type: `BaseButton` rejects both.
 - Buttons are for actions only — never style a non-action link as a button.
 
 Table row action convention:

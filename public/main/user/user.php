@@ -270,6 +270,14 @@ if (isset($_GET['action'])) {
                 $counter = 1;
 
                 while ($user = Database::fetch_assoc($rs)) {
+                    // Raw SQL bypasses Doctrine; resolve ciphertext before exporting.
+                    if (str_starts_with((string) ($user['phone'] ?? ''), 'chamilo-encrypted:')) {
+                        $phoneUser = api_get_user_entity((int) $user['user_id']);
+                        if (null === $phoneUser) {
+                            throw new RuntimeException('Unable to load user for encrypted phone export.');
+                        }
+                        $user['phone'] = $phoneUser->getPhone();
+                    }
                     if (isset($user['legal_agreement'])) {
                         if (1 == $user['legal_agreement']) {
                             $user['legal_agreement'] = get_lang('Yes');
@@ -358,6 +366,14 @@ if (isset($_GET['action'])) {
                 $rs = Database::query($sql);
                 $counter = 1;
                 while ($user = Database::fetch_assoc($rs)) {
+                    // Raw SQL bypasses Doctrine; resolve ciphertext before exporting.
+                    if (str_starts_with((string) ($user['phone'] ?? ''), 'chamilo-encrypted:')) {
+                        $phoneUser = api_get_user_entity((int) $user['user_id']);
+                        if (null === $phoneUser) {
+                            throw new RuntimeException('Unable to load user for encrypted phone export.');
+                        }
+                        $user['phone'] = $phoneUser->getPhone();
+                    }
                     if (isset($user['legal_agreement'])) {
                         if (1 == $user['legal_agreement']) {
                             $user['legal_agreement'] = get_lang('Yes');
@@ -961,23 +977,30 @@ function get_user_data($from, $number_of_items, $column, $direction)
             $url = $illustrationRepo->getIllustrationUrl($user, 'user_picture_small', ICON_SIZE_BIG);
             $photo = Display::img($url, '', [], false);
 
+            // User-provided values, escaped once for both table layouts.
+            $safe = [];
+            foreach (['official_code', 'firstname', 'lastname', 'username'] as $field) {
+                $safe[$field] = api_htmlentities((string) $userData[$field], ENT_QUOTES);
+            }
+            $safe['groups'] = api_htmlentities(implode(', ', $groupsNameListParsed), ENT_QUOTES);
+
             if (api_is_allowed_to_edit(null, true)) {
                 $temp[] = $user_id;
                 $temp[] = $photo;
-                $temp[] = $userData['official_code'];
+                $temp[] = $safe['official_code'];
 
                 if ($is_western_name_order) {
-                    $temp[] = $userData['firstname'];
-                    $temp[] = $userData['lastname'];
+                    $temp[] = $safe['firstname'];
+                    $temp[] = $safe['lastname'];
                 } else {
-                    $temp[] = $userData['lastname'];
-                    $temp[] = $userData['firstname'];
+                    $temp[] = $safe['lastname'];
+                    $temp[] = $safe['firstname'];
                 }
 
-                $temp[] = $userData['username'];
+                $temp[] = $safe['username'];
 
                 // Groups.
-                $temp[] = implode(', ', $groupsNameListParsed);
+                $temp[] = $safe['groups'];
 
                 // Status
                 $default_status = get_lang('Learner');
@@ -1031,19 +1054,19 @@ function get_user_data($from, $number_of_items, $column, $direction)
             } else {
                 $temp[] = '';
                 $temp[] = $photo;
-                $temp[] = $userData['official_code'];
+                $temp[] = $safe['official_code'];
 
                 if ($is_western_name_order) {
-                    $temp[] = $userData['firstname'];
-                    $temp[] = $userData['lastname'];
+                    $temp[] = $safe['firstname'];
+                    $temp[] = $safe['lastname'];
                 } else {
-                    $temp[] = $userData['lastname'];
-                    $temp[] = $userData['firstname'];
+                    $temp[] = $safe['lastname'];
+                    $temp[] = $safe['firstname'];
                 }
 
-                $temp[] = $userData['username'];
+                $temp[] = $safe['username'];
                 // Group.
-                $temp[] = implode(', ', $groupsNameListParsed);
+                $temp[] = $safe['groups'];
 
                 if (1 == $course_info['unsubscribe']) {
                     //User id for actions

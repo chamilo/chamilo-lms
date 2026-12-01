@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
@@ -418,6 +419,7 @@ final readonly class ExerciseAttemptScoringService
     private function scoreMultipleCombination(CQuizQuestion $question, array $answers, array $rows): float
     {
         $selectedAnswerIds = array_flip($this->getSavedAnswerIds($rows));
+        $hasCorrectAnswer = false;
         foreach ($answers as $answer) {
             $answerId = (int) $answer->getIid();
             $isCorrect = 1 === (int) $answer->getCorrect();
@@ -425,6 +427,12 @@ final readonly class ExerciseAttemptScoringService
             if ($isCorrect !== $isSelected) {
                 return 0.0;
             }
+            $hasCorrectAnswer = $hasCorrectAnswer || $isCorrect;
+        }
+
+        // Ticking nothing on an Exact combination question without any correct answer is not a right answer.
+        if (!$hasCorrectAnswer && self::MULTIPLE_ANSWER_COMBINATION === (int) $question->getType()) {
+            return 0.0;
         }
 
         $firstAnswer = reset($answers);
@@ -883,15 +891,9 @@ final readonly class ExerciseAttemptScoringService
         $positions = $this->getSavedDraggablePositions($rows);
         $score = 0.0;
 
-        foreach ($answers as $answer) {
-            $correctPosition = (int) ($answer->getCorrect() ?? 0);
-            if ($correctPosition <= 0) {
-                continue;
-            }
-
-            $answerId = (int) $answer->getIid();
+        foreach (ExerciseDraggableAnswerHelper::getTargetPositions($answers) as $answerId => $correctPosition) {
             if (($positions[$answerId] ?? 0) === $correctPosition) {
-                $score += $answer->getPonderation();
+                $score += $answers[$answerId]->getPonderation();
             }
         }
 
@@ -1024,42 +1026,7 @@ final readonly class ExerciseAttemptScoringService
             return 0.0;
         }
 
-        [$answerId, $studentAnswer] = $this->parseCalculatedStudentAnswer((string) $row->getAnswer());
-        $teacherAnswer = $answerId > 0 && isset($answers[$answerId]) ? $answers[$answerId] : reset($answers);
-        if (!$teacherAnswer instanceof CQuizAnswer) {
-            return 0.0;
-        }
-
-        $expectedAnswer = $this->extractCalculatedExpectedAnswer((string) $teacherAnswer->getAnswer());
-        if ('' === $expectedAnswer || '' === $studentAnswer) {
-            return 0.0;
-        }
-
-        return trim($studentAnswer) === trim($expectedAnswer) ? (float) $question->getPonderation() : 0.0;
-    }
-
-    /**
-     * @return array{0: int, 1: string}
-     */
-    private function parseCalculatedStudentAnswer(string $value): array
-    {
-        $parts = explode(':', $value, 2);
-        if (2 === \count($parts)) {
-            return [(int) $parts[0], trim((string) $parts[1])];
-        }
-
-        return [0, trim($value)];
-    }
-
-    private function extractCalculatedExpectedAnswer(string $answer): string
-    {
-        $parts = explode('@@', $answer, 2);
-        $text = (string) ($parts[0] ?? $answer);
-        if (1 === preg_match('/\[([^\[\]]*)\]\s*$/', $text, $matches)) {
-            return trim((string) ($matches[1] ?? ''));
-        }
-
-        return '';
+        return ExerciseCalculatedAnswerHelper::score($question, $answers, (string) $row->getAnswer());
     }
 
     /**

@@ -6,12 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Database;
 use ExtraField;
 use ExtraFieldValue;
@@ -59,10 +61,11 @@ final class UserAddController extends AbstractController
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly UserCreationEnrollmentService $enrollmentService,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
         if (null !== ($denied = $this->denyIfSessionAdminLimited())) {
             return $denied;
@@ -70,11 +73,16 @@ final class UserAddController extends AbstractController
 
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
         $days = (int) api_get_setting('account_valid_duration');
+        $enrollmentUrl = $this->enrollmentUrl($request);
+        $enrollmentOptions = null === $enrollmentUrl
+            ? ['courses' => [], 'sessions' => []]
+            : $this->enrollmentService->getOptions($enrollmentUrl);
 
         return $this->json([
             'westernNameOrder' => api_is_western_name_order(),
             'loginIsEmail' => 'true' === api_get_setting('login_is_email'),
             'emailRequired' => 'true' === api_get_setting('registration', 'email'),
+            'firstnameRequired' => 'false' !== api_get_setting('registration.firstname_required'),
             'hideNeverExpireOption' => 'true' === api_get_setting('registration.user_hide_never_expire_option') && !$this->isGranted('ROLE_ADMIN'),
             'adminsCanSetUsersPass' => 'true' === api_get_setting('security.admins_can_set_users_pass'),
             'defaultExpirationDate' => api_get_local_time('+'.$days.' day'),
@@ -82,6 +90,9 @@ final class UserAddController extends AbstractController
             'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === api_get_setting('session.limit_session_admin_list_users'),
             'authSources' => $this->buildAuthSources(),
             'roleOptions' => $this->buildRoleOptions(),
+            'canEnroll' => null !== $enrollmentUrl,
+            'courseOptions' => $enrollmentOptions['courses'],
+            'sessionOptions' => $enrollmentOptions['sessions'],
             'extraFields' => $this->buildExtraFieldDefinitions(),
             'emailTemplateTypes' => $this->buildEmailTemplateTypes(),
         ]);
@@ -103,7 +114,7 @@ final class UserAddController extends AbstractController
         $firstname = self::sanitizePlainText((string) $payload->get('firstname', ''));
         $lastname = self::sanitizePlainText((string) $payload->get('lastname', ''));
 
-        if ('' === $firstname || '' === $lastname) {
+        if ('' === $lastname || ('' === $firstname && 'false' !== api_get_setting('registration.firstname_required'))) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
 
@@ -135,7 +146,7 @@ final class UserAddController extends AbstractController
 
         $roles = array_values(array_unique(array_map(
             'api_normalize_role_code',
-            array_filter((array) $payload->all('roles'), 'strlen')
+            array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
         if ([] === $roles || !UserManager::areRolesAllowedInUserForm($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
@@ -200,6 +211,34 @@ final class UserAddController extends AbstractController
                 'error' => $this->translator->trans('One or more fields contain invalid values.'),
                 'fieldErrors' => $extraFieldErrors,
             ], Response::HTTP_BAD_REQUEST);
+        }
+
+        // Validate every requested target before creating the account or sending mail.
+        $submitted = $payload->all();
+        $courseIds = $this->enrollmentService->readIds($submitted['courseIds'] ?? []);
+        $sessionIds = $this->enrollmentService->readIds($submitted['sessionIds'] ?? []);
+        if (null === $courseIds || null === $sessionIds) {
+            return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);
+        }
+
+        $enrollmentUrl = null;
+        $enrollmentTargets = [];
+        if ([] !== $courseIds || [] !== $sessionIds) {
+            $enrollmentUrl = $this->enrollmentUrl($request);
+            if (null === $enrollmentUrl || ['ROLE_STUDENT'] !== $roles) {
+                return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_FORBIDDEN);
+            }
+
+            // CourseManager::subscribeUser() falls back to the current session when given 0.
+            // Never allow an unrelated course context to redirect a direct enrollment.
+            if ([] !== $courseIds && 0 !== api_get_session_id()) {
+                return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);
+            }
+
+            $enrollmentTargets = $this->enrollmentService->validateSelection($enrollmentUrl, $courseIds, $sessionIds);
+            if (null === $enrollmentTargets) {
+                return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_FORBIDDEN);
+            }
         }
 
         // FIELD_TYPE_TAG's values are submitted as an array too (one entry per
@@ -365,10 +404,18 @@ final class UserAddController extends AbstractController
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        return $this->json([
-            'success' => true,
-            'userId' => $userId,
-        ]);
+        $result = ['success' => true, 'userId' => $userId];
+        if (null !== $enrollmentUrl && [] !== $enrollmentTargets) {
+            // UserManager has already persisted the account (and may have sent mail).
+            // Report enrollment failures as partial success, never as a failed creation.
+            $errors = $this->enrollmentService->enroll((int) $userId, $enrollmentUrl, $enrollmentTargets);
+            if ([] !== $errors) {
+                $result['enrollmentErrors'] = $errors;
+                $result['enrollmentWarning'] = $this->translator->trans('The user was created, but some enrollments could not be completed. Check the course and session subscriptions.');
+            }
+        }
+
+        return $this->json($result);
     }
 
     #[Route('/admin/user-add-picture', name: 'admin_user_add_picture', methods: ['POST'])]
@@ -410,6 +457,16 @@ final class UserAddController extends AbstractController
         ]);
     }
 
+    private function enrollmentUrl(Request $request): ?AccessUrl
+    {
+        $actor = $this->getUser();
+        if (!$this->isGranted('ROLE_ADMIN') || !$actor instanceof User) {
+            return null;
+        }
+
+        return $this->enrollmentService->resolveUrl($actor, $request);
+    }
+
     private function denyIfSessionAdminLimited(): ?JsonResponse
     {
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
@@ -433,10 +490,7 @@ final class UserAddController extends AbstractController
             if (UserAuthSource::PLATFORM === $key) {
                 continue;
             }
-            if (UserAuthSource::CAS === $key && 'true' !== api_get_setting('cas_activate')) {
-                continue;
-            }
-            $map[$key] = $key;
+            $map[$key] = UserAuthSource::CAS === $key ? 'CAS' : $key;
         }
 
         return $map;

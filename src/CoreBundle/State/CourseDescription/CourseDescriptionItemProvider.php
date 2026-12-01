@@ -21,12 +21,15 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Repository\CCourseDescriptionRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+use const COURSEMANAGERLOWSECURITY;
 
 /**
  * @implements ProviderInterface<CourseDescriptionItem>
@@ -149,8 +152,8 @@ final readonly class CourseDescriptionItemProvider implements ProviderInterface
 
         if ($description instanceof CCourseDescription) {
             $item->iid = $description->getIid();
-            $item->title = (string) $description->getTitle();
-            $item->content = (string) $description->getContent();
+            $item->title = (string) LegacySecurity::remove_XSS((string) $description->getTitle(), COURSEMANAGERLOWSECURITY);
+            $item->content = (string) LegacySecurity::remove_XSS((string) $description->getContent(), COURSEMANAGERLOWSECURITY);
             $item->progress = (int) $description->getProgress();
             $item->language = $this->getResourceLanguage($description);
         }

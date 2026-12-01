@@ -295,12 +295,28 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame([$x1], $f(1, 1, 'lastname', 'asc', null, null, DRH), 'offset 1, one row');
         $this->assertSame([$x2], $f(2, 5, 'lastname', 'asc', null, null, DRH));
         $this->assertSame([], $f(5, 5, 'lastname', 'asc', null, null, DRH));
+        // A column the result does not have (a table position, or a crafted name) is ignored, never put in the SQL.
+        $this->assertSame([$x3, $x2, $x1], $f(null, null, '1', 'asc', null, null, DRH));
+        $this->assertSame([$x3, $x2, $x1], $f(null, null, 'id` DESC, (SELECT 1) -- ', 'asc', null, null, DRH));
         // A direction that is not asc/desc falls back to the default order.
         $this->assertSame([$x3, $x2, $x1], $f(null, null, 'lastname', 'sideways', null, null, DRH));
 
         $this->assertEquals(3, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH));
         $this->assertEquals(1, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH, 'Dora'));
         $this->assertEquals(0, UserManager::getUsersFollowedByUser($this->rawUser('opn'), null, false, false, true, null, null, null, null, null, null, DRH));
+    }
+
+    public function testPaginationIsStableWhenTheSortKeyTies(): void
+    {
+        $me = $this->rawUser('tb');
+        $ids = [];
+        foreach (range(1, 4) as $n) {
+            $ids[] = $id = $this->rawUser('tb'.$n, 5, 'Same', 'Name');
+            $this->link($id, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        }
+
+        $this->assertSame([$ids[0], $ids[1]], array_keys(UserManager::getUsersFollowedByUser($me, null, false, false, false, 0, 2, 'lastname', 'asc', null, null, DRH)));
+        $this->assertSame([$ids[2], $ids[3]], array_keys(UserManager::getUsersFollowedByUser($me, null, false, false, false, 2, 2, 'lastname', 'asc', null, null, DRH)));
     }
 
     public function testAccessUrlScope(): void

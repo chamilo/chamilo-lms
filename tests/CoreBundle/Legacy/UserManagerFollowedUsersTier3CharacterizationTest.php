@@ -483,4 +483,19 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $info = UserManager::get_info_gradebook_certificate(['real_id' => 2], null, $u);
         $this->assertEquals($cat, $info['cat_id']);
     }
+
+    public function testGradebookCertificateLooksOnlyInTheFirstCategoryOfTheCourse(): void
+    {
+        $u = $this->rawUser('gf');
+        $first = $this->gradebookCategory(2, null);
+        $second = $this->gradebookCategory(2, null);
+        $this->certificate($second, $u, 10);
+        $this->fresh();
+
+        $this->assertFalse(UserManager::get_info_gradebook_certificate(['real_id' => 2], 0, $u), 'only the lowest-id category is consulted');
+
+        $this->certificate($first, $u, 20);
+        $this->fresh();
+        $this->assertEquals($first, UserManager::get_info_gradebook_certificate(['real_id' => 2], 0, $u)['cat_id']);
+    }
 }

@@ -588,4 +588,247 @@ final class GradebookDqlWave4CharacterizationTest extends KernelTestCase
         $this->assertNull($link->calc_score($b), 'a NULL session never matches session_id = :session');
         $this->assertNull($this->exerciseLink($quiz)->calc_score($b), 'the learning path branch compares session_id = 0 literally');
     }
+
+    // ---------------------------------------------------------------- ExerciseLink for Hot Potatoes (3.x model)
+    // Nothing to pin on old code: the legacy hot potatoes branch read track_e_hotpotatoes through c_document.path
+    // and was dead. The rule is owner-decided: the best REVIEWED attempt, its score being the newest review.
+
+    /**
+     * @return array{0: int, 1: int} document iid and resource node id
+     */
+    private function hpDocument(
+        int $courseId = 1,
+        ?int $sessionId = null,
+        bool $hotPotatoes = true,
+        ?string $deletedAt = null,
+        string $title = '',
+    ): array {
+        $n = ++$this->seq;
+        $now = '2020-01-01 00:00:00';
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'files'");
+        $this->conn->executeStatement(
+            'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
+             VALUES (?, 1, ?, ?, 1, ?, ?, ?, 0, ?)',
+            [$typeId, 'gw_hp_node_'.$n, 'gw-hp-node-'.$n.'-'.uniqid(), 'gw-hp-node-'.$n.'-'.uniqid().'/', $now, $now, UuidV4::v4()->toBinary()]
+        );
+        $nodeId = (int) $this->conn->lastInsertId();
+        $this->conn->insert('c_document', [
+            'resource_node_id' => $nodeId,
+            'title' => '' !== $title ? $title : 'gw_hp_'.$n,
+            'comment' => '<p>gw comment</p>',
+            'filetype' => 'file',
+            'readonly' => 0,
+            'template' => 0,
+        ]);
+        $docId = (int) $this->conn->lastInsertId();
+        $this->conn->insert('resource_file', [
+            'resource_node_id' => $nodeId,
+            'title' => 'activity.zip',
+            'mime_type' => 'application/zip',
+            'original_name' => 'activity.zip',
+            'size' => 10,
+            'metadata' => $hotPotatoes ? json_encode(['chamilo_hotpotatoes' => ['entrypoints' => ['jquiz.htm']]]) : '[]',
+            'updated_at' => $now,
+            'created_at' => $now,
+        ]);
+        $this->conn->insert('resource_link', [
+            'resource_node_id' => $nodeId,
+            'c_id' => $courseId,
+            'session_id' => $sessionId,
+            'visibility' => 2,
+            'display_order' => 0,
+            'resource_type_group' => 0,
+            'deleted_at' => $deletedAt,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return [$docId, $nodeId];
+    }
+
+    /**
+     * An attempt followed by one review per given score (the last one is the current score).
+     */
+    private function hpAttempt(
+        int $docId,
+        int $userId,
+        array $reviews = [],
+        bool $completed = true,
+        int $sessionId = 0,
+        int $courseId = 1,
+    ): int {
+        $this->conn->insert('hotpotatoes_attempt', [
+            'document_id' => $docId,
+            'entrypoint' => 'jquiz.htm',
+            'user_id' => $userId,
+            'course_id' => $courseId,
+            'session_id' => $sessionId,
+            'group_id' => 0,
+            'started_at' => '2020-01-01 09:00:00',
+            'completed_at' => $completed ? '2020-01-01 10:00:00' : null,
+        ]);
+        $attemptId = (int) $this->conn->lastInsertId();
+        foreach ($reviews as $score) {
+            $this->conn->insert('hotpotatoes_attempt_review', [
+                'attempt_id' => $attemptId,
+                'score_percent' => $score,
+                'reviewed_by_user_id' => 1,
+                'reviewed_at' => '2020-01-02 10:00:00',
+            ]);
+        }
+
+        return $attemptId;
+    }
+
+    private function hpLink(int $docId, int $courseId = 1, int $sessionId = 0): ExerciseLink
+    {
+        $link = new ExerciseLink(1);
+        $link->set_ref_id($docId);
+        $link->course_id = $courseId;
+        $link->set_session_id($sessionId);
+
+        return $link;
+    }
+
+    /**
+     * @return array{0: array, 1: array<string, int>}
+     */
+    private function hpScenario(): array
+    {
+        [$doc] = $this->hpDocument();
+        [$doc2] = $this->hpDocument();
+        $sessionId = $this->session();
+        [$a, $b, $c, $d] = [$this->user(), $this->user(), $this->user(), $this->user()];
+        $this->hpAttempt($doc, $a, [90, 40]);          // amended downwards: the current score is 40, not 90
+        $this->hpAttempt($doc, $a, [70]);              // the best current score of a
+        $this->hpAttempt($doc, $a, []);                // completed but never reviewed: no score
+        $this->hpAttempt($doc, $b, [30, 60]);
+        $this->hpAttempt($doc, $b, [], false);         // a started attempt
+        $this->hpAttempt($doc, $c, []);                // only an unreviewed attempt
+        $this->hpAttempt($doc, $d, [20]);
+        $this->hpAttempt($doc, $a, [100], true, $sessionId);
+        $this->hpAttempt($doc2, $a, [99]);             // another document
+        $this->hpAttempt($doc, $b, [95], true, 0, 2);  // another course
+
+        return [compact('doc', 'doc2', 'sessionId'), compact('a', 'b', 'c', 'd')];
+    }
+
+    public function testHotPotatoesCalcScoreOfOneStudentIsTheBestReviewedAttemptByItsNewestReview(): void
+    {
+        [$s, $u] = $this->hpScenario();
+        $link = $this->hpLink($s['doc']);
+
+        $row = $link->calc_score($u['a']);
+        $this->assertSame(70, $row[0], 'the newest review of each attempt (40 and 70), then the highest');
+        $this->assertSame(100, $row[1], 'a percentage: weight 100');
+        $this->assertSame('2020-01-01 10:00:00', $row[2]);
+        $this->assertSame(2, $row[3], 'the two reviewed attempts, not the unreviewed one');
+        $this->assertSame(60, $link->calc_score($u['b'])[0], 'a started attempt and another course do not count');
+        $this->assertNull($link->calc_score($u['c']), 'an unreviewed attempt gives no score');
+        $this->assertSame(20, $link->calc_score($u['d'])[0]);
+        $this->assertNull($link->calc_score($this->user()));
+        $this->assertSame(100, $this->hpLink($s['doc'], 1, $s['sessionId'])->calc_score($u['a'])[0], 'the session attempt');
+        $this->assertNull($this->hpLink($s['doc'], 1, $s['sessionId'])->calc_score($u['b']));
+        $this->assertSame(99, $this->hpLink($s['doc2'])->calc_score($u['a'])[0]);
+        $this->assertNull($this->hpLink($s['doc2'])->calc_score($u['b']));
+        $this->assertSame(95, $this->hpLink($s['doc'], 2)->calc_score($u['b'])[0], 'the course of the link');
+        $this->assertNull($this->hpLink($s['doc'], 2)->calc_score($u['a']));
+    }
+
+    public function testHotPotatoesCalcScoreOfAllStudentsFollowsTheQuizShapes(): void
+    {
+        [$s, $u] = $this->hpScenario();
+        $link = $this->hpLink($s['doc']);
+
+        $everybody = $link->calc_score();
+        $this->assertSame(70, $everybody[0], 'no student and no type: the best row of everybody');
+        $this->assertSame(4, $everybody[3], 'the reviewed attempts of everybody');
+        $this->assertEquals([70, 100], $link->calc_score(null, 'best'));
+        $this->assertEquals([60, 100], $link->calc_score($u['b'], 'best'), 'a student and a type: only that student');
+        $this->assertEquals([0, 100], $link->calc_score(null, 'average'), 'no student list');
+        $sum = $link->calc_score(null, 'sum');
+        $this->assertEqualsWithDelta(1.5, $sum[0], 0.0001, 'sum of the ratios');
+        $this->assertSame(3, $sum[1], 'students with a score');
+        $this->assertEquals([2, 3], $link->calc_score($u['b'], 'ranking'), 'the ranking is not filtered by student');
+        $link->setStudentList([['user_id' => $u['a']], ['user_id' => $u['b']], ['user_id' => $u['c']]]);
+        $this->assertEquals([(70 + 60) / 3, 100], $link->calc_score(null, 'average'), 'unreviewed students count in the divisor');
+        $this->assertEquals([70, 100], $link->calc_score(null, 'best'));
+        $sum = $link->calc_score(null, 'sum');
+        $this->assertEqualsWithDelta(1.3, $sum[0], 0.0001);
+        $this->assertSame(2, $sum[1]);
+        $link->setStudentList([['user_id' => $u['d']]]);
+        $this->assertEquals([20, 100], $link->calc_score(null, 'best'), 'only the users of the student list');
+        $this->assertNull($link->calc_score($u['a'], 'best'));
+        $this->assertEquals([100, 100], $this->hpLink($s['doc'], 1, $s['sessionId'])->calc_score(null, 'best'));
+    }
+
+    public function testHotPotatoesHasResultsNeedsAReviewedAttemptInTheCourseAndSession(): void
+    {
+        [$s, $u] = $this->hpScenario();
+        [$bare] = $this->hpDocument();
+        $this->hpAttempt($bare, $u['a'], []);
+
+        $this->assertTrue($this->hpLink($s['doc'])->has_results());
+        $this->assertFalse($this->hpLink($bare)->has_results(), 'an unreviewed attempt is no result');
+        $this->assertTrue($this->hpLink($s['doc'], 1, $s['sessionId'])->has_results());
+        $this->assertFalse($this->hpLink($s['doc2'], 1, $s['sessionId'])->has_results());
+        $this->assertTrue($this->hpLink($s['doc'], 2)->has_results());
+        $this->assertFalse($this->hpLink($s['doc2'], 2)->has_results());
+    }
+
+    public function testHotPotatoesLinkListsTheHotPotatoesDocumentsOfTheCourseAndSession(): void
+    {
+        $sessionId = $this->session();
+        [$zeta] = $this->hpDocument(1, null, true, null, 'gw_zz_hp_zeta');
+        [$alpha] = $this->hpDocument(1, null, true, null, 'gw_zz_hp_alpha');
+        [$sessionOnly] = $this->hpDocument(1, $sessionId, true, null, 'gw_zz_hp_session');
+        $this->hpDocument(1, null, false, null, 'gw_zz_not_hp');
+        $this->hpDocument(1, null, true, '2020-02-02 00:00:00', 'gw_zz_deleted');
+        [$otherCourse] = $this->hpDocument(2, null, true, null, 'gw_zz_hp_course2');
+        $mine = static fn (array $links): array => array_values(array_filter(
+            $links,
+            static fn (array $l): bool => str_starts_with($l[1], 'gw_zz_')
+        ));
+
+        $this->assertSame(
+            [[$alpha, 'gw_zz_hp_alpha'], [$zeta, 'gw_zz_hp_zeta']],
+            $mine($this->hpLink(0)->get_all_links()),
+            'a hot potatoes link lists the active hot potatoes documents of the base course by title'
+        );
+        $this->assertSame(
+            [[$alpha, 'gw_zz_hp_alpha'], [$sessionOnly, 'gw_zz_hp_session'], [$zeta, 'gw_zz_hp_zeta']],
+            $mine($this->hpLink(0, 1, $sessionId)->get_all_links())
+        );
+        $this->assertSame([[$otherCourse, 'gw_zz_hp_course2']], $mine($this->hpLink(0, 2)->get_all_links()));
+        $this->assertSame(
+            [[$alpha, 'gw_zz_hp_alpha'], [$zeta, 'gw_zz_hp_zeta']],
+            $mine($this->exerciseLink(0)->get_all_links(true)),
+            'the exercise link asked for hot potatoes only'
+        );
+        foreach ($this->exerciseLink(0)->get_all_links() as $quiz) {
+            $this->assertStringStartsNotWith('gw_zz_', $quiz[1], 'the quiz listing has no document');
+        }
+    }
+
+    public function testHotPotatoesLinkResolvesItsDocumentAndTheGradebookResourceNode(): void
+    {
+        [$doc, $node] = $this->hpDocument(1, null, true, null, 'gw_hp_title');
+        [$plain] = $this->hpDocument(1, null, false);
+        $link = $this->hpLink($doc);
+
+        $this->assertTrue($link->is_valid_link());
+        $this->assertSame('gw_hp_title', $link->get_name());
+        $this->assertSame('<p>gw comment</p>', $link->get_description());
+        $this->assertFalse($this->hpLink($plain)->is_valid_link(), 'a document that is not a Hot Potatoes archive');
+        $this->assertFalse($this->hpLink($this->quiz())->is_valid_link(), 'a quiz id is not a document');
+        $this->assertSame(LINK_HOTPOTATOES, $link->get_type());
+
+        $cat = $this->cat(1);
+        $linkId = $this->link($cat, 1, 1, LINK_HOTPOTATOES, $node);
+        $loaded = AbstractLink::load(null, LINK_HOTPOTATOES, $doc);
+        $this->assertSame([$linkId], $this->ids($loaded), 'the type resolves a legacy document id to its resource node');
+        $this->assertSame($doc, $loaded[0]->get_ref_id(), 'and the resource node back to the document iid');
+        $this->assertInstanceOf(ExerciseLink::class, $loaded[0]);
+        $this->assertSame($node, AbstractLink::getResourceNodeIdForLegacyRef(LINK_HOTPOTATOES, $doc));
+    }
 }

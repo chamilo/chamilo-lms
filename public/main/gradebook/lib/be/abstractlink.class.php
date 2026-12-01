@@ -6,6 +6,7 @@ use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CourseBundle\Entity\CAttendance;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -836,7 +837,9 @@ abstract class AbstractLink implements GradebookItem
     private static function getResourceClassForType(int $type): ?string
     {
         return match ($type) {
-            LINK_EXERCISE, LINK_HOTPOTATOES => CQuiz::class,
+            LINK_EXERCISE => CQuiz::class,
+            // A Hot Potatoes activity is a document resource (a ZIP), not a quiz.
+            LINK_HOTPOTATOES => CDocument::class,
             LINK_STUDENTPUBLICATION => CStudentPublication::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,

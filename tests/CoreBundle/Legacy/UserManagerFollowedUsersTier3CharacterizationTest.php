@@ -1,0 +1,486 @@
+<?php
+
+declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
+
+namespace Chamilo\Tests\CoreBundle\Legacy;
+
+use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\Tests\AbstractApiTest;
+use Chamilo\Tests\ChamiloTestTrait;
+use ChamiloSession;
+use Database;
+use Doctrine\DBAL\Connection;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use UserManager;
+
+/**
+ * Characterization of UserManager::getUsersFollowedByUser() (all relationship types, status filters, pagination,
+ * orderings, active / keyword / last-connection filters, access-URL scope) and of
+ * UserManager::get_info_gradebook_certificate().
+ *
+ * The expectations were recorded on the former raw-SQL implementation and must survive its migration to DQL.
+ */
+class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
+{
+    use ChamiloTestTrait;
+
+    private int $seq = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $httpSession = new HttpSession(new MockArraySessionStorage());
+        $request = new Request();
+        $request->setSession($httpSession);
+        self::getContainer()->get('request_stack')->push($request);
+        Container::setContainer(self::getContainer());
+        Container::setSession($httpSession);
+        Container::setRequest($request);
+        Database::setManager($this->getEntityManager());
+        Database::setConnection($this->getEntityManager()->getConnection());
+        $_GET = [];
+    }
+
+    protected function tearDown(): void
+    {
+        $_GET = [];
+        parent::tearDown();
+    }
+
+    private function conn(): Connection
+    {
+        return $this->getEntityManager()->getConnection();
+    }
+
+    private function fresh(): void
+    {
+        $this->getEntityManager()->clear();
+    }
+
+    private function rawUser(string $suffix, int $status = 5, string $first = '', string $last = ''): int
+    {
+        $name = 'fu_'.$suffix.'_'.getmypid().'_'.(++$this->seq);
+        $this->conn()->executeStatement(
+            'INSERT INTO user (username, username_canonical, email, email_canonical, firstname, lastname, locale,
+                password, timezone, locked, expired, credentials_expired, salt, roles, status, active, uuid,
+                mfa_enabled, created_at, updated_at, official_code)
+             VALUES (?, ?, ?, ?, ?, ?, \'en_US\', \'x\', \'UTC\', 0, 0, 0, \'x\', \'[]\', ?, 1,
+                UNHEX(REPLACE(UUID(), \'-\', \'\')), 0, NOW(), NOW(), \'\')',
+            [$name, $name, $name.'@example.com', $name.'@example.com', '' !== $first ? $first : 'First'.$suffix, '' !== $last ? $last : 'Last'.$suffix, $status]
+        );
+        $id = (int) $this->conn()->lastInsertId();
+        $this->conn()->executeStatement('INSERT INTO access_url_rel_user (access_url_id, user_id) VALUES (1, ?)', [$id]);
+
+        return $id;
+    }
+
+    private function link(int $followed, int $follower, int $type): void
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO user_rel_user (user_id, friend_user_id, relation_type, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())',
+            [$followed, $follower, $type]
+        );
+    }
+
+    private function rawSession(string $title, ?string $start = null, ?string $end = null, bool $url = true): int
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO session (title, nbr_courses, nbr_users, nbr_classes, visibility, status,
+                access_start_date, access_end_date, duration, session_category_id, position)
+             VALUES (?, 0, 0, 0, 1, 0, ?, ?, NULL, NULL, 0)',
+            ['fu_'.$title, $start, $end]
+        );
+        $id = (int) $this->conn()->lastInsertId();
+        if ($url) {
+            $this->conn()->executeStatement('INSERT INTO access_url_rel_session (session_id, access_url_id) VALUES (?, 1)', [$id]);
+        }
+
+        return $id;
+    }
+
+    private function sessionUser(int $sid, int $uid, int $relationType): void
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO session_rel_user (session_id, user_id, relation_type, duration, registered_at)
+             VALUES (?, ?, ?, 0, \'2020-01-01 00:00:00\')',
+            [$sid, $uid, $relationType]
+        );
+    }
+
+    private function sessionCourseUser(int $sid, int $cid, int $uid, int $status): void
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO session_rel_course_rel_user (user_id, session_id, c_id, status, visibility, legal_agreement, progress)
+             VALUES (?, ?, ?, ?, 1, 0, 0)',
+            [$uid, $sid, $cid, $status]
+        );
+    }
+
+    private function courseUser(int $uid, int $cid, int $status): void
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO course_rel_user (user_id, c_id, relation_type, status, is_tutor, sort, user_course_cat, legal_agreement, progress)
+             VALUES (?, ?, 0, ?, 0, 0, 0, 0, 0)',
+            [$uid, $cid, $status]
+        );
+    }
+
+    private function ids(array $list): array
+    {
+        $ids = array_map('intval', array_keys($list));
+        sort($ids);
+
+        return $ids;
+    }
+
+    private function sorted(array $ids): array
+    {
+        sort($ids);
+
+        return $ids;
+    }
+
+    // ----------------------------------------------------------- relation types
+
+    public function testStudentBossAndHrmRequestSeeOnlyTheirOwnRelationType(): void
+    {
+        $me = $this->rawUser('rt');
+        $boss = $this->rawUser('rtb');
+        $s1 = $this->rawUser('rts1');
+        $s2 = $this->rawUser('rts2');
+        $s3 = $this->rawUser('rts3');
+        $this->link($s1, $me, UserRelUser::USER_RELATION_TYPE_BOSS);
+        $this->link($s2, $me, UserRelUser::USER_RELATION_TYPE_HRM_REQUEST);
+        $this->link($s3, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->link($s3, $boss, UserRelUser::USER_RELATION_TYPE_BOSS);
+
+        $this->assertSame([$s1], $this->ids(UserManager::getUsersFollowedByUser($me, null, false, false, false, null, null, null, null, null, null, STUDENT_BOSS)));
+        $this->assertSame([$s2], $this->ids(UserManager::getUsersFollowedByUser($me, null, false, false, false, null, null, null, null, null, null, HRM_REQUEST)));
+        $this->assertSame([$s3], $this->ids(UserManager::getUsersFollowedByUser($me, null, false, false, false, null, null, null, null, null, null, DRH)));
+        // Without a status the friend filter is absent: any user holding any relation row (to anybody) is returned.
+        $any = $this->ids(UserManager::getUsersFollowedByUser($me));
+        foreach ([$s1, $s2, $s3] as $id) {
+            $this->assertContains($id, $any);
+        }
+        $this->assertNotContains($me, $any);
+        $this->assertNotContains($boss, $any);
+    }
+
+    public function testRowShapeKeyedByUserIdAndOnlyIdMode(): void
+    {
+        $me = $this->rawUser('sh');
+        $s1 = $this->rawUser('shs1');
+        $this->link($s1, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+
+        $rows = UserManager::getUsersFollowedByUser($me, null, false, false, false, null, null, null, null, null, null, DRH);
+        $this->assertSame([$s1], array_keys($rows));
+        $this->assertSame(
+            ['user_id', 'username', 'lastname', 'firstname', 'email'],
+            array_values(array_filter(array_keys($rows[$s1]), 'is_string'))
+        );
+        $this->assertEquals($s1, $rows[$s1]['user_id']);
+        $this->assertSame('Lastshs1', $rows[$s1]['lastname']);
+
+        $only = UserManager::getUsersFollowedByUser($me, null, true, false, false, null, null, null, null, null, null, DRH);
+        $this->assertSame([$s1], array_keys($only));
+        $this->assertSame(['user_id'], array_values(array_filter(array_keys($only[$s1]), 'is_string')));
+    }
+
+    public function testUserStatusActiveAndLastConnectionFilters(): void
+    {
+        $me = $this->rawUser('fl');
+        $stud = $this->rawUser('fls', STUDENT);
+        $teach = $this->rawUser('flt', COURSEMANAGER);
+        $inactive = $this->rawUser('fli', STUDENT);
+        $never = $this->rawUser('fln', STUDENT);
+        foreach ([$stud, $teach, $inactive, $never] as $id) {
+            $this->link($id, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        }
+        $this->conn()->executeStatement('UPDATE user SET active = 0 WHERE id = ?', [$inactive]);
+        $this->conn()->executeStatement('UPDATE user SET last_login = ? WHERE id IN (?, ?)', ['2020-01-01 00:00:00', $stud, $teach]);
+        $this->conn()->executeStatement('UPDATE user SET last_login = ? WHERE id = ?', ['2099-01-01 00:00:00', $inactive]);
+
+        $call = fn ($userStatus, $active = null, $last = null) => $this->ids(
+            UserManager::getUsersFollowedByUser($me, $userStatus, false, false, false, null, null, null, null, $active, $last, DRH)
+        );
+
+        $this->assertSame($this->sorted([$stud, $teach, $inactive, $never]), $call(null));
+        $this->assertSame($this->sorted([$stud, $inactive, $never]), $call(STUDENT));
+        $this->assertSame([$teach], $call(COURSEMANAGER));
+        $this->assertSame($this->sorted([$stud, $teach, $never]), $call(null, 1));
+        $this->assertSame([$inactive], $call(null, 0));
+        // last_login <= date, or never connected.
+        $this->assertSame($this->sorted([$stud, $teach, $never]), $call(null, null, '2030-01-01 00:00:00'));
+        $this->assertSame([$never], $call(null, null, '2010-01-01 00:00:00'));
+    }
+
+    public function testKeywordMatchesAnyFieldAndFullNameInBothOrders(): void
+    {
+        $me = $this->rawUser('kw');
+        $a = $this->rawUser('kwa', 5, 'Zelda', 'Quillfeather');
+        $b = $this->rawUser('kwb', 5, 'Other', 'Person');
+        $this->link($a, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->link($b, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->conn()->executeStatement('UPDATE user SET official_code = ? WHERE id = ?', ['FUOFF77', $b]);
+
+        $k = fn (string $kw) => $this->ids(UserManager::getUsersFollowedByUser($me, null, false, false, false, null, null, null, null, null, null, DRH, $kw));
+
+        $this->assertSame([$a], $k('Zelda'));
+        $this->assertSame([$a], $k('quillfea'));
+        $this->assertSame([$a], $k('Zelda Quill'), 'firstname + lastname');
+        $this->assertSame([$a], $k('Quillfeather Zelda'), 'lastname + firstname');
+        $this->assertSame([$a], $k('Zel Quil'), 'parts joined by a wildcard');
+        $this->assertSame([$b], $k('FUOFF77'), 'official code');
+        $this->assertSame([$b], $k($this->conn()->fetchOne('SELECT username FROM user WHERE id = ?', [$b])));
+        $this->assertSame([], $k('nomatchatall'));
+        $this->assertSame([$a], $k("  Zelda  "), 'trimmed');
+        $this->assertSame([], $k("Zelda'; DROP TABLE user; --"));
+    }
+
+    public function testOrderingPaginationAndCount(): void
+    {
+        $me = $this->rawUser('op');
+        $c = $this->rawUser('opc', 5, 'Anna', 'Cole');
+        $a = $this->rawUser('opa', 5, 'Carl', 'Abel');
+        $b = $this->rawUser('opb', 5, 'Bert', 'Bell');
+        foreach ([$c, $a, $b] as $id) {
+            $this->link($id, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        }
+        $f = fn (...$extra) => array_keys(UserManager::getUsersFollowedByUser($me, null, false, false, false, ...$extra));
+
+        $this->assertSame([$c, $b, $a], $f(null, null, null, null, null, null, DRH), 'default (western name order): firstname, lastname');
+        $this->assertSame([$c, $b, $a], $f(null, null, 'lastname', 'desc', null, null, DRH));
+        $this->assertSame([$c, $b, $a], $f(null, null, 'firstname', 'asc', null, null, DRH));
+        $this->assertSame([$a, $b, $c], $f(null, null, 'u.lastname', 'ASC', null, null, DRH), 'the u. prefix is stripped');
+        $this->assertSame([$b, $a, $c], $f(null, null, 'user_id', 'desc', null, null, DRH));
+        $this->assertSame([$b], $f(1, 1, 'lastname', 'asc', null, null, DRH), 'offset 1, one row');
+        $this->assertSame([$a, $b], $f(0, 2, 'lastname', 'asc', null, null, DRH));
+        $this->assertSame([$c], $f(2, 5, 'lastname', 'asc', null, null, DRH));
+        $this->assertSame([], $f(5, 5, 'lastname', 'asc', null, null, DRH));
+        // A direction that is not asc/desc falls back to the default order.
+        $this->assertSame([$c, $b, $a], $f(null, null, 'lastname', 'sideways', null, null, DRH));
+
+        $this->assertEquals(3, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH));
+        $this->assertEquals(1, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH, 'Anna'));
+        $this->assertEquals(0, UserManager::getUsersFollowedByUser($this->rawUser('opn'), null, false, false, true, null, null, null, null, null, null, DRH));
+    }
+
+    public function testAccessUrlScope(): void
+    {
+        $me = $this->rawUser('au');
+        $in = $this->rawUser('aui');
+        $out = $this->rawUser('auo');
+        $this->link($in, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->link($out, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->conn()->executeStatement(
+            'INSERT INTO access_url (url, active, description, created_by, lft, rgt, lvl) VALUES (?, 1, \'\', 1, 1, 2, 0)',
+            ['http://fu-second-url.invalid/']
+        );
+        $second = (int) $this->conn()->lastInsertId();
+        $this->conn()->executeStatement('UPDATE access_url_rel_user SET access_url_id = ? WHERE user_id = ?', [$second, $out]);
+        $this->fresh();
+
+        $this->assertSame([$in], $this->ids(UserManager::getUsersFollowedByUser($me, null, false, false, false, null, null, null, null, null, null, DRH)));
+        $this->assertEquals(1, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH));
+    }
+
+    // ------------------------------------------------------ teacher (COURSEMANAGER)
+
+    public function testTeacherSeesRrhhUsersGeneralCoachSessionsCourseCoachSessionsAndOwnCourses(): void
+    {
+        $t = $this->rawUser('tc', COURSEMANAGER);
+        $rrhh = $this->rawUser('tcr');
+        $gcUser = $this->rawUser('tcg');
+        $ccUser = $this->rawUser('tcc');
+        $courseMate = $this->rawUser('tcm');
+        $stranger = $this->rawUser('tcx');
+        $otherSessionUser = $this->rawUser('tco');
+        $noUrlUser = $this->rawUser('tcn');
+
+        $this->link($rrhh, $t, UserRelUser::USER_RELATION_TYPE_RRHH);
+
+        $gcSession = $this->rawSession('tcg');
+        $this->sessionUser($gcSession, $t, SessionEntity::GENERAL_COACH);
+        $this->sessionUser($gcSession, $gcUser, SessionEntity::STUDENT);
+
+        $ccSession = $this->rawSession('tcc');
+        $this->sessionCourseUser($ccSession, 1, $t, SessionEntity::COURSE_COACH);
+        $this->sessionUser($ccSession, $ccUser, SessionEntity::STUDENT);
+
+        $other = $this->rawSession('tco');
+        $this->sessionUser($other, $otherSessionUser, SessionEntity::STUDENT);
+
+        $noUrl = $this->rawSession('tcn', null, null, false);
+        $this->sessionUser($noUrl, $t, SessionEntity::GENERAL_COACH);
+        $this->sessionUser($noUrl, $noUrlUser, SessionEntity::STUDENT);
+
+        $this->courseUser($t, 2, COURSEMANAGER);
+        $this->courseUser($courseMate, 2, STUDENT);
+        $this->courseUser($stranger, 1, STUDENT);
+
+        $got = $this->ids(UserManager::getUsersFollowedByUser($t, null, false, false, false, null, null, null, null, null, null, COURSEMANAGER));
+        foreach ([$rrhh, $gcUser, $ccUser, $courseMate] as $id) {
+            $this->assertContains($id, $got);
+        }
+        foreach ([$stranger, $otherSessionUser, $noUrlUser] as $id) {
+            $this->assertNotContains($id, $got);
+        }
+        // The teacher is a member of their own session/course rows: listed too.
+        $this->assertContains($t, $got);
+
+        $count = UserManager::getUsersFollowedByUser($t, null, false, false, true, null, null, null, null, null, null, COURSEMANAGER);
+        $this->assertEquals(\count($got), $count, 'DISTINCT across the three branches');
+
+        // User status and active filters apply to every branch.
+        $students = $this->ids(UserManager::getUsersFollowedByUser($t, STUDENT, false, false, false, null, null, null, null, null, null, COURSEMANAGER));
+        $this->assertSame($this->sorted([$rrhh, $gcUser, $ccUser, $courseMate]), $students);
+        $this->conn()->executeStatement('UPDATE user SET active = 0 WHERE id IN (?, ?)', [$gcUser, $courseMate]);
+        $act = $this->ids(UserManager::getUsersFollowedByUser($t, STUDENT, false, false, false, null, null, null, null, 1, null, COURSEMANAGER));
+        $this->assertSame($this->sorted([$rrhh, $ccUser]), $act);
+        $kw = $this->ids(UserManager::getUsersFollowedByUser($t, null, false, false, false, null, null, null, null, null, null, COURSEMANAGER, 'Lasttcc'));
+        $this->assertSame([$ccUser], $kw);
+
+        $paged = UserManager::getUsersFollowedByUser($t, STUDENT, false, false, false, 0, 2, 'user_id', 'asc', null, null, COURSEMANAGER);
+        $this->assertCount(2, $paged);
+    }
+
+    public function testTeacherSessionVisibilityWindowOnlyAppliesToCourseCoachBranch(): void
+    {
+        $t = $this->rawUser('sv', COURSEMANAGER);
+        $now = $this->rawUser('svn');
+        $past = $this->rawUser('svp');
+        $future = $this->rawUser('svf');
+        $open = $this->rawUser('svo');
+        $gcPast = $this->rawUser('svg');
+
+        $make = function (int $user, ?string $start, ?string $end, int $role = SessionEntity::COURSE_COACH) use ($t): void {
+            $s = $this->rawSession('sv'.$user, $start, $end);
+            if (SessionEntity::COURSE_COACH === $role) {
+                $this->sessionCourseUser($s, 1, $t, SessionEntity::COURSE_COACH);
+            } else {
+                $this->sessionUser($s, $t, SessionEntity::GENERAL_COACH);
+            }
+            $this->sessionUser($s, $user, SessionEntity::STUDENT);
+        };
+        $make($now, '2000-01-01 00:00:00', '2099-01-01 00:00:00');
+        $make($past, '2001-01-01 00:00:00', '2002-01-01 00:00:00');
+        $make($future, '2090-01-01 00:00:00', '2091-01-01 00:00:00');
+        $make($open, null, null);
+        $make($gcPast, '2001-01-01 00:00:00', '2002-01-01 00:00:00', SessionEntity::GENERAL_COACH);
+
+        $all = $this->ids(UserManager::getUsersFollowedByUser($t, null, false, false, false, null, null, null, null, null, null, COURSEMANAGER, null, false));
+        foreach ([$now, $past, $future, $open, $gcPast] as $id) {
+            $this->assertContains($id, $all);
+        }
+
+        $visible = $this->ids(UserManager::getUsersFollowedByUser($t, null, false, false, false, null, null, null, null, null, null, COURSEMANAGER, null, true));
+        $this->assertContains($now, $visible);
+        $this->assertContains($open, $visible);
+        $this->assertContains($gcPast, $visible, 'The general-coach branch ignores the date window.');
+        $this->assertNotContains($past, $visible);
+        $this->assertNotContains($future, $visible);
+    }
+
+    public function testTeacherCourseCoachBranchRequiresCourseCoachStatus(): void
+    {
+        $t = $this->rawUser('cs', COURSEMANAGER);
+        $u = $this->rawUser('csu');
+        $s = $this->rawSession('cs');
+        $this->sessionCourseUser($s, 1, $t, 0); // plain student status, not coach
+        $this->sessionUser($s, $u, SessionEntity::STUDENT);
+
+        $this->assertNotContains($u, $this->ids(UserManager::getUsersFollowedByUser($t, null, false, false, false, null, null, null, null, null, null, COURSEMANAGER)));
+    }
+
+    // ------------------------------------------------------------- $getSql mode
+
+    public function testGetSqlModeReturnsAnSqlString(): void
+    {
+        $me = $this->rawUser('gs');
+        $s1 = $this->rawUser('gss1');
+        $this->link($s1, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+
+        $sql = UserManager::getUsersFollowedByUser($me, null, true, true, false, null, null, null, null, null, null, DRH);
+        $this->assertIsString($sql);
+        $this->assertStringContainsString('user_id', $sql);
+        $this->assertSame([$s1], array_map(static fn ($r) => (int) $r['user_id'], $this->conn()->fetchAllAssociative($sql)));
+    }
+
+    // ------------------------------------------------ get_info_gradebook_certificate
+
+    private function gradebookCategory(int $courseId, ?int $sessionId): int
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO gradebook_category (title, c_id, session_id, weight, visible, locked, certif_min_score, generate_certificates, is_requirement, depends, minimum_to_validate, gradebooks_to_validate_in_dependence, allow_skills_by_subcategory)
+             VALUES (?, ?, ?, 100, 1, 0, 0, 0, 0, 0, 0, 0, 0)',
+            ['fu_cat', $courseId, $sessionId]
+        );
+
+        return (int) $this->conn()->lastInsertId();
+    }
+
+    private function certificate(int $catId, int $userId, float $score): void
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO gradebook_certificate (cat_id, user_id, score_certificate, created_at, path_certificate) VALUES (?, ?, ?, NOW(), \'p\')',
+            [$catId, $userId, $score]
+        );
+    }
+
+    public function testGradebookCertificateIsFoundByCourseSessionAndUser(): void
+    {
+        $u = $this->rawUser('gc');
+        $other = $this->rawUser('gco');
+        $cat = $this->gradebookCategory(1, null);
+        $this->certificate($cat, $u, 55);
+        $this->fresh();
+
+        $info = UserManager::get_info_gradebook_certificate(['real_id' => 1], 0, $u);
+        $this->assertIsArray($info);
+        $this->assertEquals($cat, $info['cat_id']);
+        $this->assertEquals($u, $info['user_id']);
+        $this->assertEquals(55, $info['score_certificate']);
+        $this->assertArrayHasKey('grade', $info);
+
+        $this->assertFalse(UserManager::get_info_gradebook_certificate(['real_id' => 1], 0, $other), 'other user');
+        $this->assertFalse(UserManager::get_info_gradebook_certificate(['real_id' => 2], 0, $u), 'other course');
+        $this->assertFalse(UserManager::get_info_gradebook_certificate(['real_id' => 1], 99999, $u), 'session without category');
+    }
+
+    public function testGradebookCertificateSessionCategoryIsDistinctFromBaseCourseOne(): void
+    {
+        $u = $this->rawUser('gs2');
+        $s = $this->rawSession('gs2');
+        $base = $this->gradebookCategory(1, null);
+        $inSession = $this->gradebookCategory(1, $s);
+        $this->certificate($inSession, $u, 70);
+        $this->fresh();
+
+        $this->assertFalse(UserManager::get_info_gradebook_certificate(['real_id' => 1], 0, $u), 'base category has no certificate');
+        $info = UserManager::get_info_gradebook_certificate(['real_id' => 1], $s, $u);
+        $this->assertEquals($inSession, $info['cat_id']);
+        $this->assertNotEquals($base, $info['cat_id']);
+    }
+
+    public function testGradebookCertificateBaseCourseTreatsEmptyAndNullSessionAlike(): void
+    {
+        $u = $this->rawUser('gz');
+        $cat = $this->gradebookCategory(2, null);
+        $this->certificate($cat, $u, 40);
+        $this->fresh();
+
+        $info = UserManager::get_info_gradebook_certificate(['real_id' => 2], 0, $u);
+        $this->assertEquals($cat, $info['cat_id']);
+        $info = UserManager::get_info_gradebook_certificate(['real_id' => 2], null, $u);
+        $this->assertEquals($cat, $info['cat_id']);
+    }
+}

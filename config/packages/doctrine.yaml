@@ -23,6 +23,8 @@ doctrine:
         charset: utf8mb4
         options:
             1002: "SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))"
+            # PDO::MYSQL_ATTR_MULTI_STATEMENTS: one statement per query, so an SQL injection cannot stack writes.
+            1013: false
         default_table_options:
             charset: utf8mb4
             collate: utf8mb4_unicode_ci

@@ -44096,3 +44096,39 @@ msgstr ""
 
 msgid "Some announcement deliveries need review."
 msgstr ""
+
+msgid "Allow multiple files per submission"
+msgstr ""
+
+msgid "Maximum number of submissions"
+msgstr ""
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr ""
+
+msgid "Submissions used: {0} of {1}"
+msgstr ""
+
+msgid "You have reached the maximum number of submissions."
+msgstr ""
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr ""
+
+msgid "The file upload failed."
+msgstr ""
+
+msgid "File type not allowed."
+msgstr ""
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr ""
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr ""
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr ""
+
+msgid "The submission archive could not be created."
+msgstr ""

@@ -1423,6 +1423,8 @@ class CourseBuilder
 
             if ($assignment instanceof CStudentPublicationAssignment) {
                 $params['enable_qualification'] = (bool) ($assignment->getEnableQualification() ?? false);
+                $params['allow_multiple_files'] = $assignment->getAllowMultipleFiles();
+                $params['max_submissions'] = $assignment->getMaxSubmissions();
 
                 $expiresOn = $assignment->getExpiresOn();
                 $endsOn = $assignment->getEndsOn();

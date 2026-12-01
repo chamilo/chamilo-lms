@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionCoachAccess;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -184,7 +185,8 @@ class StudentPublicationController extends AbstractController
         SerializerInterface $serializer,
         CStudentPublicationRepository $repo,
         Security $security,
-        MobileAssignmentSubmissionAccess $submissionAccess
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        AssignmentSubmissionLimit $submissionLimit,
     ): JsonResponse {
         /** @var User $user */
         $user = $security->getUser();
@@ -290,6 +292,7 @@ class StudentPublicationController extends AbstractController
         return new JsonResponse([
             'hydra:member' => $data,
             'hydra:totalItems' => $total,
+            'submissionCount' => $submissionLimit->count($assignment, (int) $user->getId()),
         ]);
     }
 

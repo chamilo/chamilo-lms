@@ -5319,6 +5319,26 @@ Then("the GH1712 announcement controls should match the available recipients", a
   )
 })
 
+// Not ported — new, for admin/userRemoteService.feature. A learner must be refused a page that only the
+// administration screen links to (the iframe page of a service reserved to teachers), and its id comes
+// from the row the scenario just created: remember the href as the administrator sees it, then open it
+// as another user. The value survives across scenarios because the suite runs one file at a time.
+let rememberedLinkHref: string | null = null
+
+When("I remember the link {string} in the row for {string}", async ({ page }, selector: string, rowText: string) => {
+  const row = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) })
+  const href = await row.locator(selector).first().getAttribute("href")
+  expect(href, `The row for "${rowText}" must have a link matching ${selector}`).toBeTruthy()
+  rememberedLinkHref = href
+})
+
+Given("I am on the remembered link", async ({ page }) => {
+  if (!rememberedLinkHref) {
+    throw new Error('No link remembered — run "I remember the link ... in the row for ..." first.')
+  }
+  await gotoReliably(page, rememberedLinkHref)
+})
+
 // Not ported — new, for skill.feature. Skill ids are never stable (the platform ships a Root skill,
 // other features create skills, earlier runs leave theirs behind), so the scenarios address a skill
 // by title: this remembers the id of the NEWEST skill with exactly that title (the one the running

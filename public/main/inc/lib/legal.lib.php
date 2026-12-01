@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Controller\LegalAgreementController;
@@ -17,7 +15,12 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  */
 class LegalManager
 {
-    public function __construct() {}
+    /**
+     * Constructor.
+     */
+    public function __construct()
+    {
+    }
 
     /**
      * Add a new Term and Condition.
@@ -83,8 +86,7 @@ class LegalManager
             self::updateExtraFields($id, $extraFieldValuesToSave);
 
             return $id;
-        }
-        if ($last['type'] != $type && $language == $last['language_id']) {
+        } elseif ($last['type'] != $type && $language == $last['language_id']) {
             // Update
             $id = $last['id'];
             $params = [
@@ -122,7 +124,7 @@ class LegalManager
     /**
      * @param int $id
      */
-    public static function delete($id): void
+    public static function delete($id)
     {
         /*
         $legalTable = Database::get_main_table(TABLE_MAIN_LEGAL);
@@ -147,8 +149,7 @@ class LegalManager
             ->setMaxResults(1)
             ->setParameter('language', (int) $language)
             ->getQuery()
-            ->getArrayResult()
-        ;
+            ->getArrayResult();
 
         if (count($rows) > 0) {
             return (int) $rows[0]['version'];
@@ -186,8 +187,7 @@ class LegalManager
             ->setMaxResults(1)
             ->setParameter('language', (int) $language)
             ->getQuery()
-            ->getArrayResult()
-        ;
+            ->getArrayResult();
         $result = $rows[0] ?? false;
 
         if (isset($result['content'])) {
@@ -222,8 +222,7 @@ class LegalManager
             ->setParameter('language', $language)
             ->setParameter('version', $version)
             ->getQuery()
-            ->getArrayResult()
-        ;
+            ->getArrayResult();
 
         return count($rows) > 0;
     }
@@ -267,8 +266,7 @@ class LegalManager
             ->setMaxResults(1)
             ->setParameter('language', (int) $language)
             ->getQuery()
-            ->getArrayResult()
-        ;
+            ->getArrayResult();
         if (count($rows) > 0) {
             $version = explode(':', (string) $rows[0]['version']);
 
@@ -288,7 +286,6 @@ class LegalManager
     public static function show_last_condition($term_preview)
     {
         $preview = '';
-
         switch ($term_preview['type']) {
             case 0:
                 if (!empty($term_preview['content'])) {
@@ -297,9 +294,7 @@ class LegalManager
                     </div>';
                 }
                 $preview .= get_lang('By clicking on \'Register\' below you are agreeing to the Terms and Conditions');
-
                 break;
-
                 // Page link
             case 1:
                 $preview = '<fieldset>
@@ -312,9 +307,7 @@ class LegalManager
                 </label>
                 </div>
                 </fieldset>';
-
                 break;
-
             default:
                 break;
         }
@@ -351,8 +344,7 @@ class LegalManager
             ->setFirstResult($from)
             ->setMaxResults($number_of_items)
             ->getQuery()
-            ->getArrayResult()
-        ;
+            ->getArrayResult();
 
         $legals = [];
         foreach ($rows as $row) {
@@ -385,8 +377,7 @@ class LegalManager
         return (int) self::legalQueryBuilder()
             ->select('COUNT(l.id)')
             ->getQuery()
-            ->getSingleScalarResult()
-        ;
+            ->getSingleScalarResult();
     }
 
     /**
@@ -408,25 +399,24 @@ class LegalManager
             ->setParameter('id', (int) $legal_id)
             ->setParameter('language', (int) $language_id)
             ->getQuery()
-            ->getArrayResult()
-        ;
+            ->getArrayResult();
 
         return count($rows) > 0 ? $rows[0]['type'] : null;
     }
 
     /**
-     * Send a message to a student with the legal terms link to validate.
+     * Send a message to a student with the legal terms link to validate
      *
-     * @param int $userId  The user to send legal terms to
+     * @param int $userId The user to send legal terms to
      * @param int $coachId The user who sends the legal terms
      */
-    public static function sendLegal(int $userId, int $coachId): void
+    public static function sendLegal(int $userId, int $coachId)
     {
         $subject = get_lang('Your terms and conditions are ready to be signed');
         $studentDetails = api_get_user_info($userId);
-        $coachDetails = api_get_user_info($coachId);
-        $link = trim(api_get_setting('course_validation_terms_and_conditions_url'));
-        $completeLink = '<a href="'.$link.'">'.$link.'</a>';
+        $coachDetails   = api_get_user_info($coachId);
+        $link           = trim(api_get_setting('course_validation_terms_and_conditions_url'));
+        $completeLink   = '<a href="'.$link.'">'.$link.'</a>';
 
         $content = sprintf(
             get_lang('Hello %s,<br />Your tutor sent you your terms and conditions. You can sign it following this URL: %s<br /><br />%s'),
@@ -438,28 +428,28 @@ class LegalManager
 
         $extraFieldValue = new ExtraFieldValue('user');
         $value = $extraFieldValue->get_values_by_handler_and_field_variable($userId, 'termactivated');
-        if (false === $value || 1 !== (int) ($value['value'] ?? 0)) {
+        if ($value === false || (int)($value['value'] ?? 0) !== 1) {
             $extraFieldInfo = $extraFieldValue->getExtraField()->get_handler_field_info_by_field_variable('termactivated');
             if ($extraFieldInfo) {
                 $extraFieldValue->save([
-                    'item_id' => $userId,
-                    'field_id' => $extraFieldInfo['id'],
+                    'item_id'     => $userId,
+                    'field_id'    => $extraFieldInfo['id'],
                     'field_value' => 1,
-                    'comment' => '',
+                    'comment'     => '',
                 ]);
             }
         }
 
-        $enforceProfileCompleted = 'true' === api_get_setting('profile.show_terms_if_profile_completed');
+        $enforceProfileCompleted = api_get_setting('profile.show_terms_if_profile_completed') === 'true';
 
         if ($enforceProfileCompleted) {
             $allValues = $extraFieldValue->getAllValuesByItem($userId);
             $justTermResults = [];
             foreach ($allValues as $row) {
                 $var = $row['field_variable'] ?? $row['variable'] ?? null;
-                if (null !== $var && str_starts_with($var, 'terms_')) {
+                if ($var !== null && str_starts_with($var, 'terms_')) {
                     $val = $row['value'] ?? null;
-                    $justTermResults[$var] = !empty($val) && '0' !== $val;
+                    $justTermResults[$var] = !empty($val) && $val !== '0';
                 }
             }
 
@@ -475,8 +465,7 @@ class LegalManager
                 ->setParameter('completed', (bool) $profileCompleted)
                 ->setParameter('id', $userId)
                 ->getQuery()
-                ->execute()
-            ;
+                ->execute();
 
             ChamiloSession::write('profile_completed_result', $justTermResults);
         }
@@ -485,7 +474,7 @@ class LegalManager
     /**
      * @param int $userId
      */
-    public static function deleteLegal($userId): void
+    public static function deleteLegal($userId)
     {
         $extraFieldValue = new ExtraFieldValue('user');
         $value = $extraFieldValue->get_values_by_handler_and_field_variable($userId, 'legal_accept');
@@ -513,16 +502,15 @@ class LegalManager
         $action = Container::getRouter()->generate($route, ['userId' => $userId]);
         $token = Container::$container->get(CsrfTokenManagerInterface::class)
             ->getToken(LegalAgreementController::CSRF_INTENT)
-            ->getValue()
-        ;
+            ->getValue();
 
         $label = $accepted ? get_lang('Delete legal agreement') : get_lang('Send legal agreement');
         $class = trim(($accepted ? 'btn btn--danger ' : 'btn btn--primary ').$sizeClass);
 
-        return '<form method="post" action="'.htmlspecialchars($action, \ENT_QUOTES).'" style="display:inline">'
-            .'<input type="hidden" name="_token" value="'.htmlspecialchars($token, \ENT_QUOTES).'">'
-            .'<input type="hidden" name="returnTo" value="'.htmlspecialchars($returnTo, \ENT_QUOTES).'">'
-            .'<button type="submit" class="'.$class.'">'.htmlspecialchars($label, \ENT_QUOTES).'</button>'
+        return '<form method="post" action="'.htmlspecialchars($action, ENT_QUOTES).'" style="display:inline">'
+            .'<input type="hidden" name="_token" value="'.htmlspecialchars($token, ENT_QUOTES).'">'
+            .'<input type="hidden" name="returnTo" value="'.htmlspecialchars($returnTo, ENT_QUOTES).'">'
+            .'<button type="submit" class="'.$class.'">'.htmlspecialchars($label, ENT_QUOTES).'</button>'
             .'</form>';
     }
 

@@ -303,6 +303,76 @@ final class TrackingTier3C7CharacterizationTest extends KernelTestCase
     }
 
     // ------------------------------------------------------------------
+    // getAverageStudentScore
+    // ------------------------------------------------------------------
+
+    public function testAverageScoreFiltersByLearningPathAndByStudents(): void
+    {
+        $a = $this->user();
+        $b = $this->user();
+        $lp1 = $this->lp();
+        $lp2 = $this->lp();
+        $item1 = $this->lpItem($lp1, 'sco', 10);
+        $item2 = $this->lpItem($lp2, 'quiz', 20);
+        // A 'document' item never counts.
+        $doc = $this->lpItem($lp1, 'document', 100);
+        foreach ([[$a, 5, 20], [$b, 9, 10]] as [$user, $score1, $score2]) {
+            $v1 = $this->lpView($user, $lp1, null);
+            $this->lpItemView($item1, $v1, $score1);
+            $this->lpItemView($doc, $v1, 100);
+            $this->lpItemView($item2, $this->lpView($user, $lp2, null), $score2);
+        }
+        $code = api_get_course_info_by_id(self::COURSE)['code'];
+
+        $this->assertEqualsWithDelta(50.0, Tracking::getAverageStudentScore($a, $code, [$lp1]), 0.0001);
+        $this->assertEqualsWithDelta(100.0, Tracking::getAverageStudentScore($a, $code, [$lp2]), 0.0001);
+        // No LP filter: both LPs, (5 + 20) / (10 + 20).
+        $this->assertEqualsWithDelta(83.3333, Tracking::getAverageStudentScore($a, $code), 0.001);
+        $this->assertEqualsWithDelta(83.3333, Tracking::getAverageStudentScore($a, $code, [$lp1, $lp2]), 0.001);
+        // Several students add up: (5 + 9) / (10 + 10).
+        $this->assertEqualsWithDelta(70.0, Tracking::getAverageStudentScore([$a, $b], $code, [$lp1]), 0.0001);
+        $this->assertEqualsWithDelta(90.0, Tracking::getAverageStudentScore($b, $code, [$lp1]), 0.0001);
+        // Nobody, or nothing tracked in the LP.
+        $this->assertSame(0, Tracking::getAverageStudentScore($this->user(), $code, [$lp1]));
+        $this->assertSame(0, Tracking::getAverageStudentScore($a, $code, [$this->lp()]));
+    }
+
+    public function testAverageScoreSessionFilterAndTheNullSafeGroupingOfTheBestAttempt(): void
+    {
+        $u = $this->user();
+        $lp = $this->lp();
+        $item = $this->lpItem($lp, 'sco', 10);
+        $code = api_get_course_info_by_id(self::COURSE)['code'];
+        $s1 = $this->session();
+        $s2 = $this->session();
+        // Three views of the same item: no session (NULL) and two sessions. The best attempt is chosen inside each
+        // session group, NULL being a group of its own (the null-safe comparison), so all three count.
+        $this->lpItemView($item, $this->lpView($u, $lp, null), 3);
+        $this->lpItemView($item, $this->lpView($u, $lp, $s1), 9);
+        $this->lpItemView($item, $this->lpView($u, $lp, $s2), 6);
+
+        $this->assertEqualsWithDelta(90.0, Tracking::getAverageStudentScore($u, $code, [$lp], $s1), 0.0001);
+        $this->assertEqualsWithDelta(60.0, Tracking::getAverageStudentScore($u, $code, [$lp], $s2), 0.0001);
+        // 0 = "not filtered": every view, (3 + 9 + 6) / 30.
+        $this->assertEqualsWithDelta(60.0, Tracking::getAverageStudentScore($u, $code, [$lp], 0), 0.0001);
+        $this->assertSame(0, Tracking::getAverageStudentScore($u, $code, [$lp], $s2 + 1000));
+    }
+
+    public function testAverageScoreBestAttemptPicksTheLatestWhenScoresTie(): void
+    {
+        $u = $this->user();
+        $lp = $this->lp();
+        $item = $this->lpItem($lp, 'sco', 10);
+        $view = $this->lpView($u, $lp, null);
+        $this->lpItemView($item, $view, 7, 1);
+        $this->lpItemView($item, $view, 7, 3);
+        $this->lpItemView($item, $view, 2, 5);
+
+        // One value for the item: the best score (7), never the sum of the tries.
+        $this->assertEqualsWithDelta(70.0, Tracking::getAverageStudentScore($u, api_get_course_info_by_id(self::COURSE)['code'], [$lp]), 0.0001);
+    }
+
+    // ------------------------------------------------------------------
     // Fixtures
     // ------------------------------------------------------------------
 
@@ -319,6 +389,57 @@ final class TrackingTier3C7CharacterizationTest extends KernelTestCase
         );
 
         return (int) $this->conn->lastInsertId();
+    }
+
+    private function session(): int
+    {
+        $this->conn->executeStatement(
+            'INSERT INTO session (title, nbr_courses, nbr_users, nbr_classes, visibility, status) VALUES (?, 0, 0, 0, 1, 0)',
+            ['c7_session_'.(++$this->seq)]
+        );
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    private function lp(): int
+    {
+        $this->conn->executeStatement(
+            "INSERT INTO c_lp (lp_type, title, path, force_commit, content_maker, content_license, js_lib, debug, theme, author,
+                prerequisite, hide_toc_frame, seriousgame_mode, autolaunch, max_attempts, subscribe_users, created_on, modified_on)
+             VALUES (1, 'c7_lp', '', 0, '', '', '', 0, '', '', 0, 0, 0, 0, 0, 0, '2001-01-01 00:00:00', '2001-01-01 00:00:00')"
+        );
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    private function lpItem(int $lpId, string $type, int $maxScore): int
+    {
+        $this->conn->executeStatement(
+            "INSERT INTO c_lp_item (lp_id, title, item_type, ref, path, min_score, max_score, display_order, launch_data, lvl)
+             VALUES (?, 'c7_item', ?, '', '', 0, ?, 1, '', 1)",
+            [$lpId, $type, $maxScore]
+        );
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    private function lpView(int $userId, int $lpId, ?int $sessionId): int
+    {
+        $this->conn->executeStatement(
+            'INSERT INTO c_lp_view (user_id, lp_id, c_id, session_id, view_count, last_item, progress) VALUES (?, ?, ?, ?, 1, 0, 50)',
+            [$userId, $lpId, self::COURSE, $sessionId]
+        );
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    private function lpItemView(int $itemId, int $viewId, float $score, int $viewCount = 1): void
+    {
+        $this->conn->executeStatement(
+            "INSERT INTO c_lp_item_view (lp_item_id, lp_view_id, view_count, start_time, total_time, score, status)
+             VALUES (?, ?, ?, 1000000, 10, ?, 'completed')",
+            [$itemId, $viewId, $viewCount, $score]
+        );
     }
 
     private function login(int $userId, string $in, ?string $out, ?int $urlId = null): void

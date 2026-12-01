@@ -3346,11 +3346,9 @@ class Tracking
             return 0;
         }
 
-        $conditions = [];
         if (!empty($course_code)) {
             $course = api_get_course_info($course_code);
             $courseId = $course['real_id'];
-            //$conditions[] = " lp.c_id = $courseId";
         }
 
         // Get course tables names
@@ -3359,57 +3357,52 @@ class Tracking
         $lp_view_table = Database::get_course_table(TABLE_LP_VIEW);
         $lp_item_view_table = Database::get_course_table(TABLE_LP_ITEM_VIEW);
 
+        // Only the BEST attempt of each item per learner and session is counted, never every attempt.
+        $bestAttemptSql = self::dbalQueryBuilder()
+            ->select('best_iv.iid')
+            ->from($lp_item_view_table, 'best_iv')
+            ->innerJoin('best_iv', $lp_view_table, 'best_view', 'best_view.iid = best_iv.lp_view_id')
+            ->where('best_iv.lp_item_id = lp_i.iid')
+            ->andWhere('best_view.user_id = lp_view.user_id')
+            ->andWhere('(best_view.session_id = lp_view.session_id OR (best_view.session_id IS NULL AND lp_view.session_id IS NULL))')
+            ->orderBy('best_iv.score', 'DESC')
+            ->addOrderBy('best_iv.view_count', 'DESC')
+            ->addOrderBy('best_iv.iid', 'DESC')
+            ->setMaxResults(1)
+            ->getSQL();
+
+        $qb = self::dbalQueryBuilder()
+            ->select('SUM(lp_iv.score) AS sum_score', 'SUM(lp_i.max_score) AS sum_max_score')
+            ->from($lp_table, 'lp')
+            ->innerJoin('lp', $lp_item_table, 'lp_i', 'lp.iid = lp_i.lp_id')
+            ->innerJoin('lp', $lp_view_table, 'lp_view', 'lp_view.lp_id = lp_i.lp_id')
+            ->innerJoin('lp_i', $lp_item_view_table, 'lp_iv', 'lp_i.iid = lp_iv.lp_item_id AND lp_iv.lp_view_id = lp_view.iid')
+            ->where("(lp_i.item_type = 'sco' OR lp_i.item_type = :quizType)")
+            ->setParameter('quizType', TOOL_QUIZ)
+            ->andWhere('lp_iv.iid = ('.$bestAttemptSql.')');
+
         // Compose a filter based on optional learning paths list given
         if (!empty($lp_ids) && count($lp_ids) > 0) {
-            $conditions[] = ' lp.iid IN ('.implode(',', $lp_ids).') ';
+            $qb->andWhere('lp.iid IN (:lpIds)')
+                ->setParameter('lpIds', array_map('intval', $lp_ids), ArrayParameterType::INTEGER);
         }
 
         // Compose a filter based on optional session id
         $sessionId = (int) $sessionId;
         if (!empty($sessionId)) {
-            $conditions[] = " lp_view.session_id = $sessionId ";
+            $qb->andWhere('lp_view.session_id = :sessionId')
+                ->setParameter('sessionId', $sessionId);
         }
 
         if (is_array($student_id)) {
-            $student_id = array_map('intval', $student_id);
-            $conditions[] = " lp_view.user_id IN (".implode(',', $student_id).") ";
+            $qb->andWhere('lp_view.user_id IN (:studentIds)')
+                ->setParameter('studentIds', array_map('intval', $student_id), ArrayParameterType::INTEGER);
         } else {
-            $student_id = (int) $student_id;
-            $conditions[] = " lp_view.user_id = $student_id ";
+            $qb->andWhere('lp_view.user_id = :studentId')
+                ->setParameter('studentId', (int) $student_id);
         }
 
-        $conditionsToString = implode(' AND ', $conditions);
-        // TODO(db-neutral): null-safe equality (<=>) and LIMIT inside the correlated subquery
-        $sql = "SELECT
-                    SUM(lp_iv.score) sum_score,
-                    SUM(lp_i.max_score) sum_max_score
-                FROM $lp_table as lp
-                INNER JOIN $lp_item_table as lp_i
-                ON lp.iid = lp_i.lp_id
-                INNER JOIN $lp_view_table as lp_view
-                ON lp_view.lp_id = lp_i.lp_id
-                INNER JOIN $lp_item_view_table as lp_iv
-                ON
-                    lp_i.iid = lp_iv.lp_item_id AND
-                    lp_iv.lp_view_id = lp_view.iid
-                WHERE (lp_i.item_type='sco' OR lp_i.item_type='".TOOL_QUIZ."') AND
-                $conditionsToString AND
-                lp_iv.iid = (
-                    -- only the BEST attempt of each item per learner and session is counted, never every attempt
-                    SELECT best_iv.iid
-                    FROM $lp_item_view_table AS best_iv
-                    INNER JOIN $lp_view_table AS best_view
-                    ON best_view.iid = best_iv.lp_view_id
-                    WHERE
-                        best_iv.lp_item_id = lp_i.iid AND
-                        best_view.user_id = lp_view.user_id AND
-                        best_view.session_id <=> lp_view.session_id
-                    ORDER BY best_iv.score DESC, best_iv.view_count DESC, best_iv.iid DESC
-                    LIMIT 1
-                )
-        ";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
+        $row = $qb->executeQuery()->fetchAssociative();
 
         if (empty($row['sum_max_score'])) {
             return 0;

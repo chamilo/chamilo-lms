@@ -247,6 +247,25 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame([], $k("Zelda'; DROP TABLE user; --"));
     }
 
+    public function testKeywordMatchesUsernameAndAddressIndependentlyOfTheNames(): void
+    {
+        $me = $this->rawUser('kx');
+        $byUsername = $this->rawUser('kxa', 5, 'Aaa', 'Bbb');
+        $byAddress = $this->rawUser('kxb', 5, 'Ccc', 'Ddd');
+        $byLastFirstParts = $this->rawUser('kxc', 5, 'Zelda', 'Quillfeather');
+        foreach ([$byUsername, $byAddress, $byLastFirstParts] as $id) {
+            $this->link($id, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        }
+        $this->conn()->executeStatement("UPDATE user SET username = 'fuuniqueusr77', email = 'x1@host.invalid' WHERE id = ?", [$byUsername]);
+        $this->conn()->executeStatement("UPDATE user SET username = 'fuplain88', email = 'fumailbox99@host.invalid' WHERE id = ?", [$byAddress]);
+
+        $k = fn (string $kw) => $this->ids(UserManager::getUsersFollowedByUser($me, null, false, false, false, null, null, null, null, null, null, DRH, $kw));
+
+        $this->assertSame([$byUsername], $k('uniqueusr'));
+        $this->assertSame([$byAddress], $k('mailbox99'));
+        $this->assertSame([$byLastFirstParts], $k('Quill Zel'), 'wildcard parts also match lastname then firstname');
+    }
+
     public function testOrderingPaginationAndCount(): void
     {
         $me = $this->rawUser('op');

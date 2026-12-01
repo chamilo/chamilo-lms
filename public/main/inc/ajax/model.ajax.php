@@ -348,6 +348,53 @@ function getReportGridOptions($sidx, $sord, int $start, int $limit): array
 }
 
 /**
+ * The conditions of the exam results grids (ExerciseLib::get_exam_results_data()) as structured values, no SQL: the
+ * search rules of the grid (see getUserGroupGridFilters()), the user of the toolbar (filter_by_user) and the group of
+ * the toolbar (group_id_in_toolbar, a group id: "group_all" is no filter).
+ *
+ * @return array<string, mixed>
+ */
+function getExamResultsGridConditions(): array
+{
+    [$rules, $groupOperator, $searchFilter] = getUserGroupGridFilters();
+    $conditions = [
+        'filters' => $rules,
+        'group_operator' => $groupOperator,
+        'search_filter' => $searchFilter,
+    ];
+    if (!empty($_GET['filter_by_user'])) {
+        $conditions['user_id'] = (int) $_GET['filter_by_user'];
+    }
+    if (!empty($_GET['group_id_in_toolbar'])) {
+        $conditions['group_id'] = (int) $_GET['group_id_in_toolbar'];
+    }
+
+    return $conditions;
+}
+
+/**
+ * The conditions of the exam results report (my_space/exercise_category_report.php): the search rules of the grid, the
+ * attempts that are finished and, when given, those after the start date.
+ *
+ * @return array<string, mixed>
+ */
+function getExamResultsReportConditions(string $startDate): array
+{
+    [$rules, $groupOperator, $searchFilter] = getUserGroupGridFilters();
+    $conditions = [
+        'filters' => $rules,
+        'group_operator' => $groupOperator,
+        'search_filter' => $searchFilter,
+        'finished_only' => true,
+    ];
+    if ('' !== $startDate) {
+        $conditions['exe_date_after'] = $startDate;
+    }
+
+    return $conditions;
+}
+
+/**
  * The options of the sessions admin grid (SessionManager::getSessionsForAdmin()) as structured values, no SQL: the
  * search rules of the request (single search rule, jqGrid filters, the extra field rules as SessionExtraFieldFilter,
  * the custom access dates), the status filters, and for a list ($paged) the sort and the page.
@@ -1040,37 +1087,10 @@ switch ($action) {
         }
         $exerciseId = (int) ($_REQUEST['exercise_id'] ?? 0);
         $status = $_REQUEST['status'] ?? 0;
-        if (isset($_GET['filter_by_user']) && !empty($_GET['filter_by_user'])) {
-            $filter_user = (int) $_GET['filter_by_user'];
-            if (empty($whereCondition)) {
-                $whereCondition .= " te.exe_user_id  = '$filter_user'";
-            } else {
-                $whereCondition .= " AND te.exe_user_id  = '$filter_user'";
-            }
-        }
-
-        if (isset($_GET['group_id_in_toolbar']) && !empty($_GET['group_id_in_toolbar'])) {
-            $groupIdFromToolbar = (int) $_GET['group_id_in_toolbar'];
-            if (!empty($groupIdFromToolbar)) {
-                if (empty($whereCondition)) {
-                    $whereCondition .= " te.group_id  = '$groupIdFromToolbar'";
-                } else {
-                    $whereCondition .= " AND group_id  = '$groupIdFromToolbar'";
-                }
-            }
-        }
-
-        if (!empty($whereCondition)) {
-            $whereCondition = " AND $whereCondition";
-        }
-
-        if (!empty($courseId)) {
-            $whereCondition .= " AND te.c_id = $courseId";
-        }
 
         $count = ExerciseLib::get_count_exam_results(
             $exerciseId,
-            $whereCondition,
+            getExamResultsGridConditions(),
             $courseId,
             false,
             true,
@@ -1084,33 +1104,10 @@ switch ($action) {
         $courseId = (int) ($_REQUEST['course_id'] ?? 0);
         $exerciseId = $_REQUEST['exercise_id'] ?? 0;
         $status = $_REQUEST['status'] ?? 0;
-        if (isset($_GET['filter_by_user']) && !empty($_GET['filter_by_user'])) {
-            $filter_user = (int) $_GET['filter_by_user'];
-            if (empty($whereCondition)) {
-                $whereCondition .= " te.exe_user_id  = '$filter_user'";
-            } else {
-                $whereCondition .= " AND te.exe_user_id  = '$filter_user'";
-            }
-        }
-
-        if (isset($_GET['group_id_in_toolbar']) && !empty($_GET['group_id_in_toolbar'])) {
-            $groupIdFromToolbar = (int) $_GET['group_id_in_toolbar'];
-            if (!empty($groupIdFromToolbar)) {
-                if (empty($whereCondition)) {
-                    $whereCondition .= " te.group_id  = '$groupIdFromToolbar'";
-                } else {
-                    $whereCondition .= " AND group_id  = '$groupIdFromToolbar'";
-                }
-            }
-        }
-
-        if (!empty($whereCondition)) {
-            $whereCondition = " AND $whereCondition";
-        }
 
         $count = ExerciseLib::get_count_exam_results(
             $exercise_id,
-            $whereCondition,
+            getExamResultsGridConditions(),
             api_get_course_int_id()
         );
         break;
@@ -1135,23 +1132,9 @@ switch ($action) {
             break;
         }
 
-        $startDate = isset($_REQUEST['start_date']) ? Database::escape_string($_REQUEST['start_date']) : '';
-
-        $reportWhereCondition = '';
-
-        if (!empty($whereCondition)) {
-            $reportWhereCondition .= " AND ($whereCondition) ";
-        }
-
-        if (!empty($startDate)) {
-            $reportWhereCondition .= " AND exe_date > '$startDate' ";
-        }
-
-        $reportWhereCondition .= " AND te.status = '' ";
-
         $count = ExerciseLib::get_count_exam_results(
             $exerciseId,
-            $reportWhereCondition,
+            getExamResultsReportConditions((string) ($_REQUEST['start_date'] ?? '')),
             $courseInfo['real_id'],
             true
         );
@@ -2019,7 +2002,7 @@ switch ($action) {
             $sidx,
             $sord,
             $exerciseId,
-            $whereCondition,
+            getExamResultsGridConditions(),
             false,
             null,
             false,
@@ -2070,7 +2053,7 @@ switch ($action) {
             $sidx,
             $sord,
             $exercise_id,
-            $whereCondition,
+            getExamResultsGridConditions(),
             false,
             api_get_course_int_id()
         );
@@ -2171,20 +2154,6 @@ switch ($action) {
             $columns[] = 'actions';
         }
 
-        $startDate = isset($_REQUEST['start_date']) ? Database::escape_string($_REQUEST['start_date']) : '';
-
-        $reportWhereCondition = '';
-
-        if (!empty($whereCondition)) {
-            $reportWhereCondition .= " AND ($whereCondition) ";
-        }
-
-        if (!empty($startDate)) {
-            $reportWhereCondition .= " AND exe_date > '$startDate' ";
-        }
-
-        $reportWhereCondition .= " AND te.status = '' ";
-
         $sidx = in_array($sidx, $columns) ? $sidx : 'firstname';
         $result = ExerciseLib::get_exam_results_data(
             $start,
@@ -2192,7 +2161,7 @@ switch ($action) {
             $sidx,
             $sord,
             $exerciseId,
-            $reportWhereCondition,
+            getExamResultsReportConditions((string) ($_REQUEST['start_date'] ?? '')),
             false,
             $courseInfo['real_id'],
             true,

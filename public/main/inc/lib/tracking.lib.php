@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
@@ -8361,27 +8362,26 @@ class Tracking
         $tblLpView = Database::get_course_table(TABLE_LP_VIEW);
         $tblLpItem = Database::get_course_table(TABLE_LP_ITEM);
         $tblLpItemView = Database::get_course_table(TABLE_LP_ITEM_VIEW);
+        $qb = self::dbalQueryBuilder()
+            ->select('liv.start_time')
+            ->from($tblLpItemView, 'liv')
+            ->innerJoin('liv', $tblLpView, 'lv', 'lv.iid = liv.lp_view_id')
+            ->innerJoin('liv', $tblLpItem, 'li', 'li.iid = liv.lp_item_id')
+            ->where('lv.user_id = :userId')
+            ->andWhere('lv.c_id = :courseId')
+            ->andWhere('li.item_type = :finalType')
+            ->andWhere("liv.status = 'completed'")
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('finalType', TOOL_LP_FINAL_ITEM)
+            ->orderBy('liv.start_time', 'DESC')
+            ->setMaxResults(1);
         // Outside a session the column is NULL (nullable FK), legacy rows may hold 0.
-        $sessionCondition = api_get_session_condition($sessionId, true, false, 'lv.session_id');
+        SessionConditionHelper::applyToDbal($qb, $sessionId, false, 'lv.session_id');
 
-        // TODO(db-neutral): FROM_UNIXTIME
-        $sql = "SELECT FROM_UNIXTIME(liv.start_time) as start_date
-                FROM $tblLpItemView liv
-                INNER JOIN
-                    $tblLpView lv ON lv.iid = liv.lp_view_id
-                INNER JOIN
-                    $tblLpItem li ON li.iid = liv.lp_item_id
-                WHERE
-                    lv.user_id = $userId AND
-                    lv.c_id = $courseId AND
-                    li.item_type = '".TOOL_LP_FINAL_ITEM."' AND
-                    liv.status = 'completed'
-                    $sessionCondition
-                ORDER BY start_date DESC
-                LIMIT 1";
-
-        $rs = Database::query($sql);
-        $lpFinalDate = Database::result($rs, 0, 0);
+        $startTime = $qb->executeQuery()->fetchOne();
+        // The Unix time is rendered in UTC here: FROM_UNIXTIME used the time zone of the database session.
+        $lpFinalDate = false === $startTime || null === $startTime ? null : gmdate('Y-m-d H:i:s', (int) $startTime);
 
         if (empty($lpFinalDate)) {
             return false;

@@ -373,6 +373,40 @@ final class TrackingTier3C7CharacterizationTest extends KernelTestCase
     }
 
     // ------------------------------------------------------------------
+    // getCourseLpFinalizationDate
+    // ------------------------------------------------------------------
+
+    public function testLpFinalizationDateIsTheLatestCompletedFinalItemOfTheUserInTheSession(): void
+    {
+        $u = $this->user();
+        $other = $this->user();
+        $session = $this->session();
+        $lp = $this->lp();
+        $final = $this->lpItem($lp, TOOL_LP_FINAL_ITEM, 0);
+        $doc = $this->lpItem($lp, 'document', 0);
+        // The Unix time is rendered in UTC, whatever the time zone of the database session.
+        $ts = 1000000000;
+        $format = static fn (int $t): string => gmdate('Y-m-d H:i:s', $t);
+
+        $view = $this->lpView($u, $lp, $session);
+        $this->finalItemView($final, $view, $ts - 5000, 'completed');
+        $this->finalItemView($final, $view, $ts, 'completed');
+        // Later but not completed, not a final item, another user: all ignored.
+        $this->finalItemView($final, $view, $ts + 9000, 'incomplete');
+        $this->finalItemView($doc, $view, $ts + 9000, 'completed');
+        $this->finalItemView($final, $this->lpView($other, $lp, $session), $ts + 9000, 'completed');
+        // The same user outside the session (NULL) has its own, later, date.
+        $this->finalItemView($final, $this->lpView($u, $lp, null), $ts + 500, 'completed');
+
+        $this->assertSame($format($ts), Tracking::getCourseLpFinalizationDate($u, self::COURSE, $session, false));
+        $this->assertSame($format($ts + 500), Tracking::getCourseLpFinalizationDate($u, self::COURSE, 0, false));
+        $this->assertFalse(Tracking::getCourseLpFinalizationDate($u, self::COURSE, $session + 1000, false));
+        $this->assertFalse(Tracking::getCourseLpFinalizationDate($u, self::COURSE + 1000, $session, false));
+        $this->assertFalse(Tracking::getCourseLpFinalizationDate($this->user(), self::COURSE, $session, false));
+        $this->assertNotFalse(Tracking::getCourseLpFinalizationDate($u, self::COURSE, $session, true));
+    }
+
+    // ------------------------------------------------------------------
     // Fixtures
     // ------------------------------------------------------------------
 
@@ -439,6 +473,15 @@ final class TrackingTier3C7CharacterizationTest extends KernelTestCase
             "INSERT INTO c_lp_item_view (lp_item_id, lp_view_id, view_count, start_time, total_time, score, status)
              VALUES (?, ?, ?, 1000000, 10, ?, 'completed')",
             [$itemId, $viewId, $viewCount, $score]
+        );
+    }
+
+    private function finalItemView(int $itemId, int $viewId, int $start, string $status): void
+    {
+        $this->conn->executeStatement(
+            'INSERT INTO c_lp_item_view (lp_item_id, lp_view_id, view_count, start_time, total_time, score, status)
+             VALUES (?, ?, 1, ?, 0, 0, ?)',
+            [$itemId, $viewId, $start, $status]
         );
     }
 

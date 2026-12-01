@@ -466,10 +466,12 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertSame(2, substr_count($code, "'sec_token' => Security::get_existing_token()"));
     }
 
-    public function testNotifyTeacherActionRequiresTheToken(): void
+    public function testNotifyTeacherLegacyActionOnlyNavigates(): void
     {
-        // It sends e-mails to the coaches on a plain GET: it must not be triggerable by a cross-site link.
-        $this->assertStringContainsString('$requireToken()', $this->caseBlock('send_notify_teacher'));
+        $block = $this->caseBlock('send_notify_teacher');
+        $this->assertStringContainsString('$goList()', $block);
+        $this->assertStringNotContainsString('send_message', $block);
+        $this->assertStringNotContainsString('Message Sent', $block);
     }
 
     /**

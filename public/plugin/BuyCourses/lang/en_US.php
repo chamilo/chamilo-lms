@@ -888,3 +888,5 @@ $strings['PublicPlansCard'] = 'Card';
 $strings['PublicFreePlanTeachersOnly'] = 'Only teachers and administrators may create courses. This offer does not grant course creation permissions.';
 $strings['PublicFreePlanLimitReached'] = 'Your standard course allowance is full. Choose an eligible purchased service to add a course.';
 $strings['PublicFreePlanUnavailable'] = 'Course creation availability cannot be verified. Please try again later.';
+
+$strings['MessageSelectionInvalid'] = 'The selection is no longer valid. Select up to 100 sales for active buyers in this portal and try again.';

@@ -446,13 +446,16 @@
                 />
                 <div class="space-y-1">
                   <div
-                    class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                    class="exercise-question-label flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
                   >
                     <span>{{ questionLabel(question.position) }}</span>
-                    <span>·</span>
-                    <span>{{ t(question.typeLabel) }}</span>
+                    <template v-if="visibility.showQuestionType !== false">
+                      <span>·</span>
+                      <span>{{ t(question.typeLabel) }}</span>
+                    </template>
                   </div>
                   <h2
+                    v-if="visibility.showQuestionTitle !== false"
                     class="exercise-result-html text-lg font-semibold text-gray-90"
                     dir="auto"
                     v-html="displayTranslatedHtml(question.title)"
@@ -562,7 +565,7 @@
                     v-if="visibility.showStudentAnswers !== false"
                     class="rounded-full bg-info/10 px-2 py-1 text-info"
                   >
-                    {{ t("Your answer") }}: {{ choice.selectedOptionLabel || t("No answer") }}
+                    {{ t("Your answer") }}: {{ translateOptionTitle(choice.selectedOptionLabel) || t("No answer") }}
                   </span>
                   <span
                     v-if="choice.selectedDegreeLabel"
@@ -575,7 +578,7 @@
                     v-if="choice.correctOptionLabel"
                     class="rounded-full bg-success/10 px-2 py-1 text-success"
                   >
-                    {{ t("Correct answer") }}: {{ choice.correctOptionLabel }}
+                    {{ t("Correct answer") }}: {{ translateOptionTitle(choice.correctOptionLabel) }}
                   </span>
                 </div>
                 <div
@@ -1234,6 +1237,21 @@
                   >
                     {{ t("No uploaded audio") }}
                   </div>
+                </div>
+
+                <div
+                  v-if="visibility.showStudentAnswers !== false && question.answer.text"
+                  class="rounded-lg border border-gray-20 bg-gray-10 p-3"
+                >
+                  <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    {{ t("Text") }}
+                  </div>
+                  <!-- Filtered by the server (Security::remove_XSS), as the legacy page did -->
+                  <div
+                    class="exercise-result-html text-sm text-gray-800"
+                    dir="auto"
+                    v-html="question.answer.text"
+                  />
                 </div>
 
                 <div
@@ -1982,6 +2000,26 @@
         </article>
       </div>
 
+      <div
+        v-if="showLearnpathRetry"
+        class="flex flex-col items-start gap-2"
+      >
+        <BaseButton
+          :disabled="isStartingAttempt"
+          :is-loading="isStartingAttempt"
+          :label="t('Try again')"
+          icon="replay"
+          type="success"
+          @click="startAnotherAttempt"
+        />
+      </div>
+      <p
+        v-if="retryError"
+        class="text-sm text-danger"
+        role="alert"
+      >
+        {{ retryError }}
+      </p>
       <section
         v-if="showStandaloneFinalActions"
         class="exercise-result-final-actions rounded-xl border border-gray-20 bg-white p-5 shadow-sm"
@@ -2076,6 +2114,7 @@ const notificationEditorConfig = {
   menubar: false,
 }
 const isStartingAttempt = ref(false)
+const retryError = ref("")
 const correctionForms = ref({})
 const aiCorrectionForms = ref({})
 const correctionSavingQuestionId = ref(null)
@@ -2198,6 +2237,15 @@ function getCourseHomeQuery() {
   return query
 }
 
+const showLearnpathRetry = computed(
+  () =>
+    isLearnpathContext.value &&
+    finalActions.value?.isLearningPathAttempt === true &&
+    finalActions.value?.canTryAgain === true &&
+    visibility.value?.isReviewMode !== true &&
+    !shouldAutoPrint(),
+)
+
 const showStandaloneFinalActions = computed(() => {
   return (
     finalActions.value?.showFinalActions === true &&
@@ -2259,12 +2307,12 @@ function openLegacyRuntime(startResponse = null) {
 
 async function startAnotherAttempt() {
   const exerciseId = getExerciseId()
-  if (exerciseId <= 0 || !finalActions.value?.canTryAgain) {
+  if (exerciseId <= 0 || isStartingAttempt.value || !finalActions.value?.canTryAgain) {
     return
   }
 
   isStartingAttempt.value = true
-  errorMessage.value = ""
+  retryError.value = ""
 
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
@@ -2279,14 +2327,14 @@ async function startAnotherAttempt() {
       return
     }
 
-    if (true === response?.usesLegacyRuntime && openLegacyRuntime(response)) {
+    if (!isLearnpathContext.value && true === response?.usesLegacyRuntime && openLegacyRuntime(response)) {
       return
     }
 
-    errorMessage.value = response?.message ? t(response.message) : t("Could not start the attempt")
+    retryError.value = response?.message ? t(response.message) : t("Could not start the attempt")
   } catch (error) {
     console.error("Error starting another exercise attempt from result", error)
-    errorMessage.value = t("Could not start the attempt")
+    retryError.value = t("Could not start the attempt")
   } finally {
     isStartingAttempt.value = false
   }
@@ -2302,6 +2350,7 @@ async function loadResult() {
 
   isLoading.value = true
   errorMessage.value = ""
+  retryError.value = ""
 
   try {
     const response = await exerciseService.getExerciseRuntimeResult(getContextParams(), exerciseId, attemptId)
@@ -2574,7 +2623,8 @@ function trueFalseClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "border-danger/40 bg-danger/10"
+    // Without the expected answer, a selection is not necessarily wrong.
+    return choice.correctOptionLabel ? "border-danger/40 bg-danger/10" : "border-info/40 bg-support-1"
   }
 
   return "border-gray-20 bg-white"
@@ -2590,10 +2640,25 @@ function trueFalseIconClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "mdi-alert-circle text-danger"
+    return choice.correctOptionLabel ? "mdi-alert-circle text-danger" : "mdi-radiobox-marked text-info"
   }
 
   return "mdi-help-circle-outline text-gray-50"
+}
+
+// The default options are stored with their English title, which the legacy page translated
+function translateOptionTitle(title) {
+  switch (title) {
+    case "True":
+      return t("True")
+    case "False":
+      return t("False")
+    case "Don't know":
+    case "DoubtScore":
+      return t("Don't know")
+    default:
+      return title
+  }
 }
 
 function isTrueFalseChoiceCorrect(choice) {
@@ -2657,7 +2722,7 @@ function matchingIconClass(prompt) {
 }
 
 function isMatchingCorrect(prompt) {
-  return Boolean(prompt.correctOptionAnswer && prompt.selectedOptionAnswer === prompt.correctOptionAnswer)
+  return true === prompt.isCorrect
 }
 
 function initializeCorrectionForms() {

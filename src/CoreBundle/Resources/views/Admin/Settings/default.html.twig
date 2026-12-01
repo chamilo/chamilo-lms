@@ -53,7 +53,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                         method="post"
                         novalidate
                 >
-                    {% set verticalChoiceFields = ['active_tools_on_create', 'course_hide_tools'] %}
+                    {% set verticalChoiceFields = ['active_tools_on_create', 'course_hide_tools', 'encrypted_user_fields'] %}
 
                     {% for field in form %}
                         {% set fieldName = field.vars.name %}
@@ -225,6 +225,14 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
 
                     {{ update() }}
                 </form>
+
+                {% if namespace == 'search' %}
+                    <div class="mt-6">
+                        <a class="btn btn--plain-outline" href="{{ app.request.basePath ~ '/main/admin/specific_fields.php' }}">
+                            {{ 'Specific search fields'|trans }}
+                        </a>
+                    </div>
+                {% endif %}
 
                 {# Extra diagnostics for search namespace (Xapian + converters), displayed AFTER all options #}
                 {% if namespace == 'search'
@@ -441,6 +449,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                     {% endif %}
                 {% endif %}
 
+                {% include '@ChamiloCore/Admin/Settings/configuration_dump.html.twig' %}
             </div>
         </div>
     </div>
@@ -628,21 +637,16 @@ sudo systemctl restart apache2
 
     {% include '@ChamiloCore/Admin/Settings/json_validation.html.twig' %}
 {% endblock %}
-{% block javascripts %}
-    {% set ns = app.request.get('namespace')|default('') %}
-    {% set sectionLabel =
-        (namespace_labels is defined and namespace_labels[ns] is defined)
-        ? namespace_labels[ns]
-        : (ns == 'cas' ? 'CAS' : (ns == 'lp' ? 'Learning path'|trans : (ns|capitalize)|trans))
-    %}
-    <script>
-      window.breadcrumb = [
-        { name: "{{ 'Administration'|trans|e('js') }}", url: "/admin" },
-        { name: "{{ 'Platform management'|trans|e('js') }}", url: "/admin/platform" },
-        { name: "{{ 'Settings'|trans|e('js') }}", url: "/admin/settings" },
-        { name: "{{ sectionLabel|e('js') }}" }
-      ];
-    </script>
 
-    {{ parent() }}
-{% endblock %}
+{% set ns = app.request.get('namespace')|default('') %}
+{% set sectionLabel =
+    (namespace_labels is defined and namespace_labels[ns] is defined)
+    ? namespace_labels[ns]
+    : (ns == 'cas' ? 'CAS' : (ns == 'lp' ? 'Learning path'|trans : (ns|capitalize)|trans))
+%}
+{% set legacy_breadcrumb = [
+    { name: 'Administration'|trans, url: '/admin' },
+    { name: 'Platform management'|trans, url: '/admin/platform' },
+    { name: 'Settings'|trans, url: '/admin/settings' },
+    { name: sectionLabel },
+]|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP')) %}

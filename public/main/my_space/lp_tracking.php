@@ -69,7 +69,7 @@ if ('user_course' === $origin) {
         'name' => get_lang('Reporting'),
     ];
 } else {
-    $interbreadcrumb[] = ['url' => api_get_path(WEB_PATH).'reporting', 'name' => get_lang('Reporting')];
+    $interbreadcrumb[] = ['url' => '/reporting', 'name' => get_lang('Reporting')];
     $interbreadcrumb[] = ['url' => 'student.php', 'name' => get_lang('My learners')];
     $interbreadcrumb[] = ['url' => "myStudents.php?student=$user_id", 'name' => get_lang('Learner details')];
     $nameTools = get_lang('Learner details in course');
@@ -233,7 +233,8 @@ switch ($action) {
             'start_time' => api_get_local_time($itemView->getStartTime()),
             'start_date' => api_get_local_time($itemView->getStartTime(), null, null, null, false),
             'end_time' => api_get_local_time($endTime),
-            'candidate' => $studentName,
+            // Already HTML-escaped by the getter, and Twig escapes it again.
+            'candidate' => html_entity_decode($studentName, ENT_QUOTES),
         ];
 
         $tpl->assign('data', $dataLpInfo);

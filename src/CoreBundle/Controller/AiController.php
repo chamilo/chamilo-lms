@@ -1837,7 +1837,8 @@ class AiController extends AbstractController
 
         /** @var TrackEExercise|null $trackExercise */
         $trackExercise = $this->em->getRepository(TrackEExercise::class)->find($exeId);
-        if (null === $trackExercise) {
+        // The edit right was checked on $course only, so the attempt must belong to it.
+        if (null === $trackExercise || $trackExercise->getCourse()->getId() !== $course->getId()) {
             return $this->json(['error' => 'Exercise attempt not found'], 404);
         }
 

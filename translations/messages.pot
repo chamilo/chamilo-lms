@@ -1261,6 +1261,9 @@ msgstr ""
 msgid "Hide question title"
 msgstr ""
 
+msgid "Hide question type"
+msgstr ""
+
 msgid "Question selection type"
 msgstr ""
 
@@ -1379,6 +1382,9 @@ msgid "Month view"
 msgstr ""
 
 msgid "Weekly"
+msgstr ""
+
+msgid "At once"
 msgstr ""
 
 msgid "Daily"
@@ -20582,6 +20588,9 @@ msgid "Check your e-mail and follow the instructions."
 msgstr ""
 
 msgid "Link expired, please try again."
+msgstr ""
+
+msgid "This link has expired. Please use the link in the most recent notification email."
 msgstr ""
 
 msgid "Instructions for the password change procedure"
@@ -43684,6 +43693,447 @@ msgid "Use the arrows to rank these options from most to least preferred."
 msgstr ""
 
 msgid "Select rating"
+msgstr ""
+
+msgid "Download configuration for debugging"
+msgstr ""
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr ""
+
+msgid "The selected file is empty."
+msgstr ""
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr ""
+
+msgid "The selected ZIP file is invalid."
+msgstr ""
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr ""
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr ""
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr ""
+
+msgid "Already attempted"
+msgstr ""
+
+msgid "Show learners the time spent in the course"
+msgstr ""
+
+msgid "Time spent clock can be changed by course"
+msgstr ""
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr ""
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr ""
+
+msgid "Access conditions before a test"
+msgstr ""
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr ""
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr ""
+
+msgid "Access conditions"
+msgstr ""
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr ""
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr ""
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr ""
+
+msgid "Profile field required before starting the test"
+msgstr ""
+
+msgid "The learner can choose not to fill in this field"
+msgstr ""
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr ""
+
+msgid "Question asked before filling in the field"
+msgstr ""
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr ""
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr ""
+
+msgid "Your {0} is required to start this test."
+msgstr ""
+
+msgid "Digits only"
+msgstr ""
+
+msgid "Please enter at least 3 digits."
+msgstr ""
+
+msgid "The value could not be saved."
+msgstr ""
+
+msgid "{0} h {1} min"
+msgstr ""
+
+msgid "Access conditions in JSON"
+msgstr ""
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr ""
+
+msgid "Edit the JSON"
+msgstr ""
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr ""
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr ""
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr ""
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr ""
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr ""
+
+msgid "User authentication method not allowed"
+msgstr ""
+
+msgid "Two-factor authentication is required for this account."
+msgstr ""
+
+msgid "Migration completed with warnings"
+msgstr ""
+
+msgid "Recoverable data issues recorded:"
+msgstr ""
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr ""
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr ""
+
+msgid "Download the migration report (global administrator login required)"
+msgstr ""
+
+msgid "Assign scores"
+msgstr ""
+
+msgid "Assign these scores to the selected questions?"
+msgstr ""
+
+msgid "Below-full-score attempts"
+msgstr ""
+
+msgid "Edit classification"
+msgstr ""
+
+msgid "Full-score attempts"
+msgstr ""
+
+msgid "Occurrences"
+msgstr ""
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr ""
+
+msgid "Question classification updated"
+msgstr ""
+
+msgid "Question scores updated"
+msgstr ""
+
+msgid "Questions in test"
+msgstr ""
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr ""
+
+msgid "Antivirus scan report"
+msgstr ""
+
+msgid "Enable antivirus upload scanning"
+msgstr ""
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr ""
+
+msgid "Infected"
+msgstr ""
+
+msgid "Scan error"
+msgstr ""
+
+msgid "Threat"
+msgstr ""
+
+msgid "Size (bytes)"
+msgstr ""
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr ""
+
+msgid "File upload rejected by antivirus."
+msgstr ""
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr ""
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr ""
+
+msgid "Session ID"
+msgstr ""
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr ""
+
+msgid "Total scans"
+msgstr ""
+
+msgid "No threat detected"
+msgstr ""
+
+msgid "HTTP upload"
+msgstr ""
+
+msgid "Resource storage"
+msgstr ""
+
+msgid "Asset storage"
+msgstr ""
+
+msgid "ZIP entry"
+msgstr ""
+
+msgid "SCORM package"
+msgstr ""
+
+msgid "SCORM entry"
+msgstr ""
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr ""
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr ""
+
+msgid "List by documents"
+msgstr ""
+
+msgid "List by users"
+msgstr ""
+
+msgid "%s Completed"
+msgstr ""
+
+msgid "Received invitations"
+msgstr ""
+
+msgid "Quick test: %s"
+msgstr ""
+
+msgid "Quick test: Document"
+msgstr ""
+
+msgid "Invitation history"
+msgstr ""
+
+msgid "No invitation history found"
+msgstr ""
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr ""
+
+msgid "Additional email addresses"
+msgstr ""
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr ""
+
+msgid "Automatically invite newly enrolled learners"
+msgstr ""
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr ""
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr ""
+
+msgid "Subscription column in the learner sessions report"
+msgstr ""
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr ""
+
+msgid "Sessions progress summary in the learner report"
+msgstr ""
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr ""
+
+msgid "Show the theoretical time of courses"
+msgstr ""
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr ""
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr ""
+
+msgid "Theoretical time"
+msgstr ""
+
+msgid "Synthesis"
+msgstr ""
+
+msgid "Average progress in sessions"
+msgstr ""
+
+msgid "Time spent in courses last week"
+msgstr ""
+
+msgid "Session progress"
+msgstr ""
+
+msgid "Weekly time spent summary"
+msgstr ""
+
+msgid "Time report"
+msgstr ""
+
+msgid "Starting access date"
+msgstr ""
+
+msgid "Ending access date"
+msgstr ""
+
+msgid "Email preview"
+msgstr ""
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr ""
+
+msgid "The email preview is unavailable."
+msgstr ""
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr ""
+
+msgid "No teacher is available to receive the notification."
+msgstr ""
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr ""
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr ""
+
+msgid "Enrollment-relative announcement"
+msgstr ""
+
+msgid "Enrollment-relative announcements"
+msgstr ""
+
+msgid "Add enrollment-relative announcement"
+msgstr ""
+
+msgid "Days after enrollment"
+msgstr ""
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr ""
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr ""
+
+msgid "Needs review"
+msgstr ""
+
+msgid "Delete announcement and delivery history"
+msgstr ""
+
+msgid "Based on learner enrollment"
+msgstr ""
+
+msgid "Browser local time"
+msgstr ""
+
+msgid "Fixed-date announcements processed"
+msgstr ""
+
+msgid "Invalid dispatch date."
+msgstr ""
+
+msgid "Reference date"
+msgstr ""
+
+msgid "Remove attachment"
+msgstr ""
+
+msgid "Schedule type"
+msgstr ""
+
+msgid "Send pending announcements"
+msgstr ""
+
+msgid "Send pending announcements for this session?"
+msgstr ""
+
+msgid "Some announcement deliveries need review."
+msgstr ""
+
+msgid "Allow multiple files per submission"
+msgstr ""
+
+msgid "Maximum number of submissions"
+msgstr ""
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr ""
+
+msgid "Submissions used: {0} of {1}"
+msgstr ""
+
+msgid "You have reached the maximum number of submissions."
+msgstr ""
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr ""
+
+msgid "The file upload failed."
+msgstr ""
+
+msgid "File type not allowed."
+msgstr ""
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr ""
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr ""
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr ""
+
+msgid "The submission archive could not be created."
 msgstr ""
 
 msgid "All answers to this question have a score."

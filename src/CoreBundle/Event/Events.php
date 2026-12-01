@@ -54,4 +54,6 @@ final class Events
 
     public const string ADMIN_BLOCK_DISPLAYED = 'chamilo.event.admin_block_displayed';
     public const string COURSE_ACCESS_CHECK = 'chamilo.course_access_check';
+
+    public const string SIDEBAR_MENU_BUILD = 'chamilo.event.sidebar_menu_build';
 }

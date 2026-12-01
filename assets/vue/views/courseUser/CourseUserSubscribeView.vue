@@ -51,7 +51,7 @@
             only-icon
             size="normal"
             :tooltip="t('Back')"
-            type="black"
+            type="tertiary-alternative"
           />
         </div>
       </template>
@@ -65,7 +65,7 @@
         <BaseInputText
           id="available-user-search"
           v-model="searchDraft"
-          :label="t('Search users')"
+          :label="t('Search')"
           name="search"
         />
         <BaseSelect
@@ -160,7 +160,7 @@
         <BaseButton
           :label="t('Clear selection')"
           icon="close"
-          type="black"
+          type="tertiary-alternative"
           @click="selectedUserIds = []"
         />
       </div>

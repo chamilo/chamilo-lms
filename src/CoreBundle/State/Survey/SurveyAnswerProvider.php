@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\SurveyHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\Survey\SurveyInvitationDelivery;
 use Chamilo\CoreBundle\Service\Survey\SurveyPersonalityManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CSurvey;
@@ -25,6 +26,7 @@ use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 use Chamilo\CourseBundle\Repository\CSurveyRepository;
 use DateTime;
 use DateTimeInterface;
+use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -75,11 +77,14 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         private SurveyHelper $surveyHelper,
         private UserHelper $userHelper,
         private SurveyPersonalityManager $personalityManager,
+        private SurveyInvitationDelivery $delivery,
     ) {}
 
     /**
      * @param array<string, mixed> $uriVariables
      * @param array<string, mixed> $context
+     *
+     * @throws Exception
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): SurveyAnswer
     {
@@ -94,17 +99,19 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         }
 
         $survey = $this->getSurvey($surveyId);
-        $course = $this->getCourse($operation, $request, $survey);
-        $session = $this->getSession($operation, $request);
+        $course = $this->getCourse($request, $survey);
+        $session = $this->getSession($request);
         $survey = $this->getSurveyFromCurrentContext($surveyId, $course, $session);
         $this->assertPersonalitySurveySupported($survey);
         $preview = $request->query->getBoolean('preview');
 
-        return $this->buildResponse($operation, $survey, $course, $session, $preview, $request);
+        return $this->buildResponse($survey, $course, $session, $preview, $request);
     }
 
+    /**
+     * @throws Exception
+     */
     public function buildResponse(
-        Operation $operation,
         CSurvey $survey,
         Course $course,
         ?Session $session,
@@ -126,6 +133,11 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
             throw new AccessDeniedHttpException('You are not allowed to preview this survey.');
         }
 
+        $external = null !== $invitation && $this->isExternalCode($invitation->getInvitationCode());
+        if ($external) {
+            $user = null;
+        }
+
         $response = new SurveyAnswer();
         $response->surveyId = (int) $survey->getIid();
         $response->preview = $preview;
@@ -139,11 +151,12 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
 
         if (null !== $invitation) {
             $response->invitationCode = $invitation->getInvitationCode();
-            $response->isAnswered = 1 === (int) $invitation->getAnswered();
-            $response->canSubmit = !$response->isAnswered || $this->isSettingEnabled('survey.survey_allow_answered_question_edit');
-            $answerUserKey = $this->getAnswerUserKey($survey, $user, $request);
-            $response->answers = $this->getExistingAnswers($operation, $survey, $answerUserKey, $request);
-            if (1 === $survey->getSurveyType() && (1 === (int) $invitation->getAnswered() || $isFinished)) {
+            $response->isAnswered = 1 === $invitation->getAnswered();
+            $response->canSubmit = !$response->isAnswered || (!$external && $this->isSettingEnabled('survey.survey_allow_answered_question_edit'));
+            // An external token authorizes one response, never reading a previous response.
+            $answerUserKey = $external ? '' : $this->getAnswerUserKey($survey, $user, $request);
+            $response->answers = $external ? [] : $this->getExistingAnswers($survey, $answerUserKey, $request);
+            if (1 === $survey->getSurveyType() && (1 === $invitation->getAnswered() || $isFinished)) {
                 $response->personalityProfile = $this->personalityManager->profile(
                     $survey,
                     $answerUserKey,
@@ -172,8 +185,13 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         return $survey;
     }
 
-    public function getCourse(Operation $operation, Request $request, ?CSurvey $survey = null): Course
+    public function getCourse(Request $request, ?CSurvey $survey = null): Course
     {
+        $publicCid = $request->query->getInt('publicCid');
+        if ($this->isExternalCode($this->getInvitationCode($request)) && $publicCid > 0 && $survey instanceof CSurvey && '1' === $survey->getAnonymous() && !$request->query->has('cid')) {
+            return $this->entityManager->find(Course::class, $publicCid)
+                ?? throw new NotFoundHttpException('The requested course was not found.');
+        }
         $courseId = (int) $this->cidReqHelper->getCourseId();
         if ($courseId <= 0) {
             $courseId = $request->query->getInt('publicCid');
@@ -189,10 +207,12 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         return $this->cidReqHelper->requireDoctrineCourseEntity();
     }
 
-    public function getSession(Operation $operation, Request $request): ?Session
+    public function getSession(Request $request): ?Session
     {
         $sessionId = (int) $this->cidReqHelper->getSessionId();
-        if ($sessionId <= 0) {
+        if ($this->isExternalCode($this->getInvitationCode($request)) && !$request->query->has('cid')) {
+            $sessionId = $request->query->getInt('publicSid');
+        } elseif ($sessionId <= 0) {
             $sessionId = $request->query->getInt('publicSid');
         }
 
@@ -236,11 +256,17 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         throw new AccessDeniedHttpException('The requested survey does not belong to the current course context.');
     }
 
+    /**
+     * @throws Exception
+     */
     public function getInvitation(CSurvey $survey, Course $course, ?Session $session, ?User $user, Request $request): CSurveyInvitation
     {
         $invitationCode = $this->getInvitationCode($request);
+        if ($this->isExternalCode($invitationCode) && ('1' !== $survey->getAnonymous() || 0 !== $survey->getSurveyType() || 0 !== $request->query->getInt('lpItemId'))) {
+            throw new AccessDeniedHttpException('No valid survey invitation was found for this user.');
+        }
         if ('auto' === $invitationCode) {
-            if ('1' === (string) $survey->getAnonymous() && !$user instanceof User) {
+            if ('1' === $survey->getAnonymous() && !$user instanceof User) {
                 return $this->getOrCreateAnonymousAutoInvitation($survey, $course, $session, $request);
             }
 
@@ -250,7 +276,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
 
             // The auto code mints an invitation on the spot. Outside the anonymous link, which
             // exists to be shared, only members of the course context may obtain one.
-            if ('1' !== (string) $survey->getAnonymous() && !$this->userHelper->isMemberOfCurrentCourse()) {
+            if ('1' !== $survey->getAnonymous() && !$this->userHelper->isMemberOfCurrentCourse()) {
                 throw new AccessDeniedHttpException('You are not allowed to answer this survey.');
             }
 
@@ -275,7 +301,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
             ;
         }
 
-        if ('1' !== (string) $survey->getAnonymous()) {
+        if ('1' !== $survey->getAnonymous()) {
             if (!$user instanceof User) {
                 throw new AccessDeniedHttpException('A valid user is required.');
             }
@@ -307,17 +333,37 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
             throw new AccessDeniedHttpException('No valid survey invitation was found for this user.');
         }
 
+        if ($this->isExternalCode($invitationCode)) {
+            $external = $this->delivery->externalRecipient($invitation);
+            $portal = $this->delivery->getPortal();
+            if (!hash_equals($invitation->getInvitationCode(), $invitationCode) || null === $external || null === $portal || $external->getPortal()->getId() !== $portal->getId()
+                || null !== $invitation->getUser() || !$this->delivery->supportsExternal($survey, $course, $session, $portal)
+                || !$this->delivery->isOpen($survey, $session)) {
+                throw new AccessDeniedHttpException('No valid survey invitation was found for this user.');
+            }
+        }
+
         return $invitation;
+    }
+
+    public function isExternalCode(string $code): bool
+    {
+        return str_starts_with(strtolower(trim($code)), SurveyInvitationDelivery::EXTERNAL_CODE_PREFIX);
     }
 
     public function getAnswerUserKey(CSurvey $survey, ?User $user, Request $request): string
     {
-        if ('1' !== (string) $survey->getAnonymous()) {
+        if ('1' !== $survey->getAnonymous()) {
             if (!$user instanceof User) {
                 throw new AccessDeniedHttpException('A valid user is required.');
             }
 
             return (string) $user->getId();
+        }
+
+        if ($this->isExternalCode($this->getInvitationCode($request))) {
+            // No persistent or deterministic mapping between an external token and an answer.
+            return 'surveyuser_'.bin2hex(random_bytes(20));
         }
 
         $session = $request->getSession();
@@ -396,8 +442,8 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
                 'sort' => $question->getSort(),
                 'maxValue' => $question->getMaxValue(),
                 'isRequired' => $this->isRequiredQuestionType($type) && $question->isMandatory(),
-                'parentQuestionId' => null !== $question->getParent() ? (int) $question->getParent()->getIid() : 0,
-                'parentOptionId' => null !== $question->getParentOption() ? (int) $question->getParentOption()->getIid() : 0,
+                'parentQuestionId' => (int) $question->getParent()?->getIid(),
+                'parentOptionId' => (int) $question->getParentOption()?->getIid(),
                 'options' => $this->normalizeOptions($question),
                 'isSupported' => \in_array($type, self::SUPPORTED_TYPES, true),
             ];
@@ -478,7 +524,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
             'code' => (string) $survey->getCode(),
             'intro' => (string) $survey->getIntro(),
             'thanks' => (string) $survey->getSurveythanks(),
-            'anonymous' => '1' === (string) $survey->getAnonymous(),
+            'anonymous' => '1' === $survey->getAnonymous(),
             'oneQuestionPerPage' => $survey->getOneQuestionPerPage(),
             'shuffle' => $survey->getShuffle(),
             'displayQuestionNumber' => $survey->isDisplayQuestionNumber(),
@@ -509,7 +555,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
     /**
      * @return array<string, mixed>
      */
-    private function getExistingAnswers(Operation $operation, CSurvey $survey, string $answerUserKey, Request $request): array
+    private function getExistingAnswers(CSurvey $survey, string $answerUserKey, Request $request): array
     {
         $queryBuilder = $this->entityManager->createQueryBuilder()
             ->select('answer')
@@ -522,7 +568,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
             ->setParameter('lpItemId', $request->query->getInt('lpItemId'), Types::INTEGER)
         ;
 
-        $sessionId = (int) $this->cidReqHelper->getSessionId();
+        $sessionId = (int) ($this->getSession($request)?->getId() ?? 0);
         if ($sessionId > 0) {
             $queryBuilder
                 ->andWhere('answer.sessionId = :sessionId')
@@ -592,6 +638,9 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         return trim((string) ($request->query->get('invitationCode') ?? $request->query->get('invitationcode') ?? ''));
     }
 
+    /**
+     * @throws Exception
+     */
     private function getOrCreateAnonymousAutoInvitation(CSurvey $survey, Course $course, ?Session $session, Request $request): CSurveyInvitation
     {
         $sessionStorage = $request->getSession();
@@ -599,7 +648,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         $code = (string) $sessionStorage->get($sessionKey, '');
 
         if ('' === $code) {
-            $code = 'auto-ANONY_'.sha1(uniqid('', true)).'-'.(string) $survey->getCode();
+            $code = 'auto-ANONY_'.sha1(uniqid('', true)).'-'.$survey->getCode();
             $sessionStorage->set($sessionKey, $code);
         }
 
@@ -623,9 +672,12 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         }
     }
 
+    /**
+     * @throws Exception
+     */
     private function getOrCreateAutoInvitation(CSurvey $survey, Course $course, ?Session $session, User $user): CSurveyInvitation
     {
-        $code = 'auto-'.(int) $user->getId().'-'.(string) $survey->getCode();
+        $code = 'auto-'.(int) $user->getId().'-'.$survey->getCode();
         $request = $this->requestStack->getCurrentRequest();
         if (null === $request) {
             throw new BadRequestHttpException('The current request is required.');
@@ -652,7 +704,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
         }
     }
 
-    private function assertSurveyIsAvailable(CSurvey $survey): void
+    public function assertSurveyIsAvailable(CSurvey $survey): void
     {
         $now = new DateTime();
         $availableFrom = $survey->getAvailFrom();

@@ -1039,16 +1039,16 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     private function addOnlyMyFriendsQueryBuilder(int $userId, ?QueryBuilder $qb = null): QueryBuilder
     {
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
+        // u is the friend side of a confirmed relation owned by $userId (user_rel_user.user_id = $userId).
         $qb
-            ->leftJoin('u.friends', 'relations')
-            ->andWhere(
-                $qb->expr()->notIn(
-                    'relations.relationType',
-                    [UserRelUser::USER_RELATION_TYPE_DELETED, UserRelUser::USER_RELATION_TYPE_HRM]
-                )
-            )
-            ->andWhere('relations.user = :user AND relations.friend <> :user')
+            ->innerJoin('u.friendsWithMe', 'relations')
+            ->andWhere('relations.user = :user AND u.id <> :user')
+            ->andWhere('relations.relationType IN (:friendRelationTypes)')
             ->setParameter('user', $userId, Types::INTEGER)
+            ->setParameter(
+                'friendRelationTypes',
+                [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND]
+            )
         ;
 
         return $qb;

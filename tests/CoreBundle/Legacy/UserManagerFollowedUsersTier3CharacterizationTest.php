@@ -15,6 +15,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -403,16 +404,26 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
 
     // ------------------------------------------------------------- $getSql mode
 
-    public function testGetSqlModeReturnsAnSqlString(): void
+    public function testGetSqlModeReturnsTheMatchingUserIdsInsteadOfAnSqlString(): void
     {
         $me = $this->rawUser('gs');
         $s1 = $this->rawUser('gss1');
+        $s2 = $this->rawUser('gss2');
         $this->link($s1, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->link($s2, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->conn()->executeStatement('UPDATE user SET active = 0 WHERE id = ?', [$s2]);
 
-        $sql = UserManager::getUsersFollowedByUser($me, null, true, true, false, null, null, null, null, null, null, DRH);
-        $this->assertIsString($sql);
-        $this->assertStringContainsString('user_id', $sql);
-        $this->assertSame([$s1], array_map(static fn ($r) => (int) $r['user_id'], $this->conn()->fetchAllAssociative($sql)));
+        $ids = UserManager::getUsersFollowedByUser($me, null, true, true, false, null, null, null, null, null, null, DRH);
+        $this->assertSame($this->sorted([$s1, $s2]), $ids);
+        $this->assertSame([$s1], UserManager::getUsersFollowedByUser($me, null, true, true, false, null, null, null, null, 1, null, DRH), 'filters apply');
+
+        // The list is meant to be bound into an IN() by the caller.
+        $found = $this->conn()->fetchFirstColumn(
+            'SELECT id FROM user WHERE id IN (?) ORDER BY id',
+            [$ids],
+            [ArrayParameterType::INTEGER]
+        );
+        $this->assertEquals($ids, $found);
     }
 
     // ------------------------------------------------ get_info_gradebook_certificate

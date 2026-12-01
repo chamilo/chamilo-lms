@@ -811,9 +811,8 @@ class UserManagerCharacterizationTest extends AbstractApiTest
         $onlyIds = UserManager::get_users_followed_by_hrm($hrm, 0, true);
         $this->assertEqualsCanonicalizing([$s1, $s2], array_keys($onlyIds));
 
-        $sql = UserManager::get_users_followed_by_hrm($hrm, 0, false, true);
-        $this->assertIsString($sql);
-        $this->assertStringContainsString('friend_user_id', $sql);
+        $ids = UserManager::get_users_followed_by_hrm($hrm, 0, false, true);
+        $this->assertEqualsCanonicalizing([$s1, $s2], $ids, 'The getSql mode returns the user ids (it used to return SQL).');
 
         $kw = UserManager::getUsersFollowedByUser($hrm, null, false, false, false, null, null, null, null, null, null, DRH, 'Bob');
         $this->assertSame([$s1], array_keys($kw), 'Keyword search over names.');

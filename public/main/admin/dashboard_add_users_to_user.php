@@ -71,6 +71,7 @@ function search_users($needle, $type = 'multiple')
     $xajax_response = new xajaxResponse();
     $return = '';
     if (!empty($needle) && !empty($type)) {
+        $searchTerm = $needle.'%';
         $assigned_users_to_hrm = [];
 
         switch ($userStatus) {
@@ -104,7 +105,7 @@ function search_users($needle, $type = 'multiple')
                     FROM $tbl_user user
                     LEFT JOIN $tbl_access_url_rel_user au ON (au.user_id = user.id)
                     WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE '$needle%' AND
+                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE :needle AND
                         status NOT IN(".DRH.', '.SESSIONADMIN.', '.STUDENT_BOSS.") AND
                         user.id NOT IN ($user_anonymous, $current_user_id, $user_id)
                         $without_assigned_users AND
@@ -115,14 +116,14 @@ function search_users($needle, $type = 'multiple')
             $sql = "SELECT id as user_id, username, lastname, firstname
                     FROM $tbl_user user
                     WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE '$needle%' AND
+                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE :needle AND
                         status NOT IN(".DRH.', '.SESSIONADMIN.', '.STUDENT_BOSS.") AND
                         id NOT IN ($user_anonymous, $current_user_id, $user_id)
                     $without_assigned_users
                     $order_clause
             ";
         }
-        $rs = Database::query($sql);
+        $rs = Database::getConnection()->executeQuery($sql, ['needle' => $searchTerm]);
         $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
 
         if ('single' == $type) {
@@ -135,9 +136,9 @@ function search_users($needle, $type = 'multiple')
                     WHERE user.active <> '.USER_SOFT_DELETED.' AND
                         access_url_id = '.$access_url_id.'  AND
                         (
-                            username LIKE "'.$needle.'%" OR
-                            firstname LIKE "'.$needle.'%" OR
-                            lastname LIKE "'.$needle.'%"
+                            username LIKE :usernameNeedle OR
+                            firstname LIKE :firstnameNeedle OR
+                            lastname LIKE :lastnameNeedle
                         ) AND ';
 
             switch ($userStatus) {
@@ -153,13 +154,21 @@ function search_users($needle, $type = 'multiple')
 
             $sql .= " $order_clause LIMIT 11";
 
-            $rs = Database::query($sql);
+            $rs = Database::getConnection()->executeQuery(
+                $sql,
+                [
+                    'usernameNeedle' => $searchTerm,
+                    'firstnameNeedle' => $searchTerm,
+                    'lastnameNeedle' => $searchTerm,
+                ]
+            );
             $i = 0;
             while ($user = Database :: fetch_array($rs)) {
                 $i++;
                 if ($i <= 10) {
                     $person_name = api_get_person_name($user['firstname'], $user['lastname']);
-                    $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_user(\''.$user['user_id'].'\',\''.$person_name.' ('.$user['username'].')'.'\')">'.$person_name.' ('.$user['username'].')</a><br />';
+                    $label = $person_name.' ('.$user['username'].')';
+                    $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_user(\''.$user['user_id'].'\',\''.htmlspecialchars(addslashes($label), ENT_QUOTES).'\')">'.htmlspecialchars($label, ENT_QUOTES).'</a><br />';
                 } else {
                     $return .= '...<br />';
                 }
@@ -173,7 +182,7 @@ function search_users($needle, $type = 'multiple')
             $return .= '<select id="origin" class="form-control" name="NoAssignedUsersList[]" multiple="multiple" size="15" ">';
             while ($user = Database :: fetch_array($rs)) {
                 $person_name = api_get_person_name($user['firstname'], $user['lastname']);
-                $return .= '<option value="'.$user['user_id'].'" title="'.htmlspecialchars($person_name, ENT_QUOTES).'">'.$person_name.' ('.$user['username'].')</option>';
+                $return .= '<option value="'.$user['user_id'].'" title="'.htmlspecialchars($person_name, ENT_QUOTES).'">'.htmlspecialchars($person_name.' ('.$user['username'].')', ENT_QUOTES).'</option>';
             }
             $return .= '</select>';
             $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
@@ -435,7 +444,7 @@ $result = Database::query($sql);
                         while ($enreg = Database::fetch_array($result)) {
                             $person_name = api_get_person_name($enreg['firstname'], $enreg['lastname']); ?>
                             <option value="<?php echo $enreg['user_id']; ?>" <?php echo 'title="'.htmlspecialchars($person_name, ENT_QUOTES).'"'; ?>>
-                            <?php echo $person_name.' ('.$enreg['username'].')'; ?>
+                            <?php echo htmlspecialchars($person_name.' ('.$enreg['username'].')', ENT_QUOTES); ?>
                             </option>
                         <?php
                         } ?>
@@ -509,7 +518,7 @@ $result = Database::query($sql);
                         foreach ($assigned_users_to_hrm as $enreg) {
                             $person_name = api_get_person_name($enreg['firstname'], $enreg['lastname']); ?>
                             <option value="<?php echo $enreg['user_id']; ?>" <?php echo 'title="'.htmlspecialchars($person_name, ENT_QUOTES).'"'; ?>>
-                            <?php echo $person_name.' ('.$enreg['username'].')'; ?>
+                            <?php echo htmlspecialchars($person_name.' ('.$enreg['username'].')', ENT_QUOTES); ?>
                             </option>
                         <?php
                         }

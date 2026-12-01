@@ -144,10 +144,11 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             $visibility = $this->getManagerResultVisibility($visibility);
         }
         $visibility['isReviewMode'] = $isReviewMode;
-        // A teacher correcting someone else's attempt needs the title to know which question it is,
-        // but sees it hidden in their own preview, as the learner does
+        // A teacher correcting someone else's attempt needs the title and the type to know which question
+        // it is and how to grade it, but sees them hidden in their own preview, as the learner does
         if ($isReviewMode) {
             $visibility['showQuestionTitle'] = true;
+            $visibility['showQuestionType'] = true;
         }
 
         $categoryScores = $this->getCategoryScores($questionIds, $rowsByQuestion, $attempt, $visibility);
@@ -608,6 +609,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'hideQuestionStatusLabel' => $this->isSettingEnabled('exercise.exercise_hide_label'),
             'showQuestionDetails' => $showQuestionDetails,
             'showQuestionTitle' => !$quiz->isHideQuestionTitle(),
+            'showQuestionType' => !$quiz->isHideQuestionType(),
             'showCorrections' => $showExpectedAnswers,
             'showExpectedAnswers' => $showExpectedAnswers,
             'showStudentAnswers' => !$showOnlyCorrectAnswers,

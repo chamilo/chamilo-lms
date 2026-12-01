@@ -1268,6 +1268,9 @@ msgstr "Exercise end button"
 msgid "Hide question title"
 msgstr "Hide question title"
 
+msgid "Hide question type"
+msgstr "Hide question type"
+
 msgid "Question selection type"
 msgstr "Question selection type"
 

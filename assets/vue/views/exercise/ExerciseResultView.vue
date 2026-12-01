@@ -427,11 +427,13 @@
                 />
                 <div class="space-y-1">
                   <div
-                    class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                    class="exercise-question-label flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
                   >
                     <span>{{ questionLabel(question.position) }}</span>
-                    <span>·</span>
-                    <span>{{ t(question.typeLabel) }}</span>
+                    <template v-if="visibility.showQuestionType !== false">
+                      <span>·</span>
+                      <span>{{ t(question.typeLabel) }}</span>
+                    </template>
                   </div>
                   <h2
                     v-if="visibility.showQuestionTitle !== false"

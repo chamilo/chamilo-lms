@@ -1261,6 +1261,9 @@ msgstr ""
 msgid "Hide question title"
 msgstr ""
 
+msgid "Hide question type"
+msgstr ""
+
 msgid "Question selection type"
 msgstr ""
 

@@ -2507,6 +2507,7 @@ class CourseBuilder
                 'save_correct_answers' => (int) ($quiz->getSaveCorrectAnswers() ?? 0),
                 'propagate_neg' => (int) $quiz->getPropagateNeg(),
                 'hide_question_title' => (bool) $quiz->isHideQuestionTitle(),
+                'hide_question_type' => (bool) $quiz->isHideQuestionType(),
                 'hide_question_number' => (int) $quiz->getHideQuestionNumber(),
                 'question_selection_type' => (int) ($quiz->getQuestionSelectionType() ?? 0),
                 'access_condition' => (string) ($quiz->getAccessCondition() ?? ''),

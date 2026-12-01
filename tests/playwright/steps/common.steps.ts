@@ -3046,6 +3046,27 @@ Then("the row for {string} should not contain {string}", async ({ page }, rowTex
   await expect(row.first()).not.toContainText(unexpected)
 })
 
+// Not ported — new, for toolExerciseHideQuestionType.feature: the exercise player and the result page
+// write "Question 1 · Unique answer" above each question, and the middle dot separates the number from
+// the question type in every language. The label of the type itself depends on the learner's language
+// (acostea is fr_69 on some dev instances, so "Unique answer" reads "Question à réponse unique"), so
+// the dot is what tells whether the type is shown. The label must be visible first, or a missing
+// question would make the negative check pass for nothing.
+async function exerciseQuestionLabel(page: Page, position: number) {
+  const label = page.locator(".exercise-question-label").nth(position - 1)
+  await expect(label).toBeVisible({ timeout: 30000 })
+
+  return label
+}
+
+Then("the label of question {int} should show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).toContainText("·")
+})
+
+Then("the label of question {int} should not show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
+})
+
 // Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
 // enough, the server must refuse the attempt too, or the learner reaches the test by opening the
 // /player URL. Called from an exercise overview page (/resources/exercise/{node}/{id}/overview?cid=..),

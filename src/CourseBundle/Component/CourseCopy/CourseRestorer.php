@@ -4598,6 +4598,7 @@ class CourseRestorer
                 ->setSaveCorrectAnswers(isset($quiz->save_correct_answers) ? (int) $quiz->save_correct_answers : 0)
                 ->setPropagateNeg((int) ($quiz->propagate_neg ?? 0))
                 ->setHideQuestionTitle((bool) ($quiz->hide_question_title ?? false))
+                ->setHideQuestionType((bool) ($quiz->hide_question_type ?? false))
                 ->setHideQuestionNumber((int) ($quiz->hide_question_number ?? 0))
                 ->setPreventBackwards((int) ($quiz->prevent_backwards ?? 0))
                 ->setShowPreviousButton((bool) ($quiz->show_previous_button ?? true))

@@ -409,8 +409,9 @@
         >
           <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div class="space-y-1">
-              <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                {{ questionNumberLabel(question, index) }} · {{ t(question.typeLabel) }}
+              <div class="exercise-question-label text-xs font-semibold uppercase tracking-wide text-gray-500">
+                {{ questionNumberLabel(question, index)
+                }}<template v-if="!settings.hideQuestionType"> · {{ t(question.typeLabel) }}</template>
               </div>
               <h2
                 v-if="!settings.hideQuestionTitle && (!isReadingQuestion(question) || isReadingComplete(question))"

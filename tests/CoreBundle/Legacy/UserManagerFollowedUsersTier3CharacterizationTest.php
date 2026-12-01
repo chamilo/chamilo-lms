@@ -269,28 +269,37 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
     public function testOrderingPaginationAndCount(): void
     {
         $me = $this->rawUser('op');
-        $c = $this->rawUser('opc', 5, 'Anna', 'Cole');
-        $a = $this->rawUser('opa', 5, 'Carl', 'Abel');
-        $b = $this->rawUser('opb', 5, 'Bert', 'Bell');
-        foreach ([$c, $a, $b] as $id) {
+        // Creation order x1 < x2 < x3; every sortable column gives a different order.
+        $x1 = $this->rawUser('opa', 5, 'Dora', 'Baker');
+        $x2 = $this->rawUser('opb', 5, 'Carl', 'Cole');
+        $x3 = $this->rawUser('opc', 5, 'Bert', 'Adams');
+        foreach ([$x1, $x2, $x3] as $id) {
             $this->link($id, $me, UserRelUser::USER_RELATION_TYPE_RRHH);
         }
+        $this->conn()->executeStatement("UPDATE user SET username = 'fu_o_z', email = 'e2@host.invalid' WHERE id = ?", [$x1]);
+        $this->conn()->executeStatement("UPDATE user SET username = 'fu_o_b', email = 'e3@host.invalid' WHERE id = ?", [$x2]);
+        $this->conn()->executeStatement("UPDATE user SET username = 'fu_o_c', email = 'e1@host.invalid' WHERE id = ?", [$x3]);
         $f = fn (...$extra) => array_keys(UserManager::getUsersFollowedByUser($me, null, false, false, false, ...$extra));
 
-        $this->assertSame([$c, $b, $a], $f(null, null, null, null, null, null, DRH), 'default (western name order): firstname, lastname');
-        $this->assertSame([$c, $b, $a], $f(null, null, 'lastname', 'desc', null, null, DRH));
-        $this->assertSame([$c, $b, $a], $f(null, null, 'firstname', 'asc', null, null, DRH));
-        $this->assertSame([$a, $b, $c], $f(null, null, 'u.lastname', 'ASC', null, null, DRH), 'the u. prefix is stripped');
-        $this->assertSame([$b, $a, $c], $f(null, null, 'user_id', 'desc', null, null, DRH));
-        $this->assertSame([$b], $f(1, 1, 'lastname', 'asc', null, null, DRH), 'offset 1, one row');
-        $this->assertSame([$a, $b], $f(0, 2, 'lastname', 'asc', null, null, DRH));
-        $this->assertSame([$c], $f(2, 5, 'lastname', 'asc', null, null, DRH));
+        $this->assertSame([$x3, $x2, $x1], $f(null, null, null, null, null, null, DRH), 'default (western name order): firstname, lastname');
+        $this->assertSame([$x3, $x1, $x2], $f(null, null, 'lastname', 'asc', null, null, DRH));
+        $this->assertSame([$x2, $x1, $x3], $f(null, null, 'lastname', 'desc', null, null, DRH));
+        $this->assertSame([$x1, $x2, $x3], $f(null, null, 'firstname', 'desc', null, null, DRH));
+        $this->assertSame([$x2, $x3, $x1], $f(null, null, 'username', 'asc', null, null, DRH));
+        $this->assertSame([$x1, $x3, $x2], $f(null, null, 'username', 'desc', null, null, DRH));
+        $this->assertSame([$x3, $x1, $x2], $f(null, null, 'email', 'asc', null, null, DRH));
+        $this->assertSame([$x1, $x2, $x3], $f(null, null, 'user_id', 'asc', null, null, DRH));
+        $this->assertSame([$x3, $x2, $x1], $f(null, null, 'user_id', 'desc', null, null, DRH));
+        $this->assertSame([$x3, $x1, $x2], $f(null, null, 'u.lastname', 'ASC', null, null, DRH), 'the u. prefix is stripped, the direction is case-insensitive');
+        $this->assertSame([$x3, $x1], $f(0, 2, 'lastname', 'asc', null, null, DRH));
+        $this->assertSame([$x1], $f(1, 1, 'lastname', 'asc', null, null, DRH), 'offset 1, one row');
+        $this->assertSame([$x2], $f(2, 5, 'lastname', 'asc', null, null, DRH));
         $this->assertSame([], $f(5, 5, 'lastname', 'asc', null, null, DRH));
         // A direction that is not asc/desc falls back to the default order.
-        $this->assertSame([$c, $b, $a], $f(null, null, 'lastname', 'sideways', null, null, DRH));
+        $this->assertSame([$x3, $x2, $x1], $f(null, null, 'lastname', 'sideways', null, null, DRH));
 
         $this->assertEquals(3, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH));
-        $this->assertEquals(1, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH, 'Anna'));
+        $this->assertEquals(1, UserManager::getUsersFollowedByUser($me, null, false, false, true, null, null, null, null, null, null, DRH, 'Dora'));
         $this->assertEquals(0, UserManager::getUsersFollowedByUser($this->rawUser('opn'), null, false, false, true, null, null, null, null, null, null, DRH));
     }
 

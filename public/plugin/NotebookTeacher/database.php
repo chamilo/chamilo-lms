@@ -41,5 +41,5 @@ $notebookTable->setPrimaryKey(['id']);
 $queries = $pluginSchema->toSql($platform);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }

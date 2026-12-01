@@ -97,11 +97,12 @@ class NotebookTeacherPlugin extends Plugin
         // Deleting course settings.
         $this->uninstall_course_fields_in_all_courses();
 
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
         $tablesToBeDeleted = [self::TABLE_NOTEBOOKTEACHER];
         foreach ($tablesToBeDeleted as $tableToBeDeleted) {
-            $table = Database::get_main_table($tableToBeDeleted);
-            $sql = "DROP TABLE IF EXISTS $table";
-            Database::query($sql);
+            if ($schemaManager->tablesExist([$tableToBeDeleted])) {
+                $schemaManager->dropTable($tableToBeDeleted);
+            }
         }
         $this->manageTab(false);
     }
@@ -113,11 +114,12 @@ class NotebookTeacherPlugin extends Plugin
     {
         $tableNotebookTeacher = self::TABLE_NOTEBOOKTEACHER;
 
-        $sql = 'SHOW COLUMNS FROM '.$tableNotebookTeacher.' WHERE Field = "student_id"';
-        $rs = Database::query($sql);
-        if (0 === Database::num_rows($rs)) {
-            $sql = 'ALTER TABLE '.$tableNotebookTeacher.' ADD student_id INT( 10 ) UNSIGNED NOT NULL AFTER user_id';
-            Database::query($sql);
+        $connection = Database::getManager()->getConnection();
+        if (!$connection->createSchemaManager()->introspectTable($tableNotebookTeacher)->hasColumn('student_id')) {
+            // TODO(db-neutral): AFTER user_id (column position) is MySQL-only
+            $connection->executeStatement(
+                'ALTER TABLE '.$tableNotebookTeacher.' ADD student_id INT( 10 ) UNSIGNED NOT NULL AFTER user_id'
+            );
         }
 
         $srcfile1 = __DIR__.'/../resources/img/64/notebookteacher.png';

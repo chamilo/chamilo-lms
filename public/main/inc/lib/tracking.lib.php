@@ -12,6 +12,9 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use ChamiloSession as Session;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
@@ -46,6 +49,32 @@ class Tracking
     private static function dbalQueryBuilder(): DbalQueryBuilder
     {
         return Container::getEntityManager()->getConnection()->createQueryBuilder();
+    }
+
+    /**
+     * Capped duration (alias "u" = track_e_login) of a login, in seconds, for the platform of the connection.
+     */
+    private static function loginDurationSql(): string
+    {
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+
+        return SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'u.login_date',
+            'u.logout_date',
+            $maxSeconds
+        );
+    }
+
+    /**
+     * track_e_login (alias "u"), restricted to the current access URL on a multi-URL platform. The caller selects.
+     */
+    private static function loginTimeQueryBuilder(): DbalQueryBuilder
+    {
+        $qb = self::dbalQueryBuilder()->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN), 'u');
+        (new AccessUrlReportScope(Container::getAccessUrlUtil()))->applyToLoginQuery($qb, 'u', 'url_users');
+
+        return $qb;
     }
 
     /**
@@ -1813,28 +1842,14 @@ class Tracking
         $end_date = null,
         $returnAllRecords = false
     ) {
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_date', 'logout_date', $maxSeconds);
-        $tbl_track_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $condition_time = '';
+        $qb = self::loginTimeQueryBuilder();
 
         if (is_array($userId)) {
-            $userList = array_map('intval', $userId);
-            $userCondition = " login_user_id IN ('".implode("','", $userList)."')";
+            $qb->andWhere('u.login_user_id IN (:userIds)')
+                ->setParameter('userIds', array_map('intval', $userId), ArrayParameterType::INTEGER);
         } else {
-            $userId = (int) $userId;
-            $userCondition = " login_user_id = $userId ";
-        }
-
-        $url_condition = null;
-        $tbl_url_rel_user = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $url_table = null;
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        if ($accessUrlUtil->isMultiple()) {
-            $access_url_id = $accessUrlUtil->getCurrent()->getId();
-            $url_table = ", $tbl_url_rel_user as url_users";
-            $url_condition = " AND u.login_user_id = url_users.user_id AND url_users.access_url_id = $access_url_id"
-                .' AND '.self::getLoginAccessUrlCondition('u');
+            $qb->andWhere('u.login_user_id = :userId')
+                ->setParameter('userId', (int) $userId);
         }
 
         if (empty($timeFilter)) {
@@ -1846,52 +1861,45 @@ class Tracking
         switch ($timeFilter) {
             case 'last_7_days':
                 $newDate = new DateTime('-7 day', new DateTimeZone('UTC'));
-                $condition_time = " AND (login_date >= '{$newDate->format('Y-m-d H:i:s')}'";
-                $condition_time .= " AND logout_date <= '{$today->format('Y-m-d H:i:s')}') ";
+                $qb->andWhere('(u.login_date >= :timeStart AND u.logout_date <= :timeEnd)')
+                    ->setParameter('timeStart', $newDate->format('Y-m-d H:i:s'))
+                    ->setParameter('timeEnd', $today->format('Y-m-d H:i:s'));
                 break;
             case 'last_30_days':
                 $newDate = new DateTime('-30 days', new DateTimeZone('UTC'));
-                $condition_time = " AND (login_date >= '{$newDate->format('Y-m-d H:i:s')}'";
-                $condition_time .= "AND logout_date <= '{$today->format('Y-m-d H:i:s')}') ";
+                $qb->andWhere('(u.login_date >= :timeStart AND u.logout_date <= :timeEnd)')
+                    ->setParameter('timeStart', $newDate->format('Y-m-d H:i:s'))
+                    ->setParameter('timeEnd', $today->format('Y-m-d H:i:s'));
                 break;
             case 'wide':
                 if (!empty($start_date) && !empty($end_date)) {
-                    $start_date = Database::escape_string($start_date);
-                    $end_date = Database::escape_string($end_date);
-                    $condition_time = ' AND (
-                        (login_date >= "'.$start_date.'" AND login_date <= "'.$end_date.'") OR
-                        (logout_date >= "'.$start_date.'" AND logout_date <= "'.$end_date.'") OR
-                        (login_date <= "'.$start_date.'" AND logout_date >= "'.$end_date.'")
-                    ) ';
+                    $qb->andWhere('(
+                        (u.login_date >= :timeStart AND u.login_date <= :timeEnd) OR
+                        (u.logout_date >= :timeStart AND u.logout_date <= :timeEnd) OR
+                        (u.login_date <= :timeStart AND u.logout_date >= :timeEnd)
+                    )')
+                        ->setParameter('timeStart', (string) $start_date)
+                        ->setParameter('timeEnd', (string) $end_date);
                 }
                 break;
             case 'custom':
                 if (!empty($start_date) && !empty($end_date)) {
-                    $start_date = Database::escape_string($start_date);
-                    $end_date = Database::escape_string($end_date);
-                    $condition_time = ' AND (login_date >= "'.$start_date.'" AND logout_date <= "'.$end_date.'" ) ';
+                    $qb->andWhere('(u.login_date >= :timeStart AND u.logout_date <= :timeEnd)')
+                        ->setParameter('timeStart', (string) $start_date)
+                        ->setParameter('timeEnd', (string) $end_date);
                 }
                 break;
         }
 
         if ($returnAllRecords) {
-            $sql = "SELECT login_date, logout_date, $durationSql diff
-                    FROM $tbl_track_login u $url_table
-                    WHERE $userCondition $condition_time $url_condition
-                    ORDER BY login_date";
-            // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-            $rs = Database::query($sql);
+            $qb->select('u.login_date', 'u.logout_date', self::loginDurationSql().' AS diff')
+                ->orderBy('u.login_date');
 
-            return Database::store_result($rs, 'ASSOC');
+            return $qb->executeQuery()->fetchAllAssociative();
         }
 
-        $sql = "SELECT SUM($durationSql) diff
-    	        FROM $tbl_track_login u $url_table
-                WHERE $userCondition $condition_time $url_condition";
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-        $rs = Database::query($sql);
-        $row = Database::fetch_assoc($rs);
-        $diff = $row['diff'];
+        $qb->select('SUM('.self::loginDurationSql().') AS diff');
+        $diff = $qb->executeQuery()->fetchAssociative()['diff'];
 
         // SUM() is NULL when no row matches: no time spent, not "unknown" (-1).
         if (null === $diff) {
@@ -1915,34 +1923,14 @@ class Tracking
         $startDate = '',
         $endDate = ''
     ) {
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_date', 'logout_date', $maxSeconds);
-        $tbl_track_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $tbl_url_rel_user = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
-        $url_table = null;
-        $url_condition = null;
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        if ($accessUrlUtil->isMultiple()) {
-            $access_url_id = $accessUrlUtil->getCurrent()->getId();
-            $url_table = ", ".$tbl_url_rel_user." as url_users";
-            $url_condition = " AND u.login_user_id = url_users.user_id AND url_users.access_url_id='$access_url_id'"
-                .' AND '.self::getLoginAccessUrlCondition('u');
-        }
-
-        $condition_time = ' 1 = 1 ';
+        $qb = self::loginTimeQueryBuilder();
         if (!empty($startDate) && !empty($endDate)) {
-            $startDate = Database::escape_string($startDate);
-            $endDate = Database::escape_string($endDate);
-            $condition_time = ' (login_date >= "'.$startDate.'" AND logout_date <= "'.$endDate.'" ) ';
+            $qb->andWhere('(u.login_date >= :startDate AND u.logout_date <= :endDate)')
+                ->setParameter('startDate', (string) $startDate)
+                ->setParameter('endDate', (string) $endDate);
         }
-        $sql = "SELECT SUM($durationSql) diff
-    	        FROM $tbl_track_login u $url_table
-                WHERE $condition_time $url_condition";
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-        $rs = Database::query($sql);
-        $row = Database::fetch_assoc($rs);
-        $diff = $row['diff'];
+        $qb->select('SUM('.self::loginDurationSql().') AS diff');
+        $diff = $qb->executeQuery()->fetchAssociative()['diff'];
 
         // SUM() is NULL when no row matches: no time spent, not "unknown" (-1).
         if (null === $diff) {
@@ -2016,38 +2004,35 @@ class Tracking
             return isset($courseTime['total_time']) ? $courseTime['total_time'] : 0;
         }
 
-        $conditionUser = '';
         $sessionId = (int) $sessionId;
-        if (is_array($userId)) {
-            $userId = array_map('intval', $userId);
-            $conditionUser = " AND user_id IN (".implode(',', $userId).") ";
-        } else {
-            if (!empty($userId)) {
-                $userId = (int) $userId;
-                $conditionUser = " AND user_id = $userId ";
-            }
-        }
-
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $sql = "SELECT
-                SUM($durationSql) as nb_seconds
-                FROM $table
-                WHERE
-                    UNIX_TIMESTAMP(logout_course_date) > UNIX_TIMESTAMP(login_course_date) AND
-                    c_id = '$courseId' ";
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'login_course_date',
+            'logout_course_date',
+            $maxSeconds
+        );
+        $qb = self::dbalQueryBuilder()
+            ->select('SUM('.$durationSql.') AS nb_seconds')
+            ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS))
+            ->where('logout_course_date > login_course_date')
+            ->andWhere('c_id = :courseId')
+            ->setParameter('courseId', $courseId);
 
         if (-1 != $sessionId) {
-            $sql .= "AND session_id = '$sessionId' ";
+            $qb->andWhere('session_id = :sessionId')
+                ->setParameter('sessionId', $sessionId);
         }
 
-        $sql .= $conditionUser;
+        if (is_array($userId)) {
+            $qb->andWhere('user_id IN (:userIds)')
+                ->setParameter('userIds', array_map('intval', $userId), ArrayParameterType::INTEGER);
+        } else {
+            $qb->andWhere('user_id = :userId')
+                ->setParameter('userId', (int) $userId);
+        }
 
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
+        $row = $qb->executeQuery()->fetchAssociative();
 
         return (int) $row['nb_seconds'];
     }
@@ -8469,34 +8454,33 @@ class Tracking
     ): int {
         $maxSeconds = null !== $maxTimeSpent
             ? max(0, $maxTimeSpent) * 3600
-            : \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-        $tableTrackLogin = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $tableUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $tableUrl = null;
-        $urlCondition = null;
-        $conditionTime = ' 1 = 1 ';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrlId = $accessUrlUtil->getCurrent()->getId();
-            $tableUrl = ", ".$tableUrlRelUser." as url_users";
-            $urlCondition = " AND u.user_id = url_users.user_id AND access_url_id = $accessUrlId";
+            : SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'u.login_course_date',
+            'u.logout_course_date',
+            $maxSeconds
+        );
+        $qb = self::dbalQueryBuilder()
+            ->select('SUM('.$durationSql.') AS diff')
+            ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS), 'u');
+        $urlId = (new AccessUrlReportScope(Container::getAccessUrlUtil()))->getScopeUrlId();
+        if (null !== $urlId) {
+            $qb->innerJoin('u', Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER), 'url_users', 'u.user_id = url_users.user_id')
+                ->andWhere('url_users.access_url_id = :urlId')
+                ->setParameter('urlId', $urlId);
         }
         if (!empty($dateFrom) && !empty($dateUntil)) {
-            $dateFrom = Database::escape_string($dateFrom);
-            $dateUntil = Database::escape_string($dateUntil);
-            $conditionTime = " (login_course_date >= '$dateFrom' AND logout_course_date <= '$dateUntil' ) ";
+            $qb->andWhere('(u.login_course_date >= :dateFrom AND u.logout_course_date <= :dateUntil)')
+                ->setParameter('dateFrom', $dateFrom)
+                ->setParameter('dateUntil', $dateUntil);
         }
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-        $sql = "SELECT SUM($durationSql) diff
-                FROM $tableTrackLogin u $tableUrl
-                WHERE $conditionTime $urlCondition";
-        $rs = Database::query($sql);
-        $row = $rs ? Database::fetch_assoc($rs) : null;
+        $row = $qb->executeQuery()->fetchAssociative();
         $seconds = (int) ($row['diff'] ?? 0);
 
         return intdiv(max(0, $seconds), 3600);
     }
+
     public static function countSessionsPerStudent(int $userId): int
     {
         $tblSessionUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);

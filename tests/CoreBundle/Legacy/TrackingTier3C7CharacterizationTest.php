@@ -1,0 +1,384 @@
+<?php
+
+declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
+
+namespace Chamilo\Tests\CoreBundle\Legacy;
+
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\Tests\ChamiloTestTrait;
+use Database;
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Uid\UuidV4;
+use Tracking;
+
+/**
+ * Wave 5 characterization (part C7) of the Tracking methods that cap each recorded login / course access with
+ * SessionTimeLimit: get_time_spent_on_the_platform(), getTotalTimeSpentOnThePlatform(), get_time_spent_on_the_course()
+ * and getTotalTimeSpentInCourses().
+ *
+ * What the existing tests do not pin and this one does: the cap itself (default 6 hours, or the minutes of the
+ * tracking.max_time_spent_per_session_threshold setting) on every one of the four methods, the rolling 7 / 30 days
+ * windows, and the multi-URL scoping (a user outside the current URL, the other URL's logins, the NULL logins).
+ * Fixtures use the "c7" prefix; rows are raw prepared statements rolled back by DAMA.
+ */
+final class TrackingTier3C7CharacterizationTest extends KernelTestCase
+{
+    use ChamiloTestTrait;
+
+    private const COURSE = 1;
+    private const SETTING = 'max_time_spent_per_session_threshold';
+
+    private Connection $conn;
+    private int $seq = 0;
+
+    protected function setUp(): void
+    {
+        self::bootKernel();
+        $container = self::getContainer();
+        Container::setContainer($container);
+        Container::setLegacyServices($container);
+        $httpSession = new Session(new MockArraySessionStorage());
+        Container::setSession($httpSession);
+        $request = Request::create('/main/mySpace/index.php');
+        $request->setSession($httpSession);
+        Container::setRequest($request);
+
+        $this->conn = $container->get('doctrine')->getConnection();
+        Database::setManager($container->get('doctrine')->getManager());
+    }
+
+    // ------------------------------------------------------------------
+    // get_time_spent_on_the_platform
+    // ------------------------------------------------------------------
+
+    public function testPlatformTimeIsCappedAtSixHoursByDefault(): void
+    {
+        $this->clearCap();
+        $u = $this->user();
+        $this->login($u, '1999-03-01 00:00:00', '1999-03-01 10:00:00');
+        $this->login($u, '1999-03-02 10:00:00', '1999-03-02 10:00:30');
+
+        $this->assertEquals(
+            21600 + 30,
+            Tracking::get_time_spent_on_the_platform($u, 'custom', '1999-03-01 00:00:00', '1999-03-31 00:00:00')
+        );
+    }
+
+    public function testPlatformTimeCapsEachLoginAtTheConfiguredMinutes(): void
+    {
+        $this->setCapMinutes(1);
+        $u = $this->user();
+        $o = $this->user();
+        $this->login($u, '1999-03-01 10:00:00', '1999-03-01 10:10:00');
+        $this->login($u, '1999-03-02 10:00:00', '1999-03-02 10:00:30');
+        $this->login($o, '1999-03-02 10:00:00', '1999-03-02 10:05:00');
+        // An inverted login (logout before login) is clamped to 0 and a zero-length one adds nothing.
+        $this->login($u, '1999-03-03 10:00:00', '1999-03-03 09:00:00');
+        $this->login($u, '1999-03-04 10:00:00', '1999-03-04 10:00:00');
+
+        $this->assertEquals(
+            60 + 30,
+            Tracking::get_time_spent_on_the_platform($u, 'custom', '1999-03-01 00:00:00', '1999-03-31 00:00:00')
+        );
+        // The two-user form caps every row of every user.
+        $this->assertEquals(
+            60 + 30 + 60,
+            Tracking::get_time_spent_on_the_platform([$u, $o], 'custom', '1999-03-01 00:00:00', '1999-03-31 00:00:00')
+        );
+    }
+
+    public function testPlatformTimeRecordsCarryTheCappedDuration(): void
+    {
+        $this->setCapMinutes(1);
+        $u = $this->user();
+        $this->login($u, '1999-03-01 10:00:00', '1999-03-01 10:10:00');
+        $this->login($u, '1999-03-02 10:00:00', '1999-03-02 10:00:30');
+        $this->login($u, '1999-03-03 10:00:00', null);
+
+        $records = Tracking::get_time_spent_on_the_platform($u, 'wide', '1999-03-01 00:00:00', '1999-03-31 00:00:00', true);
+
+        // PINNED TYPES: the sums come back as numeric strings, the per-row durations as integers.
+        $this->assertSame('90', Tracking::get_time_spent_on_the_platform($u, 'wide', '1999-03-01 00:00:00', '1999-03-31 00:00:00'));
+        $this->assertCount(3, $records);
+        $this->assertSame(['1999-03-01 10:00:00', '1999-03-02 10:00:00', '1999-03-03 10:00:00'], array_column($records, 'login_date'));
+        $this->assertSame(60, $records[0]['diff']);
+        $this->assertSame(30, $records[1]['diff']);
+        $this->assertNull($records[2]['diff']);
+    }
+
+    public function testPlatformTimeRollingWindowsOnlyCountLoginsInsideThem(): void
+    {
+        $this->clearCap();
+        $u = $this->user();
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $this->login($u, $now->modify('-2 days')->format('Y-m-d H:i:s'), $now->modify('-2 days +10 minutes')->format('Y-m-d H:i:s'));
+        $this->login($u, $now->modify('-20 days')->format('Y-m-d H:i:s'), $now->modify('-20 days +5 minutes')->format('Y-m-d H:i:s'));
+        $this->login($u, $now->modify('-40 days')->format('Y-m-d H:i:s'), $now->modify('-40 days +1 minute')->format('Y-m-d H:i:s'));
+
+        $this->assertEquals(600, Tracking::get_time_spent_on_the_platform($u, 'last_7_days'));
+        $this->assertEquals(900, Tracking::get_time_spent_on_the_platform($u, 'last_30_days'));
+        // The default filter is the 7 days window.
+        $this->assertEquals(600, Tracking::get_time_spent_on_the_platform($u));
+        $this->assertSame(0, Tracking::get_time_spent_on_the_platform($this->user(), 'last_30_days'));
+    }
+
+    public function testPlatformTimeOnAMultiUrlPlatformKeepsThisUrlAndTheUnattributedLogins(): void
+    {
+        $this->setCapMinutes(5);
+        $other = $this->otherUrl();
+        $current = $this->currentUrlId();
+        $inCurrent = $this->user();
+        $onlyOther = $this->user();
+        $this->joinUrl($inCurrent, $current);
+        $this->joinUrl($onlyOther, $other);
+        $this->joinUrl($inCurrent, $other);
+
+        $this->login($inCurrent, '1999-03-01 10:00:00', '1999-03-01 10:01:00', null);
+        $this->login($inCurrent, '1999-03-02 10:00:00', '1999-03-02 10:02:00', $current);
+        $this->login($inCurrent, '1999-03-03 10:00:00', '1999-03-03 10:03:00', $other);
+        $this->login($onlyOther, '1999-03-02 10:00:00', '1999-03-02 10:02:00', $current);
+
+        $this->assertEquals(
+            60 + 120,
+            Tracking::get_time_spent_on_the_platform($inCurrent, 'custom', '1999-03-01 00:00:00', '1999-03-31 00:00:00')
+        );
+        // The user is not registered in the current URL: nothing, whatever the login says.
+        $this->assertSame(
+            0,
+            Tracking::get_time_spent_on_the_platform($onlyOther, 'custom', '1999-03-01 00:00:00', '1999-03-31 00:00:00')
+        );
+        // Several users: only the one of this URL contributes.
+        $this->assertEquals(
+            180,
+            Tracking::get_time_spent_on_the_platform([$inCurrent, $onlyOther], 'custom', '1999-03-01 00:00:00', '1999-03-31 00:00:00')
+        );
+        // Records mode goes through the same scope and the cap (5 minutes here).
+        $records = Tracking::get_time_spent_on_the_platform($inCurrent, 'custom', '1999-03-01 00:00:00', '1999-03-31 00:00:00', true);
+        $this->assertSame(['1999-03-01 10:00:00', '1999-03-02 10:00:00'], array_column($records, 'login_date'));
+        $this->assertEquals([60, 120], array_map('intval', array_column($records, 'diff')));
+    }
+
+    // ------------------------------------------------------------------
+    // getTotalTimeSpentOnThePlatform
+    // ------------------------------------------------------------------
+
+    public function testTotalPlatformTimeIsCappedPerLoginAndSumsEveryUser(): void
+    {
+        $this->setCapMinutes(1);
+        $from = '1998-06-01 00:00:00';
+        $to = '1998-06-30 23:59:59';
+        $this->assertSame(0, Tracking::getTotalTimeSpentOnThePlatform($from, $to));
+        $a = $this->user();
+        $b = $this->user();
+        $this->login($a, '1998-06-01 10:00:00', '1998-06-01 10:10:00');
+        $this->login($b, '1998-06-02 10:00:00', '1998-06-02 10:00:20');
+        // Partly outside the window: ignored.
+        $this->login($a, '1998-05-31 23:59:00', '1998-06-01 00:30:00');
+        // Open login: no duration.
+        $this->login($a, '1998-06-03 10:00:00', null);
+
+        $this->assertSame('80', Tracking::getTotalTimeSpentOnThePlatform($from, $to));
+    }
+
+    public function testTotalPlatformTimeDefaultCapAndNoDatesSpanEveryRow(): void
+    {
+        $this->clearCap();
+        $before = (int) Tracking::getTotalTimeSpentOnThePlatform();
+        $u = $this->user();
+        $this->login($u, '1998-06-01 00:00:00', '1998-06-01 12:00:00');
+
+        $this->assertSame(21600, (int) Tracking::getTotalTimeSpentOnThePlatform() - $before);
+        $this->assertSame(
+            21600,
+            (int) Tracking::getTotalTimeSpentOnThePlatform('1998-06-01 00:00:00', '1998-06-01 23:59:59')
+        );
+    }
+
+    public function testTotalPlatformTimeOnAMultiUrlPlatformKeepsThisUrlAndTheUnattributedLogins(): void
+    {
+        $this->setCapMinutes(5);
+        $from = '1998-07-01 00:00:00';
+        $to = '1998-07-31 23:59:59';
+        $other = $this->otherUrl();
+        $current = $this->currentUrlId();
+        $a = $this->user();
+        $b = $this->user();
+        $this->joinUrl($a, $current);
+        $this->joinUrl($a, $other);
+        $this->joinUrl($b, $other);
+
+        $this->login($a, '1998-07-01 10:00:00', '1998-07-01 10:01:00', null);
+        $this->login($a, '1998-07-02 10:00:00', '1998-07-02 10:02:00', $current);
+        $this->login($a, '1998-07-03 10:00:00', '1998-07-03 10:04:00', $other);
+        $this->login($b, '1998-07-02 10:00:00', '1998-07-02 10:03:00', $current);
+
+        $this->assertSame(180, (int) Tracking::getTotalTimeSpentOnThePlatform($from, $to));
+        $this->assertSame(0, (int) Tracking::getTotalTimeSpentOnThePlatform('1998-08-01 00:00:00', '1998-08-31 00:00:00'));
+    }
+
+    // ------------------------------------------------------------------
+    // get_time_spent_on_the_course
+    // ------------------------------------------------------------------
+
+    public function testCourseTimeCapsEachAccessAtTheConfiguredMinutes(): void
+    {
+        $this->setCapMinutes(1);
+        $a = $this->user();
+        $b = $this->user();
+        $this->access($a, '1999-04-01 10:00:00', '1999-04-01 10:30:00');
+        $this->access($a, '1999-04-02 10:00:00', '1999-04-02 10:00:20');
+        $this->access($a, '1999-04-03 10:00:00', '1999-04-03 10:00:00');
+        $this->access($a, '1999-04-04 10:00:00', '1999-04-04 09:00:00');
+        $this->access($a, '1999-04-05 10:00:00', '1999-04-05 10:05:00', 777);
+        $this->access($b, '1999-04-06 10:00:00', '1999-04-06 10:00:10');
+
+        $this->assertEquals(80, Tracking::get_time_spent_on_the_course($a, self::COURSE, 0));
+        $this->assertEquals(60, Tracking::get_time_spent_on_the_course($a, self::COURSE, 777));
+        $this->assertEquals(140, Tracking::get_time_spent_on_the_course($a, self::COURSE, -1));
+        $this->assertEquals(90, Tracking::get_time_spent_on_the_course([$a, $b], self::COURSE, 0));
+        // Another course: nothing.
+        $this->assertSame(0, Tracking::get_time_spent_on_the_course($a, 2, 0));
+    }
+
+    public function testCourseTimeIsCappedAtSixHoursByDefault(): void
+    {
+        $this->clearCap();
+        $a = $this->user();
+        $this->access($a, '1999-04-01 00:00:00', '1999-04-01 10:00:00');
+        $this->access($a, '1999-04-02 10:00:00', '1999-04-02 10:00:20');
+
+        $this->assertEquals(21600 + 20, Tracking::get_time_spent_on_the_course($a, self::COURSE, 0));
+    }
+
+    // ------------------------------------------------------------------
+    // getTotalTimeSpentInCourses
+    // ------------------------------------------------------------------
+
+    public function testTotalCourseTimeUsesTheSettingCapWhenNoHoursAreGiven(): void
+    {
+        // 60 minutes cap: the three accesses add 1h + 1h + 30 min = 2h30 -> 2.
+        $this->setCapMinutes(60);
+        $from = '1997-04-01 00:00:00';
+        $to = '1997-04-30 23:59:59';
+        $a = $this->user();
+        $this->access($a, '1997-04-02 08:00:00', '1997-04-02 18:00:00');
+        $this->access($a, '1997-04-03 08:00:00', '1997-04-03 12:00:00');
+        $this->access($a, '1997-04-04 08:00:00', '1997-04-04 08:30:00');
+
+        $this->assertSame(2, Tracking::getTotalTimeSpentInCourses($from, $to));
+        // The explicit hours replace the setting: 2h + 2h + 30 min = 4h30 -> 4.
+        $this->assertSame(4, Tracking::getTotalTimeSpentInCourses($from, $to, 2));
+        // Zero hours cap everything to nothing.
+        $this->assertSame(0, Tracking::getTotalTimeSpentInCourses($from, $to, 0));
+    }
+
+    public function testTotalCourseTimeOnAMultiUrlPlatformKeepsTheUsersOfThisUrl(): void
+    {
+        $this->setCapMinutes(600);
+        $from = '1997-05-01 00:00:00';
+        $to = '1997-05-31 23:59:59';
+        $other = $this->otherUrl();
+        $current = $this->currentUrlId();
+        $a = $this->user();
+        $b = $this->user();
+        $c = $this->user();
+        $this->joinUrl($a, $current);
+        $this->joinUrl($b, $other);
+        $this->joinUrl($c, $current);
+        $this->joinUrl($c, $other);
+        $this->access($a, '1997-05-02 08:00:00', '1997-05-02 10:00:00');
+        $this->access($b, '1997-05-02 08:00:00', '1997-05-02 11:00:00');
+        $this->access($c, '1997-05-02 08:00:00', '1997-05-02 09:30:00');
+
+        // 2h + 1h30 (b belongs to the other URL only) = 3h30 -> 3; counting b it would be 6.
+        $this->assertSame(3, Tracking::getTotalTimeSpentInCourses($from, $to));
+    }
+
+    // ------------------------------------------------------------------
+    // Fixtures
+    // ------------------------------------------------------------------
+
+    private function user(): int
+    {
+        $name = 'c7_'.(++$this->seq).'_'.substr(md5((string) microtime(true)), 0, 6);
+        $this->conn->executeStatement(
+            "INSERT INTO user (username, username_canonical, locale, password, timezone, email, email_canonical,
+                locked, expired, credentials_expired, salt, roles, status, active, uuid, created_at, updated_at,
+                firstname, lastname)
+             VALUES (?, ?, 'en_US', 'x', 'UTC', ?, ?, 0, 0, 0, 'x', '[]', 5, 1, ?,
+                '2001-01-01 00:00:00', '2001-01-01 00:00:00', ?, 'c7')",
+            [$name, $name, $name.'@example.com', $name.'@example.com', UuidV4::v4()->toBinary(), $name]
+        );
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    private function login(int $userId, string $in, ?string $out, ?int $urlId = null): void
+    {
+        $this->conn->executeStatement(
+            "INSERT INTO track_e_login (login_user_id, login_date, user_ip, logout_date, access_url_id)
+             VALUES (?, ?, '127.0.0.1', ?, ?)",
+            [$userId, $in, $out, $urlId]
+        );
+    }
+
+    private function access(int $userId, string $in, ?string $out, int $sessionId = 0): void
+    {
+        $this->conn->executeStatement(
+            "INSERT INTO track_e_course_access (user_id, c_id, login_course_date, logout_course_date, counter, session_id, user_ip)
+             VALUES (?, ?, ?, ?, 1, ?, '127.0.0.1')",
+            [$userId, self::COURSE, $in, $out, $sessionId]
+        );
+    }
+
+    private function clearCap(): void
+    {
+        $this->conn->executeStatement('DELETE FROM settings WHERE variable = ?', [self::SETTING]);
+    }
+
+    private function setCapMinutes(int $minutes): void
+    {
+        $this->clearCap();
+        $this->conn->executeStatement(
+            "INSERT INTO settings (access_url, variable, subkey, type, category, selected_value, title, comment, scope, subkeytext, access_url_locked, access_url_changeable, confidential)
+             VALUES (1, ?, NULL, 'text', 'tracking', ?, 'c7', 'c7', NULL, NULL, 0, 0, 0)",
+            [self::SETTING, (string) $minutes]
+        );
+    }
+
+    /**
+     * A second access URL makes the platform multi-URL; returns its id.
+     */
+    private function otherUrl(): int
+    {
+        $creator = (int) $this->conn->fetchOne('SELECT id FROM user ORDER BY id LIMIT 1');
+        $this->conn->executeStatement(
+            "INSERT INTO access_url (lft, lvl, rgt, url, description, active, created_by, is_login_only)
+             VALUES (1, 0, 2, ?, 'c7', 1, ?, 0)",
+            ['http://c7-other-'.(++$this->seq).'.example.org/', $creator]
+        );
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    private function currentUrlId(): int
+    {
+        return (int) Container::getAccessUrlUtil()->getCurrent()->getId();
+    }
+
+    private function joinUrl(int $userId, int $urlId): void
+    {
+        $this->conn->executeStatement(
+            'INSERT INTO access_url_rel_user (access_url_id, user_id) VALUES (?, ?)',
+            [$urlId, $userId]
+        );
+    }
+}

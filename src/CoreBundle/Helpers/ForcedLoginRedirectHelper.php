@@ -29,6 +29,7 @@ readonly class ForcedLoginRedirectHelper
     // Never redirected: they carry the handshake, end the session, or answer a machine.
     private const array ALWAYS_SKIPPED_PREFIXES = [
         '/connect/',
+        '/s/',
         '/logout',
         '/api/',
         '/oauth/',

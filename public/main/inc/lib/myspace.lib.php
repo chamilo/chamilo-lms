@@ -734,48 +734,76 @@ class MySpace
         $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
         $result = [];
         if (!empty($course_info)) {
-            $stringStartDate = '';
-            $stringEndDate = '';
-            if (null != $start_date && null != $end_date) {
-                $end_date = self::add_day_to($end_date);
-
-                $start_date = Database::escape_string($start_date);
-                $end_date = Database::escape_string($end_date);
-
-                $stringStartDate = "AND login_course_date BETWEEN '$start_date' AND '$end_date'";
-                $stringEndDate = "AND logout_course_date BETWEEN '$start_date' AND '$end_date'";
-            }
             $user_id = (int) $user_id;
             $courseId = (int) $course_info['real_id'];
-            $sessionCondition = api_get_session_condition($sessionId);
-            $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-            $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-            $sql = "SELECT
-                SEC_TO_TIME(AVG($durationSql)) as avrg,
-                SEC_TO_TIME(SUM($durationSql)) as total,
-                count(user_id) as times
-                FROM $table
-                WHERE
-                    user_id = $user_id AND
-                    c_id = $courseId $stringStartDate $stringEndDate
-                    $sessionCondition
-                ORDER BY login_course_date ASC";
+            $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+            $connection = Database::getManager()->getConnection();
+            $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+                ReportSqlDialect::fromConnection($connection),
+                'login_course_date',
+                'logout_course_date',
+                $maxSeconds
+            );
+            $qb = $connection->createQueryBuilder()
+                ->select(
+                    'SUM('.$durationSql.') AS total_seconds',
+                    'COUNT('.$durationSql.') AS timed',
+                    'COUNT(user_id) AS times'
+                )
+                ->from($table)
+                ->where('user_id = :userId')
+                ->andWhere('c_id = :courseId')
+                ->setParameter('userId', $user_id)
+                ->setParameter('courseId', $courseId)
+            ;
+            if (null != $start_date && null != $end_date) {
+                $end_date = self::add_day_to($end_date);
+                $qb->andWhere('login_course_date BETWEEN :startDate AND :endDate')
+                    ->andWhere('logout_course_date BETWEEN :startDate AND :endDate')
+                    ->setParameter('startDate', (string) $start_date)
+                    ->setParameter('endDate', (string) $end_date)
+                ;
+            }
+            SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
 
-            // TODO(db-neutral): SEC_TO_TIME(), api_get_session_condition() and SessionTimeLimit::sqlForSeconds() return raw SQL
-            $rs = Database::query($sql);
-            if ($row = Database::fetch_array($rs)) {
-                $foo_avg = $row['avrg'];
-                $foo_total = $row['total'];
-                $foo_times = $row['times'];
+            $row = $qb->executeQuery()->fetchAssociative();
+            if (false !== $row) {
+                $timed = (int) $row['timed'];
+                $total = null === $row['total_seconds'] ? null : (int) $row['total_seconds'];
+                $average = null;
+                if ($timed > 0 && null !== $total) {
+                    // AVG() in ten-thousandths of a second, truncated like SEC_TO_TIME(AVG()) does
+                    $average = intdiv($total * 10000, $timed);
+                }
                 $result = [
-                'avg' => $foo_avg,
-                'total' => $foo_total,
-                'times' => $foo_times,
-            ];
+                    'avg' => self::secondsToTime($average, 4),
+                    'total' => self::secondsToTime($total, 0),
+                    'times' => (int) $row['times'],
+                ];
             }
         }
 
         return $result;
+    }
+
+    /**
+     * Same text as MySQL's SEC_TO_TIME(): HH:MM:SS (hours may exceed 99), saturating at 838:59:59.
+     * $value is in units of 10^-$decimals seconds; the fraction is printed when $decimals > 0.
+     */
+    private static function secondsToTime(?int $value, int $decimals): ?string
+    {
+        if (null === $value) {
+            return null;
+        }
+        $scale = 10 ** $decimals;
+        $value = min($value, 3020399 * $scale + $scale - 1);
+        $seconds = intdiv($value, $scale);
+        $time = sprintf('%02d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+        if ($decimals > 0) {
+            $time .= '.'.str_pad((string) ($value % $scale), $decimals, '0', STR_PAD_LEFT);
+        }
+
+        return $time;
     }
 
     public static function add_day_to($end_date)

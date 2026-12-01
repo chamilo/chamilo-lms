@@ -4810,17 +4810,19 @@ class Exercise
                     // for hotspot with delineation
                     if ($from_database) {
                         // getting the user answer
-                        $TBL_TRACK_HOTSPOT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_HOTSPOT);
-                        // TODO(db-neutral): left raw, the delineation answer is only shown in the result HTML, not pinned by a test
-                        $query = "SELECT hotspot_correct, hotspot_coordinate
-                                    FROM $TBL_TRACK_HOTSPOT
-                                    WHERE
-                                        hotspot_exe_id = $exeId AND
-                                        hotspot_question_id= $questionId AND
-                                        hotspot_answer_id = '1'";
-                        // By default we take 1 because it's a delineation
-                        $resq = Database::query($query);
-                        $row = Database::fetch_assoc($resq);
+                        // Answer id 1 is taken because it's a delineation
+                        $row = Container::getEntityManager()->createQueryBuilder()
+                            ->select('h.hotspotCorrect AS hotspot_correct', 'h.hotspotCoordinate AS hotspot_coordinate')
+                            ->from(TrackEHotspot::class, 'h')
+                            ->where('h.hotspotExeId = :exeId')
+                            ->andWhere('h.hotspotQuestionId = :questionId')
+                            ->andWhere('h.hotspotAnswerId = 1')
+                            ->orderBy('h.hotspotId', 'ASC')
+                            ->setMaxResults(1)
+                            ->setParameter('exeId', (int) $exeId)
+                            ->setParameter('questionId', (int) $questionId)
+                            ->getQuery()
+                            ->getArrayResult()[0] ?? false;
 
                         if ($row && isset($row['hotspot_correct'], $row['hotspot_coordinate'])) {
                             $choice = $row['hotspot_correct'];

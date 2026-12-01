@@ -8519,6 +8519,8 @@ class CourseRestorer
 
                 $extensions = isset($p['extensions']) ? trim((string) $p['extensions']) : '';
                 $extensions = '' !== $extensions ? $extensions : null;
+                $allowMultipleFiles = filter_var($p['allow_multiple_files'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $maxSubmissions = max(0, min(1000, (int) ($p['max_submissions'] ?? 0)));
 
                 $groupCategoryWorkId = 0;
                 $postGroupId = 0;
@@ -8606,6 +8608,8 @@ class CourseRestorer
                     $assignment = (new CStudentPublicationAssignment())
                         ->setPublication($pub)
                         ->setEnableQualification($enableQualification || $qualification > 0.0)
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
                         ->setExpiresOn($expiresOn)
                         ->setEndsOn($endsOn)
                     ;
@@ -8681,6 +8685,12 @@ class CourseRestorer
                     ->setPostGroupId($postGroupId)
                 ;
 
+                if (null !== $existing->getAssignment()) {
+                    $existing->getAssignment()
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
+                    ;
+                }
                 $em->persist($existing);
                 $em->flush();
 

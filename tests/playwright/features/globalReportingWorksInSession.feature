@@ -76,7 +76,7 @@ Feature: Works in session report
     Then I press "Upload file"
     And wait for the page to be loaded
     Then I attach the file "/public/favicon.ico" to the upload dropzone
-    And I press "Upload file"
+    And I press "Submit"
     And wait for the page to be loaded when ready
     # The "File uploaded successfully" toast can be gone before a slow runner checks it. The administrator scenario
     # below proves the submission: the last sent work date of the learner is filled.

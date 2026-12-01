@@ -56,7 +56,7 @@ Then("no GH2924 submission request has been sent yet", async ({ page }) => {
 })
 
 When("I submit the GH2924 assignment files", async ({ page }) => {
-  await page.getByRole("button", { name: "Submit", exact: true }).click()
+  await page.locator("button", { hasText: /^\s*Submit\s*$/ }).click()
 })
 
 Then("one GH2924 request contains both files", async ({ page }) => {

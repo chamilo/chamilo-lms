@@ -187,7 +187,7 @@ Feature: Work tool
     Then I press "Upload file"
     And wait for the page to be loaded
     Then I attach the file "/public/favicon.ico" to the upload dropzone
-    And I press "Upload file"
+    And I press "Submit"
     And wait for the page to be loaded when ready
     Then I should see "File uploaded successfully"
 

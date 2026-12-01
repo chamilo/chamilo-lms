@@ -44136,6 +44136,18 @@ msgstr ""
 msgid "The submission archive could not be created."
 msgstr ""
 
+msgid "Private (teachers only)"
+msgstr ""
+
+msgid "The learner will not see this comment and will not be notified."
+msgstr ""
+
+msgid "Only the teachers of this course can see this comment"
+msgstr ""
+
+msgid "Include teacher-only comments"
+msgstr ""
+
 msgid "All answers to this question have a score."
 msgstr ""
 

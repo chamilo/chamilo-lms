@@ -362,6 +362,10 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $future = $this->rawUser('svf');
         $open = $this->rawUser('svo');
         $gcPast = $this->rawUser('svg');
+        $startedNoEnd = $this->rawUser('svs');
+        $notStartedNoEnd = $this->rawUser('svq');
+        $noStartFutureEnd = $this->rawUser('svr');
+        $noStartPastEnd = $this->rawUser('svt');
 
         $make = function (int $user, ?string $start, ?string $end, int $role = SessionEntity::COURSE_COACH) use ($t): void {
             $s = $this->rawSession('sv'.$user, $start, $end);
@@ -377,6 +381,10 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $make($future, '2090-01-01 00:00:00', '2091-01-01 00:00:00');
         $make($open, null, null);
         $make($gcPast, '2001-01-01 00:00:00', '2002-01-01 00:00:00', SessionEntity::GENERAL_COACH);
+        $make($startedNoEnd, '2001-01-01 00:00:00', null);
+        $make($notStartedNoEnd, '2090-01-01 00:00:00', null);
+        $make($noStartFutureEnd, null, '2090-01-01 00:00:00');
+        $make($noStartPastEnd, null, '2002-01-01 00:00:00');
 
         $all = $this->ids(UserManager::getUsersFollowedByUser($t, null, false, false, false, null, null, null, null, null, null, COURSEMANAGER, null, false));
         foreach ([$now, $past, $future, $open, $gcPast] as $id) {
@@ -387,6 +395,10 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $this->assertContains($now, $visible);
         $this->assertContains($open, $visible);
         $this->assertContains($gcPast, $visible, 'The general-coach branch ignores the date window.');
+        $this->assertContains($startedNoEnd, $visible);
+        $this->assertContains($noStartFutureEnd, $visible);
+        $this->assertNotContains($notStartedNoEnd, $visible);
+        $this->assertNotContains($noStartPastEnd, $visible);
         $this->assertNotContains($past, $visible);
         $this->assertNotContains($future, $visible);
     }
@@ -400,6 +412,49 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $this->sessionUser($s, $u, SessionEntity::STUDENT);
 
         $this->assertNotContains($u, $this->ids(UserManager::getUsersFollowedByUser($t, null, false, false, false, null, null, null, null, null, null, COURSEMANAGER)));
+    }
+
+    // ------------------------------------------------ DRH with access to all students
+
+    public function testDrhWithAllStudentsWorkflowSeesEveryStudentOfTheUrlWithoutRelation(): void
+    {
+        $drh = $this->rawUser('da', DRH);
+        $assigned = $this->rawUser('das', STUDENT);
+        $unassigned = $this->rawUser('dau', STUDENT);
+        $teacher = $this->rawUser('dat', COURSEMANAGER);
+        $assignedTeacher = $this->rawUser('dax', COURSEMANAGER);
+        $this->link($assigned, $drh, UserRelUser::USER_RELATION_TYPE_RRHH);
+        $this->link($assignedTeacher, $drh, UserRelUser::USER_RELATION_TYPE_RRHH);
+
+        $this->conn()->executeStatement(
+            'INSERT INTO access_url (url, active, description, created_by, lft, rgt, lvl) VALUES (?, 1, \'\', 1, 1, 2, 0)',
+            ['http://fu-third-url.invalid/']
+        );
+        $thirdUrl = (int) $this->conn()->lastInsertId();
+        $other = $this->rawUser('dao', STUDENT);
+        $this->conn()->executeStatement('UPDATE access_url_rel_user SET access_url_id = ? WHERE user_id = ?', [$thirdUrl, $other]);
+
+        $this->setWorkflow('true');
+        $all = $this->ids(UserManager::get_users_followed_by_hrm($drh, 0, false, false, false, null, null, null, null, null, null, true));
+        $this->assertContains($assigned, $all);
+        $this->assertContains($unassigned, $all);
+        $this->assertNotContains($teacher, $all, 'Students only by default.');
+        $this->assertNotContains($other, $all, 'Still scoped to the current access URL.');
+
+        $this->assertContains($unassigned, $this->ids(UserManager::get_users_followed_by_hrm($drh, STUDENT, false, false, false, null, null, null, null, null, null, true)));
+        // Asking for another status keeps the assigned-users behaviour.
+        $this->assertSame([$assignedTeacher], $this->ids(UserManager::get_users_followed_by_hrm($drh, COURSEMANAGER, false, false, false, null, null, null, null, null, null, true)));
+        // Without the flag the setting is ignored.
+        $this->assertSame([$assigned], $this->ids(UserManager::get_users_followed_by_hrm($drh, STUDENT, false, false, false, null, null, null, null, null, null, false)));
+
+        $this->setWorkflow('false');
+        $this->assertSame([$assigned], $this->ids(UserManager::get_users_followed_by_hrm($drh, STUDENT, false, false, false, null, null, null, null, null, null, true)));
+    }
+
+    private function setWorkflow(string $value): void
+    {
+        self::getContainer()->get(SettingsManager::class)->updateSetting('workflows.hrm_allow_access_to_all_students', $value);
+        $this->fresh();
     }
 
     // ------------------------------------------------------------- $getSql mode

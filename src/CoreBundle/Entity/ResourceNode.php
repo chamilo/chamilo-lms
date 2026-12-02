@@ -214,11 +214,13 @@ class ResourceNode implements Stringable
     /**
      * ResourceFile available file for this node.
      *
+     * Read-only over the API: a writable relation let anyone with EDIT on a node
+     * move another user's file into it.
+     *
      * @var Collection<int, ResourceFile>
      */
     #[Groups([
-        'resource_node:read', 'resource_node:write', 'document:read', 'document:write', 'message:read',
-        'personal_file:read',
+        'resource_node:read', 'document:read', 'message:read', 'personal_file:read',
     ])]
     #[ORM\OneToMany(
         mappedBy: 'resourceNode',

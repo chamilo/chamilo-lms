@@ -3468,7 +3468,7 @@ class BuyCoursesPlugin extends Plugin
      */
     public function claimNanoBlock(string $blockHash, int $saleId): bool
     {
-        require_once __DIR__.'/nano_client.php';
+        require_once __DIR__.'/nano_claims.php';
         $this->ensureNanoTables();
 
         $pdo = Database::getManager()->getConnection()->getNativeConnection();

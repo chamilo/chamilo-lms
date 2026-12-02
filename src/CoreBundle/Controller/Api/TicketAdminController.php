@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Service\Ticket\TicketAdminService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xls;
@@ -201,7 +202,7 @@ final readonly class TicketAdminController
     {
         $rows = $this->adminService->getExportRows($request->query->all());
         $spreadsheet = new Spreadsheet();
-        $spreadsheet->getActiveSheet()->fromArray($rows);
+        $spreadsheet->getActiveSheet()->fromArray(array_map(SpreadsheetFormulaEscaper::escapeRow(...), $rows));
         $spreadsheet->getActiveSheet()->setTitle('Tickets');
         $temporaryFile = tempnam(sys_get_temp_dir(), 'ticket_export_');
         if (false === $temporaryFile) {

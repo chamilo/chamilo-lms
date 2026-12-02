@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Service\Survey\SurveyPersonalityManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CSurvey;
@@ -1207,7 +1208,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
     {
         foreach ($matrix as $rowIndex => $row) {
             foreach ($row as $columnIndex => $value) {
-                $sheet->setCellValueByColumnAndRow($columnIndex + 1, $rowIndex + 1, $value);
+                $sheet->setCellValueByColumnAndRow($columnIndex + 1, $rowIndex + 1, SpreadsheetFormulaEscaper::escapeCell($value));
             }
         }
 

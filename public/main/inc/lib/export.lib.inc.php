@@ -5,6 +5,7 @@
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Sonata\Exporter\Handler;
 use Sonata\Exporter\Source\ArraySourceIterator;
 use Sonata\Exporter\Writer\CsvWriter;
@@ -125,7 +126,7 @@ class Export
         foreach ($data as $row) {
             $colNumber = 'A';
             foreach ($row as $cell) {
-                $sheet->setCellValue($colNumber . $rowNumber, $cell);
+                $sheet->setCellValue($colNumber . $rowNumber, SpreadsheetFormulaEscaper::escapeCell($cell));
                 $colNumber++;
             }
             $rowNumber++;

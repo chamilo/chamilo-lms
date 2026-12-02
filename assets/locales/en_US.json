@@ -2695,6 +2695,7 @@
     "Expiration date must be before or equal to end date": "Expiration date must be before or equal to end date",
     "Explain changes": "Explain changes",
     "Export as SCORM": "Export as SCORM",
+    "Export as SCORM (offline)": "Export as SCORM (offline)",
     "Export by class": "Export by class",
     "Export course progress": "Export course progress",
     "Export to Chamilo format": "Export to Chamilo format",

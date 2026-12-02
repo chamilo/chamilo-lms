@@ -3686,6 +3686,9 @@ msgstr "Uncompress zip"
 msgid "Export as SCORM"
 msgstr "Export as SCORM"
 
+msgid "Export as SCORM (offline)"
+msgstr "Export as SCORM (offline)"
+
 msgid "All day"
 msgstr "All day"
 

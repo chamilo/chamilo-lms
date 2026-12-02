@@ -8,8 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\GridFilter;
-use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -68,7 +68,7 @@ class SessionManagerAdminGridRequestTest extends AbstractApiTest
             $end = strpos($source, '// If there is no search request sent by jqgrid');
             $this->assertNotFalse($start);
             $this->assertNotFalse($end);
-            eval('use Chamilo\CoreBundle\Helpers\GridFilter; use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter; '.substr($source, $start, $end - $start));
+            eval('use Chamilo\CoreBundle\Helpers\GridFilter; use Chamilo\CoreBundle\Helpers\ExtraFieldFilter; '.substr($source, $start, $end - $start));
             self::$loaded = true;
         }
     }
@@ -178,11 +178,11 @@ class SessionManagerAdminGridRequestTest extends AbstractApiTest
         ]));
 
         $this->assertEquals([
-            new SessionExtraFieldFilter($text, SessionExtraFieldFilter::VALUE, 'cn', ['red']),
-            new SessionExtraFieldFilter($select, SessionExtraFieldFilter::OPTION, 'eq', ['o1']),
-            new SessionExtraFieldFilter($tag, SessionExtraFieldFilter::TAG, 'cn', ['js']),
-            new SessionExtraFieldFilter($double, SessionExtraFieldFilter::ANY),
-            new SessionExtraFieldFilter($text, SessionExtraFieldFilter::VALUE, 'cn', ['a', ' b']),
+            new ExtraFieldFilter($text, ExtraFieldFilter::VALUE, 'cn', ['red']),
+            new ExtraFieldFilter($select, ExtraFieldFilter::OPTION, 'eq', ['o1']),
+            new ExtraFieldFilter($tag, ExtraFieldFilter::TAG, 'cn', ['js']),
+            new ExtraFieldFilter($double, ExtraFieldFilter::ANY),
+            new ExtraFieldFilter($text, ExtraFieldFilter::VALUE, 'cn', ['a', ' b']),
         ], $options['extra_filters'], 'The first select of a double select, an unknown field and the -1 placeholder give no filter; the second select only asks for a value.');
         $this->assertSame([], $options['filters']);
     }

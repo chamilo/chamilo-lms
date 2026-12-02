@@ -6,8 +6,8 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\GridFilter;
-use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
 
@@ -401,7 +401,7 @@ function getExamResultsReportConditions(string $startDate): array
 
 /**
  * The options of the sessions admin grid (SessionManager::getSessionsForAdmin()) as structured values, no SQL: the
- * search rules of the request (single search rule, jqGrid filters, the extra field rules as SessionExtraFieldFilter,
+ * search rules of the request (single search rule, jqGrid filters, the extra field rules as ExtraFieldFilter,
  * the custom access dates), the status filters, and for a list ($paged) the sort and the page.
  *
  * @return array<string, mixed>
@@ -467,7 +467,7 @@ function getSessionGridOptions($sidx, $sord, int $start, int $limit, string $lis
                 }
                 $fieldId = (int) $info['id'];
                 if (false !== strpos($field, '_second')) {
-                    $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::ANY);
+                    $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::ANY);
 
                     continue;
                 }
@@ -484,13 +484,13 @@ function getSessionGridOptions($sidx, $sord, int $start, int $limit, string $lis
                         // The first select of a double select has never produced a condition
                         break;
                     case ExtraField::FIELD_TYPE_TAG:
-                        $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::TAG, $operator, $values);
+                        $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, $operator, $values);
                         break;
                     case ExtraField::FIELD_TYPE_SELECT:
-                        $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::OPTION, $operator, $values);
+                        $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, $operator, $values);
                         break;
                     default:
-                        $options['extra_filters'][] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::VALUE, $operator, $values);
+                        $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::VALUE, $operator, $values);
                         break;
                 }
             }

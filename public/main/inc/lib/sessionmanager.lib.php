@@ -23,10 +23,11 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridOrder;
-use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -412,7 +413,7 @@ class SessionManager
      *
      * The grid request comes as structured values, never as SQL ($options keys, all optional):
      * - filters: GridFilter[] on the columns of ADMIN_LIST_COLUMNS, joined by group_operator (AND or OR) together
-     *   with extra_filters (SessionExtraFieldFilter[]); search_filter: the single GridFilter of the grid, AND-ed;
+     *   with extra_filters (ExtraFieldFilter[]); search_filter: the single GridFilter of the grid, AND-ed;
      * - access_dates: ['start' => string, 'end' => ?string], the custom access dates of the search form;
      * - statuses: int[], the session statuses to keep;
      * - order: [column, direction] (column of ADMIN_LIST_COLUMNS), or order_by_extra_field:
@@ -767,7 +768,7 @@ class SessionManager
             }
         }
         foreach (array_values((array) ($options['extra_filters'] ?? [])) as $index => $filter) {
-            $predicates[] = self::adminListExtraFieldPredicate($qb, $filter, 'grid_extra_'.$index);
+            $predicates[] = ExtraFieldFilterApplier::predicate($qb, $filter, 's.id', 'grid_extra_'.$index);
         }
         if ([] !== $predicates) {
             $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
@@ -799,66 +800,6 @@ class SessionManager
                 ->setParameter('grid_statuses', array_map('intval', (array) $options['statuses']), ArrayParameterType::INTEGER)
             ;
         }
-    }
-
-    /**
-     * EXISTS predicate of one extra field filter (bound parameters named after $parameter).
-     */
-    private static function adminListExtraFieldPredicate(QueryBuilder $qb, SessionExtraFieldFilter $filter, string $parameter): string
-    {
-        $fieldParameter = $parameter.'_field';
-        $qb->setParameter($fieldParameter, $filter->fieldId);
-
-        if (SessionExtraFieldFilter::ANY === $filter->kind) {
-            return 'EXISTS (SELECT 1 FROM extra_field_values efv WHERE efv.item_id = s.id AND efv.field_id = :'.$fieldParameter.')';
-        }
-
-        if (SessionExtraFieldFilter::TAG === $filter->kind) {
-            $likes = [];
-            foreach (array_values($filter->values) as $index => $value) {
-                $qb->setParameter($parameter.'_'.$index, '%'.$value.'%');
-                $likes[] = 't.tag LIKE :'.$parameter.'_'.$index;
-            }
-
-            return 'EXISTS (SELECT 1 FROM extra_field_rel_tag efrt INNER JOIN tag t ON t.id = efrt.tag_id'
-                .' WHERE efrt.item_id = s.id AND efrt.field_id = :'.$fieldParameter.' AND ('.implode(' OR ', $likes).'))';
-        }
-
-        $column = SessionExtraFieldFilter::OPTION === $filter->kind ? 'efo.option_value' : 'efv.field_value';
-        if (1 === \count($filter->values)) {
-            $condition = GridFilterApplier::predicate(
-                $qb,
-                new GridFilter('value', $filter->operator, $filter->values[0]),
-                ['value' => $column],
-                $parameter.'_0'
-            );
-        } else {
-            // Several values (cn, nc, in, ni): the operator on the values joined with ";", then LIKE on each one
-            $items = array_map('trim', $filter->values);
-            $first = GridFilterApplier::predicate(
-                $qb,
-                new GridFilter('value', $filter->operator, implode(';', $items)),
-                ['value' => $column],
-                $parameter.'_0'
-            );
-            $conditions = [$first];
-            foreach (array_values($items) as $index => $item) {
-                $conditions[] = GridFilterApplier::predicate(
-                    $qb,
-                    new GridFilter('value', 'cn', $item),
-                    ['value' => $column],
-                    $parameter.'_'.($index + 1)
-                );
-            }
-            $condition = '('.implode(' OR ', $conditions).')';
-        }
-
-        $from = 'extra_field_values efv';
-        if (SessionExtraFieldFilter::OPTION === $filter->kind) {
-            $from .= ' INNER JOIN extra_field_options efo ON (efv.field_id = efo.field_id AND efv.field_value = efo.option_value)';
-        }
-
-        return 'EXISTS (SELECT 1 FROM '.$from.' WHERE efv.item_id = s.id AND efv.field_id = :'.$fieldParameter.' AND '.$condition.')';
     }
 
     /**

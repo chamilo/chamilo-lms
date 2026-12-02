@@ -9,16 +9,16 @@ namespace Chamilo\CoreBundle\Helpers;
 use InvalidArgumentException;
 
 /**
- * One extra field condition of the sessions admin grid: the session must have a value of the given extra field
- * that satisfies the operator. Built by the grid code, turned into an EXISTS predicate with bound parameters by
- * SessionManager.
+ * One extra field condition on an item (session, course, user): the item must have a value of the given extra field
+ * that satisfies the operator. Turned into an EXISTS predicate or into JOINs with bound parameters by
+ * ExtraFieldFilterApplier.
  *
  * Kinds: VALUE compares the stored value (text, textarea...), OPTION compares the stored value of a select field
- * (the value must also be one of the options of the field), TAG matches the tags of the session for that field (the
- * operator is ignored: a tag containing any of the values), ANY only asks for the session to have a value.
+ * (the value must also be one of the options of the field), TAG matches the tags of the item for that field (the
+ * operator is ignored: a tag containing any of the values), ANY only asks for the item to have a value.
  * Several values are only accepted with the LIKE family operators (cn, nc, in, ni) and for TAG.
  */
-final class SessionExtraFieldFilter
+final class ExtraFieldFilter
 {
     public const VALUE = 'value';
 

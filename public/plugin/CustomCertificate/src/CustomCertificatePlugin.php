@@ -88,12 +88,13 @@ class CustomCertificatePlugin extends Plugin
         // Deleting course settings.
         $this->uninstall_course_fields_in_all_courses();
 
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
         $tablesToBeDeleted = [self::TABLE_CUSTOMCERTIFICATE];
         foreach ($tablesToBeDeleted as $tableToBeDeleted) {
             $table = Database::get_main_table($tableToBeDeleted);
-            $sql = "DROP TABLE IF EXISTS $table";
-            // TODO(db-neutral): DDL (DROP TABLE IF EXISTS), not expressible in DQL nor the DBAL query builder
-            Database::query($sql);
+            if ($schemaManager->tablesExist([$table])) {
+                $schemaManager->dropTable($table);
+            }
         }
         $this->manageTab(false);
     }
@@ -105,11 +106,15 @@ class CustomCertificatePlugin extends Plugin
     {
         $oldCertificateTable = 'gradebook_certificate_alternative';
         $legacyBase = self::getLegacyCertificateImageSystemBasePath();
-        // TODO(db-neutral): SHOW TABLES, and the legacy gradebook_certificate_alternative table has no mapping
-        if (1 == Database::num_rows(Database::query("SHOW TABLES LIKE '$oldCertificateTable'"))) {
-            $sql = "SELECT * FROM $oldCertificateTable";
-            $res = Database::query($sql);
-            while ($row = Database::fetch_assoc($res)) {
+        $connection = Database::getManager()->getConnection();
+        $schemaManager = $connection->createSchemaManager();
+        // The legacy table has no entity mapping: it is read with the DBAL query builder.
+        if ($schemaManager->tablesExist([$oldCertificateTable])) {
+            $res = $connection->createQueryBuilder()
+                ->select('*')
+                ->from($oldCertificateTable)
+                ->executeQuery();
+            while ($row = $res->fetchAssociative()) {
                 $pathOrigin = $legacyBase.$row['id'].'/';
                 $params = [
                     'access_url_id' => api_get_current_access_url_id(),
@@ -202,9 +207,7 @@ class CustomCertificatePlugin extends Plugin
                 }
             }
 
-            $sql = "DROP TABLE IF EXISTS $oldCertificateTable";
-            // TODO(db-neutral): DDL (DROP TABLE IF EXISTS)
-            Database::query($sql);
+            $schemaManager->dropTable($oldCertificateTable);
 
             echo get_lang('MessageUpdate');
         }
@@ -569,22 +572,26 @@ class CustomCertificatePlugin extends Plugin
             return false;
         }
 
-        $table = 'c_item_property';
-        $tool = Database::escape_string($tool);
+        // The legacy table has no entity mapping: it is read with the DBAL query builder.
+        try {
+            $hidden = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('1')
+                ->from('c_item_property')
+                ->where('tool = :tool')
+                ->andWhere('ref = :ref')
+                ->andWhere('visibility = 0')
+                ->andWhere('(session_id = :sessionId OR session_id IS NULL)')
+                ->setParameter('tool', $tool)
+                ->setParameter('ref', $ref)
+                ->setParameter('sessionId', $sessionId)
+                ->setMaxResults(1)
+                ->executeQuery()
+                ->fetchOne();
+        } catch (Exception $exception) {
+            return false;
+        }
 
-        $sql = "SELECT 1
-                FROM $table
-                WHERE tool = '$tool'
-                  AND ref = $ref
-                  AND visibility = 0
-                  AND (session_id = $sessionId OR session_id IS NULL)
-                LIMIT 1";
-
-        // TODO(db-neutral): left raw, only reachable when the legacy c_item_property table (no mapping, absent from
-        // current schemas) exists, so no test can pin it
-        $result = Database::query($sql);
-
-        return false !== $result && Database::num_rows($result) > 0;
+        return false !== $hidden;
     }
 
 

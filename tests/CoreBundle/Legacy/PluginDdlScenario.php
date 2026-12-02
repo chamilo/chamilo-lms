@@ -197,6 +197,82 @@ switch ($scenario) {
 
         break;
 
+    case 'custom_certificate_uninstall':
+        dropTables($connection, ['plugin_customcertificate']);
+        plugin('CustomCertificate/src/CustomCertificatePlugin.php');
+
+        require api_get_path(SYS_PLUGIN_PATH).'CustomCertificate/database.php';
+        $result['before'] = $connection->createSchemaManager()->tablesExist(['plugin_customcertificate']);
+        CustomCertificatePlugin::create()->uninstall();
+        $result['after'] = $connection->createSchemaManager()->tablesExist(['plugin_customcertificate']);
+        CustomCertificatePlugin::create()->uninstall();
+        $result['afterTwice'] = $connection->createSchemaManager()->tablesExist(['plugin_customcertificate']);
+
+        break;
+
+    case 'custom_certificate_update':
+    case 'custom_certificate_update_without_legacy_table':
+        dropTables($connection, ['plugin_customcertificate', 'gradebook_certificate_alternative']);
+        plugin('CustomCertificate/src/CustomCertificatePlugin.php');
+
+        require api_get_path(SYS_PLUGIN_PATH).'CustomCertificate/database.php';
+        if ('custom_certificate_update' === $scenario) {
+            $text = ['content_course', 'contents', 'place', 'day', 'month', 'year', 'logo_left', 'logo_center', 'logo_right', 'seal', 'signature1', 'signature2', 'signature3', 'signature4', 'signature_text1', 'signature_text2', 'signature_text3', 'signature_text4', 'background'];
+            $legacy = new Table('gradebook_certificate_alternative');
+            $legacy->addColumn('id', 'integer', ['autoincrement' => true]);
+            foreach (['c_id', 'session_id', 'contents_type', 'date_change', 'type_date_expediction', 'margin', 'certificate_default'] as $column) {
+                $legacy->addColumn($column, 'integer', ['default' => 0]);
+            }
+            $legacy->addColumn('date_start', 'datetime', ['notnull' => false]);
+            $legacy->addColumn('date_end', 'datetime', ['notnull' => false]);
+            foreach ($text as $column) {
+                $legacy->addColumn($column, 'text', ['notnull' => false]);
+            }
+            $legacy->setPrimaryKey(['id']);
+            $connection->createSchemaManager()->createTable($legacy);
+            $connection->insert('gradebook_certificate_alternative', [
+                'c_id' => 5, 'session_id' => 6, 'contents_type' => 2, 'date_change' => 1, 'type_date_expediction' => 3, 'margin' => 11,
+                'certificate_default' => 0, 'date_start' => '2030-01-02 00:00:00', 'date_end' => '2030-02-03 00:00:00',
+                'content_course' => 'course text', 'contents' => 'body', 'place' => 'Paris', 'day' => '4', 'month' => '5', 'year' => '2031',
+                'logo_left' => '', 'logo_center' => '', 'logo_right' => '', 'seal' => '', 'signature1' => '', 'signature2' => '', 'signature3' => '', 'signature4' => '',
+                'signature_text1' => 'sig', 'signature_text2' => '', 'signature_text3' => '', 'signature_text4' => '', 'background' => '',
+            ]);
+            $connection->insert('gradebook_certificate_alternative', [
+                'c_id' => 7, 'session_id' => 0, 'contents_type' => 0, 'date_change' => 0, 'type_date_expediction' => 0, 'margin' => 22,
+                'certificate_default' => 1, 'date_start' => '2030-03-04 00:00:00', 'date_end' => '2030-04-05 00:00:00',
+                'content_course' => 'default text', 'contents' => '', 'place' => 'Lima', 'day' => null, 'month' => null, 'year' => null,
+                'logo_left' => '', 'logo_center' => '', 'logo_right' => '', 'seal' => '', 'signature1' => '', 'signature2' => '', 'signature3' => '', 'signature4' => '',
+                'signature_text1' => '', 'signature_text2' => '', 'signature_text3' => '', 'signature_text4' => '', 'background' => '',
+            ]);
+        }
+        ob_start();
+        CustomCertificatePlugin::create()->update();
+        $result['output'] = trim(strip_tags((string) ob_get_clean()));
+        $result['legacyTableLeft'] = $connection->createSchemaManager()->tablesExist(['gradebook_certificate_alternative']);
+        $result['rows'] = $connection->fetchAllAssociative(
+            'SELECT c_id, session_id, content_course, contents_type, contents, date_change, date_start, date_end, place, type_date_expediction, day, month, year, signature_text1, margin_left, margin_right, certificate_default FROM plugin_customcertificate ORDER BY id'
+        );
+
+        break;
+
+    case 'legacy_item_property_drop':
+        dropTables($connection, ['c_item_property']);
+
+        break;
+
+    case 'legacy_item_property_create':
+        dropTables($connection, ['c_item_property']);
+        $legacy = new Table('c_item_property');
+        $legacy->addColumn('iid', 'integer', ['autoincrement' => true]);
+        $legacy->addColumn('tool', 'string', ['length' => 100]);
+        $legacy->addColumn('ref', 'integer');
+        $legacy->addColumn('visibility', 'smallint');
+        $legacy->addColumn('session_id', 'integer', ['notnull' => false]);
+        $legacy->setPrimaryKey(['iid']);
+        $connection->createSchemaManager()->createTable($legacy);
+
+        break;
+
     case 'card_game_install':
     case 'card_game_install_twice':
         dropTables($connection, ['plugin_card_game']);

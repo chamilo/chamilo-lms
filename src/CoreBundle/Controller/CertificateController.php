@@ -72,6 +72,7 @@ class CertificateController extends AbstractController
             <<<'SQL'
 SELECT
     certificate_id,
+    legacy_user_id,
     path_certificate,
     html_content
 FROM gradebook_certificate_legacy_reference
@@ -88,6 +89,8 @@ SQL,
         $certificate = $this->certificateRepository->find($certificateId);
 
         if ($certificate instanceof GradebookCertificate) {
+            $this->assertCertificateAccess($certificate);
+
             $fileName = basename(
                 ltrim(trim((string) $certificate->getPathCertificate()), '/')
             );
@@ -107,6 +110,8 @@ SQL,
 
             $html = $this->readCertificateHtml($certificate, $hash);
         } else {
+            $this->assertArchivedCertificateAccess((int) $legacyReference['legacy_user_id']);
+
             $html = (string) ($legacyReference['html_content'] ?? '');
 
             if ('' === trim($html)) {
@@ -399,6 +404,25 @@ SQL,
             && $category instanceof GradebookCategory
             && $this->certificateGenerator->isPublicCertificateEnabledForCourse($category->getCourse())
         ) {
+            return;
+        }
+
+        throw new AccessDeniedHttpException('The requested certificate is not accessible.');
+    }
+
+    /**
+     * An archived certificate has no current row to check publication or course
+     * management against, so only its owner and platform admins may read it.
+     */
+    private function assertArchivedCertificateAccess(int $ownerId): void
+    {
+        $currentUser = $this->userHelper->getCurrent();
+
+        if ($currentUser instanceof User && (int) $currentUser->getId() === $ownerId) {
+            return;
+        }
+
+        if ($this->isGranted('ROLE_ADMIN')) {
             return;
         }
 

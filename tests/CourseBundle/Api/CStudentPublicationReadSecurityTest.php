@@ -26,7 +26,7 @@ final class CStudentPublicationReadSecurityTest extends AbstractApiTest
     {
         $ctx = $this->bootstrapScenario('hidden', 1);
 
-        $this->requestSubmission($ctx['peer'], $ctx);
+        $this->requestSubmission($ctx['peer'], $ctx['course'], $ctx['submission']);
         $this->assertResponseStatusCodeSame(403);
     }
 
@@ -50,10 +50,10 @@ final class CStudentPublicationReadSecurityTest extends AbstractApiTest
     {
         $ctx = $this->bootstrapScenario('allowed', 1);
 
-        $this->requestSubmission($ctx['student'], $ctx);
+        $this->requestSubmission($ctx['student'], $ctx['course'], $ctx['submission']);
         $this->assertResponseStatusCodeSame(200);
 
-        $this->requestSubmission($ctx['teacher'], $ctx);
+        $this->requestSubmission($ctx['teacher'], $ctx['course'], $ctx['submission']);
         $this->assertResponseStatusCodeSame(200);
     }
 
@@ -61,7 +61,7 @@ final class CStudentPublicationReadSecurityTest extends AbstractApiTest
     {
         $ctx = $this->bootstrapScenario('open', 0);
 
-        $this->requestSubmission($ctx['peer'], $ctx);
+        $this->requestSubmission($ctx['peer'], $ctx['course'], $ctx['submission']);
         $this->assertResponseStatusCodeSame(200);
     }
 
@@ -69,18 +69,15 @@ final class CStudentPublicationReadSecurityTest extends AbstractApiTest
     {
         $ctx = $this->bootstrapScenario('unaccepted', 0, false);
 
-        $this->requestSubmission($ctx['peer'], $ctx);
+        $this->requestSubmission($ctx['peer'], $ctx['course'], $ctx['submission']);
         $this->assertResponseStatusCodeSame(403);
     }
 
-    /**
-     * @param array{course: Course, submission: CStudentPublication} $ctx
-     */
-    private function requestSubmission(User $user, array $ctx): void
+    private function requestSubmission(User $user, Course $course, CStudentPublication $submission): void
     {
         $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
             'GET',
-            '/api/c_student_publications/'.$ctx['submission']->getIid().'?cid='.$ctx['course']->getId(),
+            '/api/c_student_publications/'.$submission->getIid().'?cid='.$course->getId(),
             ['headers' => ['Accept' => 'application/json']]
         );
     }

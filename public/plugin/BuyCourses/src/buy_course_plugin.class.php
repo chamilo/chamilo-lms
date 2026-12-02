@@ -1591,22 +1591,11 @@ class BuyCoursesPlugin extends Plugin
             return;
         }
 
-        // TODO(db-neutral): SHOW COLUMNS (schema introspection)
-        $columnsResult = Database::query("SHOW COLUMNS FROM $extraFieldTable");
-        if (false === $columnsResult) {
-            return;
-        }
-
-        $availableColumns = [];
-        while ($row = Database::fetch_array($columnsResult)) {
-            if (!empty($row['Field'])) {
-                $availableColumns[$row['Field']] = true;
-            }
-        }
+        $availableColumns = Database::getManager()->getConnection()->createSchemaManager()->introspectTable($extraFieldTable);
 
         $values = [];
         foreach (['visible_to_self', 'visible_to_others', 'changeable', 'filter', 'searchable'] as $column) {
-            if (isset($availableColumns[$column])) {
+            if ($availableColumns->hasColumn($column)) {
                 $values[$column] = 0;
             }
         }
@@ -12024,12 +12013,9 @@ class BuyCoursesPlugin extends Plugin
         }
 
         $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        // TODO(db-neutral): SHOW COLUMNS (schema introspection)
-        $result = Database::query("SHOW COLUMNS FROM $table");
+        $columnNames = array_keys(Database::getManager()->getConnection()->createSchemaManager()->introspectTable($table)->getColumns());
 
-        while ($row = Database::fetch_array($result, 'ASSOC')) {
-            $fieldName = (string) ($row['Field'] ?? '');
-
+        foreach ($columnNames as $fieldName) {
             if ('field_value' === $fieldName) {
                 $column = 'field_value';
 
@@ -12062,12 +12048,9 @@ class BuyCoursesPlugin extends Plugin
 
         $columns = [];
         $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        // TODO(db-neutral): SHOW COLUMNS (schema introspection)
-        $result = Database::query("SHOW COLUMNS FROM $table");
+        $columnNames = array_keys(Database::getManager()->getConnection()->createSchemaManager()->introspectTable($table)->getColumns());
 
-        while ($row = Database::fetch_array($result, 'ASSOC')) {
-            $fieldName = (string) ($row['Field'] ?? '');
-
+        foreach ($columnNames as $fieldName) {
             if (in_array($fieldName, ['created_at', 'updated_at'], true)) {
                 $columns[] = $fieldName;
             }

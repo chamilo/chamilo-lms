@@ -392,7 +392,7 @@ Feature: Special case 1 — course/session creation
     And I press "Poursuivre avec la création de questions"
     And I wait for the page content to settle
 
-    And I follow the question type "Multiple choice"
+    And I follow the question type "Question à réponse unique (QRU)"
     And I wait for the page content to settle
     And I fill in "question" with "QRU Question"
     And I fill in the answer 1 text with "Option A"

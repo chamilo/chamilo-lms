@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Entity\Plugin as PluginEntity;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Tool;
+use Chamilo\CoreBundle\Entity\XApiLrsAuth;
 use Chamilo\CoreBundle\Entity\XApiToolLaunch;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\SafeHttpClientHelper;
@@ -777,8 +778,10 @@ class XApiPlugin extends Plugin
 
         if ('tincan' === $type) {
             // The content receives these credentials in its URL, so the platform LRS gets ones limited to this
-            // launch. An external LRS is not ours to scope: it keeps the credentials configured for it.
+            // launch. An external LRS is not ours to scope: it keeps the credentials configured for it. The
+            // platform LRS can be reached through another host name, so its own credentials are never handed out.
             $queryData['auth'] = $this->isLocalChamiloUrl($lrsUrl)
+                || $this->isPlatformLrsCredential((string) $lrsAuthUsername, (string) $lrsAuthPassword)
                 ? self::createLaunchAuthorization(
                     (array) json_decode($actorJson, true),
                     (string) $activityId,
@@ -1170,6 +1173,17 @@ class XApiPlugin extends Plugin
         } catch (ExceptionInterface) {
             throw new Exception('The LRS could not be reached.');
         }
+    }
+
+    private function isPlatformLrsCredential(string $username, string $password): bool
+    {
+        if ('' === trim($username)) {
+            return false;
+        }
+
+        return null !== Database::getManager()
+            ->getRepository(XApiLrsAuth::class)
+            ->findOneBy(['username' => trim($username), 'password' => trim($password)]);
     }
 
     private function isAdministratorLrsUrl(string $url): bool

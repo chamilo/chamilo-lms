@@ -258,6 +258,25 @@ class BaseResourceFileAction
     }
 
     /**
+     * The parent for a new node: the body's one, checked against the current course, or else the
+     * course node. Always giving one keeps ResourceListener from falling back to an unchecked
+     * parentResourceNodeId from the query. Null only without a course context.
+     */
+    protected function resolveParentNodeInCurrentCourse(
+        CidReqHelper $cidReqHelper,
+        mixed $parentResourceNodeId,
+        EntityManagerInterface $em
+    ): ?int {
+        if (!empty($parentResourceNodeId)) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
+
+            return (int) $parentResourceNodeId;
+        }
+
+        return $cidReqHelper->getCourseEntity()?->getResourceNode()?->getId();
+    }
+
+    /**
      * A resource referenced by id from the body (e.g. a link category) must already live in
      * the current course, otherwise a teacher could attach their content to another course's.
      */

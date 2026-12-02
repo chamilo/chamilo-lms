@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -374,7 +375,7 @@ class AttendanceController extends AbstractController
             $notAttendedIndex = $showOfficialCode ? 4 : 3;
             array_splice($row, $notAttendedIndex, 0, $absences.'/'.$totalCalendars.' ('.$percentage.'%)');
 
-            $sheet->fromArray($row, null, 'A'.$rowNumber++);
+            $sheet->fromArray(SpreadsheetFormulaEscaper::escapeRow($row), null, 'A'.$rowNumber++);
         }
 
         // Output

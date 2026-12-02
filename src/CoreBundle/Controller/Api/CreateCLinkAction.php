@@ -74,9 +74,9 @@ class CreateCLinkAction extends BaseResourceFileAction
             }
         }
 
-        if (!empty($parentResourceNodeId)) {
-            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
-            $link->setParentResourceNode($parentResourceNodeId);
+        $parentNodeId = $this->resolveParentNodeInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em);
+        if (null !== $parentNodeId) {
+            $link->setParentResourceNode($parentNodeId);
         }
 
         $link->setResourceLinkArray($resourceLinkList);

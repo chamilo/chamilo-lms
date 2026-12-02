@@ -42,6 +42,10 @@ class LrsRequest
         }
 
         try {
+            if (!XApiPlugin::create()->isEnabled()) {
+                throw new NotFoundHttpException('Not found.');
+            }
+
             $this->alternateRequestSyntax();
 
             $controllerName = $this->getControllerName();

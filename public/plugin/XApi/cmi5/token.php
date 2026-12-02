@@ -21,6 +21,10 @@ $sendCmi5Error = static function (string $code, string $text): never {
 };
 
 try {
+    if (!XApiPlugin::create()->isEnabled()) {
+        $sendCmi5Error('3', 'The xAPI plugin is not enabled.');
+    }
+
     api_block_anonymous_users();
 
     $request = Container::getRequest();

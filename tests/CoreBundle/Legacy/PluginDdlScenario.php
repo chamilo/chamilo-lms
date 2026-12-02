@@ -281,6 +281,77 @@ switch ($scenario) {
 
         break;
 
+    case 'positioning_old_ddl':
+        // The table as the installer of the plugin created it before it used the schema API.
+        dropTables($connection, ['plugin_positioning_exercise']);
+        $connection->executeStatement(
+            'CREATE TABLE plugin_positioning_exercise (id INT unsigned NOT NULL auto_increment PRIMARY KEY, exercise_id INT unsigned NOT NULL, c_id INT unsigned NOT NULL, session_id INT unsigned DEFAULT NULL, is_initial TINYINT(1) NOT NULL, is_final TINYINT(1) NOT NULL)'
+        );
+        $result['table'] = snapshot($connection, 'plugin_positioning_exercise');
+
+        break;
+
+    case 'positioning_create':
+        dropTables($connection, ['plugin_positioning_exercise']);
+        plugin('Positioning/src/Positioning.php');
+        Positioning::create()->createTable();
+        $result['table'] = snapshot($connection, 'plugin_positioning_exercise');
+        $connection->executeStatement('INSERT INTO plugin_positioning_exercise (exercise_id, c_id, session_id, is_initial, is_final) VALUES (1, 2, NULL, 1, 0)');
+        Positioning::create()->createTable();
+        $result['rows'] = $connection->fetchAllAssociative('SELECT exercise_id, c_id, session_id, is_initial, is_final FROM plugin_positioning_exercise');
+
+        break;
+
+    case 'positioning_create_over_old_ddl':
+        dropTables($connection, ['plugin_positioning_exercise']);
+        plugin('Positioning/src/Positioning.php');
+        $connection->executeStatement(
+            'CREATE TABLE plugin_positioning_exercise (id INT unsigned NOT NULL auto_increment PRIMARY KEY, exercise_id INT unsigned NOT NULL, c_id INT unsigned NOT NULL, session_id INT unsigned DEFAULT NULL, is_initial TINYINT(1) NOT NULL, is_final TINYINT(1) NOT NULL)'
+        );
+        $connection->executeStatement('INSERT INTO plugin_positioning_exercise (exercise_id, c_id, session_id, is_initial, is_final) VALUES (1, 2, NULL, 1, 0)');
+        $before = snapshot($connection, 'plugin_positioning_exercise');
+        Positioning::create()->createTable();
+        $result['unchanged'] = $before === snapshot($connection, 'plugin_positioning_exercise');
+        $result['rows'] = (int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_positioning_exercise');
+
+        break;
+
+    case 'positioning_uninstall':
+        dropTables($connection, ['plugin_positioning_exercise']);
+        plugin('Positioning/src/Positioning.php');
+        Positioning::create()->createTable();
+        $result['before'] = $connection->createSchemaManager()->tablesExist(['plugin_positioning_exercise']);
+        Positioning::create()->uninstall();
+        $result['after'] = $connection->createSchemaManager()->tablesExist(['plugin_positioning_exercise']);
+        Positioning::create()->uninstall();
+        $result['afterTwice'] = $connection->createSchemaManager()->tablesExist(['plugin_positioning_exercise']);
+
+        break;
+
+    case 'user_remote_service_install':
+        dropTables($connection, ['plugin_user_remote_service']);
+        plugin('UserRemoteService/src/user_remote_service_plugin.class.php');
+        UserRemoteServicePlugin::create()->install();
+        $result['table'] = snapshot($connection, 'plugin_user_remote_service');
+        $connection->executeStatement("INSERT INTO plugin_user_remote_service (title, url, roles) VALUES ('t', 'u', NULL)");
+        UserRemoteServicePlugin::create()->install();
+        $result['rows'] = (int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_user_remote_service');
+        $result['tableAfterSecondInstall'] = snapshot($connection, 'plugin_user_remote_service');
+
+        break;
+
+    case 'user_remote_service_uninstall':
+        dropTables($connection, ['plugin_user_remote_service']);
+        plugin('UserRemoteService/src/user_remote_service_plugin.class.php');
+        UserRemoteServicePlugin::create()->install();
+        $result['before'] = $connection->createSchemaManager()->tablesExist(['plugin_user_remote_service']);
+        UserRemoteServicePlugin::create()->uninstall();
+        $result['after'] = $connection->createSchemaManager()->tablesExist(['plugin_user_remote_service']);
+        UserRemoteServicePlugin::create()->uninstall();
+        $result['afterTwice'] = $connection->createSchemaManager()->tablesExist(['plugin_user_remote_service']);
+
+        break;
+
     case 'card_game_install':
     case 'card_game_install_twice':
         dropTables($connection, ['plugin_card_game']);

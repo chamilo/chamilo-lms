@@ -2,6 +2,9 @@
 
 /* For licensing terms, see /license.txt */
 
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 class Positioning extends Plugin
 {
     public $isCoursePlugin = true;
@@ -33,28 +36,42 @@ class Positioning extends Plugin
 
     public function install()
     {
-        $table = $this->table;
-
-        $sql = 'CREATE TABLE IF NOT EXISTS '.$table.' (
-                id INT unsigned NOT NULL auto_increment PRIMARY KEY,
-                exercise_id INT unsigned NOT NULL,
-                c_id INT unsigned NOT NULL,
-                session_id INT unsigned DEFAULT NULL,
-                is_initial TINYINT(1) NOT NULL,
-                is_final TINYINT(1) NOT NULL
-                )';
-        // TODO(db-neutral): DDL (CREATE TABLE IF NOT EXISTS), not expressible in DQL nor the DBAL query builder
-        Database::query($sql);
+        $this->createTable();
 
         // Installing course settings
         $this->install_course_fields_in_all_courses(true);
     }
 
+    /**
+     * Create the table of the plugin unless it already exists.
+     */
+    public function createTable(): void
+    {
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$this->table])) {
+            return;
+        }
+
+        $table = new Table($this->table);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('exercise_id', Types::INTEGER, ['unsigned' => true]);
+        $table->addColumn('c_id', Types::INTEGER, ['unsigned' => true]);
+        $table->addColumn('session_id', Types::INTEGER, ['unsigned' => true, 'notnull' => false, 'default' => null]);
+        $table->addColumn('is_initial', Types::BOOLEAN);
+        $table->addColumn('is_final', Types::BOOLEAN);
+        $table->setPrimaryKey(['id']);
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+        $schemaManager->createTable($table);
+    }
+
     public function uninstall()
     {
-        $table = $this->table;
-        // TODO(db-neutral): DDL (DROP TABLE IF EXISTS), not expressible in DQL nor the DBAL query builder
-        Database::query("DROP TABLE IF EXISTS $table");
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$this->table])) {
+            $schemaManager->dropTable($this->table);
+        }
     }
 
     public function isInitialExercise($exerciseId, $courseId, $sessionId)

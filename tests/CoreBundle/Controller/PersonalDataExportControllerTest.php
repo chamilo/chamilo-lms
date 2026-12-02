@@ -27,6 +27,7 @@ use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use DOMDocument;
+use DOMElement;
 use DOMXPath;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -228,9 +229,11 @@ final class PersonalDataExportControllerTest extends WebTestCase
         $this->assertSame('false', $xpath->evaluate(
             'string(//statement[object/definition/name/value="'.htmlspecialchars($missed->getTitle(), ENT_XML1).'"]/result/success)'
         ));
-        $this->assertSame(0, (int) $xpath->evaluate(
-            'count(//statement[object/definition/name/value="'.htmlspecialchars($noMark->getTitle(), ENT_XML1).'"]/result/success)'
-        ));
+        $noMarkSuccess = $xpath->query(
+            '//statement[object/definition/name/value="'.htmlspecialchars($noMark->getTitle(), ENT_XML1).'"]/result/success'
+        );
+        $this->assertNotFalse($noMarkSuccess);
+        $this->assertSame(0, $noMarkSuccess->length);
         $this->assertSame('true', $xpath->evaluate(
             'string(//statement[object/definition/name/value="'.htmlspecialchars($perfect->getTitle(), ENT_XML1).'"]/result/success)'
         ));
@@ -368,7 +371,9 @@ final class PersonalDataExportControllerTest extends WebTestCase
         }
         $xmlVerbs = [];
         foreach ($xpath->query('/chamiloPersonalData/learning_activities/statement/verb/id') as $node) {
-            $xmlVerbs[] = $node->textContent;
+            if ($node instanceof DOMElement) {
+                $xmlVerbs[] = $node->textContent;
+            }
         }
         $this->assertSame($jsonVerbs, $xmlVerbs);
     }

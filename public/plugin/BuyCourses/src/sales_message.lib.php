@@ -9,6 +9,8 @@ use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\Request;
 
+require_once __DIR__.'/admin_token.lib.php';
+
 /**
  * Resolve a bounded selection against the server-side report, never against submitted buyer IDs.
  * Reject the entire selection if any sale is missing or not eligible.
@@ -75,26 +77,44 @@ function buycoursesCanMessageBuyer(Connection $connection, array $sale, int $buy
     $type = (int) ($service ? ($sale['node_type'] ?? -1) : ($sale['product_type'] ?? -1));
     $targetId = (int) ($service ? ($sale['node_id'] ?? 0) : ($sale['product_id'] ?? 0));
 
-    if ($type === ($service ? BuyCoursesPlugin::SERVICE_TYPE_COURSE : BuyCoursesPlugin::PRODUCT_TYPE_COURSE)) {
+    if ($service) {
+        if (BuyCoursesPlugin::SERVICE_TYPE_COURSE === $type) {
+            return false !== $connection->fetchOne(
+                'SELECT 1 FROM access_url_rel_course WHERE c_id = ? AND access_url_id = ?',
+                [$targetId, $urlId]
+            );
+        }
+
+        if (BuyCoursesPlugin::SERVICE_TYPE_SESSION === $type) {
+            return false !== $connection->fetchOne(
+                'SELECT 1 FROM access_url_rel_session WHERE session_id = ? AND access_url_id = ?',
+                [$targetId, $urlId]
+            );
+        }
+
+        // User and global service sales have no dedicated access URL relationship.
+        return in_array($type, [
+            BuyCoursesPlugin::SERVICE_TYPE_NONE,
+            BuyCoursesPlugin::SERVICE_TYPE_USER,
+            BuyCoursesPlugin::SERVICE_TYPE_SUBSCRIPTION_PACKAGE,
+        ], true);
+    }
+
+    if (BuyCoursesPlugin::PRODUCT_TYPE_COURSE === $type) {
         return false !== $connection->fetchOne(
             'SELECT 1 FROM access_url_rel_course WHERE c_id = ? AND access_url_id = ?',
             [$targetId, $urlId]
         );
     }
 
-    if ($type === ($service ? BuyCoursesPlugin::SERVICE_TYPE_SESSION : BuyCoursesPlugin::PRODUCT_TYPE_SESSION)) {
+    if (BuyCoursesPlugin::PRODUCT_TYPE_SESSION === $type) {
         return false !== $connection->fetchOne(
             'SELECT 1 FROM access_url_rel_session WHERE session_id = ? AND access_url_id = ?',
             [$targetId, $urlId]
         );
     }
 
-    // User and global service sales have no dedicated access URL relationship.
-    return $service && in_array($type, [
-        BuyCoursesPlugin::SERVICE_TYPE_NONE,
-        BuyCoursesPlugin::SERVICE_TYPE_USER,
-        BuyCoursesPlugin::SERVICE_TYPE_SUBSCRIPTION_PACKAGE,
-    ], true);
+    return false;
 }
 
 function buycoursesIsSalesMessageRequest(Request $request): bool

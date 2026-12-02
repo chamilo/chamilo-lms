@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use CourseManager;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -68,7 +69,7 @@ final readonly class UserCreationEnrollmentService
             ->from(Course::class, 'c')
             ->innerJoin('c.urls', 'cu')
             ->where('cu.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', $url->getId(), Types::INTEGER)
             ->orderBy('c.title', 'ASC')
             ->addOrderBy('c.id', 'ASC')
         ;
@@ -85,7 +86,7 @@ final readonly class UserCreationEnrollmentService
             ->innerJoin('s.urls', 'su')
             ->where('su.url = :url')
             ->andWhere('NOT EXISTS (SELECT sc.id FROM '.SessionRelCourse::class.' sc WHERE sc.session = s AND NOT EXISTS (SELECT ac.id FROM '.AccessUrlRelCourse::class.' ac WHERE ac.url = :url AND ac.course = sc.course))')
-            ->setParameter('url', $url)
+            ->setParameter('url', $url->getId(), Types::INTEGER)
             ->orderBy('s.title', 'ASC')
             ->addOrderBy('s.id', 'ASC')
         ;

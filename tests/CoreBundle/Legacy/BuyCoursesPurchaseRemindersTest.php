@@ -122,8 +122,10 @@ final class BuyCoursesPurchaseRemindersTest extends BuyCoursesCharacterizationTe
         $result = $this->reminders->processReminders();
         self::assertSame(1, $result['sent']);
         self::assertCount(1, $this->mails);
-        self::assertSame('admin@example.org', $this->mails[0]['email']);
-        self::assertStringContainsString('purchase_reminder_link.php', $this->mails[0]['body']);
+        $mail = $this->mails[0] ?? null;
+        self::assertIsArray($mail);
+        self::assertSame('admin@example.org', $mail['email']);
+        self::assertStringContainsString('purchase_reminder_link.php', $mail['body']);
         self::assertTrue($this->reminders->alreadySent(
             $reminderId,
             BuyCoursesPurchaseReminderHelper::SALE_KIND_SALE,

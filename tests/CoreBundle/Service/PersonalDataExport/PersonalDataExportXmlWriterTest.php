@@ -29,8 +29,9 @@ final class PersonalDataExportXmlWriterTest extends TestCase
         $person = $xpath->query('/chamiloPersonalData/user/schema:Person');
         $this->assertNotFalse($person);
         $this->assertSame(1, $person->length);
-        $this->assertInstanceOf(DOMElement::class, $person->item(0));
-        $this->assertSame('https://portal.example/user/7', $person->item(0)->getAttribute('id'));
+        $personElement = $person->item(0);
+        $this->assertInstanceOf(DOMElement::class, $personElement);
+        $this->assertSame('https://portal.example/user/7', $personElement->getAttribute('id'));
         $this->assertSame('Ada', $this->stringValue($xpath, '/chamiloPersonalData/user/schema:Person/schema:givenName'));
         $this->assertSame('Lovelace', $this->stringValue($xpath, '/chamiloPersonalData/user/schema:Person/schema:familyName'));
         $this->assertSame('ada@example.com', $this->stringValue($xpath, '/chamiloPersonalData/user/schema:Person/schema:email'));
@@ -289,9 +290,16 @@ final class PersonalDataExportXmlWriterTest extends TestCase
 
     private function stringValue(DOMXPath $xpath, string $query): string
     {
-        $value = $xpath->evaluate('string('.$query.')');
-        $this->assertIsString($value, $query);
+        $nodes = $xpath->query($query);
+        if (false === $nodes) {
+            return '';
+        }
 
-        return $value;
+        $node = $nodes->item(0);
+        if (!$node instanceof DOMElement) {
+            return '';
+        }
+
+        return $node->textContent;
     }
 }

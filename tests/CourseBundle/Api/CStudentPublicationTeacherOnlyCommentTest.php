@@ -527,7 +527,7 @@ final class CStudentPublicationTeacherOnlyCommentTest extends AbstractApiTest
     }
 
     /**
-     * @param array{course: Course, teacher: User, submission: CStudentPublication} $ctx
+     * @param array{course: Course, teacher: User, submission: CStudentPublication, ...<string, mixed>} $ctx
      */
     private function createLinkedComment(array $ctx, string $text, bool $teacherOnly): int
     {
@@ -569,7 +569,7 @@ final class CStudentPublicationTeacherOnlyCommentTest extends AbstractApiTest
     }
 
     /**
-     * @param array{submission: CStudentPublication} $ctx
+     * @param array{submission: CStudentPublication, ...<string, mixed>} $ctx
      */
     private function assignmentId(array $ctx): int
     {

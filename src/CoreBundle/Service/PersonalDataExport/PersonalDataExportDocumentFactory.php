@@ -25,7 +25,6 @@ use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
-use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -886,20 +885,19 @@ final class PersonalDataExportDocumentFactory
         if ($seconds < 0) {
             $seconds = 0;
         }
-        $interval = new DateInterval('PT0S');
-        $interval->h = intdiv($seconds, 3600);
-        $interval->i = intdiv($seconds % 3600, 60);
-        $interval->s = $seconds % 60;
+        $hours = intdiv($seconds, 3600);
+        $minutes = intdiv($seconds % 3600, 60);
+        $remainingSeconds = $seconds % 60;
 
         $out = 'PT';
-        if ($interval->h > 0) {
-            $out .= $interval->h.'H';
+        if ($hours > 0) {
+            $out .= $hours.'H';
         }
-        if ($interval->i > 0) {
-            $out .= $interval->i.'M';
+        if ($minutes > 0) {
+            $out .= $minutes.'M';
         }
-        if ($interval->s > 0 || 'PT' === $out) {
-            $out .= $interval->s.'S';
+        if ($remainingSeconds > 0 || 'PT' === $out) {
+            $out .= $remainingSeconds.'S';
         }
 
         return $out;

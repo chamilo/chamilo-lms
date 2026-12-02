@@ -164,7 +164,7 @@ final class Version20251008180700 extends AbstractMigrationChamilo
                 continue;
             }
 
-            usort($itemRows, [self::class, 'compareValues']);
+            usort($itemRows, static fn (array $a, array $b): int => self::compareValues($a, $b));
             $winner = array_shift($itemRows);
             if ((int) $winner['field_id'] !== $keptId) {
                 $moveIds[] = (int) $winner['id'];

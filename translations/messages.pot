@@ -3682,6 +3682,9 @@ msgstr ""
 msgid "Export as SCORM"
 msgstr ""
 
+msgid "Export as SCORM (offline)"
+msgstr ""
+
 msgid "All day"
 msgstr ""
 

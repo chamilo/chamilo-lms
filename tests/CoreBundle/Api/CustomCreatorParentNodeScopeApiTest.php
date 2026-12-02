@@ -19,7 +19,8 @@ use Chamilo\Tests\ChamiloTestTrait;
  * authorized the request. A teacher of course A passes their own cid while pointing the parent
  * (or the body cid) at course B; the node would otherwise land in B's path and subtree while its
  * link stays in A. Each denied case has a positive twin in the own course, which proves the 403
- * comes from the parent check and not from a teacher the test failed to set up.
+ * comes from the parent check and not from a teacher the test failed to set up. The blog, link,
+ * link category and glossary creators must also ignore a parent passed in the query.
  */
 final class CustomCreatorParentNodeScopeApiTest extends AbstractApiTest
 {
@@ -114,6 +115,61 @@ final class CustomCreatorParentNodeScopeApiTest extends AbstractApiTest
         $this->postBlog($ctx, $this->nodeId($ctx['foreignCourse']));
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame($before, $this->countChildNodes($ctx['foreignCourse']));
+    }
+
+    /**
+     * Without a parent in the body, ResourceListener used to take parentResourceNodeId from the
+     * query, which no creator checked. The creator must place the node under its own course.
+     *
+     * @dataProvider provideCreatorsWithoutBodyParent
+     */
+    public function testParentFromTheQueryIsIgnoredWithoutBodyParent(string $uri, array $payload): void
+    {
+        $ctx = $this->bootstrapScenario('qry'.substr(md5($uri), 0, 4));
+
+        $ownBefore = $this->countChildNodes($ctx['course']);
+        $foreignBefore = $this->countChildNodes($ctx['foreignCourse']);
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']))->request(
+            'POST',
+            $uri.$this->query($ctx['course']).'&parentResourceNodeId='.$this->nodeId($ctx['foreignCourse']),
+            ['json' => $payload],
+        );
+        $this->assertResponseStatusCodeSame(201);
+
+        $this->assertSame($foreignBefore, $this->countChildNodes($ctx['foreignCourse']));
+        $this->assertSame($ownBefore + 1, $this->countChildNodes($ctx['course']));
+    }
+
+    public static function provideCreatorsWithoutBodyParent(): iterable
+    {
+        yield 'blog' => ['/api/c_blogs', [
+            'title' => 'ccp blog',
+            'resourceLinkList' => [['visibility' => 2]],
+        ]];
+
+        yield 'link' => ['/api/links', [
+            'url' => 'https://example.com/',
+            'title' => 'ccp link',
+            'target' => '_self',
+            'description' => '',
+            'category' => 0,
+            'parentResourceNodeId' => 0,
+            'resourceLinkList' => [['visibility' => 2]],
+        ]];
+
+        yield 'link category' => ['/api/link_categories', [
+            'category_title' => 'ccp category',
+            'description' => '',
+            'parentResourceNodeId' => 0,
+            'resourceLinkList' => json_encode([['visibility' => 2]]),
+        ]];
+
+        yield 'glossary' => ['/api/glossaries', [
+            'title' => 'ccp term',
+            'description' => 'ccp definition',
+            'resourceLinkList' => json_encode([['visibility' => 2]]),
+        ]];
     }
 
     public function testTeacherCanCreateLearningPathInOwnCourse(): void

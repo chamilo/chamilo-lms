@@ -40,19 +40,36 @@ switch ($action) {
         $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
-        $user_info = api_get_user_info($_REQUEST['user_id']);
+        $userId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
+        $user_info = api_get_user_info($userId);
         $isAnonymous = api_is_anonymous();
         // Close the session as we don't need it any further
         session_write_close();
 
-        if ($isAnonymous && $courseId) {
-            if ('false' === api_get_setting('catalog.course_catalog_published')) {
+        if (empty($user_info)) {
+            break;
+        }
+
+        // Anonymous visitors may only see the teachers (or session coaches) of a course published in the catalog
+        if ($isAnonymous) {
+            if (empty($courseId) || 'false' === api_get_setting('catalog.course_catalog_published')) {
                 break;
             }
 
             $coursesNotInCatalog = CoursesAndSessionsCatalog::getCoursesToAvoid();
 
             if (in_array($courseId, $coursesNotInCatalog)) {
+                break;
+            }
+
+            $isCourseTeacher = CourseManager::isCourseTeacher($userId, $courseId);
+
+            if (!$isCourseTeacher && $sessionId) {
+                $coachIds = array_column(CourseManager::get_coachs_from_course($sessionId, $courseId), 'user_id');
+                $isCourseTeacher = in_array($userId, array_map('intval', $coachIds), true);
+            }
+
+            if (!$isCourseTeacher) {
                 break;
             }
         }

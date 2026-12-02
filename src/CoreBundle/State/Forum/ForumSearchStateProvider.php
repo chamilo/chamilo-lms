@@ -319,7 +319,11 @@ final class ForumSearchStateProvider implements ProviderInterface
                 continue;
             }
 
-            if ($repliesHidden && !$this->isPostReadableBeforeParticipation($post, $thread, $user)) {
+            if ($forum->isQuestionAnswer()) {
+                if (null === $post->getResourceNode() || !$this->security->isGranted('VIEW', $post->getResourceNode())) {
+                    continue;
+                }
+            } elseif ($repliesHidden && !$this->isPostReadableBeforeParticipation($post, $thread, $user)) {
                 continue;
             }
 

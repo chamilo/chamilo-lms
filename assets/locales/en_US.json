@@ -4971,5 +4971,12 @@
     "Send to coaches": "Send to coaches",
     "Some announcement deliveries need review.": "Some announcement deliveries need review.",
     "Specific dispatch date": "Specific dispatch date",
-    "Default timezone": "Default timezone"
+    "Default timezone": "Default timezone",
+    "Question and answer forum": "Question and answer forum",
+    "Learners must answer before viewing other replies. Replies unlock after 30 minutes.": "Learners must answer before viewing other replies. Replies unlock after 30 minutes.",
+    "Other replies unlock 30 minutes after your first answer.": "Other replies unlock 30 minutes after your first answer.",
+    "Available at": "Available at",
+    "Answer the question first. Other replies unlock after 30 minutes.": "Answer the question first. Other replies unlock after 30 minutes.",
+    "The question and answer editing window has ended.": "The question and answer editing window has ended.",
+    "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes.": "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
 }

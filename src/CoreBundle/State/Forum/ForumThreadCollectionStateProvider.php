@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -158,7 +159,10 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
                 $course,
                 $session,
                 $group,
-                $repliesHidden && 0 === $this->countUserPostsInThread($this->entityManager, $thread, $user),
+                $forum->isQuestionAnswer()
+                    ? !$showHidden && !$this->isTeacher($this->security) && !$this->security->isGranted('ROLE_CURRENT_COURSE_GROUP_TEACHER')
+                        && !ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)
+                    : $repliesHidden && 0 === $this->countUserPostsInThread($this->entityManager, $thread, $user),
             );
         }
 
@@ -217,7 +221,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         bool $hideLastPostContent,
     ): array {
         $canMutate = $canManage && !$lockedByGradebook;
-        $lastPost = $thread->getThreadLastPost();
+        $lastPost = $hideLastPostContent && $thread->getForum()?->isQuestionAnswer() ? null : $thread->getThreadLastPost();
         $lastPostUser = $lastPost instanceof CForumPost ? $lastPost->getUser() : null;
         $poster = $thread->getUser();
         $posterRole = $this->getPosterRole($poster, $course, $session, $group);
@@ -247,7 +251,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             'threadTitleQualify' => $thread->getThreadTitleQualify(),
             'threadQualifyMax' => $thread->getThreadQualifyMax(),
             'threadWeight' => $thread->getThreadWeight(),
-            'threadPeerQualify' => $thread->isThreadPeerQualify(),
+            'threadPeerQualify' => $thread->isThreadPeerQualify() && (!$thread->getForum()?->isQuestionAnswer() || !$hideLastPostContent),
             'gradebookEnabled' => $thread->getThreadQualifyMax() > 0,
             'lockedByGradebook' => $lockedByGradebook,
             'gradebookLockedMessage' => $lockedByGradebook ? $this->getForumThreadGradebookLockedMessage() : '',

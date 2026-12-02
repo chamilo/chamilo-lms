@@ -44237,3 +44237,24 @@ msgstr ""
 
 msgid "Either condition"
 msgstr ""
+
+msgid "Question and answer forum"
+msgstr ""
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr ""
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr ""
+
+msgid "Available at"
+msgstr ""
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr ""
+
+msgid "The question and answer editing window has ended."
+msgstr ""
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr ""

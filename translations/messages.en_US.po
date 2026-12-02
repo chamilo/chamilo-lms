@@ -44245,3 +44245,24 @@ msgstr "Certificate not issued"
 
 msgid "Either condition"
 msgstr "Either condition"
+
+msgid "Question and answer forum"
+msgstr "Question and answer forum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Other replies unlock 30 minutes after your first answer."
+
+msgid "Available at"
+msgstr "Available at"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Answer the question first. Other replies unlock after 30 minutes."
+
+msgid "The question and answer editing window has ended."
+msgstr "The question and answer editing window has ended."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."

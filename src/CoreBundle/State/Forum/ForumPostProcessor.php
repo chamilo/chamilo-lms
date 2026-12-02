@@ -13,10 +13,12 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -80,6 +82,7 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly CidReqHelper $cidReqHelper,
         private readonly GradebookLinkManager $gradebookLinkManager,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly TranslatorInterface $translator,
     ) {}
 
@@ -989,6 +992,13 @@ final class ForumPostProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('You are not allowed to edit this forum post.');
         }
 
+        if ($forum->isQuestionAnswer()) {
+            $this->assertForumOpenForParticipation($forum);
+            if (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
+                throw new AccessDeniedHttpException('The question and answer editing window has ended.');
+            }
+        }
+
         if (1 !== (int) ($forum->getAllowEdit() ?? 0)) {
             throw new AccessDeniedHttpException('Editing posts is not allowed in this forum.');
         }
@@ -1008,6 +1018,10 @@ final class ForumPostProcessor implements ProcessorInterface
         $user = $this->security->getUser();
         if (!$user instanceof User || $post->getUser()->getId() !== $user->getId()) {
             throw new AccessDeniedHttpException('You are not allowed to delete this forum post.');
+        }
+
+        if ($forum->isQuestionAnswer()) {
+            throw new AccessDeniedHttpException('Only teachers can delete posts in a question and answer forum.');
         }
 
         if ($this->isFirstPost($post, $thread)) {

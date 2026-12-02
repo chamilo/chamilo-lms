@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -75,6 +76,7 @@ class ResourceNodeVoter extends Voter
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
         private readonly CourseStudentAccessChecker $studentAccessChecker,
         private readonly ResourceAccessResolver $resourceAccessResolver,
+        private readonly ForumReplyVisibility $forumReplyVisibility,
     ) {}
 
     public static function getReaderMask(): int
@@ -120,6 +122,24 @@ class ResourceNodeVoter extends Voter
         $resourceNode = $subject;
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
+        $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
+
+        // Do not let the generic resource routes expose answers hidden by the forum setting.
+        // Run before the public-file shortcuts, and keep every existing ACL check afterwards.
+        if (\in_array($attribute, [self::VIEW, self::EXPORT], true)
+            && !$isAdmin
+            && !$this->forumReplyVisibility->canReadNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)
+        ) {
+            return false;
+        }
+
+        if (\in_array($attribute, [self::EDIT, self::DELETE, self::CREATE], true)
+            && !$isAdmin
+            && !$this->forumReplyVisibility->canMutateQuestionAnswerNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)
+        ) {
+            return false;
+        }
+
         // Illustrations are always visible, nothing to check. Changing them follows the rules below.
         if (self::VIEW === $attribute && 'illustrations' === $resourceTypeName) {
             return true;
@@ -131,7 +151,7 @@ class ResourceNodeVoter extends Voter
         }
 
         // Checking admin role.
-        if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
+        if ($isAdmin) {
             return true;
         }
 

@@ -104,6 +104,46 @@ class TrackingCoachedSessionsExtraFieldsTest extends AbstractApiTest
         $this->assertSame(5, Tracking::get_sessions_coached_by_user($this->coach, 0, 0, true));
     }
 
+    public function testASessionRegisteredOnlyOnAnotherUrlIsNotListed(): void
+    {
+        $this->fixtures();
+        $elsewhere = $this->session('elsewhere', ['no_url' => true]);
+        $this->conn()->executeStatement(
+            "INSERT INTO access_url (url, description, active, created_by, tms, lft, rgt, lvl, tree_root, limit_courses, limit_active_courses, limit_sessions, limit_users, limit_teachers, limit_disk_space, email, is_login_only)
+             VALUES ('http://tc4-other-url.example/', '', 1, 1, NOW(), 1, 2, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0)"
+        );
+        $otherUrl = (int) $this->conn()->lastInsertId();
+        $this->conn()->executeStatement('INSERT INTO access_url_rel_session (session_id, access_url_id) VALUES (?, ?)', [$elsewhere, $otherUrl]);
+        $this->rel($elsewhere, $this->coach, Session::GENERAL_COACH);
+        $this->value($this->f['text'], $elsewhere, 'red');
+
+        $this->assertNotContains($elsewhere, $this->ids([]));
+        $this->assertNotContains($elsewhere, $this->ids($this->extraOptions([['text', 'cn', 'red']])));
+        $this->assertSame(5, Tracking::get_sessions_coached_by_user($this->coach, 0, 0, true));
+    }
+
+    public function testTheDefaultOrderIsTheIdAndTheSameStartDateIsTieBrokenById(): void
+    {
+        $this->fixtures();
+
+        $this->assertSame(
+            [$this->s['a'], $this->s['b'], $this->s['c'], $this->s['d'], $this->s['f']],
+            array_keys(Tracking::get_sessions_coached_by_user($this->coach)),
+            'Ids grow with the creation order'
+        );
+        // The session titles are unique: the ties are on the dates
+        $this->conn()->executeStatement('UPDATE session SET access_start_date = ? WHERE id IN (?, ?)', ['2031-01-01 00:00:00', $this->s['b'], $this->s['d']]);
+        $this->assertSame(
+            [$this->s['b'], $this->s['d']],
+            \array_slice(array_keys(Tracking::get_sessions_coached_by_user($this->coach, 0, 0, false, '', '', 'access_start_date', 'asc')), 3, 2)
+        );
+        $this->assertSame(
+            [$this->s['b'], $this->s['d']],
+            \array_slice(array_keys(Tracking::get_sessions_coached_by_user($this->coach, 0, 0, false, '', '', 'access_start_date', 'desc')), 0, 2),
+            'The tie is broken by id ascending in both directions'
+        );
+    }
+
     // ------------------------------------------------------------------------------------------ extra fields
 
     public function testATextFieldKeepsTheCoachedSessionsWhoseValueMatches(): void

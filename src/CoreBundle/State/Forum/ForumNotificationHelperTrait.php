@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
 use Chamilo\CourseBundle\Entity\CForumNotification;
@@ -264,6 +265,34 @@ trait ForumNotificationHelperTrait
     ): int {
         if (!$this->canSendForumNotification($course, $session, $forum, $thread, $post)) {
             return 0;
+        }
+
+        // Subscription messages contain an excerpt and an author. For participation-restricted
+        // threads, do not broadcast replies to subscribers who may not have participated yet.
+        // Keep notifications for the opening question and for ordinary forums.
+        if ($forum->isQuestionAnswer()) {
+            if (ForumQuestionAnswer::openingPostId($entityManager, $thread) !== $post->getIid()) {
+                return 0;
+            }
+        } elseif ($this->participationSettings->areRepliesHiddenUntilParticipation($course)) {
+            $openingId = $entityManager->createQueryBuilder()
+                ->select('p.iid')
+                ->from(CForumPost::class, 'p')
+                ->andWhere('p.thread = :thread')
+                ->andWhere('p.forum = :forum')
+                ->andWhere('p.visible = true')
+                ->andWhere('(p.status IS NULL OR p.status = :validated)')
+                ->setParameter('thread', $thread->getIid())
+                ->setParameter('forum', $forum->getIid())
+                ->setParameter('validated', CForumPost::STATUS_VALIDATED)
+                ->orderBy('p.postDate', 'ASC')
+                ->addOrderBy('p.iid', 'ASC')
+                ->setMaxResults(1)
+                ->getQuery()->getSingleColumnResult()
+            ;
+            if ([] === $openingId || (int) $openingId[0] !== $post->getIid()) {
+                return 0;
+            }
         }
 
         $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $forum, $thread, $author);

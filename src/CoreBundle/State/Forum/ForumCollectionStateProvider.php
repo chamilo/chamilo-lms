@@ -342,6 +342,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
             'approvalDirectPost' => $forum->getApprovalDirectPost(),
             'allowAttachments' => $forum->getAllowAttachments(),
             'allowNewThreads' => $forum->getAllowNewThreads(),
+            'questionAnswer' => $forum->isQuestionAnswer(),
             'defaultView' => $forum->getDefaultView(),
             'startTime' => $this->formatDate($forum->getStartTime()),
             'endTime' => $this->formatDate($forum->getEndTime()),

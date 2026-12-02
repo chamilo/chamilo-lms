@@ -61,6 +61,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                                     'requiresApproval' => ['type' => 'boolean'],
                                     'allowAttachments' => ['type' => 'boolean'],
                                     'allowNewThreads' => ['type' => 'boolean'],
+                                    'questionAnswer' => ['type' => 'boolean'],
                                     'defaultView' => ['type' => 'string'],
                                     'startTime' => ['type' => 'string', 'format' => 'date-time'],
                                     'endTime' => ['type' => 'string', 'format' => 'date-time'],
@@ -399,6 +400,10 @@ class CForum extends AbstractResource implements ResourceInterface, ResourceShow
     protected ?int $allowNewThreads = null;
 
     #[Groups(['forum:read'])]
+    #[ORM\Column(name: 'question_answer', type: 'boolean', options: ['default' => false])]
+    protected bool $questionAnswer = false;
+
+    #[Groups(['forum:read'])]
     #[ORM\Column(name: 'default_view', type: 'string', length: 20, nullable: true)]
     protected ?string $defaultView = null;
 
@@ -580,6 +585,18 @@ class CForum extends AbstractResource implements ResourceInterface, ResourceShow
     public function setAllowNewThreads(int $allowNewThreads): self
     {
         $this->allowNewThreads = $allowNewThreads;
+
+        return $this;
+    }
+
+    public function isQuestionAnswer(): bool
+    {
+        return $this->questionAnswer;
+    }
+
+    public function setQuestionAnswer(bool $questionAnswer): self
+    {
+        $this->questionAnswer = $questionAnswer;
 
         return $this;
     }

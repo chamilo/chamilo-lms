@@ -61,6 +61,7 @@ class CreateCBlogAction extends BaseResourceFileAction
         ;
 
         if (!empty($parentResourceNodeId)) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
             $blog->setParentResourceNode((int) $parentResourceNodeId);
         }
 

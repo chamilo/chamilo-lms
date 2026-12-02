@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageAttachment;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\MessageTag;
+use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\MessageRepository;
 use Chamilo\CoreBundle\Repository\MessageTagRepository;
@@ -726,5 +727,77 @@ class MessageRepositoryTest extends AbstractApiTest
         self::getContainer()->get(SettingsManager::class)
             ->updateSetting('mail.mailer_from_email', 'noreply@example.com')
         ;
+    }
+
+    /**
+     * Attaching a file that already belongs to another resource would move it
+     * into the attachment, where the sender and the receivers can read it.
+     */
+    public function testCannotAttachFileOfAnotherResource(): void
+    {
+        $owner = $this->createUser('attachowner', 'attachowner');
+        $ownerToken = $this->getUserToken(['username' => 'attachowner', 'password' => 'attachowner'], true);
+        $file = $this->getUploadedFile();
+
+        $response = $this->createClientWithCredentials($ownerToken)->request(
+            'POST',
+            '/api/personal_files',
+            [
+                'headers' => [
+                    'Accept' => 'application/ld+json',
+                    'Content-Type' => 'multipart/form-data',
+                ],
+                'extra' => [
+                    'files' => [
+                        'uploadFile' => $file,
+                    ],
+                ],
+                'json' => [
+                    'filetype' => 'file',
+                    'size' => $file->getSize(),
+                    'parentResourceNodeId' => $owner->getResourceNode()->getId(),
+                ],
+            ]
+        );
+        $this->assertResponseStatusCodeSame(201);
+        $ownerNode = $response->toArray()['resourceNode'];
+        $ownerFileIri = $ownerNode['resourceFiles'][0]['@id'];
+
+        $sender = $this->createUser('attachsender', 'attachsender');
+        $receiver = $this->createUser('attachreceiver');
+        $senderToken = $this->getUserToken(['username' => 'attachsender', 'password' => 'attachsender'], true);
+
+        $this->createClientWithCredentials($senderToken)->request(
+            'POST',
+            '/api/messages',
+            [
+                'json' => [
+                    'msgType' => Message::MESSAGE_TYPE_INBOX,
+                    'title' => 'Message title',
+                    'content' => 'Message content',
+                    'receivers' => [
+                        [
+                            'receiver' => "/api/users/{$receiver->getId()}",
+                            'receiverType' => MessageRelUser::TYPE_TO,
+                        ],
+                    ],
+                    'sender' => "/api/users/{$sender->getId()}",
+                    'attachments' => [
+                        [
+                            'resourceFileToAttach' => $ownerFileIri,
+                        ],
+                    ],
+                ],
+            ]
+        );
+        $this->assertResponseStatusCodeSame(403);
+
+        $ownerFile = $this->getEntityManager()
+            ->getRepository(ResourceFile::class)
+            ->find((int) basename($ownerFileIri))
+        ;
+        $this->getEntityManager()->refresh($ownerFile);
+
+        $this->assertSame($ownerNode['@id'], '/api/resource_nodes/'.$ownerFile->getResourceNode()->getId());
     }
 }

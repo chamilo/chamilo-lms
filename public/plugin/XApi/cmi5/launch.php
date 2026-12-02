@@ -117,6 +117,15 @@ try {
 if (session_status() !== PHP_SESSION_ACTIVE) {
     @session_start();
 }
+// Drop launches that can no longer be used for a token, so the session does not keep growing.
+if (!empty($_SESSION['xapi_cmi5_launches']) && is_array($_SESSION['xapi_cmi5_launches'])) {
+    $now = time();
+    foreach ($_SESSION['xapi_cmi5_launches'] as $sessionKey => $pastLaunch) {
+        if (!is_array($pastLaunch) || (int) ($pastLaunch['expires_at'] ?? 0) < $now) {
+            unset($_SESSION['xapi_cmi5_launches'][$sessionKey]);
+        }
+    }
+}
 $_SESSION['xapi_cmi5_launches'][$viewSessionId] = [
     'user_id' => (int) $user->getId(),
     'agent' => XApiPlugin::getLaunchAgent($actor),

@@ -348,6 +348,35 @@ class XApiPlugin extends Plugin
         return [];
     }
 
+    /**
+     * Check whether the launch belongs to the current course/session context.
+     */
+    public static function matchesCurrentContext(XApiToolLaunch $toolLaunch): bool
+    {
+        $currentCourse = api_get_course_entity();
+        $currentSession = api_get_session_entity();
+
+        if (null === $currentCourse || null === $toolLaunch->getCourse()) {
+            return false;
+        }
+
+        if ($toolLaunch->getCourse()->getId() !== $currentCourse->getId()) {
+            return false;
+        }
+
+        $toolSession = $toolLaunch->getSession();
+
+        if (null === $currentSession && null === $toolSession) {
+            return true;
+        }
+
+        if (null === $currentSession || null === $toolSession) {
+            return false;
+        }
+
+        return $currentSession->getId() === $toolSession->getId();
+    }
+
     public function fetchActivityStateDocument(
         string $activityId,
         array|string $actor,

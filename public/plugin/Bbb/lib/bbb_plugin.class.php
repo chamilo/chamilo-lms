@@ -2,10 +2,12 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelPlugin;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 
 /**
  * BigBlueButton plugin configuration class.
@@ -69,6 +71,7 @@ class BbbPlugin extends Plugin
                 'big_blue_button_record_and_store'     => 'checkbox',
                 'bbb_enable_conference_in_groups'      => 'checkbox',
                 'bbb_force_record_generation'          => 'checkbox',
+                'big_blue_button_students_start_conference_in_groups' => 'boolean',
                 'delete_recordings_on_course_delete'   => 'boolean',
 
                 // Webhooks (for live metrics → dashboard)
@@ -104,6 +107,14 @@ class BbbPlugin extends Plugin
         return $result ??= new self();
     }
 
+    public function getSettingsForm()
+    {
+        $form = parent::getSettingsForm();
+        $form->protect();
+
+        return $form;
+    }
+
     /**
      * Validates if a course setting is enabled depending on global plugin configuration.
      */
@@ -136,56 +147,180 @@ class BbbPlugin extends Plugin
     }
 
     /**
-     * Performs automatic updates to all course settings after configuration changes.
+     * Map the course defaults to the settings that control them in the current portal.
+     * In locked mode, keep the historical platform switches for groups and regeneration.
+     */
+    public function getCourseDefaultFields(): array
+    {
+        $locked = 'true' === $this->get('disable_course_settings');
+
+        return [
+            'big_blue_button_record_and_store' => 'big_blue_button_record_and_store',
+            'bbb_enable_conference_in_groups' => $locked ? 'enable_conference_in_course_groups' : 'bbb_enable_conference_in_groups',
+            'bbb_force_record_generation' => $locked ? 'allow_regenerate_recording' : 'bbb_force_record_generation',
+            'big_blue_button_students_start_conference_in_groups' => 'big_blue_button_students_start_conference_in_groups',
+        ];
+    }
+
+    public static function isCourseFlagEnabled(mixed $value): bool
+    {
+        return in_array($value, ['true', '1', 1, true], true);
+    }
+
+    /**
+     * Unlike the generic legacy installer, an explicitly false BBB default must stay off.
+     */
+    protected function getInitialCourseSettingValue(array $setting): mixed
+    {
+        $field = $this->getCourseDefaultFields()[$setting['name']] ?? null;
+        if (null === $field) {
+            return parent::getInitialCourseSettingValue($setting);
+        }
+
+        return self::isCourseFlagEnabled($this->get($field)) ? '1' : '0';
+    }
+
+    /**
+     * A locked portal uses its own settings at runtime, including on shared courses.
+     * On upgrades, an absent student permission keeps the existing course behavior.
+     */
+    public function isCourseOptionEnabled(string $variable, array $courseInfo = []): bool
+    {
+        $field = $this->getCourseDefaultFields()[$variable] ?? null;
+        if (null === $field) {
+            return false;
+        }
+
+        $globalValue = $this->get($field);
+        if ('true' === $this->get('disable_course_settings') && null !== $globalValue) {
+            $value = self::isCourseFlagEnabled($globalValue) ? '1' : '0';
+            $policies = Container::$container->get(CourseSettingPolicyManager::class);
+
+            return self::isCourseFlagEnabled($policies->effectiveValue($variable, $value, -1, 'plugin'));
+        }
+
+        return self::isCourseFlagEnabled(api_get_course_plugin_setting('bbb', $variable, $courseInfo));
+    }
+
+    /**
+     * Only declared defaults may be written, and deployment overrides remain read-only.
+     * Saving the defaults does not rewrite course settings unless explicitly requested.
+     */
+    public function saveCourseDefaults(array $submitted, bool $apply): int
+    {
+        $url = Container::getAccessUrlUtil()->getCurrent();
+        $plugin = Container::getPluginRepository()->getInstalledByName($this->get_name());
+        $relation = $url && $plugin ? $plugin->getConfigurationsByAccessUrl($url) : null;
+        if (!$relation || !$relation->isActive()) {
+            throw new InvalidArgumentException('BigBlueButton is not enabled for this portal.');
+        }
+
+        $fields = $this->getCourseDefaultFields();
+        $overrides = Container::getPluginHelper()->getPluginOverrides($this->get_name());
+        $editable = array_diff_key(array_flip($fields), $overrides);
+        $configuration = $relation->getConfiguration() ?? [];
+        if (array_diff_key($submitted, $editable) || array_diff_key($editable, $submitted)) {
+            throw new InvalidArgumentException('Invalid BigBlueButton course defaults.');
+        }
+        foreach ($submitted as $field => $value) {
+            if (!in_array($value, ['true', 'false'], true)) {
+                throw new InvalidArgumentException('Invalid BigBlueButton course defaults.');
+            }
+            $configuration[$field] = $value;
+        }
+
+        $effective = array_merge($configuration, $overrides);
+        $values = [];
+        foreach ($fields as $variable => $field) {
+            $values[$variable] = self::isCourseFlagEnabled($effective[$field] ?? null) ? '1' : '0';
+        }
+
+        $em = Container::getEntityManager();
+        $updated = $em->wrapInTransaction(function () use ($relation, $configuration, $apply, $values, $url): int {
+            $relation->setConfiguration($configuration);
+
+            return $apply ? $this->applyCourseDefaults($values, (int) $url->getId()) : 0;
+        });
+        $this->get_settings(true);
+
+        return $updated;
+    }
+
+    /**
+     * Retain the existing automatic propagation when administrators lock course settings
+     * in the general plugin configuration, but never rewrite another portal's courses.
      */
     public function performActionsAfterConfigure(): self
     {
-        if ($this->get('disable_course_settings') === 'true') {
-            self::updateCourseFieldInAllCourses(
-                'bbb_enable_conference_in_groups',
-                $this->get('enable_conference_in_course_groups') === 'true' ? 1 : 0
-            );
-            self::updateCourseFieldInAllCourses(
-                'bbb_force_record_generation',
-                $this->get('allow_regenerate_recording') === 'true' ? 1 : 0
-            );
-            self::updateCourseFieldInAllCourses(
-                'big_blue_button_record_and_store',
-                $this->get('big_blue_button_record_and_store') === 'true' ? 1 : 0
-            );
+        if ('true' === $this->get('disable_course_settings') && $this->isEnabled()) {
+            $values = [];
+            foreach ($this->getCourseDefaultFields() as $variable => $field) {
+                $value = $this->get($field);
+                if ('big_blue_button_students_start_conference_in_groups' === $variable && null === $value) {
+                    continue;
+                }
+                $values[$variable] = self::isCourseFlagEnabled($value) ? '1' : '0';
+            }
+            $url = Container::getAccessUrlUtil()->getCurrent();
+            if ($url) {
+                Container::getEntityManager()->wrapInTransaction(fn () => $this->applyCourseDefaults($values, (int) $url->getId(), false));
+            }
         }
 
         return $this;
     }
 
     /**
-     * Updates a course setting value across all existing courses.
+     * Course settings are shared across access URLs. Only exclusively linked courses
+     * can be updated without changing the configuration of another portal.
      */
-    public static function updateCourseFieldInAllCourses(string $variable, string $value): void
+    private function applyCourseDefaults(array $values, int $urlId, bool $createMissing = true): int
     {
-        $em          = Database::getManager();
-        $courseRepo  = $em->getRepository(Course::class);
-        $settingRepo = $em->getRepository(CCourseSetting::class);
-
-        $courses = $courseRepo->createQueryBuilder('c')
-            ->select('c.id')
-            ->orderBy('c.id', 'ASC')
+        $em = Container::getEntityManager();
+        $other = $em->createQueryBuilder()
+            ->select('1')
+            ->from(AccessUrlRelCourse::class, 'other')
+            ->where('IDENTITY(other.course) = c.id')
+            ->andWhere('IDENTITY(other.url) <> :url')
+        ;
+        $courses = $em->createQueryBuilder()
+            ->select('DISTINCT c.id AS id')
+            ->from(Course::class, 'c')
+            ->innerJoin('c.urls', 'rel')
+            ->where('IDENTITY(rel.url) = :url')
+            ->andWhere('NOT EXISTS ('.$other->getDQL().')')
+            ->setParameter('url', $urlId)
             ->getQuery()
-            ->getArrayResult();
-
-        foreach ($courses as $course) {
-            $setting = $settingRepo->findOneBy([
-                'variable' => $variable,
-                'cId'      => $course['id'],
-            ]);
-
-            if ($setting) {
-                $setting->setValue($value);
-                $em->persist($setting);
+            ->getArrayResult()
+        ;
+        $repo = $em->getRepository(CCourseSetting::class);
+        foreach (array_chunk($courses, 200) as $batch) {
+            $ids = array_map(static fn (array $course): int => (int) $course['id'], $batch);
+            $byCourse = [];
+            foreach ($repo->findBy(['cId' => $ids, 'variable' => array_keys($values)]) as $setting) {
+                $byCourse[$setting->getCId()][$setting->getVariable()][] = $setting;
+            }
+            foreach ($ids as $courseId) {
+                foreach ($values as $variable => $value) {
+                    $settings = $byCourse[$courseId][$variable] ?? [];
+                    if (!$settings && $createMissing) {
+                        $settings = [(new CCourseSetting())
+                            ->setCId($courseId)
+                            ->setVariable($variable)
+                            ->setSubkey($this->get_name())
+                            ->setCategory('plugins')
+                            ->setType('checkbox')
+                            ->setTitle('')];
+                    }
+                    foreach ($settings as $setting) {
+                        $setting->setValue($value);
+                        $em->persist($setting);
+                    }
+                }
             }
         }
 
-        $em->flush();
+        return count($courses);
     }
 
     /* -----------------------------------------------------------------

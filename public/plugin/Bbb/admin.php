@@ -3,6 +3,7 @@
 /* For license terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 
 /**
  * This script initiates a video conference session, calling the BigBlueButton API.
@@ -581,6 +582,52 @@ $plugin = BbbPlugin::create();
 $tool_name = $plugin->get_lang('Videoconference');
 $isGlobal = isset($_GET['global']);
 
+// Handle the protected settings POST before contacting the remote BBB server.
+$settingsForm = new FormValidator('bbb_course_defaults', 'post', api_get_self());
+$settingsForm->protect();
+$settingsForm->addHeader($plugin->get_lang('UpdateAllCourseSettings'));
+$settingsForm->addHtml('<p class="text-body-2 text-gray-50">'.bbb_admin_escape($plugin->get_lang('CourseDefaultsHelp')).'</p>');
+if ('true' === $plugin->get('disable_course_settings')) {
+    $settingsForm->addHtml('<p class="text-body-2 text-gray-50">'.bbb_admin_escape($plugin->get_lang('LockedCourseDefaultsHelp')).'</p>');
+}
+$fields = $plugin->getCourseDefaultFields();
+$overrides = Container::getPluginHelper()->getPluginOverrides($plugin->get_name());
+$editableFields = array_diff_key(array_flip($fields), $overrides);
+$defaults = ['bbb_defaults_action' => 'save'];
+foreach ($fields as $field) {
+    $value = BbbPlugin::isCourseFlagEnabled($plugin->get($field)) ? 'true' : 'false';
+    if (array_key_exists($field, $overrides)) {
+        $settingsForm->addHtml('<p>'.bbb_admin_escape($plugin->get_lang($field)).': '.bbb_admin_escape('true' === $value ? get_lang('Yes') : get_lang('No')).' ('.bbb_admin_escape($plugin->get_lang('ConfiguredByDeployment')).')</p>');
+        continue;
+    }
+    $settingsForm->addSelect($field, $plugin->get_lang($field), ['false' => get_lang('No'), 'true' => get_lang('Yes')]);
+    $defaults[$field] = $value;
+}
+$settingsForm->addSelect('bbb_defaults_action', $plugin->get_lang('CourseDefaultsAction'), [
+    'save' => $plugin->get_lang('SaveCourseDefaults'),
+    'apply' => $plugin->get_lang('SaveAndApplyCourseDefaults'),
+]);
+$settingsForm->setDefaults($defaults);
+$settingsForm->addButtonSave(get_lang('Save'));
+
+if ('POST' === ($_SERVER['REQUEST_METHOD'] ?? '') && $settingsForm->validate()) {
+    $values = $settingsForm->getSubmitValues();
+    $action = $values['bbb_defaults_action'] ?? null;
+    try {
+        if (!in_array($action, ['save', 'apply'], true)) {
+            throw new InvalidArgumentException('Invalid BigBlueButton course defaults action.');
+        }
+        $count = $plugin->saveCourseDefaults(array_intersect_key($values, $editableFields), 'apply' === $action);
+        Event::addEvent(LOG_PLUGIN_CHANGE, LOG_PLUGIN_SETTINGS_CHANGE, $plugin->get_name(), api_get_utc_datetime(), api_get_user_id());
+        $message = 'apply' === $action ? sprintf($plugin->get_lang('CourseDefaultsApplied'), $count) : $plugin->get_lang('CourseDefaultsSaved');
+        Display::addFlash(Display::return_message(bbb_admin_escape($message), 'success'));
+    } catch (InvalidArgumentException $exception) {
+        Display::addFlash(Display::return_message($plugin->get_lang('CourseDefaultsInvalid'), 'error'));
+    }
+    header('Location: '.api_get_self());
+    exit;
+}
+
 $bbb = new Bbb('', '', $isGlobal);
 $action = $_GET['action'] ?? null;
 
@@ -665,58 +712,6 @@ $htmlHeadXtra[] = api_get_js_simple(
 );
 $htmlHeadXtra[] = "<script>var _p = {web_plugin: '".api_get_path(WEB_PLUGIN_PATH)."'};</script>";
 
-$settingsForm = new FormValidator('settings', api_get_self());
-$settingsForm->addHeader($plugin->get_lang('UpdateAllCourseSettings'));
-$settingsForm->addHtml(
-    '<div class="rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-body-2 text-gray-90">'.
-    bbb_admin_escape($plugin->get_lang('ThisWillUpdateAllSettingsInAllCourses')).
-    '</div>'
-);
-$settings = $plugin->course_settings;
-$defaults = [];
-foreach ($settings as $setting) {
-    $setting = $setting['name'];
-    $text = $settingsForm->addText($setting, $plugin->get_lang($setting), false);
-    $text->freeze();
-    $text->setCustomFrozenTemplate('
-        <div class="py-1">
-            <div class="text-body-2 font-semibold text-gray-90">{label}</div>
-            <div class="text-body-2 text-gray-50 mt-0.5">{element}</div>
-        </div>
-    ');
-    $defaults[$setting] = 'true' === api_get_plugin_setting('bbb', $setting) ? get_lang('Yes') : get_lang('No');
-}
-
-$settingsForm->addButtonSave($plugin->get_lang('UpdateAllCourses'));
-
-if ($settingsForm->validate()) {
-    $table = Database::get_course_table(TABLE_COURSE_SETTING);
-    foreach ($settings as $setting) {
-        $setting = $setting['name'];
-        $setting = Database::escape_string($setting);
-
-        if (empty($setting)) {
-            continue;
-        }
-
-        $value = api_get_plugin_setting('bbb', $setting);
-        if ('true' === $value) {
-            $value = 1;
-        } else {
-            $value = '';
-        }
-
-        $sql = "UPDATE $table SET value = '$value' WHERE variable = '$setting'";
-        Database::query($sql);
-    }
-
-    Display::addFlash(Display::return_message(get_lang('Updated')));
-    header('Location: '.api_get_self());
-    exit;
-}
-
-$settingsForm->setDefaults($defaults);
-
 $totalMeetings = count($meetings);
 $openMeetings = 0;
 $recordedMeetings = 0;
@@ -746,7 +741,7 @@ $exportUrl = api_get_self().'?'.http_build_query([
     ]);
 
 $content = '
-<div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+<div class="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
     <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -800,7 +795,7 @@ $content = '
             </div>
         </div>
     </section>' : '').'
-    <section class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <section class="space-y-6">
         <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
             <div class="mb-4">
                 <h3 class="text-lg font-semibold text-gray-90">'.bbb_admin_escape(get_lang('Search')).'</h3>
@@ -809,13 +804,10 @@ $content = '
             '.$searchFormHtml.'
         </div>
 
-        <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-            <div class="mb-4">
-                <h3 class="text-lg font-semibold text-gray-90">'.bbb_admin_escape($plugin->get_lang('UpdateAllCourseSettings')).'</h3>
-                <p class="mt-1 text-body-2 text-gray-50">'.bbb_admin_escape(get_lang('Review the current defaults and propagate them to every course when needed.')).'</p>
-            </div>
-            '.$settingsFormHtml.'
-        </div>
+        <details class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
+            <summary class="cursor-pointer text-lg font-semibold text-gray-90">'.bbb_admin_escape($plugin->get_lang('AdvancedCourseSettings')).'</summary>
+            <div class="mt-4">'.$settingsFormHtml.'</div>
+        </details>
     </section>
 
     <section class="space-y-4">

@@ -19,8 +19,9 @@ use Chamilo\Tests\ChamiloTestTrait;
  * authorized the request. A teacher of course A passes their own cid while pointing the parent
  * (or the body cid) at course B; the node would otherwise land in B's path and subtree while its
  * link stays in A. Each denied case has a positive twin in the own course, which proves the 403
- * comes from the parent check and not from a teacher the test failed to set up. The blog, link,
- * link category and glossary creators must also ignore a parent passed in the query.
+ * comes from the parent check and not from a teacher the test failed to set up. The learning
+ * path ignores the body cid and stays in A. The blog, link, link category and glossary creators
+ * must also ignore a parent passed in the query.
  */
 final class CustomCreatorParentNodeScopeApiTest extends AbstractApiTest
 {
@@ -183,15 +184,18 @@ final class CustomCreatorParentNodeScopeApiTest extends AbstractApiTest
         $this->assertSame($this->nodeId($ctx['course']), (int) $lp?->getResourceNode()?->getParent()?->getId());
     }
 
-    public function testTeacherCannotCreateLearningPathInAnotherCourseThroughTheBody(): void
+    public function testLearningPathIgnoresTheCourseInTheBody(): void
     {
         $ctx = $this->bootstrapScenario('lpko');
 
         $before = $this->countChildNodes($ctx['foreignCourse']);
 
-        $this->postLearningPath($ctx, $ctx['foreignCourse']);
-        $this->assertResponseStatusCodeSame(403);
+        $iid = $this->postLearningPath($ctx, $ctx['foreignCourse']);
+        $this->assertResponseStatusCodeSame(201);
         $this->assertSame($before, $this->countChildNodes($ctx['foreignCourse']));
+
+        $lp = $this->getEntityManager()->find(CLp::class, $iid);
+        $this->assertSame($this->nodeId($ctx['course']), (int) $lp?->getResourceNode()?->getParent()?->getId());
     }
 
     public function testTeacherCanUploadDropboxFileUnderOwnCourse(): void

@@ -9,7 +9,6 @@ namespace Chamilo\CoreBundle\Controller\Api;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CLp;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -23,10 +22,6 @@ class CreateCLpAction extends BaseResourceFileAction
         $course = $cidReqHelper->getDoctrineCourseEntity();
         if (null === $course) {
             throw new BadRequestHttpException('Parameter "cid" (course identifier) is required.');
-        }
-
-        if (isset($data['cid']) && (int) $data['cid'] !== (int) $course->getId()) {
-            throw new AccessDeniedHttpException('The course does not match the current course.');
         }
 
         $title = $data['title'] ?? '';

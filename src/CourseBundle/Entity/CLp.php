@@ -121,7 +121,6 @@ use Symfony\Component\Validator\Constraints as Assert;
                                 'type' => 'object',
                                 'properties' => [
                                     'title' => ['type' => 'string'],
-                                    'cid' => ['type' => 'integer', 'description' => 'Course identifier (optional). The course, session and group come from the cid, sid and gid query parameters; when given, this must match the cid query parameter.'],
                                     'lpType' => ['type' => 'integer', 'description' => 'Type: 1=Chamilo LP, 2=SCORM, 3=AICC. Defaults to 1.', 'default' => 1],
                                     'description' => ['type' => 'string', 'description' => 'Optional description'],
                                     'visibility' => ['type' => 'integer', 'description' => '0=invisible, 1=visible. Defaults to 0.', 'default' => 0],

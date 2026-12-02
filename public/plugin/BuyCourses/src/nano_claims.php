@@ -1,8 +1,8 @@
 <?php
 
-/* For licensing terms, see /license.txt */
-
 declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
 
 /**
  * Durable replay refusal. A send block that completed one sale must never complete another, even after a

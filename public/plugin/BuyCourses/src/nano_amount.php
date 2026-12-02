@@ -1,8 +1,8 @@
 <?php
 
-/* For licensing terms, see /license.txt */
-
 declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
 
 /**
  * Nano amounts in raw, the integer unit the protocol settles in: 1 XNO = 10^30 raw. Every amount is derived

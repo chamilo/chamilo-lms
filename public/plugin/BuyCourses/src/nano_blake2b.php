@@ -1,8 +1,8 @@
 <?php
 
-/* For licensing terms, see /license.txt */
-
 declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
 
 /**
  * Unkeyed BLAKE2b (RFC 7693) at any digest length from 1 to 64 bytes.

@@ -1,8 +1,8 @@
 <?php
 
-/* For licensing terms, see /license.txt */
-
 declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
 
 require_once __DIR__.'/nano_address.php';
 require_once __DIR__.'/nano_amount.php';

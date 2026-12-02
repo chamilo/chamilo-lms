@@ -64,9 +64,9 @@ final class SessionManagerGridReportsCharacterizationTest extends KernelTestCase
     private function gridOptions(array $rules = [], string $groupOperator = 'AND', ?array $search = null, ?array $order = null, ?array $limit = null): array
     {
         $options = [
-            'filters' => array_map(static fn (array $rule): GridFilter => new GridFilter(...$rule), $rules),
+            'filters' => array_map(static fn (array $rule): GridFilter => new GridFilter($rule[0], $rule[1], $rule[2]), $rules),
             'group_operator' => $groupOperator,
-            'search_filter' => null !== $search ? new GridFilter(...$search) : null,
+            'search_filter' => null !== $search ? new GridFilter($search[0], $search[1], $search[2]) : null,
         ];
         if (null !== $order) {
             $options['order'] = $order;

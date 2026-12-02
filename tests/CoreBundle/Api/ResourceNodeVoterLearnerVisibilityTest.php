@@ -142,11 +142,11 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         $nodeId = (int) $em->getRepository(CDocument::class)->find($documentId)->getResourceNode()->getId();
         $em->clear();
 
-        $this->assertTrue($this->learnerMayView($ctx, $nodeId), 'sanity: the published course link lets the learner view');
+        $this->assertTrue($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId), 'sanity: the published course link lets the learner view');
 
         $em->getConnection()->executeStatement('DELETE FROM resource_link WHERE resource_node_id = ?', [$nodeId]);
         $em->clear();
-        $this->assertFalse($this->learnerMayView($ctx, $nodeId), 'sanity: without any link the learner cannot view');
+        $this->assertFalse($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId), 'sanity: without any link the learner cannot view');
 
         $node = $em->find(ResourceNode::class, $nodeId);
         $node->addResourceLink(
@@ -158,20 +158,17 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         $em->flush();
         $em->clear();
 
-        $this->assertFalse($this->learnerMayView($ctx, $nodeId));
+        $this->assertFalse($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId));
     }
 
-    /**
-     * @param array{course: Course, courseLearner: User} $ctx
-     */
-    private function learnerMayView(array $ctx, int $nodeId): bool
+    private function learnerMayView(Course $course, User $learner, int $nodeId): bool
     {
         $em = $this->getEntityManager();
-        $user = $em->find(User::class, $ctx['courseLearner']->getId());
+        $user = $em->find(User::class, $learner->getId());
         $user->addTemporaryRole('ROLE_CURRENT_COURSE_STUDENT');
         $container = self::getContainer();
         $container->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
-        $request = Request::create('/?cid='.$ctx['course']->getId());
+        $request = Request::create('/?cid='.$course->getId());
         $request->setSession(new HttpSession(new MockArraySessionStorage()));
         $container->get('request_stack')->push($request);
 

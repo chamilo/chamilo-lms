@@ -28,13 +28,13 @@ class LearningPathCategoryClassSubscriptionTest extends AbstractApiTest
         [$course, $category, $class] = $this->scenario();
         $teacherToken = $this->getUserTokenFromUser($this->getUser('lpcs_teacher'));
 
-        $this->patch($teacherToken, $course, $category, [$class->getId()]);
+        $this->patch($teacherToken, $course, $category, [(int) $class->getId()]);
         $this->assertResponseStatusCodeSame(204);
         $this->assertSame(1, $this->linkCount($category, $class));
         $this->assertSame([$class->getId()], $this->selected($teacherToken, $course, $category));
 
         // Saving the same selection again must not duplicate the link.
-        $this->patch($teacherToken, $course, $category, [$class->getId()]);
+        $this->patch($teacherToken, $course, $category, [(int) $class->getId()]);
         $this->assertResponseStatusCodeSame(204);
         $this->assertSame(1, $this->linkCount($category, $class));
 
@@ -51,11 +51,11 @@ class LearningPathCategoryClassSubscriptionTest extends AbstractApiTest
         $this->getEntityManager()->persist($foreign);
         $this->getEntityManager()->flush();
 
-        $this->patch($this->getUserTokenFromUser($this->getUser('lpcs_student')), $course, $category, [$class->getId()]);
+        $this->patch($this->getUserTokenFromUser($this->getUser('lpcs_student')), $course, $category, [(int) $class->getId()]);
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame(0, $this->linkCount($category, $class));
 
-        $this->patch($this->getUserTokenFromUser($this->getUser('lpcs_teacher')), $course, $category, [$foreign->getId()]);
+        $this->patch($this->getUserTokenFromUser($this->getUser('lpcs_teacher')), $course, $category, [(int) $foreign->getId()]);
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame(0, $this->linkCount($category, $foreign));
     }

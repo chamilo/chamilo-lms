@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Repository\CLpRepository;
@@ -35,13 +36,13 @@ class LpAdvancedAccessUserGroupsTest extends WebTestCase
 
         $this->assertSame([['id' => $class->getId(), 'title' => 'lpag_class', 'selected' => false]], $this->userGroups($client, $course, $lp));
 
-        $this->post($client, $course, $lp, [$class->getId()]);
+        $this->post($client, $course, $lp, [(int) $class->getId()]);
         $this->assertResponseIsSuccessful();
         $this->assertSame(1, $this->linkCount($lp, $class));
         $this->assertTrue($this->userGroups($client, $course, $lp)[0]['selected']);
 
         // Saving the same selection again must not duplicate the link.
-        $this->post($client, $course, $lp, [$class->getId()]);
+        $this->post($client, $course, $lp, [(int) $class->getId()]);
         $this->assertResponseIsSuccessful();
         $this->assertSame(1, $this->linkCount($lp, $class));
 
@@ -56,10 +57,13 @@ class LpAdvancedAccessUserGroupsTest extends WebTestCase
     {
         [$client, $teacher, $course, $lp, $class] = $this->setUp3();
         $session = $this->createSession('lpag_session');
+        // A request that names a session must name one that contains the course.
+        $session->addCourse($course);
+        self::getContainer()->get(SessionRepository::class)->update($session);
         // Entering a session needs a role in it: the platform administrator has one everywhere.
         $client->loginUser($this->getAdmin());
 
-        $this->post($client, $course, $lp, [$class->getId()], $session->getId());
+        $this->post($client, $course, $lp, [(int) $class->getId()], (int) $session->getId());
         $this->assertResponseIsSuccessful();
 
         $this->assertTrue($this->userGroups($client, $course, $lp, $session->getId())[0]['selected']);
@@ -78,12 +82,12 @@ class LpAdvancedAccessUserGroupsTest extends WebTestCase
         $this->getEntityManager()->flush();
 
         $client->loginUser($this->getUser('lpag_student'));
-        $this->post($client, $course, $lp, [$class->getId()]);
+        $this->post($client, $course, $lp, [(int) $class->getId()]);
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame(0, $this->linkCount($lp, $class));
 
         $client->loginUser($teacher);
-        $this->post($client, $course, $lp, [$outside->getId()]);
+        $this->post($client, $course, $lp, [(int) $outside->getId()]);
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame(0, $this->linkCount($lp, $outside));
     }
@@ -93,7 +97,7 @@ class LpAdvancedAccessUserGroupsTest extends WebTestCase
         [$client, $teacher, $course, $lp, $class] = $this->setUp3(enabled: false);
         $client->loginUser($teacher);
 
-        $this->post($client, $course, $lp, [$class->getId()]);
+        $this->post($client, $course, $lp, [(int) $class->getId()]);
 
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame(0, $this->linkCount($lp, $class));

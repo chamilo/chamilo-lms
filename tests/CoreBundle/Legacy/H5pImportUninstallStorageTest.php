@@ -11,6 +11,7 @@ use H5pImportPlugin;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use ReflectionClass;
+use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem as SfFilesystem;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,6 +38,7 @@ final class H5pImportUninstallStorageTest extends KernelTestCase
         $request = Request::create('/plugin/H5pImport/start.php');
         $request->setSession($session);
         Container::setRequest($request);
+
         require_once api_get_path(SYS_PLUGIN_PATH).'H5pImport/H5pImportPlugin.php';
 
         $this->root = sys_get_temp_dir().'/h5p_uninstall_'.bin2hex(random_bytes(4));
@@ -81,7 +83,7 @@ final class H5pImportUninstallStorageTest extends KernelTestCase
     private function remove(Filesystem $fs): void
     {
         $plugin = (new ReflectionClass(H5pImportPlugin::class))->newInstanceWithoutConstructor();
-        $method = new \ReflectionMethod($plugin, 'removeH5pDirectories');
+        $method = new ReflectionMethod($plugin, 'removeH5pDirectories');
         $method->invoke($plugin, $fs, $this->root.'/cache');
     }
 }

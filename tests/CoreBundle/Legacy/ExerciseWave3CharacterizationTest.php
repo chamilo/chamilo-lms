@@ -364,7 +364,7 @@ final class ExerciseWave3CharacterizationTest extends KernelTestCase
         $attempt(null, 'completed', 0, 1);   // another user
         $attempt($sid);
 
-        $attempts = function (int $session) use ($student, $course, $uid, $cid): int {
+        $attempts = function (int $session) use ($course, $uid, $cid): int {
             ChamiloSession::write('_user', ['id' => $uid, 'user_id' => $uid, 'status' => STUDENT]);
             ChamiloSession::write('_real_cid', $cid);
             ChamiloSession::write('_cid', $course->getCode());
@@ -422,6 +422,7 @@ final class ExerciseWave3CharacterizationTest extends KernelTestCase
         };
 
         ChamiloSession::write('calculatedAnswerId', [$q => $answerPosition]);
+
         try {
             $this->assertSame(5.0, $score($newAttempt('[5]')), 'the stored value is the right one');
             $this->assertSame(0.0, $score($newAttempt('[7 / 5]')), 'the stored value is wrong; " / expected" is cut off');

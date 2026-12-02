@@ -13,7 +13,6 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
-use ChamiloSession;
 use Database;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -243,7 +242,7 @@ class UserManagerFollowedUsersTier3CharacterizationTest extends AbstractApiTest
         $this->assertSame([$b], $k('FUOFF77'), 'official code');
         $this->assertSame([$b], $k($this->conn()->fetchOne('SELECT username FROM user WHERE id = ?', [$b])));
         $this->assertSame([], $k('nomatchatall'));
-        $this->assertSame([$a], $k("  Zelda  "), 'trimmed');
+        $this->assertSame([$a], $k('  Zelda  '), 'trimmed');
         $this->assertSame([], $k("Zelda'; DROP TABLE user; --"));
     }
 

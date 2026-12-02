@@ -7,7 +7,10 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Settings;
 
 use Chamilo\CoreBundle\Form\Type\YesNoType;
+use Chamilo\CoreBundle\Service\Announcement\TrainingFollowUpPolicy;
 use Sylius\Bundle\SettingsBundle\Schema\AbstractSettingsBuilder;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 
 class CronSettingsSchema extends AbstractSettingsSchema
@@ -22,7 +25,7 @@ class CronSettingsSchema extends AbstractSettingsSchema
                     'cron_remind_course_expiration_activate' => 'false',
                     'cron_certificate_expiry_reminder_activate' => 'false',
                     'cron_certificate_expiry_reminder_days' => '30',
-                ]
+                ] + TrainingFollowUpPolicy::DEFAULTS
             )
         ;
         $allowedTypes = [
@@ -32,7 +35,7 @@ class CronSettingsSchema extends AbstractSettingsSchema
             'cron_certificate_expiry_reminder_activate' => ['string'],
             'cron_certificate_expiry_reminder_days' => ['string'],
         ];
-        $this->setMultipleAllowedTypes($allowedTypes, $builder);
+        $this->setMultipleAllowedTypes($allowedTypes + array_fill_keys(array_keys(TrainingFollowUpPolicy::DEFAULTS), ['string']), $builder);
     }
 
     public function buildForm(FormBuilderInterface $builder): void
@@ -43,6 +46,15 @@ class CronSettingsSchema extends AbstractSettingsSchema
             ->add('cron_remind_course_expiration_activate', YesNoType::class)
             ->add('cron_certificate_expiry_reminder_activate', YesNoType::class)
             ->add('cron_certificate_expiry_reminder_days')
+            ->add(TrainingFollowUpPolicy::ENABLED, YesNoType::class)
+            ->add(TrainingFollowUpPolicy::INTERVAL)
+            ->add(TrainingFollowUpPolicy::CRITERION, ChoiceType::class, ['choices' => [
+                'Incomplete learning paths' => 'progress',
+                'Certificate not issued' => 'certificate',
+                'Either condition' => 'either',
+            ]])
+            ->add(TrainingFollowUpPolicy::SUBJECT)
+            ->add(TrainingFollowUpPolicy::BODY, TextareaType::class)
         ;
 
         $this->updateFormFieldsFromSettingsInfo($builder);

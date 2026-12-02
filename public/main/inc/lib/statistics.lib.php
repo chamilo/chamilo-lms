@@ -85,7 +85,7 @@ class Statistics
         } else {
             $sql = "SELECT COUNT(*) AS number
                     FROM $courseTable AS c
-                    WHERE 1 = 1";
+                    WHERE c.deleted_at IS NULL";
         }
         if (isset($categoryCode)) {
             // A course can sit in several categories: filter with a sub-select so it is counted once.

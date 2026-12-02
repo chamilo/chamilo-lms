@@ -1,6 +1,7 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\PluginBundle\UserRemoteService\UserRemoteService;
 
 class UserRemoteServicePlugin extends Plugin
@@ -36,7 +37,8 @@ class UserRemoteServicePlugin extends Plugin
                 'CREATE TABLE IF NOT EXISTS %s (
                     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                     title LONGTEXT NOT NULL,
-                    url LONGTEXT NOT NULL
+                    url LONGTEXT NOT NULL,
+                    roles LONGTEXT DEFAULT NULL
                 )',
                 Database::get_main_table(self::TABLE)
             )
@@ -67,7 +69,7 @@ class UserRemoteServicePlugin extends Plugin
     public function getServices()
     {
         $rows = Database::getManager()->getConnection()->createQueryBuilder()
-            ->select('id', 'title', 'url')
+            ->select('id', 'title', 'url', 'roles')
             ->from(Database::get_main_table(self::TABLE))
             ->orderBy('title', 'ASC')
             ->addOrderBy('id', 'ASC')
@@ -82,6 +84,7 @@ class UserRemoteServicePlugin extends Plugin
                 ->setId((int) $row['id'])
                 ->setTitle((string) $row['title'])
                 ->setURL((string) $row['url'])
+                ->setRoles($this->decodeRoles($row['roles']))
             ;
             $services[] = $service;
         }
@@ -89,7 +92,12 @@ class UserRemoteServicePlugin extends Plugin
         return $services;
     }
 
-    public function addService($title, $url)
+    /**
+     * @param string       $title
+     * @param string       $url
+     * @param list<string> $roles the role codes allowed to see the service, empty for every user
+     */
+    public function addService($title, $url, array $roles = [])
     {
         $title = trim((string) $title);
         $url = $this->normalizeUrl((string) $url);
@@ -100,13 +108,107 @@ class UserRemoteServicePlugin extends Plugin
 
         Database::getManager()->getConnection()->createQueryBuilder()
             ->insert(Database::get_main_table(self::TABLE))
-            ->values(['title' => ':title', 'url' => ':url'])
+            ->values(['title' => ':title', 'url' => ':url', 'roles' => ':roles'])
             ->setParameter('title', $title)
             ->setParameter('url', $url)
+            ->setParameter('roles', $this->encodeRoles($roles))
             ->executeStatement()
         ;
 
         return true;
+    }
+
+    /**
+     * @param list<string> $roles the role codes allowed to see the service, empty for every user
+     */
+    public function updateServiceRoles(int $serviceId, array $roles): bool
+    {
+        if ($serviceId <= 0) {
+            return false;
+        }
+
+        Database::getManager()->getConnection()->createQueryBuilder()
+            ->update(Database::get_main_table(self::TABLE))
+            ->set('roles', ':roles')
+            ->where('id = :id')
+            ->setParameter('roles', $this->encodeRoles($roles))
+            ->setParameter('id', $serviceId)
+            ->executeStatement()
+        ;
+
+        return true;
+    }
+
+    /**
+     * The roles an administrator can choose from: the ones of the user form, by normalized code.
+     *
+     * @return array<string, string> role code => label
+     */
+    public function getRoleOptions(): array
+    {
+        $options = [];
+
+        foreach (UserManager::getAllowedRoleOptionsForUserForm() as $code => $label) {
+            $options[api_normalize_role_code((string) $code)] = (string) $label;
+        }
+
+        return $options;
+    }
+
+    /**
+     * Keeps only the posted role codes that the administrator could choose (mass-assignment defense).
+     *
+     * @return list<string>
+     */
+    public function filterRoles(mixed $postedRoles): array
+    {
+        if (!is_array($postedRoles)) {
+            return [];
+        }
+
+        $allowed = array_keys($this->getRoleOptions());
+        $roles = array_map('api_normalize_role_code', array_filter($postedRoles, 'is_string'));
+
+        return array_values(array_unique(array_intersect($roles, $allowed)));
+    }
+
+    /**
+     * A service without roles is for every user. Otherwise the user must hold one of its roles
+     * themselves: the role hierarchy is not applied, because every staff role implies ROLE_STUDENT
+     * and "Learner" would then mean everyone.
+     */
+    public function isServiceVisibleToUser(UserRemoteService $service, User $user): bool
+    {
+        $allowedRoles = $service->getRoles();
+
+        if ([] === $allowedRoles) {
+            return true;
+        }
+
+        $userRoles = array_map('api_normalize_role_code', $user->getRoles());
+
+        return [] !== array_intersect($allowedRoles, $userRoles);
+    }
+
+    /**
+     * The entries of the left sidebar menu (see UserRemoteServiceEventSubscriber): one per service
+     * the user may see, opening the service in the iframe page.
+     *
+     * @return list<array{label: string, url: string, icon: string}>
+     */
+    public function getSidebarMenuItems(User $user): array
+    {
+        $items = [];
+
+        foreach ($this->getMenuServices($user) as $service) {
+            $items[] = [
+                'label' => $service->getTitle(),
+                'url' => '/plugin/'.$this->get_name().'/iframe.php?serviceId='.$service->getId(),
+                'icon' => 'mdi-web',
+            ];
+        }
+
+        return $items;
     }
 
     public function removeService($service)
@@ -172,18 +274,16 @@ class UserRemoteServicePlugin extends Plugin
 
     public function getNavigationMenu()
     {
-        if (!$this->isEnabled() || $this->get_hide_link_from_navigation_menu() || !$this->isConfigured() || api_is_anonymous()) {
+        $user = api_is_anonymous() ? null : api_get_user_entity();
+
+        if (null === $user) {
             return [];
         }
 
         $menu = [];
         $activeServiceId = $this->getActiveServiceId();
 
-        foreach ($this->getServices() as $service) {
-            if (!$this->isValidHttpUrl($service->getURL())) {
-                continue;
-            }
-
+        foreach ($this->getMenuServices($user) as $service) {
             $key = 'service_'.$service->getId();
             $current = (int) $service->getId() === (int) $activeServiceId;
 
@@ -254,7 +354,7 @@ class UserRemoteServicePlugin extends Plugin
         }
 
         $row = Database::getManager()->getConnection()->createQueryBuilder()
-            ->select('id', 'title', 'url')
+            ->select('id', 'title', 'url', 'roles')
             ->from(Database::get_main_table(self::TABLE))
             ->where('id = :id')
             ->setParameter('id', $id)
@@ -273,6 +373,7 @@ class UserRemoteServicePlugin extends Plugin
             ->setId((int) $row['id'])
             ->setTitle((string) $row['title'])
             ->setURL((string) $row['url'])
+            ->setRoles($this->decodeRoles($row['roles']))
         ;
     }
 
@@ -335,8 +436,18 @@ class UserRemoteServicePlugin extends Plugin
                 $this->redirectToAdmin();
             }
 
-            $this->addService($title, $url);
+            $this->addService($title, $url, $this->filterRoles($_POST['roles'] ?? []));
             Display::addFlash(Display::return_message($this->get_lang('ServiceCreated')));
+            $this->redirectToAdmin();
+        }
+
+        if ('update_service_roles' === $action) {
+            $serviceId = isset($_POST['service_id']) ? (int) $_POST['service_id'] : 0;
+
+            if ($this->updateServiceRoles($serviceId, $this->filterRoles($_POST['roles'] ?? []))) {
+                Display::addFlash(Display::return_message($this->get_lang('ServiceRolesUpdated')));
+            }
+
             $this->redirectToAdmin();
         }
 
@@ -355,6 +466,10 @@ class UserRemoteServicePlugin extends Plugin
     public function getAdminPageHtml()
     {
         $html = '<div class="space-y-6">';
+
+        if (!$this->isEnabled()) {
+            $html .= Display::return_message($this->get_lang('PluginDisabledWarning'), 'warning');
+        }
 
         if (!$this->isConfigured()) {
             $html .= Display::return_message($this->get_lang('MissingSaltWarning'), 'warning');
@@ -384,6 +499,11 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<input class="w-full rounded-lg border border-gray-25 px-3 py-2 text-sm" type="url" name="url" required placeholder="https://example.org/service"></label>';
         $html .= '<button class="btn btn--primary inline-flex items-center gap-2" type="submit">'.
             '<span class="mdi mdi-plus-box ch-tool-icon" aria-hidden="true"></span>'.$this->escape($this->get_lang('CreateService')).'</button>';
+        $html .= '<fieldset class="md:col-span-3">';
+        $html .= '<legend class="mb-1 block text-sm font-semibold text-gray-70">'.$this->escape($this->get_lang('Roles')).'</legend>';
+        $html .= $this->getRoleCheckboxesHtml([], 'create-service');
+        $html .= '<p class="mt-1 text-xs text-gray-50">'.$this->escape($this->get_lang('RolesHelp')).'</p>';
+        $html .= '</fieldset>';
         $html .= '</form>';
         $html .= '</section>';
 
@@ -412,11 +532,13 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<tr>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceTitle')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceURL')).'</th>';
+        $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('Roles')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('RedirectAccessURL')).'</th>';
         $html .= '<th class="px-4 py-3 text-end">'.$this->escape($this->get_lang('Actions')).'</th>';
         $html .= '</tr>';
         $html .= '</thead>';
         $html .= '<tbody class="divide-y divide-gray-25">';
+        $roleOptions = $this->getRoleOptions();
 
         foreach ($services as $service) {
             $redirectUrl = $service->getAccessURL($this->get_name());
@@ -436,6 +558,7 @@ class UserRemoteServicePlugin extends Plugin
                 $html .= '<div class="mt-1 inline-flex rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-700">'.$this->escape($this->get_lang('InvalidServiceUrl')).'</div>';
             }
             $html .= '</td>';
+            $html .= '<td class="px-4 py-3">'.$this->getServiceRolesCellHtml($service, $roleOptions).'</td>';
             $html .= '<td class="px-4 py-3"><code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-70">'.$this->escape($redirectUrl).'</code></td>';
             $html .= '<td class="px-4 py-3 text-end">';
             $html .= '<div class="inline-flex items-center gap-2">';
@@ -464,11 +587,26 @@ class UserRemoteServicePlugin extends Plugin
 
     public function canUseService($service)
     {
-        return $service instanceof UserRemoteService
-            && $this->isEnabled()
-            && $this->isConfigured()
-            && $this->isValidHttpUrl($service->getURL())
-        ;
+        if (!$service instanceof UserRemoteService
+            || !$this->isEnabled()
+            || !$this->isConfigured()
+            || !$this->isValidHttpUrl($service->getURL())
+        ) {
+            return false;
+        }
+
+        return $this->isServiceAllowedToCurrentUser($service);
+    }
+
+    /**
+     * Administrators may open every service, so that the links of the administration page work
+     * whatever roles they chose; the menu itself only follows the roles.
+     */
+    public function isServiceAllowedToCurrentUser(UserRemoteService $service): bool
+    {
+        $user = api_get_user_entity();
+
+        return null !== $user && ($this->isServiceVisibleToUser($service, $user) || api_is_platform_admin());
     }
 
     public function isValidHttpUrl($url)
@@ -487,6 +625,94 @@ class UserRemoteServicePlugin extends Plugin
     public function normalizeUrl($url)
     {
         return trim((string) $url);
+    }
+
+    /**
+     * The services shown in the navigation menus to this user.
+     *
+     * @return list<UserRemoteService>
+     */
+    private function getMenuServices(User $user): array
+    {
+        if (!$this->isEnabled() || $this->get_hide_link_from_navigation_menu() || !$this->isConfigured()) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->getServices(),
+            fn (UserRemoteService $service) => $this->isValidHttpUrl($service->getURL())
+                && $this->isServiceVisibleToUser($service, $user)
+        ));
+    }
+
+    /**
+     * @param list<string> $selectedRoles
+     */
+    private function getRoleCheckboxesHtml(array $selectedRoles, string $idPrefix): string
+    {
+        $html = '<div class="flex flex-wrap gap-x-6 gap-y-2">';
+
+        foreach ($this->getRoleOptions() as $code => $label) {
+            $id = $idPrefix.'-'.strtolower($code);
+            $html .= '<label class="inline-flex items-center gap-2 text-sm text-gray-90" for="'.$this->escape($id).'">';
+            $html .= '<input type="checkbox" name="roles[]" id="'.$this->escape($id).'" value="'.$this->escape($code).'"'.
+                (in_array($code, $selectedRoles, true) ? ' checked' : '').'>';
+            $html .= $this->escape($label).'</label>';
+        }
+
+        return $html.'</div>';
+    }
+
+    /**
+     * @param array<string, string> $roleOptions
+     */
+    private function getServiceRolesCellHtml(UserRemoteService $service, array $roleOptions): string
+    {
+        $roles = $service->getRoles();
+        $html = '<div class="flex flex-wrap gap-1">';
+
+        if ([] === $roles) {
+            $html .= '<span class="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700">'.$this->escape($this->get_lang('AllUsers')).'</span>';
+        }
+
+        foreach ($roles as $role) {
+            $html .= '<span class="rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-700">'.$this->escape($roleOptions[$role] ?? $role).'</span>';
+        }
+
+        $html .= '</div>';
+        $html .= '<details class="mt-2">';
+        $html .= '<summary class="cursor-pointer text-xs font-semibold text-primary">'.$this->escape($this->get_lang('EditRoles')).'</summary>';
+        $html .= '<form class="mt-2 space-y-2" method="post" action="'.$this->escape(api_get_self()).'">';
+        $html .= '<input type="hidden" name="sec_token" value="'.$this->escape($this->getAdminSecurityToken()).'">';
+        $html .= '<input type="hidden" name="form_action" value="update_service_roles">';
+        $html .= '<input type="hidden" name="service_id" value="'.$this->escape((string) $service->getId()).'">';
+        $html .= $this->getRoleCheckboxesHtml($roles, 'service-'.(int) $service->getId());
+        $html .= '<button class="btn btn--secondary inline-flex items-center gap-2" type="submit">'.
+            '<span class="mdi mdi-content-save" aria-hidden="true"></span>'.$this->escape($this->get_lang('SaveRoles')).'</button>';
+        $html .= '</form>';
+        $html .= '</details>';
+
+        return $html;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function decodeRoles(mixed $json): array
+    {
+        $roles = is_string($json) ? json_decode($json, true) : null;
+
+        return is_array($roles) ? array_values(array_filter($roles, 'is_string')) : [];
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    private function encodeRoles(array $roles): ?string
+    {
+        $roles = array_values(array_unique($roles));
+
+        return [] === $roles ? null : json_encode($roles);
     }
 
     private function getAdminSecurityToken()

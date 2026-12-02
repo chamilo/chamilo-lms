@@ -3686,6 +3686,9 @@ msgstr "Uncompress zip"
 msgid "Export as SCORM"
 msgstr "Export as SCORM"
 
+msgid "Export as SCORM (offline)"
+msgstr "Export as SCORM (offline)"
+
 msgid "All day"
 msgstr "All day"
 
@@ -44206,3 +44209,39 @@ msgstr "ZIP uploads are not allowed by the campus upload policy."
 
 msgid "The submission archive could not be created."
 msgstr "The submission archive could not be created."
+
+msgid "Enable training follow-up emails"
+msgstr "Enable training follow-up emails"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+
+msgid "Training follow-up interval (days)"
+msgstr "Training follow-up interval (days)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Training follow-up recipients"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+
+msgid "Training follow-up email subject"
+msgstr "Training follow-up email subject"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Reusable plain-text email subject. Supports the same placeholders as the email body."
+
+msgid "Training follow-up email template"
+msgstr "Training follow-up email template"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certificate not issued"
+
+msgid "Either condition"
+msgstr "Either condition"

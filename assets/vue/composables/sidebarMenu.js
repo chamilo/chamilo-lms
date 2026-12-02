@@ -237,6 +237,8 @@ export function useSidebarMenu() {
   const extraMenuFromWebserviceItems = ref([])
   const extraMenuFromWebserviceTitle = ref(t("Extra menu"))
   const extraMenuFromWebserviceLoaded = ref(false)
+  const pluginMenuItems = ref([])
+  const pluginMenuItemsLoaded = ref(false)
 
   const showBuyCoursesMenuItem = computed(() => {
     if (!securityStore.isAuthenticated) {
@@ -360,6 +362,58 @@ export function useSidebarMenu() {
       extraMenuFromWebserviceItems.value = data.enabled ? normalizeExtraMenuFromWebserviceItems(data.items) : []
     } catch {
       extraMenuFromWebserviceItems.value = []
+    }
+  }
+
+  // Entries added by plugins through the chamilo.event.sidebar_menu_build event. The server already
+  // validated them (SidebarMenuBuildEvent): label, url (a path or an http(s) URL), icon, one level of items.
+  const toPluginMenuItem = (item, key, defaultIcon) => {
+    const menuItem = {
+      key,
+      label: item.label,
+      icon: `mdi ${item.icon || defaultIcon}`,
+    }
+
+    if (item.url) {
+      menuItem.url = item.url
+    }
+
+    if (Array.isArray(item.items) && item.items.length > 0) {
+      menuItem.items = item.items.map((child, index) => ({
+        ...toPluginMenuItem(child, `${key}-${index}`, "mdi-menu-right"),
+        class: "pl-4",
+      }))
+    }
+
+    return menuItem
+  }
+
+  async function loadPluginMenuItems() {
+    if (pluginMenuItemsLoaded.value || !securityStore.isAuthenticated) {
+      return
+    }
+
+    pluginMenuItemsLoaded.value = true
+
+    try {
+      const response = await fetch("/sidebar-menu/plugin-items", {
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      })
+
+      if (!response.ok) {
+        return
+      }
+
+      const data = await response.json()
+
+      pluginMenuItems.value = Array.isArray(data.items)
+        ? data.items.map((item, index) => toPluginMenuItem(item, `plugin-${index}`, "mdi-puzzle-outline"))
+        : []
+    } catch {
+      pluginMenuItems.value = []
     }
   }
 
@@ -533,6 +587,10 @@ export function useSidebarMenu() {
         items: extraMenuFromWebserviceItems.value,
         expanded: isActive({ items: extraMenuFromWebserviceItems.value }),
       })
+    }
+
+    for (const pluginItem of pluginMenuItems.value) {
+      items.push(pluginItem.items ? { ...pluginItem, expanded: isActive(pluginItem) } : pluginItem)
     }
 
     items.push(createMenuItem("my_agenda", "mdi-calendar-text", "Agenda", "CCalendarEventList"))
@@ -755,8 +813,8 @@ export function useSidebarMenu() {
   })
 
   async function initialize() {
-    await enrolledStore.initialize()
-    await loadExtraMenuFromWebserviceItems()
+    // In parallel: the plugin entries must not wait for the enrollment check, which can be slow.
+    await Promise.all([enrolledStore.initialize(), loadExtraMenuFromWebserviceItems(), loadPluginMenuItems()])
   }
 
   return {

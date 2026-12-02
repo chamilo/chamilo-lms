@@ -48,7 +48,17 @@ abstract class BaseController
             return false;
         }
 
-        return !\is_array($agent)
+        if (!\is_array($agent)) {
+            return true;
+        }
+
+        // xAPI allows one identifier per agent. Only the first one is compared, but every one is stored.
+        $identifiers = array_filter(
+            [$agent['mbox'] ?? null, $agent['mbox_sha1sum'] ?? null, $agent['openid'] ?? null, $agent['account'] ?? null],
+            static fn ($value): bool => null !== $value && '' !== $value && [] !== $value
+        );
+
+        return 1 !== \count($identifiers)
             || XApiPlugin::getAgentIdentifier($agent) !== XApiPlugin::getAgentIdentifier($scope['agent']);
     }
 }

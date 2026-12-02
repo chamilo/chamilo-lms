@@ -18,8 +18,8 @@ require_once __DIR__.'/nano_verifier.php';
  * the sale only when the block is a confirmed send of at least the sale price in raw to that account, bound to
  * this sale, and not already claimed by another sale. No key or seed is ever held: the plugin only reads.
  *
- * The classes in this file use nothing but the PHP standard library (no Chamilo, no Composer package), so they
- * are unit tested on their own (tests/CoreBundle/Legacy/BuyCoursesNanoPaymentTest.php). The plugin class only
+ * The BuyCoursesNano* classes (this file and the nano_*.php files it requires) use nothing but the PHP standard
+ * library (no Chamilo, no Composer package), so they are unit tested on their own (tests/CoreBundle/Legacy/BuyCoursesNanoPaymentTest.php). The plugin class only
  * reads its settings and calls them.
  */
 

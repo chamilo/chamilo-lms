@@ -8,11 +8,12 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
-use ExtraField;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -199,6 +200,51 @@ class TrackingCoachedSessionsExtraFieldsTest extends AbstractApiTest
         $this->assertCount(5, Tracking::get_sessions_coached_by_user($this->coach));
     }
 
+    public function testASessionThatJoinsSeveralValueRowsIsListedAndCountedOnce(): void
+    {
+        $this->fixtures();
+
+        // a has the tags js and php, both match: the join repeats a, the query is DISTINCT itself
+        $options = $this->extraOptions([], ['js', 'php']);
+        $this->assertSame($this->sorted(['a', 'b']), $this->ids($options));
+        $this->assertSame(2, Tracking::get_sessions_coached_by_user($this->coach, 0, 0, true, '', '', '', '', $options));
+        $this->assertSame(
+            [$this->s['a']],
+            array_keys(Tracking::get_sessions_coached_by_user($this->coach, 0, 1, false, '', '', 'title', 'asc', $options)),
+            'A page counts sessions, not joined rows'
+        );
+        $this->assertSame(
+            [$this->s['b']],
+            array_keys(Tracking::get_sessions_coached_by_user($this->coach, 1, 1, false, '', '', 'title', 'asc', $options))
+        );
+    }
+
+    public function testSqlIsNoLongerAcceptedAsOptions(): void
+    {
+        $this->fixtures();
+
+        foreach ([['where' => ' 1 = 1 '], ['extra' => [['id' => 1]]], ['order' => 's.id'], ['limit' => '1'], ['extra_filters' => ['not a filter']]] as $options) {
+            try {
+                Tracking::get_sessions_coached_by_user($this->coach, 0, 0, false, '', '', '', '', $options);
+                $this->fail('SQL options must be refused: '.json_encode($options));
+            } catch (InvalidArgumentException $e) {
+                $this->assertNotSame('', $e->getMessage());
+            }
+        }
+        $this->assertSame($this->sorted(['a', 'b']), $this->ids(['extra_filters' => $this->extraOptions([['text', 'cn', 'red']])['extra_filters'], 'group_operator' => 'AND; DROP TABLE session']));
+    }
+
+    public function testACoachOfAnotherUserNeverSeesTheSessionsOfThisOne(): void
+    {
+        $this->fixtures();
+        $other = $this->rawUser('stranger');
+
+        $this->assertSame([], Tracking::get_sessions_coached_by_user($other, 0, 0, false, '', '', '', '', $this->extraOptions([['text', 'cn', 'red']])));
+        $this->assertSame(0, Tracking::get_sessions_coached_by_user($other, 0, 0, true, '', '', '', '', $this->extraOptions([['text', 'cn', 'red']])));
+        // The id is cast: a string that is not an id is user 0
+        $this->assertSame([], Tracking::get_sessions_coached_by_user('1 OR 1=1'));
+    }
+
     // ------------------------------------------------------------------------------------------ keyword, order, limit
 
     public function testKeywordIsAPlainLikeValue(): void
@@ -238,7 +284,7 @@ class TrackingCoachedSessionsExtraFieldsTest extends AbstractApiTest
         $this->assertSame([$this->s['f'], $this->s['d'], $this->s['c'], $this->s['b'], $this->s['a']], $order('title', 'DESC'));
         // A direction that is not asc/desc falls back to ascending
         $this->assertSame([$this->s['a'], $this->s['b'], $this->s['c'], $this->s['d'], $this->s['f']], $order('title', 'sideways'));
-        $this->assertSame([$this->s['a'], $this->s['b'], $this->s['c'], $this->s['d'], $this->s['f']], $order('title', "asc; DROP TABLE session"));
+        $this->assertSame([$this->s['a'], $this->s['b'], $this->s['c'], $this->s['d'], $this->s['f']], $order('title', 'asc; DROP TABLE session'));
         // Only an allowlisted column is honoured: anything else leaves the natural order (all the rows are there)
         foreach (['id', 'id; DROP', 'description', '`title`', 'TITLE'] as $name) {
             $this->assertSame($this->sorted(['a', 'b', 'c', 'd', 'f']), $this->sortedIds($order($name, 'asc')), $name);
@@ -347,19 +393,20 @@ class TrackingCoachedSessionsExtraFieldsTest extends AbstractApiTest
      */
     private function extraOptions(array $rules, array $tags = [], string $group = 'AND'): array
     {
-        $extraField = new ExtraField('session');
-        $extra = [];
-        $conditions = [];
+        $filters = [];
         foreach ($rules as [$key, $op, $value]) {
-            $name = Database::escapeField('extra_'.$key.'fx'.$this->seq);
-            $conditions[] = ' ( '.$extraField->get_where_clause($name, $op, $value, 'OR').' ) ';
-            $extra[] = ['field' => $name, 'id' => $this->f[$key], 'data' => $value];
+            $filters[] = new ExtraFieldFilter(
+                $this->f[$key],
+                'select' === $key ? ExtraFieldFilter::OPTION : ExtraFieldFilter::VALUE,
+                $op,
+                array_map('strval', (array) $value)
+            );
         }
         if ([] !== $tags) {
-            $extra[] = ['field' => Database::escapeField('extra_tagfx'.$this->seq), 'id' => $this->f['tag'], 'data' => $tags];
+            $filters[] = new ExtraFieldFilter($this->f['tag'], ExtraFieldFilter::TAG, 'cn', $tags);
         }
 
-        return ['where' => [] === $conditions ? '' : ' ( '.implode(' '.$group.' ', $conditions).' ) ', 'extra' => $extra];
+        return ['extra_filters' => $filters, 'group_operator' => $group];
     }
 
     private function fixtures(): void

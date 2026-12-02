@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
 use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
@@ -24,7 +26,6 @@ use CpChart\Image as pImage;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Doctrine\ORM\QueryBuilder;
-use ExtraField as ExtraFieldModel;
 
 /**
  *  Class Tracking.
@@ -4102,19 +4103,28 @@ class Tracking
     }
 
     /**
-     * Get sessions coached by user.
+     * Allowlist of the sort columns of get_sessions_coached_by_user(): logical name => SQL column.
+     */
+    private const COACHED_SESSIONS_ORDER_COLUMNS = [
+        'title' => 's.title',
+        'access_start_date' => 's.access_start_date',
+    ];
+
+    /**
+     * Get sessions coached by user, as general coach or as course coach, on the current access URL.
      *
      * @param int    $coach_id
-     * @param int    $start
-     * @param int    $limit
+     * @param int    $start            Offset of the page; used with $limit and ignored by a count
+     * @param int    $limit            Page size (0: no page)
      * @param bool   $getCount
      * @param string $keyword
      * @param string $description
-     * @param string $orderByName
-     * @param string $orderByDirection
-     * @param array  $options
+     * @param string $orderByName      title or access_start_date (anything else is ignored)
+     * @param string $orderByDirection asc or desc (asc by default)
+     * @param array  $options          extra_filters (ExtraFieldFilter[]) and group_operator (AND|OR); no SQL
+     *                                 (where, extra, order or limit throw an InvalidArgumentException)
      *
-     * @return mixed
+     * @return array|int sessions keyed by id (id, title, access dates, status), or the count
      */
     public static function get_sessions_coached_by_user(
         $coach_id,
@@ -4127,107 +4137,84 @@ class Tracking
         $orderByDirection = '',
         $options = []
     ) {
-        // table definition
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
         $coach_id = (int) $coach_id;
 
-        $select = ' SELECT * FROM ';
-        if ($getCount) {
-            $select = ' SELECT count(DISTINCT id) as count FROM ';
+        foreach (['where', 'extra', 'order', 'limit'] as $key) {
+            if (!empty($options[$key])) {
+                throw new InvalidArgumentException('The option "'.$key.'" is not supported: use extra_filters and group_operator.');
+            }
+        }
+        $filters = array_values((array) ($options['extra_filters'] ?? []));
+        foreach ($filters as $filter) {
+            if (!$filter instanceof ExtraFieldFilter) {
+                throw new InvalidArgumentException('extra_filters must be a list of ExtraFieldFilter.');
+            }
+        }
+        $groupOperator = 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
+
+        // The sessions of the coach, as general coach and as course coach: two queries merged here.
+        $generalCoachIds = self::dbalQueryBuilder()
+            ->select('DISTINCT sru.session_id')
+            ->from(Database::get_main_table(TABLE_MAIN_SESSION_USER), 'sru')
+            ->where('sru.user_id = :coachId')
+            ->andWhere('sru.relation_type = :generalCoach')
+            ->setParameter('coachId', $coach_id)
+            ->setParameter('generalCoach', SessionEntity::GENERAL_COACH)
+            ->executeQuery()
+            ->fetchFirstColumn();
+        $courseCoachIds = self::dbalQueryBuilder()
+            ->select('DISTINCT scu.session_id')
+            ->from(Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER), 'scu')
+            ->where('scu.user_id = :coachId')
+            ->andWhere('scu.status = :courseCoach')
+            ->setParameter('coachId', $coach_id)
+            ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
+            ->executeQuery()
+            ->fetchFirstColumn();
+        $coachedIds = array_values(array_unique(array_map('intval', array_merge($generalCoachIds, $courseCoachIds))));
+        if ([] === $coachedIds) {
+            return $getCount ? 0 : [];
         }
 
-        $limitCondition = null;
-        if (!empty($limit)) {
-            $limitCondition = " LIMIT ".(int) $start.", ".(int) $limit;
-        }
+        $qb = self::dbalQueryBuilder()
+            ->from(Database::get_main_table(TABLE_MAIN_SESSION), 's')
+            ->innerJoin('s', Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION), 'session_rel_url', 's.id = session_rel_url.session_id')
+            ->where('session_rel_url.access_url_id = :accessUrlId')
+            ->andWhere('s.id IN (:coachedIds)')
+            ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
+            ->setParameter('coachedIds', $coachedIds, ArrayParameterType::INTEGER);
 
-        $keywordCondition = null;
         if (!empty($keyword)) {
-            $keyword = Database::escape_string($keyword);
-            $keywordCondition = " AND (title LIKE '%$keyword%' ) ";
-
+            $qb->setParameter('keyword', '%'.$keyword.'%');
             if (!empty($description)) {
-                $description = Database::escape_string($description);
-                $keywordCondition = " AND (title LIKE '%$keyword%' OR description LIKE '%$description%' ) ";
+                $qb->setParameter('description', '%'.$description.'%');
+                $qb->andWhere('(s.title LIKE :keyword OR s.description LIKE :description)');
+            } else {
+                $qb->andWhere('s.title LIKE :keyword');
             }
         }
 
-        $extraFieldModel = new ExtraFieldModel('session');
-        $conditions = $extraFieldModel->parseConditions($options);
-        $sqlInjectJoins = $conditions['inject_joins'];
-        $extraFieldsConditions = $conditions['where'];
-        $sqlInjectWhere = $conditions['inject_where'];
-        $injectExtraFields = $conditions['inject_extra_fields'];
+        // The rules of the extra fields: INNER JOINs on the values, so the session is repeated once per value row
+        // (the GROUP BY and the COUNT DISTINCT below make them one).
+        ExtraFieldFilterApplier::applyJoins($qb, 's', $filters, $groupOperator, 'csx');
 
-        $access_url_id = api_get_current_access_url_id();
-
-        $orderBy = '';
-        if (!empty($orderByName)) {
-            if (in_array($orderByName, ['title', 'access_start_date'])) {
-                $orderByDirection = in_array(strtolower($orderByDirection), ['asc', 'desc']) ? $orderByDirection : 'asc';
-                $orderByName = Database::escape_string($orderByName);
-                $orderBy .= " ORDER BY `$orderByName` $orderByDirection";
-            }
-        }
-
-        // TODO(db-neutral): UNION in a derived table and SQL fragments built by ExtraField::parseConditions()
-        $sql = "
-            $select
-            (
-                SELECT DISTINCT
-                    s.id,
-                    title,
-                    $injectExtraFields
-                    s.access_start_date,
-                    s.access_end_date
-                FROM $tbl_session s
-                INNER JOIN $tbl_session_rel_access_url session_rel_url
-                ON (s.id = session_rel_url.session_id)
-                $sqlInjectJoins
-                INNER JOIN $tblSessionRelUser sru ON s.id = sru.session_id
-                WHERE
-                    (sru.user_id = $coach_id AND sru.relation_type = ".SessionEntity::GENERAL_COACH.") AND
-                    access_url_id = $access_url_id
-                    $keywordCondition
-                    $extraFieldsConditions
-                    $sqlInjectWhere
-            UNION
-                SELECT DISTINCT
-                    s.id,
-                    s.title,
-                    $injectExtraFields
-                    s.access_start_date,
-                    s.access_end_date
-                FROM $tbl_session as s
-                INNER JOIN $tbl_session_course_user as session_course_user
-                ON
-                    s.id = session_course_user.session_id AND
-                    session_course_user.user_id = $coach_id AND
-                    session_course_user.status = ".SessionEntity::COURSE_COACH."
-                INNER JOIN $tbl_session_rel_access_url session_rel_url
-                ON (s.id = session_rel_url.session_id)
-                $sqlInjectJoins
-                WHERE
-                    access_url_id = $access_url_id
-                    $keywordCondition
-                    $extraFieldsConditions
-                    $sqlInjectWhere
-            ) as sessions $orderBy $limitCondition
-            ";
-
-        $rs = Database::query($sql);
         if ($getCount) {
-            $row = Database::fetch_array($rs);
+            return (int) $qb->select('COUNT(DISTINCT s.id)')->executeQuery()->fetchOne();
+        }
 
-            return $row['count'];
+        $qb->select('s.id', 's.title', 's.access_start_date', 's.access_end_date')->groupBy('s.id');
+        if (isset(self::COACHED_SESSIONS_ORDER_COLUMNS[$orderByName])) {
+            $direction = 'DESC' === strtoupper((string) $orderByDirection) ? 'DESC' : 'ASC';
+            $qb->orderBy(self::COACHED_SESSIONS_ORDER_COLUMNS[$orderByName], $direction)->addOrderBy('s.id', 'ASC');
+        } else {
+            $qb->orderBy('s.id', 'ASC');
+        }
+        if ((int) $limit > 0) {
+            $qb->setFirstResult(max(0, (int) $start))->setMaxResults((int) $limit);
         }
 
         $sessions = [];
-        while ($row = Database::fetch_array($rs)) {
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
             if ('0000-00-00 00:00:00' === $row['access_start_date']) {
                 $row['access_start_date'] = null;
             }

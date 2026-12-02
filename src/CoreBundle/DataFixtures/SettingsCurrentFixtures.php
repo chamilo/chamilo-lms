@@ -1587,6 +1587,33 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
     public static function getNewConfigurationSettings(): array
     {
         return [
+            'crons' => [
+                [
+                    'name' => 'cron_training_follow_up_enabled',
+                    'title' => 'Enable training follow-up emails',
+                    'comment' => 'Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default.',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_interval_days',
+                    'title' => 'Training follow-up interval (days)',
+                    'comment' => 'Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365).',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_criterion',
+                    'title' => 'Training follow-up recipients',
+                    'comment' => 'Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition.',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_subject',
+                    'title' => 'Training follow-up email subject',
+                    'comment' => 'Reusable plain-text email subject. Supports the same placeholders as the email body.',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_body',
+                    'title' => 'Training follow-up email template',
+                    'comment' => 'Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url)).',
+                ],
+            ],
             'group' => [
                 [
                     'name' => 'allow_invite_non_friends_to_social_groups',

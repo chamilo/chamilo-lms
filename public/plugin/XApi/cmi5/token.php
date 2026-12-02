@@ -8,6 +8,9 @@ use Chamilo\CoreBundle\Framework\Container;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
+// As in lrs.php: the AU calls without the course access check, which would answer an HTML page, not a cmi5 error.
+$cidReset = true;
+
 require_once __DIR__.'/../../../main/inc/global.inc.php';
 
 // cmi5 8.2.3: the fetch URL always answers HTTP 200; a failure carries an "error-code"/"error-text" body.
@@ -25,10 +28,9 @@ try {
         $sendCmi5Error('3', 'The xAPI plugin is not enabled.');
     }
 
-    api_block_anonymous_users();
-
     $request = Container::getRequest();
-    $user = api_get_user_entity();
+    // Without a session the AU gets the cmi5 error, not the login page that api_block_anonymous_users() sends.
+    $user = api_is_anonymous() ? null : api_get_user_entity();
 
     if (null === $user) {
         $sendCmi5Error('2', 'Authenticated user required.');

@@ -202,7 +202,7 @@ class SessionManagerReportsCharacterizationTest extends AbstractApiTest
         $this->assertSame(3, SessionManager::getSessionsFollowedByUser($hrm, DRH, null, null, true));
         $ids = SessionManager::getSessionsFollowedByUser($hrm, DRH, null, null, false, true);
         $this->assertSame([$a, $b, $c], array_keys($ids));
-        $this->assertEqualsCanonicalizing([0, 'id'], array_keys($ids[$a]), 'Only the id column is selected (fetch_array: numeric and named key).');
+        $this->assertSame(['id'], array_keys($ids[$a]), 'Only the id column is selected.');
 
         $this->assertSame([$b], array_keys(SessionManager::getSessionsFollowedByUser($hrm, DRH, null, null, false, false, false, null, 'fk_bet')));
         // With a description the keyword condition becomes title OR description.
@@ -223,9 +223,9 @@ class SessionManagerReportsCharacterizationTest extends AbstractApiTest
             array_keys(SessionManager::getSessionsFollowedByUser($hrm, DRH, 1, 1))
         );
 
-        $sql = SessionManager::getSessionsFollowedByUser($hrm, DRH, null, null, false, true, true);
-        $this->assertIsString($sql);
-        $this->assertStringContainsString('SELECT DISTINCT(s.id)', $sql);
+        // getSql: the SQL string became the list of matching ids
+        $this->assertSame([$a, $b, $c], SessionManager::getSessionsFollowedByUser($hrm, DRH, null, null, false, true, true));
+        $this->assertSame([$c, $b], SessionManager::getSessionsFollowedByUser($hrm, DRH, 0, 2, false, false, true, ['title', 'DESC']));
     }
 
     public function testFollowedSessionsRoleSwitchStudentCoachAndSessionAdmin(): void

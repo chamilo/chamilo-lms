@@ -13,7 +13,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
-use ExtraField;
+use InvalidArgumentException;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 /**
  * SessionManager::getSessionsFollowedByUser(): extra field filters, keyword, order, limit and the result shapes,
  * on top of the relation scoping pinned by SessionManagerReportsCharacterizationTest. The extra field filters are
- * given through extraOptions(), the one place that knows the shape of the options.
+ * given through extraOptions(), the one place that knows the shape of the options (rules as ExtraFieldFilter).
  */
 class SessionFollowedByUserExtraFieldsTest extends AbstractApiTest
 {
@@ -200,10 +200,10 @@ class SessionFollowedByUserExtraFieldsTest extends AbstractApiTest
         $order = fn ($o) => array_keys(SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, false, false, $o));
 
         $byEnd = $order('ORDER BY s.access_end_date');
-        $this->assertSame([$this->s['d'], $this->s['f']], array_slice($byEnd, 0, 2), 'NULL dates sort first (d, f in storage order)');
-        $this->assertSame([$this->s['b'], $this->s['c'], $this->s['a']], array_slice($byEnd, 2));
+        $this->assertSame([$this->s['d'], $this->s['f']], \array_slice($byEnd, 0, 2), 'NULL dates sort first (d, f in storage order)');
+        $this->assertSame([$this->s['b'], $this->s['c'], $this->s['a']], \array_slice($byEnd, 2));
         $desc = $order('ORDER BY s.access_end_date DESC');
-        $this->assertSame([$this->s['a'], $this->s['c'], $this->s['b']], array_slice($desc, 0, 3));
+        $this->assertSame([$this->s['a'], $this->s['c'], $this->s['b']], \array_slice($desc, 0, 3));
         $this->assertSame([$this->s['f'], $this->s['d'], $this->s['c'], $this->s['b'], $this->s['a']], $order(' ORDER BY s.title DESC '));
         $this->assertSame([$this->s['a'], $this->s['b'], $this->s['c'], $this->s['d'], $this->s['f']], $order(null), 'Default: title ascending');
         $this->assertSame([$this->s['a'], $this->s['b'], $this->s['c'], $this->s['d'], $this->s['f']], $order('ORDER BY s.id'), 'ids grow with the creation order');
@@ -223,9 +223,10 @@ class SessionFollowedByUserExtraFieldsTest extends AbstractApiTest
         $this->assertSame([$this->s['f']], $page(4, 10));
         $this->assertSame([], $page(9, 10));
         $this->assertSame([], $page(0, 0));
-        // Quirk: the old count query kept its LIMIT, so a page that starts after the first row counted nothing
-        $this->assertSame(0, SessionManager::getSessionsFollowedByUser($this->hrm, DRH, 1, 2, true));
-        $this->assertSame(5, SessionManager::getSessionsFollowedByUser($this->hrm, DRH, 0, 2, true));
+        // The old count query kept its LIMIT, so a page that starts after the first row counted nothing: now ignored
+        $this->assertSame(5, SessionManager::getSessionsFollowedByUser($this->hrm, DRH, 1, 2, true));
+        // A negative page is clamped
+        $this->assertSame([], $page(-3, -1));
     }
 
     // ------------------------------------------------------------------------------------------ shapes
@@ -282,6 +283,53 @@ class SessionFollowedByUserExtraFieldsTest extends AbstractApiTest
         $this->assertNotContains($out, array_keys(SessionManager::getSessionsFollowedByUser($this->hrm, DRH)));
     }
 
+    public function testAnUnknownUserFollowsNothing(): void
+    {
+        $this->fixtures();
+
+        $this->assertSame([], SessionManager::getSessionsFollowedByUser(2147480000, DRH));
+        $this->assertSame(0, SessionManager::getSessionsFollowedByUser(2147480000, DRH, null, null, true));
+        $this->assertSame([], SessionManager::getSessionsFollowedByUser(2147480000, DRH, null, null, false, false, true));
+    }
+
+    public function testSqlIsNoLongerAcceptedAsOptionsOrOrder(): void
+    {
+        $this->fixtures();
+
+        foreach ([['where' => ' 1 = 1 '], ['extra' => [['id' => 1]]], ['order' => 's.id'], ['limit' => '1']] as $options) {
+            try {
+                SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, false, false, null, '', '', $options);
+                $this->fail('SQL options must be refused: '.json_encode($options));
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('not supported', $e->getMessage());
+            }
+        }
+        foreach (['ORDER BY s.title; DROP TABLE session', 'ORDER BY (SELECT 1)', 'ORDER BY s.nope', 'ORDER BY s.title, s.id', 'title', ['password', 'ASC'], ['title', 'ASC; DROP'], ['title', 'sideways']] as $order) {
+            try {
+                SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, false, false, $order);
+                $this->fail('The order must be refused: '.json_encode($order));
+            } catch (InvalidArgumentException $e) {
+                $this->assertTrue(true);
+            }
+        }
+        $this->assertSame(
+            [$this->s['f'], $this->s['d'], $this->s['c'], $this->s['b'], $this->s['a']],
+            array_keys(SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, false, false, ['title', 'desc']))
+        );
+        $this->expectException(InvalidArgumentException::class);
+        SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, false, false, null, '', '', ['extra_filters' => ['not a filter']]);
+    }
+
+    public function testInjectionInTheKeywordAndInTheFilterValuesIsOnlyData(): void
+    {
+        $this->fixtures();
+
+        $this->assertSame([], $this->ids($this->extraOptions([['text', 'cn', "x' OR 1=1 -- "]])));
+        $this->assertSame([], $this->ids($this->extraOptions([], ['"; DROP TABLE tag; --'])));
+        $this->assertSame([], SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, false, false, null, "%' OR 1=1 -- ", "' OR 1=1 -- "));
+        $this->assertCount(5, SessionManager::getSessionsFollowedByUser($this->hrm, DRH));
+    }
+
     public function testTheWrapperPassesTheOptionsThrough(): void
     {
         $this->fixtures();
@@ -313,19 +361,20 @@ class SessionFollowedByUserExtraFieldsTest extends AbstractApiTest
      */
     private function extraOptions(array $rules, array $tags = [], string $group = 'AND'): array
     {
-        $extraField = new ExtraField('session');
-        $extra = [];
-        $conditions = [];
+        $filters = [];
         foreach ($rules as [$key, $op, $value]) {
-            $name = Database::escapeField('extra_'.$key.'fx'.$this->seq);
-            $conditions[] = ' ( '.$extraField->get_where_clause($name, $op, $value, 'OR').' ) ';
-            $extra[] = ['field' => $name, 'id' => $this->f[$key], 'data' => $value];
+            $filters[] = new ExtraFieldFilter(
+                $this->f[$key],
+                'select' === $key ? ExtraFieldFilter::OPTION : ExtraFieldFilter::VALUE,
+                $op,
+                array_map('strval', (array) $value)
+            );
         }
         if ([] !== $tags) {
-            $extra[] = ['field' => Database::escapeField('extra_tagfx'.$this->seq), 'id' => $this->f['tag'], 'data' => $tags];
+            $filters[] = new ExtraFieldFilter($this->f['tag'], ExtraFieldFilter::TAG, 'cn', $tags);
         }
 
-        return ['where' => [] === $conditions ? '' : ' ( '.implode(' '.$group.' ', $conditions).' ) ', 'extra' => $extra];
+        return ['extra_filters' => $filters, 'group_operator' => $group];
     }
 
     private function fixtures(): void

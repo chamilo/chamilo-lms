@@ -4450,21 +4450,93 @@ class SessionManager
     }
 
     /**
+     * Columns of the session table the followed sessions list may be sorted on (name => SQL column).
+     */
+    private const FOLLOWED_SESSIONS_ORDER_COLUMNS = [
+        'id' => 's.id',
+        'title' => 's.title',
+        'description' => 's.description',
+        'visibility' => 's.visibility',
+        'status' => 's.status',
+        'position' => 's.position',
+        'nbr_courses' => 's.nbr_courses',
+        'nbr_users' => 's.nbr_users',
+        'display_start_date' => 's.display_start_date',
+        'display_end_date' => 's.display_end_date',
+        'access_start_date' => 's.access_start_date',
+        'access_end_date' => 's.access_end_date',
+        'coach_access_start_date' => 's.coach_access_start_date',
+        'coach_access_end_date' => 's.coach_access_end_date',
+    ];
+
+    /**
+     * The extra field rules of the options of getSessionsFollowedByUser(): extra_filters (ExtraFieldFilter[]), joined
+     * by group_operator (AND or OR). SQL (where, extra) is refused.
+     *
+     * @return list<ExtraFieldFilter>
+     */
+    private static function followedSessionsExtraFilters(array $options): array
+    {
+        foreach (['where', 'extra', 'order', 'limit'] as $key) {
+            if (!empty($options[$key])) {
+                throw new InvalidArgumentException('The option "'.$key.'" is not supported: use extra_filters and group_operator.');
+            }
+        }
+        $filters = array_values((array) ($options['extra_filters'] ?? []));
+        foreach ($filters as $filter) {
+            if (!$filter instanceof ExtraFieldFilter) {
+                throw new InvalidArgumentException('extra_filters must be a list of ExtraFieldFilter.');
+            }
+        }
+
+        return $filters;
+    }
+
+    private static function followedSessionsGroupOperator(array $options): string
+    {
+        return 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
+    }
+
+    /**
+     * The sort of the followed sessions list: [column, direction] with a column of
+     * FOLLOWED_SESSIONS_ORDER_COLUMNS, or the legacy "ORDER BY s.column [ASC|DESC]" string. Title ascending by default.
+     *
+     * @param array|string|null $order
+     *
+     * @return array{0: string, 1: string} SQL column and direction
+     */
+    private static function followedSessionsOrder($order): array
+    {
+        if (empty($order)) {
+            return ['s.title', 'ASC'];
+        }
+        if (\is_string($order)) {
+            if (1 !== preg_match('/^\s*ORDER\s+BY\s+(?:s\.)?([a-z_]+)(?:\s+(ASC|DESC))?\s*$/i', $order, $matches)) {
+                throw new InvalidArgumentException('The sort must be a column of the session table and a direction.');
+            }
+            $order = [$matches[1], $matches[2] ?? 'ASC'];
+        }
+        $gridOrder = new GridOrder((string) ($order[0] ?? ''), (string) ($order[1] ?? 'ASC'), self::FOLLOWED_SESSIONS_ORDER_COLUMNS);
+
+        return [$gridOrder->sqlColumn, $gridOrder->direction];
+    }
+
+    /**
      * Get sessions followed by human resources manager.
      *
      * @param int    $userId
      * @param int    $status           DRH Optional
      * @param int    $start
-     * @param int    $limit
+     * @param int    $limit            Both are needed for a page; ignored by a count
      * @param bool   $getCount
      * @param bool   $getOnlySessionId
-     * @param bool   $getSql
-     * @param string $orderCondition
+     * @param bool   $getSql           Return the matching session ids (int[]; it used to be an SQL string)
+     * @param array|string|null $orderCondition [column, direction] of the session table ("ORDER BY s.column [ASC|DESC]" still accepted)
      * @param string $keyword
      * @param string $description
-     * @param array  $options
+     * @param array  $options          extra_filters (ExtraFieldFilter[]) and group_operator (AND|OR); no SQL
      *
-     * @return array|string sessions
+     * @return array|int sessions keyed by id, the count, or the ids when $getSql
      */
     public static function getSessionsFollowedByUser(
         $userId,
@@ -4479,44 +4551,14 @@ class SessionManager
         $description = '',
         $options = []
     ) {
-        // Database Table Definitions
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
-        $extraFieldModel = new ExtraFieldModel('session');
-        $conditions = $extraFieldModel->parseConditions($options);
-        $sqlInjectJoins = $conditions['inject_joins'];
-        $extraFieldsConditions = $conditions['where'];
-        $sqlInjectWhere = $conditions['inject_where'];
-        $injectExtraFields = $conditions['inject_extra_fields'];
-
-        if (!empty($injectExtraFields)) {
-            $injectExtraFields = ' , '.$injectExtraFields.' s.id';
-        }
-
         $userId = (int) $userId;
         $user = api_get_user_entity($userId);
-
-        // s.* and not *: the join with access_url_rel_session also has an id column that would replace the session id.
-        $select = ' SELECT DISTINCT s.* '.$injectExtraFields;
-        if ($getCount) {
-            $select = ' SELECT count(DISTINCT(s.id)) as count ';
+        if (null === $user) {
+            // An unknown user follows no session.
+            return $getSql ? [] : ($getCount ? 0 : []);
         }
 
-        if ($getOnlySessionId) {
-            $select = ' SELECT DISTINCT(s.id) ';
-        }
-
-        $limitCondition = null;
-        if (!is_null($start) && !is_null($limit)) {
-            $limitCondition = " LIMIT ".intval($start).", ".intval($limit);
-        }
-
-        if (empty($orderCondition)) {
-            $orderCondition = ' ORDER BY s.title ';
-        }
-
-        $whereConditions = null;
+        $filters = self::followedSessionsExtraFilters($options);
 
         switch ($status) {
             case DRH:
@@ -4551,52 +4593,58 @@ class SessionManager
                 break;
         }
 
-        $keywordCondition = '';
+        // A user who follows no session must see no session.
+        if (empty($sessionsQuery)) {
+            return $getSql ? [] : ($getCount ? 0 : []);
+        }
+
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->from('session', 's')
+            ->innerJoin('s', 'access_url_rel_session', 'a', 's.id = a.session_id')
+            ->where('a.access_url_id = :access_url_id')
+            ->andWhere('s.id IN (:followed_ids)')
+            ->setParameter('access_url_id', (int) api_get_current_access_url_id())
+            ->setParameter('followed_ids', array_values(array_unique(array_map('intval', $sessionsQuery))), ArrayParameterType::INTEGER)
+        ;
+
         if (!empty($keyword)) {
-            $keyword = Database::escape_string($keyword);
-            $keywordCondition = " AND (s.title LIKE '%$keyword%' ) ";
+            $qb->setParameter('keyword', '%'.$keyword.'%');
             if (!empty($description)) {
-                $description = Database::escape_string($description);
-                $keywordCondition = " AND (s.title LIKE '%$keyword%' OR s.description LIKE '%$description%' ) ";
+                $qb->setParameter('description', '%'.$description.'%');
+                $qb->andWhere('(s.title LIKE :keyword OR s.description LIKE :description)');
+            } else {
+                $qb->andWhere('s.title LIKE :keyword');
             }
         }
 
-        $whereConditions .= $keywordCondition;
-        // A user who follows no session must see no session: without any id the condition used to be dropped
-        // and every session of the access URL was returned.
-        $subQuery = !empty($sessionsQuery) ? (' AND s.id IN ('.implode(',', array_map('intval', $sessionsQuery)).')') : ' AND 1 = 0 ';
+        // The rules of the extra fields: INNER JOINs on the values, so the session is repeated once per value row.
+        ExtraFieldFilterApplier::applyJoins($qb, 's', $filters, self::followedSessionsGroupOperator($options), 'fsx');
 
-        $sql = " $select
-                FROM $tbl_session s
-                INNER JOIN $tbl_session_rel_access_url a
-                ON (s.id = a.session_id)
-                $sqlInjectJoins
-                WHERE
-                    access_url_id = ".api_get_current_access_url_id()."
-                    $subQuery
-                    $whereConditions
-                    $extraFieldsConditions
-                    $sqlInjectWhere
-                    $orderCondition
-                    $limitCondition";
+        if ($getCount && !$getSql) {
+            return (int) $qb->select('COUNT(DISTINCT s.id)')->executeQuery()->fetchOne();
+        }
+
+        // s.* and not *: the join with access_url_rel_session also has an id column that would replace the
+        // session id. GROUP BY the primary key is the DISTINCT of the session rows, and lets the order use any
+        // column of the session.
+        $qb->select($getOnlySessionId || $getSql ? 's.id' : 's.*')->groupBy('s.id');
+        $order = self::followedSessionsOrder($orderCondition);
+        $qb->orderBy($order[0], $order[1]);
+        if ('s.id' !== $order[0]) {
+            $qb->addOrderBy('s.id', 'ASC');
+        }
+        if (!is_null($start) && !is_null($limit)) {
+            $qb->setFirstResult(max(0, (int) $start))->setMaxResults(max(0, (int) $limit));
+        }
 
         if ($getSql) {
-            return $sql;
-        }
-        // TODO(db-neutral): SQL fragments injected by ExtraField::parseConditions(), free-form ORDER BY and getSql mode
-        $result = Database::query($sql);
-
-        if ($getCount) {
-            $row = Database::fetch_array($result);
-            if ($row) {
-                return (int) $row['count'];
-            }
-
-            return 0;
+            // Formerly an SQL string to embed in other queries: the matching session ids (int[]) instead.
+            return array_map('intval', $qb->executeQuery()->fetchFirstColumn());
         }
 
         $sessions = [];
-        if (Database::num_rows($result) > 0) {
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+        if (!empty($rows)) {
             $imgPath = Display::return_icon(
                 'session_default_small.png',
                 null,
@@ -4607,7 +4655,7 @@ class SessionManager
             );
 
             $extraFieldValue = new ExtraFieldValue('session');
-            while ($row = Database::fetch_array($result)) {
+            foreach ($rows as $row) {
                 if ($getOnlySessionId) {
                     $sessions[$row['id']] = $row;
                     continue;

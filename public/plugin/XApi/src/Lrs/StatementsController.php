@@ -128,7 +128,7 @@ class StatementsController extends BaseController
             return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 
-        if ($this->isAgentOutsideLaunch($data['actor'] ?? null)) {
+        if ($this->isAgentOutsideLaunch($data['actor'] ?? null) || $this->isVoidingOutsideLaunch($data)) {
             return new Response('', Response::HTTP_FORBIDDEN);
         }
 
@@ -165,7 +165,7 @@ class StatementsController extends BaseController
         }
 
         foreach ($statements as $data) {
-            if ($this->isAgentOutsideLaunch($data['actor'] ?? null)) {
+            if ($this->isAgentOutsideLaunch($data['actor'] ?? null) || $this->isVoidingOutsideLaunch($data)) {
                 return new Response('', Response::HTTP_FORBIDDEN);
             }
         }
@@ -211,6 +211,28 @@ class StatementsController extends BaseController
         if ($flush) {
             $this->em->flush();
         }
+    }
+
+    /**
+     * Content launched for one learner may only void that learner's statements.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function isVoidingOutsideLaunch(array $data): bool
+    {
+        if (null === $this->getLaunchScope() || StatementMapper::VOIDED_VERB_ID !== ($data['verb']['id'] ?? null)) {
+            return false;
+        }
+
+        $targetId = $data['object']['id'] ?? null;
+        if (!\is_string($targetId) || '' === trim($targetId)) {
+            return false;
+        }
+
+        // xAPI does not reject a voiding statement whose target is not stored (yet).
+        $target = $this->getRepository()->find(trim($targetId));
+
+        return null !== $target && $this->isAgentOutsideLaunch($this->mapper->toArray($target)['actor'] ?? null);
     }
 
     /**

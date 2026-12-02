@@ -2,12 +2,16 @@
 
 /* For licensing terms, see /license.txt */
 
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 /**
  * CardGame plugin service class.
  */
 class CardGame extends Plugin
 {
     public const TOTAL_PARTS = 15;
+    public const TABLE = 'plugin_card_game';
 
     /**
      * CardGame constructor.
@@ -29,38 +33,43 @@ class CardGame extends Plugin
 
     public function install()
     {
-        $queries = [
-            "CREATE TABLE IF NOT EXISTS plugin_card_game (
-                id INT NOT NULL AUTO_INCREMENT,
-                user_id INT NOT NULL,
-                pan INT NOT NULL DEFAULT 1,
-                access_date DATE DEFAULT NULL,
-                parts TEXT NOT NULL,
-                PRIMARY KEY (id),
-                INDEX idx_card_game_user_id (user_id),
-                INDEX idx_card_game_access_date (access_date)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
-            "ALTER TABLE plugin_card_game MODIFY user_id INT NOT NULL",
-            "ALTER TABLE plugin_card_game MODIFY pan INT NOT NULL DEFAULT 1",
-            "ALTER TABLE plugin_card_game MODIFY access_date DATE DEFAULT NULL",
-            "ALTER TABLE plugin_card_game MODIFY parts TEXT NOT NULL",
-        ];
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
 
-        // TODO(db-neutral): DDL (CREATE TABLE ... ENGINE/CHARSET, ALTER TABLE ... MODIFY) in the installer
-        foreach ($queries as $sql) {
-            try {
-                Database::query($sql);
-            } catch (Exception $exception) {
-                // Ignore migration errors to keep install idempotent.
-            }
+        $table = new Table(self::TABLE);
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('user_id', Types::INTEGER);
+        $table->addColumn('pan', Types::INTEGER, ['default' => 1]);
+        $table->addColumn('access_date', Types::DATE_MUTABLE, ['notnull' => false, 'default' => null]);
+        $table->addColumn('parts', Types::TEXT, ['length' => 65535]);
+        $table->setPrimaryKey(['id']);
+        $table->addIndex(['user_id'], 'idx_card_game_user_id');
+        $table->addIndex(['access_date'], 'idx_card_game_access_date');
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+
+        if (!$schemaManager->tablesExist([self::TABLE])) {
+            $schemaManager->createTable($table);
+
+            return;
+        }
+
+        // A table of an older install: bring its columns to the current definitions.
+        try {
+            $schemaManager->alterTable($schemaManager->createComparator()->compareTables(
+                $schemaManager->introspectTable(self::TABLE),
+                $table
+            ));
+        } catch (Exception $exception) {
+            // Ignore migration errors to keep install idempotent.
         }
     }
 
     public function uninstall()
     {
-        // TODO(db-neutral): DDL (DROP TABLE) in the uninstaller
-        $sql = 'DROP TABLE IF EXISTS plugin_card_game';
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([self::TABLE])) {
+            $schemaManager->dropTable(self::TABLE);
+        }
     }
 
     public function getOrCreateProgress(int $userId): array

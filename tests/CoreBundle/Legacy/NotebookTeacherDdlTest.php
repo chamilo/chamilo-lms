@@ -23,10 +23,10 @@ final class NotebookTeacherDdlTest extends TestCase
         'user_id integer unsigned NOT NULL',
         'student_id integer unsigned NOT NULL',
         'course string length=255 NOT NULL',
-        'title text length=0 NOT NULL',
-        'description text length=0 NOT NULL',
-        'creation_date datetime length=0 NOT NULL',
-        'update_date datetime length=0 NOT NULL',
+        'title text NOT NULL',
+        'description text NOT NULL',
+        'creation_date datetime NOT NULL',
+        'update_date datetime NOT NULL',
         'status integer unsigned NOT NULL',
     ];
 

@@ -75,7 +75,7 @@ function describeColumn(Column $column): string
 {
     $type = Type::lookupName($column->getType());
     $parts = [$column->getName(), $type];
-    if (null !== $column->getLength()) {
+    if ($column->getLength()) {
         $parts[] = 'length='.$column->getLength();
     }
     if ($column->getUnsigned()) {
@@ -136,6 +136,7 @@ function snapshot(Connection $connection, string $tableName): array
         'indexes' => $indexes,
         'foreignKeys' => $foreignKeys,
         'engine' => $options['engine'] ?? $options['ENGINE'] ?? null,
+        'collation' => $options['table_collation'] ?? $options['TABLE_COLLATION'] ?? null,
         'charset' => explode('_', (string) ($options['table_collation'] ?? $options['TABLE_COLLATION'] ?? ''))[0],
     ];
 }

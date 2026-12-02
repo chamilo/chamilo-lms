@@ -352,6 +352,31 @@ switch ($scenario) {
 
         break;
 
+    case 'exercise_signature_storage':
+        // The signature is stored in extra_field_values.field_value, which must hold a whole data URL: bring it back to
+        // the type the plugin wants from a shorter one, then put the schema back exactly as it was.
+        plugin('ExerciseSignature/lib/ExerciseSignature.php');
+        $rawType = static fn (): array => $connection->fetchAssociative(
+            "SELECT column_type AS type, is_nullable AS nullable, column_default AS dflt, column_comment AS comment FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'extra_field_values' AND column_name = 'field_value'"
+        );
+        $result['original'] = $rawType();
+        $ensure = new ReflectionMethod(ExerciseSignaturePlugin::class, 'ensureSignatureStorageCanHoldDataUrl');
+        $ensure->setAccessible(true);
+
+        try {
+            $connection->executeStatement('ALTER TABLE extra_field_values MODIFY field_value TEXT NOT NULL');
+            $result['short'] = $rawType();
+            $ensure->invoke(new ExerciseSignaturePlugin());
+            $result['afterShort'] = $rawType();
+            $ensure->invoke(new ExerciseSignaturePlugin());
+            $result['afterTwice'] = $rawType();
+        } finally {
+            $connection->executeStatement('ALTER TABLE extra_field_values MODIFY field_value LONGTEXT NULL');
+        }
+        $result['restored'] = $rawType();
+
+        break;
+
     case 'card_game_install':
     case 'card_game_install_twice':
         dropTables($connection, ['plugin_card_game']);

@@ -24,6 +24,14 @@ async function updatePublication(idOrIri, payload) {
   return baseService.patch(`/api/c_student_publications/${id}`, payload, { params: buildCidParams() })
 }
 
+async function findBaseCourseAssignments() {
+  return baseService.get(`/assignments/base-course`, buildCidParams())
+}
+
+async function duplicateToSession(assignmentId) {
+  return baseService.post(`/assignments/${assignmentId}/duplicate-to-session`, {}, {}, { params: buildCidParams() })
+}
+
 async function findStudentAssignments() {
   return baseService.get(`/assignments/student`, buildCidParams())
 }
@@ -156,8 +164,17 @@ async function deleteAllCorrections(assignmentId, cid, sid = 0) {
   await baseService.delete(`/assignments/${assignmentId}/corrections/delete`, { params })
 }
 
-async function exportAssignmentPdf(assignmentId, cid, sid = 0, gid = 0) {
+async function getAssignmentPdfExportOptions(assignmentId, cid, sid = 0, gid = 0) {
   const params = { ...buildCidParams(), cid, ...(sid && { sid }), ...(gid && { gid }) }
+
+  return baseService.get(`/assignments/${assignmentId}/export/pdf/options`, params)
+}
+
+async function exportAssignmentPdf(assignmentId, cid, sid = 0, gid = 0, includeTeacherOnlyComments = false) {
+  const params = { ...buildCidParams(), cid, ...(sid && { sid }), ...(gid && { gid }) }
+  if (includeTeacherOnlyComments) {
+    params.includeTeacherOnlyComments = 1
+  }
 
   const response = await baseService.getRaw(`/assignments/${assignmentId}/export/pdf`, {
     params,
@@ -292,6 +309,8 @@ async function uploadCorrection(formData, { parentResourceNodeId, submissionId }
 export default {
   ...makeService("c_student_publications"),
   findStudentAssignments,
+  findBaseCourseAssignments,
+  duplicateToSession,
   getAssignmentMetadata,
   getAssignmentDetail,
   getAssignmentDetailForTeacher,
@@ -309,6 +328,7 @@ export default {
   getUnsubmittedUsers,
   sendEmailToUnsubmitted,
   deleteAllCorrections,
+  getAssignmentPdfExportOptions,
   exportAssignmentPdf,
   downloadAssignments,
   uploadCorrectionsPackage,

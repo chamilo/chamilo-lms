@@ -44,36 +44,38 @@
           {{ t("Files in current theme") }}: <code>{{ slug }}</code>
         </div>
 
-        <div
-          v-if="isSvgEnabled"
-          class="flex items-center justify-between gap-3"
-        >
-          <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
-            >SVG</span
-          >
-          <img
-            :key="'h-s-' + cacheBust"
-            :src="headerSvgStrict"
-            class="h-6 object-contain"
-            alt="Header SVG"
-            @load="markExists('headerSvg', true)"
-            @error="markExists('headerSvg', false)"
-          />
-          <span
-            v-if="headerSvgExists === false"
-            class="text-xs opacity-60"
-            >{{ t("No SVG uploaded") }}</span
-          >
-          <BaseButton
-            v-if="headerSvgExists === true"
-            :is-loading="isSaving"
-            :label="t('Remove SVG')"
-            class="ms-auto"
-            icon="delete"
-            size="small"
-            type="danger"
-            @click="removeFile('header_svg')"
-          />
+        <!-- Shown whenever an SVG exists, even with SVG uploads disabled: the SVG is served before the PNG,
+             so an SVG shipped with the theme hid an uploaded PNG and could not be removed from here.
+             v-show sits on a wrapper because Tailwind is configured with important: "flex" would win over display: none. -->
+        <div v-show="isSvgEnabled || headerSvgExists === true">
+          <div class="flex items-center justify-between gap-3">
+            <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+              >SVG</span
+            >
+            <img
+              :key="'h-s-' + cacheBust"
+              :src="headerSvgStrict"
+              class="h-6 object-contain"
+              alt="Header SVG"
+              @load="markExists('headerSvg', true)"
+              @error="markExists('headerSvg', false)"
+            />
+            <span
+              v-if="headerSvgExists === false"
+              class="text-xs opacity-60"
+              >{{ t("No SVG uploaded") }}</span
+            >
+            <BaseButton
+              v-if="headerSvgExists === true"
+              :is-loading="isSaving"
+              :label="t('Remove SVG')"
+              class="ms-auto"
+              icon="delete"
+              size="small"
+              type="danger"
+              @click="removeFile('header_svg')"
+            />
+          </div>
         </div>
 
         <div class="flex items-center justify-between gap-3">
@@ -179,36 +181,35 @@
           {{ t("Files in current theme") }}: <code>{{ slug }}</code>
         </div>
 
-        <div
-          v-if="isSvgEnabled"
-          class="flex items-center justify-between gap-3"
-        >
-          <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
-            >SVG</span
-          >
-          <img
-            :key="'e-s-' + cacheBust"
-            :src="emailSvgStrict"
-            class="h-6 object-contain"
-            alt="Email SVG"
-            @load="markExists('emailSvg', true)"
-            @error="markExists('emailSvg', false)"
-          />
-          <span
-            v-if="emailSvgExists === false"
-            class="text-xs opacity-60"
-            >{{ t("No SVG uploaded") }}</span
-          >
-          <BaseButton
-            v-if="emailSvgExists === true"
-            :is-loading="isSaving"
-            :label="t('Remove SVG')"
-            class="ms-auto"
-            icon="delete"
-            size="small"
-            type="danger"
-            @click="removeFile('email_svg')"
-          />
+        <div v-show="isSvgEnabled || emailSvgExists === true">
+          <div class="flex items-center justify-between gap-3">
+            <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+              >SVG</span
+            >
+            <img
+              :key="'e-s-' + cacheBust"
+              :src="emailSvgStrict"
+              class="h-6 object-contain"
+              alt="Email SVG"
+              @load="markExists('emailSvg', true)"
+              @error="markExists('emailSvg', false)"
+            />
+            <span
+              v-if="emailSvgExists === false"
+              class="text-xs opacity-60"
+              >{{ t("No SVG uploaded") }}</span
+            >
+            <BaseButton
+              v-if="emailSvgExists === true"
+              :is-loading="isSaving"
+              :label="t('Remove SVG')"
+              class="ms-auto"
+              icon="delete"
+              size="small"
+              type="danger"
+              @click="removeFile('email_svg')"
+            />
+          </div>
         </div>
 
         <div class="flex items-center justify-between gap-3">
@@ -408,6 +409,27 @@ function onPick(e, key, opts = {}) {
   files.value[key] = f
 }
 
+// The server answers 201 even when it refuses a file, with the outcome of each file in "results":
+// without this, a refused logo left the page unchanged with no explanation.
+function alertRejectedLogos(response) {
+  const messages = Object.entries(response?.results || {})
+    .filter(([, result]) => "uploaded" !== result && "skipped" !== result)
+    .map(([field, result]) => {
+      if ("invalid_dimensions_header_png" === result) {
+        return t("Header PNG must be ≤ {0}px.", ["190×60"])
+      }
+      if ("invalid_mime" === result || "invalid_image" === result) {
+        return field.endsWith("_svg") ? t("SVG format required") : t("PNG format required")
+      }
+
+      return t("Upload failed")
+    })
+
+  if (messages.length > 0) {
+    alert([...new Set(messages)].join("\n"))
+  }
+}
+
 async function uploadHeader() {
   if (!files.value.headerSvg && !files.value.headerPng) {
     alert(t("Select at least one file"))
@@ -415,10 +437,11 @@ async function uploadHeader() {
   }
   try {
     isSaving.value = true
-    await themeLogoService.upload(props.slug, {
+    const response = await themeLogoService.upload(props.slug, {
       headerSvg: files.value.headerSvg,
       headerPng: files.value.headerPng,
     })
+    alertRejectedLogos(response)
     clearLocal("header")
     bust()
   } catch (e) {
@@ -435,10 +458,11 @@ async function uploadEmail() {
   }
   try {
     isSaving.value = true
-    await themeLogoService.upload(props.slug, {
+    const response = await themeLogoService.upload(props.slug, {
       emailSvg: files.value.emailSvg,
       emailPng: files.value.emailPng,
     })
+    alertRejectedLogos(response)
     clearLocal("email")
     bust()
   } catch (e) {

@@ -418,7 +418,7 @@ class TinyEditor extends Editor
         $systemTemplates = 'true' === (string) api_get_setting('language.template_activate_language_filter')
         && method_exists($systemTemplateRepository, 'findForLanguageFilter')
             ? $systemTemplateRepository->findForLanguageFilter($this->getTemplateLanguageCandidates())
-            : $systemTemplateRepository->findAll();
+            : $systemTemplateRepository->findVisible();
         $cssTheme = api_get_path(WEB_CSS_PATH).'themes/'.api_get_visual_theme().'/';
         $search = ['{CSS_THEME}', '{IMG_DIR}', '{REL_PATH}', '{COURSE_DIR}', '{CSS}'];
         $replace = [
@@ -432,9 +432,9 @@ class TinyEditor extends Editor
         $templateList = [];
 
         foreach ($systemTemplates as $template) {
-            $image = $template->getImage();
-            $image = !empty($image) ? $image : 'empty.gif';
-            $image = api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/'.$image;
+            $image = $template->hasImage()
+                ? Container::getAssetRepository()->getAssetUrl($template->getImage())
+                : api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif';
             $templateContent = $template->getContent();
             $content = str_replace($search, $replace, $templateContent);
 

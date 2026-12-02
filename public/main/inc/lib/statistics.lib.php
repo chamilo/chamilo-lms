@@ -1,17 +1,21 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\TrackEAccess;
+use Chamilo\CoreBundle\Entity\TrackELastaccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
-use Chamilo\CoreBundle\Helpers\UserMergeHelper;
 use Doctrine\DBAL\ParameterType;
 
 /**
@@ -74,7 +78,7 @@ class Statistics
         } else {
             $sql = "SELECT COUNT(*) AS number
                     FROM $courseTable AS c
-                    WHERE 1 = 1";
+                    WHERE c.deleted_at IS NULL";
         }
         if (isset($categoryCode)) {
             // A course can sit in several categories: filter with a sub-select so it is counted once.
@@ -116,47 +120,42 @@ class Statistics
         string $dateUntil = null
     ): int
     {
-        $visibilityString = '';
         if (empty($visibility)) {
             return 0;
-        } else {
-            $auxArrayVisibility = [];
-            if (!is_array($visibility)) {
-                $visibility = [$visibility];
-            }
-            foreach ($visibility as $item) {
-                $auxArrayVisibility[] = (int) $item;
-            }
-            $visibilityString = implode(',', $auxArrayVisibility);
         }
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-        $accessUrlRelCourseTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        if (!is_array($visibility)) {
+            $visibility = [$visibility];
+        }
+        $visibilityList = [];
+        foreach ($visibility as $item) {
+            $visibilityList[] = (int) $item;
+        }
         $accessUrlUtil = Container::getAccessUrlUtil();
 
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(c.id)')
+            ->from(Course::class, 'c')
+            ->where('c.visibility IN (:visibility)')
+            ->setParameter('visibility', $visibilityList)
+        ;
         if ($accessUrlUtil->isMultiple()) {
             $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT COUNT(*) AS number
-                    FROM $courseTable AS c, $accessUrlRelCourseTable AS u
-                    WHERE u.c_id = c.id AND u.access_url_id = $urlId";
-        } else {
-            $sql = "SELECT COUNT(*) AS number
-                    FROM $courseTable AS c
-                    WHERE 1 = 1";
+            $qb
+                ->innerJoin(AccessUrlRelCourse::class, 'u', 'WITH', 'u.course = c')
+                ->andWhere('IDENTITY(u.url) = :urlId')
+                ->setParameter('urlId', (int) $accessUrl->getId())
+            ;
         }
-        $sql .= " AND visibility IN ($visibilityString) ";
         if (!empty($dateFrom)) {
-            $dateFrom = api_get_utc_datetime("$dateFrom 00:00:00");
-            $sql .= " AND c.creation_date >= '$dateFrom' ";
+            $qb->andWhere('c.creationDate >= :dateFrom')
+                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"));
         }
         if (!empty($dateUntil)) {
-            $dateUntil = api_get_utc_datetime("$dateUntil 23:59:59");
-            $sql .= " AND c.creation_date <= '$dateUntil' ";
+            $qb->andWhere('c.creationDate <= :dateUntil')
+                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"));
         }
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
 
-        return $obj->number;
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -177,67 +176,51 @@ class Statistics
         ?bool $onlyActive = false
     ): int
     {
-        // Database table definitions
-        $course_user_table = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $tblCourseCategory = Database::get_main_table(TABLE_MAIN_CATEGORY);
-        $tblCourseRelCategory = Database::get_main_table(TABLE_MAIN_COURSE_REL_CATEGORY);
-
-        $conditions = [];
-        $conditions[] = "u.active <> " . USER_SOFT_DELETED;
-        if ($onlyActive) {
-            $conditions[] = "u.active = 1";
-        }
-        if (isset($status)) {
-            $conditions[] = "u.status = " . $status;
-        }
-
-        $where = implode(' AND ', $conditions);
-
+        $em = Container::getEntityManager();
         $accessUrlUtil = Container::getAccessUrlUtil();
+        $urlId = $accessUrlUtil->isMultiple() ? (int) $accessUrlUtil->getCurrent()->getId() : null;
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT COUNT(DISTINCT(u.id)) AS number
-                FROM $user_table as u
-                INNER JOIN $access_url_rel_user_table as url ON u.id = url.user_id
-                WHERE $where AND url.access_url_id = $urlId";
-
-            if (isset($categoryCode)) {
-                $categoryCode = Database::escape_string($categoryCode);
-                $sql = "SELECT COUNT(DISTINCT(cu.user_id)) AS number
-                    FROM $course_user_table cu
-                    INNER JOIN $course_table c ON c.id = cu.c_id
-                    INNER JOIN $access_url_rel_user_table as url ON cu.user_id = url.user_id
-                    INNER JOIN $tblCourseRelCategory crc ON crc.course_id = c.id
-                    INNER JOIN $tblCourseCategory cc ON cc.id = crc.course_category_id
-                    INNER JOIN $user_table u ON cu.user_id = u.id
-                    WHERE $where AND url.access_url_id = $urlId AND cc.code = '$categoryCode'";
+        if (isset($categoryCode)) {
+            // Users subscribed to a course of the category.
+            $qb = $em->createQueryBuilder()
+                ->select('COUNT(DISTINCT u.id)')
+                ->from(CourseRelUser::class, 'cu')
+                ->innerJoin('cu.course', 'c')
+                ->innerJoin('c.categories', 'cc')
+                ->innerJoin('cu.user', 'u')
+                ->andWhere('cc.code = :categoryCode')
+                ->setParameter('categoryCode', (string) $categoryCode)
+            ;
+            if (null !== $urlId) {
+                $qb
+                    ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = cu.user')
+                    ->andWhere('IDENTITY(url.url) = :urlId')
+                    ->setParameter('urlId', $urlId)
+                ;
             }
         } else {
-            $sql = "SELECT COUNT(DISTINCT(id)) AS number
-                FROM $user_table u
-                WHERE $where";
-
-            if (isset($categoryCode)) {
-                $categoryCode = Database::escape_string($categoryCode);
-                $sql = "SELECT COUNT(DISTINCT(cu.user_id)) AS number
-                    FROM $course_user_table cu
-                    INNER JOIN $course_table c ON c.id = cu.c_id
-                    INNER JOIN $tblCourseRelCategory crc ON crc.course_id = c.id
-                    INNER JOIN $tblCourseCategory cc ON cc.id = crc.course_category_id
-                    INNER JOIN $user_table u ON u.id = cu.user_id
-                    WHERE $where AND cc.code = '$categoryCode'";
+            $qb = $em->createQueryBuilder()
+                ->select('COUNT(DISTINCT u.id)')
+                ->from(User::class, 'u')
+            ;
+            if (null !== $urlId) {
+                $qb
+                    ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+                    ->andWhere('IDENTITY(url.url) = :urlId')
+                    ->setParameter('urlId', $urlId)
+                ;
             }
         }
 
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
+        $qb->andWhere('u.active <> :softDeleted')->setParameter('softDeleted', USER_SOFT_DELETED);
+        if ($onlyActive) {
+            $qb->andWhere('u.active = 1');
+        }
+        if (isset($status)) {
+            $qb->andWhere('u.status = :status')->setParameter('status', $status);
+        }
 
-        return $obj->number;
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -250,30 +233,25 @@ class Statistics
      */
     public static function getCoursesWithActivity(string $startDate, string $endDate): array
     {
-        $access_url_rel_course_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LASTACCESS);
-        $startDate = Database::escape_string($startDate);
-        $endDate = Database::escape_string($endDate);
-
         $accessUrlUtil = Container::getAccessUrlUtil();
 
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT t.cId AS c_id')
+            ->from(TrackELastaccess::class, 't')
+            ->where('t.accessDate BETWEEN :startDate AND :endDate')
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate)
+        ;
         if ($accessUrlUtil->isMultiple()) {
             $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT DISTINCT(t.c_id) FROM $table t , $access_url_rel_course_table a
-                    WHERE
-                        t.c_id = a.c_id AND
-                        access_url_id = $urlId AND
-                        access_date BETWEEN '$startDate' AND '$endDate'
-                    ";
-        } else {
-            $sql = "SELECT DISTINCT(t.c_id) FROM $table t
-             WHERE access_date BETWEEN '$startDate' AND '$endDate'";
+            $qb
+                ->innerJoin(AccessUrlRelCourse::class, 'a', 'WITH', 't.cId = IDENTITY(a.course)')
+                ->andWhere('IDENTITY(a.url) = :urlId')
+                ->setParameter('urlId', (int) $accessUrl->getId())
+            ;
         }
 
-        $result = Database::query($sql);
-
-        return Database::store_result($result);
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**
@@ -323,6 +301,7 @@ class Statistics
                         default_value_type LIKE '%".$keyword."%' OR
                         default_value LIKE '%".$keyword."%') ";
         }
+        // TODO(db-neutral): api_get_session_condition() SQL fragment spliced into the query
         $res = Database::query($sql);
         $obj = Database::fetch_object($res);
 
@@ -421,6 +400,7 @@ class Statistics
         }
         $sql .= " LIMIT $from, $numberOfItems ";
 
+        // TODO(db-neutral): api_get_session_condition() SQL fragment spliced into the query, ORDER BY on a SELECT alias
         $res = Database::query($sql);
         $activities = [];
         while ($row = Database::fetch_row($res)) {
@@ -652,7 +632,8 @@ class Statistics
             $accessUrl = $accessUrlUtil->getCurrent();
             $urlId = $accessUrl->getId();
             $table_url = ", $access_url_rel_user_table";
-            $where_url = " WHERE login_user_id=user_id AND access_url_id = $urlId";
+            $where_url = " WHERE login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
+                .Tracking::getLoginAccessUrlCondition($table);
             $where_url_last = ' AND login_date > DATE_SUB("'.$now.'",INTERVAL 1 %s)';
         }
 
@@ -701,6 +682,7 @@ class Statistics
 
         $content = '';
         if ($sql_last_x) {
+            // TODO(db-neutral): DATE_FORMAT, DATE_SUB, GROUP BY on a SELECT alias
             $res_last_x = Database::query($sql_last_x);
             $result_last_x = [];
             while ($obj = Database::fetch_object($res_last_x)) {
@@ -711,6 +693,7 @@ class Statistics
             flush(); //flush web request at this point to see something already while the full data set is loading
             $content .= '<br />';
         }
+        // TODO(db-neutral): DATE_FORMAT, GROUP BY on a SELECT alias
         $res = Database::query($sql);
         $result = [];
         while ($obj = Database::fetch_object($res)) {
@@ -755,7 +738,8 @@ class Statistics
             $accessUrl = $accessUrlUtil->getCurrent();
             $urlId = $accessUrl->getId();
             $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND access_url_id = $urlId";
+            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
+                .Tracking::getLoginAccessUrlCondition($table);
         }
 
         $now = api_get_utc_datetime();
@@ -811,6 +795,7 @@ class Statistics
         $sqlList[get_lang('Total')] = $sql;
         $totalLogin = [];
         foreach ($sqlList as $label => $query) {
+            // TODO(db-neutral): UNIX_TIMESTAMP
             $res = Database::query($query);
             $obj = Database::fetch_object($res);
             $totalLogin[$label] = $obj->number;
@@ -859,7 +844,8 @@ class Statistics
             $accessUrl = $accessUrlUtil->getCurrent();
             $urlId = $accessUrl->getId();
             $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND access_url_id = $urlId";
+            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
+                .Tracking::getLoginAccessUrlCondition($table);
         }
 
         $now = api_get_utc_datetime();
@@ -883,6 +869,7 @@ class Statistics
         $sql .= " login_date >= '$newDate' $where_url
                 GROUP BY date(login_date)";
 
+        // TODO(db-neutral): date(), UNIX_TIMESTAMP
         $res = Database::query($sql);
         while ($row = Database::fetch_assoc($res)) {
             $monthAndDay = substr($row['login_date'], 5, 5);
@@ -898,9 +885,6 @@ class Statistics
      */
     public static function getToolsStats(): array
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ACCESS);
-        $access_url_rel_course_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-
         $tools = [
             'announcement',
             'assignment',
@@ -924,29 +908,26 @@ class Statistics
         }
         $accessUrlUtil = Container::getAccessUrlUtil();
 
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('t.accessTool AS access_tool', 'COUNT(t.accessId) AS number_of_logins')
+            ->from(TrackEAccess::class, 't')
+            ->where('t.accessTool IN (:tools)')
+            ->setParameter('tools', $tools)
+            ->groupBy('t.accessTool')
+            ->orderBy('COUNT(t.accessId)', 'DESC')
+        ;
         if ($accessUrlUtil->isMultiple()) {
             $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT access_tool, count(access_id) AS number_of_logins
-                FROM $table t, $access_url_rel_course_table a
-                WHERE
-                    access_tool IN ('".implode("','", $tools)."') AND
-                    t.c_id = a.c_id AND
-                    access_url_id = $urlId
-                GROUP BY access_tool
-                ORDER BY number_of_logins DESC";
-        } else {
-            $sql = "SELECT access_tool, count(access_id) AS number_of_logins
-                FROM $table
-                WHERE access_tool IN ('".implode("','", $tools)."')
-                GROUP BY access_tool
-                ORDER BY number_of_logins DESC";
+            $qb
+                ->innerJoin(AccessUrlRelCourse::class, 'a', 'WITH', 't.cId = IDENTITY(a.course)')
+                ->andWhere('IDENTITY(a.url) = :urlId')
+                ->setParameter('urlId', (int) $accessUrl->getId())
+            ;
         }
 
-        $res = Database::query($sql);
         $result = [];
-        while ($obj = Database::fetch_object($res)) {
-            $result[$tool_names[$obj->access_tool]] = (int) $obj->number_of_logins;
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $result[$tool_names[$row['access_tool']]] = (int) $row['number_of_logins'];
         }
 
         return $result;
@@ -975,33 +956,26 @@ class Statistics
      */
     public static function printCourseByLanguageStats(): array
     {
-        $table = Database::get_main_table(TABLE_MAIN_COURSE);
-        $access_url_rel_course_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
         $accessUrlUtil = Container::getAccessUrlUtil();
 
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.isocode AS course_language', 'COUNT(c.code) AS number_of_courses')
+            ->from(Course::class, 'c')
+            ->innerJoin('c.courseLanguageEntity', 'l')
+            ->groupBy('l.id', 'l.isocode')
+            ->orderBy('COUNT(c.code)', 'DESC')
+        ;
         if ($accessUrlUtil->isMultiple()) {
             $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $languageTable = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-            $sql = "SELECT l.isocode AS course_language, count(c.code) AS number_of_courses
-                    FROM $table c
-                    INNER JOIN $languageTable l ON l.id = c.language_id
-                    INNER JOIN $access_url_rel_course_table u ON u.c_id = c.id
-                    WHERE access_url_id = $urlId
-                    GROUP BY l.id, l.isocode
-                    ORDER BY number_of_courses DESC";
-        } else {
-            $languageTable = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-            $sql = "SELECT l.isocode AS course_language, count(c.code) AS number_of_courses
-                   FROM $table c
-                   INNER JOIN $languageTable l ON l.id = c.language_id
-                   GROUP BY l.id, l.isocode
-                   ORDER BY number_of_courses DESC";
+            $qb
+                ->innerJoin(AccessUrlRelCourse::class, 'u', 'WITH', 'u.course = c')
+                ->andWhere('IDENTITY(u.url) = :urlId')
+                ->setParameter('urlId', (int) $accessUrl->getId())
+            ;
         }
-        $res = Database::query($sql);
         $result = [];
-        while ($obj = Database::fetch_object($res)) {
-            $result[$obj->course_language] = $obj->number_of_courses;
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $result[$row['course_language']] = (int) $row['number_of_courses'];
         }
 
         return $result;
@@ -1043,6 +1017,7 @@ class Statistics
 
         // Total users (within current URL if multi-url).
         $sql = "SELECT COUNT(*) AS n FROM $userTable u $joins $where";
+        // TODO(db-neutral): dynamic columns found through the schema manager
         $res = Database::query($sql);
         $totalObj = Database::fetch_object($res);
         $totalUsers = (int) ($totalObj->n ?? 0);
@@ -1072,6 +1047,7 @@ class Statistics
                 $joins
                 $where
                 AND ($pictureWhere)";
+            // TODO(db-neutral): dynamic columns found through the schema manager
             $res = Database::query($sql);
             $obj = Database::fetch_object($res);
             $withPicture = (int) ($obj->n ?? 0);
@@ -1382,6 +1358,7 @@ class Statistics
         $sql .= ' LIMIT '.$from.','.$per_page;
 
         $content .= '<p>'.get_lang('Latest access').' &gt;= '.$date_diff.' '.get_lang('days').'</p>';
+        // TODO(db-neutral): DATEDIFF, GROUP BY with HAVING on a non-aggregate, SELECT *
         $res = Database::query($sql);
         if (Database::num_rows($res) > 0) {
             $courses = [];
@@ -1427,48 +1404,52 @@ class Statistics
      */
     public static function getMessages(string $messageType): array
     {
-        $messageTable = Database::get_main_table(TABLE_MESSAGE);
-        $messageRelUserTable = Database::get_main_table(TABLE_MESSAGE_REL_USER);
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username',
+                'COUNT(DISTINCT m.id) AS count_message'
+            )
+            ->from(Message::class, 'm')
+            ->where('u.active <> :softDeleted')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->orderBy('COUNT(DISTINCT m.id)', 'DESC')
+        ;
 
         switch ($messageType) {
             case 'sent':
-                $field = 'm.user_sender_id';
-                $joinCondition = "m.id = mru.message_id AND mru.receiver_type = " . MessageRelUser::TYPE_SENDER;
+                $qb
+                    ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
+                    ->innerJoin(User::class, 'u', 'WITH', 'm.sender = u')
+                    ->groupBy('m.sender')
+                    ->setParameter('receiverType', MessageRelUser::TYPE_SENDER)
+                ;
                 break;
             case 'received':
-                $field = 'mru.user_id';
-                $joinCondition = "m.id = mru.message_id AND mru.receiver_type = " . MessageRelUser::TYPE_TO;
+                $qb
+                    ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
+                    ->innerJoin(User::class, 'u', 'WITH', 'mru.receiver = u')
+                    ->groupBy('mru.receiver')
+                    ->setParameter('receiverType', MessageRelUser::TYPE_TO)
+                ;
                 break;
+            default:
+                throw new InvalidArgumentException('Unknown message type: '.$messageType);
         }
 
         $accessUrlUtil = Container::getAccessUrlUtil();
 
         if ($accessUrlUtil->isMultiple()) {
             $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT u.lastname, u.firstname, u.username, COUNT(DISTINCT m.id) AS count_message
-            FROM $messageTable m
-            INNER JOIN $messageRelUserTable mru ON $joinCondition
-            INNER JOIN $userTable u ON $field = u.id
-            INNER JOIN $accessUrlRelUserTable url ON u.id = url.user_id
-            WHERE url.access_url_id = $urlId
-            AND u.active <> " . USER_SOFT_DELETED . "
-            GROUP BY $field
-            ORDER BY count_message DESC";
-        } else {
-            $sql = "SELECT u.lastname, u.firstname, u.username, COUNT(DISTINCT m.id) AS count_message
-            FROM $messageTable m
-            INNER JOIN $messageRelUserTable mru ON $joinCondition
-            INNER JOIN $userTable u ON $field = u.id
-            WHERE u.active <> " . USER_SOFT_DELETED . "
-            GROUP BY $field
-            ORDER BY count_message DESC";
+            $qb
+                ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+                ->andWhere('IDENTITY(url.url) = :urlId')
+                ->setParameter('urlId', (int) $accessUrl->getId())
+            ;
         }
-        $res = Database::query($sql);
         $messages_sent = [];
-        while ($messages = Database::fetch_array($res)) {
+        foreach ($qb->getQuery()->getArrayResult() as $messages) {
             if (empty($messages['username'])) {
                 $messages['username'] = get_lang('Unknown');
             }
@@ -1488,37 +1469,34 @@ class Statistics
      */
     public static function getFriends(): array
     {
-        $user_friend_table = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
         $accessUrlUtil = Container::getAccessUrlUtil();
 
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username',
+                'COUNT(uf.friend) AS count_friend'
+            )
+            ->from(UserRelUser::class, 'uf')
+            ->innerJoin('uf.user', 'u')
+            ->where('u.active <> :softDeleted')
+            ->andWhere('uf.relationType <> :rrhh')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('rrhh', UserRelUser::USER_RELATION_TYPE_RRHH)
+            ->groupBy('uf.user')
+            ->orderBy('COUNT(uf.friend)', 'DESC')
+        ;
         if ($accessUrlUtil->isMultiple()) {
             $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT lastname, firstname, username, COUNT(friend_user_id) AS count_friend
-                    FROM $access_url_rel_user_table as url, $user_friend_table uf
-                    INNER JOIN $user_table u
-                    ON (uf.user_id = u.id) AND u.active <> ".USER_SOFT_DELETED."
-                    WHERE
-                        uf.relation_type <> '".UserRelUser::USER_RELATION_TYPE_RRHH."' AND
-                        uf.user_id = url.user_id AND
-                        access_url_id = $urlId
-                    GROUP BY uf.user_id
-                    ORDER BY count_friend DESC ";
-        } else {
-            $sql = "SELECT lastname, firstname, username, COUNT(friend_user_id) AS count_friend
-                    FROM $user_friend_table uf
-                    INNER JOIN $user_table u
-                    ON (uf.user_id = u.id) AND u.active <> ".USER_SOFT_DELETED."
-                    WHERE uf.relation_type <> '".UserRelUser::USER_RELATION_TYPE_RRHH."'
-                    GROUP BY uf.user_id
-                    ORDER BY count_friend DESC ";
+            $qb
+                ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = uf.user')
+                ->andWhere('IDENTITY(url.url) = :urlId')
+                ->setParameter('urlId', (int) $accessUrl->getId())
+            ;
         }
-        $res = Database::query($sql);
         $list_friends = [];
-        while ($friends = Database::fetch_array($res)) {
+        foreach ($qb->getQuery()->getArrayResult() as $friends) {
             $users = api_get_person_name($friends['firstname'], $friends['lastname']).'<br />('.$friends['username'].')';
             $list_friends[$users] = $friends['count_friend'];
         }
@@ -1542,7 +1520,8 @@ class Statistics
             $accessUrl = $accessUrlUtil->getCurrent();
             $urlId = $accessUrl->getId();
             $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND access_url_id = $urlId";
+            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
+                .Tracking::getLoginAccessUrlCondition($table);
         } else {
             $table_url = '';
             $where_url = '';
@@ -1568,6 +1547,7 @@ class Statistics
             "SELECT count(distinct(login_user_id)) AS number ".
             " FROM $table $table_url WHERE 1=1 $where_url";
         foreach ($sql as $index => $query) {
+            // TODO(db-neutral): DATE_ADD
             $res = Database::query($query);
             $obj = Database::fetch_object($res);
             $r = $total - $obj->number;
@@ -2103,7 +2083,7 @@ class Statistics
             $tblUrlUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
 
             $urlJoin = "INNER JOIN $tblUrlUser au ON u.id = au.user_id";
-            $urlWhere = "AND au.access_url_id = $urlId";
+            $urlWhere = "AND au.access_url_id = $urlId AND ".Tracking::getLoginAccessUrlCondition('l');
         }
 
         $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
@@ -2121,6 +2101,7 @@ class Statistics
                 $urlWhere
                 GROUP BY u.id";
 
+        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment spliced into the query
         $stmt = Database::query($sql);
 
         return Database::store_result($stmt, 'ASSOC');
@@ -2139,6 +2120,7 @@ class Statistics
             WHERE created_at BETWEEN '$startDate' AND '$endDate'
             GROUP BY reg_date";
 
+        // TODO(db-neutral): DATE_FORMAT, GROUP BY on a SELECT alias
         $result = Database::query($sql);
         $data = [];
         while ($row = Database::fetch_array($result)) {
@@ -2155,18 +2137,20 @@ class Statistics
      */
     public static function getUserRegistrationsByCreator(string $startDate, string $endDate): array
     {
-        $startDate = Database::escape_string($startDate);
-        $endDate = Database::escape_string($endDate);
-        $sql = "SELECT u.creator_id, COUNT(u.id) as user_count, c.firstname, c.lastname
-                FROM user u
-                LEFT JOIN user c ON u.creator_id = c.id
-                WHERE u.created_at BETWEEN '$startDate' AND '$endDate'
-                AND u.creator_id IS NOT NULL
-                GROUP BY u.creator_id";
-
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.creatorId AS creator_id', 'COUNT(u.id) AS user_count', 'c.firstname AS firstname', 'c.lastname AS lastname')
+            ->from(User::class, 'u')
+            ->leftJoin(User::class, 'c', 'WITH', 'u.creatorId = c.id')
+            ->where('u.createdAt BETWEEN :startDate AND :endDate')
+            ->andWhere('u.creatorId IS NOT NULL')
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate)
+            ->groupBy('u.creatorId')
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $data = [];
-        while ($row = Database::fetch_array($result)) {
+        foreach ($rows as $row) {
             $userCount = is_numeric($row['user_count']) ? (int) $row['user_count'] : 0;
             $name = trim($row['firstname'] . ' ' . $row['lastname']);
             if (!empty($name)) {
@@ -2276,27 +2260,23 @@ class Statistics
      */
     public static function countCertificatesByQuarter(string $dateFrom = null, string $dateUntil = null): int
     {
-        $tableGradebookCertificate = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CERTIFICATE);
-        $condition = "";
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(c.id)')
+            ->from(GradebookCertificate::class, 'c')
+        ;
         if (!empty($dateFrom) && !empty($dateUntil)) {
-            $dateFrom = api_get_utc_datetime("$dateFrom 00:00:00");
-            $dateUntil = api_get_utc_datetime("$dateUntil 23:59:59");
-            $condition = "WHERE (created_at BETWEEN '$dateFrom' AND '$dateUntil')";
+            $qb->where('c.createdAt BETWEEN :dateFrom AND :dateUntil')
+                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"))
+                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"));
         } elseif (!empty($dateFrom)) {
-            $dateFrom = api_get_utc_datetime("$dateFrom 00:00:00");
-            $condition = "WHERE created_at >= '$dateFrom'";
+            $qb->where('c.createdAt >= :dateFrom')
+                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"));
         } elseif (!empty($dateUntil)) {
-            $dateUntil = api_get_utc_datetime("$dateUntil 23:59:59");
-            $condition = "WHERE created_at <= '$dateUntil'";
+            $qb->where('c.createdAt <= :dateUntil')
+                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"));
         }
-        $sql = "
-            SELECT count(*) AS count
-            FROM $tableGradebookCertificate
-            $condition
-        ";
-        $response = Database::query($sql);
-        $obj = Database::fetch_object($response);
-        return $obj->count;
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -2328,7 +2308,8 @@ class Statistics
                 $accessUrl = $accessUrlUtil->getCurrent();
                 $urlId = $accessUrl->getId();
                 $tableUrl = ", $accessUrlRelUserTable";
-                $whereUrl = " AND login_user_id = user_id AND access_url_id = $urlId";
+                $whereUrl = " AND login_user_id = user_id AND $accessUrlRelUserTable.access_url_id = $urlId AND "
+                    .Tracking::getLoginAccessUrlCondition($table);
             }
             $sql = "SELECT login_id, TIMESTAMPDIFF(SECOND, login_date, logout_date) AS duration
             FROM $table $tableUrl
@@ -2336,6 +2317,7 @@ class Statistics
             AND logout_date <= '$dateUntil'
             $whereUrl
             ";
+            // TODO(db-neutral): TIMESTAMPDIFF
             $res = Database::query($sql);
             while ($session = Database::fetch_array($res)) {
                 if ($session['duration'] > 3600) {
@@ -2640,513 +2622,6 @@ class Statistics
     }
 
     /**
-     * Builds the duplicate users report table.
-     *
-     * @param string $mode name|email|extra
-     * @param array  $additionalExtraFieldsInfo Fields selected via TrackingCourseLog “additional profile fields”
-     * @param int    $extraFieldId Only used when $mode=extra
-     * @param string $csrfToken Security::get_token() from index.php
-     *
-     * @deprecated no caller left: the report is AdminStatisticsMaintenanceQueryService, which is scoped to the access
-     *             URL. This legacy copy compares the users of the whole platform.
-     */
-    public static function returnDuplicatedUsersTable(
-        string $dupMode = 'name',
-        array $additionalExtraFieldsInfo = [],
-        int $extraFieldId = 0,
-        string $token = ''
-    ) {
-        $dupMode = in_array($dupMode, ['name', 'email', 'extra'], true) ? $dupMode : 'name';
-
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $extraFieldTable = Database::get_main_table(TABLE_EXTRA_FIELD);
-        $extraFieldValuesTable = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $courseRelUserTable = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $sessionRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-
-        $selectedExtraFieldInfo = null;
-        $selectedExtraFieldLabel = '';
-
-        if ('extra' === $dupMode && $extraFieldId > 0) {
-            $sql = "SELECT id, variable, display_text
-            FROM $extraFieldTable
-            WHERE id = ".(int) $extraFieldId."
-            LIMIT 1";
-
-            try {
-                $res = Database::getManager()->getConnection()->executeQuery($sql);
-            } catch (\Throwable $e) {
-                error_log('[DuplicatedUsers SQL ERROR] '.$e->getMessage());
-                error_log('[DuplicatedUsers SQL] '.$sql);
-                throw $e;
-            }
-
-            $selectedExtraFieldInfo = Database::fetch_assoc($res) ?: null;
-            if ($selectedExtraFieldInfo) {
-                $selectedExtraFieldLabel = (string) ($selectedExtraFieldInfo['display_text'] ?: $selectedExtraFieldInfo['variable']);
-            }
-        }
-
-        // Determine which extra fields will be shown as columns
-        $extraFieldIdsToLoad = [];
-        $extraFieldLabels = [];
-
-        if ('extra' === $dupMode && $extraFieldId > 0) {
-            $extraFieldIdsToLoad[$extraFieldId] = $extraFieldId;
-            $extraFieldLabels[$extraFieldId] = $selectedExtraFieldLabel ?: ('Extra field #'.$extraFieldId);
-        }
-
-        foreach ($additionalExtraFieldsInfo as $fieldInfo) {
-            $fieldId = (int) ($fieldInfo['id'] ?? 0);
-            if ($fieldId <= 0) {
-                continue;
-            }
-
-            $extraFieldIdsToLoad[$fieldId] = $fieldId;
-
-            $label = (string) ($fieldInfo['display_text'] ?? '');
-            if ('' === trim($label)) {
-                $label = (string) ($fieldInfo['variable'] ?? ('Extra field #'.$fieldId));
-            }
-
-            $extraFieldLabels[$fieldId] = $label;
-        }
-
-        $applyHeaders = static function (SortableTableFromArray $table) use ($extraFieldIdsToLoad, $extraFieldLabels): void {
-            $col = 0;
-            $table->set_header($col++, get_lang('Id'), false);
-            $table->set_header($col++, get_lang('Firstname'), false);
-            $table->set_header($col++, get_lang('Lastname'), false);
-            $table->set_header($col++, get_lang('Email'), false);
-            $table->set_header($col++, get_lang('Registration date'), false);
-            $table->set_header($col++, get_lang('First login in platform'), false);
-            $table->set_header($col++, get_lang('Last login in platform'), false);
-            $table->set_header($col++, get_lang('Role'), false);
-            $table->set_header($col++, get_lang('Courses'), false);
-            $table->set_header($col++, get_lang('Sessions'), false);
-
-            foreach ($extraFieldIdsToLoad as $fid) {
-                $table->set_header($col++, $extraFieldLabels[$fid] ?? ('Extra field #'.$fid), false);
-            }
-
-            $table->set_header($col++, get_lang('Active'), false);
-            $table->set_header($col++, get_lang('Actions'), false);
-        };
-
-        $buildEmptyTable = static function () use ($applyHeaders): SortableTableFromArray {
-            $table = new SortableTableFromArray([], 0, 20);
-            $applyHeaders($table);
-
-            $table->set_form_actions([
-                'export_csv' => get_lang('Export as CSV'),
-                'export_excel' => get_lang('Export as XLS'),
-            ]);
-
-            return $table;
-        };
-
-        // Build duplicate source query (only active != softDeleted, exclude empty duplicate keys)
-        $duplicateUsers = [];
-        $sql = '';
-
-        switch ($dupMode) {
-            case 'name':
-                $sql = "
-                SELECT
-                    u.id,
-                    u.username,
-                    u.firstname,
-                    u.lastname,
-                    u.email,
-                    u.status,
-                    u.active,
-                    u.created_at AS registration_date,
-                    NULL AS first_login,
-                    u.last_login,
-                    LOWER(TRIM(COALESCE(u.firstname, ''))) AS dup_firstname_norm,
-                    LOWER(TRIM(COALESCE(u.lastname, ''))) AS dup_lastname_norm,
-                    CONCAT(TRIM(COALESCE(u.firstname, '')), ' ', TRIM(COALESCE(u.lastname, ''))) AS duplicate_label
-                FROM $userTable u
-                INNER JOIN (
-                    SELECT
-                        LOWER(TRIM(COALESCE(firstname, ''))) AS d_firstname,
-                        LOWER(TRIM(COALESCE(lastname, ''))) AS d_lastname,
-                        COUNT(*) AS qty
-                    FROM $userTable
-                    WHERE active <> ".USER_SOFT_DELETED."
-                      AND (
-                            TRIM(COALESCE(firstname, '')) <> ''
-                         OR TRIM(COALESCE(lastname, '')) <> ''
-                      )
-                    GROUP BY
-                        LOWER(TRIM(COALESCE(firstname, ''))),
-                        LOWER(TRIM(COALESCE(lastname, '')))
-                    HAVING COUNT(*) > 1
-                ) d
-                    ON d.d_firstname = LOWER(TRIM(COALESCE(u.firstname, '')))
-                   AND d.d_lastname = LOWER(TRIM(COALESCE(u.lastname, '')))
-                WHERE u.active <> ".USER_SOFT_DELETED."
-                ORDER BY
-                    duplicate_label ASC,
-                    u.created_at ASC,
-                    u.id ASC
-            ";
-                break;
-
-            case 'email':
-                $sql = "
-                SELECT
-                    u.id,
-                    u.username,
-                    u.firstname,
-                    u.lastname,
-                    u.email,
-                    u.status,
-                    u.active,
-                    u.created_at AS registration_date,
-                    NULL AS first_login,
-                    u.last_login,
-                    LOWER(TRIM(COALESCE(u.email, ''))) AS dup_email_norm,
-                    TRIM(COALESCE(u.email, '')) AS duplicate_label
-                FROM $userTable u
-                INNER JOIN (
-                    SELECT
-                        LOWER(TRIM(COALESCE(email, ''))) AS d_email,
-                        COUNT(*) AS qty
-                    FROM $userTable
-                    WHERE active <> ".USER_SOFT_DELETED."
-                      AND TRIM(COALESCE(email, '')) <> ''
-                    GROUP BY LOWER(TRIM(COALESCE(email, '')))
-                    HAVING COUNT(*) > 1
-                ) d
-                    ON d.d_email = LOWER(TRIM(COALESCE(u.email, '')))
-                WHERE u.active <> ".USER_SOFT_DELETED."
-                ORDER BY
-                    duplicate_label ASC,
-                    u.created_at ASC,
-                    u.id ASC
-            ";
-                break;
-
-            case 'extra':
-                if ($extraFieldId <= 0 || empty($selectedExtraFieldInfo)) {
-                    $sql = '';
-                    break;
-                }
-
-                $sql = "
-                SELECT
-                    u.id,
-                    u.username,
-                    u.firstname,
-                    u.lastname,
-                    u.email,
-                    u.status,
-                    u.active,
-                    u.created_at AS registration_date,
-                    NULL AS first_login,
-                    u.last_login,
-                    LOWER(TRIM(COALESCE(efv.field_value, ''))) AS dup_extra_norm,
-                    TRIM(COALESCE(efv.field_value, '')) AS duplicate_label
-                FROM $userTable u
-                INNER JOIN $extraFieldValuesTable efv
-                    ON efv.item_id = u.id
-                   AND efv.field_id = ".(int) $extraFieldId."
-                INNER JOIN (
-                    SELECT
-                        LOWER(TRIM(COALESCE(efv2.field_value, ''))) AS d_value,
-                        COUNT(*) AS qty
-                    FROM $extraFieldValuesTable efv2
-                    INNER JOIN $userTable u2
-                        ON u2.id = efv2.item_id
-                    WHERE efv2.field_id = ".(int) $extraFieldId."
-                      AND u2.active <> ".USER_SOFT_DELETED."
-                      AND TRIM(COALESCE(efv2.field_value, '')) <> ''
-                    GROUP BY LOWER(TRIM(COALESCE(efv2.field_value, '')))
-                    HAVING COUNT(*) > 1
-                ) d
-                    ON d.d_value = LOWER(TRIM(COALESCE(efv.field_value, '')))
-                WHERE u.active <> ".USER_SOFT_DELETED."
-                ORDER BY
-                    duplicate_label ASC,
-                    u.created_at ASC,
-                    u.id ASC
-            ";
-                break;
-        }
-
-        if ('' !== trim($sql)) {
-            try {
-                $res = Database::getManager()->getConnection()->executeQuery($sql);
-            } catch (\Throwable $e) {
-                error_log('[DuplicatedUsers SQL ERROR] '.$e->getMessage());
-                error_log('[DuplicatedUsers SQL] '.$sql);
-                throw $e;
-            }
-
-            while ($row = Database::fetch_assoc($res)) {
-                $duplicateUsers[] = $row;
-            }
-        }
-
-        if (empty($duplicateUsers)) {
-            return $buildEmptyTable();
-        }
-
-        // Collect user IDs
-        $userIds = array_map(static fn (array $r): int => (int) $r['id'], $duplicateUsers);
-        $userIds = array_values(array_unique(array_filter($userIds, static fn (int $id): bool => $id > 0)));
-
-        if (empty($userIds)) {
-            return $buildEmptyTable();
-        }
-
-        $userIdsIn = implode(',', array_map('intval', $userIds));
-
-        // Load course counts (batch)
-        $courseCounts = [];
-        $sqlCourses = "
-            SELECT user_id, COUNT(*) AS qty
-            FROM $courseRelUserTable
-            WHERE user_id IN ($userIdsIn)
-            GROUP BY user_id
-        ";
-        $resCourses = Database::query($sqlCourses);
-        while ($row = Database::fetch_assoc($resCourses)) {
-            $courseCounts[(int) $row['user_id']] = (int) $row['qty'];
-        }
-
-        // Load session counts (batch)
-        $sessionCounts = [];
-        $sqlSessions = "
-            SELECT user_id, COUNT(*) AS qty
-            FROM $sessionRelUserTable
-            WHERE user_id IN ($userIdsIn)
-            GROUP BY user_id
-        ";
-        $resSessions = Database::query($sqlSessions);
-        while ($row = Database::fetch_assoc($resSessions)) {
-            $sessionCounts[(int) $row['user_id']] = (int) $row['qty'];
-        }
-
-        // Batch load extra field values for all selected fields
-        $extraValuesByUser = []; // [userId][fieldId] => value
-        if (!empty($extraFieldIdsToLoad)) {
-            $fieldIdsIn = implode(',', array_map('intval', array_values($extraFieldIdsToLoad)));
-            $sqlExtraValues = "
-                SELECT item_id, field_id, field_value AS value
-                FROM $extraFieldValuesTable
-                WHERE item_id IN ($userIdsIn)
-                  AND field_id IN ($fieldIdsIn)
-            ";
-            $resExtraValues = Database::query($sqlExtraValues);
-            while ($row = Database::fetch_assoc($resExtraValues)) {
-                $uid = (int) $row['item_id'];
-                $fid = (int) $row['field_id'];
-                $extraValuesByUser[$uid][$fid] = (string) ($row['value'] ?? '');
-            }
-        }
-
-        // Group rows (group by the normalized duplicate key, not by user id)
-        $groups = []; // [groupKey] => rows[]
-        foreach ($duplicateUsers as $row) {
-            $groupKey = self::buildDuplicateUsersGroupKey($row, $dupMode);
-            if (!isset($groups[$groupKey])) {
-                $groups[$groupKey] = [];
-            }
-            $groups[$groupKey][] = $row;
-        }
-
-        // Sort users inside each group (oldest registration date, then lowest ID)
-        foreach ($groups as $groupKey => $rows) {
-            usort($rows, static function (array $a, array $b): int {
-                $da = (string) ($a['registration_date'] ?? '');
-                $db = (string) ($b['registration_date'] ?? '');
-
-                if ($da === $db) {
-                    return ((int) $a['id']) <=> ((int) $b['id']);
-                }
-
-                if ('' === $da) {
-                    return 1;
-                }
-                if ('' === $db) {
-                    return -1;
-                }
-
-                return strcmp($da, $db);
-            });
-
-            $groups[$groupKey] = $rows;
-        }
-
-        // Flatten grouped ordering into one dataset (index.php will render grouped blocks).
-        $rowsForTable = [];
-        foreach ($groups as $groupKey => $rows) {
-            foreach ($rows as $row) {
-                $userId = (int) ($row['id'] ?? 0);
-                $activeValue = (int) ($row['active'] ?? 0);
-
-                $courseCount = $courseCounts[$userId] ?? 0;
-                $sessionCount = $sessionCounts[$userId] ?? 0;
-
-                $activeLabel = self::getDuplicateUserActiveLabel($activeValue);
-                $roleLabel = self::getDuplicateUserRoleLabel((int) ($row['status'] ?? 0));
-
-                $tableRow = [];
-
-                // First column must remain plain text because SortableTableFromArray
-                // uses it as the checkbox value when form actions are enabled.
-                $tableRow[] = (string) $userId;
-                $tableRow[] = Security::remove_XSS((string) ($row['firstname'] ?? ''));
-                $tableRow[] = Security::remove_XSS((string) ($row['lastname'] ?? ''));
-                $tableRow[] = Security::remove_XSS((string) ($row['email'] ?? ''));
-                $tableRow[] = self::formatDuplicateUserDate((string) ($row['registration_date'] ?? ''));
-                $tableRow[] = self::formatDuplicateUserDate((string) ($row['first_login'] ?? ''));
-                $tableRow[] = self::formatDuplicateUserDate((string) ($row['last_login'] ?? ''));
-                $tableRow[] = Security::remove_XSS((string) $roleLabel);
-                $tableRow[] = (string) $courseCount;
-                $tableRow[] = (string) $sessionCount;
-
-                foreach ($extraFieldIdsToLoad as $fid) {
-                    $val = $extraValuesByUser[$userId][$fid] ?? '';
-                    $tableRow[] = Security::remove_XSS($val);
-                }
-
-                $tableRow[] = Security::remove_XSS($activeLabel);
-
-                // Actions column (all buttons in one consistent block)
-                $tableRow[] = self::buildDuplicateUserActionsHtml(
-                    $userId,
-                    $activeValue,
-                    $dupMode,
-                    $extraFieldId,
-                    $token
-                );
-
-                $rowsForTable[] = $tableRow;
-            }
-        }
-
-        $table = new SortableTableFromArray($rowsForTable, 0, 20);
-        $applyHeaders($table);
-
-        $table->set_form_actions([
-            'export_csv' => get_lang('Export as CSV'),
-            'export_excel' => get_lang('Export as XLS'),
-        ]);
-
-        // IMPORTANT: Return the table object (index.php uses ->toArray() for export and grouping).
-        return $table;
-    }
-
-    private static function buildDuplicateUserActionsHtml(
-        int $userId,
-        int $activeValue,
-        string $dupMode,
-        int $extraFieldId,
-        string $token
-    ): string {
-        $dupMode = in_array($dupMode, ['name', 'email', 'extra'], true) ? $dupMode : 'name';
-
-        $baseParams = [
-            'report' => 'duplicated_users',
-            'dup_mode' => $dupMode,
-            'sec_token' => $token,
-        ];
-
-        if ('extra' === $dupMode && $extraFieldId > 0) {
-            $baseParams['extra_field_id'] = $extraFieldId;
-        }
-
-        // Preserve optional extra columns (can be array)
-        if (isset($_GET['additional_profile_field'])) {
-            $apf = $_GET['additional_profile_field'];
-            if (!is_array($apf)) {
-                $apf = [$apf];
-            }
-            $baseParams['additional_profile_field'] = array_values(array_filter(array_map('strval', $apf)));
-        }
-
-        $buildUrl = static function (array $params) use ($baseParams): string {
-            $self = (string) api_get_self();
-            $self = strtok($self, '?') ?: $self;
-
-            return $self.'?'.http_build_query(array_merge($baseParams, $params));
-        };
-
-        $escapeConfirm = static function (string $text): string {
-            return addslashes($text);
-        };
-
-        $html = '<div class="ch-dups-actions">';
-
-        // Details
-        $detailsUrl = api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$userId;
-        $detailsTitle = (string) get_lang('Details');
-        $html .= sprintf(
-            '<a href="%s" class="btn btn-default btn-xs" title="%s" aria-label="%s"><span class="ch-dups-btn-label">%s</span></a>',
-            htmlspecialchars($detailsUrl, ENT_QUOTES, 'UTF-8'),
-            htmlspecialchars($detailsTitle, ENT_QUOTES, 'UTF-8'),
-            htmlspecialchars($detailsTitle, ENT_QUOTES, 'UTF-8'),
-            htmlspecialchars($detailsTitle, ENT_QUOTES, 'UTF-8')
-        );
-
-        // Activate / Deactivate
-        if (1 === $activeValue) {
-            $url = $buildUrl([
-                'action' => 'disable_duplicate_user',
-                'user_id' => $userId,
-            ]);
-
-            $confirm = $escapeConfirm((string) get_lang('Deactivate this user?'));
-
-            $html .= '<a class="btn btn-danger btn-xs"'
-                .' href="'.htmlspecialchars($url, ENT_QUOTES, 'UTF-8').'"'
-                .' onclick="return confirm(\''.$confirm.'\');">'
-                .htmlspecialchars((string) get_lang('Deactivate'), ENT_QUOTES, 'UTF-8')
-                .'</a>';
-        } else {
-            $url = $buildUrl([
-                'action' => 'enable_duplicate_user',
-                'user_id' => $userId,
-            ]);
-
-            $confirm = $escapeConfirm((string) get_lang('Enable this user?'));
-
-            $html .= '<a class="btn btn-success btn-xs"'
-                .' href="'.htmlspecialchars($url, ENT_QUOTES, 'UTF-8').'"'
-                .' onclick="return confirm(\''.$confirm.'\');">'
-                .htmlspecialchars((string) get_lang('Enable'), ENT_QUOTES, 'UTF-8')
-                .'</a>';
-        }
-
-        // Unify group into THIS user (single action)
-        $unifyUrl = $buildUrl([
-            'action' => 'unify_duplicate_user',
-            'unify_user_id' => $userId,
-        ]);
-
-        $confirmParts = [
-            sprintf((string) get_lang('Unify this duplicate group into user #%s?'), (string) $userId),
-            (string) get_lang('This will merge all other accounts in the same group into this account.'),
-            (string) get_lang('Merged accounts will be permanently deleted and will disappear from this report.'),
-            (string) get_lang('This action cannot be undone.'),
-        ];
-        $confirm = $escapeConfirm(trim(implode(' ', $confirmParts)));
-
-        $html .= '<a class="btn btn-default btn-xs"'
-            .' href="'.htmlspecialchars($unifyUrl, ENT_QUOTES, 'UTF-8').'"'
-            .' onclick="return confirm(\''.$confirm.'\');">'
-            .htmlspecialchars((string) get_lang('Unify'), ENT_QUOTES, 'UTF-8')
-            .'</a>';
-
-        $html .= '</div>';
-
-        return $html;
-    }
-
-    /**
      * Local replacement for api_get_status_lang() (not available in this context).
      */
     private static function getDuplicateUserRoleLabel(int $status): string
@@ -3162,48 +2637,6 @@ class Statistics
         ];
 
         return $labels[$status] ?? (string) $status;
-    }
-
-    /**
-     * Build a stable group key for duplicate grouping.
-     */
-    private static function buildDuplicateUsersGroupKey(array $row, string $dupMode): string
-    {
-        return match ($dupMode) {
-            'email' => 'email:'.mb_strtolower(trim((string) ($row['dup_email_norm'] ?? $row['email'] ?? '')), 'UTF-8'),
-            'extra' => 'extra:'.mb_strtolower(trim((string) ($row['dup_extra_norm'] ?? $row['selected_extra_value'] ?? '')), 'UTF-8'),
-            default => 'name:'
-                .mb_strtolower(trim((string) ($row['dup_firstname_norm'] ?? $row['firstname'] ?? '')), 'UTF-8')
-                .'|'
-                .mb_strtolower(trim((string) ($row['dup_lastname_norm'] ?? $row['lastname'] ?? '')), 'UTF-8'),
-        };
-    }
-
-    /**
-     * Return the active label used in the table.
-     */
-    private static function getDuplicateUserActiveLabel(int $active): string
-    {
-        return match ($active) {
-            1 => get_lang('Active'),
-            0 => get_lang('Inactive'),
-            -1 => 'Soft deleted',
-            default => (string) $active,
-        };
-    }
-
-    /**
-     * Format date values for display.
-     */
-    private static function formatDuplicateUserDate(string $date): string
-    {
-        $date = trim($date);
-        if ('' === $date || '0000-00-00 00:00:00' === $date) {
-            return '';
-        }
-
-        // Keep it simple and reliable. If you prefer localized format, replace with your local formatter.
-        return Security::remove_XSS($date);
     }
 
     /**
@@ -3228,21 +2661,25 @@ class Statistics
             throw new \InvalidArgumentException('Invalid active value.');
         }
 
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
         $userId = (int) $userId;
         $active = (int) $active;
 
-        $sql = "SELECT id, active
-        FROM $userTable
-        WHERE id = $userId
-        LIMIT 1";
-        $result = Database::query($sql);
+        $em = Container::getEntityManager();
+        $rows = $em->createQueryBuilder()
+            ->select('u.id AS id', 'u.active AS active')
+            ->from(User::class, 'u')
+            ->where('u.id = :userId')
+            ->setParameter('userId', $userId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        if (false === $result || 0 === Database::num_rows($result)) {
+        if (0 === count($rows)) {
             throw new \RuntimeException("User #{$userId} not found.");
         }
 
-        $row = Database::fetch_assoc($result);
+        $row = $rows[0];
         $currentActive = (int) ($row['active'] ?? 0);
 
         if ($currentActive === (int) USER_SOFT_DELETED) {
@@ -3253,34 +2690,17 @@ class Statistics
             return true;
         }
 
-        $updateSql = "UPDATE $userTable SET active = $active WHERE id = $userId LIMIT 1";
-        $updateResult = Database::query($updateSql);
-
-        if (false === $updateResult) {
-            throw new \RuntimeException("Failed to update active status for user #{$userId}.");
-        }
+        $em->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.active', ':active')
+            ->where('u.id = :userId')
+            ->setParameter('active', $active)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->execute()
+        ;
 
         return true;
-    }
-
-    /**
-     * Unify 2 users: keep $keepUserId, merge $mergeUserId into it.
-     *
-     * @deprecated no caller left: it passes no actor, so UserMergeHelper cannot check the access-URL scope. Use
-     *             AdminStatisticsMaintenanceActionService, which does.
-     */
-    public static function unifyUsers(int $keepUserId, int $mergeUserId): bool
-    {
-        $keepUserId = (int) $keepUserId;
-        $mergeUserId = (int) $mergeUserId;
-
-        if ($keepUserId <= 0 || $mergeUserId <= 0 || $keepUserId === $mergeUserId) {
-            return false;
-        }
-
-        $helper = Container::$container->get(UserMergeHelper::class);
-
-        return $helper->mergeUsers($keepUserId, $mergeUserId);
     }
 
     /**
@@ -3312,6 +2732,7 @@ class Statistics
           $whereUrl
         LIMIT 1";
 
+        // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere()
         $res = Database::query($sqlTarget);
         $target = $res ? Database::fetch_assoc($res) : null;
         if (empty($target)) {
@@ -3373,6 +2794,7 @@ class Statistics
               AND v.field_id = $extraFieldId
             LIMIT 1";
 
+            // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere(), TRIM/COALESCE
             $resVal = Database::query($sqlVal);
             $rowVal = $resVal ? Database::fetch_assoc($resVal) : null;
 
@@ -3394,6 +2816,7 @@ class Statistics
             ORDER BY u.id ASC";
         }
 
+        // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere() and by the duplicate mode
         $r = Database::query($sql);
         while ($r && ($row = Database::fetch_assoc($r))) {
             $ids[] = (int) ($row['id'] ?? 0);
@@ -3430,6 +2853,7 @@ class Statistics
             ORDER BY u.lastname, u.firstname
         ";
 
+        // TODO(db-neutral): HAVING on a SELECT alias, SQL fragments built by getAccessUrlJoinAndWhere()
         $res = Database::query($sql);
         if (!$res || Database::num_rows($res) < 1) {
             return [];
@@ -3452,6 +2876,7 @@ class Statistics
                 AND u.lastname = '$lastname'
                 ORDER BY u.created_at ASC, u.id ASC
             ";
+            // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere()
             $r2 = Database::query($sub);
             if (!$r2 || Database::num_rows($r2) < 2) {
                 continue;

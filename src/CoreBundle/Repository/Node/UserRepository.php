@@ -416,12 +416,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->from(CStudentPublication::class, 'publication')
             ->innerJoin('publication.resourceNode', 'resourceNode')
             ->where('IDENTITY(publication.user) = :userId')
-            ->andWhere(
-                $qb->expr()->orX(
-                    'publication.publicationParent IS NOT NULL',
-                    'publication.filetype = :filetype'
-                )
-            )
+            ->andWhere('publication.filetype = :filetype')
             ->setParameter('userId', $userId, Types::INTEGER)
             ->setParameter('filetype', 'file')
             ->getQuery()
@@ -658,7 +653,8 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         array $roleList,
         string $keyword,
         int $accessUrlId = 0,
-        bool $useCache = false
+        bool $useCache = false,
+        ?int $limit = null
     ) {
         $qb = $this->createQueryBuilder('u');
 
@@ -666,6 +662,11 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
         $this->addRoleListQueryBuilder($roleList, $qb);
         $this->addSearchByKeywordQueryBuilder($keyword, $qb);
+
+        // Autocomplete callers only need the first matches: do not hydrate every matching user.
+        if (null !== $limit && $limit > 0) {
+            $qb->setMaxResults($limit);
+        }
 
         if ($useCache) {
             return $this->queryCacheHelper->run(
@@ -675,6 +676,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
                     'roles' => $roleList,
                     'keyword' => $keyword,
                     'accessUrlId' => $accessUrlId,
+                    'limit' => $limit,
                 ]
             );
         }
@@ -1037,16 +1039,16 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     private function addOnlyMyFriendsQueryBuilder(int $userId, ?QueryBuilder $qb = null): QueryBuilder
     {
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
+        // u is the friend side of a confirmed relation owned by $userId (user_rel_user.user_id = $userId).
         $qb
-            ->leftJoin('u.friends', 'relations')
-            ->andWhere(
-                $qb->expr()->notIn(
-                    'relations.relationType',
-                    [UserRelUser::USER_RELATION_TYPE_DELETED, UserRelUser::USER_RELATION_TYPE_HRM]
-                )
-            )
-            ->andWhere('relations.user = :user AND relations.friend <> :user')
+            ->innerJoin('u.friendsWithMe', 'relations')
+            ->andWhere('relations.user = :user AND u.id <> :user')
+            ->andWhere('relations.relationType IN (:friendRelationTypes)')
             ->setParameter('user', $userId, Types::INTEGER)
+            ->setParameter(
+                'friendRelationTypes',
+                [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND]
+            )
         ;
 
         return $qb;

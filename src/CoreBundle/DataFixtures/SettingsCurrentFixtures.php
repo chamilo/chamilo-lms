@@ -471,8 +471,8 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                 ],
                 [
                     'name' => 'course_images_in_courses_list',
-                    'title' => 'Courses custom icons',
-                    'comment' => 'Use course images as the course icon in courses lists (instead of the default green blackboard icon).',
+                    'title' => 'Custom thumbnails for courses',
+                    'comment' => 'Show course-specific thumbnails in course lists. When disabled, use the default course image.',
                 ],
             ],
             'editor' => [
@@ -1262,12 +1262,12 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                 [
                     'name' => 'cas_activate',
                     'title' => 'Enable CAS authentication',
-                    'comment' => "Enabling CAS authentication will allow users to authenticate with their CAS credentials.<br/>Go to <a href='settings.php?category=CAS'>Plugin</a> to add a configurable 'CAS Login' button for your Chamilo campus. Or you can force CAS authentication by setting cas[force_redirect] in app/config/auth.conf.php.",
+                    'comment' => 'Enable the CAS sign-in button when the server and portal URL are correctly configured.',
                 ],
                 [
                     'name' => 'cas_add_user_activate',
                     'title' => 'Enable CAS user addition',
-                    'comment' => 'Enable CAS user addition. To create the user account from the LDAP directory, the extldap_config and extldap_user_correspondance tables must be filled in in app/config/auth.conf.php',
+                    'comment' => 'Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory.',
                 ],
                 [
                     'name' => 'cas_port',
@@ -1277,7 +1277,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                 [
                     'name' => 'cas_protocol',
                     'title' => 'Main CAS server protocol',
-                    'comment' => 'The protocol with which we connect to the CAS server',
+                    'comment' => 'Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported.',
                 ],
                 [
                     'name' => 'cas_server',
@@ -1292,7 +1292,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                 [
                     'name' => 'update_user_info_cas_with_ldap',
                     'title' => 'Update CAS-authenticated user account information from LDAP',
-                    'comment' => 'Makes sure the user firstname, lastname and email address are the same as current values in the LDAP directory',
+                    'comment' => 'Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS.',
                 ],
             ],
             'exercise' => [
@@ -1797,6 +1797,16 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Show courses duration',
                     'comment' => 'Display the course duration next to the course title in the course catalogue and the courses list.',
                 ],
+                [
+                    'name' => 'show_clock_time_spent_on_all_course_page_for_learner',
+                    'title' => 'Show learners the time spent in the course',
+                    'comment' => 'Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking.',
+                ],
+                [
+                    'name' => 'show_clock_time_spent_can_be_modified_in_course',
+                    'title' => 'Time spent clock can be changed by course',
+                    'comment' => 'When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting.',
+                ],
             ],
             'certificate' => [
                 [
@@ -2265,6 +2275,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'portfolio_advanced_sharing',
                     'title' => 'Enable portfolio advanced sharing',
                     'comment' => 'Decide who can view the posts and comments of the portfolio.',
+                ],
+                [
+                    'name' => 'portfolio_order_post_by_alphabetical_order',
+                    'title' => 'Order portfolio posts alphabetically by default',
+                    'comment' => 'When enabled, portfolio posts are initially sorted by title instead of newest first. Users may still change the order using the portfolio filter.',
                 ],
                 [
                     'name' => 'portfolio_show_base_course_post_in_sessions',
@@ -2774,6 +2789,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Make sure users are all set to start the test by providing a simulation of the question-saving process before entering the test. This allows for early detection of some connection issues and reduces user experience frictions.',
                 ],
                 [
+                    'name' => 'allow_final_exam_access_rule',
+                    'title' => 'Access conditions before a test',
+                    'comment' => 'Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field.',
+                ],
+                [
                     'name' => 'quiz_confirm_saved_answers',
                     'title' => 'Add checkbox for answers count confirmation',
                     'comment' => 'This option adds a checkbox at the end of each test asking the user to confirm the number of answers saved. This provides better auditing data for critical tests.',
@@ -3270,6 +3290,12 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
             ],
             'security' => [
                 [
+                    'name' => 'antivirus_upload_enabled',
+                    'title' => 'Enable antivirus upload scanning',
+                    'comment' => 'Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs.',
+                    'selected_value' => 'false',
+                ],
+                [
                     'name' => 'teacher_use_js',
                     'title' => 'Teachers can use JavaScript in WYSIWYG editors',
                     'comment' => 'When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs.',
@@ -3692,6 +3718,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Allow registration via course invitation links',
                     'comment' => 'When enabled, a teacher/admin can send a one-time invitation link from a course\'s Users tool that lets an unregistered person reach the registration form and register even while general self-registration (allow_registration) is disabled.',
                 ],
+                [
+                    'name' => 'firstname_required',
+                    'title' => 'First name required',
+                    'comment' => 'When disabled, users can register, edit their profile and be created by administrators without a first name, for people who only have one name. The last name stays required.',
+                ],
             ],
             'work' => [
                 [
@@ -3983,6 +4014,18 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Disable making tool users visible in public courses',
                     'comment' => "Avoid anyone making the 'users' tool visible in a public course.",
                 ],
+                [
+                    'name' => 'allow_personal_data_export_to_url',
+                    'title' => 'Allow users to send their personal data export to a URL',
+                    'comment' => 'When enabled, a user can ask Chamilo to POST their personal data (JSON) to an HTTPS address they provide. The request is signed and private or internal addresses are blocked. Disabled by default.',
+                    'selected_value' => 'false',
+                ],
+                [
+                    'name' => 'personal_data_export_hmac_secret',
+                    'title' => 'HMAC secret for personal data export to a URL',
+                    'comment' => 'Shared secret used to sign POST requests when a user sends their personal data to another service. Share it only with receiving services so they can verify the signature. Leave empty to generate one automatically on first use. Rotate it if it may have been disclosed.',
+                    'selected_value' => '',
+                ],
             ],
             'tracking' => [
                 [
@@ -3999,6 +4042,21 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'maximum_inactive_time_to_consider',
                     'title' => 'Maximum inactive time to consider (minutes)',
                     'comment' => 'A course page left open keeps sending automatic requests. After this number of minutes without a real action from the user (opening a page or an item, answering, etc.), the time spent in the course stops being counted.',
+                ],
+                [
+                    'name' => 'display_session_subscription_column',
+                    'title' => 'Subscription column in the learner sessions report',
+                    'comment' => 'In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once.',
+                ],
+                [
+                    'name' => 'improve_tracking_in_mystudent_php',
+                    'title' => 'Sessions progress summary in the learner report',
+                    'comment' => 'In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks.',
+                ],
+                [
+                    'name' => 'display_theoretical_time',
+                    'title' => 'Show the theoretical time of courses',
+                    'comment' => "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first.",
                 ],
             ],
             'workflows' => [
@@ -4046,6 +4104,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'allow_user_course_subscription_by_course_admin',
                     'title' => 'Allow User Course Subscription By Course Admininistrator',
                     'comment' => 'Activate this option will allow course administrator to subscribe users inside a course',
+                ],
+                [
+                    'name' => 'teacher_defined_student_access_to_course',
+                    'title' => 'Allow teachers to disable individual student access to a course',
+                    'comment' => 'Let course teachers suspend and restore direct course access without unsubscribing students or deleting their progress. This is a global setting and does not affect session access.',
                 ],
                 [
                     'name' => 'teacher_can_select_course_template',

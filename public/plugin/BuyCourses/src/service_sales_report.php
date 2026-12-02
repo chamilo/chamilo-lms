@@ -13,7 +13,10 @@ use Chamilo\CoreBundle\Framework\Container;
 $cidReset = true;
 
 require_once '../config.php';
+
 require_once __DIR__.'/admin_token.lib.php';
+
+require_once __DIR__.'/sales_message.lib.php';
 
 /**
  * Add classes to an element without removing existing ones.
@@ -430,6 +433,8 @@ if ($hasSearch) {
     $first = $pageSize * ($currentPage - 1);
     $servicesSales = array_slice($servicesSales, $first, $pageSize);
 }
+
+buycoursesHandleSalesMessageSelection($httpRequest, $servicesSales, true);
 
 foreach ($servicesSales as &$sale) {
     if ($plugin->shouldReconcileStripeRecurringServiceSale($sale)) {

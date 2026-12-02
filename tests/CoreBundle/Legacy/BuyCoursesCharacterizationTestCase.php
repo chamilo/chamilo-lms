@@ -47,12 +47,13 @@ abstract class BuyCoursesCharacterizationTestCase extends KernelTestCase
         self::$schemaChecked = true;
 
         // A plain PDO connection: booting the kernel here would make DAMA open its transaction too early.
-        // Same database as Doctrine, which adds the dbname_suffix of the test environment (doctrine.yaml).
+        // Same database as Doctrine, which adds the dbname_suffix of the test environment (doctrine.yaml): "_test" unless
+        // DATABASE_TEST_SUFFIX overrides it, the way a local setup with a differently named test database must do for Doctrine too.
         $dsn = \sprintf(
             'mysql:host=%s;port=%s;dbname=%s',
             $_SERVER['DATABASE_HOST'] ?? '127.0.0.1',
             $_SERVER['DATABASE_PORT'] ?? '3306',
-            ($_SERVER['DATABASE_NAME'] ?? 'chamilo').'_test'.($_SERVER['TEST_TOKEN'] ?? '')
+            ($_SERVER['DATABASE_NAME'] ?? 'chamilo').($_SERVER['DATABASE_TEST_SUFFIX'] ?? '_test').($_SERVER['TEST_TOKEN'] ?? '')
         );
         $pdo = new PDO($dsn, $_SERVER['DATABASE_USER'] ?? 'root', $_SERVER['DATABASE_PASSWORD'] ?? '');
         $count = (int) $pdo->query(
@@ -69,8 +70,12 @@ abstract class BuyCoursesCharacterizationTestCase extends KernelTestCase
             : false;
         $hasCents = false !== $priceColumn && str_contains((string) $priceColumn['Type'], ',2)')
             && false !== $couponColumn && str_contains((string) $couponColumn['Type'], ',2)');
-        // The installer creates 30 plugin tables.
-        if ($count >= 30 && $hasVatColumns && $hasCents) {
+        $hasReminders = $count > 0
+            && (bool) $pdo->query("SHOW TABLES LIKE 'plugin_buycourses_reminder'")->fetch();
+        $hasCouponRestrict = $count > 0
+            && (bool) $pdo->query("SHOW COLUMNS FROM plugin_buycourses_coupon LIKE 'restricted_user_id'")->fetch();
+        // The installer creates the plugin tables (including purchase reminders).
+        if ($count >= 30 && $hasVatColumns && $hasCents && $hasReminders && $hasCouponRestrict) {
             return;
         }
 
@@ -102,6 +107,9 @@ abstract class BuyCoursesCharacterizationTestCase extends KernelTestCase
         self::bootKernel();
         self::prepareLegacyContext();
         $this->conn = self::getContainer()->get('doctrine')->getConnection();
+        // hasPluginTable() remembers the answer for the whole process: an earlier test may have asked before the schema of
+        // this class was installed, and would leave every infrastructure check answering "no".
+        (new ReflectionProperty(BuyCoursesPlugin::class, 'tableExists'))->setValue(null, []);
         $this->plugin = new BuyCoursesPlugin();
         $this->loginAs(0);
     }

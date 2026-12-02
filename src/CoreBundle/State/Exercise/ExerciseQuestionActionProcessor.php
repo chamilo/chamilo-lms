@@ -35,6 +35,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class ExerciseQuestionActionProcessor implements ProcessorInterface
 {
     private const ACTION_DELETE = 'delete';
+    private const ACTION_BULK_DELETE = 'bulk_delete';
     private const ACTION_DUPLICATE = 'duplicate';
     private const ACTION_REORDER = 'reorder';
     private const MATCHING = 4;
@@ -86,7 +87,8 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
         $action = strtolower(trim($data->action));
 
         $message = match ($action) {
-            self::ACTION_DELETE => $this->deleteQuestion($quiz, (int) $data->questionId),
+            self::ACTION_DELETE => $this->deleteQuestions($quiz, [(int) $data->questionId]),
+            self::ACTION_BULK_DELETE => $this->deleteQuestions($quiz, $data->questionIds),
             self::ACTION_DUPLICATE => $this->duplicateQuestion($quiz, (int) $data->questionId, $course, $session),
             self::ACTION_REORDER => $this->reorderQuestions($quiz, $data->questionIds),
             default => throw new BadRequestHttpException('Unsupported exercise question action.'),
@@ -157,24 +159,68 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
         return $relation;
     }
 
-    private function deleteQuestion(CQuiz $quiz, int $questionId): string
+    /**
+     * @param array<int, mixed> $questionIds
+     */
+    private function deleteQuestions(CQuiz $quiz, array $questionIds): string
     {
-        $relation = $this->getQuestionRelation($quiz, $questionId);
-        $question = $relation->getQuestion();
-        $relationCount = $this->countQuestionRelations($question);
-
-        $this->entityManager->remove($relation);
-
-        if ($relationCount <= 1) {
-            foreach ($this->getAnswers($question) as $answer) {
-                $this->entityManager->remove($answer);
-            }
-            $this->entityManager->remove($question);
+        if ([] === $questionIds) {
+            throw new BadRequestHttpException('At least one question id is required.');
         }
 
-        $this->normalizeQuestionOrder($quiz);
+        $selectedIds = [];
+        foreach ($questionIds as $questionId) {
+            if (!\is_int($questionId) || $questionId <= 0) {
+                throw new BadRequestHttpException('A valid question id is required.');
+            }
+            $selectedIds[$questionId] = true;
+        }
 
-        return 'Question deleted';
+        $relations = $this->getQuestionRelations($quiz);
+        $selectedRelations = [];
+        foreach ($relations as $relation) {
+            $questionId = (int) $relation->getQuestion()->getIid();
+            if (isset($selectedIds[$questionId])) {
+                $selectedRelations[$questionId][] = $relation;
+            }
+        }
+
+        // Validate the entire selection before scheduling any changes in the unit of work.
+        if (\count($selectedRelations) !== \count($selectedIds)) {
+            throw new NotFoundHttpException('The requested question was not found in this exercise.');
+        }
+
+        foreach ($selectedRelations as $questionRelations) {
+            $question = $questionRelations[0]->getQuestion();
+            $relationCount = $this->countQuestionRelations($question);
+            foreach ($questionRelations as $relation) {
+                $this->entityManager->remove($relation);
+            }
+
+            if ($relationCount <= \count($questionRelations)) {
+                foreach ($this->getAnswers($question) as $answer) {
+                    $this->entityManager->remove($answer);
+                }
+                $this->entityManager->remove($question);
+            }
+        }
+
+        // The removed relations still exist in the database until process() flushes.
+        // Renumber only the surviving relations, without modifying shared questions' positions.
+        $position = 1;
+        foreach ($relations as $relation) {
+            $question = $relation->getQuestion();
+            if (isset($selectedIds[(int) $question->getIid()])) {
+                continue;
+            }
+            $relation->setQuestionOrder($position);
+            if ($this->countQuestionRelations($question) <= 1) {
+                $question->setPosition($position);
+            }
+            ++$position;
+        }
+
+        return \count($selectedIds) > 1 ? 'Deleted' : 'Question deleted';
     }
 
     private function duplicateQuestion(CQuiz $quiz, int $questionId, Course $course, ?Session $session): string
@@ -395,16 +441,6 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
             ->getQuery()
             ->getResult()
         ;
-    }
-
-    private function normalizeQuestionOrder(CQuiz $quiz): void
-    {
-        $position = 1;
-        foreach ($this->getQuestionRelations($quiz) as $relation) {
-            $relation->setQuestionOrder($position);
-            $relation->getQuestion()->setPosition($position);
-            ++$position;
-        }
     }
 
     /**

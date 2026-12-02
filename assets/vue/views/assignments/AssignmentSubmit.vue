@@ -6,7 +6,7 @@
         icon="back"
         only-icon
         size="small"
-        type="black"
+        type="tertiary-alternative"
         @click="goBack"
       />
     </div>
@@ -40,13 +40,28 @@
         :label="t('Submit')"
         type="primary"
         icon="send"
+        :disabled="!metadataReady || submitting"
         @click="submitText"
       />
     </div>
     <div v-else-if="allowFile && !allowText">
+      <p
+        v-if="multipleFiles"
+        class="text-gray-600"
+      >
+        {{ t("Select up to 10 files. Multiple files will be submitted together as one ZIP archive.") }}
+      </p>
       <Dashboard
+        v-if="metadataReady"
         :uppy="uppy"
-        :props="{ width: '100%', height: 300 }"
+        :props="{ width: '100%', height: 300, hideUploadButton: true, disabled: submitting }"
+      />
+      <BaseButton
+        :label="t('Submit')"
+        type="primary"
+        icon="send"
+        :disabled="!metadataReady || !fileCount || submitting"
+        @click="submitFiles"
       />
     </div>
     <div
@@ -89,9 +104,16 @@
         v-else
         class="space-y-2"
       >
+        <p
+          v-if="multipleFiles"
+          class="text-gray-600"
+        >
+          {{ t("Select up to 10 files. Multiple files will be submitted together as one ZIP archive.") }}
+        </p>
         <Dashboard
+          v-if="metadataReady"
           :uppy="uppy"
-          :props="{ width: '100%', height: 200 }"
+          :props="{ width: '100%', height: 200, hideUploadButton: true, disabled: submitting }"
         />
       </div>
 
@@ -99,13 +121,14 @@
         :label="t('Submit')"
         type="primary"
         icon="send"
+        :disabled="!metadataReady || submitting || (activeTab === 'file' && !fileCount)"
         @click="submitMixed"
       />
     </div>
   </div>
 </template>
 <script setup>
-import { ref, onMounted } from "vue"
+import { ref, onMounted, onBeforeUnmount } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import { useI18n } from "vue-i18n"
@@ -114,7 +137,6 @@ import "@uppy/core/dist/style.css"
 import "@uppy/dashboard/dist/style.css"
 import { Dashboard } from "@uppy/vue"
 import Uppy from "@uppy/core"
-import XHRUpload from "@uppy/xhr-upload"
 import cStudentPublicationService from "../../services/cstudentpublication"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
@@ -136,6 +158,10 @@ const submissionTitle = ref("")
 const activeTab = ref(allowText ? "text" : "file")
 const allowedExtensions = ref([])
 const endsOn = ref(null)
+const metadataReady = ref(false)
+const multipleFiles = ref(false)
+const fileCount = ref(0)
+const submitting = ref(false)
 const returnQuery = () => ({
   ...route.query,
   cid,
@@ -165,6 +191,9 @@ async function loadPublicationTitle() {
         .filter((ext) => ext.length > 0)
     }
     endsOn.value = data.assignment?.endsOn ?? null
+    multipleFiles.value = data.assignment?.allowMultipleFiles === true
+    uppy.setOptions({ restrictions: { maxNumberOfFiles: multipleFiles.value ? 10 : 1 } })
+    metadataReady.value = true
 
     if (isDeadlinePassed()) {
       showErrorNotification(t("The submission deadline has passed. You can no longer submit."))
@@ -194,9 +223,10 @@ const queryParams = new URLSearchParams({
 }).toString()
 const uppy = new Uppy({
   restrictions: { maxNumberOfFiles: 1 },
-  autoProceed: true,
+  autoProceed: false,
   locale: uppyLocale.value,
   onBeforeFileAdded: (currentFile) => {
+    if (!metadataReady.value || submitting.value) return false
     if (isDeadlinePassed()) {
       showErrorNotification(t("The submission deadline has passed. You can no longer submit."))
       return false
@@ -216,40 +246,50 @@ const uppy = new Uppy({
     return true
   },
 })
-uppy.use(XHRUpload, {
-  endpoint: `/api/c_student_publications/upload?${queryParams}`,
-  formData: true,
-  fieldName: "uploadFile",
+function updateFileCount() {
+  fileCount.value = uppy.getFiles().length
+}
+uppy.on("file-added", updateFileCount)
+uppy.on("file-removed", updateFileCount)
+onBeforeUnmount(() => {
+  uppy.destroy()
 })
-uppy.on("file-added", (file) => {
-  uppy.setMeta({
-    title: file.name,
-    filetype: "file",
-    parentResourceNodeId,
-    parentId: publicationId,
-    resourceLinkList: JSON.stringify([{ visibility: 2 }]),
-  })
-})
-uppy.on("upload-success", () => {
-  showSuccessNotification(t("File uploaded successfully"))
-  router.push({
-    name: "AssignmentDetail",
-    params: { id: publicationId, node: parentResourceNodeId },
-    query: returnQuery(),
-  })
-})
-const translatedUploadErrors = new Set([
-  "The selected file is empty.",
-  "ZIP uploads are unavailable on this server.",
-  "The selected ZIP file is invalid.",
-  "The selected ZIP file contains no non-empty files.",
-])
-uppy.on("upload-error", (file, error, response) => {
-  const detail = response?.status === 422 && typeof response?.body?.detail === "string" ? response.body.detail : null
-  const message = detail && translatedUploadErrors.has(detail) ? t(detail) : detail || t("Failed to upload file")
-  showErrorNotification(message)
-})
+
+async function submitFiles() {
+  if (!metadataReady.value || submitting.value || !fileCount.value) return
+  if (isDeadlinePassed()) {
+    return showErrorNotification(t("The submission deadline has passed. You can no longer submit."))
+  }
+  const files = uppy.getFiles()
+  const formData = new FormData()
+  if (files.length === 1) {
+    formData.append("uploadFile", files[0].data, files[0].name)
+  } else {
+    if (!multipleFiles.value) return
+    for (const file of files) {
+      formData.append("uploadFiles[]", file.data, file.name)
+    }
+    formData.append("uploadCount", String(files.length))
+  }
+  formData.append("title", files[0].name)
+  formData.append("filetype", "file")
+  formData.append("parentId", publicationId)
+  formData.append("parentResourceNodeId", parentResourceNodeId)
+  formData.append("resourceLinkList", JSON.stringify([{ visibility: 2 }]))
+  submitting.value = true
+  try {
+    await cStudentPublicationService.uploadStudentAssignment(formData, queryParams)
+    showSuccessNotification(t("File uploaded successfully"))
+    goBack()
+  } catch (e) {
+    const detail = e?.response?.data?.detail
+    showErrorNotification(typeof detail === "string" ? t(detail) : e)
+  } finally {
+    submitting.value = false
+  }
+}
 async function submitText() {
+  if (!metadataReady.value || submitting.value) return
   if (isDeadlinePassed()) {
     return showErrorNotification(t("The submission deadline has passed. You can no longer submit."))
   }
@@ -264,6 +304,7 @@ async function submitText() {
   formData.append("parentId", publicationId)
   formData.append("parentResourceNodeId", parentResourceNodeId)
   formData.append("resourceLinkList", JSON.stringify([{ visibility: 2 }]))
+  submitting.value = true
   try {
     await cStudentPublicationService.uploadStudentAssignment(formData, queryParams)
     showSuccessNotification(t("Text submitted successfully"))
@@ -273,7 +314,10 @@ async function submitText() {
       query: returnQuery(),
     })
   } catch (e) {
-    showErrorNotification(e)
+    const detail = e?.response?.data?.detail
+    showErrorNotification(typeof detail === "string" ? t(detail) : e)
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -281,6 +325,7 @@ function submitMixed() {
   if (activeTab.value === "text") {
     return submitText()
   }
+  return submitFiles()
 }
 function goBack() {
   router.push({

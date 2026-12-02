@@ -122,3 +122,14 @@ $strings['LastSeen'] = 'Last seen';
 $strings['Totals'] = 'Totals';
 $strings['Talking'] = 'Talking';
 $strings['User'] = 'User';
+
+$strings['AdvancedCourseSettings'] = 'Advanced course settings';
+$strings['CourseDefaultsHelp'] = 'Save defaults without rewriting existing course values, or explicitly apply them to courses linked exclusively to this portal. Shared courses are not rewritten.';
+$strings['LockedCourseDefaultsHelp'] = 'Course settings are disabled. The portal settings take effect immediately, including for shared courses in this portal.';
+$strings['ConfiguredByDeployment'] = 'Configured by deployment';
+$strings['CourseDefaultsAction'] = 'Action';
+$strings['SaveCourseDefaults'] = 'Save defaults only';
+$strings['SaveAndApplyCourseDefaults'] = 'Save and overwrite existing course settings';
+$strings['CourseDefaultsApplied'] = 'Defaults saved and applied to %d courses.';
+$strings['CourseDefaultsSaved'] = 'Course defaults saved.';
+$strings['CourseDefaultsInvalid'] = 'The course defaults could not be saved. Check the selected values and plugin status.';

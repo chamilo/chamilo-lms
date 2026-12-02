@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Security\Authorization\Voter;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -16,6 +18,7 @@ use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\OptimisticLockException;
 use Generator;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
@@ -33,18 +36,60 @@ class CourseVoterTest extends WebTestCase
     {
         $client = static::createClient();
         $tests = $this->provideVoteTests();
-        $entity_manager = $this->getContainer()->get(EntityManagerInterface::class);
-        $translator = $this->getContainer()->get('translator');
-        $request_stack = $this->getMockedRequestStack([
+        $voter = $this->createVoter($this->getMockedRequestStack([
             'query' => ['sid' => 1],
-        ]);
-        $accessDecisionManager = $this->getContainer()->get(AccessDecisionManagerInterface::class);
-        $settingsManager = $this->getContainer()->get(SettingsManager::class);
-        $voter = new CourseVoter($accessDecisionManager, $translator, $settingsManager, $request_stack, $entity_manager);
+        ]));
         foreach ($tests as $message => $test) {
             [$expected, $user, $course] = $test;
             $client->loginUser($user);
             $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+            $this->assertSame($expected, $voter->vote($token, $course, ['VIEW']), $message);
+        }
+    }
+
+    /**
+     * A learner enrolled in a course only through a session must reach it whether the request carries
+     * the session in its query string or in its route: the SCORM content URL of a learning path is
+     * /learning-path/scorm/{cid}/{sid}/..., and reading only the query string refused every such
+     * learner the content of the SCORM packages of a course reserved to registered users. Without a
+     * session, the course stays closed to them, since they are not enrolled in the base course.
+     */
+    public function testSessionLearnerReachesTheCourseWithTheSessionInTheRoute(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+        $learner = $this->createUser('session_only_learner');
+
+        $course = $this->createCourse('registered course of a session');
+        $course->setVisibility(Course::REGISTERED);
+        $em->persist($course);
+
+        $session = $this->createSession('session of a registered course');
+        $session->addCourse($course);
+        $session->addUserInCourse(Session::STUDENT, $learner, $course);
+        $em->persist($session);
+        $em->flush();
+
+        $client->loginUser($learner);
+        $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+
+        $cases = [
+            'session in the route' => [
+                VoterInterface::ACCESS_GRANTED,
+                ['attributes' => ['cid' => $course->getId(), 'sid' => $session->getId()]],
+            ],
+            'session in the query string' => [
+                VoterInterface::ACCESS_GRANTED,
+                ['query' => ['cid' => $course->getId(), 'sid' => $session->getId()]],
+            ],
+            'no session' => [
+                VoterInterface::ACCESS_DENIED,
+                ['query' => ['cid' => $course->getId()]],
+            ],
+        ];
+
+        foreach ($cases as $message => [$expected, $request]) {
+            $voter = $this->createVoter($this->getMockedRequestStack($request));
             $this->assertSame($expected, $voter->vote($token, $course, ['VIEW']), $message);
         }
     }
@@ -117,5 +162,19 @@ class CourseVoterTest extends WebTestCase
         yield 'teacher no access to reg course' => [$denied, $teacher, $registeredCourse];
 
         yield 'student no access to reg course' => [$denied, $student, $registeredCourse];
+    }
+
+    private function createVoter(RequestStack $requestStack): CourseVoter
+    {
+        $container = $this->getContainer();
+
+        return new CourseVoter(
+            $container->get(AccessDecisionManagerInterface::class),
+            $container->get('translator'),
+            $container->get(SettingsManager::class),
+            $container->get(CourseFromRequestHelper::class),
+            $requestStack,
+            $container->get(EntityManagerInterface::class),
+        );
     }
 }

@@ -18,7 +18,7 @@
             <div class="panel-body">
                 <div class="row">
                     <div class="col-md-8">
-                        <h2 class="session-title">{{ session.title }}</h2>
+                        <h2 class="session-title">{{ session.title|e }}</h2>
                         {% if show_tutor and session.generalCoach %}
                             <div class="session-tutor">
                                 <em class="fa fa-user"></em> {{ 'General tutor'|trans }}:

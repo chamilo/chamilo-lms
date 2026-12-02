@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ConditionOptionsAdapter;
 use Doctrine\ORM\QueryBuilder;
 
 class ExtraField extends Model
@@ -1014,22 +1015,17 @@ class ExtraField extends Model
             $order_field_options_by = func_get_arg(1);
         }
 
-        $options = Database::parse_conditions(['where' => $options]);
-
-        if (empty($options)) {
-            $options .= ' WHERE item_type = '.$this->itemType;
-        } else {
-            $options .= ' AND item_type = '.$this->itemType;
-        }
-
-        $sql = "SELECT * FROM $this->table
-                $options
-                ORDER BY field_order ASC
-        ";
-
-        // TODO(db-neutral): the caller's conditions are SQL fragments built by Database::parse_conditions()
-        $result = Database::query($sql);
-        $extraFields = Database::store_result($result, 'ASSOC');
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from($this->table)
+            ->where('item_type = :itemType')
+            ->setParameter('itemType', (int) $this->itemType)
+            ->orderBy('field_order', 'ASC')
+        ;
+        // The caller's conditions use the "where" format of the legacy parser: they are translated, with bound
+        // values, and anything outside the columns of the table is rejected.
+        (new ConditionOptionsAdapter())->apply($qb, ['where' => $options], $this->columns, 'ef_cond');
+        $extraFields = $qb->executeQuery()->fetchAllAssociative();
 
         if (!empty($extraFields)) {
             $option = new ExtraFieldOption($this->type);

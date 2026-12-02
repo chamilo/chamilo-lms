@@ -13,6 +13,7 @@ use Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\Persisters\Exception\UnrecognizedField;
 use ExtraField;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -150,6 +151,13 @@ class ExtraFieldGetAllConditionsTest extends AbstractApiTest
         $this->assertSame([], $this->vars((new ExtraField('user'))->get_all(['variable = ?' => "xg_c' OR '1'='1"])));
     }
 
+    public function testAVariableWithAQuoteIsMatchedAsPlainData(): void
+    {
+        $this->field("q'uote", 10, 0, 1);
+
+        $this->assertSame(["q'uote"], $this->vars((new ExtraField('user'))->get_all(['variable IN (?, ?)' => ["xg_q'uote", 'xg_none']])));
+    }
+
     public function testNoMatchGivesAnEmptyArray(): void
     {
         $this->fixtures();
@@ -213,5 +221,19 @@ class ExtraFieldGetAllConditionsTest extends AbstractApiTest
             $this->assertArrayHasKey($key, $row);
         }
         $this->assertFalse($row['options']);
+    }
+
+    public function testUnsupportedConditionsAreRejectedInsteadOfBeingPassedAsSql(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new ExtraField('user'))->get_all(['1 = 1; DROP TABLE extra_field -- ' => 1]);
+    }
+
+    public function testColumnsOutsideTheTableAreRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        (new ExtraField('user'))->get_all(['password = ?' => 'x']);
     }
 }

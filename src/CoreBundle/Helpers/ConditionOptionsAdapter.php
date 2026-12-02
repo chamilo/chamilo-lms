@@ -160,14 +160,12 @@ final class ConditionOptionsAdapter
             $placeholders = substr_count($operand, '?');
             if ($placeholders > 1) {
                 $list = \array_slice($values, $used, $placeholders);
-                if (\count($list) !== $placeholders) {
-                    throw new InvalidArgumentException('IN needs one value per placeholder.');
-                }
                 foreach ($list as $item) {
                     if (\is_array($item) || \is_object($item) || null === $item) {
                         throw new InvalidArgumentException('IN needs scalar values.');
                     }
                 }
+                // A shortfall of values is caught by the placeholder/value count check of buildWhere().
                 $used += $placeholders;
                 $qb->setParameter($name, $list, self::arrayType($list));
 

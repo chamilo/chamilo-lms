@@ -8607,7 +8607,7 @@ class SessionManager
 
         foreach ($extraFieldsToInclude as $sessionExtraField) {
             $variablePlaceHolders[] = "?";
-            $variables[] = Database::escape_string($sessionExtraField);
+            $variables[] = $sessionExtraField;
         }
 
         $sessionExtraField = new ExtraFieldModel('session');

@@ -192,6 +192,27 @@ class CoursesAndSessionsCatalog
     }
 
     /**
+     * Restricts a query on the course table (alias "course") to the courses linked, through course_rel_category, to
+     * one of the category codes. 'NONE' or an empty code first in the list means the courses without any category.
+     *
+     * @param string[] $codes
+     */
+    private static function applyCategoryCodeCondition(DbalQueryBuilder $qb, array $codes): void
+    {
+        if ('NONE' === $codes[0] || '' === (string) $codes[0]) {
+            $qb->leftJoin('course', 'course_rel_category', 'crc', 'crc.course_id = course.id')
+                ->andWhere('crc.course_id IS NULL');
+
+            return;
+        }
+
+        $qb->innerJoin('course', 'course_rel_category', 'crc', 'crc.course_id = course.id')
+            ->innerJoin('crc', 'course_category', 'cc', 'cc.id = crc.course_category_id')
+            ->andWhere('cc.code IN (:categoryCodes)')
+            ->setParameter('categoryCodes', $codes, ArrayParameterType::STRING);
+    }
+
+    /**
      * @param string $categoryCode
      * @param int    $randomValue
      * @param array  $limit        will be used if $randomValue is not set.
@@ -257,52 +278,30 @@ class CoursesAndSessionsCatalog
             }
             $result = $qb->executeQuery();
         } else {
-            $avoidCoursesCondition = self::getAvoidCourseCondition();
-            $visibilityCondition = CourseManager::getCourseVisibilitySQLCondition('course', true);
-            $limitFilter = self::getLimitFilterFromArray($limit);
-            $categoryCode = Database::escape_string($categoryCode);
-            $listCode = self::childrenCategories($categoryCode);
-            $conditionCode = ' ';
-
-            if (empty($listCode)) {
-                if ('NONE' === $categoryCode) {
-                    $conditionCode .= " category_code='' ";
-                } else {
-                    $conditionCode .= " category_code='$categoryCode' ";
-                }
-            } else {
-                foreach ($listCode as $code) {
-                    $conditionCode .= " category_code='$code' OR ";
-                }
-                $conditionCode .= " category_code='$categoryCode' ";
+            // A specific category code (an empty one with several URLs means the courses without category)
+            $codes = [$categoryCode];
+            if (!empty($categoryCode)) {
+                $codes = array_merge($codes, self::childrenCategories($categoryCode));
             }
-
-            $sql = "SELECT *, id as real_id FROM $tbl_course course
-                    WHERE
-                        $conditionCode
-                        $avoidCoursesCondition
-                        $visibilityCondition
-                    ORDER BY title $limitFilter ";
-
+            $qb = $connection->createQueryBuilder()
+                ->select('DISTINCT course.*', 'course.id AS real_id')
+                ->from($tbl_course, 'course')
+                ->andWhere('course.deleted_at IS NULL')
+                ->orderBy('course.title');
             // Showing only the courses of the current Chamilo access_url_id
             if ($multipleUrl) {
-                $urlId = api_get_current_access_url_id();
-                $urlCondition = ' access_url_id = '.$urlId.' ';
-                $sql = "SELECT *, course.id real_id
-                        FROM $tbl_course as course
-                        INNER JOIN $tbl_url_rel_course as url_rel_course
-                        ON (url_rel_course.c_id = course.id)
-                        WHERE
-                            $urlCondition AND
-                            $conditionCode
-                            $avoidCoursesCondition
-                            $visibilityCondition
-                        ORDER BY title $limitFilter";
+                $qb->innerJoin('course', $tbl_url_rel_course, 'url_rel_course', 'url_rel_course.c_id = course.id')
+                    ->andWhere('url_rel_course.access_url_id = :urlId')
+                    ->setParameter('urlId', (int) api_get_current_access_url_id());
             }
-
-            // TODO(db-neutral): left raw. A specific category code: the course table has no category_code column any
-            // more (SQL error "Unknown column"), categories are many-to-many through course_rel_category.
-            $result = Database::query($sql);
+            self::applyCategoryCodeCondition($qb, $codes);
+            self::applyAvoidCourseCondition($qb);
+            CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
+            if (!empty($limit) && is_array($limit)) {
+                $qb->setFirstResult(isset($limit['start']) ? (int) $limit['start'] : 0)
+                    ->setMaxResults(isset($limit['length']) ? (int) $limit['length'] : 12);
+            }
+            $result = $qb->executeQuery();
         }
 
         $courses = [];
@@ -366,13 +365,20 @@ class CoursesAndSessionsCatalog
             $injectExtraFields = rtrim($injectExtraFields, ', ');
         }
 
+        // Categories are many-to-many (course_rel_category): a course matches a code through its links.
         $categoryFilter = '';
         if ('ALL' === $categoryCode || empty($categoryCode)) {
             // Nothing to do
         } elseif ('NONE' === $categoryCode) {
-            $categoryFilter = ' AND category_code = "" ';
+            $categoryFilter = ' AND NOT EXISTS (
+                SELECT 1 FROM course_rel_category crc_none WHERE crc_none.course_id = course.id
+            ) ';
         } else {
-            $categoryFilter = ' AND category_code = "'.$categoryCode.'" ';
+            $categoryFilter = ' AND course.id IN (
+                SELECT crc.course_id FROM course_rel_category crc
+                INNER JOIN course_category cc ON cc.id = crc.course_category_id
+                WHERE cc.code = "'.$categoryCode.'"
+            ) ';
         }
 
         //$sql = "SELECT DISTINCT course.*, $injectExtraFields
@@ -426,8 +432,7 @@ class CoursesAndSessionsCatalog
             }
         }
 
-        // TODO(db-neutral): SQL fragments injected by ExtraField::parseConditions() and, for a specific category code,
-        // the course.category_code column that no longer exists (SQL error "Unknown column")
+        // TODO(db-neutral): SQL fragments injected by ExtraField::parseConditions()
         return Database::query($sql);
     }
 
@@ -446,7 +451,7 @@ class CoursesAndSessionsCatalog
     public static function searchCourses($categoryCode, $keyword, $limit, $justVisible = false, $conditions = [])
     {
         $categoryCode = (string) $categoryCode;
-        if (empty($conditions) && ('ALL' === $categoryCode || empty($categoryCode))) {
+        if (empty($conditions)) {
             $qb = Database::getManager()->getConnection()->createQueryBuilder()
                 ->select('DISTINCT course.id AS id', 'course.title', 'course.visual_code')
                 ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
@@ -468,6 +473,11 @@ class CoursesAndSessionsCatalog
                 }
             }
             self::applyAvoidCourseCondition($qb);
+            if ('ALL' !== $categoryCode && !empty($categoryCode)) {
+                // The raw query never listed the soft-deleted courses
+                $qb->andWhere('course.deleted_at IS NULL');
+                self::applyCategoryCodeCondition($qb, [$categoryCode]);
+            }
             if ($justVisible) {
                 CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
             }

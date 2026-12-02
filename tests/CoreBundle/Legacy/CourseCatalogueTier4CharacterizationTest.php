@@ -23,7 +23,6 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Throwable;
 
 use const E_WARNING;
 use const SORT_FLAG_CASE;
@@ -429,17 +428,16 @@ final class CourseCatalogueTier4CharacterizationTest extends KernelTestCase
         }
     }
 
-    public function testASpecificCategoryCodeFailsBecauseTheCourseTableHasNoCategoryCodeColumn(): void
+    public function testAnUnknownCategoryCodeListsNothing(): void
     {
-        // PINNED BROKEN: both queries filter on course.category_code, a column that no longer exists. Left raw.
-        $this->expectException(Throwable::class);
-        $this->listing('CC4XYZ');
+        // Categories are many-to-many (course_rel_category); the linked-courses cases are in
+        // CoursesAndSessionsCatalogCategorySearchTest.
+        $this->assertSame([], $this->listing('CC4XYZ'));
     }
 
-    public function testSearchWithASpecificCategoryCodeFailsForTheSameReason(): void
+    public function testSearchWithAnUnknownCategoryCodeFindsNothing(): void
     {
-        $this->expectException(Throwable::class);
-        $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('CC4XYZ', 'cc4_', null, true));
+        $this->assertSame([], $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('CC4XYZ', 'cc4_', null, true)));
     }
 
     public function testSearchMatchesCodeTitleAndTutorAndKeepsTheLikeWildcards(): void

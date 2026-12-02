@@ -30,9 +30,9 @@ class CreateCLinkCategoryAction extends BaseResourceFileAction
             ->setDescription($description)
         ;
 
-        if (!empty($parentResourceNodeId)) {
-            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
-            $linkCategory->setParentResourceNode($parentResourceNodeId);
+        $parentNodeId = $this->resolveParentNodeInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em);
+        if (null !== $parentNodeId) {
+            $linkCategory->setParentResourceNode($parentNodeId);
         }
 
         if (!empty($resourceLinkList)) {

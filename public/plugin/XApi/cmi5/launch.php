@@ -13,6 +13,10 @@ require_once __DIR__.'/../../../main/inc/global.inc.php';
 api_protect_course_script(true);
 api_block_anonymous_users();
 
+if (!XApiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $request = Container::getRequest();
 $em = Database::getManager();
 
@@ -28,7 +32,11 @@ if (null === $item) {
 
 $toolLaunch = $item->getTool();
 
-if (null === $toolLaunch || $toolLaunch->getId() !== $request->query->getInt('tool')) {
+if (null === $toolLaunch
+    || $toolLaunch->getId() !== $request->query->getInt('tool')
+    || $toolLaunch->getCourse()?->getId() !== api_get_course_entity()?->getId()
+    || (null !== $toolLaunch->getSession() && $toolLaunch->getSession()->getId() !== api_get_session_id())
+) {
     api_not_allowed(
         false,
         Display::return_message(
@@ -112,6 +120,27 @@ try {
     echo Display::return_message($exception->getMessage(), 'error');
     exit;
 }
+
+// The AU fetches its LRS token for this launch session only (cmi5/token.php), limited to this learner and AU.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    @session_start();
+}
+// Drop launches that can no longer be used for a token, so the session does not keep growing.
+if (!empty($_SESSION['xapi_cmi5_launches']) && is_array($_SESSION['xapi_cmi5_launches'])) {
+    $now = time();
+    foreach ($_SESSION['xapi_cmi5_launches'] as $sessionKey => $pastLaunch) {
+        if (!is_array($pastLaunch) || (int) ($pastLaunch['expires_at'] ?? 0) < $now) {
+            unset($_SESSION['xapi_cmi5_launches'][$sessionKey]);
+        }
+    }
+}
+$_SESSION['xapi_cmi5_launches'][$viewSessionId] = [
+    'user_id' => (int) $user->getId(),
+    'agent' => XApiPlugin::getLaunchAgent($actor),
+    'activity' => $customActivityId,
+    'registration' => $registration,
+    'expires_at' => time() + 86400,
+];
 
 $launchUrl = $plugin->generateLaunchUrl(
     'cmi5',

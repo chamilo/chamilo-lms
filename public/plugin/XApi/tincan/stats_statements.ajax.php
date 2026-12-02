@@ -32,7 +32,7 @@ $toolLaunch = $em->find(
 
 $attempt = trim((string) $request->request->get('attempt'));
 
-if (!$toolLaunch || '' === $attempt) {
+if (!$toolLaunch || '' === $attempt || !XApiPlugin::matchesCurrentContext($toolLaunch)) {
     echo Display::return_message(get_lang('No results found'), 'error');
     exit;
 }

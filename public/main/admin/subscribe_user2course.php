@@ -398,7 +398,7 @@ if (is_array($extra_field_list)) {
               $officialCode = !empty($user['official_code']) ? $user['official_code'].' - ' : '? - ';
               $userName = $officialCode.$userName;
           }
-          echo $userName; ?>
+          echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?>
           </option>
     <?php
       } ?>

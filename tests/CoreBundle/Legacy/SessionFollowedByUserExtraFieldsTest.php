@@ -124,6 +124,31 @@ class SessionFollowedByUserExtraFieldsTest extends AbstractApiTest
         $this->assertSame([$this->s['a'], $this->s['b']], array_keys(SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, true, false, null, '', '', $this->extraOptions([], ['p', 'ph']))));
     }
 
+    public function testASessionThatJoinsSeveralValueRowsIsListedAndCountedOnce(): void
+    {
+        $this->fixtures();
+
+        // a has the tags js and php, both match: the join repeats a, the query is DISTINCT itself
+        $options = $this->extraOptions([], ['js', 'php']);
+        $this->assertSame([$this->s['a'], $this->s['b']], $this->ids($options));
+        $this->assertSame(2, SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, true, false, false, null, '', '', $options));
+        $this->assertSame(
+            [$this->s['a'], $this->s['b']],
+            SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, false, true, true, null, '', '', $options),
+            'The id list (formerly the SQL string) has no duplicates either'
+        );
+        $this->assertSame(
+            [$this->s['a']],
+            SessionManager::getSessionsFollowedByUser($this->hrm, DRH, 0, 1, false, true, true, null, '', '', $options),
+            'A page counts sessions, not joined rows'
+        );
+        // getSql wins over the count
+        $this->assertSame(
+            [$this->s['a'], $this->s['b']],
+            SessionManager::getSessionsFollowedByUser($this->hrm, DRH, null, null, true, false, true, null, '', '', $options)
+        );
+    }
+
     public function testSeveralRulesAreAndedOrOred(): void
     {
         $this->fixtures();

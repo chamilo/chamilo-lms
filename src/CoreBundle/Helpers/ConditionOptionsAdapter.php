@@ -18,7 +18,7 @@ use const PREG_SPLIT_DELIM_CAPTURE;
  * Supported options: 'where' => ['<terms>' => value(s)], 'order' => 'col [asc|desc], ...', 'limit' => 'n' | 'offset,n'.
  * A where key holds one or more terms joined by AND / OR (case-insensitive, optional leading connector), each term
  * being "column OP ?" with OP one of = <> < <= > >= LIKE, NOT LIKE, IN (array value), or "column IS [NOT] NULL".
- * LIKE terms accept the legacy wildcard forms ('%?%', '?%', '%?', quoted or not). Values are always bound:
+ * "IN (?)" takes a whole list; "IN (?, ?, ?)" takes one scalar value per placeholder. LIKE terms accept the legacy wildcard forms ('%?%', '?%', '%?', quoted or not). Values are always bound:
  * one value per "?" placeholder, given as a scalar or as a list (a list for IN is the whole IN list).
  *
  * The caller must give a column allowlist (logical name => SQL column, or a plain list of names). Anything not
@@ -31,7 +31,7 @@ final class ConditionOptionsAdapter
 {
     private const TERM_PATTERN = '/^\s*(?<col>[A-Za-z_][A-Za-z0-9_.]*)\s+(?:(?<null>IS\s+(?:NOT\s+)?NULL)|(?<op>NOT\s+LIKE|LIKE|<>|<=|>=|=|<|>|IN)\s*(?<operand>.+?))\s*$/is';
     private const OPERAND_PATTERN = '/^\'?(?<pre>%?)\?(?<post>%?)\'?$/';
-    private const IN_OPERAND_PATTERN = '/^\(\s*\'?\?\'?\s*\)$/';
+    private const IN_OPERAND_PATTERN = '/^\(\s*\'?\?\'?(?:\s*,\s*\'?\?\'?)*\s*\)$/';
 
     private int $counter = 0;
 
@@ -104,6 +104,10 @@ final class ConditionOptionsAdapter
         // A leading connector ("AND a = ?") leaves an empty first chunk: drop it.
         $first = trim($parts[0]);
         if ('' === $first && isset($parts[1]) && 1 === preg_match('/^(AND|OR)$/i', $parts[1])) {
+            if ('OR' === strtoupper($parts[1])) {
+                // The keys are joined with AND: a leading OR would silently change its meaning.
+                throw new InvalidArgumentException('A leading OR connector is not supported.');
+            }
             array_shift($parts);
             array_shift($parts);
         }
@@ -151,7 +155,23 @@ final class ConditionOptionsAdapter
 
         if ('IN' === $op) {
             if (1 !== preg_match(self::IN_OPERAND_PATTERN, $operand)) {
-                throw new InvalidArgumentException('IN needs a single "(?)" placeholder.');
+                throw new InvalidArgumentException('IN needs a "(?)" or "(?, ?, ...)" operand.');
+            }
+            $placeholders = substr_count($operand, '?');
+            if ($placeholders > 1) {
+                $list = \array_slice($values, $used, $placeholders);
+                if (\count($list) !== $placeholders) {
+                    throw new InvalidArgumentException('IN needs one value per placeholder.');
+                }
+                foreach ($list as $item) {
+                    if (\is_array($item) || \is_object($item) || null === $item) {
+                        throw new InvalidArgumentException('IN needs scalar values.');
+                    }
+                }
+                $used += $placeholders;
+                $qb->setParameter($name, $list, self::arrayType($list));
+
+                return $column.' IN (:'.$name.')';
             }
             if (!\array_key_exists($used, $values) || !\is_array($values[$used]) || [] === $values[$used]) {
                 throw new InvalidArgumentException('IN needs a non-empty array value.');

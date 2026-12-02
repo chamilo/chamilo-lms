@@ -75,6 +75,14 @@ final class ConditionOptionsAdapterTest extends TestCase
         $this->assertSame([2, 3], $this->ids(['where' => ['parent IS NOT NULL' => true]]));
     }
 
+    public function testInWithOnePlaceholderPerValue(): void
+    {
+        $this->assertSame([2, 4], $this->ids(['where' => ['id IN (?, ?)' => [2, 4]]]));
+        $this->assertSame([1, 3], $this->ids(['where' => ['group_type = ? AND name IN ( ?, ?, ? ) ' => [1, 'alpha', 'alphabet', 'beta']]]));
+        $this->assertSame([3], $this->ids(['where' => ['parent = ?' => 1, ' AND name IN (?'.str_repeat(', ?', 1).')' => ['alphabet', 'beta'], 'AND group_type = ?' => 1]]));
+        $this->assertSame([2, 3, 4], $this->ids(['where' => ['id IN (?, ?, ?)' => ['2', '3', '4']]]));
+    }
+
     public function testValuesAreBoundNotSpliced(): void
     {
         $qb = $this->connection->createQueryBuilder()->select('id')->from('g');
@@ -118,6 +126,11 @@ final class ConditionOptionsAdapterTest extends TestCase
             'too few values' => [['where' => ['id = ? AND name = ?' => 1]]],
             'too many values' => [['where' => ['id = ?' => [1, 2]]]],
             'wildcard with equality' => [['where' => ['name = %?' => 'x']]],
+            'IN list with too few values' => [['where' => ['id IN (?, ?)' => [1]]]],
+            'IN list with too many values' => [['where' => ['id IN (?, ?)' => [1, 2, 3]]]],
+            'IN list with a nested array' => [['where' => ['id IN (?, ?)' => [1, [2]]]]],
+            'IN list with a literal' => [['where' => ['id IN (?, 2)' => [1]]]],
+            'leading OR connector' => [['where' => ['id = ?' => 1, ' OR id = ?' => 2]]],
             'IN with scalar' => [['where' => ['id IN (?)' => 1]]],
             'order column outside allowlist' => [['order' => 'secret desc']],
             'order injection' => [['order' => 'id; DROP TABLE g']],

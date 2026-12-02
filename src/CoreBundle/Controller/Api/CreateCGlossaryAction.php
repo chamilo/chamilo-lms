@@ -52,9 +52,9 @@ final class CreateCGlossaryAction extends BaseResourceFileAction
             ->setDescription($description)
         ;
 
-        if (!empty($parentResourceNodeId)) {
-            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
-            $glossary->setParentResourceNode($parentResourceNodeId);
+        $parentNodeId = $this->resolveParentNodeInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em);
+        if (null !== $parentNodeId) {
+            $glossary->setParentResourceNode($parentNodeId);
         }
 
         $glossary->setResourceLinkArray($resourceLinkList);

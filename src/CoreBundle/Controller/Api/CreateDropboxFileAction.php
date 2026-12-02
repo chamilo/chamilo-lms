@@ -30,7 +30,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 #[AsController]
-final class CreateDropboxFileAction
+final class CreateDropboxFileAction extends BaseResourceFileAction
 {
     public function __invoke(
         Request $request,
@@ -77,7 +77,9 @@ final class CreateDropboxFileAction
         }
 
         $parentId = (int) $request->request->get('parentResourceNodeId', 0);
-        if (0 === $parentId) {
+        if (0 !== $parentId) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentId, $em, $course);
+        } else {
             $parentId = $course->getResourceNode()?->getId() ?? 0;
             if (0 === $parentId) {
                 throw new BadRequestHttpException('parentResourceNodeId (categoryId) is required');

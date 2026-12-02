@@ -44198,3 +44198,39 @@ msgstr ""
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr ""
+
+msgid "Enable training follow-up emails"
+msgstr ""
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr ""
+
+msgid "Training follow-up interval (days)"
+msgstr ""
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr ""
+
+msgid "Training follow-up recipients"
+msgstr ""
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr ""
+
+msgid "Training follow-up email subject"
+msgstr ""
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr ""
+
+msgid "Training follow-up email template"
+msgstr ""
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr ""
+
+msgid "Certificate not issued"
+msgstr ""
+
+msgid "Either condition"
+msgstr ""

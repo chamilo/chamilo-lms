@@ -7,6 +7,9 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Entity\ExtraField as EntityExtraField;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use ChamiloSession as Session;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
@@ -1113,60 +1116,53 @@ class TrackingCourseLog
     ): array {
         global $user_ids, $course_code, $export_csv, $session_id;
 
-        $course_code = Database::escape_string($course_code);
-        $tblUser = Database::get_main_table(TABLE_MAIN_USER);
-        $tblUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $accessUrlId = api_get_current_access_url_id();
+        $qb = self::dbalQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.official_code AS col0',
+                'u.lastname AS col1',
+                'u.firstname AS col2',
+                'u.username AS col3'
+            )
+            ->from(Database::get_main_table(TABLE_MAIN_USER), 'u');
 
         // get all users data from a course for sortable with limit
         if (is_array($user_ids)) {
             $user_ids = array_map('intval', $user_ids);
-            $conditionUser = ' WHERE user.id IN ('.implode(',', $user_ids).') ';
+            if (empty($user_ids)) {
+                return [];
+            }
+            $qb->where('u.id IN (:userIds)')->setParameter('userIds', $user_ids, ArrayParameterType::INTEGER);
         } else {
             $user_ids = (int) $user_ids;
-            $conditionUser = " WHERE user.id = $user_ids ";
+            $qb->where('u.id = :userId')->setParameter('userId', $user_ids);
         }
 
-        $urlTable = null;
-        $urlCondition = null;
-        if (api_is_multiple_url_enabled()) {
-            $urlTable = ', '.$tblUrlRelUser.' as url_users';
-            $urlCondition = " AND user.id = url_users.user_id AND access_url_id='$accessUrlId'";
-        }
+        (new AccessUrlReportScope(Container::getAccessUrlUtil()))->applyToUserQuery($qb, 'u');
 
-        $invitedUsersCondition = '';
         if (!$includeInvitedUsers) {
-            $invitedUsersCondition = ' AND user.status != '.INVITEE;
+            $qb->andWhere('u.status <> :inviteeStatus')->setParameter('inviteeStatus', INVITEE);
         }
 
-        $sql = "SELECT  user.id as user_id,
-                    user.official_code  as col0,
-                    user.lastname       as col1,
-                    user.firstname      as col2,
-                    user.username       as col3
-                FROM $tblUser as user $urlTable
-                $conditionUser $urlCondition $invitedUsersCondition";
+        // Only these columns can be sorted on; anything else falls back to the official code, ascending.
+        $sortColumns = [0 => 'u.official_code', 1 => 'u.lastname', 2 => 'u.firstname', 3 => 'u.username'];
+        $orderBy = $sortColumns[(int) $column] ?? $sortColumns[0];
+        $direction = 'DESC' === $direction ? 'DESC' : 'ASC';
 
-        if (!in_array($direction, ['ASC', 'DESC'])) {
-            $direction = 'ASC';
-        }
+        $qb
+            ->orderBy($orderBy, $direction)
+            ->addOrderBy('u.id', 'ASC')
+            ->setFirstResult(max(0, (int) $from))
+            ->setMaxResults(max(0, min(1000, (int) $numberOfItems)));
 
-        $column = (int) $column;
-        $from = (int) $from;
-        $numberOfItems = (int) $numberOfItems;
-
-        $sql .= " ORDER BY col$column $direction ";
-        $sql .= " LIMIT $from,$numberOfItems";
-
-        // TODO(db-neutral): LIMIT offset,count, dynamic ORDER BY and the optional url join are built as raw SQL
-        $res = Database::query($sql);
+        $res = $qb->executeQuery()->fetchAllAssociative();
         $users = [];
 
         $sortByFirstName = api_sort_by_first_name();
         $courseInfo = api_get_course_info($course_code);
         $courseId = $courseInfo['real_id'];
 
-        while ($user = Database::fetch_array($res, 'ASSOC')) {
+        foreach ($res as $user) {
             $user['official_code'] = $user['col0'];
             $user['lastname'] = $user['col1'];
             $user['firstname'] = $user['col2'];
@@ -1517,42 +1513,43 @@ class TrackingCourseLog
         $courseId = (int) $courseId;
         $sessionId = (int) $sessionId;
         $limit = max(1, min(1000, (int) $limit));
-        $sinceDate = Database::escape_string($since->format('Y-m-d H:i:s'));
 
         $courseAccessTable = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
         $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $userCondition = self::buildUserIdCondition($userIds, 'ca.user_id');
 
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query, and UNIX_TIMESTAMP()
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('ca.login_course_date', 'ca.logout_course_date', $maxSeconds);
-        $sql = "SELECT
-                    u.id AS user_id,
-                    u.firstname,
-                    u.lastname,
-                    u.username,
-                    COUNT(ca.course_access_id) AS connection_count,
-                    MIN(ca.login_course_date) AS first_access,
-                    MAX(ca.login_course_date) AS last_access,
-                    SUM(
-                        CASE
-                            WHEN UNIX_TIMESTAMP(ca.logout_course_date) > UNIX_TIMESTAMP(ca.login_course_date)
-                            THEN $durationSql
-                            ELSE 0
-                        END
-                    ) AS total_seconds
-                FROM $courseAccessTable ca
-                INNER JOIN $userTable u
-                    ON u.id = ca.user_id
-                WHERE ca.c_id = $courseId
-                    AND ca.session_id = $sessionId
-                    AND ca.login_course_date >= '$sinceDate'
-                    $userCondition
-                GROUP BY u.id, u.firstname, u.lastname, u.username
-                ORDER BY last_access DESC
-                LIMIT $limit";
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'ca.login_course_date',
+            'ca.logout_course_date',
+            $maxSeconds
+        );
 
-        return self::fetchAllAssoc($sql);
+        $qb = self::dbalQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.firstname',
+                'u.lastname',
+                'u.username',
+                'COUNT(ca.course_access_id) AS connection_count',
+                'MIN(ca.login_course_date) AS first_access',
+                'MAX(ca.login_course_date) AS last_access',
+                'SUM(CASE WHEN ca.logout_course_date > ca.login_course_date THEN '.$durationSql.' ELSE 0 END) AS total_seconds'
+            )
+            ->from($courseAccessTable, 'ca')
+            ->innerJoin('ca', $userTable, 'u', 'u.id = ca.user_id')
+            ->where('ca.c_id = :courseId')
+            ->andWhere('ca.session_id = :sessionId')
+            ->andWhere('ca.login_course_date >= :sinceDate')
+            ->groupBy('u.id', 'u.firstname', 'u.lastname', 'u.username')
+            ->orderBy('last_access', 'DESC')
+            ->setMaxResults($limit)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('sinceDate', $since->format('Y-m-d H:i:s'));
+        self::andUserIdIn($qb, $userIds, 'ca.user_id');
+
+        return self::fetchRows($qb);
     }
 
     /**

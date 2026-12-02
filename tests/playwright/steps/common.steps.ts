@@ -5458,10 +5458,10 @@ Given("I open a native video learning path in {string} mode", async ({ page }, m
   const nodeId = /\/resources\/lp\/(\d+)/.exec(new URL(page.url()).pathname)?.[1]
   expect(nodeId).toBeTruthy()
   const lpId = 999999991
-  const mediaUrl = "/__playwright__/lp-video-resume.mp4"
+  const mediaUrl = "/__playwright__/lp-video-resume.webm"
   const state = { position: 35, active: 101, writes: 0 }
   videoResumeState.set(page, state)
-  const media = fs.readFileSync(path.join(repoRoot, "tests/playwright/fixtures/lp-video-resume.mp4"))
+  const media = fs.readFileSync(path.join(repoRoot, "tests/playwright/fixtures/lp-video-resume.webm"))
   await page.route(`**${mediaUrl}`, async (route) => {
     const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers()["range"] ?? "")
     const start = range ? Number(range[1]) : 0
@@ -5472,7 +5472,7 @@ Given("I open a native video learning path in {string} mode", async ({ page }, m
     }
     await route.fulfill({
       status: range ? 206 : 200,
-      contentType: "video/mp4",
+      contentType: "video/webm",
       headers: {
         "accept-ranges": "bytes",
         "content-length": String(end - start + 1),

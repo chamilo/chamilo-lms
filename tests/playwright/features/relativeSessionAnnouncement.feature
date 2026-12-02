@@ -1,5 +1,6 @@
 @settings-relativeSessionAnnouncement
 Feature: Enrollment-relative session announcements
+  @slow-scenario
   Scenario: Manage a welcome announcement in a duration session
     Given I am a platform administrator
     And I am on "/admin/settings/search_settings?keyword=allow_scheduled_announcements"

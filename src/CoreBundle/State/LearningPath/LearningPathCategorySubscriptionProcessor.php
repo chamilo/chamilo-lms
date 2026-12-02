@@ -23,9 +23,6 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Entity\CLpCategoryRelUser;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
-use DateTime;
-use DateTimeZone;
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -85,7 +82,7 @@ final readonly class LearningPathCategorySubscriptionProcessor implements Proces
             default => throw new BadRequestHttpException('Unsupported learning path category subscription section.'),
         };
 
-        $this->entityManager->persist($category);
+        // No persist($category): it cascades to the resource links and would cancel the removals above.
         $this->entityManager->flush();
     }
 
@@ -385,21 +382,37 @@ final readonly class LearningPathCategorySubscriptionProcessor implements Proces
     }
 
     /**
+     * The class subscriptions of the category in this course/session context are links to the usergroup.
+     *
+     * @return array<int, ResourceLink> usergroup id => link
+     */
+    private function getUserGroupLinks(CLpCategory $category, Course $course, ?Session $session): array
+    {
+        $links = [];
+        foreach ($category->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            $userGroupId = $link->getUserGroup()?->getId();
+            if (!$link instanceof ResourceLink
+                || null === $userGroupId
+                || $link->getCourse()?->getId() !== $course->getId()
+                || $link->getSession()?->getId() !== $session?->getId()
+            ) {
+                continue;
+            }
+            $links[(int) $userGroupId] = $link;
+        }
+
+        return $links;
+    }
+
+    /**
      * @return array<int, int>
      */
     private function getSelectedUserGroupIds(CLpCategory $category, Course $course, ?Session $session): array
     {
-        [$sessionCondition, $parameters, $types] = $this->getUserGroupRelationContext($category, $course, $session);
-        $ids = $this->entityManager->getConnection()->executeQuery(
-            'SELECT usergroup_id FROM c_lp_category_rel_usergroup
-             WHERE c_id = :courseId
-               AND lp_category_id = :categoryId
-               AND '.$sessionCondition,
-            $parameters,
-            $types,
-        )->fetchFirstColumn();
+        $ids = array_keys($this->getUserGroupLinks($category, $course, $session));
+        sort($ids);
 
-        return array_values(array_unique(array_map('intval', $ids)));
+        return $ids;
     }
 
     /**
@@ -411,23 +424,11 @@ final readonly class LearningPathCategorySubscriptionProcessor implements Proces
         ?Session $session,
         array $ids,
     ): void {
-        if ([] === $ids) {
-            return;
+        foreach ($this->getUserGroupLinks($category, $course, $session) as $userGroupId => $link) {
+            if (\in_array($userGroupId, $ids, true)) {
+                $this->entityManager->remove($link);
+            }
         }
-
-        [$sessionCondition, $parameters, $types] = $this->getUserGroupRelationContext($category, $course, $session);
-        $parameters['ids'] = $ids;
-        $types['ids'] = ArrayParameterType::INTEGER;
-
-        $this->entityManager->getConnection()->executeStatement(
-            'DELETE FROM c_lp_category_rel_usergroup
-             WHERE c_id = :courseId
-               AND lp_category_id = :categoryId
-               AND '.$sessionCondition.'
-               AND usergroup_id IN (:ids)',
-            $parameters,
-            $types,
-        );
     }
 
     /**
@@ -439,52 +440,11 @@ final readonly class LearningPathCategorySubscriptionProcessor implements Proces
         ?Session $session,
         array $ids,
     ): void {
-        $connection = $this->entityManager->getConnection();
+        $allowedGroups = $this->getAllowedUserGroups($course);
         foreach ($ids as $userGroupId) {
-            $data = [
-                'lp_category_id' => (int) $category->getIid(),
-                'c_id' => (int) $course->getId(),
-                'usergroup_id' => $userGroupId,
-                'created_at' => new DateTime('now', new DateTimeZone('UTC')),
-            ];
-            $types = [
-                'lp_category_id' => Types::INTEGER,
-                'c_id' => Types::INTEGER,
-                'usergroup_id' => Types::INTEGER,
-                'created_at' => Types::DATETIME_MUTABLE,
-            ];
-            if (null !== $session) {
-                $data['session_id'] = (int) $session->getId();
-                $types['session_id'] = Types::INTEGER;
+            if (isset($allowedGroups[$userGroupId])) {
+                $category->addUserGroupLink($course, $allowedGroups[$userGroupId], $session);
             }
-            $connection->insert('c_lp_category_rel_usergroup', $data, $types);
         }
-    }
-
-    /**
-     * @return array{0: string, 1: array<string, int>, 2: array<string, string>}
-     */
-    private function getUserGroupRelationContext(
-        CLpCategory $category,
-        Course $course,
-        ?Session $session,
-    ): array {
-        $parameters = [
-            'courseId' => (int) $course->getId(),
-            'categoryId' => (int) $category->getIid(),
-        ];
-        $types = [
-            'courseId' => Types::INTEGER,
-            'categoryId' => Types::INTEGER,
-        ];
-
-        if (null === $session) {
-            return ['session_id IS NULL', $parameters, $types];
-        }
-
-        $parameters['sessionId'] = (int) $session->getId();
-        $types['sessionId'] = Types::INTEGER;
-
-        return ['session_id = :sessionId', $parameters, $types];
     }
 }

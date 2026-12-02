@@ -2956,7 +2956,6 @@ class CourseManager
             ->executeQuery();
 
         $course_title_precedent = '';
-        $counter = 0;
         $course_found = false;
         $course_sort = 1;
 
@@ -2970,35 +2969,22 @@ class CourseManager
                     if (!empty($courses['sort'])) {
                         $course_sort = $courses['sort'];
                     }
-                    if (0 == $counter) {
-                        $connection->createQueryBuilder()
-                            ->update($TABLECOURSUSER)
-                            ->set('sort', 'sort + 1')
-                            ->where('user_id = :userId')
-                            ->andWhere('relation_type <> :rrhh')
-                            ->andWhere('user_course_cat = 0')
-                            ->andWhere('sort > :sort')
-                            ->setParameter('userId', $user_id)
-                            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
-                            ->setParameter('sort', (int) $course_sort)
-                            ->executeStatement();
-                        $course_sort++;
-                    } else {
-                        // Not pinned by a test: this branch cannot be reached, the title compared is always the first one
-                        // TODO(db-neutral): left raw, unreachable and untested
-                        $sql = "UPDATE $TABLECOURSUSER SET sort = sort+1
-                                WHERE
-                                    user_id= $user_id AND
-                                    relation_type <> ".COURSE_RELATION_TYPE_RRHH." AND
-                                    user_course_cat = 0 AND
-                                    sort >= $course_sort";
-                        Database::query($sql);
-                    }
+                    $connection->createQueryBuilder()
+                        ->update($TABLECOURSUSER)
+                        ->set('sort', 'sort + 1')
+                        ->where('user_id = :userId')
+                        ->andWhere('relation_type <> :rrhh')
+                        ->andWhere('user_course_cat = 0')
+                        ->andWhere('sort > :sort')
+                        ->setParameter('userId', $user_id)
+                        ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
+                        ->setParameter('sort', (int) $course_sort)
+                        ->executeStatement();
+                    $course_sort++;
                     break;
                 } else {
                     $course_title_precedent = $courses['title'];
                 }
-                $counter++;
             }
 
             // We must register the course in the beginning of the list
@@ -3376,19 +3362,27 @@ class CourseManager
      */
     public static function getCourseCodeFromDirectory($path)
     {
-        $path = Database::escape_string(str_replace('.', '', str_replace('/', '', $path)));
-        // TODO(db-neutral): LIKE BINARY (case-sensitive match)
-        $res = Database::query("SELECT code FROM ".Database::get_main_table(TABLE_MAIN_COURSE)."
-                WHERE directory LIKE BINARY '$path' AND deleted_at IS NULL");
-        if (false === $res) {
+        $path = str_replace('.', '', str_replace('/', '', (string) $path));
+        // The database collation decides whether "=" is case sensitive: the exact comparison is done here.
+        $rows = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('code', 'directory')
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE))
+            ->where('directory = :path')
+            ->andWhere('deleted_at IS NULL')
+            ->setParameter('path', $path)
+            ->executeQuery()
+            ->fetchAllAssociative();
+        $codes = [];
+        foreach ($rows as $row) {
+            if ($path === $row['directory']) {
+                $codes[] = $row['code'];
+            }
+        }
+        if (1 !== count($codes)) {
             return false;
         }
-        if (1 != Database::num_rows($res)) {
-            return false;
-        }
-        $row = Database::fetch_array($res);
 
-        return $row['code'];
+        return $codes[0];
     }
 
     /**
@@ -3739,11 +3733,18 @@ class CourseManager
             foreach ($courses_list as $course_code) {
                 $courseInfo = api_get_course_info($course_code);
                 $courseId = $courseInfo['real_id'];
-                // TODO(db-neutral): INSERT IGNORE
-                $sql = "INSERT IGNORE INTO $tbl_course_rel_user(c_id, user_id, status, relation_type)
-                        VALUES($courseId, $hr_manager_id, ".DRH.", ".COURSE_RELATION_TYPE_RRHH.")";
-                $result = Database::query($sql);
-                if (Database::affected_rows($result)) {
+                // course_rel_user has no unique index, so the existence check is what keeps a repeated course out.
+                if (Database::insertIfAbsent(
+                    'course_rel_user',
+                    [
+                        'c_id' => (int) $courseId,
+                        'user_id' => (int) $hr_manager_id,
+                        'status' => DRH,
+                        'relation_type' => COURSE_RELATION_TYPE_RRHH,
+                        'progress' => 0,
+                    ],
+                    ['c_id', 'user_id', 'relation_type']
+                )) {
                     $affected_rows++;
                 }
             }
@@ -5163,6 +5164,8 @@ class CourseManager
 
     /**
      * Returns the SQL conditions to filter course only visible by the user in the catalogue.
+     * SQL text version, kept only for the raw queries of CoursesAndSessionsCatalog that still concatenate SQL;
+     * use applyCourseVisibilityCondition() otherwise.
      *
      * @param string $courseTableAlias Alias of the course table
      * @param bool   $hideClosed       Whether to hide closed and hidden courses
@@ -5201,6 +5204,48 @@ class CourseManager
         }
 
         return $visibilityCondition;
+    }
+
+    /**
+     * Applies to a DBAL query builder the conditions that keep only the courses visible to the current user in the
+     * catalogue (see getCourseVisibilitySQLCondition()), with bound parameters.
+     *
+     * @param string $courseTableAlias Alias of the course table in the query
+     */
+    public static function applyCourseVisibilityCondition(
+        QueryBuilder $qb,
+        string $courseTableAlias,
+        bool $hideClosed = false,
+        bool $checkHidePrivate = true
+    ): void {
+        if ($checkHidePrivate && 'true' === api_get_setting('catalog.course_catalog_hide_private')) {
+            $qb->andWhere($courseTableAlias.'.visibility <> :catalogRegistered')
+                ->setParameter('catalogRegistered', Course::REGISTERED);
+        }
+        if ($hideClosed) {
+            $qb->andWhere($courseTableAlias.'.visibility NOT IN (:catalogClosedOrHidden)')
+                ->setParameter('catalogClosedOrHidden', [Course::CLOSED, Course::HIDDEN], ArrayParameterType::INTEGER);
+        }
+
+        // Courses with users allowed to see them: only those users see them. An empty list is bound as [''] (no
+        // course has an empty code), which is what the former string condition produced.
+        $currentUserId = api_get_user_id();
+        $restrictedCourses = self::getCatalogCourseList(true);
+        if (!empty($restrictedCourses)) {
+            $allowedCoursesToCurrentUser = self::getCatalogCourseList(true, $currentUserId);
+            $qb->andWhere('('.$courseTableAlias.'.code NOT IN (:catalogRestricted) OR '.$courseTableAlias.'.code IN (:catalogAllowed))')
+                ->setParameter('catalogRestricted', $restrictedCourses, ArrayParameterType::STRING)
+                ->setParameter('catalogAllowed', $allowedCoursesToCurrentUser ?: [''], ArrayParameterType::STRING);
+        }
+
+        // Courses with users denied to see them: hidden for those users only
+        $deniedCourses = self::getCatalogCourseList(false);
+        if (!empty($deniedCourses)) {
+            $notAllowedCoursesToCurrentUser = self::getCatalogCourseList(false, $currentUserId);
+            $qb->andWhere('('.$courseTableAlias.'.code NOT IN (:catalogDenied) OR '.$courseTableAlias.'.code NOT IN (:catalogDeniedToUser))')
+                ->setParameter('catalogDenied', $deniedCourses, ArrayParameterType::STRING)
+                ->setParameter('catalogDeniedToUser', $notAllowedCoursesToCurrentUser ?: [''], ArrayParameterType::STRING);
+        }
     }
 
     /**
@@ -6738,50 +6783,63 @@ class CourseManager
      */
     public static function getCoursesByUserCourseCategory($user_id)
     {
-        $course = Database::get_main_table(TABLE_MAIN_COURSE);
-        $courseRelUser = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $courseRelCategory = Database::get_main_table('course_rel_category');
-        $courseCategory = Database::get_main_table('course_category');
-        $avoidCoursesCondition = CoursesAndSessionsCatalog::getAvoidCourseCondition();
-        $visibilityCondition = self::getCourseVisibilitySQLCondition('course', true);
+        $connection = Database::getManager()->getConnection();
 
         // Secondly we select the courses that are in a category (user_course_cat<>0) and
         // sort these according to the sort of the category
-        $user_id = (int) $user_id;
-        // TODO(db-neutral): SQL fragments built by CoursesAndSessionsCatalog::getAvoidCourseCondition() and
-        // self::getCourseVisibilitySQLCondition(), plus a LIMIT inside a scalar subquery
-        $sql = "SELECT
-                    course.code k,
-                    course.visual_code vc,
-                    course.subscribe subscr,
-                    course.unsubscribe unsubscr,
-                    course.title i,
-                    course.tutor_name t,
-                    (SELECT cc.code
-                     FROM $courseRelCategory crc
-                     INNER JOIN $courseCategory cc ON cc.id = crc.course_category_id
-                     WHERE crc.course_id = course.id
-                     ORDER BY cc.id ASC
-                     LIMIT 1) cat,
-                    course.directory dir,
-                    course_rel_user.status status,
-                    course_rel_user.sort sort,
-                    course_rel_user.user_course_cat user_course_cat
-                FROM $course course, $courseRelUser course_rel_user
-                WHERE
-                    course.id = course_rel_user.c_id AND
-                    course_rel_user.relation_type <> ".COURSE_RELATION_TYPE_RRHH." AND
-                    course_rel_user.user_id = '".$user_id."'
-                    $avoidCoursesCondition
-                    $visibilityCondition";
+        $qb = $connection->createQueryBuilder()
+            ->select(
+                'course.id AS course_id',
+                'course.code AS k',
+                'course.visual_code AS vc',
+                'course.subscribe AS subscr',
+                'course.unsubscribe AS unsubscr',
+                'course.title AS i',
+                'course.tutor_name AS t',
+                'course.directory AS dir',
+                'course_rel_user.status AS status',
+                'course_rel_user.sort AS sort',
+                'course_rel_user.user_course_cat AS user_course_cat'
+            )
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
+            ->innerJoin(
+                'course',
+                Database::get_main_table(TABLE_MAIN_COURSE_USER),
+                'course_rel_user',
+                'course.id = course_rel_user.c_id'
+            )
+            ->where('course_rel_user.relation_type <> :rrhh')
+            ->andWhere('course_rel_user.user_id = :userId')
+            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
+            ->setParameter('userId', (int) $user_id)
+            ->orderBy('course_rel_user.sort', 'ASC');
+        CoursesAndSessionsCatalog::applyAvoidCourseCondition($qb);
+        self::applyCourseVisibilityCondition($qb, 'course', true);
         if (filter_var(api_get_setting('workflows.teacher_defined_student_access_to_course'), FILTER_VALIDATE_BOOLEAN)) {
-            $sql .= ' AND (course_rel_user.status <> '.CourseRelUser::STUDENT.' OR course_rel_user.visibility = 1)';
+            $qb->andWhere('(course_rel_user.status <> :student OR course_rel_user.visibility = 1)')
+                ->setParameter('student', CourseRelUser::STUDENT);
         }
-        $sql .= ' ORDER BY course_rel_user.sort ASC';
+        $rows = $qb->executeQuery()->fetchAllAssociative();
 
-        $result = Database::query($sql);
+        // Code of the first category (lowest id) of each course
+        $firstCategory = [];
+        if (!empty($rows)) {
+            $categoryRows = $connection->createQueryBuilder()
+                ->select('crc.course_id AS course_id', 'cc.code AS code')
+                ->from(Database::get_main_table('course_rel_category'), 'crc')
+                ->innerJoin('crc', Database::get_main_table('course_category'), 'cc', 'cc.id = crc.course_category_id')
+                ->where('crc.course_id IN (:courseIds)')
+                ->orderBy('cc.id', 'ASC')
+                ->setParameter('courseIds', array_map('intval', array_column($rows, 'course_id')), ArrayParameterType::INTEGER)
+                ->executeQuery()
+                ->fetchAllAssociative();
+            foreach ($categoryRows as $categoryRow) {
+                $firstCategory[(int) $categoryRow['course_id']] ??= $categoryRow['code'];
+            }
+        }
+
         $courses = [];
-        while ($row = Database::fetch_array($result, 'ASOC')) {
+        foreach ($rows as $row) {
             $courses[] = [
                 'code' => $row['k'],
                 'visual_code' => $row['vc'],
@@ -6790,7 +6848,7 @@ class CourseManager
                 'status' => $row['status'],
                 'tutor' => $row['t'],
                 'subscribe' => $row['subscr'],
-                'category' => $row['cat'],
+                'category' => $firstCategory[(int) $row['course_id']] ?? null,
                 'unsubscribe' => $row['unsubscr'],
                 'sort' => $row['sort'],
                 'user_course_category' => $row['user_course_cat'],

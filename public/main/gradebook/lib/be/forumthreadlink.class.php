@@ -78,15 +78,15 @@ class ForumThreadLink extends AbstractLink
      */
     public function has_results()
     {
-        $table = Database::get_course_table(TABLE_FORUM_POST);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(q.iid)')
+            ->from(CForumThreadQualify::class, 'q')
+            ->where('IDENTITY(q.thread) = :threadId')
+            ->setParameter('threadId', (int) $this->get_ref_id())
+            ->getQuery()
+            ->getSingleScalarResult();
 
-        // TODO(db-neutral): broken today, the unterminated quote is a SQL syntax error (not migrated, not pinned).
-        $sql = "SELECT count(*) AS number FROM $table
-                WHERE iid = '".$this->get_ref_id();
-        $result = Database::query($sql);
-        $number = Database::fetch_row($result);
-
-        return 0 != $number[0];
+        return 0 !== (int) $count;
     }
 
     /**

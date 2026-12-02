@@ -7,13 +7,13 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
-use Chamilo\CourseBundle\Entity\CLpRelUserGroup;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
@@ -137,17 +137,26 @@ final readonly class LpAdvancedAccessHelper
             ];
         }
 
+        if (!$lp->hasResourceNode()) {
+            return [
+                'restricted' => false,
+                'allowed' => false,
+            ];
+        }
+
+        // The class subscriptions of the learning path are the links of its resource node to a usergroup.
         $qb = $this->entityManager->createQueryBuilder();
         $qb
             ->select('COUNT(DISTINCT relation.id) AS assignmentCount')
             ->addSelect('COUNT(DISTINCT membership.id) AS membershipCount')
-            ->from(CLpRelUserGroup::class, 'relation')
+            ->from(ResourceLink::class, 'relation')
             ->leftJoin('relation.userGroup', 'userGroup')
             ->leftJoin('userGroup.users', 'membership', 'WITH', 'membership.user = :user')
             ->where('relation.course = :course')
-            ->andWhere('relation.lp = :lp')
+            ->andWhere('relation.resourceNode = :node')
+            ->andWhere('relation.userGroup IS NOT NULL')
             ->setParameter('course', (int) $course->getId(), Types::INTEGER)
-            ->setParameter('lp', (int) $lp->getIid(), Types::INTEGER)
+            ->setParameter('node', (int) $lp->getResourceNode()->getId(), Types::INTEGER)
             ->setParameter('user', (int) $user->getId(), Types::INTEGER)
         ;
 

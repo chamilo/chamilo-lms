@@ -484,6 +484,11 @@ class ResourceNode implements Stringable
             $criteria->andWhere(
                 Criteria::expr()->eq('userGroup', $usergroup)
             );
+        } else {
+            // Links to a class only record a subscription: they are never the link of a plain context.
+            $criteria->andWhere(
+                Criteria::expr()->isNull('userGroup')
+            );
         }
 
         if ($group) {

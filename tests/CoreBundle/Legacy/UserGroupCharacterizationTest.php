@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use CourseManager;
@@ -110,9 +111,9 @@ final class UserGroupCharacterizationTest extends KernelTestCase
         $this->group('ug_count_social', Usergroup::SOCIAL_CLASS);
         $this->group('ug_other', Usergroup::NORMAL_CLASS);
 
-        $this->assertEquals(2, $this->model->get_count("title LIKE 'ug\\_count\\_%'"));
-        $this->assertEquals(1, $this->model->get_count("title = 'ug_other'"));
-        $this->assertEquals(0, $this->model->get_count("title = 'ug_never'"));
+        $this->assertEquals(2, $this->model->get_count(new GridFilter('title', 'bw', 'ug\_count\_')));
+        $this->assertEquals(1, $this->model->get_count(new GridFilter('title', 'eq', 'ug_other')));
+        $this->assertEquals(0, $this->model->get_count(new GridFilter('title', 'eq', 'ug_never')));
     }
 
     public function testGetCountWithoutExtraConditionCountsEveryGroup(): void
@@ -175,7 +176,7 @@ final class UserGroupCharacterizationTest extends KernelTestCase
         $this->addCourse($g1, $course);
         $this->addSession($g1, $sessionEntity);
 
-        $where = "u.title LIKE 'ug\\_pg\\_%'";
+        $where = new GridFilter('u.title', 'bw', 'ug\_pg\_');
         $rows = $this->model->getUsergroupsPagination('title', 'asc', 0, 10, $where);
 
         $this->assertCount(2, $rows);
@@ -877,7 +878,7 @@ final class UserGroupCharacterizationTest extends KernelTestCase
 
         $options = [
             'course_id' => $course->getId(),
-            'where' => [' (course_id IS NULL OR course_id != ?) ' => $course->getId()],
+            'where' => [' course_id IS NULL OR course_id <> ? ' => $course->getId()],
         ];
         $titles = array_column($this->model->getUserGroupNotInCourse($options), 'title');
         $this->assertContains('ug_out', $titles);

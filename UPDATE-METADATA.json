@@ -27,7 +27,13 @@
         "public/main/course_copy/recycle_course.php",
         "public/main/course_info/delete_course.php",
         "public/main/course_info/maintenance.php",
+        "public/main/cron/document/index_all_docs.php",
+        "public/main/dropbox/dropbox_class.inc.php",
         "public/main/dropbox/dropbox_download.php",
+        "public/main/dropbox/dropbox_functions.inc.php",
+        "public/main/dropbox/dropbox_init.inc.php",
+        "public/main/dropbox/recover_dropbox_files.php",
+        "public/main/dropbox/update.php",
         "public/main/forum/editpost.php",
         "public/main/forum/editthread.php",
         "public/main/forum/forumqualify.php",
@@ -74,6 +80,7 @@
         "public/main/template/default/agenda/planification.html.twig",
         "public/main/template/default/auth/confirm_session_subscription.html.twig",
         "public/main/template/default/my_space/works_in_session_report.html.twig",
+        "public/main/ticket/tutor_report.lib.php",
         "public/main/upload/upload.php",
         "public/main/upload/upload.scorm.php",
         "public/main/upload/upload_ppt.php",
@@ -81,6 +88,11 @@
         "public/main/wiki/diff.inc.php",
         "public/main/wiki/wiki.inc.php",
         "public/plugin/LtiProvider/src/LtiProviderLegacyContext.php",
+        "public/plugin/MigrationMoodle/src/Loader/FilesForScormScoLoader.php",
+        "public/plugin/MigrationMoodle/src/Loader/ScormScoLoader.php",
+        "public/plugin/MigrationMoodle/src/Task/FilesForScormScoesTask.php",
+        "public/plugin/MigrationMoodle/src/Task/ScormScoesTask.php",
+        "public/plugin/MigrationMoodle/src/Transformer/Property/ScormScoParentLookup.php",
         "public/plugin/Pens/lib/pens_server_test.php",
         "public/plugin/Pens/lib/tests/test_pens_package_handler.php",
         "public/plugin/Pens/lib/tests/test_pens_request.php",
@@ -88,6 +100,8 @@
         "public/plugin/Pens/lib/tests/test_pens_server.php",
         "src/CoreBundle/Controller/Api/CreateBlogAttachmentAction.php",
         "src/CoreBundle/Controller/Api/SurveyQuestionController.php",
-        "src/CoreBundle/State/LpCollectionStateProvider.php"
+        "src/CoreBundle/State/LpCollectionStateProvider.php",
+        "src/CourseBundle/Entity/CLpCategoryRelUserGroup.php",
+        "src/CourseBundle/Entity/CLpRelUserGroup.php"
     ]
 }

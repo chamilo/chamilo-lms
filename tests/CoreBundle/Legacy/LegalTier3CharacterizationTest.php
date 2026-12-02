@@ -166,7 +166,14 @@ final class LegalTier3CharacterizationTest extends KernelTestCase
         $this->legal(self::LANG_A, 1, str_repeat('x', 2100), 0, 1700000300);
         $this->legal(self::LANG_A, 3, '<b>a3</b>', 5, 1700000400);
 
-        $all = LegalManager::get_legal_data(0, 1000, 0);
+        $previousTimezone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+
+        try {
+            $all = LegalManager::get_legal_data(0, 1000, 0);
+        } finally {
+            date_default_timezone_set($previousTimezone);
+        }
         $mine = array_values(array_filter($all, static fn ($r) => str_starts_with((string) $r[1], 'zzz_lgl_')));
 
         $this->assertCount(4, $mine);
@@ -178,12 +185,11 @@ final class LegalTier3CharacterizationTest extends KernelTestCase
         $this->assertSame(get_lang('HTML'), $mine[1][4]);
         $this->assertSame(5, (int) $mine[2][4]);
         $this->assertSame(get_lang('Page Link'), $mine[3][4]);
+        // The date is formatted in UTC by PHP, whatever the MySQL session time zone is.
+        $this->assertSame('2023-11-14 22:16:40', $mine[1][5]);
+        $this->assertSame('2023-11-14 22:16:40', $mine[1]['date']);
         $this->assertSame(
-            $conn->fetchOne('SELECT FROM_UNIXTIME(CAST(? AS UNSIGNED))', [1700000200]),
-            $mine[1][5]
-        );
-        $this->assertSame(
-            ['version', 'language', 'content', 'changes', 'type', 'FROM_UNIXTIME(date)'],
+            ['version', 'language', 'content', 'changes', 'type', 'date'],
             \array_slice(array_keys($mine[1]), 0, 6)
         );
 

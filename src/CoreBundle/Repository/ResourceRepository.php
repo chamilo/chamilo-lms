@@ -445,6 +445,9 @@ abstract class ResourceRepository extends ServiceEntityRepository
             $qb->setParameter('group', $group);
         }
 
+        // A link to a class (usergroup) only records a subscription: it is not a place where the resource lives.
+        $qb->andWhere('links.userGroup IS NULL');
+
         return $qb;
     }
 

@@ -5,6 +5,9 @@ use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use ChamiloSession as Session;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
@@ -208,20 +211,20 @@ class MySpace
         $userId = (int) $userId;
         $courseId = (int) $courseInfo['real_id'];
         $sessionId = (int) $sessionId;
-        $sessionCondition = api_get_session_condition($sessionId);
 
-        $sql = 'SELECT login_course_date, logout_course_date
-                FROM '.$table.'
-                WHERE
-                    user_id = '.$userId.' AND
-                    c_id = '.$courseId.'
-                    '.$sessionCondition.'
-                ORDER BY login_course_date ASC';
-        // TODO(db-neutral): api_get_session_condition() returns a raw SQL fragment
-        $rs = Database::query($sql);
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('login_course_date', 'logout_course_date')
+            ->from($table)
+            ->where('user_id = :userId')
+            ->andWhere('c_id = :courseId')
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->orderBy('login_course_date', 'ASC')
+        ;
+        SessionConditionHelper::applyToDbal($qb, $sessionId);
         $connections = [];
 
-        while ($row = Database::fetch_array($rs)) {
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
             $connections[] = [
                 'login' => $row['login_course_date'],
                 'logout' => $row['logout_course_date'],
@@ -229,201 +232,6 @@ class MySpace
         }
 
         return $connections;
-    }
-
-    /**
-     * @param $user_id
-     * @param $course_list
-     * @param int $session_id
-     *
-     * @return array|bool
-     */
-    public static function get_connections_from_course_list(
-        $user_id,
-        $course_list,
-        $session_id = 0
-    ) {
-        // Database table definitions
-        $tbl_track_course = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        if (empty($course_list)) {
-            return false;
-        }
-
-        // protect data
-        $user_id = (int) $user_id;
-        $session_id = (int) $session_id;
-        $new_course_list = [];
-        foreach ($course_list as $course_item) {
-            $courseInfo = api_get_course_info($course_item['code']);
-            if ($courseInfo) {
-                $courseId = $courseInfo['real_id'];
-                $new_course_list[] = '"'.$courseId.'"';
-            }
-        }
-        $course_list = implode(', ', $new_course_list);
-
-        if (empty($course_list)) {
-            return false;
-        }
-        $sql = 'SELECT login_course_date, logout_course_date, c_id
-                FROM '.$tbl_track_course.'
-                WHERE
-                    user_id = '.$user_id.' AND
-                    c_id IN ('.$course_list.') AND
-                    session_id = '.$session_id.'
-                ORDER BY login_course_date ASC';
-        // TODO(db-neutral): dead code (no caller), left raw
-        $rs = Database::query($sql);
-        $connections = [];
-
-        while ($row = Database::fetch_array($rs)) {
-            $timestamp_login_date = api_strtotime($row['login_course_date'], 'UTC');
-            $timestamp_logout_date = api_strtotime($row['logout_course_date'], 'UTC');
-            $connections[] = [
-                'login' => $timestamp_login_date,
-                'logout' => $timestamp_logout_date,
-                'c_id' => $row['c_id'],
-            ];
-        }
-
-        return $connections;
-    }
-
-
-
-    /**
-     * Get data for courses list in sortable with pagination.
-     *
-     * @return array
-     */
-    public static function get_course_data($from, $number_of_items, $column, $direction)
-    {
-        global $courses, $csv_content, $charset, $session_id;
-
-        // definition database tables
-        $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-
-        $course_data = [];
-        $courses_code = array_keys($courses);
-
-        foreach ($courses_code as &$code) {
-            $code = "'$code'";
-        }
-
-        // get all courses with limit
-        $sql = "SELECT course.code as col1, course.title as col2
-                FROM $tbl_course course
-                WHERE course.code IN (".implode(',', $courses_code).")";
-
-        if (!in_array($direction, ['ASC', 'DESC'])) {
-            $direction = 'ASC';
-        }
-
-        $column = (int) $column;
-        $from = (int) $from;
-        $number_of_items = (int) $number_of_items;
-        $sql .= " ORDER BY col$column $direction ";
-        $sql .= " LIMIT $from,$number_of_items";
-
-        // TODO(db-neutral): dead code (no caller; the whole function is left raw)
-        $res = Database::query($sql);
-        while ($row_course = Database::fetch_row($res)) {
-            $course_code = $row_course[0];
-            $courseInfo = api_get_course_info($course_code);
-            $courseId = $courseInfo['real_id'];
-            $avg_assignments_in_course = $avg_messages_in_course = $nb_students_in_course = $avg_progress_in_course = $avg_score_in_course = $avg_time_spent_in_course = $avg_score_in_exercise = 0;
-
-            // students directly subscribed to the course
-            if (empty($session_id)) {
-                $sql = "SELECT user_id
-                        FROM $tbl_course_user as course_rel_user
-                        WHERE
-                            course_rel_user.status='5' AND
-                            course_rel_user.c_id = '$courseId'";
-            } else {
-                $sql = "SELECT user_id FROM $tbl_session_course_user srcu
-                        WHERE
-                            c_id = '$courseId' AND
-                            session_id = '$session_id' AND
-                            status = ".SessionEntity::STUDENT;
-            }
-            $rs = Database::query($sql);
-            $users = [];
-            while ($row = Database::fetch_array($rs)) {
-                $users[] = $row['user_id'];
-            }
-
-            if (count($users) > 0) {
-                $nb_students_in_course = count($users);
-                $avg_assignments_in_course = Tracking::count_student_assignments($users, $course_code, $session_id);
-                $avg_messages_in_course = Tracking::count_student_messages($users, $course_code, $session_id);
-                $avg_progress_in_course = Tracking::get_avg_student_progress($users, $course_code, [], $session_id);
-                $avg_score_in_course = Tracking::get_avg_student_score($users, $course_code, [], $session_id);
-                $avg_score_in_exercise = Tracking::get_avg_student_exercise_score($users, $course_code, 0, $session_id);
-                $avg_time_spent_in_course = Tracking::get_time_spent_on_the_course(
-                    $users,
-                    $courseInfo['real_id'],
-                    $session_id
-                );
-
-                $avg_progress_in_course = round($avg_progress_in_course / $nb_students_in_course, 2);
-                if (is_numeric($avg_score_in_course)) {
-                    $avg_score_in_course = round($avg_score_in_course / $nb_students_in_course, 2);
-                }
-                $avg_time_spent_in_course = api_time_to_hms($avg_time_spent_in_course / $nb_students_in_course);
-            } else {
-                $avg_time_spent_in_course = null;
-                $avg_progress_in_course = null;
-                $avg_score_in_course = null;
-                $avg_score_in_exercise = null;
-                $avg_messages_in_course = null;
-                $avg_assignments_in_course = null;
-            }
-            $table_row = [];
-            $table_row[] = $row_course[1];
-            $table_row[] = $nb_students_in_course;
-            $table_row[] = $avg_time_spent_in_course;
-            $table_row[] = is_null($avg_progress_in_course) ? '' : $avg_progress_in_course.'%';
-            $table_row[] = is_null($avg_score_in_course) ? '' : $avg_score_in_course.'%';
-            $table_row[] = is_null($avg_score_in_exercise) ? '' : $avg_score_in_exercise.'%';
-            $table_row[] = $avg_messages_in_course;
-            $table_row[] = $avg_assignments_in_course;
-
-            $courseReportingUrl = api_get_path(WEB_PATH).'resources/course-reporting/?'.http_build_query([
-                'cid' => (int) $courseInfo['real_id'],
-                'sid' => (int) $session_id,
-                'gid' => 0,
-            ]);
-            $table_row[] = '<center><a href="'.$courseReportingUrl.'">
-                             '.Display::getMdiIcon('fast-forward-outline', 'ch-tool-icon', null, 22, get_lang('Details')).'
-                             </a>
-                            </center>';
-
-            $scoreInCourse = null;
-            if (null !== $avg_score_in_course) {
-                if (is_numeric($avg_score_in_course)) {
-                    $scoreInCourse = $avg_score_in_course.'%';
-                } else {
-                    $scoreInCourse = $avg_score_in_course;
-                }
-            }
-
-            $csv_content[] = [
-                api_html_entity_decode($row_course[1], ENT_QUOTES, $charset),
-                $nb_students_in_course,
-                $avg_time_spent_in_course,
-                is_null($avg_progress_in_course) ? null : $avg_progress_in_course.'%',
-                $scoreInCourse,
-                is_null($avg_score_in_exercise) ? null : $avg_score_in_exercise.'%',
-                $avg_messages_in_course,
-                $avg_assignments_in_course,
-            ];
-            $course_data[] = $table_row;
-        }
-
-        return $course_data;
     }
 
     /**
@@ -551,7 +359,6 @@ class MySpace
      */
     public static function check_all_usernames($users, $course_list, $id_session)
     {
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
         $usernames = [];
         $new_users = [];
         foreach ($users as $index => $user) {
@@ -569,11 +376,8 @@ class MySpace
                 } else {
                     $is_session_avail = self::user_available_in_session($user['UserName'], $course_list, $id_session);
                     if (0 == $is_session_avail) {
-                        $user_name = $user['UserName'];
-                        $sql_select = "SELECT user_id FROM $table_user WHERE username ='$user_name' ";
-                        // TODO(db-neutral): broken today (Unknown column 'user_id': the user table has 'id'; the username is also unescaped), left raw
-                        $rs = Database::query($sql_select);
-                        $user['create'] = Database::result($rs, 0, 0);
+                        $existingUser = Container::getUserRepository()->findOneBy(['username' => $user['UserName']]);
+                        $user['create'] = $existingUser->getId();
                     } else {
                         $user['create'] = $is_session_avail;
                     }
@@ -877,28 +681,30 @@ class MySpace
             $courseId = (int) $course_info['real_id'];
             $end_date = self::add_day_to($end_date);
 
-            $start_date = Database::escape_string($start_date);
-            $end_date = Database::escape_string($end_date);
-            $sessionCondition = api_get_session_condition($sessionId);
-            $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-            $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-            $sql = "SELECT
-                        login_course_date,
-                        logout_course_date,
-                        $durationSql duration,
-                        user_ip
-                    FROM $table
-                    WHERE
-                        user_id = $user_id AND
-                        c_id = $courseId AND
-                        login_course_date BETWEEN '$start_date' AND '$end_date' AND
-                        logout_course_date BETWEEN '$start_date' AND '$end_date'
-                        $sessionCondition
-                    ORDER BY login_course_date ASC";
-            // TODO(db-neutral): api_get_session_condition() and SessionTimeLimit::sqlForSeconds() return raw SQL fragments
-            $rs = Database::query($sql);
+            $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+            $connection = Database::getManager()->getConnection();
+            $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+                ReportSqlDialect::fromConnection($connection),
+                'login_course_date',
+                'logout_course_date',
+                $maxSeconds
+            );
+            $qb = $connection->createQueryBuilder()
+                ->select('login_course_date', 'logout_course_date', $durationSql.' AS duration', 'user_ip')
+                ->from($table)
+                ->where('user_id = :userId')
+                ->andWhere('c_id = :courseId')
+                ->andWhere('login_course_date BETWEEN :startDate AND :endDate')
+                ->andWhere('logout_course_date BETWEEN :startDate AND :endDate')
+                ->setParameter('userId', $user_id)
+                ->setParameter('courseId', $courseId)
+                ->setParameter('startDate', (string) $start_date)
+                ->setParameter('endDate', (string) $end_date)
+                ->orderBy('login_course_date', 'ASC')
+            ;
+            SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
 
-            while ($row = Database::fetch_array($rs)) {
+            foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
                 $item = [
                     'login' => $row['login_course_date'],
                     'logout' => $row['logout_course_date'],
@@ -928,48 +734,76 @@ class MySpace
         $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
         $result = [];
         if (!empty($course_info)) {
-            $stringStartDate = '';
-            $stringEndDate = '';
-            if (null != $start_date && null != $end_date) {
-                $end_date = self::add_day_to($end_date);
-
-                $start_date = Database::escape_string($start_date);
-                $end_date = Database::escape_string($end_date);
-
-                $stringStartDate = "AND login_course_date BETWEEN '$start_date' AND '$end_date'";
-                $stringEndDate = "AND logout_course_date BETWEEN '$start_date' AND '$end_date'";
-            }
             $user_id = (int) $user_id;
             $courseId = (int) $course_info['real_id'];
-            $sessionCondition = api_get_session_condition($sessionId);
-            $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-            $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-            $sql = "SELECT
-                SEC_TO_TIME(AVG($durationSql)) as avrg,
-                SEC_TO_TIME(SUM($durationSql)) as total,
-                count(user_id) as times
-                FROM $table
-                WHERE
-                    user_id = $user_id AND
-                    c_id = $courseId $stringStartDate $stringEndDate
-                    $sessionCondition
-                ORDER BY login_course_date ASC";
+            $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+            $connection = Database::getManager()->getConnection();
+            $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+                ReportSqlDialect::fromConnection($connection),
+                'login_course_date',
+                'logout_course_date',
+                $maxSeconds
+            );
+            $qb = $connection->createQueryBuilder()
+                ->select(
+                    'SUM('.$durationSql.') AS total_seconds',
+                    'COUNT('.$durationSql.') AS timed',
+                    'COUNT(user_id) AS times'
+                )
+                ->from($table)
+                ->where('user_id = :userId')
+                ->andWhere('c_id = :courseId')
+                ->setParameter('userId', $user_id)
+                ->setParameter('courseId', $courseId)
+            ;
+            if (null != $start_date && null != $end_date) {
+                $end_date = self::add_day_to($end_date);
+                $qb->andWhere('login_course_date BETWEEN :startDate AND :endDate')
+                    ->andWhere('logout_course_date BETWEEN :startDate AND :endDate')
+                    ->setParameter('startDate', (string) $start_date)
+                    ->setParameter('endDate', (string) $end_date)
+                ;
+            }
+            SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
 
-            // TODO(db-neutral): SEC_TO_TIME(), api_get_session_condition() and SessionTimeLimit::sqlForSeconds() return raw SQL
-            $rs = Database::query($sql);
-            if ($row = Database::fetch_array($rs)) {
-                $foo_avg = $row['avrg'];
-                $foo_total = $row['total'];
-                $foo_times = $row['times'];
+            $row = $qb->executeQuery()->fetchAssociative();
+            if (false !== $row) {
+                $timed = (int) $row['timed'];
+                $total = null === $row['total_seconds'] ? null : (int) $row['total_seconds'];
+                $average = null;
+                if ($timed > 0 && null !== $total) {
+                    // AVG() in ten-thousandths of a second, truncated like SEC_TO_TIME(AVG()) does
+                    $average = intdiv($total * 10000, $timed);
+                }
                 $result = [
-                'avg' => $foo_avg,
-                'total' => $foo_total,
-                'times' => $foo_times,
-            ];
+                    'avg' => self::secondsToTime($average, 4),
+                    'total' => self::secondsToTime($total, 0),
+                    'times' => (int) $row['times'],
+                ];
             }
         }
 
         return $result;
+    }
+
+    /**
+     * Same text as MySQL's SEC_TO_TIME(): HH:MM:SS (hours may exceed 99), saturating at 838:59:59.
+     * $value is in units of 10^-$decimals seconds; the fraction is printed when $decimals > 0.
+     */
+    private static function secondsToTime(?int $value, int $decimals): ?string
+    {
+        if (null === $value) {
+            return null;
+        }
+        $scale = 10 ** $decimals;
+        $value = min($value, 3020399 * $scale + $scale - 1);
+        $seconds = intdiv($value, $scale);
+        $time = sprintf('%02d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+        if ($decimals > 0) {
+            $time .= '.'.str_pad((string) ($value % $scale), $decimals, '0', STR_PAD_LEFT);
+        }
+
+        return $time;
     }
 
     public static function add_day_to($end_date)

@@ -63,4 +63,13 @@ final readonly class SessionTimeLimit
             max(0, $seconds),
         );
     }
+
+    /**
+     * Same capped duration as sqlForSeconds(), built from the expressions of the platform-aware dialect.
+     * The columns are validated by ReportSqlDialect; $seconds is cast to a non-negative integer.
+     */
+    public static function sqlForSecondsWithDialect(ReportSqlDialect $dialect, string $start, string $end, int $seconds): string
+    {
+        return $dialect->clamp($dialect->secondsBetween($start, $end), 0, max(0, $seconds));
+    }
 }

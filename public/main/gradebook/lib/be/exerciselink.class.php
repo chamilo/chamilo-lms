@@ -4,9 +4,15 @@
 
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\HotPotatoesAttempt;
+use Chamilo\CoreBundle\Entity\HotPotatoesAttemptReview;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
+use Doctrine\DBAL\ArrayParameterType;
 
 /**
  * Class ExerciseLink
@@ -58,6 +64,10 @@ class ExerciseLink extends AbstractLink
             $session_condition = api_get_session_condition($sessionId, true, true);
         }
 
+        if (1 == $this->is_hp || $getOnlyHotPotatoes) {
+            return $this->getHotPotatoesLinks((int) $sessionId);
+        }
+
         // @todo
         $uploadPath = null;
         $repo = Container::getQuizRepository();
@@ -101,27 +111,35 @@ class ExerciseLink extends AbstractLink
      */
     public function has_results()
     {
+        if (1 == $this->is_hp) {
+            return [] !== $this->getHotPotatoesScoreRows(
+                (int) $this->get_ref_id(),
+                (int) $this->get_session_id(),
+                0
+            );
+        }
+
         $tbl_stats = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
         $sessionId = $this->get_session_id();
         $course_id = ($this->getCourseId());
-        $sessionCondition = api_get_session_condition($sessionId);
 
-        // TODO(db-neutral): SQL fragment built by api_get_session_condition()
-        $sql = "SELECT count(exe_id) AS number
-                FROM $tbl_stats
-                WHERE
-                    c_id = $course_id AND
-                    exe_exo_id = ".$this->get_ref_id()."
-                    $sessionCondition
-                    ";
-        $result = Database::query($sql);
-        $number = Database::fetch_row($result);
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('count(exe_id) AS number')
+            ->from($tbl_stats)
+            ->where('c_id = :course_id')
+            ->andWhere('exe_exo_id = :exercise_id')
+            ->setParameter('course_id', $course_id)
+            ->setParameter('exercise_id', (int) $this->get_ref_id());
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
+        $number = Database::fetch_row($qb->executeQuery());
 
         return 0 != $number[0];
     }
 
     /**
      * Get the score of this exercise. Only the first attempts are taken into account.
+     * For a Hot Potatoes link (1 == $this->is_hp) the score is the highest current teacher-reviewed score
+     * (percentage, weight 100) of the attempts of the document, see calcHotPotatoesScore().
      *
      * @param int    $studentId (default: all students who have results then the average is returned)
      * @param string $type
@@ -181,8 +199,6 @@ class ExerciseLink extends AbstractLink
         }
 
         $tblStats = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $tblHp = Database::get_main_table(TABLE_STATISTIC_TRACK_E_HOTPOTATOES);
-        $tblDoc = Database::get_course_table(TABLE_DOCUMENT);
 
         /* the following query should be similar (in conditions) to the one used
         in exercise/exercise.php, look for note-query-exe-results marker*/
@@ -194,6 +210,10 @@ class ExerciseLink extends AbstractLink
 
         if (empty($exerciseId)) {
             return null;
+        }
+
+        if (1 == $this->is_hp) {
+            return $this->calcHotPotatoesScore($exerciseId, (int) $sessionId, $studentId, $type);
         }
 
         $completionTrackingIds = $this->getConfiguredCompletionTrackingIds($courseId, $exerciseId);
@@ -219,96 +239,81 @@ class ExerciseLink extends AbstractLink
         $exercise = new Exercise($courseId);
         $exercise->read($exerciseId);
 
-        if (!$this->is_hp) {
-            if (!empty($completionTrackingIds)) {
-                $trackingIdList = implode(', ', array_map('intval', $completionTrackingIds));
-                $sessionCondition = $sessionId > 0
-                    ? 'session_id = '.(int) $sessionId
-                    : '(session_id IS NULL OR session_id = 0)';
-                $sql = "SELECT * FROM $tblStats
-                        WHERE
-                            exe_exo_id IN ($trackingIdList) AND
-                            status <> 'incomplete' AND
-                            c_id = $courseId AND
-                            $sessionCondition
-                        ";
-            } elseif (false == $exercise->exercise_was_added_in_lp) {
-                $sessionCondition = api_get_session_condition($sessionId);
-                $sql = "SELECT * FROM $tblStats
-                        WHERE
-                            exe_exo_id = $exerciseId AND
-                            orig_lp_id = 0 AND
-                            orig_lp_item_id = 0 AND
-                            status <> 'incomplete' AND
-                            c_id = $courseId
-                            $sessionCondition
-                        ";
-            } else {
-                $lpCondition = null;
-                if (!empty($exercise->lpList)) {
-                    //$lpId = $exercise->getLpBySession($sessionId);
-                    $lpList = [];
-                    foreach ($exercise->lpList as $lpData) {
-                        if ($this->checkBaseExercises) {
-                            if (0 === (int) ($lpData['session_id'] ?? 0)) {
-                                $lpList[] = $lpData['lp_id'];
-                            }
-                        } else {
-                            if (in_array('session_id', $lpData) && (int) $lpData['session_id'] == $sessionId) {
-                                $lpList[] = $lpData['lp_id'];
-                            }
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from($tblStats)
+            ->where("status <> 'incomplete'")
+            ->andWhere('c_id = :course_id')
+            ->setParameter('course_id', (int) $courseId);
+        if (!empty($completionTrackingIds)) {
+            $qb->andWhere('exe_exo_id IN (:tracking_ids)')
+                ->setParameter('tracking_ids', array_map('intval', $completionTrackingIds), ArrayParameterType::INTEGER);
+            SessionConditionHelper::applyToDbal($qb, $sessionId > 0 ? (int) $sessionId : 0);
+        } elseif (false == $exercise->exercise_was_added_in_lp) {
+            $qb->andWhere('exe_exo_id = :exercise_id')
+                ->andWhere('orig_lp_id = 0')
+                ->andWhere('orig_lp_item_id = 0')
+                ->setParameter('exercise_id', $exerciseId);
+            SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
+        } else {
+            $lpCondition = null;
+            if (!empty($exercise->lpList)) {
+                //$lpId = $exercise->getLpBySession($sessionId);
+                $lpList = [];
+                foreach ($exercise->lpList as $lpData) {
+                    if ($this->checkBaseExercises) {
+                        if (0 === (int) ($lpData['session_id'] ?? 0)) {
+                            $lpList[] = $lpData['lp_id'];
+                        }
+                    } else {
+                        if (in_array('session_id', $lpData) && (int) $lpData['session_id'] == $sessionId) {
+                            $lpList[] = $lpData['lp_id'];
                         }
                     }
-
-                    if (empty($lpList) && !empty($sessionId)) {
-                        // Check also if an LP was added in the base course.
-                        foreach ($exercise->lpList as $lpData) {
-                            if (0 === (int) ($lpData['session_id'] ?? 0)) {
-                                $lpList[] = $lpData['lp_id'];
-                            }
-                        }
-                    }
-
-                    $lpCondition = ' (orig_lp_id = 0 OR (orig_lp_id IN ("'.implode('", "', $lpList).'"))) AND ';
                 }
 
-                $sql = "SELECT *
-                        FROM $tblStats
-                        WHERE
-                            exe_exo_id = $exerciseId AND
-                            $lpCondition
-                            status <> 'incomplete' AND
-                            session_id = $sessionId AND
-                            c_id = $courseId ";
+                if (empty($lpList) && !empty($sessionId)) {
+                    // Check also if an LP was added in the base course.
+                    foreach ($exercise->lpList as $lpData) {
+                        if (0 === (int) ($lpData['session_id'] ?? 0)) {
+                            $lpList[] = $lpData['lp_id'];
+                        }
+                    }
+                }
+
+                // Legacy compared against the quoted ids: a non numeric id is the same as 0 for the column.
+                $lpIds = array_map('intval', $lpList);
+                if (empty($lpIds)) {
+                    $qb->andWhere('orig_lp_id = 0');
+                } else {
+                    $qb->andWhere('(orig_lp_id = 0 OR orig_lp_id IN (:lp_ids))')
+                        ->setParameter('lp_ids', $lpIds, ArrayParameterType::INTEGER);
+                }
             }
 
-            if (!empty($studentId) && 'ranking' !== $type) {
-                $sql .= " AND exe_user_id = $studentId ";
-            }
-            if (!empty($completionTrackingIds)) {
-                $sql .= ' ORDER BY CASE WHEN max_score > 0 THEN score / max_score ELSE 0 END DESC, exe_id DESC';
-            } else {
-                $sql .= ' ORDER BY exe_id DESC';
-            }
-        } else {
-            $sql = "SELECT * FROM $tblHp hp
-                    INNER JOIN $tblDoc doc
-                    ON (hp.title = doc.path)
-                    WHERE doc.iid = $exerciseId";
-
-            if (!empty($studentId)) {
-                $sql .= " AND hp.exe_user_id = $studentId ";
-            }
+            $qb->andWhere('exe_exo_id = :exercise_id')
+                ->andWhere('session_id = :session_id')
+                ->setParameter('exercise_id', $exerciseId)
+                ->setParameter('session_id', (int) $sessionId);
         }
 
-        // TODO(db-neutral): $sql is assembled from api_get_session_condition() fragments, an IN list of
-        // learning path ids and a hotpotatoes join, then run twice
-        $scores = Database::query($sql);
+        if (!empty($studentId) && 'ranking' !== $type) {
+            $qb->andWhere('exe_user_id = :student_id')->setParameter('student_id', $studentId);
+        }
+        if (!empty($completionTrackingIds)) {
+            $qb->orderBy('CASE WHEN max_score > 0 THEN score / max_score ELSE 0 END', 'DESC')
+                ->addOrderBy('exe_id', 'DESC');
+        } else {
+            $qb->orderBy('exe_id', 'DESC');
+        }
+
+        $runQuery = static fn () => $qb->executeQuery();
+        $scores = $runQuery();
 
         if (isset($studentId) && empty($type)) {
             // for 1 student
             if ($data = Database::fetch_assoc($scores)) {
-                $attempts = Database::query($sql);
+                $attempts = $runQuery();
                 $counter = 0;
                 while ($attempt = Database::fetch_array($attempts)) {
                     $counter++;
@@ -445,6 +450,19 @@ class ExerciseLink extends AbstractLink
         $path = (string) ($data['path'] ?? '');
         $course = api_get_course_entity($courseId);
         $courseNodeId = (int) ($course?->getResourceNode()?->getId() ?? 0);
+
+        if (1 == $this->is_hp) {
+            // A Hot Potatoes document opens in its player.
+            return $courseNodeId > 0 && $exerciseId > 0
+                ? '/resources/exercise/'.$courseNodeId.'/hotpotatoes/'.$exerciseId.'?'.http_build_query([
+                    'cid' => $courseId,
+                    'sid' => $sessionId,
+                    'gid' => (int) api_get_group_id(),
+                    'gradebook' => 'view',
+                    'origin' => 'gradebook',
+                ])
+                : '';
+        }
 
         if ($courseNodeId > 0 && $exerciseId > 0) {
             $lpList = Exercise::getLpListFromExercise($exerciseId, $courseId);
@@ -584,14 +602,6 @@ class ExerciseLink extends AbstractLink
         return 'exercise';
     }
 
-    /**
-     * @param bool $hp
-     */
-    public function setHp($hp)
-    {
-        $this->hp = $hp;
-    }
-
     public function getBestScore()
     {
         return $this->getStats('best');
@@ -699,6 +709,150 @@ class ExerciseLink extends AbstractLink
     }
 
     /**
+     * Hot Potatoes documents the teacher can link in the course (and the session when there is one).
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    private function getHotPotatoesLinks(int $sessionId): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT d')
+            ->from(CDocument::class, 'd')
+            ->innerJoin('d.resourceNode', 'node')
+            ->innerJoin('node.resourceLinks', 'link')
+            ->where('IDENTITY(link.course) = :course_id')
+            ->andWhere('link.deletedAt IS NULL')
+            ->andWhere('link.group IS NULL')
+            ->orderBy('d.title', 'ASC')
+            ->addOrderBy('d.iid', 'ASC')
+            ->setParameter('course_id', (int) $this->getCourseId());
+        if ($sessionId > 0) {
+            $qb->andWhere('(IDENTITY(link.session) = :session_id OR link.session IS NULL)')
+                ->setParameter('session_id', $sessionId);
+        } else {
+            $qb->andWhere('link.session IS NULL');
+        }
+
+        $links = [];
+        foreach ($qb->getQuery()->getResult() as $document) {
+            if ($document instanceof CDocument && HotPotatoesArchiveService::isHotPotatoesDocument($document)) {
+                $links[] = [(int) $document->getIid(), $document->getTitle()];
+            }
+        }
+
+        return $links;
+    }
+
+    /**
+     * The CURRENT score of every reviewed attempt of a Hot Potatoes document: the newest review of the attempt
+     * (an amended score is a new review row). An attempt without review has no score and is not returned.
+     * Best score first, then the latest attempt.
+     *
+     * @return list<array{attempt_id: int, user_id: int, completed_at: ?DateTimeInterface, score: int}>
+     */
+    private function getHotPotatoesScoreRows(int $documentId, int $sessionId, int $studentId): array
+    {
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select('a.id AS attempt_id', 'a.userId AS user_id', 'a.completedAt AS completed_at', 'r.scorePercent AS score')
+            ->from(HotPotatoesAttempt::class, 'a')
+            ->innerJoin(HotPotatoesAttemptReview::class, 'r', 'WITH', 'r.attemptId = a.id')
+            ->where('a.documentId = :document_id')
+            ->andWhere('a.courseId = :course_id')
+            ->andWhere(
+                'r.id = (SELECT MAX(r2.id) FROM '.HotPotatoesAttemptReview::class.' r2 WHERE r2.attemptId = a.id)'
+            )
+            ->setParameter('document_id', $documentId)
+            ->setParameter('course_id', (int) $this->getCourseId())
+            ->orderBy('r.scorePercent', 'DESC')
+            ->addOrderBy('a.id', 'DESC');
+        SessionConditionHelper::applyToOrm($qb, $sessionId, false, 'a.sessionId');
+        if ($studentId > 0) {
+            $qb->andWhere('a.userId = :student_id')->setParameter('student_id', $studentId);
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'attempt_id' => (int) $row['attempt_id'],
+                'user_id' => (int) $row['user_id'],
+                'completed_at' => $row['completed_at'],
+                'score' => (int) $row['score'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * Score of a Hot Potatoes link: the HIGHEST current teacher-reviewed score_percent of the attempts, out of 100.
+     * Same shapes as the quiz branch of calc_score().
+     *
+     * @return array|null
+     */
+    private function calcHotPotatoesScore(int $documentId, int $sessionId, int $studentId, ?string $type)
+    {
+        $rows = $this->getHotPotatoesScoreRows($documentId, $sessionId, 'ranking' !== $type ? $studentId : 0);
+        $weight = 100;
+
+        if (empty($type)) {
+            // one student (or the best row of everybody when there is none): best score, weight, date, attempts
+            if ([] === $rows) {
+                return null;
+            }
+            $date = $rows[0]['completed_at'];
+
+            return [
+                $rows[0]['score'],
+                $weight,
+                $date instanceof DateTimeInterface ? $date->format('Y-m-d H:i:s') : null,
+                count($rows),
+            ];
+        }
+
+        $studentList = $this->getStudentList();
+        $studentIdList = [];
+        if (!empty($studentList)) {
+            $studentIdList = array_column($studentList, 'user_id');
+        }
+        $students = [];
+        $bestResult = 0;
+        $sum = 0;
+        $sumResult = 0;
+        foreach ($rows as $row) {
+            // The first row of a user is its best one. Only users of the current student list count.
+            if (!empty($studentIdList) && !in_array($row['user_id'], $studentIdList)) {
+                continue;
+            }
+            if (isset($students[$row['user_id']])) {
+                continue;
+            }
+            $students[$row['user_id']] = $row['score'];
+            $bestResult = max($bestResult, $row['score']);
+            $sum += $row['score'] / $weight;
+            $sumResult += $row['score'];
+        }
+
+        if ([] === $students) {
+            return null;
+        }
+
+        switch ($type) {
+            case 'best':
+                return [$bestResult, $weight];
+            case 'average':
+                $count = count($studentList);
+                if (empty($count)) {
+                    return [0, $weight];
+                }
+
+                return [$sumResult / $count, $weight];
+            case 'ranking':
+                return AbstractLink::getCurrentUserRanking($studentId, $students);
+            default:
+                return [$sum, count($students)];
+        }
+    }
+
+    /**
      * Lazy load function to get the database contents of this exercise.
      */
     public function get_exercise_data()
@@ -707,19 +861,15 @@ class ExerciseLink extends AbstractLink
 
         if (empty($this->exercise_data)) {
             if (1 == $this->is_hp) {
-                /*$sql = "SELECT * FROM $table ex
-                    INNER JOIN $tableItemProperty ip
-                    ON (ip.ref = ex.id AND ip.c_id = ex.c_id)
-                    WHERE
-                        ip.c_id = $this->course_id AND
-                        ex.c_id = $this->course_id AND
-                        ip.ref = $exerciseId AND
-                        ip.tool = '".TOOL_DOCUMENT."' AND
-                        ex.path LIKE '%htm%' AND
-                        ex.path LIKE '%HotPotatoes_files%' AND
-                        ip.visibility = 1";
-                $result = Database::query($sql);
-                $this->exercise_data = Database::fetch_array($result);*/
+                // The document of a Hot Potatoes link: a CDocument (resource) holding the archive.
+                $document = Container::getEntityManager()->getRepository(CDocument::class)->find((int) $exerciseId);
+                $this->exercise_data = $document instanceof CDocument && HotPotatoesArchiveService::isHotPotatoesDocument($document)
+                    ? [
+                        'iid' => (int) $document->getIid(),
+                        'title' => $document->getTitle(),
+                        'description' => $document->getComment(),
+                    ]
+                    : false;
             } else {
                 // The legacy "try with iid, then with id" fallback ran the same iid query twice.
                 $row = Container::getEntityManager()->createQueryBuilder()

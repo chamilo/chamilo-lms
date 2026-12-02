@@ -4,6 +4,7 @@
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Message;
@@ -16,7 +17,13 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
+use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Query\QueryBuilder;
+use Doctrine\ORM\QueryBuilder as OrmQueryBuilder;
 
 /**
  * This class provides some functions for statistics.
@@ -262,50 +269,48 @@ class Statistics
      */
     public static function getNumberOfActivities(mixed $courseId = 0, ?int $sessionId = 0): int
     {
-        // Database table definitions
-        $track_e_default = Database::get_main_table(TABLE_STATISTIC_TRACK_E_DEFAULT);
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $accessUrlUtil = Container::getAccessUrlUtil();
         if (is_array($courseId)) {
             // Usually when no param is given, we get an empty array from SortableTable
             $courseId = 0;
         }
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT count(default_id) AS total_number_of_items
-                    FROM $track_e_default, $table_user user, $access_url_rel_user_table url
-                    WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        default_user_id = user.id AND
-                        user.id = url.user_id AND
-                        access_url_id = $urlId";
-        } else {
-            $sql = "SELECT count(default_id) AS total_number_of_items
-                    FROM $track_e_default, $table_user user
-                    WHERE user.active <> ".USER_SOFT_DELETED." AND default_user_id = user.id ";
+        $keyword = isset($_GET['keyword']) ? trim($_GET['keyword']) : null;
+        $qb = self::getActivitiesQueryBuilder((int) $courseId, (int) $sessionId, $keyword)
+            ->select('COUNT(t.default_id) AS total_number_of_items');
+
+        return (int) $qb->executeQuery()->fetchOne();
+    }
+
+    /**
+     * Base query of the activity log: the track_e_default rows of the non-deleted users (of the current access URL
+     * on a multi-URL platform), optionally restricted to a course (and its session) and to a keyword.
+     *
+     * @param string|null $keyword null or '' = no keyword filter
+     */
+    private static function getActivitiesQueryBuilder(int $courseId, int $sessionId, ?string $keyword): QueryBuilder
+    {
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->from(TABLE_STATISTIC_TRACK_E_DEFAULT, 't')
+            ->innerJoin('t', TABLE_MAIN_USER, 'u', 'u.id = t.default_user_id')
+            ->where('u.active <> :soft_deleted')
+            ->setParameter('soft_deleted', (int) USER_SOFT_DELETED)
+        ;
+        self::getAccessUrlReportScope()->applyToUserQuery($qb, 'u');
+
+        if (null !== $keyword && '' !== $keyword) {
+            $qb
+                ->andWhere('(u.username LIKE :keyword OR t.default_event_type LIKE :keyword
+                    OR t.default_value_type LIKE :keyword OR t.default_value LIKE :keyword)')
+                ->setParameter('keyword', '%'.$keyword.'%')
+            ;
         }
 
         if (!empty($courseId)) {
-            $courseId = (int) $courseId;
-            $sql .= " AND c_id = $courseId";
-            $sql .= api_get_session_condition($sessionId);
+            $qb->andWhere('t.c_id = :course_id')->setParameter('course_id', $courseId);
+            SessionConditionHelper::applyToDbal($qb, $sessionId, false, 't.session_id');
         }
 
-        if (isset($_GET['keyword'])) {
-            $keyword = Database::escape_string(trim($_GET['keyword']));
-            $sql .= " AND (
-                        user.username LIKE '%".$keyword."%' OR
-                        default_event_type LIKE '%".$keyword."%' OR
-                        default_value_type LIKE '%".$keyword."%' OR
-                        default_value LIKE '%".$keyword."%') ";
-        }
-        // TODO(db-neutral): api_get_session_condition() SQL fragment spliced into the query
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        return $obj->total_number_of_items;
+        return $qb;
     }
 
     /**
@@ -330,9 +335,6 @@ class Statistics
         ?int $sessionId = 0
     ): array
     {
-        $track_e_default = Database::get_main_table(TABLE_STATISTIC_TRACK_E_DEFAULT);
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $direction = strtoupper($direction);
         if (is_array($courseId)) {
             // Usually when no param is given, we get an empty array from SortableTable
@@ -343,67 +345,42 @@ class Statistics
             $direction = 'DESC';
         }
 
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        // Sort columns of the SortableTable (col0..col7); anything else keeps the default order.
+        $sortColumns = [
+            0 => 't.default_event_type',
+            1 => 't.default_value_type',
+            2 => 't.default_value',
+            3 => 't.c_id',
+            4 => 't.session_id',
+            5 => 'u.username',
+            6 => 'u.id',
+            7 => 't.default_date',
+        ];
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT
-                        default_event_type  as col0,
-                        default_value_type    as col1,
-                        default_value        as col2,
-                        c_id         as col3,
-                        session_id as col4,
-                        user.username         as col5,
-                        user.id         as col6,
-                        default_date         as col7
-                    FROM $track_e_default as track_default,
-                    $table_user as user,
-                    $access_url_rel_user_table as url
-                    WHERE
-                        user.active <> ".USER_SOFT_DELETED." AND
-                        track_default.default_user_id = user.id AND
-                        url.user_id = user.id AND
-                        access_url_id= $urlId";
+        $keyword = !empty($_GET['keyword']) ? trim($_GET['keyword']) : null;
+        $qb = self::getActivitiesQueryBuilder((int) $courseId, (int) $sessionId, $keyword)
+            ->select(
+                't.default_event_type AS col0',
+                't.default_value_type AS col1',
+                't.default_value AS col2',
+                't.c_id AS col3',
+                't.session_id AS col4',
+                'u.username AS col5',
+                'u.id AS col6',
+                't.default_date AS col7'
+            )
+        ;
+
+        if (!empty($column) && isset($sortColumns[$column])) {
+            $qb->orderBy($sortColumns[$column], $direction);
         } else {
-            $sql = "SELECT
-                       default_event_type  as col0,
-                       default_value_type    as col1,
-                       default_value        as col2,
-                       c_id         as col3,
-                       session_id as col4,
-                       user.username         as col5,
-                       user.id         as col6,
-                       default_date         as col7
-                   FROM $track_e_default track_default, $table_user user
-                   WHERE user.active <> ".USER_SOFT_DELETED." AND track_default.default_user_id = user.id ";
+            $qb->orderBy('t.default_date', 'DESC');
         }
+        $qb->setFirstResult(max(0, $from))->setMaxResults(max(0, $numberOfItems));
 
-        if (!empty($_GET['keyword'])) {
-            $keyword = Database::escape_string(trim($_GET['keyword']));
-            $sql .= " AND (user.username LIKE '%".$keyword."%' OR
-                        default_event_type LIKE '%".$keyword."%' OR
-                        default_value_type LIKE '%".$keyword."%' OR
-                        default_value LIKE '%".$keyword."%') ";
-        }
-
-        if (!empty($courseId)) {
-            $courseId = (int) $courseId;
-            $sql .= " AND c_id = $courseId";
-            $sql .= api_get_session_condition($sessionId);
-        }
-
-        if (!empty($column)) {
-            $sql .= " ORDER BY col$column $direction";
-        } else {
-            $sql .= " ORDER BY col7 DESC ";
-        }
-        $sql .= " LIMIT $from, $numberOfItems ";
-
-        // TODO(db-neutral): api_get_session_condition() SQL fragment spliced into the query, ORDER BY on a SELECT alias
-        $res = Database::query($sql);
+        $res = $qb->executeQuery();
         $activities = [];
-        while ($row = Database::fetch_row($res)) {
+        while ($row = $res->fetchNumeric()) {
             if (false === strpos($row[1], '_object') &&
                 false === strpos($row[1], '_array')
             ) {
@@ -620,84 +597,67 @@ class Statistics
      */
     public static function printLoginStats(string $type): string
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $table_url = null;
-        $where_url = null;
-        $now = api_get_utc_datetime();
-        $where_url_last = ' WHERE login_date > DATE_SUB("'.$now.'",INTERVAL 1 %s)';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " WHERE login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-            $where_url_last = ' AND login_date > DATE_SUB("'.$now.'",INTERVAL 1 %s)';
-        }
+        $connection = Database::getManager()->getConnection();
+        $dialect = ReportSqlDialect::fromConnection($connection);
+        $now = new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
 
         $period = get_lang('Month');
         $periodCollection = api_get_months_long();
-        $sql = "SELECT
-                DATE_FORMAT( login_date, '%Y-%m' ) AS stat_date ,
-                count( login_id ) AS number_of_logins
-                FROM $table $table_url $where_url
-                GROUP BY stat_date
-                ORDER BY login_date DESC";
-        $sql_last_x = null;
+        $format = '%Y-%m';
+        $direction = 'DESC';
+        $lastSpan = null;
 
         switch ($type) {
             case 'hour':
                 $period = get_lang('Hour');
-                $sql = "SELECT
-                          DATE_FORMAT( login_date, '%H') AS stat_date,
-                          count( login_id ) AS number_of_logins
-                        FROM $table $table_url $where_url
-                        GROUP BY stat_date
-                        ORDER BY stat_date ";
-                $sql_last_x = "SELECT
-                                DATE_FORMAT( login_date, '%H' ) AS stat_date,
-                                count( login_id ) AS number_of_logins
-                               FROM $table $table_url $where_url ".sprintf($where_url_last, 'DAY')."
-                               GROUP BY stat_date
-                               ORDER BY stat_date ";
+                $format = '%H';
+                $direction = 'ASC';
+                $lastSpan = '-1 day';
                 break;
             case 'day':
                 $periodCollection = api_get_week_days_long();
                 $period = get_lang('Day');
-                $sql = "SELECT DATE_FORMAT( login_date, '%w' ) AS stat_date ,
-                        count( login_id ) AS number_of_logins
-                        FROM  $table $table_url $where_url
-                        GROUP BY stat_date
-                        ORDER BY DATE_FORMAT( login_date, '%w' ) ";
-                $sql_last_x = "SELECT
-                                DATE_FORMAT( login_date, '%w' ) AS stat_date,
-                                count( login_id ) AS number_of_logins
-                               FROM $table $table_url $where_url ".sprintf($where_url_last, 'WEEK')."
-                               GROUP BY stat_date
-                               ORDER BY DATE_FORMAT( login_date, '%w' ) ";
+                $format = '%w';
+                $direction = 'ASC';
+                $lastSpan = '-1 week';
                 break;
         }
 
+        // Logins grouped by the formatted date (the GROUP BY uses the expression, not its alias), optionally only
+        // those strictly after "now minus the span".
+        $statDate = $dialect->dateFormat('l.login_date', $format);
+        $loginsPerPeriod = function (?string $span) use ($connection, $statDate, $direction, $now): array {
+            $qb = $connection->createQueryBuilder()
+                ->select($statDate.' AS stat_date', 'COUNT(l.login_id) AS number_of_logins')
+                ->from('track_e_login', 'l')
+                ->groupBy($statDate)
+                ->orderBy($statDate, $direction)
+            ;
+            self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
+            if (null !== $span) {
+                $qb
+                    ->andWhere('l.login_date > :cutoff')
+                    ->setParameter('cutoff', (clone $now)->modify($span)->format('Y-m-d H:i:s'))
+                ;
+            }
+
+            return $qb->executeQuery()->fetchAllAssociative();
+        };
+
         $content = '';
-        if ($sql_last_x) {
-            // TODO(db-neutral): DATE_FORMAT, DATE_SUB, GROUP BY on a SELECT alias
-            $res_last_x = Database::query($sql_last_x);
+        if (null !== $lastSpan) {
             $result_last_x = [];
-            while ($obj = Database::fetch_object($res_last_x)) {
-                $stat_date = ('day' === $type) ? $periodCollection[$obj->stat_date] : $obj->stat_date;
-                $result_last_x[$stat_date] = $obj->number_of_logins;
+            foreach ($loginsPerPeriod($lastSpan) as $obj) {
+                $stat_date = ('day' === $type) ? $periodCollection[$obj['stat_date']] : $obj['stat_date'];
+                $result_last_x[$stat_date] = $obj['number_of_logins'];
             }
             $content .= self::printStats(get_lang('Last logins').' ('.$period.')', $result_last_x, false);
             flush(); //flush web request at this point to see something already while the full data set is loading
             $content .= '<br />';
         }
-        // TODO(db-neutral): DATE_FORMAT, GROUP BY on a SELECT alias
-        $res = Database::query($sql);
         $result = [];
-        while ($obj = Database::fetch_object($res)) {
-            $stat_date = $obj->stat_date;
+        foreach ($loginsPerPeriod(null) as $obj) {
+            $stat_date = $obj['stat_date'];
             switch ($type) {
                 case 'month':
                     $stat_date = explode('-', $stat_date);
@@ -708,7 +668,7 @@ class Statistics
                     $stat_date = $periodCollection[$stat_date];
                     break;
             }
-            $result[$stat_date] = $obj->number_of_logins;
+            $result[$stat_date] = $obj['number_of_logins'];
         }
         $content .= self::printStats(get_lang('All logins').' ('.$period.')', $result, false);
 
@@ -728,30 +688,14 @@ class Statistics
      */
     public static function printRecentLoginStats(?bool $distinct = false, ?int $sessionDuration = 0, ?array $periods = []): string
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $table_url = '';
-        $where_url = '';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-        }
-
         $now = api_get_utc_datetime();
-        $field = 'login_id';
-        if ($distinct) {
-            $field = 'DISTINCT(login_user_id)';
-        }
+        $field = $distinct ? 'COUNT(DISTINCT l.login_user_id)' : 'COUNT(l.login_id)';
 
         if (empty($periods)) {
             $periods = [1, 7, 31];
         }
-        $sqlList = [];
+        // label => [first login date, last login date], null for the total
+        $ranges = [];
 
         $sessionDuration = (int) $sessionDuration * 60; // convert from minutes to seconds
         foreach ($periods as $day) {
@@ -772,33 +716,25 @@ class Statistics
                 $label = get_lang('Today');
             }
             $label .= " <span class=\"muted right\" style=\"float: inline-end; margin-inline-end: 5px;\">[$localDate - $localEndDate]</span>";
-            $sql = "SELECT count($field) AS number
-                    FROM $table $table_url
-                    WHERE ";
-            if (0 == $sessionDuration) {
-                $sql .= " logout_date != login_date AND ";
-            } else {
-                $sql .= " UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date) > $sessionDuration AND ";
-            }
-            $sql .= "login_date BETWEEN '$startDate' AND '$endDate'
-                        $where_url";
-            $sqlList[$label] = $sql;
+            $ranges[$label] = [$startDate, $endDate];
         }
+        $ranges[get_lang('Total')] = null;
 
-        $sql = "SELECT count($field) AS number
-                FROM $table $table_url ";
-        if (0 == $sessionDuration) {
-            $sql .= " WHERE logout_date != login_date $where_url";
-        } else {
-            $sql .= " WHERE UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date) > $sessionDuration $where_url";
-        }
-        $sqlList[get_lang('Total')] = $sql;
         $totalLogin = [];
-        foreach ($sqlList as $label => $query) {
-            // TODO(db-neutral): UNIX_TIMESTAMP
-            $res = Database::query($query);
-            $obj = Database::fetch_object($res);
-            $totalLogin[$label] = $obj->number;
+        foreach ($ranges as $label => $range) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select($field.' AS number')
+                ->from('track_e_login', 'l');
+            self::applyFinishedSessionCondition($qb, $sessionDuration);
+            if (null !== $range) {
+                $qb
+                    ->andWhere('l.login_date BETWEEN :startDate AND :endDate')
+                    ->setParameter('startDate', $range[0])
+                    ->setParameter('endDate', $range[1])
+                ;
+            }
+            self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
+            $totalLogin[$label] = $qb->executeQuery()->fetchOne();
         }
 
         if ($distinct) {
@@ -834,45 +770,26 @@ class Statistics
      */
     public static function getRecentLoginStats(?bool $distinct = false, ?int $sessionDuration = 0, ?bool $completeMissingDays = true): array
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $table_url = '';
-        $where_url = '';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-        }
-
         $now = api_get_utc_datetime();
         $newDate = self::getRecentLoginWindowStart(new DateTime($now));
         $totalLogin = self::buildDatesArray($newDate, $now, true);
 
-        $field = 'login_id';
-        if ($distinct) {
-            $field = 'DISTINCT(login_user_id)';
-        }
+        $connection = Database::getManager()->getConnection();
+        $loginDay = ReportSqlDialect::fromConnection($connection)->dateFormat('l.login_date', '%Y-%m-%d');
         $sessionDuration = (int) $sessionDuration * 60; //Convert from minutes to seconds
 
-        $sql = "SELECT count($field) AS number, date(login_date) as login_date
-                FROM $table $table_url
-                WHERE ";
-        if (0 == $sessionDuration) {
-            $sql .= " logout_date != login_date AND ";
-        } else {
-            $sql .= " UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date) > $sessionDuration AND ";
-        }
-        $sql .= " login_date >= '$newDate' $where_url
-                GROUP BY date(login_date)";
+        $qb = $connection->createQueryBuilder()
+            ->select(($distinct ? 'COUNT(DISTINCT l.login_user_id)' : 'COUNT(l.login_id)').' AS number', $loginDay.' AS login_day')
+            ->from('track_e_login', 'l')
+            ->andWhere('l.login_date >= :newDate')
+            ->setParameter('newDate', $newDate)
+            ->groupBy($loginDay)
+        ;
+        self::applyFinishedSessionCondition($qb, $sessionDuration);
+        self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
 
-        // TODO(db-neutral): date(), UNIX_TIMESTAMP
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $monthAndDay = substr($row['login_date'], 5, 5);
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
+            $monthAndDay = substr($row['login_day'], 5, 5);
             $totalLogin[$monthAndDay] = $row['number'];
         }
 
@@ -983,75 +900,32 @@ class Statistics
 
     /**
      * Shows the number of users having their picture uploaded.
-     * Compatible with different schemas (picture, picture_uri, picture_resource_node_id).
+     * A picture is the picture_uri column of the user table (the only picture column the schema has).
      * @throws Exception
      */
     public static function printUserPicturesStats(): string
     {
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        $em = Container::getEntityManager();
+        $scope = self::getAccessUrlReportScope();
 
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        $cols = [];
-        try {
-            $conn = Database::getManager()->getConnection();
-            $sm = $conn->createSchemaManager();
-            $cols = $sm->listTableColumns($userTable);
-        } catch (\Throwable $e) {
-            $cols = [];
-        }
+        // Users of the current URL (every URL if the platform is not multi-URL) that are not soft-deleted.
+        $countUsers = static function (bool $withPicture) use ($em, $scope): int {
+            $qb = $em->createQueryBuilder()
+                ->select('COUNT(u.id)')
+                ->from(User::class, 'u')
+                ->where('u.active <> :softDeleted')
+                ->setParameter('softDeleted', User::SOFT_DELETED)
+            ;
+            $scope->applyToUserDql($qb, 'u');
+            if ($withPicture) {
+                $qb->andWhere("u.pictureUri IS NOT NULL AND u.pictureUri <> ''");
+            }
 
-        $hasPicture = isset($cols['picture']);
-        $hasPictureUri = isset($cols['picture_uri']);
-        $hasPictureNodeId = isset($cols['picture_resource_node_id']);
+            return (int) $qb->getQuery()->getSingleScalarResult();
+        };
 
-        $joins = '';
-        $where = 'WHERE u.active <> '.USER_SOFT_DELETED;
-
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = (int) $accessUrl->getId();
-            $joins .= " INNER JOIN $accessUrlRelUserTable url
-                    ON url.user_id = u.id AND url.access_url_id = $urlId ";
-        }
-
-        // Total users (within current URL if multi-url).
-        $sql = "SELECT COUNT(*) AS n FROM $userTable u $joins $where";
-        // TODO(db-neutral): dynamic columns found through the schema manager
-        $res = Database::query($sql);
-        $totalObj = Database::fetch_object($res);
-        $totalUsers = (int) ($totalObj->n ?? 0);
-
-        // Users with a picture (build conditions depending on available columns).
-        $pictureWhereParts = [];
-
-        if ($hasPictureUri) {
-            $pictureWhereParts[] = "(u.picture_uri IS NOT NULL AND u.picture_uri <> '')";
-        }
-
-        if ($hasPicture) {
-            // Exclude common "empty" values.
-            $pictureWhereParts[] = "(u.picture IS NOT NULL AND u.picture <> '' AND u.picture <> '0' AND u.picture <> 'unknown.jpg' AND u.picture <> 'unknown.png')";
-        }
-
-        if ($hasPictureNodeId) {
-            $pictureWhereParts[] = "(u.picture_resource_node_id IS NOT NULL AND u.picture_resource_node_id <> 0)";
-        }
-
-        $withPicture = 0;
-        if (!empty($pictureWhereParts)) {
-            $pictureWhere = implode(' OR ', $pictureWhereParts);
-
-            $sql = "SELECT COUNT(*) AS n
-                FROM $userTable u
-                $joins
-                $where
-                AND ($pictureWhere)";
-            // TODO(db-neutral): dynamic columns found through the schema manager
-            $res = Database::query($sql);
-            $obj = Database::fetch_object($res);
-            $withPicture = (int) ($obj->n ?? 0);
-        }
+        $totalUsers = $countUsers(false);
+        $withPicture = $countUsers(true);
 
         $result = [];
         $result[get_lang('No')] = max(0, $totalUsers - $withPicture);
@@ -1305,12 +1179,6 @@ class Statistics
      */
     public static function printCourseLastVisit(): string
     {
-        $access_url_rel_course_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-        $columns[0] = 'c_id';
-        $columns[1] = 'c_id';
-        $columns[2] = 'access_date';
-        $sql_order[SORT_ASC] = 'ASC';
-        $sql_order[SORT_DESC] = 'DESC';
         $per_page = isset($_GET['per_page']) ? intval($_GET['per_page']) : 50;
         $page_nr = isset($_GET['page_nr']) ? intval($_GET['page_nr']) : 1;
         $column = isset($_GET['column']) ? intval($_GET['column']) : 0;
@@ -1334,42 +1202,49 @@ class Statistics
 
         $values = $form->exportValues();
         $date_diff = (int) $values['date_diff'];
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LASTACCESS);
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        // The legacy DATEDIFF() compared whole calendar days: a course is listed when the day of its latest access
+        // is at least $date_diff days before today, i.e. when that access is before the start of the day after.
+        $days = max(-36500, min(36500, $date_diff));
+        $cutoff = (new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC')))
+            ->setTime(0, 0)
+            ->modify(sprintf('%+d days', 1 - $days))
+            ->format('Y-m-d H:i:s');
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $sql = "SELECT * FROM $table t , $access_url_rel_course_table a
-                   WHERE
-                        c_id = a.c_id AND
-                        access_url_id = $urlId
-                   GROUP BY c_id
-                   HAVING c_id <> ''
-                   AND DATEDIFF( '".api_get_utc_datetime()."' , access_date ) >= ".$date_diff;
-        } else {
-            $sql = "SELECT * FROM $table t
-                   GROUP BY c_id
-                   HAVING c_id <> ''
-                   AND DATEDIFF( '".api_get_utc_datetime()."' , access_date ) >= ".$date_diff;
+        // Sortable columns only: the ORDER BY never takes the request value.
+        $orderBy = [0 => 't.c_id', 1 => 't.c_id', 2 => 'MAX(t.access_date)'];
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('t.c_id', 'MAX(t.access_date) AS access_date')
+            ->from('track_e_lastaccess', 't')
+            ->where('t.c_id IS NOT NULL')
+            ->andWhere('t.c_id <> 0')
+            ->groupBy('t.c_id')
+            ->having('MAX(t.access_date) < :cutoff')
+            ->setParameter('cutoff', $cutoff)
+            ->orderBy($orderBy[$column] ?? $orderBy[0], SORT_DESC == $direction ? 'DESC' : 'ASC')
+            ->setFirstResult(max(0, ($page_nr - 1) * $per_page))
+            ->setMaxResults(max(0, $per_page))
+        ;
+        $urlId = self::getAccessUrlReportScope()->getScopeUrlId();
+        if (null !== $urlId) {
+            $qb
+                ->innerJoin('t', 'access_url_rel_course', 'a', 'a.c_id = t.c_id')
+                ->andWhere('a.access_url_id = :urlId')
+                ->setParameter('urlId', $urlId)
+            ;
         }
-        $sql .= ' ORDER BY `'.$columns[$column].'` '.$sql_order[$direction];
-        $from = ($page_nr - 1) * $per_page;
-        $sql .= ' LIMIT '.$from.','.$per_page;
 
         $content .= '<p>'.get_lang('Latest access').' &gt;= '.$date_diff.' '.get_lang('days').'</p>';
-        // TODO(db-neutral): DATEDIFF, GROUP BY with HAVING on a non-aggregate, SELECT *
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+        if (count($rows) > 0) {
             $courses = [];
-            while ($obj = Database::fetch_object($res)) {
-                $courseInfo = api_get_course_info_by_id($obj->c_id);
+            foreach ($rows as $obj) {
+                $courseInfo = api_get_course_info_by_id((int) $obj['c_id']);
                 $course = [];
-                $course[] = $obj->c_id;
+                $course[] = $obj['c_id'];
                 $courseTitle = htmlspecialchars($courseInfo['title'] ?? $courseInfo['code'] ?? '', ENT_QUOTES, 'UTF-8');
-                $course[] = '<a href="/course/'.(int) $obj->c_id.'/home">'.$courseTitle.'</a>';
+                $course[] = '<a href="/course/'.(int) $obj['c_id'].'/home">'.$courseTitle.'</a>';
                 // Allow sort by date hiding the numerical date
-                $course[] = '<span style="display:none;">'.$obj->access_date.'</span>'.api_convert_and_format_date($obj->access_date);
+                $course[] = '<span style="display:none;">'.$obj['access_date'].'</span>'.api_convert_and_format_date($obj['access_date']);
                 $courses[] = $course;
             }
             $parameters['date_diff'] = $date_diff;
@@ -1511,46 +1386,30 @@ class Statistics
     public static function printUsersNotLoggedInStats(): string
     {
         $totalLogin = [];
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $total = self::countUsers();
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        $scope = self::getAccessUrlReportScope();
+        $now = new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $table_url = ", $access_url_rel_user_table";
-            $where_url = " AND login_user_id=user_id AND $access_url_rel_user_table.access_url_id = $urlId AND "
-                .Tracking::getLoginAccessUrlCondition($table);
-        } else {
-            $table_url = '';
-            $where_url = '';
-        }
-        $now = api_get_utc_datetime();
-        $sql[get_lang('This day')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 1 DAY) >= '$now' $where_url";
-        $sql[get_lang('In the last 7 days')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 7 DAY) >= '$now' $where_url";
-        $sql[get_lang('In the last 31 days')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 31 DAY) >= '$now' $where_url";
-        $sql[sprintf(get_lang('Last %d months'), 6)] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url ".
-            " WHERE DATE_ADD(login_date, INTERVAL 6 MONTH) >= '$now' $where_url";
-        $sql[get_lang('Never connected')] =
-            "SELECT count(distinct(login_user_id)) AS number ".
-            " FROM $table $table_url WHERE 1=1 $where_url";
-        foreach ($sql as $index => $query) {
-            // TODO(db-neutral): DATE_ADD
-            $res = Database::query($query);
-            $obj = Database::fetch_object($res);
-            $r = $total - $obj->number;
+        // Each period is the span (counted back from now) in which a login still counts; null means any login.
+        $periods = [
+            get_lang('This day') => '-1 day',
+            get_lang('In the last 7 days') => '-7 days',
+            get_lang('In the last 31 days') => '-31 days',
+            sprintf(get_lang('Last %d months'), 6) => '-6 months',
+            get_lang('Never connected') => null,
+        ];
+        foreach ($periods as $index => $span) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('COUNT(DISTINCT l.login_user_id)')
+                ->from('track_e_login', 'l');
+            $scope->applyToLoginQuery($qb, 'l');
+            if (null !== $span) {
+                $qb
+                    ->andWhere('l.login_date >= :cutoff')
+                    ->setParameter('cutoff', (clone $now)->modify($span)->format('Y-m-d H:i:s'))
+                ;
+            }
+            $r = $total - (int) $qb->executeQuery()->fetchOne();
             $totalLogin[$index] = $r < 0 ? 0 : $r;
         }
 
@@ -2070,41 +1929,33 @@ class Statistics
             return [];
         }
 
-        $tblUser = Database::get_main_table(TABLE_MAIN_USER);
-        $tblLogin = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $urlJoin = '';
-        $urlWhere = '';
+        $connection = Database::getManager()->getConnection();
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection($connection),
+            'l.login_date',
+            'l.logout_date',
+            $maxSeconds
+        );
 
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        $qb = $connection->createQueryBuilder()
+            ->select('u.id', 'u.firstname', 'u.lastname', 'u.username', 'SUM('.$durationSql.') AS time_count')
+            ->from('user', 'u')
+            ->innerJoin('u', 'track_e_login', 'l', 'u.id = l.login_user_id')
+            ->where('u.active <> :softDeleted')
+            ->andWhere('l.login_date BETWEEN :startDate AND :endDate')
+            ->groupBy('u.id')
+            ->orderBy('u.id')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate)
+        ;
+        $scope = self::getAccessUrlReportScope();
+        $scope->applyToUserQuery($qb, 'u', 'au');
+        $scope->applyLoginAccessUrlCondition($qb, 'l');
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = $accessUrl->getId();
-            $tblUrlUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        return $qb->executeQuery()->fetchAllAssociative();
 
-            $urlJoin = "INNER JOIN $tblUrlUser au ON u.id = au.user_id";
-            $urlWhere = "AND au.access_url_id = $urlId AND ".Tracking::getLoginAccessUrlCondition('l');
-        }
-
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('l.login_date', 'l.logout_date', $maxSeconds);
-        $sql = "SELECT u.id,
-                    u.firstname,
-                    u.lastname,
-                    u.username,
-                    SUM($durationSql) AS time_count
-                FROM $tblUser u
-                INNER JOIN $tblLogin l
-                ON u.id = l.login_user_id
-                $urlJoin
-                WHERE u.active <> ".USER_SOFT_DELETED." AND l.login_date BETWEEN '$startDate' AND '$endDate'
-                $urlWhere
-                GROUP BY u.id";
-
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment spliced into the query
-        $stmt = Database::query($sql);
-
-        return Database::store_result($stmt, 'ASSOC');
     }
 
     /**
@@ -2113,19 +1964,28 @@ class Statistics
      */
     public static function getNewUserRegistrations(string $startDate, string $endDate): array
     {
-        $startDate = Database::escape_string($startDate);
-        $endDate = Database::escape_string($endDate);
-        $sql = "SELECT DATE_FORMAT(created_at, '%Y-%m-%d') as reg_date, COUNT(*) as user_count
-            FROM user
-            WHERE created_at BETWEEN '$startDate' AND '$endDate'
-            GROUP BY reg_date";
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.createdAt AS createdAt')
+            ->from(User::class, 'u')
+            ->where('u.createdAt BETWEEN :startDate AND :endDate')
+            ->setParameter('startDate', $startDate)
+            ->setParameter('endDate', $endDate)
+            ->getQuery()
+            ->getScalarResult()
+        ;
 
-        // TODO(db-neutral): DATE_FORMAT, GROUP BY on a SELECT alias
-        $result = Database::query($sql);
+        $perDay = [];
+        foreach ($rows as $row) {
+            $day = $row['createdAt'] instanceof DateTimeInterface
+                ? $row['createdAt']->format('Y-m-d')
+                : substr((string) $row['createdAt'], 0, 10);
+            $perDay[$day] = ($perDay[$day] ?? 0) + 1;
+        }
+        ksort($perDay);
+
         $data = [];
-        while ($row = Database::fetch_array($result)) {
-            $userCount = is_numeric($row['user_count']) ? (int) $row['user_count'] : 0;
-            $data[] = ['date' => $row['reg_date'], 'count' => $userCount];
+        foreach ($perDay as $day => $userCount) {
+            $data[] = ['date' => (string) $day, 'count' => $userCount];
         }
 
         return $data;
@@ -2295,40 +2155,32 @@ class Statistics
             '60' => 0,
         ];
         if (!empty($dateFrom) && !empty($dateUntil)) {
-            $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-            $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $urlId = api_get_current_access_url_id();
-            $tableUrl = '';
-            $whereUrl = '';
             $dateFrom = api_get_utc_datetime("$dateFrom 00:00:00");
             $dateUntil = api_get_utc_datetime("$dateUntil 23:59:59");
-            $accessUrlUtil = Container::getAccessUrlUtil();
 
-            if ($accessUrlUtil->isMultiple()) {
-                $accessUrl = $accessUrlUtil->getCurrent();
-                $urlId = $accessUrl->getId();
-                $tableUrl = ", $accessUrlRelUserTable";
-                $whereUrl = " AND login_user_id = user_id AND $accessUrlRelUserTable.access_url_id = $urlId AND "
-                    .Tracking::getLoginAccessUrlCondition($table);
-            }
-            $sql = "SELECT login_id, TIMESTAMPDIFF(SECOND, login_date, logout_date) AS duration
-            FROM $table $tableUrl
-            WHERE login_date >= '$dateFrom'
-            AND logout_date <= '$dateUntil'
-            $whereUrl
-            ";
-            // TODO(db-neutral): TIMESTAMPDIFF
-            $res = Database::query($sql);
-            while ($session = Database::fetch_array($res)) {
-                if ($session['duration'] > 3600) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('l.login_id', 'l.login_date', 'l.logout_date')
+                ->from('track_e_login', 'l')
+                ->where('l.login_date >= :dateFrom')
+                ->andWhere('l.logout_date <= :dateUntil')
+                ->setParameter('dateFrom', $dateFrom)
+                ->setParameter('dateUntil', $dateUntil)
+            ;
+            self::getAccessUrlReportScope()->applyToLoginQuery($qb, 'l');
+
+            $utc = new DateTimeZone('UTC');
+            foreach ($qb->executeQuery()->fetchAllAssociative() as $session) {
+                $duration = (new DateTimeImmutable($session['logout_date'], $utc))->getTimestamp()
+                    - (new DateTimeImmutable($session['login_date'], $utc))->getTimestamp();
+                if ($duration > 3600) {
                     $results['60']++;
-                } elseif ($session['duration'] > 1800) {
+                } elseif ($duration > 1800) {
                     $results['30']++;
-                } elseif ($session['duration'] > 900) {
+                } elseif ($duration > 900) {
                     $results['15']++;
-                } elseif ($session['duration'] > 600) {
+                } elseif ($duration > 600) {
                     $results['10']++;
-                } elseif ($session['duration'] > 300) {
+                } elseif ($duration > 300) {
                     $results['5']++;
                 } else {
                     $results['0']++;
@@ -2719,27 +2571,20 @@ class Statistics
             return [];
         }
 
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $urlRelTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        [$joinUrl, $whereUrl] = self::getAccessUrlJoinAndWhere('u', 'url', $urlRelTable);
-
         // Load target row (and make sure it belongs to current URL when multi-url).
-        $sqlTarget = "SELECT u.id, u.firstname, u.lastname, u.email
-        FROM $userTable u
-        $joinUrl
-        WHERE u.id = $targetUserId
-          AND u.active <> ".USER_SOFT_DELETED."
-          $whereUrl
-        LIMIT 1";
-
-        // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere()
-        $res = Database::query($sqlTarget);
-        $target = $res ? Database::fetch_assoc($res) : null;
+        $target = self::getDuplicateUsersQueryBuilder()
+            ->select('u.id', 'u.firstname', 'u.lastname', 'u.email')
+            ->andWhere('u.id = :target_id')
+            ->setParameter('target_id', $targetUserId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
         if (empty($target)) {
             return [];
         }
 
         $ids = [];
+        $qb = self::getDuplicateUsersQueryBuilder()->select('u.id')->orderBy('u.id', 'ASC');
 
         if ('name' === $dupMode) {
             $fn = mb_strtolower(trim((string) ($target['firstname'] ?? '')), 'UTF-8');
@@ -2749,76 +2594,55 @@ class Statistics
                 return [];
             }
 
-            $fnEsc = Database::escape_string($fn);
-            $lnEsc = Database::escape_string($ln);
-
-            $sql = "SELECT u.id
-            FROM $userTable u
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND LOWER(TRIM(COALESCE(u.firstname, ''))) = '$fnEsc'
-              AND LOWER(TRIM(COALESCE(u.lastname, ''))) = '$lnEsc'
-            ORDER BY u.id ASC";
+            $qb
+                ->andWhere("LOWER(TRIM(COALESCE(u.firstname, ''))) = :first_name")
+                ->andWhere("LOWER(TRIM(COALESCE(u.lastname, ''))) = :last_name")
+                ->setParameter('first_name', $fn)
+                ->setParameter('last_name', $ln)
+            ;
         } elseif ('email' === $dupMode) {
             $em = mb_strtolower(trim((string) ($target['email'] ?? '')), 'UTF-8');
             if ($em === '') {
                 return [];
             }
 
-            $emEsc = Database::escape_string($em);
-
-            $sql = "SELECT u.id
-            FROM $userTable u
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND TRIM(COALESCE(u.email, '')) <> ''
-              AND LOWER(TRIM(COALESCE(u.email, ''))) = '$emEsc'
-            ORDER BY u.id ASC";
+            $qb
+                ->andWhere("TRIM(COALESCE(u.email, '')) <> ''")
+                ->andWhere("LOWER(TRIM(COALESCE(u.email, ''))) = :email")
+                ->setParameter('email', $em)
+            ;
         } else {
             // extra
             if ($extraFieldId <= 0) {
                 return [];
             }
 
-            $valuesTable = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
+            $rowVal = self::getDuplicateUsersQueryBuilder()
+                ->select("TRIM(COALESCE(v.fieldValue, '')) AS field_value")
+                ->innerJoin(ExtraFieldValues::class, 'v', 'WITH', 'v.itemId = u.id')
+                ->andWhere('u.id = :target_id')
+                ->andWhere('IDENTITY(v.field) = :field_id')
+                ->setParameter('target_id', $targetUserId)
+                ->setParameter('field_id', $extraFieldId)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getArrayResult()[0] ?? null;
 
-            $sqlVal = "SELECT TRIM(COALESCE(v.field_value, '')) AS v
-            FROM $valuesTable v
-            INNER JOIN $userTable u ON u.id = v.item_id
-            $joinUrl
-            WHERE u.id = $targetUserId
-              AND u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND v.field_id = $extraFieldId
-            LIMIT 1";
-
-            // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere(), TRIM/COALESCE
-            $resVal = Database::query($sqlVal);
-            $rowVal = $resVal ? Database::fetch_assoc($resVal) : null;
-
-            $val = mb_strtolower(trim((string) ($rowVal['v'] ?? '')), 'UTF-8');
+            $val = mb_strtolower(trim((string) ($rowVal['field_value'] ?? '')), 'UTF-8');
             if ($val === '') {
                 return [];
             }
 
-            $valEsc = Database::escape_string($val);
-
-            $sql = "SELECT u.id
-            FROM $userTable u
-            INNER JOIN $valuesTable v ON v.item_id = u.id AND v.field_id = $extraFieldId
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-              $whereUrl
-              AND TRIM(COALESCE(v.field_value, '')) <> ''
-              AND LOWER(TRIM(COALESCE(v.field_value, ''))) = '$valEsc'
-            ORDER BY u.id ASC";
+            $qb
+                ->innerJoin(ExtraFieldValues::class, 'v', 'WITH', 'v.itemId = u.id AND IDENTITY(v.field) = :field_id')
+                ->andWhere("TRIM(COALESCE(v.fieldValue, '')) <> ''")
+                ->andWhere("LOWER(TRIM(COALESCE(v.fieldValue, ''))) = :field_value")
+                ->setParameter('field_id', $extraFieldId)
+                ->setParameter('field_value', $val)
+            ;
         }
 
-        // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere() and by the duplicate mode
-        $r = Database::query($sql);
-        while ($r && ($row = Database::fetch_assoc($r))) {
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
             $ids[] = (int) ($row['id'] ?? 0);
         }
 
@@ -2833,56 +2657,71 @@ class Statistics
     }
 
     /**
+     * Query on the non-deleted users (of the current access URL on a multi-URL platform), root alias "u".
+     */
+    private static function getDuplicateUsersQueryBuilder(): OrmQueryBuilder
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->from(User::class, 'u')
+            ->where('u.active <> :soft_deleted')
+            ->setParameter('soft_deleted', (int) USER_SOFT_DELETED)
+        ;
+        self::getAccessUrlReportScope()->applyToUserDql($qb, 'u');
+
+        return $qb;
+    }
+
+    /**
      * Duplicate users by firstname+lastname.
      */
     private static function getDuplicatedUsersByName(array $additionalExtraFieldsInfo, string $csrfToken): array
     {
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $urlRelTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
-        [$joinUrl, $whereUrl] = self::getAccessUrlJoinAndWhere('u', 'url', $urlRelTable);
-
-        $sql = "
-            SELECT u.firstname, u.lastname, COUNT(*) AS c
-            FROM $userTable u
-            $joinUrl
-            WHERE u.active <> ".USER_SOFT_DELETED."
-            $whereUrl
-            GROUP BY u.firstname, u.lastname
-            HAVING c > 1
-            ORDER BY u.lastname, u.firstname
-        ";
-
-        // TODO(db-neutral): HAVING on a SELECT alias, SQL fragments built by getAccessUrlJoinAndWhere()
-        $res = Database::query($sql);
-        if (!$res || Database::num_rows($res) < 1) {
+        $groups = self::getDuplicateUsersQueryBuilder()
+            ->select('u.firstname AS firstname', 'u.lastname AS lastname')
+            ->groupBy('u.firstname', 'u.lastname')
+            ->having('COUNT(u.id) > 1')
+            ->orderBy('u.lastname')
+            ->addOrderBy('u.firstname')
+            ->getQuery()
+            ->getArrayResult();
+        if (empty($groups)) {
             return [];
         }
 
         $out = [];
         $extraValueObj = new ExtraFieldValue('user');
 
-        while ($dup = Database::fetch_assoc($res)) {
-            $firstname = Database::escape_string((string) $dup['firstname']);
-            $lastname  = Database::escape_string((string) $dup['lastname']);
-
-            $sub = "
-                SELECT u.id, u.firstname, u.lastname, u.email, u.created_at, u.status, u.active
-                FROM $userTable u
-                $joinUrl
-                WHERE u.active <> ".USER_SOFT_DELETED."
-                $whereUrl
-                AND u.firstname = '$firstname'
-                AND u.lastname = '$lastname'
-                ORDER BY u.created_at ASC, u.id ASC
-            ";
-            // TODO(db-neutral): SQL fragments built by getAccessUrlJoinAndWhere()
-            $r2 = Database::query($sub);
-            if (!$r2 || Database::num_rows($r2) < 2) {
+        foreach ($groups as $dup) {
+            $subQb = self::getDuplicateUsersQueryBuilder()
+                ->select(
+                    'u.id AS id',
+                    'u.firstname AS firstname',
+                    'u.lastname AS lastname',
+                    'u.email AS email',
+                    'u.createdAt AS created_at',
+                    'u.status AS status',
+                    'u.active AS active'
+                )
+                ->orderBy('u.createdAt', 'ASC')
+                ->addOrderBy('u.id', 'ASC')
+            ;
+            foreach (['firstname', 'lastname'] as $field) {
+                if (null === $dup[$field]) {
+                    $subQb->andWhere('u.'.$field.' IS NULL');
+                } else {
+                    $subQb->andWhere('u.'.$field.' = :'.$field)->setParameter($field, (string) $dup[$field]);
+                }
+            }
+            $users = $subQb->getQuery()->getArrayResult();
+            if (count($users) < 2) {
                 continue;
             }
-
-            $users = Database::store_result($r2, 'ASSOC');
+            foreach ($users as &$user) {
+                $user['created_at'] = $user['created_at'] instanceof DateTimeInterface
+                    ? $user['created_at']->format('Y-m-d H:i:s')
+                    : $user['created_at'];
+            }
+            unset($user);
             $keepId = (int) ($users[0]['id'] ?? 0);
 
             foreach ($users as $u) {
@@ -3074,25 +2913,31 @@ class Statistics
     }
 
     /**
-     * Returns join/where snippets for multi-url filtering (when enabled).
+     * Keeps the finished sessions of a track_e_login query (alias l): with no minimum length, those that have a
+     * logout different from the login; otherwise those strictly longer than $seconds.
      */
-    private static function getAccessUrlJoinAndWhere(string $userAlias, string $urlAlias, string $urlRelTable): array
+    private static function applyFinishedSessionCondition(QueryBuilder $qb, int $seconds): void
     {
-        $accessUrlUtil = Container::getAccessUrlUtil();
+        if (0 === $seconds) {
+            $qb->andWhere('l.logout_date <> l.login_date');
 
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrl = $accessUrlUtil->getCurrent();
-            $urlId = (int) $accessUrl->getId();
-
-            $join = " INNER JOIN $urlRelTable $urlAlias ON $urlAlias.user_id = $userAlias.id ";
-            $where = " AND $urlAlias.access_url_id = $urlId ";
-
-            return [$join, $where];
+            return;
         }
 
-        return ['', ''];
+        $duration = ReportSqlDialect::fromConnection($qb->getConnection())->secondsBetween('l.login_date', 'l.logout_date');
+        $qb
+            ->andWhere($duration.' > :minimumSeconds')
+            ->setParameter('minimumSeconds', $seconds)
+        ;
     }
 
+    /**
+     * Multi-URL restriction applied to the report queries (does nothing on a single-URL platform).
+     */
+    private static function getAccessUrlReportScope(): AccessUrlReportScope
+    {
+        return new AccessUrlReportScope(Container::getAccessUrlUtil());
+    }
 
     /**
      * Read a row value by trying multiple aliases.

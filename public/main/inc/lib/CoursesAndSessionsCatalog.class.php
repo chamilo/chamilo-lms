@@ -15,6 +15,8 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Join;
 
@@ -108,6 +110,9 @@ class CoursesAndSessionsCatalog
     }
 
     /**
+     * SQL text version, kept only for the raw queries that still concatenate SQL (specific category codes and
+     * ExtraField conditions in getCoursesInCategory()/searchCourses()). Use applyAvoidCourseCondition() otherwise.
+     *
      * @return string
      */
     public static function getAvoidCourseCondition()
@@ -127,6 +132,19 @@ class CoursesAndSessionsCatalog
     }
 
     /**
+     * Applies to a DBAL query builder the exclusion of the courses to avoid (see getAvoidCourseCondition()),
+     * with a bound parameter.
+     */
+    public static function applyAvoidCourseCondition(DbalQueryBuilder $qb, string $courseTableAlias = 'course'): void
+    {
+        $courseListToAvoid = self::getCoursesToAvoid();
+        if (!empty($courseListToAvoid)) {
+            $qb->andWhere($courseTableAlias.'.id NOT IN (:avoidCourseIds)')
+                ->setParameter('avoidCourseIds', array_map('intval', $courseListToAvoid), ArrayParameterType::INTEGER);
+        }
+    }
+
+    /**
      * Get available le courses count.
      *
      * @param int $accessUrlId (optional)
@@ -135,95 +153,23 @@ class CoursesAndSessionsCatalog
      */
     public static function countAvailableCoursesToShowInCatalog($accessUrlId = 1)
     {
-        $tableCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tableCourseRelAccessUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-        $courseToAvoidCondition = self::getAvoidCourseCondition();
-        $visibilityCondition = CourseManager::getCourseVisibilitySQLCondition('course', true);
-
         $accessUrlId = (int) $accessUrlId;
         if (empty($accessUrlId)) {
             $accessUrlId = 1;
         }
 
-        $sql = "SELECT count(course.id)
-                FROM $tableCourse course
-                INNER JOIN $tableCourseRelAccessUrl u
-                ON (course.id = u.c_id)
-                WHERE
-                    u.access_url_id = $accessUrlId AND
-                    course.visibility != 0 AND
-                    course.visibility != 4
-                    $courseToAvoidCondition
-                    $visibilityCondition
-                ";
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('count(course.id)')
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
+            ->innerJoin('course', Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE), 'u', 'course.id = u.c_id')
+            ->where('u.access_url_id = :accessUrlId')
+            ->andWhere('course.visibility != 0')
+            ->andWhere('course.visibility != 4')
+            ->setParameter('accessUrlId', $accessUrlId);
+        self::applyAvoidCourseCondition($qb);
+        CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
 
-        // TODO(db-neutral): raw SQL fragments from getAvoidCourseCondition() and CourseManager::getCourseVisibilitySQLCondition()
-        $res = Database::query($sql);
-        $row = Database::fetch_row($res);
-
-        return $row[0];
-    }
-
-    public static function getCourseCategoriesTree()
-    {
-        $urlId = 1;
-        if (api_is_multiple_url_enabled()) {
-            $urlId = api_get_current_access_url_id();
-        }
-
-        $countCourses = self::countAvailableCoursesToShowInCatalog($urlId);
-        $categories = [];
-        $list = [];
-
-        $categories['ALL'] = [
-            'id' => 0,
-            'name' => get_lang('Display all'),
-            'code' => 'ALL',
-            'parent_id' => null,
-            'tree_pos' => 0,
-            'number_courses' => $countCourses,
-            'level' => 0,
-        ];
-
-        $allCategories = CourseCategory::getAllCategories();
-        $categoryToAvoid = '';
-        if (api_is_student()) {
-            $categoryToAvoid = api_get_setting('course.course_category_code_to_use_as_model');
-        }
-        foreach ($allCategories as $category) {
-            $categoryCode = $category['code'];
-            if (!empty($categoryToAvoid) && $categoryToAvoid == $categoryCode) {
-                continue;
-            }
-            if (empty($category['parent_id'])) {
-                $list[$categoryCode] = $category;
-                $list[$categoryCode]['level'] = 0;
-                list($subList, $childrenCount) = self::buildCourseCategoryTree($allCategories, $categoryCode, 0);
-                foreach ($subList as $item) {
-                    $list[$item['code']] = $item;
-                }
-                // Real course count
-                $countCourses = CourseCategory::countCoursesInCategory($categoryCode);
-                $list[$categoryCode]['number_courses'] = $childrenCount + $countCourses;
-            }
-        }
-
-        // count courses that are in no category
-        $countCourses = CourseCategory::countCoursesInCategory('NONE');
-        $categories['NONE'] = [
-            'id' => 0,
-            'name' => get_lang('Without category'),
-            'code' => 'NONE',
-            'parent_id' => null,
-            'tree_pos' => 0,
-            'children_count' => 0,
-            'auth_course_child' => true,
-            'auth_cat_child' => true,
-            'number_courses' => $countCourses,
-            'level' => 0,
-        ];
-
-        return array_merge($list, $categories);
+        return $qb->executeQuery()->fetchOne();
     }
 
     /**
@@ -256,72 +202,63 @@ class CoursesAndSessionsCatalog
     public static function getCoursesInCategory(string $categoryCode, $randomValue = null, $limit = [])
     {
         $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-        $avoidCoursesCondition = self::getAvoidCourseCondition();
-        $visibilityCondition = CourseManager::getCourseVisibilitySQLCondition('course', true);
+        $tbl_url_rel_course = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $connection = Database::getManager()->getConnection();
+        $multipleUrl = api_is_multiple_url_enabled();
 
         if (!empty($randomValue)) {
             $randomValue = (int) $randomValue;
 
-            // TODO(db-neutral): getCoursesInCategory() is left raw as a whole: random picks (RAND()) and SQL fragments built by other classes
-            $sql = "SELECT COUNT(*) FROM $tbl_course";
-            $result = Database::query($sql);
-            list($num_records) = Database::fetch_row($result);
-
-            if (api_is_multiple_url_enabled()) {
+            // The candidates are selected with the catalogue filters and $randomValue of them are picked at random here.
+            $candidates = $connection->createQueryBuilder()
+                ->select('DISTINCT course.id')
+                ->from($tbl_course, 'course');
+            if ($multipleUrl) {
                 $urlId = api_get_current_access_url_id();
-                $tbl_url_rel_course = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-
-                $urlCondition = ' access_url_id = '.$urlId.' ';
-                $allowBaseCategories = ('true' === api_get_setting('course.allow_base_course_category'));
-                if ($allowBaseCategories) {
-                    $urlCondition = ' (access_url_id = '.$urlId.' OR access_url_id = 1)  ';
-                }
-
-                $sql = "SELECT COUNT(*)
-                        FROM $tbl_course course
-                        INNER JOIN $tbl_url_rel_course as url_rel_course
-                        ON (url_rel_course.c_id = course.id)
-                        WHERE access_url_id = $urlId";
-                $result = Database::query($sql);
-                list($num_records) = Database::fetch_row($result);
-
-                $sql = "SELECT course.id, course.id as real_id
-                        FROM $tbl_course course
-                        INNER JOIN $tbl_url_rel_course as url_rel_course
-                        ON (url_rel_course.c_id = course.id)
-                        WHERE
-                            $urlCondition AND
-                            RAND()*$num_records< $randomValue
-                            $avoidCoursesCondition
-                            $visibilityCondition
-                        ORDER BY RAND()
-                        LIMIT 0, $randomValue";
-            } else {
-                $sql = "SELECT id, id as real_id
-                        FROM $tbl_course course
-                        WHERE
-                            RAND()*$num_records< $randomValue
-                            $avoidCoursesCondition
-                            $visibilityCondition
-                        ORDER BY RAND()
-                        LIMIT 0, $randomValue";
-            }
-
-            // TODO(db-neutral): RAND() and raw SQL fragments built by other methods
-            $result = Database::query($sql);
-            $id_in = null;
-            while (list($id) = Database::fetch_row($result)) {
-                if ($id_in) {
-                    $id_in .= ",$id";
-                } else {
-                    $id_in = "$id";
+                $candidates->innerJoin('course', $tbl_url_rel_course, 'url_rel_course', 'url_rel_course.c_id = course.id')
+                    ->where('url_rel_course.access_url_id = :urlId')
+                    ->setParameter('urlId', $urlId);
+                if ('true' === api_get_setting('course.allow_base_course_category')) {
+                    $candidates->where('(url_rel_course.access_url_id = :urlId OR url_rel_course.access_url_id = 1)');
                 }
             }
-            if (null === $id_in) {
+            self::applyAvoidCourseCondition($candidates);
+            CourseManager::applyCourseVisibilityCondition($candidates, 'course', true);
+            $ids = array_map('intval', $candidates->executeQuery()->fetchFirstColumn());
+            if (empty($ids)) {
                 return [];
             }
-            $sql = "SELECT *, id as real_id FROM $tbl_course WHERE id IN($id_in)";
+            shuffle($ids);
+            $ids = array_slice($ids, 0, $randomValue);
+
+            $result = $connection->createQueryBuilder()
+                ->select('course.*', 'course.id AS real_id')
+                ->from($tbl_course, 'course')
+                ->where('course.id IN (:ids)')
+                ->orderBy('course.id')
+                ->setParameter('ids', $ids, ArrayParameterType::INTEGER)
+                ->executeQuery();
+        } elseif ('ALL' === $categoryCode || (empty($categoryCode) && !$multipleUrl)) {
+            $qb = $connection->createQueryBuilder()
+                ->select('course.*', 'course.id AS real_id')
+                ->from($tbl_course, 'course')
+                ->orderBy('course.title');
+            // Showing only the courses of the current Chamilo access_url_id
+            if ($multipleUrl) {
+                $qb->innerJoin('course', $tbl_url_rel_course, 'url_rel_course', 'url_rel_course.c_id = course.id')
+                    ->where('url_rel_course.access_url_id = :urlId')
+                    ->setParameter('urlId', api_get_current_access_url_id());
+            }
+            self::applyAvoidCourseCondition($qb);
+            CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
+            if (!empty($limit) && is_array($limit)) {
+                $qb->setFirstResult(isset($limit['start']) ? (int) $limit['start'] : 0)
+                    ->setMaxResults(isset($limit['length']) ? (int) $limit['length'] : 12);
+            }
+            $result = $qb->executeQuery();
         } else {
+            $avoidCoursesCondition = self::getAvoidCourseCondition();
+            $visibilityCondition = CourseManager::getCourseVisibilitySQLCondition('course', true);
             $limitFilter = self::getLimitFilterFromArray($limit);
             $categoryCode = Database::escape_string($categoryCode);
             $listCode = self::childrenCategories($categoryCode);
@@ -340,55 +277,34 @@ class CoursesAndSessionsCatalog
                 $conditionCode .= " category_code='$categoryCode' ";
             }
 
-            if (empty($categoryCode) || 'ALL' === $categoryCode) {
-                $sql = "SELECT *, id as real_id
-                        FROM $tbl_course course
-                        WHERE
-                          1=1
-                          $avoidCoursesCondition
-                          $visibilityCondition
+            $sql = "SELECT *, id as real_id FROM $tbl_course course
+                    WHERE
+                        $conditionCode
+                        $avoidCoursesCondition
+                        $visibilityCondition
                     ORDER BY title $limitFilter ";
-            } else {
-                $sql = "SELECT *, id as real_id FROM $tbl_course course
+
+            // Showing only the courses of the current Chamilo access_url_id
+            if ($multipleUrl) {
+                $urlId = api_get_current_access_url_id();
+                $urlCondition = ' access_url_id = '.$urlId.' ';
+                $sql = "SELECT *, course.id real_id
+                        FROM $tbl_course as course
+                        INNER JOIN $tbl_url_rel_course as url_rel_course
+                        ON (url_rel_course.c_id = course.id)
                         WHERE
+                            $urlCondition AND
                             $conditionCode
                             $avoidCoursesCondition
                             $visibilityCondition
-                        ORDER BY title $limitFilter ";
+                        ORDER BY title $limitFilter";
             }
 
-            // Showing only the courses of the current Chamilo access_url_id
-            if (api_is_multiple_url_enabled()) {
-                $urlId = api_get_current_access_url_id();
-                $tbl_url_rel_course = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-
-                $urlCondition = ' access_url_id = '.$urlId.' ';
-                if ('ALL' !== $categoryCode) {
-                    $sql = "SELECT *, course.id real_id
-                            FROM $tbl_course as course
-                            INNER JOIN $tbl_url_rel_course as url_rel_course
-                            ON (url_rel_course.c_id = course.id)
-                            WHERE
-                                $urlCondition AND
-                                $conditionCode
-                                $avoidCoursesCondition
-                                $visibilityCondition
-                            ORDER BY title $limitFilter";
-                } else {
-                    $sql = "SELECT *, course.id real_id FROM $tbl_course as course
-                            INNER JOIN $tbl_url_rel_course as url_rel_course
-                            ON (url_rel_course.c_id = course.id)
-                            WHERE
-                                $urlCondition
-                                $avoidCoursesCondition
-                                $visibilityCondition
-                            ORDER BY title $limitFilter";
-                }
-            }
+            // TODO(db-neutral): left raw. A specific category code: the course table has no category_code column any
+            // more (SQL error "Unknown column"), categories are many-to-many through course_rel_category.
+            $result = Database::query($sql);
         }
 
-        // TODO(db-neutral): raw SQL fragments built by other methods (conditions, LIMIT)
-        $result = Database::query($sql);
         $courses = [];
         while ($row = Database::fetch_array($result)) {
             $row['registration_code'] = !empty($row['registration_code']);
@@ -426,18 +342,9 @@ class CoursesAndSessionsCatalog
     }
 
     /**
-     * Search the courses database for a course that matches the search term.
-     * The search is done on the code, title and tutor field of the course table.
-     *
-     * @param string $categoryCode
-     * @param string $keyword      The string that the user submitted
-     * @param array  $limit
-     * @param bool   $justVisible  search only on visible courses in the catalogue
-     * @param array  $conditions
-     *
-     * @return array an array containing a list of all the courses matching the the search term
+     * Raw part of searchCourses(): extra field conditions and category codes. Returns the query result.
      */
-    public static function searchCourses($categoryCode, $keyword, $limit, $justVisible = false, $conditions = [])
+    private static function searchCoursesRaw($categoryCode, $keyword, $limit, $justVisible, $conditions)
     {
         $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
         $limitFilter = self::getLimitFilterFromArray($limit);
@@ -519,8 +426,60 @@ class CoursesAndSessionsCatalog
             }
         }
 
-        // TODO(db-neutral): raw SQL fragments built by other methods (conditions, LIMIT)
-        $result = Database::query($sql);
+        // TODO(db-neutral): SQL fragments injected by ExtraField::parseConditions() and, for a specific category code,
+        // the course.category_code column that no longer exists (SQL error "Unknown column")
+        return Database::query($sql);
+    }
+
+    /**
+     * Search the courses database for a course that matches the search term.
+     * The search is done on the code, title and tutor field of the course table.
+     *
+     * @param string $categoryCode
+     * @param string $keyword      The string that the user submitted
+     * @param array  $limit
+     * @param bool   $justVisible  search only on visible courses in the catalogue
+     * @param array  $conditions
+     *
+     * @return array an array containing a list of all the courses matching the the search term
+     */
+    public static function searchCourses($categoryCode, $keyword, $limit, $justVisible = false, $conditions = [])
+    {
+        $categoryCode = (string) $categoryCode;
+        if (empty($conditions) && ('ALL' === $categoryCode || empty($categoryCode))) {
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('DISTINCT course.id AS id', 'course.title', 'course.visual_code')
+                ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
+                ->where('(course.code LIKE :keyword OR course.title LIKE :keyword OR course.tutor_name LIKE :keyword)')
+                ->setParameter('keyword', '%'.$keyword.'%')
+                ->orderBy('course.title')
+                ->addOrderBy('course.visual_code', 'ASC');
+            if (api_is_multiple_url_enabled()) {
+                $urlId = api_get_current_access_url_id();
+                if (-1 != $urlId) {
+                    $qb->innerJoin(
+                        'course',
+                        Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE),
+                        'url_rel_course',
+                        'url_rel_course.c_id = course.id'
+                    )
+                        ->andWhere('url_rel_course.access_url_id = :urlId')
+                        ->setParameter('urlId', $urlId);
+                }
+            }
+            self::applyAvoidCourseCondition($qb);
+            if ($justVisible) {
+                CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
+            }
+            if (!empty($limit) && is_array($limit)) {
+                $qb->setFirstResult(isset($limit['start']) ? (int) $limit['start'] : 0)
+                    ->setMaxResults(isset($limit['length']) ? (int) $limit['length'] : 12);
+            }
+            $result = $qb->executeQuery();
+        } else {
+            $result = self::searchCoursesRaw($categoryCode, $keyword, $limit, $justVisible, $conditions);
+        }
+
         $courses = [];
         while ($row = Database::fetch_array($result)) {
             $courseId = $row['id'];

@@ -190,8 +190,6 @@ define('TABLE_LP_ITEM_VIEW', 'lp_item_view');
 define('TABLE_LP_IV_INTERACTION', 'lp_iv_interaction'); // IV = Item View
 define('TABLE_LP_IV_OBJECTIVE', 'lp_iv_objective'); // IV = Item View
 define('TABLE_LP_CATEGORY', 'lp_category');
-define('TABLE_LP_REL_USERGROUP', 'lp_rel_usergroup');
-define('TABLE_LP_CATEGORY_REL_USERGROUP', 'lp_category_rel_usergroup');
 
 // Course settings table
 define('TABLE_COURSE_SETTING', 'course_setting');

@@ -186,25 +186,70 @@ class LearnpathList
      *  Gets a list of lessons  of the given course_code and session_id
      *  This functions doesn't need user_id.
      *
-     *  @param string $course_code Text code of the course
-     *  @param int  $session_id Id of session
+     *  A learning path is a lesson when it is published (a hidden or deleted resource link does not count) in the
+     *  course, as seen from the session: the session link wins over the base course one, like CLp::isVisible().
+     *  'T' means every session of the course (a published link of any session is enough). The visibility is the one
+     *  of the link, not the one the current user would get: this is a report listing.
      *
-     *  @return array List of lessons with lessons id as keys
+     *  @param string     $course_code Text code of the course
+     *  @param int|string $session_id  Id of session, or 'T' for all the sessions
+     *
+     *  @return array List of lessons with the learning path iid as keys (id, iid, name, lp_type), by display order
+     *                then iid
      */
     public static function get_course_lessons($course_code, $session_id)
     {
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $course = api_get_course_info($course_code);
-        // @todo AND session_id = %s ?
-        $sql = "SELECT * FROM $table WHERE c_id = %s ";
-        $sql_query = sprintf($sql, $course['real_id']);
-        $result = Database::query($sql_query);
+        $courseInfo = api_get_course_info($course_code);
+        $course = empty($courseInfo['real_id']) ? null : api_get_course_entity((int) $courseInfo['real_id']);
+        if (null === $course) {
+            return [];
+        }
+
+        $repo = Container::getLpRepository();
+        $allSessions = 'T' === $session_id;
+        $sessionId = $allSessions ? 0 : (int) $session_id;
+        $session = $sessionId > 0 ? Container::getSessionRepository()->find($sessionId) : null;
+
+        if ($allSessions) {
+            $qb = $repo->getResources();
+            $repo->addCourseQueryBuilder($course, $qb);
+        } else {
+            // Course base content + session content, as the constructor of this class does.
+            $qb = $repo->getResources();
+            $repo->addCourseSessionGroupQueryBuilder($course, $session, null, $qb, true);
+        }
+
+        // The order of the learning paths of the course: their display order, then the oldest first.
+        $qb->orderBy('links.displayOrder', 'ASC')->addOrderBy('resource.iid', 'ASC');
 
         $lessons = [];
-        while ($row = Database::fetch_array($result)) {
-            if (api_get_item_visibility($course, 'learnpath', $row['id'], $session_id)) {
-                $lessons[$row['id']] = $row;
+        /** @var CLp $lp */
+        foreach ($qb->getQuery()->getResult() as $lp) {
+            $iid = (int) $lp->getIid();
+            if (isset($lessons[$iid])) {
+                continue;
             }
+            if ($allSessions) {
+                $visible = false;
+                foreach ($lp->getResourceNode()->getResourceLinks() as $link) {
+                    if ($link->getCourse() === $course && $link->isPublished()) {
+                        $visible = true;
+
+                        break;
+                    }
+                }
+            } else {
+                $visible = $lp->isVisible($course, $session);
+            }
+            if (!$visible) {
+                continue;
+            }
+            $lessons[$iid] = [
+                'id' => $iid,
+                'iid' => $iid,
+                'name' => $lp->getTitle(),
+                'lp_type' => $lp->getLpType(),
+            ];
         }
 
         return $lessons;

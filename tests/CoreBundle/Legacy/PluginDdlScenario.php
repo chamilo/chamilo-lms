@@ -130,8 +130,15 @@ function snapshot(Connection $connection, string $tableName): array
         [$tableName]
     );
 
+    // MySQL/MariaDB only: what the server stores, to compare before/after a refactoring of an installer.
+    $raw = $connection->fetchAllAssociative(
+        'SELECT column_name AS name, column_type AS type, is_nullable AS nullable, column_default AS dflt, extra, column_comment AS comment FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position',
+        [$tableName]
+    );
+
     return [
         'exists' => true,
+        'raw' => array_map(static fn (array $c): string => implode('|', array_map('strval', array_values($c))), $raw),
         'columns' => $columns,
         'indexes' => $indexes,
         'foreignKeys' => $foreignKeys,

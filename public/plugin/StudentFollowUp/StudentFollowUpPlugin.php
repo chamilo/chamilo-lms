@@ -7,6 +7,8 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\PluginBundle\StudentFollowUp\Entity\CarePost;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
 
 /**
  * Class StudentFollowUpPlugin.
@@ -41,48 +43,46 @@ class StudentFollowUpPlugin extends Plugin
             return;
         }
 
-        // TODO(db-neutral): DDL (CREATE TABLE, ALTER TABLE ADD CONSTRAINT), not expressible in DQL nor the DBAL query builder
-        Database::query(
-            "CREATE TABLE IF NOT EXISTS sfu_post (
-                id INT AUTO_INCREMENT NOT NULL,
-                insert_user_id INT NOT NULL,
-                user_id INT NOT NULL,
-                parent_id INT DEFAULT NULL,
-                title LONGTEXT NOT NULL,
-                content LONGTEXT DEFAULT NULL,
-                external_care_id VARCHAR(255) DEFAULT NULL,
-                created_at DATETIME DEFAULT NULL,
-                updated_at DATETIME DEFAULT NULL,
-                private TINYINT(1) NOT NULL,
-                external_source TINYINT(1) NOT NULL,
-                tags LONGTEXT NOT NULL COMMENT '(DC2Type:array)',
-                attachment VARCHAR(255) NOT NULL,
-                lft INT DEFAULT NULL,
-                rgt INT DEFAULT NULL,
-                lvl INT DEFAULT NULL,
-                root INT DEFAULT NULL,
-                INDEX IDX_35F9473C9C859CC3 (insert_user_id),
-                INDEX IDX_35F9473CA76ED395 (user_id),
-                INDEX IDX_35F9473C727ACA70 (parent_id),
-                PRIMARY KEY(id)
-            ) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB;"
-        );
+        $table = new Table(self::TABLE_POST);
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('insert_user_id', Types::INTEGER);
+        $table->addColumn('user_id', Types::INTEGER);
+        $table->addColumn('parent_id', Types::INTEGER, ['notnull' => false, 'default' => null]);
+        $table->addColumn('title', Types::TEXT);
+        $table->addColumn('content', Types::TEXT, ['notnull' => false, 'default' => null]);
+        $table->addColumn('external_care_id', Types::STRING, ['length' => 255, 'notnull' => false, 'default' => null]);
+        $table->addColumn('created_at', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+        $table->addColumn('updated_at', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+        $table->addColumn('private', Types::BOOLEAN);
+        $table->addColumn('external_source', Types::BOOLEAN);
+        // Serialized array: the comment is the Doctrine type hint of the "array" type.
+        $table->addColumn('tags', Types::TEXT, ['comment' => '(DC2Type:array)']);
+        $table->addColumn('attachment', Types::STRING, ['length' => 255]);
+        $table->addColumn('lft', Types::INTEGER, ['notnull' => false, 'default' => null]);
+        $table->addColumn('rgt', Types::INTEGER, ['notnull' => false, 'default' => null]);
+        $table->addColumn('lvl', Types::INTEGER, ['notnull' => false, 'default' => null]);
+        $table->addColumn('root', Types::INTEGER, ['notnull' => false, 'default' => null]);
+        $table->setPrimaryKey(['id']);
+        $table->addIndex(['insert_user_id'], 'IDX_35F9473C9C859CC3');
+        $table->addIndex(['user_id'], 'IDX_35F9473CA76ED395');
+        $table->addIndex(['parent_id'], 'IDX_35F9473C727ACA70');
+        $table->addForeignKeyConstraint('user', ['insert_user_id'], ['id'], [], 'FK_35F9473C9C859CC3');
+        $table->addForeignKeyConstraint('user', ['user_id'], ['id'], [], 'FK_35F9473CA76ED395');
+        $table->addForeignKeyConstraint(self::TABLE_POST, ['parent_id'], ['id'], ['onDelete' => 'SET NULL'], 'FK_35F9473C727ACA70');
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8');
+        $table->addOption('collate', 'utf8_unicode_ci');
 
-        Database::query(
-            'ALTER TABLE sfu_post ADD CONSTRAINT FK_35F9473C9C859CC3 FOREIGN KEY (insert_user_id) REFERENCES user (id);'
-        );
-        Database::query(
-            'ALTER TABLE sfu_post ADD CONSTRAINT FK_35F9473CA76ED395 FOREIGN KEY (user_id) REFERENCES user (id);'
-        );
-        Database::query(
-            'ALTER TABLE sfu_post ADD CONSTRAINT FK_35F9473C727ACA70 FOREIGN KEY (parent_id) REFERENCES sfu_post (id) ON DELETE SET NULL;'
-        );
+        $schema->createTable($table);
     }
 
     public function uninstall(): void
     {
-        // TODO(db-neutral): DDL (DROP TABLE IF EXISTS), not expressible in DQL nor the DBAL query builder
-        Database::query('DROP TABLE IF EXISTS '.self::TABLE_POST);
+        $schema = Database::getManager()->getConnection()->createSchemaManager();
+
+        if ($schema->tablesExist([self::TABLE_POST])) {
+            $schema->dropTable(self::TABLE_POST);
+        }
     }
 
     public static function getPermissions(int $studentId, int $currentUserId): array

@@ -1105,12 +1105,17 @@ class ExerciseLib
                         if (null !== $origin) {
                             global $exe_id;
                             $exe_id = (int) $exe_id;
-                            $trackAttempts = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-                            // TODO(db-neutral): not migrated, this branch only renders HTML and cannot be characterized
-                            $sql = "SELECT answer FROM $trackAttempts
-                                    WHERE exe_id = $exe_id AND question_id= $questionId";
-                            $rsLastAttempt = Database::query($sql);
-                            $rowLastAttempt = Database::fetch_array($rsLastAttempt);
+                            $rowLastAttempt = Container::getEntityManager()->createQueryBuilder()
+                                ->select('a.answer AS answer')
+                                ->from(TrackEAttempt::class, 'a')
+                                ->where('IDENTITY(a.trackExercise) = :exeId')
+                                ->andWhere('a.questionId = :questionId')
+                                ->orderBy('a.id', 'ASC')
+                                ->setMaxResults(1)
+                                ->setParameter('exeId', $exe_id)
+                                ->setParameter('questionId', (int) $questionId)
+                                ->getQuery()
+                                ->getOneOrNullResult();
 
                             $answer = null;
                             if (isset($rowLastAttempt['answer'])) {

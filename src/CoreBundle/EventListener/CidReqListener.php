@@ -240,6 +240,12 @@ class CidReqListener
             } else {
                 $session = $this->entityManager->find(Session::class, $sessionId);
                 if (null !== $session) {
+                    if (!$session->hasCourse($course)) {
+                        $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this session"));
+
+                        return;
+                    }
+
                     $session->setCurrentCourse($course);
 
                     if (false === $checker->isGranted(SessionVoter::VIEW, $session)) {

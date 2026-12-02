@@ -123,7 +123,7 @@ class CourseVoter extends Voter
 
                 // Session-based access.
                 if (null !== $session && $user instanceof User) {
-                    if ($session->hasUserAsGeneralCoach($user)
+                    if (($session->hasUserAsGeneralCoach($user) && $session->hasCourse($course))
                         || $session->hasCourseCoachInCourse($user, $course)
                     ) {
                         return true;

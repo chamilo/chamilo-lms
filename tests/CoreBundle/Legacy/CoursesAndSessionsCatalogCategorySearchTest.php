@@ -113,13 +113,14 @@ final class CoursesAndSessionsCatalogCategorySearchTest extends KernelTestCase
         $this->assertSame($all, array_values(array_diff($this->search(''), ['adeleted'])));
     }
 
-    public function testPinnedBugTheAllSearchStillListsSoftDeletedCourses(): void
+    public function testTheAllSearchNeverListsSoftDeletedCourses(): void
     {
-        // PINNED BUG, not part of the category fix: applyAvoidCourseCondition() (query builder) dropped the
-        // "deleted_at IS NULL" of the former getAvoidCourseCondition(), so ALL lists deleted courses.
+        // The former getAvoidCourseCondition() always excluded the deleted courses: their row is kept so that their
+        // id is never reused, but they must not be listed. The query builder version has to do the same.
         $this->scenario();
 
-        $this->assertContains('adeleted', $this->search('ALL'));
+        $this->assertNotContains('adeleted', $this->search('ALL'));
+        $this->assertNotContains('adeleted', $this->search(''));
     }
 
     public function testSearchByCategoryKeepsTheKeywordFilter(): void

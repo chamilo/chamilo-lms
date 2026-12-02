@@ -137,6 +137,9 @@ class CoursesAndSessionsCatalog
      */
     public static function applyAvoidCourseCondition(DbalQueryBuilder $qb, string $courseTableAlias = 'course'): void
     {
+        // Deleted courses keep their row (so that their id is never reused) but are never listed. The soft-delete
+        // filter of the ORM does not apply to a DBAL query, so the condition has to be explicit.
+        $qb->andWhere($courseTableAlias.'.deleted_at IS NULL');
         $courseListToAvoid = self::getCoursesToAvoid();
         if (!empty($courseListToAvoid)) {
             $qb->andWhere($courseTableAlias.'.id NOT IN (:avoidCourseIds)')

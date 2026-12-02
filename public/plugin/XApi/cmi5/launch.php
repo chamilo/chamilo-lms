@@ -32,7 +32,11 @@ if (null === $item) {
 
 $toolLaunch = $item->getTool();
 
-if (null === $toolLaunch || $toolLaunch->getId() !== $request->query->getInt('tool')) {
+if (null === $toolLaunch
+    || $toolLaunch->getId() !== $request->query->getInt('tool')
+    || $toolLaunch->getCourse()?->getId() !== api_get_course_entity()?->getId()
+    || (null !== $toolLaunch->getSession() && $toolLaunch->getSession()->getId() !== api_get_session_id())
+) {
     api_not_allowed(
         false,
         Display::return_message(

@@ -3,6 +3,8 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
 
 /**
  * The Tour class allows a guided tour of the interface.
@@ -201,26 +203,31 @@ class Tour extends Plugin
     private function installDatabase(): void
     {
         $pluginTourLogTable = Database::get_main_table(TABLE_TOUR_LOG);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$pluginTourLogTable])) {
+            return;
+        }
 
-        $sql = "CREATE TABLE IF NOT EXISTS $pluginTourLogTable (
-            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-            page_class VARCHAR(255) NOT NULL,
-            user_id INT UNSIGNED NOT NULL,
-            visualization_datetime DATETIME NOT NULL,
-            PRIMARY KEY (id),
-            INDEX idx_tour_log_page_user (page_class, user_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
-
-        Database::query($sql);
+        $table = new Table($pluginTourLogTable);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('page_class', Types::STRING, ['length' => 255]);
+        $table->addColumn('user_id', Types::INTEGER, ['unsigned' => true]);
+        $table->addColumn('visualization_datetime', Types::DATETIME_MUTABLE);
+        $table->setPrimaryKey(['id']);
+        $table->addIndex(['page_class', 'user_id'], 'idx_tour_log_page_user');
+        $table->addOption('engine', 'InnoDB');
+        // The collation is the server's default for the character set, as it was before.
+        $table->addOption('charset', 'utf8mb4');
+        $schemaManager->createTable($table);
     }
 
     private function uninstallDatabase(): void
     {
         $pluginTourLogTable = Database::get_main_table(TABLE_TOUR_LOG);
-
-        $sql = "DROP TABLE IF EXISTS $pluginTourLogTable";
-
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$pluginTourLogTable])) {
+            $schemaManager->dropTable($pluginTourLogTable);
+        }
     }
 
     private function normalizePageIdentifier(string $value): string

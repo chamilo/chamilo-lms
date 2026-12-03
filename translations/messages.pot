@@ -14386,6 +14386,9 @@ msgstr ""
 msgid "PHP version"
 msgstr ""
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr ""
+
 msgid "Support"
 msgstr ""
 

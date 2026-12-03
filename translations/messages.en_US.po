@@ -14390,6 +14390,9 @@ msgstr "Your server must provide the following libraries to enable all features 
 msgid "PHP version"
 msgstr "PHP version"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (how PHP is run by the web server)"
+
 msgid "Support"
 msgstr "Support"
 

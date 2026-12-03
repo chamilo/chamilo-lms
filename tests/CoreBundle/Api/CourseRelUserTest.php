@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\ORM\EntityManagerInterface;
 
 class CourseRelUserTest extends AbstractApiTest
 {
@@ -351,6 +352,53 @@ class CourseRelUserTest extends AbstractApiTest
         );
 
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * A catalogue rule of the student on another course (allowed or denied) must not open every course to them:
+     * the rule used to be OR-ed with the whole catalogue query, which also dropped the course id condition.
+     */
+    public function testPostSubscribeStudentWithCatalogueRuleToNonPublicCourseForbidden(): void
+    {
+        /** @var CourseRepository $courseRepo */
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+
+        $closedCourse = $this->createCourse('Post Closed Course With Rules');
+        $closedCourse->setVisibility(Course::CLOSED);
+        $courseRepo->update($closedCourse);
+
+        $ruleCourseIds = [
+            1 => $this->createCourse('Post Allowed Rule Course')->getId(),
+            0 => $this->createCourse('Post Denied Rule Course')->getId(),
+        ];
+
+        $student = $this->createUser('student_post_rule');
+        $studentId = $student->getId();
+        $token = $this->getUserTokenFromUser($student);
+
+        foreach ($ruleCourseIds as $visible => $ruleCourseId) {
+            $connection = self::getContainer()->get(EntityManagerInterface::class)->getConnection();
+            $connection->executeStatement('DELETE FROM course_rel_user_catalogue WHERE user_id = ?', [$studentId]);
+            $connection->insert('course_rel_user_catalogue', [
+                'user_id' => $studentId,
+                'c_id' => $ruleCourseId,
+                'visible' => $visible,
+            ]);
+
+            $this->createClientWithCredentials($token)->request(
+                'POST',
+                '/api/course_rel_users',
+                [
+                    'json' => [
+                        'course' => $this->getCourseIri($closedCourse),
+                        'user' => $student->getIri(),
+                        'relationType' => 0,
+                    ],
+                ]
+            );
+
+            $this->assertResponseStatusCodeSame(403, 'Catalogue rule with visible='.$visible);
+        }
     }
 
     public function testPostSubscribeAsAdminBypassesCatalogueCheck(): void

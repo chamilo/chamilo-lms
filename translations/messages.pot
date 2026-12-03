@@ -44309,3 +44309,12 @@ msgstr ""
 
 msgid "Edit this word selection question using the modern exercise editor."
 msgstr ""
+
+msgid "Insert GeoGebra"
+msgstr ""
+
+msgid "GeoGebra material URL"
+msgstr ""
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr ""

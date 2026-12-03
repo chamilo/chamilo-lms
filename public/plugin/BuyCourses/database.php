@@ -814,12 +814,15 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_R
 $queries = $pluginSchema->toSql($platform);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }
 
 if ($globalConfigNeedsInfoEmailExtra) {
     $globalTableName = Database::get_main_table(BuyCoursesPlugin::TABLE_GLOBAL_CONFIG);
-    Database::query("ALTER TABLE $globalTableName ADD COLUMN info_email_extra TEXT");
+    $currentGlobalTable = $sm->introspectTable($globalTableName);
+    $newGlobalTable = clone $currentGlobalTable;
+    $newGlobalTable->addColumn('info_email_extra', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+    $sm->alterTable($sm->createComparator()->compareTables($currentGlobalTable, $newGlobalTable));
 }
 
 // Insert data

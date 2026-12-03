@@ -18,6 +18,13 @@ use Chamilo\CoreBundle\Helpers\BuyCoursesPurchaseReminderHelper;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\DecimalType;
+use Doctrine\DBAL\Types\IntegerType;
+use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
@@ -52,6 +59,7 @@ class BuyCoursesPlugin extends Plugin
     private ?string $translationLanguageOverride = null;
 
     public const TABLE_PAYPAL = 'plugin_buycourses_paypal_account';
+    public const TABLE_RECURRING_IPN_LOG = 'plugin_buycourses_recurring_ipn_log';
     public const TABLE_CURRENCY = 'plugin_buycourses_currency';
     public const TABLE_ITEM = 'plugin_buycourses_item';
     public const TABLE_ITEM_BENEFICIARY = 'plugin_buycourses_item_rel_beneficiary';
@@ -544,10 +552,7 @@ class BuyCoursesPlugin extends Plugin
             return self::$tableExists[$tableName];
         }
 
-        $tableLike = Database::escape_string(addcslashes($tableName, '\_%'));
-        $result = Database::query("SHOW TABLES LIKE '$tableLike'");
-
-        self::$tableExists[$tableName] = false !== $result && Database::num_rows($result) > 0;
+        self::$tableExists[$tableName] = $this->getSchemaManager()->tablesExist([$tableName]);
 
         return self::$tableExists[$tableName];
     }
@@ -607,17 +612,22 @@ class BuyCoursesPlugin extends Plugin
      */
     public function uninstall(): void
     {
-        $tablesToBeDeleted = array_reverse($this->getPluginTablesWithPrefix());
+        $schemaManager = $this->getSchemaManager();
+        $tablesToBeDeleted = array_filter(
+            array_reverse($this->getPluginTablesWithPrefix()),
+            static fn (string $table): bool => $schemaManager->tablesExist([$table])
+        );
 
-        Database::query('SET FOREIGN_KEY_CHECKS = 0');
-
-        try {
-            foreach ($tablesToBeDeleted as $tableToBeDeleted) {
-                $sql = "DROP TABLE IF EXISTS $tableToBeDeleted";
-                Database::query($sql);
+        // The plugin tables reference each other (sale -> currency...): free them before dropping any.
+        foreach ($tablesToBeDeleted as $tableToBeDeleted) {
+            foreach ($schemaManager->introspectTable($tableToBeDeleted)->getForeignKeys() as $foreignKey) {
+                $schemaManager->dropForeignKey($foreignKey->getName(), $tableToBeDeleted);
             }
-        } finally {
-            Database::query('SET FOREIGN_KEY_CHECKS = 1');
+        }
+
+        foreach ($tablesToBeDeleted as $tableToBeDeleted) {
+            $schemaManager->dropTable($tableToBeDeleted);
+            unset(self::$tableExists[$tableToBeDeleted]);
         }
 
         $this->manageTab(false);
@@ -629,308 +639,157 @@ class BuyCoursesPlugin extends Plugin
     public function update(): void
     {
         $table = Database::get_main_table(self::TABLE_GLOBAL_CONFIG);
-        $sql = "SHOW COLUMNS FROM $table WHERE Field = 'global_tax_perc'";
-        $res = Database::query($sql);
+        $this->addMissingColumns($table, [
+            'sale_email' => self::stringColumn(255),
+            'global_tax_perc' => self::unsignedIntColumn(),
+            'tax_applies_to' => self::unsignedIntColumn(),
+            'tax_name' => self::stringColumn(255),
+            'seller_name' => self::stringColumn(255),
+            'seller_id' => self::stringColumn(255),
+            'seller_address' => self::stringColumn(255),
+            'seller_email' => self::stringColumn(255),
+            'next_number_invoice' => self::unsignedIntColumn(),
+            'invoice_series' => self::stringColumn(255),
+        ]);
+        $this->addMissingColumns($table, ['info_email_extra' => [Types::TEXT, ['length' => 65535]]]);
+        $this->addMissingColumns($table, [
+            'seller_country' => self::stringColumn(2, ['notnull' => false]),
+            'seller_postcode' => self::stringColumn(32, ['notnull' => false]),
+            'seller_vat_number' => self::stringColumn(255, ['notnull' => false]),
+            'seller_vat_registered' => [Types::BOOLEAN, ['default' => false]],
+            'seller_annual_eu_tbe_turnover' => [Types::DECIMAL, ['precision' => 12, 'scale' => 2, 'default' => '0.00']],
+            'vat_geoip_provider' => self::stringColumn(32, ['default' => 'none']),
+            'vat_maxmind_account_id' => self::stringColumn(255, ['notnull' => false]),
+            'vat_maxmind_license_key' => self::stringColumn(255, ['notnull' => false]),
+        ]);
 
-        if (0 === Database::num_rows($res)) {
-            $sql = "ALTER TABLE $table ADD (
-                sale_email varchar(255) NOT NULL,
-                global_tax_perc int unsigned NOT NULL,
-                tax_applies_to int unsigned NOT NULL,
-                tax_name varchar(255) NOT NULL,
-                seller_name varchar(255) NOT NULL,
-                seller_id varchar(255) NOT NULL,
-                seller_address varchar(255) NOT NULL,
-                seller_email varchar(255) NOT NULL,
-                next_number_invoice int unsigned NOT NULL,
-                invoice_series varchar(255) NOT NULL
-            )";
-            $res = Database::query($sql);
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
+        $this->addMissingColumns(Database::get_main_table(self::TABLE_ITEM), [
+            'tax_perc' => self::unsignedIntColumn(['notnull' => false]),
+        ]);
 
-        $res = Database::query("SHOW COLUMNS FROM $table WHERE Field = 'info_email_extra'");
-
-        if (0 === Database::num_rows($res)) {
-            $res = Database::query("ALTER TABLE $table ADD (info_email_extra TEXT NOT NULL)");
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
-
-        $sellerVatColumns = [
-            'seller_country' => 'VARCHAR(2) DEFAULT NULL',
-            'seller_postcode' => 'VARCHAR(32) DEFAULT NULL',
-            'seller_vat_number' => 'VARCHAR(255) DEFAULT NULL',
-            'seller_vat_registered' => 'TINYINT(1) NOT NULL DEFAULT 0',
-            'seller_annual_eu_tbe_turnover' => 'DECIMAL(12,2) NOT NULL DEFAULT 0.00',
-            'vat_geoip_provider' => "VARCHAR(32) NOT NULL DEFAULT 'none'",
-            'vat_maxmind_account_id' => 'VARCHAR(255) DEFAULT NULL',
-            'vat_maxmind_license_key' => 'VARCHAR(255) DEFAULT NULL',
-        ];
-
-        foreach ($sellerVatColumns as $field => $definition) {
-            $res = Database::query("SHOW COLUMNS FROM $table WHERE Field = '$field'");
-            if (0 === Database::num_rows($res)) {
-                $res = Database::query("ALTER TABLE $table ADD $field $definition");
-                if (!$res) {
-                    echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-                }
-            }
-        }
-
-        $table = Database::get_main_table(self::TABLE_ITEM);
-        $sql = "SHOW COLUMNS FROM $table WHERE Field = 'tax_perc'";
-        $res = Database::query($sql);
-
-        if (0 === Database::num_rows($res)) {
-            $sql = "ALTER TABLE $table ADD tax_perc int unsigned NULL";
-            $res = Database::query($sql);
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
-
+        // An empty tax rate must be stored as NULL so the service falls back to the
+        // global tax rate. Older installations created this column as NOT NULL.
         $table = Database::get_main_table(self::TABLE_SERVICES);
-        $sql = "SHOW COLUMNS FROM $table WHERE Field = 'tax_perc'";
-        $res = Database::query($sql);
-
-        if (0 === Database::num_rows($res)) {
-            $sql = "ALTER TABLE $table ADD tax_perc int unsigned NULL";
-            $res = Database::query($sql);
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        } else {
-            // An empty tax rate must be stored as NULL so the service falls back to the
-            // global tax rate. Older installations created this column as NOT NULL.
-            $column = Database::fetch_assoc($res);
-            if (isset($column['Null']) && 'NO' === $column['Null']) {
-                $res = Database::query("ALTER TABLE $table MODIFY tax_perc int unsigned NULL");
-                if (!$res) {
-                    echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-                }
-            }
-        }
+        $this->addMissingColumns($table, ['tax_perc' => self::unsignedIntColumn(['notnull' => false])]);
+        $this->makeUnsignedIntColumnNullable($table, 'tax_perc');
 
         $table = Database::get_main_table(self::TABLE_SALE);
-        $sql = "SHOW COLUMNS FROM $table WHERE Field = 'tax_perc'";
-        $res = Database::query($sql);
+        $priceColumns = [
+            'price_without_tax' => self::decimalColumn(10, 2, ['notnull' => false]),
+            'tax_perc' => self::unsignedIntColumn(['notnull' => false]),
+            'tax_amount' => self::decimalColumn(10, 2, ['notnull' => false]),
+            'invoice' => self::unsignedIntColumn(['notnull' => false]),
+        ];
+        $discountColumns = [
+            'price_without_discount' => self::decimalColumn(10, 2, ['notnull' => false]),
+            'discount_amount' => self::decimalColumn(10, 2, ['notnull' => false]),
+        ];
+        $this->addMissingColumns($table, $priceColumns);
+        $this->addMissingColumns($table, $discountColumns);
 
-        if (0 === Database::num_rows($res)) {
-            $sql = "ALTER TABLE $table ADD (
-                price_without_tax decimal(10,2) NULL,
-                tax_perc int unsigned NULL,
-                tax_amount decimal(10,2) NULL,
-                invoice int unsigned NULL
-            )";
-            $res = Database::query($sql);
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
-
-        $res = Database::query("SHOW COLUMNS FROM $table WHERE Field = 'price_without_discount'");
-
-        if (0 === Database::num_rows($res)) {
-            $res = Database::query("ALTER TABLE $table ADD (
-                price_without_discount decimal(10,2) NULL,
-                discount_amount decimal(10,2) NULL
-            )");
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
-
-        $table = Database::get_main_table(self::TABLE_SERVICES_SALE);
-        $sql = "SHOW COLUMNS FROM $table WHERE Field = 'tax_perc'";
-        $res = Database::query($sql);
-
-        if (0 === Database::num_rows($res)) {
-            $sql = "ALTER TABLE $table ADD (
-                price_without_tax decimal(10,2) NULL,
-                tax_perc int unsigned NULL,
-                tax_amount decimal(10,2) NULL,
-                invoice int unsigned NULL
-            )";
-            $res = Database::query($sql);
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
-
-        $res = Database::query("SHOW COLUMNS FROM $table WHERE Field = 'price_without_discount'");
-
-        if (0 === Database::num_rows($res)) {
-            $res = Database::query("ALTER TABLE $table ADD (
-                price_without_discount decimal(10,2) NULL,
-                discount_amount decimal(10,2) NULL
-            )");
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
+        $serviceSaleTable = Database::get_main_table(self::TABLE_SERVICES_SALE);
+        $this->addMissingColumns($serviceSaleTable, $priceColumns);
+        $this->addMissingColumns($serviceSaleTable, $discountColumns);
 
         // BuyCourses recurring service fields migration.
         $servicesTable = Database::get_main_table(self::TABLE_SERVICES);
-        $recurringServiceColumns = [
-            'renewable' => 'TINYINT(1) NOT NULL DEFAULT 0',
-            'total_charges' => 'INT NOT NULL DEFAULT 0',
-            'allow_trial' => 'TINYINT(1) NOT NULL DEFAULT 0',
-            'trial_period' => 'VARCHAR(32) DEFAULT NULL',
-            'trial_frequency' => 'INT NOT NULL DEFAULT 0',
-            'trial_total_charges' => 'INT NOT NULL DEFAULT 0',
-            'max_subscribers' => 'INT NOT NULL DEFAULT 0',
-            'subscription_behavior_json' => 'LONGTEXT DEFAULT NULL',
-            'stripe_price_id' => 'VARCHAR(255) DEFAULT NULL',
-            'display_on_course_creation_page' => 'TINYINT(1) NOT NULL DEFAULT 0',
-            'ai_course_features_json' => 'LONGTEXT DEFAULT NULL',
-            'upsale_from_id' => 'INT UNSIGNED DEFAULT NULL',
-            'active' => 'TINYINT(1) NOT NULL DEFAULT 1',
-        ];
+        $this->addMissingColumns($servicesTable, [
+            'renewable' => [Types::BOOLEAN, ['default' => false]],
+            'total_charges' => [Types::INTEGER, ['default' => 0]],
+            'allow_trial' => [Types::BOOLEAN, ['default' => false]],
+            'trial_period' => self::stringColumn(32, ['notnull' => false]),
+            'trial_frequency' => [Types::INTEGER, ['default' => 0]],
+            'trial_total_charges' => [Types::INTEGER, ['default' => 0]],
+            'max_subscribers' => [Types::INTEGER, ['default' => 0]],
+            'subscription_behavior_json' => self::longTextColumn(['notnull' => false]),
+            'stripe_price_id' => self::stringColumn(255, ['notnull' => false]),
+            'display_on_course_creation_page' => [Types::BOOLEAN, ['default' => false]],
+            'ai_course_features_json' => self::longTextColumn(['notnull' => false]),
+            'upsale_from_id' => self::unsignedIntColumn(['notnull' => false]),
+            'active' => [Types::BOOLEAN, ['default' => true]],
+        ]);
 
-        foreach ($recurringServiceColumns as $field => $definition) {
-            $res = Database::query("SHOW COLUMNS FROM $servicesTable WHERE Field = '$field'");
-            if (0 === Database::num_rows($res)) {
-                $res = Database::query("ALTER TABLE $servicesTable ADD $field $definition");
-                if (!$res) {
-                    echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-                }
-            }
-        }
+        $this->addMissingColumns($serviceSaleTable, [
+            'trial' => [Types::BOOLEAN, ['default' => false]],
+            'recurring_payment' => [Types::INTEGER, ['default' => 0]],
+            'recurring_profile_id' => self::stringColumn(255, ['notnull' => false]),
+            'next_charge_date' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+            'cancelled_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+            'recurring_gateway' => self::stringColumn(50, ['notnull' => false]),
+            'gateway_customer_id' => self::stringColumn(255, ['notnull' => false]),
+            'gateway_checkout_session_id' => self::stringColumn(255, ['notnull' => false]),
+            'gateway_subscription_id' => self::stringColumn(255, ['notnull' => false]),
+            'gateway_last_event_id' => self::stringColumn(255, ['notnull' => false]),
+            'gateway_transaction_id' => self::stringColumn(255, ['notnull' => false]),
+        ]);
 
-        $serviceSaleTable = Database::get_main_table(self::TABLE_SERVICES_SALE);
-        $recurringServiceSaleColumns = [
-            'trial' => 'TINYINT(1) NOT NULL DEFAULT 0',
-            'recurring_payment' => 'INT NOT NULL DEFAULT 0',
-            'recurring_profile_id' => 'VARCHAR(255) DEFAULT NULL',
-            'next_charge_date' => 'DATETIME DEFAULT NULL',
-            'cancelled_at' => 'DATETIME DEFAULT NULL',
-            'recurring_gateway' => 'VARCHAR(50) DEFAULT NULL',
-            'gateway_customer_id' => 'VARCHAR(255) DEFAULT NULL',
-            'gateway_checkout_session_id' => 'VARCHAR(255) DEFAULT NULL',
-            'gateway_subscription_id' => 'VARCHAR(255) DEFAULT NULL',
-            'gateway_last_event_id' => 'VARCHAR(255) DEFAULT NULL',
-            'gateway_transaction_id' => 'VARCHAR(255) DEFAULT NULL',
-        ];
-
-        foreach ($recurringServiceSaleColumns as $field => $definition) {
-            $res = Database::query("SHOW COLUMNS FROM $serviceSaleTable WHERE Field = '$field'");
-            if (0 === Database::num_rows($res)) {
-                $res = Database::query("ALTER TABLE $serviceSaleTable ADD $field $definition");
-                if (!$res) {
-                    echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-                }
-            }
-        }
-
-        $upgradeServiceSaleColumns = [
-            'upgrade_from_sale_id' => 'INT UNSIGNED DEFAULT NULL',
-            'upgrade_credit_amount' => 'DECIMAL(10,2) DEFAULT NULL',
-            'recurring_amount' => 'DECIMAL(10,2) DEFAULT NULL',
-            'upgraded_to_sale_id' => 'INT UNSIGNED DEFAULT NULL',
-            'upgrade_completed_at' => 'DATETIME DEFAULT NULL',
-        ];
-
-        foreach ($upgradeServiceSaleColumns as $field => $definition) {
-            $res = Database::query("SHOW COLUMNS FROM $serviceSaleTable WHERE Field = '$field'");
-            if (0 === Database::num_rows($res)) {
-                $res = Database::query("ALTER TABLE $serviceSaleTable ADD $field $definition");
-                if (!$res) {
-                    echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-                }
-            }
-        }
+        $this->addMissingColumns($serviceSaleTable, [
+            'upgrade_from_sale_id' => self::unsignedIntColumn(['notnull' => false]),
+            'upgrade_credit_amount' => self::decimalColumn(10, 2, ['notnull' => false]),
+            'recurring_amount' => self::decimalColumn(10, 2, ['notnull' => false]),
+            'upgraded_to_sale_id' => self::unsignedIntColumn(['notnull' => false]),
+            'upgrade_completed_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+        ]);
 
         $serviceSaleVatColumns = [
-            'buyer_country' => 'VARCHAR(2) DEFAULT NULL',
-            'buyer_postcode' => 'VARCHAR(32) DEFAULT NULL',
-            'buyer_ip' => 'VARCHAR(45) DEFAULT NULL',
-            'buyer_ip_country' => 'VARCHAR(2) DEFAULT NULL',
-            'buyer_vat_number' => 'VARCHAR(255) DEFAULT NULL',
-            'buyer_vat_valid' => 'TINYINT(1) DEFAULT NULL',
-            'buyer_business_name' => 'VARCHAR(255) DEFAULT NULL',
-            'buyer_business_address' => 'TEXT DEFAULT NULL',
-            'vat_treatment' => 'VARCHAR(255) DEFAULT NULL',
-            'vat_rate' => 'DECIMAL(5,2) DEFAULT NULL',
-            'vat_evidence_json' => 'LONGTEXT DEFAULT NULL',
+            'buyer_country' => self::stringColumn(2, ['notnull' => false]),
+            'buyer_postcode' => self::stringColumn(32, ['notnull' => false]),
+            'buyer_ip' => self::stringColumn(45, ['notnull' => false]),
+            'buyer_ip_country' => self::stringColumn(2, ['notnull' => false]),
+            'buyer_vat_number' => self::stringColumn(255, ['notnull' => false]),
+            'buyer_vat_valid' => [Types::BOOLEAN, ['notnull' => false]],
+            'buyer_business_name' => self::stringColumn(255, ['notnull' => false]),
+            'buyer_business_address' => [Types::TEXT, ['length' => 65535, 'notnull' => false]],
+            'vat_treatment' => self::stringColumn(255, ['notnull' => false]),
+            'vat_rate' => self::decimalColumn(5, 2, ['notnull' => false]),
+            'vat_evidence_json' => self::longTextColumn(['notnull' => false]),
         ];
-
-        foreach ($serviceSaleVatColumns as $field => $definition) {
-            $res = Database::query("SHOW COLUMNS FROM $serviceSaleTable WHERE Field = '$field'");
-            if (0 === Database::num_rows($res)) {
-                $res = Database::query("ALTER TABLE $serviceSaleTable ADD $field $definition");
-                if (!$res) {
-                    echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-                }
-            }
-        }
+        $this->addMissingColumns($serviceSaleTable, $serviceSaleVatColumns);
 
         // Course/session and subscription sales share the same per-country VAT evidence
         // columns as service sales, so they can apply and record the destination VAT rate.
-        $vatEvidenceTables = [
-            Database::get_main_table(self::TABLE_SALE),
-            Database::get_main_table(self::TABLE_SUBSCRIPTION_SALE),
-        ];
-
-        foreach ($vatEvidenceTables as $vatEvidenceTable) {
-            foreach ($serviceSaleVatColumns as $field => $definition) {
-                $res = Database::query("SHOW COLUMNS FROM $vatEvidenceTable WHERE Field = '$field'");
-                if (0 === Database::num_rows($res)) {
-                    $res = Database::query("ALTER TABLE $vatEvidenceTable ADD $field $definition");
-                    if (!$res) {
-                        echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-                    }
-                }
-            }
+        foreach ([self::TABLE_SALE, self::TABLE_SUBSCRIPTION_SALE] as $vatEvidenceTable) {
+            $this->addMissingColumns(Database::get_main_table($vatEvidenceTable), $serviceSaleVatColumns);
         }
 
-        $couponTable = Database::get_main_table(self::TABLE_COUPON);
-        $res = Database::query("SHOW COLUMNS FROM $couponTable WHERE Field = 'times_applied'");
-        if (0 === Database::num_rows($res)) {
-            $res = Database::query("ALTER TABLE $couponTable ADD times_applied INT UNSIGNED NOT NULL DEFAULT 0");
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
+        $this->addMissingColumns(Database::get_main_table(self::TABLE_COUPON), [
+            'times_applied' => self::unsignedIntColumn(['default' => 0]),
+        ]);
 
-        $couponServiceSaleTable = Database::get_main_table(self::TABLE_COUPON_SERVICE_SALE);
-        $res = Database::query("SHOW COLUMNS FROM $couponServiceSaleTable WHERE Field = 'applied_count'");
-        if (0 === Database::num_rows($res)) {
-            $res = Database::query("ALTER TABLE $couponServiceSaleTable ADD applied_count INT UNSIGNED NOT NULL DEFAULT 1");
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
+        $this->addMissingColumns(Database::get_main_table(self::TABLE_COUPON_SERVICE_SALE), [
+            'applied_count' => self::unsignedIntColumn(['default' => 1]),
+        ]);
 
-        $table = Database::get_main_table(self::TABLE_INVOICE);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            sale_id int unsigned NOT NULL,
-            is_service int unsigned NOT NULL,
-            num_invoice int unsigned NOT NULL,
-            year int(4) unsigned NOT NULL,
-            serie varchar(255) NOT NULL,
-            date_invoice datetime NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_INVOICE),
+            [
+                'id' => self::autoIncrementColumn(),
+                'sale_id' => self::unsignedIntColumn(),
+                'is_service' => self::unsignedIntColumn(),
+                'num_invoice' => self::unsignedIntColumn(),
+                // The column used to be declared int(4): the display width is not expressible with the schema API.
+                'year' => self::unsignedIntColumn(),
+                'serie' => self::stringColumn(255),
+                'date_invoice' => [Types::DATETIME_MUTABLE, []],
+            ],
+            ['id']
+        ));
 
         $table = Database::get_main_table(self::TABLE_TPV_REDSYS);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            merchantcode varchar(255) NOT NULL,
-            terminal varchar(255) NOT NULL,
-            currency varchar(255) NOT NULL,
-            kc varchar(255) NOT NULL,
-            url_redsys varchar(255) NOT NULL,
-            url_redsys_sandbox varchar(255) NOT NULL,
-            sandbox int unsigned NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            $table,
+            [
+                'id' => self::autoIncrementColumn(),
+                'merchantcode' => self::stringColumn(255),
+                'terminal' => self::stringColumn(255),
+                'currency' => self::stringColumn(255),
+                'kc' => self::stringColumn(255),
+                'url_redsys' => self::stringColumn(255),
+                'url_redsys_sandbox' => self::stringColumn(255),
+                'sandbox' => self::unsignedIntColumn(['notnull' => false]),
+            ],
+            ['id']
+        ));
 
         $res = Database::query("SELECT * FROM $table");
         if (0 == Database::num_rows($res)) {
@@ -940,133 +799,139 @@ class BuyCoursesPlugin extends Plugin
             ]);
         }
 
-        $table = Database::get_main_table(self::TABLE_COUPON);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            code varchar(255) NOT NULL,
-            discount_type int unsigned NOT NULL,
-            discount_amount decimal(10, 2) NOT NULL,
-            times_applied int unsigned NOT NULL DEFAULT 0,
-            valid_start datetime NOT NULL,
-            valid_end datetime NOT NULL,
-            delivered varchar(255) NOT NULL,
-            active tinyint NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_COUPON),
+            [
+                'id' => self::autoIncrementColumn(),
+                'code' => self::stringColumn(255),
+                'discount_type' => self::unsignedIntColumn(),
+                'discount_amount' => self::decimalColumn(10, 2),
+                'times_applied' => self::unsignedIntColumn(['default' => 0]),
+                'valid_start' => [Types::DATETIME_MUTABLE, []],
+                'valid_end' => [Types::DATETIME_MUTABLE, []],
+                'delivered' => self::stringColumn(255),
+                // Declared tinyint (width 4) before: a boolean column is tinyint(1), the same storage.
+                'active' => [Types::BOOLEAN, []],
+            ],
+            ['id']
+        ));
 
-        $table = Database::get_main_table(self::TABLE_COUPON_ITEM);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            coupon_id int unsigned NOT NULL,
-            product_type int unsigned NOT NULL,
-            product_id int unsigned NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_COUPON_ITEM),
+            [
+                'id' => self::autoIncrementColumn(),
+                'coupon_id' => self::unsignedIntColumn(),
+                'product_type' => self::unsignedIntColumn(),
+                'product_id' => self::unsignedIntColumn(),
+            ],
+            ['id']
+        ));
 
-        $table = Database::get_main_table(self::TABLE_COUPON_SERVICE);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            coupon_id int unsigned NOT NULL,
-            service_id int unsigned NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_COUPON_SERVICE),
+            [
+                'id' => self::autoIncrementColumn(),
+                'coupon_id' => self::unsignedIntColumn(),
+                'service_id' => self::unsignedIntColumn(),
+            ],
+            ['id']
+        ));
 
         $table = Database::get_main_table(self::TABLE_SUBSCRIPTION);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            product_type int unsigned NOT NULL,
-            product_id int unsigned NOT NULL,
-            duration int unsigned NOT NULL,
-            currency_id int unsigned NOT NULL,
-            price decimal(10, 2) NOT NULL,
-            tax_perc int unsigned,
-            PRIMARY KEY (product_type, product_id, duration)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            $table,
+            [
+                'product_type' => self::unsignedIntColumn(),
+                'product_id' => self::unsignedIntColumn(),
+                'duration' => self::unsignedIntColumn(),
+                'currency_id' => self::unsignedIntColumn(),
+                'price' => self::decimalColumn(10, 2),
+                'tax_perc' => self::unsignedIntColumn(['notnull' => false]),
+            ],
+            ['product_type', 'product_id', 'duration']
+        ));
 
         // An empty tax rate must be stored as NULL so the subscription falls back to the
         // global tax rate. Older installations created this column as NOT NULL.
-        $res = Database::query("SHOW COLUMNS FROM $table WHERE Field = 'tax_perc'");
-        $column = Database::fetch_assoc($res);
-        if (isset($column['Null']) && 'NO' === $column['Null']) {
-            $res = Database::query("ALTER TABLE $table MODIFY tax_perc int unsigned NULL");
-            if (!$res) {
-                echo Display::return_message($this->get_lang('ErrorUpdateFieldDB'), 'warning');
-            }
-        }
+        $this->makeUnsignedIntColumnNullable($table, 'tax_perc');
 
-        $table = Database::get_main_table(self::TABLE_SUBSCRIPTION_SALE);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            currency_id int unsigned NOT NULL,
-            reference varchar(255) NOT NULL,
-            date datetime NOT NULL,
-            user_id int unsigned NOT NULL,
-            product_type int NOT NULL,
-            product_name varchar(255) NOT NULL,
-            product_id int unsigned NOT NULL,
-            price decimal(10,2) NOT NULL,
-            price_without_tax decimal(10,2) NULL,
-            tax_perc int unsigned NULL,
-            tax_amount decimal(10,2) NULL,
-            status int NOT NULL,
-            payment_type int NOT NULL,
-            invoice int NOT NULL,
-            price_without_discount decimal(10,2),
-            discount_amount decimal(10,2),
-            subscription_end datetime NOT NULL,
-            expired tinyint NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_SUBSCRIPTION_SALE),
+            [
+                'id' => self::autoIncrementColumn(),
+                'currency_id' => self::unsignedIntColumn(),
+                'reference' => self::stringColumn(255),
+                'date' => [Types::DATETIME_MUTABLE, []],
+                'user_id' => self::unsignedIntColumn(),
+                'product_type' => [Types::INTEGER, []],
+                'product_name' => self::stringColumn(255),
+                'product_id' => self::unsignedIntColumn(),
+                'price' => self::decimalColumn(10, 2),
+                'price_without_tax' => self::decimalColumn(10, 2, ['notnull' => false]),
+                'tax_perc' => self::unsignedIntColumn(['notnull' => false]),
+                'tax_amount' => self::decimalColumn(10, 2, ['notnull' => false]),
+                'status' => [Types::INTEGER, []],
+                'payment_type' => [Types::INTEGER, []],
+                'invoice' => [Types::INTEGER, []],
+                'price_without_discount' => self::decimalColumn(10, 2, ['notnull' => false]),
+                'discount_amount' => self::decimalColumn(10, 2, ['notnull' => false]),
+                'subscription_end' => [Types::DATETIME_MUTABLE, []],
+                'expired' => [Types::BOOLEAN, ['notnull' => false]],
+            ],
+            ['id']
+        ));
 
-        $table = Database::get_main_table(self::TABLE_SUBSCRIPTION_PERIOD);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            duration int unsigned NOT NULL,
-            name varchar(50) NOT NULL,
-            PRIMARY KEY (duration)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_SUBSCRIPTION_PERIOD),
+            [
+                'duration' => self::unsignedIntColumn(),
+                'name' => self::stringColumn(50),
+            ],
+            ['duration']
+        ));
 
-        $table = Database::get_main_table(self::TABLE_COUPON_SALE);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            coupon_id int unsigned NOT NULL,
-            sale_id int unsigned NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_COUPON_SALE),
+            [
+                'id' => self::autoIncrementColumn(),
+                'coupon_id' => self::unsignedIntColumn(),
+                'sale_id' => self::unsignedIntColumn(),
+            ],
+            ['id']
+        ));
 
-        $table = Database::get_main_table(self::TABLE_COUPON_SERVICE_SALE);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            coupon_id int unsigned NOT NULL,
-            service_sale_id int unsigned NOT NULL,
-            applied_count int unsigned NOT NULL DEFAULT 1,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_COUPON_SERVICE_SALE),
+            [
+                'id' => self::autoIncrementColumn(),
+                'coupon_id' => self::unsignedIntColumn(),
+                'service_sale_id' => self::unsignedIntColumn(),
+                'applied_count' => self::unsignedIntColumn(['default' => 1]),
+            ],
+            ['id']
+        ));
 
-        $table = Database::get_main_table(self::TABLE_COUPON_SUBSCRIPTION_SALE);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            coupon_id int unsigned NOT NULL,
-            sale_id int unsigned NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_COUPON_SUBSCRIPTION_SALE),
+            [
+                'id' => self::autoIncrementColumn(),
+                'coupon_id' => self::unsignedIntColumn(),
+                'sale_id' => self::unsignedIntColumn(),
+            ],
+            ['id']
+        ));
 
         $table = Database::get_main_table(self::TABLE_STRIPE);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            account_id varchar(255) NOT NULL,
-            secret_key varchar(255) NOT NULL,
-            endpoint_secret varchar(255) NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            $table,
+            [
+                'id' => self::autoIncrementColumn(),
+                'account_id' => self::stringColumn(255),
+                'secret_key' => self::stringColumn(255),
+                'endpoint_secret' => self::stringColumn(255),
+            ],
+            ['id']
+        ));
 
         $sql = "SELECT * FROM $table";
         $res = Database::query($sql);
@@ -1079,15 +944,7 @@ class BuyCoursesPlugin extends Plugin
         }
 
         $table = Database::get_main_table(self::TABLE_BTCPAY);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            server_url varchar(2048) NOT NULL,
-            store_id varchar(255) NOT NULL,
-            api_key varchar(512) NOT NULL,
-            webhook_secret varchar(255) NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newBtcPayTable());
 
         $res = Database::query("SELECT id FROM $table LIMIT 1");
         if (0 === Database::num_rows($res)) {
@@ -1099,20 +956,21 @@ class BuyCoursesPlugin extends Plugin
             ]);
         }
 
-        $table = Database::get_main_table(self::TABLE_TPV_CECABANK);
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            crypto_key varchar(255) NOT NULL,
-            merchant_id varchar(255) NOT NULL,
-            acquirer_bin varchar(255) NOT NULL,
-            terminal_id varchar(255) NOT NULL,
-            cypher varchar(255) NOT NULL,
-            exponent varchar(255) NOT NULL,
-            supported_payment varchar(255) NOT NULL,
-            url varchar(255) NOT NULL,
-            PRIMARY KEY (id)
-        )";
-        Database::query($sql);
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_TPV_CECABANK),
+            [
+                'id' => self::autoIncrementColumn(),
+                'crypto_key' => self::stringColumn(255),
+                'merchant_id' => self::stringColumn(255),
+                'acquirer_bin' => self::stringColumn(255),
+                'terminal_id' => self::stringColumn(255),
+                'cypher' => self::stringColumn(255),
+                'exponent' => self::stringColumn(255),
+                'supported_payment' => self::stringColumn(255),
+                'url' => self::stringColumn(255),
+            ],
+            ['id']
+        ));
 
         $this->ensureAuditTable();
         $this->ensurePurchaseReminderInfrastructure();
@@ -1128,61 +986,266 @@ class BuyCoursesPlugin extends Plugin
         $this->ensureBaseUserExtraFields();
         $this->ensureBenefitInfrastructure();
 
-        $table = Database::get_main_table(self::TABLE_CURRENCY);
-        Database::query("ALTER TABLE $table CHANGE iso_code iso_code VARCHAR(4) NOT NULL");
+        $this->redefineColumn(
+            Database::get_main_table(self::TABLE_CURRENCY),
+            'iso_code',
+            Types::STRING,
+            ['length' => 4, 'notnull' => true]
+        );
 
         // The subscription amounts were created as DECIMAL(10,0), which rounded every price to a whole unit.
         $moneyColumns = [
-            self::TABLE_SUBSCRIPTION => ['price' => 'NOT NULL'],
+            self::TABLE_SUBSCRIPTION => ['price' => true],
             self::TABLE_SUBSCRIPTION_SALE => [
-                'price' => 'NOT NULL',
-                'price_without_tax' => 'NULL',
-                'tax_amount' => 'NULL',
-                'price_without_discount' => 'NOT NULL',
-                'discount_amount' => 'NOT NULL',
+                'price' => true,
+                'price_without_tax' => false,
+                'tax_amount' => false,
+                'price_without_discount' => true,
+                'discount_amount' => true,
             ],
         ];
 
         foreach ($moneyColumns as $tableName => $columns) {
             $moneyTable = Database::get_main_table($tableName);
-            foreach ($columns as $field => $nullability) {
-                $res = Database::query("SHOW COLUMNS FROM $moneyTable WHERE Field = '$field'");
-                $column = $res ? Database::fetch_assoc($res) : false;
-                if (is_array($column) && 'decimal(10,0)' === strtolower((string) $column['Type'])) {
-                    Database::query("ALTER TABLE $moneyTable MODIFY $field DECIMAL(10,2) $nullability");
+            foreach ($columns as $field => $notNull) {
+                $column = $this->getColumnOrNull($moneyTable, $field);
+                if ($column instanceof Column
+                    && $column->getType() instanceof DecimalType
+                    && 10 === $column->getPrecision()
+                    && 0 === $column->getScale()
+                ) {
+                    $this->redefineColumn($moneyTable, $field, Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => $notNull]);
                 }
             }
         }
 
         // The amount of a coupon was created as an INT, which rounded 7.50 to 8 (and a 7.5% coupon to 8%).
         $couponTable = Database::get_main_table(self::TABLE_COUPON);
-        $res = Database::query("SHOW COLUMNS FROM $couponTable WHERE Field = 'discount_amount'");
-        $column = $res ? Database::fetch_assoc($res) : false;
-        if (is_array($column) && str_starts_with(strtolower((string) $column['Type']), 'int')) {
-            Database::query("ALTER TABLE $couponTable MODIFY discount_amount DECIMAL(10,2) NOT NULL");
+        $column = $this->getColumnOrNull($couponTable, 'discount_amount');
+        if ($column instanceof Column && $column->getType() instanceof IntegerType) {
+            $this->redefineColumn($couponTable, 'discount_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => true]);
         }
+    }
+
+    private function getSchemaManager(): AbstractSchemaManager
+    {
+        return Database::getManager()->getConnection()->createSchemaManager();
+    }
+
+    /**
+     * The tables the plugin creates are InnoDB with the character set the platform uses everywhere else: the former
+     * CREATE TABLE statements named neither and got those of the database.
+     *
+     * @param array<string, array{0: string, 1: array<string, mixed>}> $columns
+     * @param string[]                                                  $primaryKey
+     * @param array<string, string[]>                                   $indexes
+     * @param array<string, string[]>                                   $uniqueIndexes
+     */
+    private function newPluginTable(string $name, array $columns, array $primaryKey, array $indexes = [], array $uniqueIndexes = []): Table
+    {
+        $table = new Table($name);
+        foreach ($columns as $column => [$type, $options]) {
+            $table->addColumn($column, $type, $options);
+        }
+        $table->setPrimaryKey($primaryKey);
+        foreach ($uniqueIndexes as $indexName => $indexColumns) {
+            $table->addUniqueIndex($indexColumns, $indexName);
+        }
+        foreach ($indexes as $indexName => $indexColumns) {
+            $table->addIndex($indexColumns, $indexName);
+        }
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+
+        return $table;
+    }
+
+    private function createTableIfMissing(Table $table): void
+    {
+        $schemaManager = $this->getSchemaManager();
+        if ($schemaManager->tablesExist([$table->getName()])) {
+            return;
+        }
+
+        $schemaManager->createTable($table);
+        // hasPluginTable() may have answered "no" for it earlier in this process.
+        unset(self::$tableExists[$table->getName()]);
+    }
+
+    /**
+     * Add the columns of the list that the table does not have yet, after the existing ones, in the order of the list.
+     *
+     * @param array<string, array{0: string, 1: array<string, mixed>}> $columns
+     */
+    private function addMissingColumns(string $tableName, array $columns): void
+    {
+        $schemaManager = $this->getSchemaManager();
+        $current = $schemaManager->introspectTable($tableName);
+        $desired = clone $current;
+        $changed = false;
+        foreach ($columns as $column => [$type, $options]) {
+            if (!$current->hasColumn($column)) {
+                $desired->addColumn($column, $type, $options);
+                $changed = true;
+            }
+        }
+
+        if ($changed) {
+            $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+        }
+    }
+
+    private function getColumnOrNull(string $tableName, string $column): ?Column
+    {
+        $table = $this->getSchemaManager()->introspectTable($tableName);
+
+        return $table->hasColumn($column) ? $table->getColumn($column) : null;
+    }
+
+    /**
+     * Make an unsigned INT column nullable. Its whole definition is restated, as the MODIFY it replaces did: an older install
+     * may also have it signed.
+     */
+    private function makeUnsignedIntColumnNullable(string $tableName, string $column): void
+    {
+        $current = $this->getColumnOrNull($tableName, $column);
+        if ($current instanceof Column && $current->getNotnull()) {
+            $this->redefineColumn($tableName, $column, Types::INTEGER, ['unsigned' => true, 'notnull' => false]);
+        }
+    }
+
+    /**
+     * Give a column a new definition, as MODIFY did: what the options do not name goes back to the default (no default
+     * value, signed, no length). Nothing is done when the column already has that definition.
+     *
+     * @param array<string, mixed> $options
+     */
+    private function redefineColumn(string $tableName, string $column, string $type, array $options): void
+    {
+        $schemaManager = $this->getSchemaManager();
+        $current = $schemaManager->introspectTable($tableName);
+        if (!$current->hasColumn($column)) {
+            return;
+        }
+
+        $desired = clone $current;
+        $desired->getColumn($column)
+            ->setType(Type::getType($type))
+            ->setOptions($options + ['length' => null, 'precision' => 10, 'scale' => 0, 'unsigned' => false, 'fixed' => false, 'notnull' => true, 'default' => null]);
+        $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private static function stringColumn(int $length, array $options = []): array
+    {
+        return [Types::STRING, ['length' => $length] + $options];
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private static function unsignedIntColumn(array $options = []): array
+    {
+        return [Types::INTEGER, ['unsigned' => true] + $options];
+    }
+
+    /**
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private static function autoIncrementColumn(): array
+    {
+        return [Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]];
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private static function decimalColumn(int $precision, int $scale, array $options = []): array
+    {
+        return [Types::DECIMAL, ['precision' => $precision, 'scale' => $scale] + $options];
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private static function longTextColumn(array $options = []): array
+    {
+        // A length above 16 MB makes it a LONGTEXT.
+        return [Types::TEXT, ['length' => 4294967295] + $options];
+    }
+
+    /**
+     * The table where paypal_recurring_ipn.php remembers the notifications it has handled (one row per event key).
+     */
+    public function ensureRecurringIpnLogTable(): void
+    {
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_RECURRING_IPN_LOG),
+            [
+                'id' => [Types::INTEGER, ['autoincrement' => true]],
+                'event_key' => self::stringColumn(128),
+                'profile_id' => self::stringColumn(255),
+                'txn_id' => self::stringColumn(255, ['notnull' => false]),
+                'txn_type' => self::stringColumn(128, ['notnull' => false]),
+                'payment_status' => self::stringColumn(64, ['notnull' => false]),
+                'raw_payload' => self::longTextColumn(),
+                'processed_at' => [Types::DATETIME_MUTABLE, []],
+            ],
+            ['id'],
+            [],
+            ['uniq_event_key' => ['event_key']]
+        ));
+    }
+
+    private function newBtcPayTable(): Table
+    {
+        return $this->newPluginTable(
+            Database::get_main_table(self::TABLE_BTCPAY),
+            [
+                'id' => self::autoIncrementColumn(),
+                'server_url' => self::stringColumn(2048),
+                'store_id' => self::stringColumn(255),
+                'api_key' => self::stringColumn(512),
+                'webhook_secret' => self::stringColumn(255),
+            ],
+            ['id']
+        );
     }
 
     private function ensureAuditTable(): void
     {
-        $table = Database::get_main_table(self::TABLE_AUDIT);
-
-        Database::query("CREATE TABLE IF NOT EXISTS $table (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            subject_user_id int unsigned NULL,
-            action varchar(64) NOT NULL,
-            object_type varchar(64) NOT NULL,
-            object_id int unsigned NOT NULL,
-            source varchar(32) NOT NULL,
-            created_at datetime NOT NULL,
-            ip_address varchar(45) NULL,
-            data_json longtext NULL,
-            PRIMARY KEY (id),
-            KEY idx_buycourses_audit_subject (subject_user_id),
-            KEY idx_buycourses_audit_action (action),
-            KEY idx_buycourses_audit_object (object_type, object_id),
-            KEY idx_buycourses_audit_created_at (created_at)
-        )");
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_AUDIT),
+            [
+                'id' => self::autoIncrementColumn(),
+                'subject_user_id' => self::unsignedIntColumn(['notnull' => false]),
+                'action' => self::stringColumn(64),
+                'object_type' => self::stringColumn(64),
+                'object_id' => self::unsignedIntColumn(),
+                'source' => self::stringColumn(32),
+                'created_at' => [Types::DATETIME_MUTABLE, []],
+                'ip_address' => self::stringColumn(45, ['notnull' => false]),
+                'data_json' => self::longTextColumn(['notnull' => false]),
+            ],
+            ['id'],
+            [
+                'idx_buycourses_audit_subject' => ['subject_user_id'],
+                'idx_buycourses_audit_action' => ['action'],
+                'idx_buycourses_audit_object' => ['object_type', 'object_id'],
+                'idx_buycourses_audit_created_at' => ['created_at'],
+            ]
+        ));
     }
 
     public function recordAudit(
@@ -1471,52 +1534,57 @@ class BuyCoursesPlugin extends Plugin
     private function ensureBenefitTables(): void
     {
         $serviceRelTable = Database::get_main_table(self::TABLE_SERVICE_REL_EXTRA_FIELD);
-        Database::query("CREATE TABLE IF NOT EXISTS $serviceRelTable (
-            service_id int unsigned NOT NULL,
-            extra_field_id int unsigned NOT NULL,
-            granted_value int unsigned NOT NULL,
-            PRIMARY KEY (service_id, extra_field_id),
-            KEY idx_bc_service_extra_field (extra_field_id)
-        )");
+        $this->createTableIfMissing($this->newPluginTable(
+            $serviceRelTable,
+            [
+                'service_id' => self::unsignedIntColumn(),
+                'extra_field_id' => self::unsignedIntColumn(),
+                'granted_value' => self::unsignedIntColumn(),
+            ],
+            ['service_id', 'extra_field_id'],
+            ['idx_bc_service_extra_field' => ['extra_field_id']]
+        ));
 
-        $frozenTable = Database::get_main_table(self::TABLE_FROZEN_ENROLLMENT);
-        Database::query("CREATE TABLE IF NOT EXISTS $frozenTable (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            course_id int unsigned NOT NULL,
-            user_id int unsigned NOT NULL,
-            frozen_since datetime NOT NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY uniq_bc_frozen_course_user (course_id, user_id),
-            KEY idx_bc_frozen_course (course_id),
-            KEY idx_bc_frozen_user (user_id)
-        )");
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_FROZEN_ENROLLMENT),
+            [
+                'id' => self::autoIncrementColumn(),
+                'course_id' => self::unsignedIntColumn(),
+                'user_id' => self::unsignedIntColumn(),
+                'frozen_since' => [Types::DATETIME_MUTABLE, []],
+            ],
+            ['id'],
+            ['idx_bc_frozen_course' => ['course_id'], 'idx_bc_frozen_user' => ['user_id']],
+            ['uniq_bc_frozen_course_user' => ['course_id', 'user_id']]
+        ));
 
-        $subscriptionCourseTable = Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE);
-        Database::query("CREATE TABLE IF NOT EXISTS $subscriptionCourseTable (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            service_sale_id int unsigned NOT NULL,
-            service_id int unsigned NOT NULL,
-            course_id int unsigned NOT NULL,
-            user_id int unsigned NOT NULL,
-            status varchar(32) NOT NULL DEFAULT 'active',
-            context_json longtext NULL,
-            created_at datetime NOT NULL,
-            updated_at datetime NULL,
-            closed_at datetime NULL,
-            hidden_at datetime NULL,
-            deleted_at datetime NULL,
-            last_action varchar(32) NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY uniq_buycourses_subscription_course_course (course_id),
-            KEY idx_buycourses_subscription_course_sale (service_sale_id),
-            KEY idx_buycourses_subscription_course_user (user_id),
-            KEY idx_buycourses_subscription_course_status (status)
-        )");
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE),
+            [
+                'id' => self::autoIncrementColumn(),
+                'service_sale_id' => self::unsignedIntColumn(),
+                'service_id' => self::unsignedIntColumn(),
+                'course_id' => self::unsignedIntColumn(),
+                'user_id' => self::unsignedIntColumn(),
+                'status' => self::stringColumn(32, ['default' => 'active']),
+                'context_json' => self::longTextColumn(['notnull' => false]),
+                'created_at' => [Types::DATETIME_MUTABLE, []],
+                'updated_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+                'closed_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+                'hidden_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+                'deleted_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+                'last_action' => self::stringColumn(32, ['notnull' => false]),
+            ],
+            ['id'],
+            [
+                'idx_buycourses_subscription_course_sale' => ['service_sale_id'],
+                'idx_buycourses_subscription_course_user' => ['user_id'],
+                'idx_buycourses_subscription_course_status' => ['status'],
+            ],
+            ['uniq_buycourses_subscription_course_course' => ['course_id']]
+        ));
 
-        $columnResult = Database::query("SHOW COLUMNS FROM $serviceRelTable WHERE Field = 'granted_value'");
-        if (false !== $columnResult && 0 === Database::num_rows($columnResult)) {
-            Database::query("ALTER TABLE $serviceRelTable ADD granted_value int unsigned NOT NULL DEFAULT 0");
-        }
+        $this->addMissingColumns($serviceRelTable, ['granted_value' => self::unsignedIntColumn(['default' => 0])]);
     }
 
     private function ensureBenefitExtraFields(): void
@@ -3402,20 +3470,8 @@ class BuyCoursesPlugin extends Plugin
     {
         $table = Database::get_main_table(self::TABLE_BTCPAY);
         $connection = Database::getManager()->getConnection();
-        $schemaManager = $connection->createSchemaManager();
 
-        if (!$schemaManager->tablesExist($table)) {
-            Database::query(
-                "CREATE TABLE $table (
-                    id int unsigned NOT NULL AUTO_INCREMENT,
-                    server_url varchar(2048) NOT NULL,
-                    store_id varchar(255) NOT NULL,
-                    api_key varchar(512) NOT NULL,
-                    webhook_secret varchar(255) NOT NULL,
-                    PRIMARY KEY (id)
-                )"
-            );
-        }
+        $this->createTableIfMissing($this->newBtcPayTable());
 
         $existingId = $connection->createQueryBuilder()
             ->select('id')
@@ -13638,76 +13694,71 @@ class BuyCoursesPlugin extends Plugin
 
     public function ensurePurchaseReminderInfrastructure(): void
     {
-        $reminderTable = Database::get_main_table(self::TABLE_REMINDER);
-        Database::query("CREATE TABLE IF NOT EXISTS $reminderTable (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            days_after int unsigned NOT NULL,
-            subject longtext NOT NULL,
-            body longtext NOT NULL,
-            discount_type int unsigned DEFAULT NULL,
-            discount_amount decimal(10,2) DEFAULT NULL,
-            discount_valid_days int unsigned DEFAULT NULL,
-            active tinyint(1) NOT NULL DEFAULT 1,
-            created_at datetime NOT NULL,
-            updated_at datetime NOT NULL,
-            PRIMARY KEY (id),
-            KEY idx_buycourses_reminder_days (days_after),
-            KEY idx_buycourses_reminder_active (active)
-        )");
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_REMINDER),
+            [
+                'id' => self::autoIncrementColumn(),
+                'days_after' => self::unsignedIntColumn(),
+                'subject' => self::longTextColumn(),
+                'body' => self::longTextColumn(),
+                'discount_type' => self::unsignedIntColumn(['notnull' => false]),
+                'discount_amount' => self::decimalColumn(10, 2, ['notnull' => false]),
+                'discount_valid_days' => self::unsignedIntColumn(['notnull' => false]),
+                'active' => [Types::BOOLEAN, ['default' => true]],
+                'created_at' => [Types::DATETIME_MUTABLE, []],
+                'updated_at' => [Types::DATETIME_MUTABLE, []],
+            ],
+            ['id'],
+            ['idx_buycourses_reminder_days' => ['days_after'], 'idx_buycourses_reminder_active' => ['active']]
+        ));
 
-        $itemTable = Database::get_main_table(self::TABLE_REMINDER_ITEM);
-        Database::query("CREATE TABLE IF NOT EXISTS $itemTable (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            reminder_id int unsigned NOT NULL,
-            product_type int unsigned NOT NULL,
-            product_id int unsigned NOT NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY uniq_buycourses_reminder_item (reminder_id, product_type, product_id),
-            KEY idx_buycourses_reminder_item_product (product_type, product_id)
-        )");
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_REMINDER_ITEM),
+            [
+                'id' => self::autoIncrementColumn(),
+                'reminder_id' => self::unsignedIntColumn(),
+                'product_type' => self::unsignedIntColumn(),
+                'product_id' => self::unsignedIntColumn(),
+            ],
+            ['id'],
+            ['idx_buycourses_reminder_item_product' => ['product_type', 'product_id']],
+            ['uniq_buycourses_reminder_item' => ['reminder_id', 'product_type', 'product_id']]
+        ));
 
-        $sentTable = Database::get_main_table(self::TABLE_REMINDER_SENT);
-        Database::query("CREATE TABLE IF NOT EXISTS $sentTable (
-            id int unsigned NOT NULL AUTO_INCREMENT,
-            reminder_id int unsigned NOT NULL,
-            sale_kind varchar(16) NOT NULL,
-            sale_id int unsigned NOT NULL,
-            coupon_id int unsigned DEFAULT NULL,
-            sent_at datetime NOT NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY uniq_buycourses_reminder_sent (reminder_id, sale_kind, sale_id),
-            KEY idx_buycourses_reminder_sent_sale (sale_kind, sale_id)
-        )");
+        $this->createTableIfMissing($this->newPluginTable(
+            Database::get_main_table(self::TABLE_REMINDER_SENT),
+            [
+                'id' => self::autoIncrementColumn(),
+                'reminder_id' => self::unsignedIntColumn(),
+                'sale_kind' => self::stringColumn(16),
+                'sale_id' => self::unsignedIntColumn(),
+                'coupon_id' => self::unsignedIntColumn(['notnull' => false]),
+                'sent_at' => [Types::DATETIME_MUTABLE, []],
+            ],
+            ['id'],
+            ['idx_buycourses_reminder_sent_sale' => ['sale_kind', 'sale_id']],
+            ['uniq_buycourses_reminder_sent' => ['reminder_id', 'sale_kind', 'sale_id']]
+        ));
 
         $couponTable = Database::get_main_table(self::TABLE_COUPON);
-        $restrictedColumns = [
-            'restricted_user_id' => 'INT UNSIGNED DEFAULT NULL',
-            'restricted_sale_kind' => 'VARCHAR(16) DEFAULT NULL',
-            'restricted_sale_id' => 'INT UNSIGNED DEFAULT NULL',
-        ];
-        foreach ($restrictedColumns as $field => $definition) {
-            $res = Database::query("SHOW COLUMNS FROM $couponTable WHERE Field = '$field'");
-            if (0 === Database::num_rows($res)) {
-                Database::query("ALTER TABLE $couponTable ADD $field $definition");
-            }
-        }
-        $indexRes = Database::query("SHOW INDEX FROM $couponTable WHERE Key_name = 'idx_buycourses_coupon_restricted_sale'");
-        if (0 === Database::num_rows($indexRes)) {
-            Database::query(
-                "ALTER TABLE $couponTable ADD INDEX idx_buycourses_coupon_restricted_sale (restricted_sale_kind, restricted_sale_id)"
-            );
+        $this->addMissingColumns($couponTable, [
+            'restricted_user_id' => self::unsignedIntColumn(['notnull' => false]),
+            'restricted_sale_kind' => self::stringColumn(16, ['notnull' => false]),
+            'restricted_sale_id' => self::unsignedIntColumn(['notnull' => false]),
+        ]);
+
+        $schemaManager = $this->getSchemaManager();
+        $current = $schemaManager->introspectTable($couponTable);
+        if (!$current->hasIndex('idx_buycourses_coupon_restricted_sale')) {
+            $desired = clone $current;
+            $desired->addIndex(['restricted_sale_kind', 'restricted_sale_id'], 'idx_buycourses_coupon_restricted_sale');
+            $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
         }
 
-        $globalTable = Database::get_main_table(self::TABLE_GLOBAL_CONFIG);
-        foreach ([
-            'purchase_reminders_enabled_at' => 'DATETIME DEFAULT NULL',
-            'purchase_reminders_last_run_at' => 'DATETIME DEFAULT NULL',
-        ] as $field => $definition) {
-            $res = Database::query("SHOW COLUMNS FROM $globalTable WHERE Field = '$field'");
-            if (0 === Database::num_rows($res)) {
-                Database::query("ALTER TABLE $globalTable ADD $field $definition");
-            }
-        }
+        $this->addMissingColumns(Database::get_main_table(self::TABLE_GLOBAL_CONFIG), [
+            'purchase_reminders_enabled_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+            'purchase_reminders_last_run_at' => [Types::DATETIME_MUTABLE, ['notnull' => false]],
+        ]);
     }
 
     /**

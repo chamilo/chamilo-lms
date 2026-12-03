@@ -148,6 +148,56 @@ function snapshot(Connection $connection, string $tableName): array
     ];
 }
 
+/**
+ * @return string[]
+ */
+function buyCoursesTableNames(Connection $connection): array
+{
+    $names = $connection->fetchFirstColumn(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'plugin\\_buycourses\\_%' ORDER BY table_name"
+    );
+
+    return array_map('strval', $names);
+}
+
+function buyCoursesDropTables(Connection $connection, array $tables): void
+{
+    dropTables($connection, array_intersect($tables, buyCoursesTableNames($connection)));
+}
+
+function buyCoursesDropAll(Connection $connection): void
+{
+    buyCoursesDropTables($connection, buyCoursesTableNames($connection));
+}
+
+/**
+ * @return array<string, array<string, mixed>>
+ */
+function buyCoursesSnapshotAll(Connection $connection): array
+{
+    $all = [];
+    foreach (buyCoursesTableNames($connection) as $name) {
+        $all[$name] = snapshot($connection, $name);
+    }
+
+    return $all;
+}
+
+/**
+ * Number of rows of the tables the installer seeds.
+ *
+ * @return array<string, int>
+ */
+function buyCoursesRowCounts(Connection $connection): array
+{
+    $counts = [];
+    foreach (buyCoursesTableNames($connection) as $name) {
+        $counts[$name] = (int) $connection->fetchOne('SELECT COUNT(*) FROM '.$name);
+    }
+
+    return $counts;
+}
+
 function plugin(string $file): void
 {
     require_once api_get_path(SYS_PLUGIN_PATH).$file;
@@ -434,6 +484,191 @@ switch ($scenario) {
         $result['after'] = $connection->createSchemaManager()->tablesExist(['sfu_post']);
         StudentFollowUpPlugin::create()->uninstall();
         $result['afterTwice'] = $connection->createSchemaManager()->tablesExist(['sfu_post']);
+
+        break;
+
+    case 'buycourses_install':
+    case 'buycourses_install_twice':
+        // A fresh install (database.php, then update()): every plugin table, then the same again.
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        (new BuyCoursesPlugin())->install();
+        $result['tables'] = buyCoursesSnapshotAll($connection);
+        $result['rows'] = buyCoursesRowCounts($connection);
+        if ('buycourses_install_twice' === $scenario) {
+            (new BuyCoursesPlugin())->install();
+            $result['tablesAfterSecondInstall'] = buyCoursesSnapshotAll($connection);
+            $result['rowsAfterSecondInstall'] = buyCoursesRowCounts($connection);
+        }
+
+        break;
+
+    case 'buycourses_update_recreates_tables':
+        // update() creates the tables that database.php does not create (invoices, Redsys, subscriptions, benefits,
+        // reminders...): drop them from a fresh install and let update() recreate them.
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        (new BuyCoursesPlugin())->install();
+        buyCoursesDropTables($connection, [
+            'plugin_buycourses_invoices', 'plugin_buycourses_coupon_rel_item',
+            'plugin_buycourses_coupon_rel_service', 'plugin_buycourses_subscription', 'plugin_buycourses_subscription_period',
+            'plugin_buycourses_coupon_rel_sale', 'plugin_buycourses_coupon_rel_subscription_sale', 'plugin_buycourses_stripe_account',
+            'plugin_buycourses_btcpay_account', 'plugin_buycourses_cecabank_account', 'plugin_buycourses_audit',
+            'plugin_buycourses_service_rel_extra_field', 'plugin_buycourses_frozen_enrollment', 'plugin_buycourses_subscription_course',
+            'plugin_buycourses_reminder', 'plugin_buycourses_reminder_rel_item', 'plugin_buycourses_reminder_sent',
+        ]);
+        $result['droppedFirst'] = array_values(array_filter(buyCoursesTableNames($connection), static fn (string $t): bool => 'plugin_buycourses_audit' === $t));
+        (new BuyCoursesPlugin())->update();
+        $result['tables'] = buyCoursesSnapshotAll($connection);
+        $result['rows'] = buyCoursesRowCounts($connection);
+
+        break;
+
+    case 'buycourses_upgrade_missing_columns':
+    case 'buycourses_upgrade_legacy_types':
+    case 'buycourses_upgrade_noop':
+        // An install of an older version: the columns, indexes and types that update() brought later are taken away
+        // (or put back to their old definition) from a fresh install, then update() must restore the current schema.
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        (new BuyCoursesPlugin())->install();
+        $result['fresh'] = buyCoursesSnapshotAll($connection);
+        if ('buycourses_upgrade_missing_columns' === $scenario) {
+            $dropColumns = [
+                'plugin_buycourses_global_config' => ['sale_email', 'global_tax_perc', 'tax_applies_to', 'tax_name', 'seller_name', 'seller_id', 'seller_address', 'seller_email', 'next_number_invoice', 'invoice_series', 'info_email_extra', 'seller_country', 'seller_postcode', 'seller_vat_number', 'seller_vat_registered', 'seller_annual_eu_tbe_turnover', 'vat_geoip_provider', 'vat_maxmind_account_id', 'vat_maxmind_license_key', 'purchase_reminders_enabled_at', 'purchase_reminders_last_run_at'],
+                'plugin_buycourses_item' => ['tax_perc'],
+                'plugin_buycourses_services' => ['tax_perc', 'renewable', 'total_charges', 'allow_trial', 'trial_period', 'trial_frequency', 'trial_total_charges', 'max_subscribers', 'subscription_behavior_json', 'stripe_price_id', 'display_on_course_creation_page', 'ai_course_features_json', 'upsale_from_id', 'active'],
+                'plugin_buycourses_sale' => ['price_without_tax', 'tax_perc', 'tax_amount', 'invoice', 'price_without_discount', 'discount_amount', 'buyer_country', 'buyer_postcode', 'buyer_ip', 'buyer_ip_country', 'buyer_vat_number', 'buyer_vat_valid', 'buyer_business_name', 'buyer_business_address', 'vat_treatment', 'vat_rate', 'vat_evidence_json'],
+                'plugin_buycourses_service_sale' => ['price_without_tax', 'tax_perc', 'tax_amount', 'invoice', 'price_without_discount', 'discount_amount', 'trial', 'recurring_payment', 'recurring_profile_id', 'next_charge_date', 'cancelled_at', 'recurring_gateway', 'gateway_customer_id', 'gateway_checkout_session_id', 'gateway_subscription_id', 'gateway_last_event_id', 'gateway_transaction_id', 'upgrade_from_sale_id', 'upgrade_credit_amount', 'recurring_amount', 'upgraded_to_sale_id', 'upgrade_completed_at', 'buyer_country', 'buyer_postcode', 'buyer_ip', 'buyer_ip_country', 'buyer_vat_number', 'buyer_vat_valid', 'buyer_business_name', 'buyer_business_address', 'vat_treatment', 'vat_rate', 'vat_evidence_json'],
+                'plugin_buycourses_subscription_rel_sale' => ['buyer_country', 'buyer_postcode', 'buyer_ip', 'buyer_ip_country', 'buyer_vat_number', 'buyer_vat_valid', 'buyer_business_name', 'buyer_business_address', 'vat_treatment', 'vat_rate', 'vat_evidence_json'],
+                'plugin_buycourses_coupon' => ['times_applied', 'restricted_user_id', 'restricted_sale_kind', 'restricted_sale_id'],
+                'plugin_buycourses_coupon_rel_service_sale' => ['applied_count'],
+                'plugin_buycourses_service_rel_extra_field' => ['granted_value'],
+            ];
+            $existing = static fn (string $t, string $c): bool => (bool) $connection->fetchOne('SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?', [$t, $c]);
+            if ($connection->fetchOne("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'plugin_buycourses_coupon' AND index_name = 'idx_buycourses_coupon_restricted_sale'")) {
+                $connection->executeStatement('ALTER TABLE plugin_buycourses_coupon DROP INDEX idx_buycourses_coupon_restricted_sale');
+            }
+            $result['dropped'] = [];
+            foreach ($dropColumns as $table => $columns) {
+                foreach ($columns as $column) {
+                    if ($existing($table, $column)) {
+                        $connection->executeStatement("ALTER TABLE $table DROP COLUMN $column");
+                        $result['dropped'][] = $table.'.'.$column;
+                    }
+                }
+            }
+        } elseif ('buycourses_upgrade_legacy_types' === $scenario) {
+            foreach ([
+                'ALTER TABLE plugin_buycourses_item MODIFY tax_perc INT UNSIGNED NOT NULL',
+                'ALTER TABLE plugin_buycourses_services MODIFY tax_perc INT UNSIGNED NOT NULL',
+                'ALTER TABLE plugin_buycourses_subscription MODIFY tax_perc INT UNSIGNED NOT NULL',
+                'ALTER TABLE plugin_buycourses_subscription MODIFY price DECIMAL(10,0) NOT NULL',
+                'ALTER TABLE plugin_buycourses_subscription_rel_sale MODIFY price DECIMAL(10,0) NOT NULL',
+                'ALTER TABLE plugin_buycourses_subscription_rel_sale MODIFY price_without_tax DECIMAL(10,0) NULL',
+                'ALTER TABLE plugin_buycourses_subscription_rel_sale MODIFY tax_amount DECIMAL(10,0) NULL',
+                'ALTER TABLE plugin_buycourses_subscription_rel_sale MODIFY price_without_discount DECIMAL(10,0) NOT NULL',
+                'ALTER TABLE plugin_buycourses_subscription_rel_sale MODIFY discount_amount DECIMAL(10,0) NOT NULL',
+                'ALTER TABLE plugin_buycourses_coupon MODIFY discount_amount INT NOT NULL',
+                'ALTER TABLE plugin_buycourses_currency MODIFY iso_code VARCHAR(4) NULL',
+            ] as $statement) {
+                $connection->executeStatement($statement);
+            }
+        }
+        $result['before'] = buyCoursesSnapshotAll($connection);
+        (new BuyCoursesPlugin())->update();
+        $result['tables'] = buyCoursesSnapshotAll($connection);
+        $result['rows'] = buyCoursesRowCounts($connection);
+
+        break;
+
+    case 'buycourses_install_over_old_global_config':
+        // An install that predates info_email_extra: database.php adds it (nullable), before update() looks for it.
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        (new BuyCoursesPlugin())->install();
+        $connection->executeStatement('ALTER TABLE plugin_buycourses_global_config DROP COLUMN info_email_extra');
+
+        // install() requires the script once per process: run it again by hand, then update() as install() does.
+        $bc = new BuyCoursesPlugin();
+        (function (): void {
+            require api_get_path(SYS_PLUGIN_PATH).'BuyCourses/database.php';
+        })->call($bc);
+        $bc->update();
+        $result['table'] = snapshot($connection, 'plugin_buycourses_global_config');
+
+        break;
+
+    case 'buycourses_recurring_ipn_log':
+        // The log table of paypal_recurring_ipn.php: the statement it used to run, then the plugin method that replaces it.
+        buyCoursesDropTables($connection, ['plugin_buycourses_recurring_ipn_log']);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        $connection->executeStatement(
+            'CREATE TABLE IF NOT EXISTS plugin_buycourses_recurring_ipn_log (id INT AUTO_INCREMENT PRIMARY KEY, event_key VARCHAR(128) NOT NULL, profile_id VARCHAR(255) NOT NULL, txn_id VARCHAR(255) DEFAULT NULL, txn_type VARCHAR(128) DEFAULT NULL, payment_status VARCHAR(64) DEFAULT NULL, raw_payload LONGTEXT NOT NULL, processed_at DATETIME NOT NULL, UNIQUE KEY uniq_event_key (event_key)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+        $result['old'] = snapshot($connection, 'plugin_buycourses_recurring_ipn_log');
+        buyCoursesDropTables($connection, ['plugin_buycourses_recurring_ipn_log']);
+        (new BuyCoursesPlugin())->ensureRecurringIpnLogTable();
+        $result['new'] = snapshot($connection, 'plugin_buycourses_recurring_ipn_log');
+        $connection->insert('plugin_buycourses_recurring_ipn_log', ['event_key' => 'k', 'profile_id' => 'p', 'raw_payload' => '{}', 'processed_at' => '2030-01-02 03:04:05']);
+        (new BuyCoursesPlugin())->ensureRecurringIpnLogTable();
+        $result['rows'] = (int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_buycourses_recurring_ipn_log');
+        buyCoursesDropTables($connection, ['plugin_buycourses_recurring_ipn_log']);
+
+        break;
+
+    case 'buycourses_uninstall':
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        (new BuyCoursesPlugin())->install();
+        $result['before'] = buyCoursesTableNames($connection);
+        (new BuyCoursesPlugin())->uninstall();
+        $result['after'] = buyCoursesTableNames($connection);
+        (new BuyCoursesPlugin())->uninstall();
+        $result['afterTwice'] = buyCoursesTableNames($connection);
+
+        break;
+
+    case 'buycourses_has_plugin_table':
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        $has = new ReflectionMethod(BuyCoursesPlugin::class, 'hasPluginTable');
+        $has->setAccessible(true);
+        $cache = new ReflectionProperty(BuyCoursesPlugin::class, 'tableExists');
+        $plugin = new BuyCoursesPlugin();
+        $result['missing'] = $has->invoke($plugin, 'plugin_buycourses_audit');
+        // The answer is remembered for the process: a table created afterwards is only seen once the cache is reset.
+        $connection->executeStatement('CREATE TABLE plugin_buycourses_audit (id INT NOT NULL)');
+        $result['createdButCached'] = $has->invoke($plugin, 'plugin_buycourses_audit');
+        $cache->setValue(null, []);
+        $result['createdAfterReset'] = $has->invoke($plugin, 'plugin_buycourses_audit');
+        // "_" is a LIKE wildcard in the old SHOW TABLES LIKE: a name that only matches as a pattern must not count.
+        $connection->executeStatement('CREATE TABLE plugin_buycourses_audi_ (id INT NOT NULL)');
+        $cache->setValue(null, []);
+        $connection->executeStatement('DROP TABLE plugin_buycourses_audit');
+        $result['wildcardNeighbour'] = $has->invoke($plugin, 'plugin_buycourses_audit');
+        $connection->executeStatement('DROP TABLE plugin_buycourses_audi_');
+        // A table the plugin creates itself is seen at once, even when the probe had answered "no" before.
+        $plugin->install();
+        buyCoursesDropTables($connection, ['plugin_buycourses_reminder', 'plugin_buycourses_reminder_rel_item', 'plugin_buycourses_reminder_sent']);
+        $cache->setValue(null, []);
+        $result['reminderBefore'] = $has->invoke($plugin, 'plugin_buycourses_reminder');
+        $plugin->ensurePurchaseReminderInfrastructure();
+        $result['reminderAfterCreation'] = $has->invoke($plugin, 'plugin_buycourses_reminder');
+
+        break;
+
+    case 'buycourses_btcpay_table':
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        $ensure = new ReflectionMethod(BuyCoursesPlugin::class, 'ensureBtcPayAccountTable');
+        $ensure->setAccessible(true);
+        $ensure->invoke(new BuyCoursesPlugin());
+        $result['table'] = snapshot($connection, 'plugin_buycourses_btcpay_account');
+        $result['rows'] = $connection->fetchAllAssociative('SELECT * FROM plugin_buycourses_btcpay_account');
+        $connection->executeStatement("UPDATE plugin_buycourses_btcpay_account SET server_url = 'kept'");
+        $ensure->invoke(new BuyCoursesPlugin());
+        $result['rowsAfterSecondCall'] = $connection->fetchAllAssociative('SELECT * FROM plugin_buycourses_btcpay_account');
 
         break;
 

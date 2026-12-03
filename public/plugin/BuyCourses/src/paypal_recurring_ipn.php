@@ -120,19 +120,7 @@ if ('' === $profileId) {
 }
 
 $logTable = Database::get_main_table('plugin_buycourses_recurring_ipn_log');
-Database::query(
-    "CREATE TABLE IF NOT EXISTS $logTable (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        event_key VARCHAR(128) NOT NULL,
-        profile_id VARCHAR(255) NOT NULL,
-        txn_id VARCHAR(255) DEFAULT NULL,
-        txn_type VARCHAR(128) DEFAULT NULL,
-        payment_status VARCHAR(64) DEFAULT NULL,
-        raw_payload LONGTEXT NOT NULL,
-        processed_at DATETIME NOT NULL,
-        UNIQUE KEY uniq_event_key (event_key)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-);
+$plugin->ensureRecurringIpnLogTable();
 
 $eventKeySql = Database::escape_string($eventKey);
 $profileIdSql = Database::escape_string($profileId);

@@ -1,0 +1,1362 @@
+{
+ "dropped_columns": [
+  "plugin_buycourses_global_config.sale_email",
+  "plugin_buycourses_global_config.global_tax_perc",
+  "plugin_buycourses_global_config.tax_applies_to",
+  "plugin_buycourses_global_config.tax_name",
+  "plugin_buycourses_global_config.seller_name",
+  "plugin_buycourses_global_config.seller_id",
+  "plugin_buycourses_global_config.seller_address",
+  "plugin_buycourses_global_config.seller_email",
+  "plugin_buycourses_global_config.next_number_invoice",
+  "plugin_buycourses_global_config.invoice_series",
+  "plugin_buycourses_global_config.info_email_extra",
+  "plugin_buycourses_global_config.seller_country",
+  "plugin_buycourses_global_config.seller_postcode",
+  "plugin_buycourses_global_config.seller_vat_number",
+  "plugin_buycourses_global_config.seller_vat_registered",
+  "plugin_buycourses_global_config.seller_annual_eu_tbe_turnover",
+  "plugin_buycourses_global_config.vat_geoip_provider",
+  "plugin_buycourses_global_config.vat_maxmind_account_id",
+  "plugin_buycourses_global_config.vat_maxmind_license_key",
+  "plugin_buycourses_global_config.purchase_reminders_enabled_at",
+  "plugin_buycourses_global_config.purchase_reminders_last_run_at",
+  "plugin_buycourses_item.tax_perc",
+  "plugin_buycourses_services.tax_perc",
+  "plugin_buycourses_services.renewable",
+  "plugin_buycourses_services.total_charges",
+  "plugin_buycourses_services.allow_trial",
+  "plugin_buycourses_services.trial_period",
+  "plugin_buycourses_services.trial_frequency",
+  "plugin_buycourses_services.trial_total_charges",
+  "plugin_buycourses_services.max_subscribers",
+  "plugin_buycourses_services.subscription_behavior_json",
+  "plugin_buycourses_services.stripe_price_id",
+  "plugin_buycourses_services.display_on_course_creation_page",
+  "plugin_buycourses_services.ai_course_features_json",
+  "plugin_buycourses_services.upsale_from_id",
+  "plugin_buycourses_services.active",
+  "plugin_buycourses_sale.price_without_tax",
+  "plugin_buycourses_sale.tax_perc",
+  "plugin_buycourses_sale.tax_amount",
+  "plugin_buycourses_sale.invoice",
+  "plugin_buycourses_sale.price_without_discount",
+  "plugin_buycourses_sale.discount_amount",
+  "plugin_buycourses_sale.buyer_country",
+  "plugin_buycourses_sale.buyer_postcode",
+  "plugin_buycourses_sale.buyer_ip",
+  "plugin_buycourses_sale.buyer_ip_country",
+  "plugin_buycourses_sale.buyer_vat_number",
+  "plugin_buycourses_sale.buyer_vat_valid",
+  "plugin_buycourses_sale.buyer_business_name",
+  "plugin_buycourses_sale.buyer_business_address",
+  "plugin_buycourses_sale.vat_treatment",
+  "plugin_buycourses_sale.vat_rate",
+  "plugin_buycourses_sale.vat_evidence_json",
+  "plugin_buycourses_service_sale.price_without_tax",
+  "plugin_buycourses_service_sale.tax_perc",
+  "plugin_buycourses_service_sale.tax_amount",
+  "plugin_buycourses_service_sale.invoice",
+  "plugin_buycourses_service_sale.price_without_discount",
+  "plugin_buycourses_service_sale.discount_amount",
+  "plugin_buycourses_service_sale.trial",
+  "plugin_buycourses_service_sale.recurring_payment",
+  "plugin_buycourses_service_sale.recurring_profile_id",
+  "plugin_buycourses_service_sale.next_charge_date",
+  "plugin_buycourses_service_sale.cancelled_at",
+  "plugin_buycourses_service_sale.recurring_gateway",
+  "plugin_buycourses_service_sale.gateway_customer_id",
+  "plugin_buycourses_service_sale.gateway_checkout_session_id",
+  "plugin_buycourses_service_sale.gateway_subscription_id",
+  "plugin_buycourses_service_sale.gateway_last_event_id",
+  "plugin_buycourses_service_sale.gateway_transaction_id",
+  "plugin_buycourses_service_sale.upgrade_from_sale_id",
+  "plugin_buycourses_service_sale.upgrade_credit_amount",
+  "plugin_buycourses_service_sale.recurring_amount",
+  "plugin_buycourses_service_sale.upgraded_to_sale_id",
+  "plugin_buycourses_service_sale.upgrade_completed_at",
+  "plugin_buycourses_service_sale.buyer_country",
+  "plugin_buycourses_service_sale.buyer_postcode",
+  "plugin_buycourses_service_sale.buyer_ip",
+  "plugin_buycourses_service_sale.buyer_ip_country",
+  "plugin_buycourses_service_sale.buyer_vat_number",
+  "plugin_buycourses_service_sale.buyer_vat_valid",
+  "plugin_buycourses_service_sale.buyer_business_name",
+  "plugin_buycourses_service_sale.buyer_business_address",
+  "plugin_buycourses_service_sale.vat_treatment",
+  "plugin_buycourses_service_sale.vat_rate",
+  "plugin_buycourses_service_sale.vat_evidence_json",
+  "plugin_buycourses_subscription_rel_sale.buyer_country",
+  "plugin_buycourses_subscription_rel_sale.buyer_postcode",
+  "plugin_buycourses_subscription_rel_sale.buyer_ip",
+  "plugin_buycourses_subscription_rel_sale.buyer_ip_country",
+  "plugin_buycourses_subscription_rel_sale.buyer_vat_number",
+  "plugin_buycourses_subscription_rel_sale.buyer_vat_valid",
+  "plugin_buycourses_subscription_rel_sale.buyer_business_name",
+  "plugin_buycourses_subscription_rel_sale.buyer_business_address",
+  "plugin_buycourses_subscription_rel_sale.vat_treatment",
+  "plugin_buycourses_subscription_rel_sale.vat_rate",
+  "plugin_buycourses_subscription_rel_sale.vat_evidence_json",
+  "plugin_buycourses_coupon.times_applied",
+  "plugin_buycourses_coupon.restricted_user_id",
+  "plugin_buycourses_coupon.restricted_sale_kind",
+  "plugin_buycourses_coupon.restricted_sale_id",
+  "plugin_buycourses_coupon_rel_service_sale.applied_count",
+  "plugin_buycourses_service_rel_extra_field.granted_value"
+ ],
+ "install": {
+  "plugin_buycourses_audit": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_audit_action (action)",
+    "INDEX idx_buycourses_audit_created_at (created_at)",
+    "INDEX idx_buycourses_audit_object (object_type,object_id)",
+    "INDEX idx_buycourses_audit_subject (subject_user_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "subject_user_id|int(10) unsigned|YES|NULL||",
+    "action|varchar(64)|NO|||",
+    "object_type|varchar(64)|NO|||",
+    "object_id|int(10) unsigned|NO|||",
+    "source|varchar(32)|NO|||",
+    "created_at|datetime|NO|||(DC2Type:datetime)",
+    "ip_address|varchar(45)|YES|NULL||",
+    "data_json|longtext|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_btcpay_account": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "server_url|varchar(2048)|NO|||",
+    "store_id|varchar(255)|NO|||",
+    "api_key|varchar(512)|NO|||",
+    "webhook_secret|varchar(255)|NO|||"
+   ]
+  },
+  "plugin_buycourses_cecabank_account": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "crypto_key|varchar(255)|NO|||",
+    "merchant_id|varchar(255)|NO|||",
+    "acquirer_bin|varchar(255)|NO|||",
+    "terminal_id|varchar(255)|NO|||",
+    "cypher|varchar(255)|NO|||",
+    "exponent|varchar(255)|NO|||",
+    "supported_payment|varchar(255)|NO|||",
+    "url|longtext|NO|||"
+   ]
+  },
+  "plugin_buycourses_commission": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "commission|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_coupon_restricted_sale (restricted_sale_kind,restricted_sale_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "code|varchar(255)|NO|||",
+    "discount_type|int(11)|NO|||",
+    "discount_amount|decimal(10,2)|NO|||",
+    "valid_start|datetime|NO|||(DC2Type:datetime)",
+    "valid_end|datetime|NO|||(DC2Type:datetime)",
+    "delivered|int(11)|NO|||",
+    "times_applied|int(11)|NO|0||",
+    "active|tinyint(1)|NO|||",
+    "restricted_user_id|int(10) unsigned|YES|NULL||",
+    "restricted_sale_kind|varchar(16)|YES|NULL||",
+    "restricted_sale_id|int(10) unsigned|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_item": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(11)|NO|||",
+    "product_type|int(11)|NO|||",
+    "product_id|int(11)|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(11)|NO|||",
+    "sale_id|int(11)|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_service": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(11)|NO|||",
+    "service_id|int(11)|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_service_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(11)|NO|||",
+    "service_sale_id|int(11)|NO|||",
+    "applied_count|int(11)|NO|1||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_subscription_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(11)|NO|||",
+    "sale_id|int(11)|NO|||"
+   ]
+  },
+  "plugin_buycourses_culqi": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "commerce_code|varchar(255)|NO|||",
+    "api_key|varchar(255)|NO|||",
+    "integration|int(11)|NO|||"
+   ]
+  },
+  "plugin_buycourses_currency": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX IDX_1268D94662B6A45E (iso_code)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE UNIQ_1268D946F026BB7C (country_code)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "country_code|varchar(2)|NO|||",
+    "country_name|varchar(255)|NO|||",
+    "iso_code|varchar(4)|NO|||",
+    "status|tinyint(1)|NO|||"
+   ]
+  },
+  "plugin_buycourses_frozen_enrollment": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_bc_frozen_course (course_id)",
+    "INDEX idx_bc_frozen_user (user_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_bc_frozen_course_user (course_id,user_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "course_id|int(10) unsigned|NO|||",
+    "user_id|int(10) unsigned|NO|||",
+    "frozen_since|datetime|NO|||(DC2Type:datetime)"
+   ]
+  },
+  "plugin_buycourses_global_config": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "terms_and_conditions|longtext|NO|||",
+    "global_tax_perc|int(11)|NO|||",
+    "tax_applies_to|int(11)|NO|||",
+    "tax_name|varchar(255)|NO|||",
+    "seller_name|varchar(255)|NO|||",
+    "seller_id|varchar(255)|NO|||",
+    "seller_address|varchar(255)|NO|||",
+    "seller_country|varchar(2)|YES|NULL||",
+    "seller_postcode|varchar(32)|YES|NULL||",
+    "seller_vat_number|varchar(255)|YES|NULL||",
+    "seller_vat_registered|tinyint(1)|NO|0||",
+    "seller_annual_eu_tbe_turnover|decimal(12,2)|NO|0.00||",
+    "vat_geoip_provider|varchar(32)|NO|'none'||",
+    "vat_maxmind_account_id|varchar(255)|YES|NULL||",
+    "vat_maxmind_license_key|varchar(255)|YES|NULL||",
+    "seller_email|varchar(255)|NO|||",
+    "next_number_invoice|int(11)|NO|||",
+    "invoice_series|varchar(255)|NO|||",
+    "sale_email|varchar(255)|NO|||",
+    "info_email_extra|longtext|NO|||",
+    "purchase_reminders_enabled_at|datetime|YES|NULL||",
+    "purchase_reminders_last_run_at|datetime|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_invoices": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "sale_id|int(11)|NO|||",
+    "is_service|int(11)|NO|||",
+    "num_invoice|int(10) unsigned|YES|NULL||",
+    "year|int(10) unsigned|YES|NULL||",
+    "serie|varchar(255)|NO|||",
+    "date_invoice|datetime|NO|||(DC2Type:datetime)"
+   ]
+  },
+  "plugin_buycourses_item": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [
+    "FK_A0566B9338248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_A0566B9338248176 (currency_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "currency_id|int(10) unsigned|NO|||",
+    "product_type|int(11)|NO|||",
+    "product_id|int(10) unsigned|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "tax_perc|int(10) unsigned|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_item_rel_beneficiary": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [
+    "FK_4375760126F525E (item_id) -> plugin_buycourses_item (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_4375760126F525E (item_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "item_id|int(10) unsigned|NO|||",
+    "user_id|int(10) unsigned|NO|||",
+    "commissions|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_paypal_account": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "username|varchar(255)|NO|||",
+    "password|varchar(255)|NO|||",
+    "signature|varchar(255)|NO|||",
+    "sandbox|tinyint(1)|NO|||"
+   ]
+  },
+  "plugin_buycourses_paypal_payouts": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "date|datetime|NO|||(DC2Type:datetime)",
+    "payout_date|datetime|NO|||(DC2Type:datetime)",
+    "sale_id|int(10) unsigned|NO|||",
+    "user_id|int(10) unsigned|NO|||",
+    "commission|decimal(10,2)|NO|||",
+    "status|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_reminder": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_reminder_active (active)",
+    "INDEX idx_buycourses_reminder_days (days_after)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "days_after|int(10) unsigned|NO|||",
+    "subject|longtext|NO|||",
+    "body|longtext|NO|||",
+    "discount_type|int(10) unsigned|YES|NULL||",
+    "discount_amount|decimal(10,2)|YES|NULL||",
+    "discount_valid_days|int(10) unsigned|YES|NULL||",
+    "active|tinyint(1)|NO|1||",
+    "created_at|datetime|NO|||(DC2Type:datetime)",
+    "updated_at|datetime|NO|||(DC2Type:datetime)"
+   ]
+  },
+  "plugin_buycourses_reminder_rel_item": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_reminder_item_product (product_type,product_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_buycourses_reminder_item (reminder_id,product_type,product_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "reminder_id|int(10) unsigned|NO|||",
+    "product_type|int(10) unsigned|NO|||",
+    "product_id|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_reminder_sent": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_reminder_sent_sale (sale_kind,sale_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_buycourses_reminder_sent (reminder_id,sale_kind,sale_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "reminder_id|int(10) unsigned|NO|||",
+    "sale_kind|varchar(16)|NO|||",
+    "sale_id|int(10) unsigned|NO|||",
+    "coupon_id|int(10) unsigned|YES|NULL||",
+    "sent_at|datetime|NO|||(DC2Type:datetime)"
+   ]
+  },
+  "plugin_buycourses_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [
+    "FK_5A068E8838248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_5A068E8838248176 (currency_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "currency_id|int(10) unsigned|NO|||",
+    "reference|varchar(255)|NO|||",
+    "date|datetime|NO|||(DC2Type:datetime)",
+    "user_id|int(10) unsigned|NO|||",
+    "product_type|int(11)|NO|||",
+    "product_name|varchar(255)|NO|||",
+    "product_id|int(10) unsigned|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "price_without_tax|decimal(10,2)|YES|NULL||",
+    "tax_perc|int(10) unsigned|YES|NULL||",
+    "tax_amount|decimal(10,2)|YES|NULL||",
+    "status|int(11)|NO|||",
+    "payment_type|int(11)|NO|||",
+    "invoice|int(11)|NO|0||",
+    "price_without_discount|decimal(10,2)|YES|NULL||",
+    "discount_amount|decimal(10,2)|YES|NULL||",
+    "buyer_country|varchar(2)|YES|NULL||",
+    "buyer_postcode|varchar(32)|YES|NULL||",
+    "buyer_ip|varchar(45)|YES|NULL||",
+    "buyer_ip_country|varchar(2)|YES|NULL||",
+    "buyer_vat_number|varchar(255)|YES|NULL||",
+    "buyer_vat_valid|tinyint(1)|YES|NULL||",
+    "buyer_business_name|varchar(255)|YES|NULL||",
+    "buyer_business_address|text|YES|NULL||",
+    "vat_treatment|varchar(255)|YES|NULL||",
+    "vat_rate|decimal(5,2)|YES|NULL||",
+    "vat_evidence_json|longtext|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_service_rel_extra_field": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_bc_service_extra_field (extra_field_id)",
+    "PRIMARY PRIMARY (service_id,extra_field_id)"
+   ],
+   "raw": [
+    "service_id|int(10) unsigned|NO|||",
+    "extra_field_id|int(10) unsigned|NO|||",
+    "granted_value|int(10) unsigned|NO|0||"
+   ]
+  },
+  "plugin_buycourses_service_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [
+    "FK_D6536CB1ED5CA9E6 (service_id) -> plugin_buycourses_services (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_D6536CB1ED5CA9E6 (service_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "service_id|int(10) unsigned|NO|||",
+    "reference|varchar(255)|NO|||",
+    "currency_id|int(11)|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "price_without_tax|decimal(10,2)|YES|NULL||",
+    "tax_perc|int(10) unsigned|YES|NULL||",
+    "tax_amount|decimal(10,2)|YES|NULL||",
+    "node_type|int(11)|NO|||",
+    "node_id|int(11)|NO|||",
+    "buyer_id|int(11)|NO|||",
+    "buy_date|datetime|NO|||(DC2Type:datetime)",
+    "date_start|datetime|YES|NULL||(DC2Type:datetime)",
+    "date_end|datetime|NO|||(DC2Type:datetime)",
+    "status|int(11)|NO|||",
+    "trial|tinyint(1)|NO|0||",
+    "payment_type|int(11)|NO|||",
+    "recurring_payment|int(11)|NO|0||",
+    "recurring_profile_id|varchar(255)|YES|NULL||",
+    "next_charge_date|datetime|YES|NULL||(DC2Type:datetime)",
+    "cancelled_at|datetime|YES|NULL||(DC2Type:datetime)",
+    "recurring_gateway|varchar(50)|YES|NULL||",
+    "gateway_customer_id|varchar(255)|YES|NULL||",
+    "gateway_checkout_session_id|varchar(255)|YES|NULL||",
+    "gateway_subscription_id|varchar(255)|YES|NULL||",
+    "gateway_last_event_id|varchar(255)|YES|NULL||",
+    "gateway_transaction_id|varchar(255)|YES|NULL||",
+    "buyer_country|varchar(2)|YES|NULL||",
+    "buyer_postcode|varchar(32)|YES|NULL||",
+    "buyer_ip|varchar(45)|YES|NULL||",
+    "buyer_ip_country|varchar(2)|YES|NULL||",
+    "buyer_vat_number|varchar(255)|YES|NULL||",
+    "buyer_vat_valid|tinyint(1)|YES|NULL||",
+    "buyer_business_name|varchar(255)|YES|NULL||",
+    "buyer_business_address|longtext|YES|NULL||",
+    "vat_treatment|varchar(255)|YES|NULL||",
+    "vat_rate|decimal(5,2)|YES|NULL||",
+    "vat_evidence_json|longtext|YES|NULL||",
+    "invoice|int(11)|NO|0||",
+    "price_without_discount|decimal(10,2)|YES|NULL||",
+    "discount_amount|decimal(10,2)|YES|NULL||",
+    "upgrade_from_sale_id|int(10) unsigned|YES|NULL||",
+    "upgrade_credit_amount|decimal(10,2)|YES|NULL||",
+    "recurring_amount|decimal(10,2)|YES|NULL||",
+    "upgraded_to_sale_id|int(10) unsigned|YES|NULL||",
+    "upgrade_completed_at|datetime|YES|NULL||(DC2Type:datetime)"
+   ]
+  },
+  "plugin_buycourses_services": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "name|varchar(255)|NO|||",
+    "description|longtext|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "duration_days|int(11)|NO|||",
+    "renewable|tinyint(1)|NO|0||",
+    "total_charges|int(11)|NO|0||",
+    "allow_trial|tinyint(1)|NO|0||",
+    "trial_period|varchar(32)|YES|NULL||",
+    "trial_frequency|int(11)|NO|0||",
+    "trial_total_charges|int(11)|NO|0||",
+    "max_subscribers|int(11)|NO|0||",
+    "subscription_behavior_json|longtext|YES|NULL||",
+    "stripe_price_id|varchar(255)|YES|NULL||",
+    "display_on_course_creation_page|tinyint(1)|NO|0||",
+    "ai_course_features_json|longtext|YES|NULL||",
+    "upsale_from_id|int(10) unsigned|YES|NULL||",
+    "applies_to|int(11)|NO|||",
+    "owner_id|int(11)|NO|||",
+    "active|tinyint(1)|NO|1||",
+    "visibility|int(11)|NO|||",
+    "video_url|varchar(255)|NO|||",
+    "image|varchar(255)|NO|||",
+    "service_information|longtext|NO|||",
+    "tax_perc|int(10) unsigned|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_stripe_account": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "account_id|varchar(255)|NO|||",
+    "secret_key|varchar(255)|NO|||",
+    "endpoint_secret|varchar(255)|NO|||"
+   ]
+  },
+  "plugin_buycourses_subscription": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (product_type,product_id,duration)"
+   ],
+   "raw": [
+    "product_type|int(10) unsigned|NO|||",
+    "product_id|int(10) unsigned|NO|||",
+    "duration|int(10) unsigned|NO|||",
+    "currency_id|int(11)|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "tax_perc|int(10) unsigned|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_subscription_course": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_subscription_course_sale (service_sale_id)",
+    "INDEX idx_buycourses_subscription_course_status (status)",
+    "INDEX idx_buycourses_subscription_course_user (user_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_buycourses_subscription_course_course (course_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "service_sale_id|int(10) unsigned|NO|||",
+    "service_id|int(10) unsigned|NO|||",
+    "course_id|int(10) unsigned|NO|||",
+    "user_id|int(10) unsigned|NO|||",
+    "status|varchar(32)|NO|'active'||",
+    "context_json|longtext|YES|NULL||",
+    "created_at|datetime|NO|||(DC2Type:datetime)",
+    "updated_at|datetime|YES|NULL||(DC2Type:datetime)",
+    "closed_at|datetime|YES|NULL||(DC2Type:datetime)",
+    "hidden_at|datetime|YES|NULL||(DC2Type:datetime)",
+    "deleted_at|datetime|YES|NULL||(DC2Type:datetime)",
+    "last_action|varchar(32)|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_subscription_period": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (duration)"
+   ],
+   "raw": [
+    "duration|int(10) unsigned|NO|||",
+    "name|varchar(255)|NO|||"
+   ]
+  },
+  "plugin_buycourses_subscription_rel_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "currency_id|int(11)|NO|||",
+    "reference|varchar(255)|NO|||",
+    "date|datetime|NO|||(DC2Type:datetime)",
+    "user_id|int(11)|NO|||",
+    "product_type|int(11)|NO|||",
+    "product_name|varchar(255)|NO|||",
+    "product_id|int(11)|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "price_without_tax|decimal(10,2)|YES|NULL||",
+    "tax_perc|int(11)|YES|NULL||",
+    "tax_amount|decimal(10,2)|YES|NULL||",
+    "status|int(11)|NO|||",
+    "payment_type|int(11)|NO|||",
+    "invoice|int(11)|NO|0||",
+    "price_without_discount|decimal(10,2)|NO|||",
+    "discount_amount|decimal(10,2)|NO|||",
+    "subscription_end|datetime|NO|||(DC2Type:datetime)",
+    "expired|tinyint(1)|NO|0||",
+    "buyer_country|varchar(2)|YES|NULL||",
+    "buyer_postcode|varchar(32)|YES|NULL||",
+    "buyer_ip|varchar(45)|YES|NULL||",
+    "buyer_ip_country|varchar(2)|YES|NULL||",
+    "buyer_vat_number|varchar(255)|YES|NULL||",
+    "buyer_vat_valid|tinyint(1)|YES|NULL||",
+    "buyer_business_name|varchar(255)|YES|NULL||",
+    "buyer_business_address|text|YES|NULL||",
+    "vat_treatment|varchar(255)|YES|NULL||",
+    "vat_rate|decimal(5,2)|YES|NULL||",
+    "vat_evidence_json|longtext|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_tpvredsys_account": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "merchantcode|varchar(255)|NO|||",
+    "terminal|varchar(255)|NO|||",
+    "currency|varchar(255)|NO|||",
+    "kc|varchar(255)|NO|||",
+    "url_redsys|varchar(255)|NO|||",
+    "url_redsys_sandbox|varchar(255)|NO|||",
+    "sandbox|tinyint(1)|NO|||"
+   ]
+  },
+  "plugin_buycourses_transfer": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "name|varchar(255)|NO|||",
+    "account|varchar(255)|NO|||",
+    "swift|varchar(255)|NO|||"
+   ]
+  }
+ },
+ "install_over_old_global_config": {
+  "collation": "utf8mb3_unicode_ci",
+  "engine": "InnoDB",
+  "foreignKeys": [],
+  "indexes": [
+   "PRIMARY PRIMARY (id)"
+  ],
+  "raw": [
+   "id|int(10) unsigned|NO||auto_increment|",
+   "terms_and_conditions|longtext|NO|||",
+   "global_tax_perc|int(11)|NO|||",
+   "tax_applies_to|int(11)|NO|||",
+   "tax_name|varchar(255)|NO|||",
+   "seller_name|varchar(255)|NO|||",
+   "seller_id|varchar(255)|NO|||",
+   "seller_address|varchar(255)|NO|||",
+   "seller_country|varchar(2)|YES|NULL||",
+   "seller_postcode|varchar(32)|YES|NULL||",
+   "seller_vat_number|varchar(255)|YES|NULL||",
+   "seller_vat_registered|tinyint(1)|NO|0||",
+   "seller_annual_eu_tbe_turnover|decimal(12,2)|NO|0.00||",
+   "vat_geoip_provider|varchar(32)|NO|'none'||",
+   "vat_maxmind_account_id|varchar(255)|YES|NULL||",
+   "vat_maxmind_license_key|varchar(255)|YES|NULL||",
+   "seller_email|varchar(255)|NO|||",
+   "next_number_invoice|int(11)|NO|||",
+   "invoice_series|varchar(255)|NO|||",
+   "sale_email|varchar(255)|NO|||",
+   "purchase_reminders_enabled_at|datetime|YES|NULL||",
+   "purchase_reminders_last_run_at|datetime|YES|NULL||",
+   "info_email_extra|text|YES|NULL||"
+  ]
+ },
+ "rows": {
+  "plugin_buycourses_audit": 0,
+  "plugin_buycourses_btcpay_account": 1,
+  "plugin_buycourses_cecabank_account": 0,
+  "plugin_buycourses_commission": 1,
+  "plugin_buycourses_coupon": 0,
+  "plugin_buycourses_coupon_rel_item": 0,
+  "plugin_buycourses_coupon_rel_sale": 0,
+  "plugin_buycourses_coupon_rel_service": 0,
+  "plugin_buycourses_coupon_rel_service_sale": 0,
+  "plugin_buycourses_coupon_rel_subscription_sale": 0,
+  "plugin_buycourses_culqi": 1,
+  "plugin_buycourses_currency": 251,
+  "plugin_buycourses_frozen_enrollment": 0,
+  "plugin_buycourses_global_config": 0,
+  "plugin_buycourses_invoices": 0,
+  "plugin_buycourses_item": 0,
+  "plugin_buycourses_item_rel_beneficiary": 0,
+  "plugin_buycourses_paypal_account": 1,
+  "plugin_buycourses_paypal_payouts": 0,
+  "plugin_buycourses_reminder": 0,
+  "plugin_buycourses_reminder_rel_item": 0,
+  "plugin_buycourses_reminder_sent": 0,
+  "plugin_buycourses_sale": 0,
+  "plugin_buycourses_service_rel_extra_field": 0,
+  "plugin_buycourses_service_sale": 0,
+  "plugin_buycourses_services": 0,
+  "plugin_buycourses_stripe_account": 1,
+  "plugin_buycourses_subscription": 0,
+  "plugin_buycourses_subscription_course": 0,
+  "plugin_buycourses_subscription_period": 0,
+  "plugin_buycourses_subscription_rel_sale": 0,
+  "plugin_buycourses_tpvredsys_account": 1,
+  "plugin_buycourses_transfer": 0
+ },
+ "update_recreates_tables": {
+  "plugin_buycourses_audit": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_audit_action (action)",
+    "INDEX idx_buycourses_audit_created_at (created_at)",
+    "INDEX idx_buycourses_audit_object (object_type,object_id)",
+    "INDEX idx_buycourses_audit_subject (subject_user_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "subject_user_id|int(10) unsigned|YES|NULL||",
+    "action|varchar(64)|NO|||",
+    "object_type|varchar(64)|NO|||",
+    "object_id|int(10) unsigned|NO|||",
+    "source|varchar(32)|NO|||",
+    "created_at|datetime|NO|||",
+    "ip_address|varchar(45)|YES|NULL||",
+    "data_json|longtext|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_btcpay_account": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "server_url|varchar(2048)|NO|||",
+    "store_id|varchar(255)|NO|||",
+    "api_key|varchar(512)|NO|||",
+    "webhook_secret|varchar(255)|NO|||"
+   ]
+  },
+  "plugin_buycourses_cecabank_account": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "crypto_key|varchar(255)|NO|||",
+    "merchant_id|varchar(255)|NO|||",
+    "acquirer_bin|varchar(255)|NO|||",
+    "terminal_id|varchar(255)|NO|||",
+    "cypher|varchar(255)|NO|||",
+    "exponent|varchar(255)|NO|||",
+    "supported_payment|varchar(255)|NO|||",
+    "url|varchar(255)|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_item": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(10) unsigned|NO|||",
+    "product_type|int(10) unsigned|NO|||",
+    "product_id|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_sale": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(10) unsigned|NO|||",
+    "sale_id|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_service": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(10) unsigned|NO|||",
+    "service_id|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_subscription_sale": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(10) unsigned|NO|||",
+    "sale_id|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_frozen_enrollment": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_bc_frozen_course (course_id)",
+    "INDEX idx_bc_frozen_user (user_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_bc_frozen_course_user (course_id,user_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "course_id|int(10) unsigned|NO|||",
+    "user_id|int(10) unsigned|NO|||",
+    "frozen_since|datetime|NO|||"
+   ]
+  },
+  "plugin_buycourses_invoices": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "sale_id|int(10) unsigned|NO|||",
+    "is_service|int(10) unsigned|NO|||",
+    "num_invoice|int(10) unsigned|NO|||",
+    "year|int(4) unsigned|NO|||",
+    "serie|varchar(255)|NO|||",
+    "date_invoice|datetime|NO|||"
+   ]
+  },
+  "plugin_buycourses_reminder": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_reminder_active (active)",
+    "INDEX idx_buycourses_reminder_days (days_after)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "days_after|int(10) unsigned|NO|||",
+    "subject|longtext|NO|||",
+    "body|longtext|NO|||",
+    "discount_type|int(10) unsigned|YES|NULL||",
+    "discount_amount|decimal(10,2)|YES|NULL||",
+    "discount_valid_days|int(10) unsigned|YES|NULL||",
+    "active|tinyint(1)|NO|1||",
+    "created_at|datetime|NO|||",
+    "updated_at|datetime|NO|||"
+   ]
+  },
+  "plugin_buycourses_reminder_rel_item": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_reminder_item_product (product_type,product_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_buycourses_reminder_item (reminder_id,product_type,product_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "reminder_id|int(10) unsigned|NO|||",
+    "product_type|int(10) unsigned|NO|||",
+    "product_id|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_reminder_sent": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_reminder_sent_sale (sale_kind,sale_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_buycourses_reminder_sent (reminder_id,sale_kind,sale_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "reminder_id|int(10) unsigned|NO|||",
+    "sale_kind|varchar(16)|NO|||",
+    "sale_id|int(10) unsigned|NO|||",
+    "coupon_id|int(10) unsigned|YES|NULL||",
+    "sent_at|datetime|NO|||"
+   ]
+  },
+  "plugin_buycourses_service_rel_extra_field": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_bc_service_extra_field (extra_field_id)",
+    "PRIMARY PRIMARY (service_id,extra_field_id)"
+   ],
+   "raw": [
+    "service_id|int(10) unsigned|NO|||",
+    "extra_field_id|int(10) unsigned|NO|||",
+    "granted_value|int(10) unsigned|NO|||"
+   ]
+  },
+  "plugin_buycourses_stripe_account": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "account_id|varchar(255)|NO|||",
+    "secret_key|varchar(255)|NO|||",
+    "endpoint_secret|varchar(255)|NO|||"
+   ]
+  },
+  "plugin_buycourses_subscription": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (product_type,product_id,duration)"
+   ],
+   "raw": [
+    "product_type|int(10) unsigned|NO|||",
+    "product_id|int(10) unsigned|NO|||",
+    "duration|int(10) unsigned|NO|||",
+    "currency_id|int(10) unsigned|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "tax_perc|int(10) unsigned|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_subscription_course": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_subscription_course_sale (service_sale_id)",
+    "INDEX idx_buycourses_subscription_course_status (status)",
+    "INDEX idx_buycourses_subscription_course_user (user_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_buycourses_subscription_course_course (course_id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "service_sale_id|int(10) unsigned|NO|||",
+    "service_id|int(10) unsigned|NO|||",
+    "course_id|int(10) unsigned|NO|||",
+    "user_id|int(10) unsigned|NO|||",
+    "status|varchar(32)|NO|'active'||",
+    "context_json|longtext|YES|NULL||",
+    "created_at|datetime|NO|||",
+    "updated_at|datetime|YES|NULL||",
+    "closed_at|datetime|YES|NULL||",
+    "hidden_at|datetime|YES|NULL||",
+    "deleted_at|datetime|YES|NULL||",
+    "last_action|varchar(32)|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_subscription_period": {
+   "collation": "utf8mb4_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (duration)"
+   ],
+   "raw": [
+    "duration|int(10) unsigned|NO|||",
+    "name|varchar(50)|NO|||"
+   ]
+  }
+ },
+ "upgrade_legacy_types": {
+  "plugin_buycourses_item": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [
+    "FK_A0566B9338248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_A0566B9338248176 (currency_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "currency_id|int(10) unsigned|NO|||",
+    "product_type|int(11)|NO|||",
+    "product_id|int(10) unsigned|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "tax_perc|int(10) unsigned|NO|||"
+   ]
+  }
+ },
+ "upgrade_missing_columns": {
+  "plugin_buycourses_coupon": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_buycourses_coupon_restricted_sale (restricted_sale_kind,restricted_sale_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "code|varchar(255)|NO|||",
+    "discount_type|int(11)|NO|||",
+    "discount_amount|decimal(10,2)|NO|||",
+    "valid_start|datetime|NO|||(DC2Type:datetime)",
+    "valid_end|datetime|NO|||(DC2Type:datetime)",
+    "delivered|int(11)|NO|||",
+    "active|tinyint(1)|NO|||",
+    "times_applied|int(10) unsigned|NO|0||",
+    "restricted_user_id|int(10) unsigned|YES|NULL||",
+    "restricted_sale_kind|varchar(16)|YES|NULL||",
+    "restricted_sale_id|int(10) unsigned|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_coupon_rel_service_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "coupon_id|int(11)|NO|||",
+    "service_sale_id|int(11)|NO|||",
+    "applied_count|int(10) unsigned|NO|1||"
+   ]
+  },
+  "plugin_buycourses_global_config": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "terms_and_conditions|longtext|NO|||",
+    "sale_email|varchar(255)|NO|||",
+    "global_tax_perc|int(10) unsigned|NO|||",
+    "tax_applies_to|int(10) unsigned|NO|||",
+    "tax_name|varchar(255)|NO|||",
+    "seller_name|varchar(255)|NO|||",
+    "seller_id|varchar(255)|NO|||",
+    "seller_address|varchar(255)|NO|||",
+    "seller_email|varchar(255)|NO|||",
+    "next_number_invoice|int(10) unsigned|NO|||",
+    "invoice_series|varchar(255)|NO|||",
+    "info_email_extra|text|NO|||",
+    "seller_country|varchar(2)|YES|NULL||",
+    "seller_postcode|varchar(32)|YES|NULL||",
+    "seller_vat_number|varchar(255)|YES|NULL||",
+    "seller_vat_registered|tinyint(1)|NO|0||",
+    "seller_annual_eu_tbe_turnover|decimal(12,2)|NO|0.00||",
+    "vat_geoip_provider|varchar(32)|NO|'none'||",
+    "vat_maxmind_account_id|varchar(255)|YES|NULL||",
+    "vat_maxmind_license_key|varchar(255)|YES|NULL||",
+    "purchase_reminders_enabled_at|datetime|YES|NULL||",
+    "purchase_reminders_last_run_at|datetime|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [
+    "FK_5A068E8838248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_5A068E8838248176 (currency_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "currency_id|int(10) unsigned|NO|||",
+    "reference|varchar(255)|NO|||",
+    "date|datetime|NO|||(DC2Type:datetime)",
+    "user_id|int(10) unsigned|NO|||",
+    "product_type|int(11)|NO|||",
+    "product_name|varchar(255)|NO|||",
+    "product_id|int(10) unsigned|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "status|int(11)|NO|||",
+    "payment_type|int(11)|NO|||",
+    "price_without_tax|decimal(10,2)|YES|NULL||",
+    "tax_perc|int(10) unsigned|YES|NULL||",
+    "tax_amount|decimal(10,2)|YES|NULL||",
+    "invoice|int(10) unsigned|YES|NULL||",
+    "price_without_discount|decimal(10,2)|YES|NULL||",
+    "discount_amount|decimal(10,2)|YES|NULL||",
+    "buyer_country|varchar(2)|YES|NULL||",
+    "buyer_postcode|varchar(32)|YES|NULL||",
+    "buyer_ip|varchar(45)|YES|NULL||",
+    "buyer_ip_country|varchar(2)|YES|NULL||",
+    "buyer_vat_number|varchar(255)|YES|NULL||",
+    "buyer_vat_valid|tinyint(1)|YES|NULL||",
+    "buyer_business_name|varchar(255)|YES|NULL||",
+    "buyer_business_address|text|YES|NULL||",
+    "vat_treatment|varchar(255)|YES|NULL||",
+    "vat_rate|decimal(5,2)|YES|NULL||",
+    "vat_evidence_json|longtext|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_service_sale": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [
+    "FK_D6536CB1ED5CA9E6 (service_id) -> plugin_buycourses_services (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_D6536CB1ED5CA9E6 (service_id)",
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "service_id|int(10) unsigned|NO|||",
+    "reference|varchar(255)|NO|||",
+    "currency_id|int(11)|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "node_type|int(11)|NO|||",
+    "node_id|int(11)|NO|||",
+    "buyer_id|int(11)|NO|||",
+    "buy_date|datetime|NO|||(DC2Type:datetime)",
+    "date_start|datetime|YES|NULL||(DC2Type:datetime)",
+    "date_end|datetime|NO|||(DC2Type:datetime)",
+    "status|int(11)|NO|||",
+    "payment_type|int(11)|NO|||",
+    "price_without_tax|decimal(10,2)|YES|NULL||",
+    "tax_perc|int(10) unsigned|YES|NULL||",
+    "tax_amount|decimal(10,2)|YES|NULL||",
+    "invoice|int(10) unsigned|YES|NULL||",
+    "price_without_discount|decimal(10,2)|YES|NULL||",
+    "discount_amount|decimal(10,2)|YES|NULL||",
+    "trial|tinyint(1)|NO|0||",
+    "recurring_payment|int(11)|NO|0||",
+    "recurring_profile_id|varchar(255)|YES|NULL||",
+    "next_charge_date|datetime|YES|NULL||",
+    "cancelled_at|datetime|YES|NULL||",
+    "recurring_gateway|varchar(50)|YES|NULL||",
+    "gateway_customer_id|varchar(255)|YES|NULL||",
+    "gateway_checkout_session_id|varchar(255)|YES|NULL||",
+    "gateway_subscription_id|varchar(255)|YES|NULL||",
+    "gateway_last_event_id|varchar(255)|YES|NULL||",
+    "gateway_transaction_id|varchar(255)|YES|NULL||",
+    "upgrade_from_sale_id|int(10) unsigned|YES|NULL||",
+    "upgrade_credit_amount|decimal(10,2)|YES|NULL||",
+    "recurring_amount|decimal(10,2)|YES|NULL||",
+    "upgraded_to_sale_id|int(10) unsigned|YES|NULL||",
+    "upgrade_completed_at|datetime|YES|NULL||",
+    "buyer_country|varchar(2)|YES|NULL||",
+    "buyer_postcode|varchar(32)|YES|NULL||",
+    "buyer_ip|varchar(45)|YES|NULL||",
+    "buyer_ip_country|varchar(2)|YES|NULL||",
+    "buyer_vat_number|varchar(255)|YES|NULL||",
+    "buyer_vat_valid|tinyint(1)|YES|NULL||",
+    "buyer_business_name|varchar(255)|YES|NULL||",
+    "buyer_business_address|text|YES|NULL||",
+    "vat_treatment|varchar(255)|YES|NULL||",
+    "vat_rate|decimal(5,2)|YES|NULL||",
+    "vat_evidence_json|longtext|YES|NULL||"
+   ]
+  },
+  "plugin_buycourses_services": {
+   "collation": "utf8mb3_unicode_ci",
+   "engine": "InnoDB",
+   "foreignKeys": [],
+   "indexes": [
+    "PRIMARY PRIMARY (id)"
+   ],
+   "raw": [
+    "id|int(10) unsigned|NO||auto_increment|",
+    "name|varchar(255)|NO|||",
+    "description|longtext|NO|||",
+    "price|decimal(10,2)|NO|||",
+    "duration_days|int(11)|NO|||",
+    "applies_to|int(11)|NO|||",
+    "owner_id|int(11)|NO|||",
+    "visibility|int(11)|NO|||",
+    "video_url|varchar(255)|NO|||",
+    "image|varchar(255)|NO|||",
+    "service_information|longtext|NO|||",
+    "tax_perc|int(10) unsigned|YES|NULL||",
+    "renewable|tinyint(1)|NO|0||",
+    "total_charges|int(11)|NO|0||",
+    "allow_trial|tinyint(1)|NO|0||",
+    "trial_period|varchar(32)|YES|NULL||",
+    "trial_frequency|int(11)|NO|0||",
+    "trial_total_charges|int(11)|NO|0||",
+    "max_subscribers|int(11)|NO|0||",
+    "subscription_behavior_json|longtext|YES|NULL||",
+    "stripe_price_id|varchar(255)|YES|NULL||",
+    "display_on_course_creation_page|tinyint(1)|NO|0||",
+    "ai_course_features_json|longtext|YES|NULL||",
+    "upsale_from_id|int(10) unsigned|YES|NULL||",
+    "active|tinyint(1)|NO|1||"
+   ]
+  }
+ },
+ "upgrade_noop": {}
+}

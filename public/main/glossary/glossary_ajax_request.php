@@ -23,7 +23,7 @@ $glossaryId = isset($_REQUEST['glossary_id']) ? (int) $_REQUEST['glossary_id'] :
 $description = get_lang('No results found');
 
 if (!empty($glossaryId)) {
-    $description = GlossaryManager::get_glossary_term_by_glossary_id($glossaryId);
+    $description = Security::remove_XSS(GlossaryManager::get_glossary_term_by_glossary_id($glossaryId));
 //$description = str_replace($path_image_search, $path_image, $description);
 } elseif (isset($_REQUEST['glossary_data']) && 'true' === $_REQUEST['glossary_data']) {
     // get_glossary_terms
@@ -48,7 +48,7 @@ if (!empty($glossaryId)) {
         if (null === $description || 0 == strlen(trim($description))) {
             $description = get_lang('No results found');
         } else {
-            $description = str_replace('class="glossary"', '', $description);
+            $description = Security::remove_XSS(str_replace('class="glossary"', '', $description));
         }
     }
 }

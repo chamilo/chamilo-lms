@@ -44258,3 +44258,21 @@ msgstr ""
 
 msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
 msgstr ""
+
+msgid "Generate audio narration for each page"
+msgstr ""
+
+msgid "Audio provider"
+msgstr ""
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr ""
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr ""
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr ""
+
+msgid "AI-generated narration"
+msgstr ""

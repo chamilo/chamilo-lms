@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Service\Ai\LearningPathNarrationService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -42,6 +43,7 @@ final readonly class LearningPathAiGeneratorProcessor implements ProcessorInterf
         private CLpRepository $lpRepository,
         private AiDisclosureHelper $aiDisclosureHelper,
         private CidReqHelper $cidReqHelper,
+        private LearningPathNarrationService $narrationService,
     ) {}
 
     /**
@@ -67,6 +69,7 @@ final readonly class LearningPathAiGeneratorProcessor implements ProcessorInterf
 
         $course = $this->cidReqHelper->requireDoctrineCourseEntity();
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $this->assertSessionBelongsToCourse($session, $course);
         $group = $this->getContextGroup($this->entityManager, $this->cidReqHelper, $course);
 
         if (!$this->isFeatureEnabled($course)) {
@@ -74,6 +77,10 @@ final readonly class LearningPathAiGeneratorProcessor implements ProcessorInterf
         }
 
         $lpData = $this->normalizeGeneratedData($data->lpData);
+        $audioProvider = trim((string) $data->audioProvider);
+        $narration = '' !== $audioProvider
+            ? $this->narrationService->prepare($audioProvider, $lpData['lp_items'])
+            : null;
         $learningPath = $this->prepareLearningPath(
             $lpData['topic'],
             $course,
@@ -107,6 +114,18 @@ final readonly class LearningPathAiGeneratorProcessor implements ProcessorInterf
         $response->language = $course->getCourseLanguage();
         $response->id = (int) $result['lp_id'];
         $response->title = $lpData['topic'];
+
+        if (null !== $narration) {
+            [$response->audioGenerated, $response->audioFailed] = $this->narrationService->attach(
+                $learningPath,
+                $course,
+                $session,
+                $group,
+                $audioProvider,
+                $narration,
+                $result['chapter_item_ids'] ?? [],
+            );
+        }
 
         return $response;
     }

@@ -44266,3 +44266,21 @@ msgstr "The question and answer editing window has ended."
 
 msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
 msgstr "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+
+msgid "Generate audio narration for each page"
+msgstr "Generate audio narration for each page"
+
+msgid "Audio provider"
+msgstr "Audio provider"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Select an audio provider and a maximum of five pages."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-generated narration"

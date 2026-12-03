@@ -339,6 +339,12 @@
           v-if="!isReportingMode && runtime.audioUrl"
           class="lp-runtime-audio"
         >
+          <p
+            v-if="runtime.audioTitle?.startsWith('ai-narration-lp-')"
+            class="px-2 text-sm text-gray-50"
+          >
+            {{ t("AI-generated narration") }}
+          </p>
           <audio
             :key="`${runtime.currentItemId}-${runtime.audioUrl}`"
             :aria-label="runtime.audioTitle || t('Audio')"

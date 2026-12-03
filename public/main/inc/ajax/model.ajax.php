@@ -535,6 +535,111 @@ function getSessionGridOptions($sidx, $sord, int $start, int $limit, string $lis
     return $options;
 }
 
+/**
+ * The options of the user report lists of CourseManager::getUserListFromCourseId() (get_user_course_report and
+ * get_user_course_report_resumed) as structured values, no SQL: the rules of the grid on the columns (GridFilter),
+ * on the user extra fields (ExtraFieldFilter), the group operator and the single search rule. As the legacy
+ * getExtraFieldRules(): a rule without a string value (or with -1) is no rule, the first select of a double select
+ * has no condition, its "_second" rule only asks for a value, and the custom dates of the session grid do not apply.
+ *
+ * @return array{filters: GridFilter[], extra_filters: ExtraFieldFilter[], group_operator: string, search_filter: GridFilter|null}
+ */
+function getUserReportGridOptions(): array
+{
+    $options = [
+        'filters' => [],
+        'extra_filters' => [],
+        'group_operator' => 'AND',
+        'search_filter' => null,
+    ];
+
+    $search = $_REQUEST['_search'] ?? false;
+    $forceSearch = $_REQUEST['_force_search'] ?? false;
+    if (!empty($search)) {
+        $search = 'true';
+    }
+    if (!(($search || $forceSearch) && 'false' !== $search)) {
+        return $options;
+    }
+
+    $clean = static fn ($field): string => preg_replace('/[^a-zA-Z0-9_.]/', '', (string) $field);
+    $searchField = $clean($_REQUEST['searchField'] ?? '');
+    if ('' !== $searchField) {
+        $options['search_filter'] = new GridFilter(
+            $searchField,
+            (string) ($_REQUEST['searchOper'] ?? ''),
+            (string) ($_REQUEST['searchString'] ?? '')
+        );
+    }
+
+    $filters = isset($_REQUEST['filters']) && !is_array($_REQUEST['filters']) ? json_decode((string) $_REQUEST['filters']) : false;
+    if (isset($_REQUEST['filters2']) && !is_array($_REQUEST['filters2'])) {
+        $filters = json_decode((string) $_REQUEST['filters2']);
+    }
+    if (!is_object($filters)) {
+        return $options;
+    }
+
+    $options['group_operator'] = isset($filters->groupOp) && 'OR' === strtoupper((string) $filters->groupOp) ? 'OR' : 'AND';
+    $extraField = new ExtraField('user');
+    foreach (is_array($filters->rules ?? null) ? $filters->rules : [] as $rule) {
+        if (!is_object($rule)) {
+            continue;
+        }
+        $field = (string) ($rule->field ?? '');
+        $operator = (string) ($rule->op ?? '');
+        if (in_array($field, ['extra_access_start_date', 'extra_access_end_date'], true)) {
+            continue;
+        }
+
+        if (false === strpos($field, 'extra_')) {
+            // A column of the grid: a rule without a string value (or with -1) is no rule.
+            if (isset($rule->data) && is_string($rule->data) && -1 != $rule->data && '' !== $clean($field)) {
+                $options['filters'][] = new GridFilter($clean($field), $operator, $rule->data);
+            }
+
+            continue;
+        }
+
+        // An extra field of the user: "extra_<variable>", "extra_<variable>_second" for a double select.
+        $variable = str_replace(['_second', 'extra_'], '', $field);
+        $info = $extraField->get_handler_field_info_by_field_variable($variable);
+        if (empty($info)) {
+            continue;
+        }
+        $fieldId = (int) $info['id'];
+        if (false !== strpos($field, '_second')) {
+            $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::ANY);
+
+            continue;
+        }
+        if (!isset($rule->data) || (is_int($rule->data) && -1 === $rule->data)) {
+            continue;
+        }
+        $values = array_values(array_map('strval', array_filter((array) $rule->data, 'is_scalar')));
+        if ([] === $values) {
+            continue;
+        }
+
+        switch ((int) $info['value_type']) {
+            case ExtraField::FIELD_TYPE_DOUBLE_SELECT:
+                // The first select of a double select has never produced a condition
+                break;
+            case ExtraField::FIELD_TYPE_TAG:
+                $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, $operator, $values);
+                break;
+            case ExtraField::FIELD_TYPE_SELECT:
+                $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, $operator, $values);
+                break;
+            default:
+                $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::VALUE, $operator, $values);
+                break;
+        }
+    }
+
+    return $options;
+}
+
 // If there is no search request sent by jqgrid, $where should be empty
 $whereCondition = '';
 $operation = isset($_REQUEST['oper']) ? $_REQUEST['oper'] : false;
@@ -985,7 +1090,7 @@ switch ($action) {
                 $courseCodeList,
                 $userIdList,
                 $sessionIdList,
-                ['where' => $whereCondition, 'extra' => $extra_fields]
+                getUserReportGridOptions()
             );
         } else {
             $count = CourseManager::get_count_user_list_from_course_code(
@@ -994,7 +1099,7 @@ switch ($action) {
                 $courseCodeList,
                 $userIdList,
                 $sessionIdList,
-                ['where' => $whereCondition, 'extra' => $extra_fields]
+                getUserReportGridOptions()
             );
         }
         break;
@@ -1625,7 +1730,7 @@ switch ($action) {
         $result = CourseManager::get_user_list_from_course_code(
             null,
             null,
-            "LIMIT $start, $limit",
+            [$start, $limit],
             null,
             null,
             null,
@@ -1637,7 +1742,7 @@ switch ($action) {
             null,
             $sessionIdList,
             null,
-            ['where' => $whereCondition, 'extra' => $extra_fields]
+            getUserReportGridOptions()
         );
 
         $new_result = [];
@@ -1705,8 +1810,8 @@ switch ($action) {
             $sessions = CourseManager::get_user_list_from_course_code(
                 null,
                 null,
-                "LIMIT $start, $limit",
-                " $sidx $sord",
+                [$start, $limit],
+                [$sidx => $sord],
                 null,
                 null,
                 true,
@@ -1717,7 +1822,7 @@ switch ($action) {
                 null,
                 $sessionIdList,
                 null,
-                ['where' => $whereCondition, 'extra' => $extra_fields]
+                getUserReportGridOptions()
             );
         }
 
@@ -1725,8 +1830,8 @@ switch ($action) {
         $courses = CourseManager::get_user_list_from_course_code(
             null,
             null,
-            "LIMIT $start, $limit",
-            " $sidx $sord",
+            [$start, $limit],
+            [$sidx => $sord],
             null,
             null,
             true,
@@ -1737,7 +1842,7 @@ switch ($action) {
             null,
             null,
             null,
-            ['where' => $whereCondition, 'extra' => $extra_fields]
+            getUserReportGridOptions()
         );
 
         //merge courses and sessions

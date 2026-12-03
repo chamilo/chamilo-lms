@@ -20,6 +20,10 @@ use Chamilo\CoreBundle\Event\CourseDeletedEvent;
 use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
+use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
@@ -1443,10 +1447,10 @@ class CourseManager
      * Wrapper: This method calls getUserListFromCourseId() in the background.
      * @param string|null $courseCode Cours code is allowed to be null if we want all users
      * @param int         $sessionId
-     * @param string      $limit
-     * @param string      $order_by the field to order the users by.
+     * @param array|null  $limit [offset, number of rows] of the page (see getUserListFromCourseId())
+     * @param string|array|null $order_by the field to order the users by.
      *                                    Valid values are 'lastname', 'firstname', 'username', 'email',
-     *                                    'official_code' OR a part of a SQL statement that starts with ORDER BY ...
+     *                                    'official_code', 'title' OR an array of column => ASC|DESC
      * @param int|null    $filter_by_status if using the session_id: 0 or 2 (student, coach),
      *                                    if using session_id = 0 STUDENT or COURSEMANAGER
      * @param bool|null   $return_count
@@ -1458,6 +1462,7 @@ class CourseManager
      * @param bool        $filterByActive
      * @param array       $sessionIdList
      * @param string      $searchByKeyword
+     * @param array       $options the rules of the reports grid, see getUserListFromCourseId()
      *
      * @return array|int
      * @throws Exception
@@ -1501,15 +1506,38 @@ class CourseManager
     }
 
     /**
+     * Allowlist of the sort columns of getUserListFromCourseId(): logical name => SQL column.
+     */
+    private const USER_LIST_ORDER_COLUMNS = [
+        'lastname' => 'user.lastname',
+        'firstname' => 'user.firstname',
+        'username' => 'user.username',
+        'email' => 'user.email',
+        'official_code' => 'user.official_code',
+        'title' => 'course.title',
+    ];
+
+    /**
+     * Allowlist of the columns a grid rule of getUserListFromCourseId() may filter on: logical name => SQL column.
+     */
+    private const USER_LIST_FILTER_COLUMNS = [
+        'lastname' => 'user.lastname',
+        'firstname' => 'user.firstname',
+        'username' => 'user.username',
+        'email' => 'user.email',
+        'official_code' => 'user.official_code',
+    ];
+
+    /**
      * Return user info array of all users registered in a course (by course ID and session ID).
      * This only returns the users that are registered in this actual course, not linked courses.
      *
      * @param ?int    $courseCode Course ID is allowed to be null if we want all users
      * @param ?int    $sessionId
-     * @param ?string $limit
-     * @param ?string $order_by the field to order the users by.
-     *                                    Valid values are 'lastname', 'firstname', 'username', 'email',
-     *                                    'official_code' OR a part of a SQL statement that starts with ORDER BY ...
+     * @param array|string|null $limit [offset, number of rows] of the page (no SQL: a string other than '' throws an InvalidArgumentException)
+     * @param string|array|null $order_by the sort: a column name of lastname, firstname, username, email,
+     *                                    official_code, title, or an array of column => ASC|DESC (no SQL: any
+     *                                    other column throws an InvalidArgumentException)
      * @param ?int    $filter_by_status if using the session_id: 0 or 2 (student, coach),
      *                                    if using session_id = 0 STUDENT or COURSEMANAGER
      * @param ?bool   $return_count
@@ -1521,16 +1549,21 @@ class CourseManager
      * @param ?bool   $filterByActive
      * @param ?array  $sessionIdList
      * @param ?string $searchByKeyword
-     * @param ?array
+     * @param ?array  $options the rules of the reports grid, no SQL: extra_filters (ExtraFieldFilter[] on the
+     *                         user extra fields), filters (GridFilter[] on lastname, firstname, username, email or
+     *                         official_code), group_operator (AND|OR, between the filters and the extra filters) and
+     *                         search_filter (GridFilter, AND-ed). A non-empty where, extra, order or limit throws an
+     *                         InvalidArgumentException.
      *
      * @return array|int
+     *
      * @throws Exception
      */
     public static function getUserListFromCourseId(
         ?int $courseId = null,
         ?int $sessionId = 0,
-        ?string $limit = null,
-        ?string $order_by = null,
+        array|string|null $limit = null,
+        array|string|null $order_by = null,
         ?int $filter_by_status = null,
         ?bool $return_count = null,
         ?bool $add_reports = false,
@@ -1543,220 +1576,240 @@ class CourseManager
         ?string $searchByKeyword = '',
         ?array $options = []
     ) {
-        $course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-        $sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
-
         $sessionId = (int) $sessionId;
         $session = null;
         if (!empty($sessionId)) {
             $session = api_get_session_entity($sessionId);
         }
-        $where = [];
-        if (empty($order_by)) {
-            $order_by = 'user.lastname, user.firstname';
-            if (api_is_western_name_order()) {
-                $order_by = 'user.firstname, user.lastname';
-            }
+
+        if (is_string($limit) && '' !== trim($limit)) {
+            throw new InvalidArgumentException('The limit is [offset, rows], not an SQL string.');
         }
-
-        // if the $order_by does not contain 'ORDER BY'
-        // we have to check if it is a valid field that can be sorted on
-        if (!strstr($order_by, 'ORDER BY')) {
-            if (!empty($order_by)) {
-                $order_by = "ORDER BY $order_by";
-            } else {
-                $order_by = '';
+        $sortColumns = [];
+        if (is_string($order_by) && '' !== trim($order_by)) {
+            $column = 0 === strpos($order_by, 'user.') ? substr($order_by, 5) : $order_by;
+            if (!isset(self::USER_LIST_ORDER_COLUMNS[$column])) {
+                throw new InvalidArgumentException('The order is a column name or an array of column => direction, not SQL.');
             }
-        }
-
-        $filter_by_status_condition = null;
-        $whereExtraField = '';
-        $injectExtraFields = ' , ';
-        $sqlInjectJoins = '';
-        if (!empty($options)) {
-            $extraFieldModel = new ExtraField('user');
-            $conditions = $extraFieldModel->parseConditions($options, 'user');
-            if (!empty($conditions)) {
-                $injectExtraFields = $conditions['inject_extra_fields'];
-
-                if (!empty($injectExtraFields)) {
-                    $injectExtraFields = ', '.$injectExtraFields;
-                } else {
-                    $injectExtraFields = ' , ';
+            $sortColumns[$column] = 'ASC';
+        } elseif (is_array($order_by)) {
+            foreach ($order_by as $column => $direction) {
+                if (!is_string($column) || !isset(self::USER_LIST_ORDER_COLUMNS[$column])) {
+                    throw new InvalidArgumentException('The column "'.$column.'" can not be sorted on.');
                 }
-                $sqlInjectJoins = $conditions['inject_joins'];
-                $whereExtraField = $conditions['where'];
+                $sortColumns[$column] = 'DESC' === strtoupper((string) $direction) ? 'DESC' : 'ASC';
             }
         }
+        if ([] === $sortColumns) {
+            $sortColumns = api_is_western_name_order()
+                ? ['firstname' => 'ASC', 'lastname' => 'ASC']
+                : ['lastname' => 'ASC', 'firstname' => 'ASC'];
+        }
 
-        if (!empty($sessionId) || !empty($sessionIdList)) {
-            $sql = 'SELECT DISTINCT
-                        user.id as user_id,
-                        user.email,
-                        session_course_user.status as status_session,
-                        session_id,
-                        user.*,
-                        course.*,
-                        course_language.isocode AS course_language,
-                        course.id AS c_id
-                         '.$injectExtraFields.'
-                        session.title as session_name
-                    ';
-            if ($return_count) {
-                $sql = ' SELECT COUNT(user.id) as count';
+        $options = (array) $options;
+        foreach (['where', 'extra', 'order', 'limit'] as $key) {
+            if (!empty($options[$key])) {
+                throw new InvalidArgumentException('The option "'.$key.'" is not supported: use extra_filters, filters, group_operator and search_filter.');
             }
+        }
+        $extraFilters = array_values((array) ($options['extra_filters'] ?? []));
+        foreach ($extraFilters as $filter) {
+            if (!$filter instanceof ExtraFieldFilter) {
+                throw new InvalidArgumentException('extra_filters must be a list of ExtraFieldFilter.');
+            }
+        }
+        $gridFilters = array_values((array) ($options['filters'] ?? []));
+        foreach ($gridFilters as $filter) {
+            if (!$filter instanceof GridFilter) {
+                throw new InvalidArgumentException('filters must be a list of GridFilter.');
+            }
+        }
+        $searchFilter = $options['search_filter'] ?? null;
+        if (null !== $searchFilter && !$searchFilter instanceof GridFilter) {
+            throw new InvalidArgumentException('search_filter must be a GridFilter.');
+        }
+        $groupOperator = 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
 
-            $sessionCondition = " session_course_user.session_id = $sessionId";
+        $inSessions = !empty($sessionId) || !empty($sessionIdList);
+        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
+        $qb = Database::getManager()->getConnection()->createQueryBuilder();
+        $qb->from(Database::get_main_table(TABLE_MAIN_USER), 'user');
+
+        if ($inSessions) {
+            // The users of the courses of the sessions, as a student or a coach of the session
+            $qb->innerJoin(
+                'user',
+                Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER),
+                'session_course_user',
+                'user.id = session_course_user.user_id'
+            )
+                ->innerJoin('session_course_user', $courseTable, 'course', 'session_course_user.c_id = course.id')
+                ->innerJoin('course', Database::get_main_table(TABLE_MAIN_LANGUAGE), 'course_language', 'course_language.id = course.language_id')
+                ->innerJoin('session_course_user', Database::get_main_table(TABLE_MAIN_SESSION), 'session', 'session_course_user.session_id = session.id');
             if (!empty($sessionIdList)) {
-                $sessionIdListToString = implode("','", array_map('intval', $sessionIdList));
-                $sessionCondition = " session_course_user.session_id IN ('$sessionIdListToString') ";
+                $qb->andWhere('session_course_user.session_id IN (:sessionIds)')
+                    ->setParameter('sessionIds', array_map('intval', $sessionIdList), ArrayParameterType::INTEGER);
+            } else {
+                $qb->andWhere('session_course_user.session_id = :sessionId')->setParameter('sessionId', $sessionId);
             }
-
-            $courseCondition = " course.id IS NOT NULL ";
             if (!empty($courseId)) {
-                $courseCondition = " course.id = $courseId";
+                $qb->andWhere('course.id = :courseId')->setParameter('courseId', (int) $courseId);
             }
-            if (!empty($courseCodeList)) {
-                $courseCodeListForSession = array_map(['Database', 'escape_string'], $courseCodeList);
-                $courseCodeListForSession = implode("','", $courseCodeListForSession);
-                $courseCondition = " course.code IN ('$courseCodeListForSession')  ";
-            }
-
-            $sql .= ' FROM '.Database::get_main_table(TABLE_MAIN_USER).' as user ';
-            $sql .= " LEFT JOIN ".Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER)." as session_course_user
-                      ON
-                        user.id = session_course_user.user_id AND
-                        $sessionCondition
-                        INNER JOIN $course_table course
-                        ON session_course_user.c_id = course.id AND
-                        $courseCondition
-                        INNER JOIN ".Database::get_main_table(TABLE_MAIN_LANGUAGE)." course_language
-                        ON course_language.id = course.language_id
-                        INNER JOIN $sessionTable session
-                        ON session_course_user.session_id = session.id
-                    $sqlInjectJoins
-                   ";
-            $where[] = ' session_course_user.c_id IS NOT NULL ';
-
-            // 2 = coach
-            // 0 = student
             if (isset($filter_by_status)) {
-                $filter_by_status_condition = " session_course_user.status = $filter_by_status AND ";
+                // 2 = coach, 0 = student
+                $qb->andWhere('session_course_user.status = :status')->setParameter('status', (int) $filter_by_status);
             }
         } else {
-            if ($return_count) {
-                $sql = " SELECT COUNT(*) as count";
-            } else {
-                if (empty($courseCode)) {
-                    $sql = 'SELECT DISTINCT
-                                course.title,
-                                course.code,
-                                course.id AS c_id,
-                                course_rel_user.status as status_rel,
-                                user.id as user_id,
-                                user.email,
-                                course_rel_user.is_tutor
-                                '.$injectExtraFields.'
-                                user.*  ';
-                } else {
-                    $sql = 'SELECT DISTINCT
-                                course_rel_user.status as status_rel,
-                                user.id as user_id,
-                                user.email,
-                                course_rel_user.is_tutor
-                                '.$injectExtraFields.'
-                                user.*  ';
-                }
-            }
-
-            $sql .= " FROM ".Database::get_main_table(TABLE_MAIN_USER)." as user
-                      LEFT JOIN ".Database::get_main_table(TABLE_MAIN_COURSE_USER)." as course_rel_user
-                      ON
-                        user.id = course_rel_user.user_id AND
-                        course_rel_user.relation_type <> ".COURSE_RELATION_TYPE_RRHH."
-                       INNER JOIN $course_table course
-                       ON (course_rel_user.c_id = course.id)
-                       $sqlInjectJoins
-                       ";
-
+            $qb->innerJoin(
+                'user',
+                Database::get_main_table(TABLE_MAIN_COURSE_USER),
+                'course_rel_user',
+                'user.id = course_rel_user.user_id AND course_rel_user.relation_type <> :relationType'
+            )
+                ->innerJoin('course_rel_user', $courseTable, 'course', 'course_rel_user.c_id = course.id')
+                ->setParameter('relationType', COURSE_RELATION_TYPE_RRHH);
             if (!empty($courseId)) {
-                $sql .= " AND course_rel_user.c_id = $courseId";
+                $qb->andWhere('course_rel_user.c_id = :courseId')->setParameter('courseId', (int) $courseId);
             }
-            $where[] = ' course_rel_user.c_id IS NOT NULL ';
-
             if (isset($filter_by_status)) {
-                $filter_by_status_condition = " course_rel_user.status = $filter_by_status AND ";
+                $qb->andWhere('course_rel_user.status = :status')->setParameter('status', (int) $filter_by_status);
             }
         }
 
-        $multiple_access_url = api_get_multiple_access_url();
-        if ($multiple_access_url) {
-            $sql .= ' LEFT JOIN '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER).' au
-                      ON (au.user_id = user.id) ';
+        $qb->andWhere('user.active <> :softDeleted')->setParameter('softDeleted', USER_SOFT_DELETED);
+
+        if (api_get_multiple_access_url()) {
+            $qb->innerJoin(
+                'user',
+                Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER),
+                'au',
+                'au.user_id = user.id AND au.access_url_id = :accessUrlId'
+            )->setParameter('accessUrlId', (int) api_get_current_access_url_id());
         }
 
-        $extraFieldWasAdded = false;
+        // The extra field of a resumed report count: one group per value (as many groups as companies)
+        $groupColumns = [];
         if ($return_count && $resumed_report) {
-            foreach ($extra_field as $extraField) {
+            foreach ((array) $extra_field as $index => $extraField) {
                 $extraFieldInfo = UserManager::get_extra_field_information_by_name($extraField);
                 if (!empty($extraFieldInfo)) {
-                    $fieldValuesTable = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-                    $sql .= " LEFT JOIN $fieldValuesTable as ufv
-                            ON (
-                                user.id = ufv.item_id AND
-                                (field_id = ".$extraFieldInfo['id']." OR field_id IS NULL)
-                            )";
-                    $extraFieldWasAdded = true;
+                    $alias = 'ufv'.$index;
+                    $qb->innerJoin(
+                        'user',
+                        Database::get_main_table(TABLE_EXTRA_FIELD_VALUES),
+                        $alias,
+                        $alias.'.item_id = user.id AND '.$alias.'.field_id = :resumedField'.$index
+                    )->setParameter('resumedField'.$index, (int) $extraFieldInfo['id']);
+                    $groupColumns[] = $alias.'.field_value';
                 }
             }
         }
 
-        $sql .= " WHERE user.active <> ".USER_SOFT_DELETED." AND
-            $filter_by_status_condition
-            ".implode(' OR ', $where);
-
-        if ($multiple_access_url) {
-            $current_access_url_id = api_get_current_access_url_id();
-            $sql .= " AND (access_url_id =  $current_access_url_id ) ";
-        }
-
-        if ($return_count && $resumed_report && $extraFieldWasAdded) {
-            $sql .= ' AND field_id IS NOT NULL GROUP BY value ';
-        }
-
-        if (!empty($courseIdsList)) {
-            $courseIdsList = array_map('intval', $courseIdsList);
-            $courseIdsList = implode('","', $courseIdsList);
-            if (empty($sessionIdList)) {
-                $sql .= ' AND course.id IN ("'.$courseIdsList.'")';
-            }
+        if (!empty($courseIdsList) && empty($sessionIdList)) {
+            $qb->andWhere('course.id IN (:courseIds)')
+                ->setParameter('courseIds', array_map('intval', $courseIdsList), ArrayParameterType::INTEGER);
         }
 
         if (!empty($userIdList)) {
-            $userIdList = array_map('intval', $userIdList);
-            $userIdList = implode('","', $userIdList);
-            $sql .= ' AND user.id IN ("'.$userIdList.'")';
+            $qb->andWhere('user.id IN (:userIds)')
+                ->setParameter('userIds', array_map('intval', $userIdList), ArrayParameterType::INTEGER);
         }
 
         if (isset($filterByActive)) {
-            $filterByActive = (int) $filterByActive;
-            $sql .= " AND user.active = $filterByActive";
+            $qb->andWhere('user.active = :active')->setParameter('active', (int) $filterByActive);
         }
 
         if (!empty($searchByKeyword)) {
-            $searchByKeyword = Database::escape_string($searchByKeyword);
-            $sql .= " AND (
-                        user.firstname LIKE '$searchByKeyword' OR
-                        user.username LIKE '$searchByKeyword' OR
-                        user.lastname LIKE '$searchByKeyword'
-                    ) ";
+            $qb->andWhere('(user.firstname LIKE :keyword OR user.username LIKE :keyword OR user.lastname LIKE :keyword)')
+                ->setParameter('keyword', $searchByKeyword);
         }
 
-        $sql .= $whereExtraField;
-        $sql .= " $order_by $limit";
+        // The rules of the grid: the columns and the extra fields of the users are one group (AND or OR) and the
+        // single search of the grid is AND-ed. The extra fields are INNER JOINs on the values, so a user is repeated
+        // once per value row: the rows are DISTINCT.
+        if ($searchFilter instanceof GridFilter) {
+            GridFilterApplier::apply($qb, $searchFilter, self::USER_LIST_FILTER_COLUMNS, 'gridSearch');
+        }
+        $conditions = [];
+        foreach ($gridFilters as $index => $filter) {
+            $predicate = GridFilterApplier::predicate($qb, $filter, self::USER_LIST_FILTER_COLUMNS, 'gridRule'.$index);
+            if (null !== $predicate) {
+                $conditions[] = '('.$predicate.')';
+            }
+        }
+        foreach ($extraFilters as $index => $filter) {
+            $conditions[] = '('.ExtraFieldFilterApplier::join($qb, 'user', $filter, 'cux'.$index).')';
+        }
+        if ([] !== $conditions) {
+            $qb->andWhere('('.implode(' '.$groupOperator.' ', $conditions).')');
+        }
 
-        // TODO(db-neutral): free-form order_by/limit strings from callers and ExtraField::parseConditions() SQL fragments
-        $rs = Database::query($sql);
+        if ($return_count) {
+            if ($resumed_report) {
+                if ([] === $groupColumns) {
+                    // PINNED: without a company field the count query is one aggregate row, so the count is 1
+                    return 1;
+                }
+                $qb->select('COUNT(*) AS count');
+                foreach ($groupColumns as $groupColumn) {
+                    $qb->addGroupBy($groupColumn);
+                }
+
+                return count($qb->executeQuery()->fetchAllAssociative());
+            }
+
+            // One per user and course (and session): the joined value rows do not count
+            $qb->select('DISTINCT user.id AS user_id', 'course.id AS c_id');
+            if ($inSessions) {
+                $qb->addSelect('session_course_user.session_id AS session_id');
+            }
+            $connection = Database::getManager()->getConnection();
+
+            return (int) $connection->fetchOne(
+                'SELECT COUNT(*) FROM ('.$qb->getSQL().') counted_rows',
+                $qb->getParameters(),
+                $qb->getParameterTypes()
+            );
+        }
+
+        // The columns are the ones of the legacy query ("user.*" then "course.*": a column of the course with the
+        // name of one of the user wins). Without a session the course columns are title, code and the id of the course.
+        if ($inSessions) {
+            $qb->select(
+                'DISTINCT user.id AS user_id',
+                'user.email',
+                'session_course_user.status AS status_session',
+                'session_course_user.session_id',
+                'user.*',
+                'course.*',
+                'course_language.isocode AS course_language',
+                'course.id AS c_id',
+                'session.title AS session_name'
+            );
+        } else {
+            $qb->select(
+                'DISTINCT course.title',
+                'course.code',
+                'course.id AS c_id',
+                'course_rel_user.status AS status_rel',
+                'user.id AS user_id',
+                'user.email',
+                'course_rel_user.is_tutor',
+                'user.*'
+            );
+        }
+        foreach ($sortColumns as $column => $direction) {
+            $qb->addOrderBy(self::USER_LIST_ORDER_COLUMNS[$column], $direction);
+        }
+        $qb->addOrderBy('user.id', 'ASC')->addOrderBy('course.id', 'ASC');
+        if ($inSessions) {
+            $qb->addOrderBy('session_course_user.session_id', 'ASC');
+        }
+        if (is_array($limit)) {
+            $qb->setFirstResult(max(0, (int) ($limit[0] ?? 0)))->setMaxResults(max(0, (int) ($limit[1] ?? 0)));
+        }
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+
         $users = [];
 
         $extra_fields = [];
@@ -1772,18 +1825,10 @@ class CourseManager
         }
 
         $counter = 1;
-        $count_rows = Database::num_rows($rs);
-
-        if ($return_count && $resumed_report) {
-            return $count_rows;
-        }
         $table_user_field_value = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
         $tableExtraField = Database::get_main_table(TABLE_EXTRA_FIELD);
-        if ($count_rows) {
-            while ($user = Database::fetch_array($rs)) {
-                if ($return_count) {
-                    return $user['count'];
-                }
+        if ($rows) {
+            foreach ($rows as $user) {
 
                 $report_info = [];
                 $user_info = $user;
@@ -1938,7 +1983,7 @@ class CourseManager
      * @param array $courseCodeList
      * @param array $userIdList
      * @param array $sessionIdList
-     * @param array $options
+     * @param array $options the rules of the reports grid, see getUserListFromCourseId()
      *
      * @return array|int
      */

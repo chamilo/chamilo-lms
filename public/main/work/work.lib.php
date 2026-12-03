@@ -5658,16 +5658,14 @@ function getWorkUserList($courseCode, $sessionId, $groupId, $start, $limit, $sid
     } else {
         $limitString = null;
         if (!empty($start) && !empty($limit)) {
-            $start = (int) $start;
-            $limit = (int) $limit;
-            $limitString = " LIMIT $start, $limit";
+            $limitString = [(int) $start, (int) $limit];
         }
 
         $orderBy = null;
 
         if (!empty($sidx) && !empty($sord)) {
             if (in_array($sidx, ['firstname', 'lastname'])) {
-                $orderBy = "ORDER BY `$sidx` $sord";
+                $orderBy = [$sidx => $sord];
             }
         }
 

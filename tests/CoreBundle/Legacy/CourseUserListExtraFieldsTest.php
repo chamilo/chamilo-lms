@@ -7,16 +7,17 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use CourseManager;
 use Database;
 use Doctrine\DBAL\Connection;
-use ExtraField;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Throwable;
 use UserManager;
 
 /**
@@ -33,6 +34,8 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
     use ChamiloTestTrait;
 
     private int $seq = 0;
+
+    private array $savedRequest = [];
 
     /**
      * @var array<string, int> extra field ids by key (text, select, tag)
@@ -70,6 +73,27 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         Database::setManager($this->getEntityManager());
         Database::setConnection($this->getEntityManager()->getConnection());
         $_GET = [];
+        $this->savedRequest = $_REQUEST;
+        $_REQUEST = [];
+
+        // model.ajax.php is a script that runs when included: the grid functions are extracted from its source
+        if (!\function_exists('getUserReportGridOptions')) {
+            $source = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/model.ajax.php');
+            $uses = 'use Chamilo\CoreBundle\Helpers\GridFilter; use Chamilo\CoreBundle\Helpers\ExtraFieldFilter; ';
+            $start = strpos($source, "/**\n * The options of the user report lists");
+            $end = strpos($source, '// If there is no search request sent by jqgrid');
+            $this->assertNotFalse($start);
+            $this->assertNotFalse($end);
+            eval($uses.substr($source, $start, $end - $start));
+        }
+
+        require_once __DIR__.'/../../../public/main/work/work.lib.php';
+    }
+
+    protected function tearDown(): void
+    {
+        $_REQUEST = $this->savedRequest;
+        parent::tearDown();
     }
 
     // ------------------------------------------------------------------------------------------ relations
@@ -286,8 +310,8 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         $this->assertSame(['ann', 'dan'], $this->names($this->users($this->extra([], ['js', 'java']))), 'OR across tags');
         $this->assertSame([], $this->names($this->users($this->extra([], ['zzz']))));
         $this->assertSame(['ann', 'bob'], $this->names($this->users($this->extra([], ['p', 'ph']))));
-        // PINNED QUIRK: every tag of the rule joins all the tags of the user: the count is the number of joined rows
-        $this->assertSame(22, $this->users($this->extra([], ['p', 'ph'], 'AND', ['count' => true])));
+        // The joined tag rows do not count: ann in three courses, bob in two
+        $this->assertSame(5, $this->users($this->extra([], ['p', 'ph'], 'AND', ['count' => true])));
     }
 
     public function testSeveralRulesAreAnded(): void
@@ -328,14 +352,14 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         // ann has the tags js and php, both match: the join repeats ann
         $options = $this->extra([], ['js', 'php']);
         $this->assertSame(['ann', 'bob'], $this->names($this->users($options)));
-        // PINNED QUIRK: the count and the pages are on the joined rows (ann: 2 tags x 2 joins x 3 courses)
-        $this->assertSame(22, $this->users($this->extra([], ['js', 'php'], 'AND', ['count' => true])));
+        // The count and the pages are on the (user, course) rows, not on the joined tag rows
+        $this->assertSame(5, $this->users($this->extra([], ['js', 'php'], 'AND', ['count' => true])));
         $this->assertSame(['ann'], $this->order($this->extra([], ['js', 'php'], 'AND', ['order' => ['username' => 'ASC'], 'limit' => [0, 1]])));
         $this->assertSame(['ann'], $this->order($this->extra([], ['js', 'php'], 'AND', ['order' => ['username' => 'ASC'], 'limit' => [1, 1]])), 'ann is repeated: the second page is ann again');
         // two value rows of the same text field for one user
         $this->value($this->f['text'], $this->u['ann'], 'red again');
         $this->assertSame(['ann', 'bob'], $this->names($this->users($this->extra([['text', 'cn', 'red']]))));
-        $this->assertSame(5 + 3, $this->users($this->extra([['text', 'cn', 'red']], [], 'AND', ['count' => true])), 'PINNED QUIRK: the second value row repeats the three courses of ann');
+        $this->assertSame(5, $this->users($this->extra([['text', 'cn', 'red']], [], 'AND', ['count' => true])), 'the second value row does not repeat the courses of ann');
     }
 
     public function testAColumnRuleOfTheGridFiltersTheUsers(): void
@@ -348,6 +372,203 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         $this->assertSame(5, $this->users($this->extra([], [], 'AND', ['count' => true], [['lastname', 'ew', 'n']])), 'ann: three courses, dan: two');
     }
 
+    public function testSqlIsNoLongerAcceptedInTheOptionsTheOrderOrTheLimit(): void
+    {
+        $this->fixtures();
+
+        foreach ([
+            ['options' => ['where' => ' 1 = 1 ']],
+            ['options' => ['extra' => [['id' => 1]]]],
+            ['options' => ['order' => 'user.id']],
+            ['options' => ['limit' => '1']],
+            ['options' => ['extra_filters' => ['not a filter']]],
+            ['options' => ['filters' => ['not a filter']]],
+            ['options' => ['search_filter' => 'not a filter']],
+            ['limit' => 'LIMIT 1, 1'],
+            ['order' => 'ORDER BY user.id'],
+            ['order' => 'user.id; DROP TABLE user'],
+            ['order' => ['id; DROP TABLE user' => 'ASC']],
+            ['order' => ['password' => 'ASC']],
+            ['order' => ['user.username' => 'ASC']],
+        ] as $arguments) {
+            try {
+                $this->users(['code' => 'c1'] + $arguments);
+                $this->fail('SQL must be refused: '.json_encode($arguments));
+            } catch (InvalidArgumentException $e) {
+                $this->assertNotSame('', $e->getMessage());
+            }
+        }
+        // Empty legacy options are no options
+        $this->assertCount(5, $this->users(['code' => 'c1', 'options' => ['where' => '', 'extra' => [], 'order' => '', 'limit' => '']]));
+        // A column name is a sort, with or without the table, ascending
+        $this->assertSame(['ann', 'bob', 'cat', 'dan', 'eve'], $this->order(['code' => 'c1', 'order' => 'username']));
+        $this->assertSame(['ann', 'bob', 'cat', 'dan', 'eve'], $this->order(['code' => 'c1', 'order' => 'user.username']));
+        $this->assertSame(['ann', 'bob', 'cat', 'dan', 'eve'], $this->order(['code' => 'c1', 'order' => '']));
+    }
+
+    public function testAnUnknownDirectionIsAscendingAndAnInvalidLimitIsClamped(): void
+    {
+        $this->fixtures();
+
+        $this->assertSame(['ann', 'bob', 'cat', 'dan', 'eve'], $this->order(['code' => 'c1', 'order' => ['username' => 'sideways']]));
+        $this->assertSame(['eve', 'dan', 'cat', 'bob', 'ann'], $this->order(['code' => 'c1', 'order' => ['username' => 'desc']]));
+        $this->assertSame(['ann', 'bob'], $this->order(['code' => 'c1', 'order' => ['username' => 'ASC'], 'limit' => [-5, 2]]));
+        $this->assertSame([], $this->order(['code' => 'c1', 'order' => ['username' => 'ASC'], 'limit' => [0, -3]]));
+    }
+
+    public function testTheRulesOfTheGridAreOneGroupOfColumnsAndExtraFields(): void
+    {
+        $this->fixtures();
+
+        // OR: ann by the column, bob and ann by the text: the extra rule needs a value row (eve and the others without one are out)
+        $options = $this->extra([['text', 'eq', 'red']], [], 'OR', [], [['lastname', 'eq', 'Lcat']]);
+        $this->assertSame(['ann', 'cat'], $this->names($this->users($options)), 'a user with the column OR the value');
+        $options = $this->extra([['text', 'eq', 'red']], [], 'AND', [], [['lastname', 'eq', 'Lcat']]);
+        $this->assertSame([], $this->names($this->users($options)));
+        $options = $this->extra([['text', 'eq', 'red']], [], 'AND', [], [['lastname', 'eq', 'Lann']]);
+        $this->assertSame(['ann'], $this->names($this->users($options)));
+        // The group operator is AND or OR, anything else is AND
+        $options = $this->extra([['text', 'eq', 'red']], [], 'OR', [], [['lastname', 'eq', 'Lcat']]);
+        $options['options']['group_operator'] = 'AND; DROP TABLE user';
+        $this->assertSame([], $this->names($this->users($options)));
+    }
+
+    public function testTheSingleSearchOfTheGridIsAndedWithTheRules(): void
+    {
+        $this->fixtures();
+
+        $options = $this->extra([['text', 'cn', 'red']], [], 'OR');
+        $options['options']['search_filter'] = new GridFilter('lastname', 'eq', 'Lbob');
+        $this->assertSame(['bob'], $this->names($this->users($options)));
+        $options['options']['search_filter'] = new GridFilter('lastname', 'eq', 'Lcat');
+        $this->assertSame([], $this->names($this->users($options)), 'cat does not match the rule');
+        $options['options']['filters'] = [];
+        $options['options']['extra_filters'] = [];
+        $this->assertSame(['cat'], $this->names($this->users($options)), 'alone it is the filter');
+    }
+
+    public function testAColumnOutsideTheAllowlistIsRefused(): void
+    {
+        $this->fixtures();
+
+        foreach (['password', 'id', 'title', 'username; DROP TABLE user', 'user.username'] as $column) {
+            try {
+                $this->users($this->extra([], [], 'AND', [], [[$column, 'eq', 'x']]));
+                $this->fail($column);
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        $this->assertCount(6, $this->users(['code' => 'c3']), 'nothing was dropped');
+    }
+
+    public function testAnExtraFieldRuleOfAnotherFieldDoesNotMatchTheValuesOfThisOne(): void
+    {
+        $this->fixtures();
+
+        // The second text field has a value "red" for dan only: the first field is not involved
+        $other = $this->field('other'.$this->seq, 1);
+        $this->value($other, $this->u['dan'], 'red');
+        $filters = [new ExtraFieldFilter($other, ExtraFieldFilter::VALUE, 'cn', ['red'])];
+        $this->assertSame(['dan'], $this->names($this->users(['userIds' => array_values($this->u), 'options' => ['extra_filters' => $filters]])));
+    }
+
+    // ------------------------------------------------------------------------------------------ callers
+
+    public function testTheGridRequestBecomesStructuredOptions(): void
+    {
+        $this->fixtures();
+        $_REQUEST = [];
+        $this->assertSame(
+            ['filters' => [], 'extra_filters' => [], 'group_operator' => 'AND', 'search_filter' => null],
+            getUserReportGridOptions(),
+            'no search, no rule'
+        );
+
+        $double = $this->field('doublefx'.$this->seq, 8);
+        $_REQUEST = ['_search' => 'true', 'filters' => json_encode(['groupOp' => 'or', 'rules' => [
+            ['field' => 'extra_textfx'.$this->seq, 'op' => 'cn', 'data' => 'red'],
+            ['field' => 'extra_selectfx'.$this->seq, 'op' => 'eq', 'data' => 'o1'],
+            ['field' => 'extra_tagfx'.$this->seq, 'op' => 'cn', 'data' => ['js', 'php']],
+            ['field' => 'extra_doublefx'.$this->seq, 'op' => 'eq', 'data' => '5#6'],
+            ['field' => 'extra_doublefx'.$this->seq.'_second', 'op' => 'eq', 'data' => '7'],
+            ['field' => 'extra_nothingfx', 'op' => 'cn', 'data' => 'x'],
+            ['field' => 'extra_textfx'.$this->seq, 'op' => 'cn', 'data' => -1],
+            ['field' => 'extra_access_start_date', 'op' => 'ge', 'data' => '2020-01-01'],
+            ['field' => 'email', 'op' => 'cn', 'data' => 'x@y'],
+            ['field' => 'lastname', 'op' => 'cn', 'data' => '-1'],
+            ['field' => 'lastname', 'op' => 'cn', 'data' => ['a']],
+            ['field' => 'user; DROP', 'op' => 'cn', 'data' => 'a'],
+            ['field' => '', 'op' => 'cn', 'data' => 'a'],
+        ]]), 'searchField' => 'username', 'searchOper' => 'eq', 'searchString' => 'ann'];
+        $options = getUserReportGridOptions();
+
+        $this->assertSame('OR', $options['group_operator']);
+        $this->assertEquals([
+            new ExtraFieldFilter($this->f['text'], ExtraFieldFilter::VALUE, 'cn', ['red']),
+            new ExtraFieldFilter($this->f['select'], ExtraFieldFilter::OPTION, 'eq', ['o1']),
+            new ExtraFieldFilter($this->f['tag'], ExtraFieldFilter::TAG, 'cn', ['js', 'php']),
+            new ExtraFieldFilter($double, ExtraFieldFilter::ANY),
+        ], $options['extra_filters'], 'the first select of a double select, an unknown field and the -1 placeholder give no rule');
+        $this->assertEquals([new GridFilter('email', 'cn', 'x@y'), new GridFilter('userDROP', 'cn', 'a')], $options['filters'], 'a -1, a list and an empty field are no column rule; the field keeps safe characters');
+        $this->assertEquals(new GridFilter('username', 'eq', 'ann'), $options['search_filter']);
+
+        $_REQUEST = ['_search' => 'true', 'filters' => json_encode(['groupOp' => 'DROP TABLE', 'rules' => []])];
+        $this->assertSame('AND', getUserReportGridOptions()['group_operator']);
+        $_REQUEST = ['filters' => json_encode(['groupOp' => 'OR', 'rules' => [['field' => 'email', 'op' => 'eq', 'data' => 'x']]])];
+        $this->assertSame([], getUserReportGridOptions()['filters'], 'no search flag, no rule');
+        $_REQUEST = ['_force_search' => 'true', 'filters' => json_encode(['groupOp' => 'OR', 'rules' => [['field' => 'email', 'op' => 'eq', 'data' => 'x']]])];
+        $this->assertCount(1, getUserReportGridOptions()['filters'], 'a forced search');
+        $_REQUEST = ['_search' => 'true', 'filters2' => json_encode(['groupOp' => 'OR', 'rules' => [['field' => 'email', 'op' => 'eq', 'data' => 'x']]]), 'filters' => json_encode(['groupOp' => 'AND', 'rules' => []])];
+        $this->assertSame('OR', getUserReportGridOptions()['group_operator'], 'filters2 wins');
+        $_REQUEST = ['_search' => 'true', 'filters' => ['not' => 'a string']];
+        $this->assertSame([], getUserReportGridOptions()['filters']);
+    }
+
+    public function testTheGridRequestListsAndCountsTheUsersThroughTheOptions(): void
+    {
+        $this->fixtures();
+        $_REQUEST = ['_search' => 'true', 'filters' => json_encode(['groupOp' => 'AND', 'rules' => [
+            ['field' => 'extra_textfx'.$this->seq, 'op' => 'cn', 'data' => 'red'],
+            ['field' => 'extra_selectfx'.$this->seq, 'op' => 'eq', 'data' => 'o1'],
+        ]])];
+
+        $this->assertSame(['ann'], $this->names($this->users(['userIds' => array_values($this->u), 'options' => getUserReportGridOptions()])));
+        $this->assertSame(3, $this->users(['userIds' => array_values($this->u), 'options' => getUserReportGridOptions(), 'count' => true]), 'ann is in three courses');
+
+        $_REQUEST = ['_search' => 'true', 'filters' => json_encode(['groupOp' => 'OR', 'rules' => [
+            ['field' => 'extra_tagfx'.$this->seq, 'op' => 'cn', 'data' => ['java']],
+            ['field' => 'email', 'op' => 'eq', 'data' => $this->email('cat')],
+        ]])];
+        // The rules are INNER JOINs: cat matches the e-mail but has no tag row, so the tag join drops her
+        $this->assertSame(['dan'], $this->names($this->users(['userIds' => array_values($this->u), 'options' => getUserReportGridOptions()])));
+    }
+
+    public function testTheWorkUserListOrdersAndPagesTheStudentsOfTheCourse(): void
+    {
+        $this->fixtures();
+        $code = $this->code('c1');
+        $names = fn (array $ids): array => array_map(
+            fn (int $id): string => $this->short((string) $this->conn()->fetchOne('SELECT username FROM user WHERE id = ?', [$id])),
+            array_map('intval', $ids)
+        );
+
+        $this->assertSame(['ann', 'bob', 'dan', 'eve'], $names(getWorkUserList($code, 0, 0, 0, 0, 'lastname', 'asc')));
+        $this->assertSame(['eve', 'dan', 'bob', 'ann'], $names(getWorkUserList($code, 0, 0, 0, 0, 'lastname', 'desc')));
+        $this->assertSame(['eve', 'dan', 'bob', 'ann'], $names(getWorkUserList($code, 0, 0, 0, 0, 'firstname', 'desc')));
+        // A page: the offset and the size must be both given (a first page, offset 0, is not cut)
+        $this->assertSame(['bob', 'dan'], $names(getWorkUserList($code, 0, 0, 1, 2, 'lastname', 'asc')));
+        $this->assertSame(['ann', 'bob', 'dan', 'eve'], $names(getWorkUserList($code, 0, 0, 0, 2, 'lastname', 'asc')));
+        // Only firstname and lastname are sorted on
+        $this->assertSame(4, \count(getWorkUserList($code, 0, 0, 0, 0, 'username; DROP TABLE user', 'asc')));
+        $this->assertSame(4, \count(getWorkUserList($code, 0, 0, 0, 0, 'lastname', 'asc; DROP TABLE user')));
+        // The session: the students (status 0) of the session
+        $this->assertSame(['ann', 'zed'], $names(getWorkUserList($code, $this->s['s1'], 0, 0, 0, 'lastname', 'asc')));
+        // The count
+        $this->assertSame(4, (int) getWorkUserList($code, 0, 0, 0, 0, 'lastname', 'asc', true));
+        $this->assertSame(2, (int) getWorkUserList($code, $this->s['s1'], 0, 0, 0, null, null, true));
+    }
+
     // ------------------------------------------------------------------------------------------ scope
 
     public function testAnOrGroupMustNotEscapeTheUserListNorTheCourse(): void
@@ -357,9 +578,13 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         // The grid scopes the report to the users the viewer follows (userIds) and the courses of the session.
         // The extra rule matches bob only: with an OR group it must not bring the users outside the list.
         $options = $this->extra([['text', 'cn', 'dark']], [], 'OR', ['code' => 'c1', 'userIds' => [$this->u['ann']]]);
-        // ann is the only user of the list; bob is not in it and is returned: PINNED SECURITY QUIRK, the OR escapes
-        // the user list (and the course and the URL) because the rule is appended as "... AND 1 = 1 OR ( rule )"
-        $this->assertSame(['ann', 'bob'], $this->names($this->users($options)));
+        // ann is the only user of the list and does not match: bob matches but is not in the list. (The old SQL
+        // appended the rule as "... AND 1 = 1 OR ( rule )" and returned bob: the OR escaped the list.)
+        $this->assertSame([], $this->names($this->users($options)));
+        $this->assertSame(0, $this->users($options + ['count' => true]));
+        // In another course and on another URL too
+        $options = $this->extra([['text', 'cn', 'dark']], [], 'OR', ['code' => 'c2']);
+        $this->assertSame([], $this->names($this->users($options)));
     }
 
     // ------------------------------------------------------------------------------------------ shapes
@@ -567,22 +792,20 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         $this->assertSame(1, (int) $count);
     }
 
-    public function testTheResumedReportWithACompanyFieldGroupsOnAColumnThatDoesNotExist(): void
+    public function testTheResumedReportCountWithACompanyFieldIsTheNumberOfCompanies(): void
     {
         $this->fixtures();
         $ruc = $this->field('ruc', 1);
         $this->value($ruc, $this->u['ann'], 'ACME');
         $this->value($ruc, $this->u['bob'], 'ACME');
+        $this->value($ruc, $this->u['cat'], 'GLOBEX');
 
-        // PINNED QUIRK: the count query ends with "GROUP BY value" and extra_field_values has no "value" column
-        $failed = false;
-
-        try {
-            CourseManager::get_count_user_list_from_course_code(true, ['ruc'], [], [$this->u['ann'], $this->u['bob']], [$this->s['s1']]);
-        } catch (Throwable) {
-            $failed = true;
-        }
-        $this->assertTrue($failed);
+        // The old count query ended with "GROUP BY value" (a column that does not exist) and failed: it counts the
+        // groups now
+        $users = [$this->u['ann'], $this->u['bob'], $this->u['cat']];
+        $this->assertSame(2, (int) CourseManager::get_count_user_list_from_course_code(true, ['ruc'], [], $users, []));
+        $this->assertSame(1, (int) CourseManager::get_count_user_list_from_course_code(true, ['ruc'], [], [$this->u['ann'], $this->u['bob']], []));
+        $this->assertSame(0, (int) CourseManager::get_count_user_list_from_course_code(true, ['ruc'], [], [$this->u['dan']], []), 'dan has no company');
     }
 
     public function testTheResumedReportGroupsTheUsersByTheCompanyField(): void
@@ -631,18 +854,8 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
      */
     private function users(array $p): array|int
     {
-        $limit = null;
-        if (isset($p['limit'])) {
-            $limit = 'LIMIT '.(int) $p['limit'][0].', '.(int) $p['limit'][1];
-        }
-        $order = null;
-        if (isset($p['order'])) {
-            $parts = [];
-            foreach ($p['order'] as $column => $direction) {
-                $parts[] = ('title' === $column ? '' : 'user.').$column.' '.$direction;
-            }
-            $order = 'ORDER BY '.implode(', ', $parts);
-        }
+        $limit = $p['limit'] ?? null;
+        $order = $p['order'] ?? null;
         $code = isset($p['code']) ? $this->code($p['code']) : null;
         // Several courses of the same list only match through numbers (see the quirk), the key is the one of the test
         $courses = $p['courses'] ?? [];
@@ -705,23 +918,21 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
      */
     private function extra(array $rules, array $tags = [], string $group = 'AND', array $more = [], array $columns = []): array
     {
-        $extraField = new ExtraField('user');
-        $extra = [];
-        $conditions = [];
-        foreach ($columns as [$column, $op, $value]) {
-            $conditions[] = ' ( '.$extraField->get_where_clause($column, $op, $value, 'OR').' ) ';
-        }
+        $filters = [];
         foreach ($rules as [$key, $op, $value]) {
-            $name = Database::escapeField('extra_'.$key.'fx'.$this->seq);
-            $conditions[] = ' ( '.$extraField->get_where_clause($name, $op, $value, 'OR').' ) ';
-            $extra[] = ['field' => $name, 'id' => $this->f[$key], 'data' => $value];
+            $filters[] = new ExtraFieldFilter(
+                $this->f[$key],
+                'select' === $key ? ExtraFieldFilter::OPTION : ExtraFieldFilter::VALUE,
+                $op,
+                array_map('strval', (array) $value)
+            );
         }
         if ([] !== $tags) {
-            $extra[] = ['field' => Database::escapeField('extra_tagfx'.$this->seq), 'id' => $this->f['tag'], 'data' => $tags];
+            $filters[] = new ExtraFieldFilter($this->f['tag'], ExtraFieldFilter::TAG, 'cn', $tags);
         }
-        $where = ' 1 = 1 ';
-        if ([] !== $conditions) {
-            $where .= $group.' ( '.implode($group, $conditions).' ) ';
+        $gridFilters = [];
+        foreach ($columns as [$column, $op, $value]) {
+            $gridFilters[] = new GridFilter($column, $op, (string) $value);
         }
         // The users of the fixtures only (the database holds the users of other tests)
         $more += ['userIds' => array_values($this->u), 'code' => null];
@@ -729,7 +940,7 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
             unset($more['code']);
         }
 
-        return $more + ['options' => ['where' => $where, 'extra' => $extra]];
+        return $more + ['options' => ['extra_filters' => $filters, 'filters' => $gridFilters, 'group_operator' => $group]];
     }
 
     private function email(string $name): string

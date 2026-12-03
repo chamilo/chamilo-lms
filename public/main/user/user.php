@@ -882,7 +882,7 @@ function get_user_data($from, $number_of_items, $column, $direction)
 
     // limit
     if (!isset($_GET['keyword']) || empty($_GET['keyword'])) {
-        $limit = 'LIMIT '.$from.','.$number_of_items;
+        $limit = [$from, $number_of_items];
     }
 
     if (!in_array($direction, ['ASC', 'DESC'])) {
@@ -891,30 +891,30 @@ function get_user_data($from, $number_of_items, $column, $direction)
 
     switch ($column) {
         case 2: //official code
-            $order_by = 'ORDER BY user.official_code '.$direction;
+            $order_by = ['official_code' => $direction];
             break;
         case 3:
             if ($is_western_name_order) {
-                $order_by = 'ORDER BY user.firstname '.$direction.', user.lastname '.$direction;
+                $order_by = ['firstname' => $direction, 'lastname' => $direction];
             } else {
-                $order_by = 'ORDER BY user.lastname '.$direction.', user.firstname '.$direction;
+                $order_by = ['lastname' => $direction, 'firstname' => $direction];
             }
             break;
         case 4:
             if ($is_western_name_order) {
-                $order_by = 'ORDER BY user.lastname '.$direction.', user.firstname '.$direction;
+                $order_by = ['lastname' => $direction, 'firstname' => $direction];
             } else {
-                $order_by = 'ORDER BY user.firstname '.$direction.', user.lastname '.$direction;
+                $order_by = ['firstname' => $direction, 'lastname' => $direction];
             }
             break;
         case 5: //username
-            $order_by = 'ORDER BY user.username '.$direction;
+            $order_by = ['username' => $direction];
             break;
         default:
             if ($is_western_name_order) {
-                $order_by = 'ORDER BY user.lastname '.$direction.', user.firstname '.$direction;
+                $order_by = ['lastname' => $direction, 'firstname' => $direction];
             } else {
-                $order_by = 'ORDER BY user.firstname '.$direction.', user.lastname '.$direction;
+                $order_by = ['firstname' => $direction, 'lastname' => $direction];
             }
             break;
     }

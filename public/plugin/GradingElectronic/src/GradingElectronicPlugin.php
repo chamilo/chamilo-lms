@@ -1128,16 +1128,14 @@ class GradingElectronicPlugin extends Plugin
     private function getTableColumns(string $table): array
     {
         $columns = [];
-        $result = Database::query('SHOW COLUMNS FROM '.$table);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
 
-        if (!$result) {
+        if (!$schemaManager->tablesExist([$table])) {
             return $columns;
         }
 
-        while ($row = Database::fetch_assoc($result)) {
-            if (!empty($row['Field'])) {
-                $columns[$row['Field']] = true;
-            }
+        foreach ($schemaManager->introspectTable($table)->getColumns() as $column) {
+            $columns[$column->getName()] = true;
         }
 
         return $columns;

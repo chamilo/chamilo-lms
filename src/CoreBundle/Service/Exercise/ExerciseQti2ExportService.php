@@ -235,6 +235,9 @@ final readonly class ExerciseQti2ExportService
             }
 
             $question = $relation->getQuestion();
+            if (SelectWordsQuestion::isMarked($question)) {
+                throw new BadRequestHttpException('QTI 2 export does not support select words scoring yet.');
+            }
             if (!$this->isLegacyExportableQuestion($question)) {
                 continue;
             }

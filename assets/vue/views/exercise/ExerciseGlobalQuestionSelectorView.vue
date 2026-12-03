@@ -115,7 +115,7 @@ const generateDefaultContent = ref(true)
 const questionTypeOptions = computed(() =>
   questionTypes.value.map((questionType) => ({
     label: questionType.simpleTrueFalse ? `${t("True")} / ${t("False")}` : t(questionType.label),
-    value: questionType.simpleTrueFalse ? "simpleTrueFalse" : Number(questionType.type),
+    value: questionType.simpleTrueFalse ? "simpleTrueFalse" : questionType.selectWords ? "selectWords" : Number(questionType.type),
   })),
 )
 
@@ -148,7 +148,8 @@ function selectedExercise() {
 async function createQuestion() {
   const exerciseId = Number(selectedExerciseId.value || 0)
   const simpleTrueFalse = selectedQuestionType.value === "simpleTrueFalse"
-  const questionType = simpleTrueFalse ? UNIQUE_ANSWER : Number(selectedQuestionType.value || 0)
+  const selectWords = selectedQuestionType.value === "selectWords"
+  const questionType = simpleTrueFalse ? UNIQUE_ANSWER : selectWords ? 4 : Number(selectedQuestionType.value || 0)
 
   if (exerciseId <= 0) {
     errorMessage.value = t("You have to select a test")
@@ -173,6 +174,7 @@ async function createQuestion() {
       ...getContextParams(),
       isContent: generateDefaultContent.value ? 1 : 0,
       ...(simpleTrueFalse ? { simpleTrueFalse: 1 } : {}),
+      ...(selectWords ? { selectWords: 1 } : {}),
     },
   })
 }

@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseQuestionBankClassification;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseQuestionBankMetrics;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseQuestionBankMutationGuard;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -252,8 +253,8 @@ final readonly class ExerciseQuestionBankProvider implements ProviderInterface
                 'title' => $question->getQuestion(),
                 'description' => (string) $question->getDescription(),
                 'type' => $type,
-                'typeLabel' => SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::LABEL : $this->getQuestionTypeLabel($type),
-                'typeIcon' => SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::ICON : $this->getQuestionTypeIcon($type),
+                'typeLabel' => SelectWordsQuestion::isMarked($question) ? SelectWordsQuestion::LABEL : (SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::LABEL : $this->getQuestionTypeLabel($type)),
+                'typeIcon' => SelectWordsQuestion::isMarked($question) ? SelectWordsQuestion::ICON : (SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::ICON : $this->getQuestionTypeIcon($type)),
                 'categoryLabel' => (string) ($categoryLabels[$questionId] ?? ''),
                 'difficulty' => max(1, (int) $question->getLevel()),
                 'occurrences' => $questionMetrics['occurrences'],

@@ -42,10 +42,7 @@ function pending_exercise_is_valid_date(string $date): bool
 
 function pending_exercise_table_has_column(string $table, string $column): bool
 {
-    $column = Database::escape_string($column);
-    $result = Database::query("SHOW COLUMNS FROM $table LIKE '$column'");
-
-    return Database::num_rows($result) > 0;
+    return Database::getManager()->getConnection()->createSchemaManager()->introspectTable($table)->hasColumn($column);
 }
 
 function pending_exercise_setting_is_enabled(string $name): bool

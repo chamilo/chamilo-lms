@@ -4994,5 +4994,8 @@
     "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider.": "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider.",
     "Select an audio provider and a maximum of five pages.": "Select an audio provider and a maximum of five pages.",
     "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}.": "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}.",
-    "AI-generated narration": "AI-generated narration"
+    "AI-generated narration": "AI-generated narration",
+    "Insert GeoGebra": "Insert GeoGebra",
+    "GeoGebra material URL": "GeoGebra material URL",
+    "Enter a valid GeoGebra material URL.": "Enter a valid GeoGebra material URL."
 }

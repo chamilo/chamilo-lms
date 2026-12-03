@@ -775,7 +775,19 @@
       }
     }
 
+    // The global init wrapper merges this config again. Preserve the actual
+    // editor flags so the next pass does not silently revert to default policies.
     merged = applyChamiloEditorPolicies(merged, features)
+    merged.chamiloEditorFeatures = features
+
+    if (
+      toBool(localConfig.chamiloVueEditor) &&
+      toBool(localConfig.chamiloGeogebra) &&
+      toBool(features.enabledInsertHtml) &&
+      toBool(features.enableIframeInclusion)
+    ) {
+      merged.toolbar = appendToolbarCommand(merged.toolbar, "chamiloGeogebra")
+    }
 
     return merged
   }

@@ -44317,3 +44317,12 @@ msgstr "Identify and classify words in a text."
 
 msgid "Edit this word selection question using the modern exercise editor."
 msgstr "Edit this word selection question using the modern exercise editor."
+
+msgid "Insert GeoGebra"
+msgstr "Insert GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra material URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Enter a valid GeoGebra material URL."

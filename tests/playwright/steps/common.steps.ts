@@ -2126,6 +2126,12 @@ registerSettingsGuard("@settings-exerciseResultsPage", [
   { path: "/admin/settings/exercise", field: "form_allow_quiz_results_page_config" },
 ])
 
+// GeoGebra uses both existing HTML authoring switches. Restore them after its tests.
+registerSettingsGuard("@settings-geogebra", [
+  { path: "/admin/settings/editor", field: "form_enabled_insertHtml" },
+  { path: "/admin/settings/editor", field: "form_enable_iframe_inclusion" },
+])
+
 registerSettingsGuard("@settings-finalExamAccessRule", [
   { path: "/admin/settings/exercise", field: "form_allow_final_exam_access_rule" },
 ])

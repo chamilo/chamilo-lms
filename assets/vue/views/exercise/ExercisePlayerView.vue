@@ -2006,7 +2006,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -5466,7 +5466,6 @@ function scheduleRuntimeHtmlEnhancement() {
 
   nextTick(() => {
     markZoomableRuntimeImages()
-    markInlineTextImages(".exercise-runtime-html img")
     applyGlossaryTermsToRuntimeHtml()
   })
 }
@@ -5718,6 +5717,10 @@ onBeforeUnmount(() => {
 })
 
 onMounted(loadRuntime)
+
+// After every render rather than from the watchers above: a question can appear without any of them
+// changing, e.g. when the attempt starts on a test made of structural pages
+onUpdated(() => markInlineTextImages(".exercise-runtime-html img"))
 
 watch(
   () => [

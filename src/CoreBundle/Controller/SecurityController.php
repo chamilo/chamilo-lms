@@ -304,7 +304,11 @@ class SecurityController extends AbstractController
         $user = $this->userHelper->getCurrent();
         $data = $this->serializer->serialize($user, 'jsonld', ['groups' => ['user_json:read']]);
 
-        return new JsonResponse(['isAuthenticated' => true, 'user' => json_decode($data)], Response::HTTP_OK);
+        return new JsonResponse([
+            'isAuthenticated' => true,
+            'user' => json_decode($data),
+            'contextRoles' => $this->getCurrentContextRoles(),
+        ], Response::HTTP_OK);
     }
 
     #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
@@ -431,12 +435,19 @@ class SecurityController extends AbstractController
     #[Route('/course-context-roles', name: 'course_context_roles', methods: ['GET'])]
     public function courseContextRoles(): JsonResponse
     {
+        return new JsonResponse(['roles' => $this->getCurrentContextRoles()], Response::HTTP_OK);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getCurrentContextRoles(): array
+    {
         $token = $this->tokenStorage->getToken();
-        $roles = null !== $token
+
+        return null !== $token
             ? array_values(array_intersect($token->getRoleNames(), User::CONTEXT_ROLES))
             : [];
-
-        return new JsonResponse(['roles' => $roles], Response::HTTP_OK);
     }
 
     #[Route('/login/token/request', name: 'login_token_request', methods: ['GET'])]

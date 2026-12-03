@@ -3,8 +3,15 @@
 declare(strict_types=1);
 /* For licensing terms, see /license.txt */
 
+use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 class teachdoc_hub extends Plugin
 {
+    // A length above 16 MB makes a text column a LONGTEXT.
+    private const LONGTEXT = 4294967295;
+
     protected function __construct()
     {
         parent::__construct(
@@ -22,37 +29,130 @@ class teachdoc_hub extends Plugin
 
     public function install(): void
     {
-        $sql = "CREATE TABLE IF NOT EXISTS plugin_oel_tools_teachdoc(
-            id INT NOT NULL AUTO_INCREMENT,
-            id_user INT,
-            title LONGTEXT NOT NULL,
-            id_parent INT,
-            order_lst INT,
-            type_node INT,
-            type_base INT,
-            colors VARCHAR(25) NOT NULL,
-            quizztheme VARCHAR(25) NOT NULL,
-            id_url INT,
-            lp_id INT,
-            behavior TINYINT NOT NULL DEFAULT '0',
-            leveldoc TINYINT NOT NULL DEFAULT '0',
-            local_folder VARCHAR(255) NOT NULL,
-            date_create VARCHAR(12) NOT NULL,
-            base_html LONGTEXT NOT NULL,
-            base_css LONGTEXT NOT NULL,
-            gpscomps LONGTEXT NOT NULL,
-            gpsstyle LONGTEXT NOT NULL,
-            recent_save TINYINT NOT NULL DEFAULT '0',
-            options LONGTEXT NOT NULL,
-            PRIMARY KEY (id));";
-        Database::query($sql);
+        $schemaManager = $this->getSchemaManager();
 
-        $sqlToken = 'CREATE TABLE IF NOT EXISTS plugin_oel_tools_token(
-            id INT NOT NULL AUTO_INCREMENT,
-            id_user INT,
-            token VARCHAR(50),
-            PRIMARY KEY (id));';
-        Database::query($sqlToken);
+        if (!$schemaManager->tablesExist(['plugin_oel_tools_teachdoc'])) {
+            $table = new Table('plugin_oel_tools_teachdoc');
+            $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+            $table->addColumn('id_user', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('title', Types::TEXT, ['length' => self::LONGTEXT]);
+            $table->addColumn('id_parent', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('order_lst', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('type_node', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('type_base', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('colors', Types::STRING, ['length' => 25]);
+            $table->addColumn('quizztheme', Types::STRING, ['length' => 25]);
+            $table->addColumn('id_url', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('lp_id', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('behavior', Types::BOOLEAN, ['default' => false]);
+            $table->addColumn('leveldoc', Types::BOOLEAN, ['default' => false]);
+            $table->addColumn('local_folder', Types::STRING, ['length' => 255]);
+            $table->addColumn('date_create', Types::STRING, ['length' => 12]);
+            $table->addColumn('base_html', Types::TEXT, ['length' => self::LONGTEXT]);
+            $table->addColumn('base_css', Types::TEXT, ['length' => self::LONGTEXT]);
+            $table->addColumn('gpscomps', Types::TEXT, ['length' => self::LONGTEXT]);
+            $table->addColumn('gpsstyle', Types::TEXT, ['length' => self::LONGTEXT]);
+            $table->addColumn('recent_save', Types::BOOLEAN, ['default' => false]);
+            $table->addColumn('options', Types::TEXT, ['length' => self::LONGTEXT]);
+            $table->setPrimaryKey(['id']);
+            $this->setTableOptions($table);
+            $schemaManager->createTable($table);
+        }
+
+        $this->ensureTokenTable();
+    }
+
+    /**
+     * Create the table of the access tokens when it is missing.
+     */
+    public function ensureTokenTable(): void
+    {
+        $schemaManager = $this->getSchemaManager();
+        if ($schemaManager->tablesExist(['plugin_oel_tools_token'])) {
+            return;
+        }
+
+        $table = new Table('plugin_oel_tools_token');
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('id_user', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('token', Types::STRING, ['length' => 50, 'notnull' => false]);
+        $table->setPrimaryKey(['id']);
+        $this->setTableOptions($table);
+        $schemaManager->createTable($table);
+    }
+
+    /**
+     * Add the columns that older installs of the teaching documents table lack.
+     *
+     * @return string[] The names of the columns that were added
+     */
+    public function ensureTeachdocColumns(): array
+    {
+        $schemaManager = $this->getSchemaManager();
+        if (!$schemaManager->tablesExist(['plugin_oel_tools_teachdoc'])) {
+            return [];
+        }
+
+        $current = $schemaManager->introspectTable('plugin_oel_tools_teachdoc');
+        $desired = clone $current;
+        $added = [];
+        $columns = [
+            'options' => [Types::TEXT, ['length' => self::LONGTEXT]],
+            'quizztheme' => [Types::STRING, ['length' => 25]],
+            'leveldoc' => [Types::BOOLEAN, ['default' => false]],
+        ];
+        foreach ($columns as $name => [$type, $options]) {
+            if (!$current->hasColumn($name)) {
+                $desired->addColumn($name, $type, $options);
+                $added[] = $name;
+            }
+        }
+
+        if ([] !== $added) {
+            $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+        }
+
+        return $added;
+    }
+
+    /**
+     * Create the table of the logs when it is missing, or add its "result" column when an older install lacks it.
+     *
+     * @return array{created: bool, resultAdded: bool}
+     */
+    public function ensureLogsTable(): array
+    {
+        $schemaManager = $this->getSchemaManager();
+
+        if (!$schemaManager->tablesExist(['plugin_oel_tools_logs'])) {
+            $table = new Table('plugin_oel_tools_logs');
+            $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+            $table->addColumn('id_user', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('id_page', Types::INTEGER, ['default' => 0]);
+            $table->addColumn('id_project', Types::INTEGER, ['default' => 0]);
+            $table->addColumn('type_log', Types::BOOLEAN, ['default' => false]);
+            $table->addColumn('title', Types::TEXT, ['length' => self::LONGTEXT, 'notnull' => false]);
+            $table->addColumn('logs', Types::TEXT, ['length' => self::LONGTEXT, 'notnull' => false]);
+            $table->addColumn('result', Types::BOOLEAN, ['default' => false]);
+            $table->addColumn('date_create', Types::INTEGER, ['notnull' => false]);
+            $table->addColumn('send_xapi', Types::BOOLEAN, ['notnull' => false]);
+            $table->setPrimaryKey(['id']);
+            $this->setTableOptions($table);
+            $schemaManager->createTable($table);
+
+            return ['created' => true, 'resultAdded' => false];
+        }
+
+        $current = $schemaManager->introspectTable('plugin_oel_tools_logs');
+        if ($current->hasColumn('result')) {
+            return ['created' => false, 'resultAdded' => false];
+        }
+
+        $desired = clone $current;
+        $desired->addColumn('result', Types::BOOLEAN, ['default' => false]);
+        $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+
+        return ['created' => false, 'resultAdded' => true];
     }
 
     public function uninstall(): void
@@ -64,5 +164,17 @@ class teachdoc_hub extends Plugin
     public function get_name(): string
     {
         return 'CStudio';
+    }
+
+    private function getSchemaManager(): AbstractSchemaManager
+    {
+        return Database::getManager()->getConnection()->createSchemaManager();
+    }
+
+    private function setTableOptions(Table $table): void
+    {
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
     }
 }

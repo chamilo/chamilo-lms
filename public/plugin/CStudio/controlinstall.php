@@ -14,12 +14,8 @@ if (!api_is_platform_admin()) {
 
 $h = '<h2>Chamilo Studio Health Checkup</h2><br><ul>';
 
-$sqlToken = 'CREATE TABLE IF NOT EXISTS plugin_oel_tools_token(
-    id INT NOT NULL AUTO_INCREMENT,
-    id_user INT,
-    token VARCHAR(50),
-    PRIMARY KEY (id));';
-Database::query($sqlToken);
+$hub = teachdoc_hub::create();
+$hub->ensureTokenTable();
 
 $oel_tools = tableExistOnBase('plugin_oel_tools_token');
 if ($oel_tools) {
@@ -33,55 +29,23 @@ $oel_tools = tableExistOnBase('plugin_oel_tools_teachdoc');
 if ($oel_tools) {
     $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >OK</span></li>";
 
-    if (!columnExistOntable('plugin_oel_tools_teachdoc', 'options')) {
-        $inSql = 'ALTER TABLE `plugin_oel_tools_teachdoc` ADD `options` LONGTEXT NOT NULL;';
-        Database::query($inSql);
-        $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >Options is install</span></li>";
-    } else {
-        $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >Options is OK</span></li>";
-    }
-
-    if (!columnExistOntable('plugin_oel_tools_teachdoc', 'quizztheme')) {
-        $inSql = 'ALTER TABLE `plugin_oel_tools_teachdoc` ADD `quizztheme` VARCHAR(25) NOT NULL;';
-        Database::query($inSql);
-        $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >Quizztheme is install</span></li>";
-    } else {
-        $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >Quizztheme is OK</span></li>";
-    }
-
-    if (!columnExistOntable('plugin_oel_tools_teachdoc', 'leveldoc')) {
-        $inSql = "ALTER TABLE plugin_oel_tools_teachdoc ADD leveldoc TINYINT NOT NULL DEFAULT '0';";
-        Database::query($inSql);
-        $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >leveldoc is install</span></li>";
-    } else {
-        $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >leveldoc is OK</span></li>";
+    $addedColumns = $hub->ensureTeachdocColumns();
+    $columnLabels = ['options' => 'Options', 'quizztheme' => 'Quizztheme', 'leveldoc' => 'leveldoc'];
+    foreach ($columnLabels as $column => $label) {
+        $state = in_array($column, $addedColumns, true) ? 'is install' : 'is OK';
+        $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >$label $state</span></li>";
     }
 } else {
     $h .= "<li>oel_tools Is <span style='font-weight:bold;color:red;' >KOK</span></li>";
 }
 
-$oel_logs = tableExistOnBase('plugin_oel_tools_logs');
+$logs = $hub->ensureLogsTable();
 
-if (!$oel_logs) {
-    $sql = "CREATE TABLE IF NOT EXISTS plugin_oel_tools_logs(
-        id INT NOT NULL AUTO_INCREMENT,
-        id_user INT,
-        id_page INT NOT NULL DEFAULT '0',
-        id_project INT NOT NULL DEFAULT '0',
-        type_log TINYINT NOT NULL DEFAULT '0',
-        title LONGTEXT,
-        logs LONGTEXT,
-        result TINYINT NOT NULL DEFAULT '0',
-        date_create INT,
-        send_xapi TINYINT,
-        PRIMARY KEY (id));";
-    Database::query($sql);
+if ($logs['created']) {
     $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >plugin_oel_tools_logs is install</span></li>";
 } else {
     $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >plugin_oel_tools_logs is OK</span></li>";
-    if (!columnExistOntable('plugin_oel_tools_logs', 'result')) {
-        $inSql = "ALTER TABLE plugin_oel_tools_logs ADD result TINYINT NOT NULL DEFAULT '0';";
-        Database::query($inSql);
+    if ($logs['resultAdded']) {
         $h .= "<li>oel_tools Is <span style='font-weight:bold;color:green;' >result in plugin_oel_tools_logs is install</span></li>";
     }
 }
@@ -102,25 +66,6 @@ function tableExistOnBase($tableName)
                 AND    table_name != 'geometry_columns'
                 AND    table_name != 'spatial_ref_sys'
                 AND    table_type != 'VIEW'
-                AND TABLE_NAME LIKE '%$tableName%' ";
-
-    $resultSetCtr = Database::query($sqlCtr);
-    while ($rowCtr = Database::fetch_array($resultSetCtr)) {
-        $returnExits = true;
-    }
-
-    return $returnExits;
-}
-
-function columnExistOntable($tableName, $columnName)
-{
-    $tableName = preg_replace('/[^a-zA-Z0-9_]/', '', $tableName);
-    $columnName = preg_replace('/[^a-zA-Z0-9_]/', '', $columnName);
-    $returnExits = false;
-    $sqlCtr = "SELECT table_name ,
-                       table_schema AS schema_name
-                FROM   information_schema.COLUMNS
-                WHERE  column_name LIKE '%$columnName%'
                 AND TABLE_NAME LIKE '%$tableName%' ";
 
     $resultSetCtr = Database::query($sqlCtr);

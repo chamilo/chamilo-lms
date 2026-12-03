@@ -95,10 +95,10 @@ class UserPickerExtraFieldsTest extends AbstractApiTest
         $this->fixtures();
 
         // u1 holds a1, b1 and c1. u4 holds a2 (not a1) but b1 and c1.
-        // PINNED BUG (old code): only the last two fields are intersected, the first one is ignored
-        $this->assertSame(['u1', 'u4'], $this->ids(['a' => 'a1', 'b' => 'b1', 'c' => 'c1']));
+        $this->assertSame(['u1'], $this->ids(['a' => 'a1', 'b' => 'b1', 'c' => 'c1']), 'the first field must not be ignored');
         $this->assertSame(['u3'], $this->ids(['a' => 'a1', 'b' => 'b2', 'c' => 'c1']));
-        $this->assertSame(['u3'], $this->ids(['a' => 'a2', 'b' => 'b2', 'c' => 'c1']));
+        $this->assertSame([], $this->ids(['a' => 'a2', 'b' => 'b2', 'c' => 'c1']));
+        $this->assertSame([], $this->ids(['a' => 'a1', 'b' => 'b1', 'c' => 'c2', 't' => 'js']), 'four fields, none satisfies all');
     }
 
     public function testATagFieldAndSelectFieldsAreCombined(): void
@@ -117,9 +117,9 @@ class UserPickerExtraFieldsTest extends AbstractApiTest
     {
         $this->fixtures();
 
-        // PINNED BUG (old code): every tag field is read through the hidden "field_id" of the form (the last one)
-        $this->assertSame([], $this->ids(['t' => 'php', 't2' => 'rust']));
+        $this->assertSame(['u2'], $this->ids(['t' => 'php', 't2' => 'rust']));
         $this->assertSame([], $this->ids(['t' => 'js', 't2' => 'rust']));
+        $this->assertSame(['u2'], $this->ids(['t2' => 'rust']), 'the hidden field_id of the form (the field t) is not the field filtered');
     }
 
     public function testTheSelectFieldsAloneWhenTagsAreNotRequested(): void
@@ -129,6 +129,27 @@ class UserPickerExtraFieldsTest extends AbstractApiTest
 
         $this->assertSame(['u1', 'u2', 'u3'], $this->sorted(UserManager::getPickerExtraFieldUserIds($request, false)));
         $this->assertSame(['u1'], $this->sorted(UserManager::getPickerExtraFieldUserIds($request, true)));
+    }
+
+    public function testTagsAreReadWhereTheFormsStoreThem(): void
+    {
+        $this->fixtures();
+        $tagId = (int) $this->conn()->fetchOne('SELECT id FROM tag WHERE field_id = ? AND tag = ?', [$this->f['t'], 'js']);
+        $this->conn()->executeStatement('DELETE FROM user_rel_tag WHERE tag_id = ?', [$tagId]);
+
+        $this->assertSame(['u1'], $this->ids(['t' => 'js']), 'extra_field_rel_tag is the source, not user_rel_tag');
+
+        $this->conn()->executeStatement('INSERT INTO user_rel_tag (user_id, tag_id) VALUES (?, ?)', [$this->u['u4'], $tagId]);
+        $this->assertSame(['u1'], $this->ids(['t' => 'js']), 'a row of user_rel_tag alone gives nothing');
+    }
+
+    public function testATagMatchesAsASubstringAndAnArrayValueMatchesNobody(): void
+    {
+        $this->fixtures();
+
+        $this->assertSame(['u1', 'u2'], $this->ids(['t' => 'ph']), 'LIKE, as every tag filter of the extra fields');
+        $this->assertSame([], $this->ids(['a' => ['a1']]));
+        $this->assertSame([], $this->ids(['t' => ['php']]));
     }
 
     public function testTheIdsAreIntegers(): void
@@ -200,7 +221,7 @@ class UserPickerExtraFieldsTest extends AbstractApiTest
     /**
      * Users u1..u4, select fields a, b, c (filter on), plain (select, no filter), tag fields t and t2 (filter on).
      *   a: u1 a1, u2 a1, u3 a1, u4 a2     b: u1 b1, u2 b1, u3 b2, u4 b1     c: u1 c1, u2 c2, u3 c1, u4 c1
-     *   t: u1 js php, u2 php               t2: u2 rust, u3 go
+     *   t: u1 js php, u2 php               t2: u2 rust, u3 go.
      */
     private function fixtures(): void
     {

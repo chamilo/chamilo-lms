@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
@@ -166,15 +167,10 @@ final class CoursesAndSessionsCatalogCategorySearchTest extends KernelTestCase
         $this->assertSame(['none'], $this->search('NONE', 'cs9_', false));
     }
 
-    public function testSearchByCategoryWithExtraFieldConditionsKeepsTheInjectedFragmentsAndTheCategory(): void
+    public function testSearchByCategoryWithExtraFieldConditionsKeepsTheFilterAndTheCategory(): void
     {
         $this->scenario();
-        $conditions = [
-            'inject_joins' => '',
-            'where' => " AND course.title <> 'cs9_a2' ",
-            'inject_where' => '',
-            'inject_extra_fields' => '',
-        ];
+        $conditions = $this->keepFilter();
 
         $this->assertSame(['a1', 'ab'], $this->search(self::CAT_A, 'cs9_', true, null, $conditions));
         $this->assertSame(['none'], $this->search('NONE', 'cs9_', true, null, $conditions));
@@ -184,12 +180,7 @@ final class CoursesAndSessionsCatalogCategorySearchTest extends KernelTestCase
     public function testSearchByCategoryWithExtraFieldConditionsAndSeveralUrls(): void
     {
         $this->scenario(true);
-        $conditions = [
-            'inject_joins' => '',
-            'where' => " AND course.title <> 'cs9_a2' ",
-            'inject_where' => '',
-            'inject_extra_fields' => '',
-        ];
+        $conditions = $this->keepFilter();
 
         $this->assertSame(['a1'], $this->search(self::CAT_A, 'cs9_', true, null, $conditions));
         $this->assertSame(['b1'], $this->search(self::CAT_B, 'cs9_', true, null, $conditions));
@@ -201,12 +192,7 @@ final class CoursesAndSessionsCatalogCategorySearchTest extends KernelTestCase
         $before = (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM course_category WHERE code = ?', [self::CAT_A]);
 
         $this->assertSame([], $this->search('x"; DELETE FROM course_category; -- '));
-        $this->assertSame([], $this->search("x'; DELETE FROM course_category; -- ", 'cs9_', true, null, [
-            'inject_joins' => '',
-            'where' => 'AND 1 = 1 ',
-            'inject_where' => '',
-            'inject_extra_fields' => '',
-        ]));
+        $this->assertSame([], $this->search("x'; DELETE FROM course_category; -- ", 'cs9_', true, null, $this->keepFilter()));
         $this->assertSame($before, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM course_category WHERE code = ?', [self::CAT_A]));
     }
 
@@ -330,6 +316,32 @@ final class CoursesAndSessionsCatalogCategorySearchTest extends KernelTestCase
             $this->conn()->executeStatement('DELETE FROM access_url_rel_course WHERE c_id = ?', [$this->ids['ab']]);
             $this->conn()->executeStatement('INSERT INTO access_url_rel_course (c_id, access_url_id) VALUES (?, ?)', [$this->ids['ab'], $other]);
         }
+    }
+
+    /**
+     * Extra field condition: the courses that hold the text value "keep" (every fixture but a2, aclosed, asticky
+     * and adeleted).
+     *
+     * @return list<ExtraFieldFilter>
+     */
+    private function keepFilter(): array
+    {
+        $this->conn()->executeStatement(
+            'INSERT INTO extra_field (item_type, value_type, variable, display_text, field_order, visible_to_self,
+                visible_to_others, changeable, filter, created_at, auto_remove)
+             VALUES (?, 1, \'cs9_keep\', \'x\', 0, 1, 1, 1, 1, \'2020-01-01 00:00:00\', 0)',
+            [ExtraField::COURSE_FIELD_TYPE]
+        );
+        $fieldId = (int) $this->conn()->lastInsertId();
+        foreach (['a1', 'ab', 'b1', 'none'] as $name) {
+            $this->conn()->executeStatement(
+                'INSERT INTO extra_field_values (field_id, item_id, field_value, created_at, updated_at)
+                 VALUES (?, ?, \'keep\', \'2020-01-01 00:00:00\', \'2020-01-01 00:00:00\')',
+                [$fieldId, $this->ids[$name]]
+            );
+        }
+
+        return [new ExtraFieldFilter($fieldId, ExtraFieldFilter::VALUE, 'eq', ['keep'])];
     }
 
     private function category(string $code): int

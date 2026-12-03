@@ -214,6 +214,28 @@ final class CoursesCatalogExtraFieldsSearchTest extends KernelTestCase
         $this->assertSame(2, CourseCategory::countCoursesInCategory(self::CAT, '', true, $conditions));
     }
 
+    public function testLegacySqlFragmentsAreRefused(): void
+    {
+        $this->scenario();
+        $fragment = [
+            'inject_joins' => '',
+            'where' => " AND course.title = 'cx16_c1' ",
+            'inject_where' => '',
+            'inject_extra_fields' => '',
+        ];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('ALL', 'cx16_', null, true, $fragment));
+    }
+
+    public function testSomethingThatIsNotAListOfFiltersIsRefused(): void
+    {
+        $this->scenario();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('ALL', 'cx16_', null, true, 'AND 1 = 1'));
+    }
+
     // ------------------------------------------------------------------------------------------ helpers
 
     private function conn(): Connection
@@ -247,14 +269,7 @@ final class CoursesCatalogExtraFieldsSearchTest extends KernelTestCase
             $form->addElement('select', $variable, '', [], ['multiple' => 'multiple']);
         }
 
-        // A double select value without "#" raises a PHP warning in the legacy code (undefined key)
-        set_error_handler(static fn (): bool => true, E_WARNING);
-
-        try {
-            return (new ExtraField('course'))->processExtraFieldSearch($values, $form, 'course', 'AND')['condition'];
-        } finally {
-            restore_error_handler();
-        }
+        return (new ExtraField('course'))->processExtraFieldSearchFilters($values, $form)['filters'];
     }
 
     private function var(string $key): string

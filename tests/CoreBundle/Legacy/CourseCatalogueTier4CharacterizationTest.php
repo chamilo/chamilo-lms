@@ -458,12 +458,12 @@ final class CourseCatalogueTier4CharacterizationTest extends KernelTestCase
         $this->assertSame([], $quote);
     }
 
-    public function testSearchWithExtraFieldConditionsKeepsTheInjectedFragments(): void
+    public function testSearchRefusesTheSqlFragmentsOfTheFormerExtraFieldConditions(): void
     {
         $this->setSetting('catalog.course_catalog_hide_private', 'false');
         $u = $this->createUser('cc4_u');
         $v = $this->createUser('cc4_v');
-        $fixtures = $this->fixtures($u, $v);
+        $this->fixtures($u, $v);
         ChamiloSession::write('_user', ['id' => $u->getId()]);
         $conditions = [
             'inject_joins' => '',
@@ -472,9 +472,8 @@ final class CourseCatalogueTier4CharacterizationTest extends KernelTestCase
             'inject_extra_fields' => '',
         ];
 
-        $rows = $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('ALL', 'cc4_', null, true, $conditions));
-
-        $this->assertSame(['world'], $this->names(array_column($rows, 'code'), $fixtures));
+        $this->expectException(\InvalidArgumentException::class);
+        $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('ALL', 'cc4_', null, true, $conditions));
     }
 
     public function testMyCoursesHonourTheTeacherDefinedStudentAccessSettingAndTheLowestCategoryId(): void

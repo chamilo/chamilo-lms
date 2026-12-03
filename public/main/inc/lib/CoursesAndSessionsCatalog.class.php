@@ -15,6 +15,8 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Doctrine\ORM\Query;
@@ -344,102 +346,6 @@ class CoursesAndSessionsCatalog
     }
 
     /**
-     * Raw part of searchCourses(): extra field conditions and category codes. Returns the query result.
-     */
-    private static function searchCoursesRaw($categoryCode, $keyword, $limit, $justVisible, $conditions)
-    {
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-        $limitFilter = self::getLimitFilterFromArray($limit);
-        $avoidCoursesCondition = self::getAvoidCourseCondition();
-        $visibilityCondition = $justVisible ? CourseManager::getCourseVisibilitySQLCondition('course', true) : '';
-
-        $keyword = Database::escape_string($keyword);
-        $categoryCode = Database::escape_string($categoryCode);
-
-        $sqlInjectJoins = '';
-        $where = 'AND 1 = 1 ';
-        $sqlInjectWhere = '';
-        $injectExtraFields = '1';
-        if (!empty($conditions)) {
-            $sqlInjectJoins = $conditions['inject_joins'];
-            $where = $conditions['where'];
-            $sqlInjectWhere = $conditions['inject_where'];
-            $injectExtraFields = !empty($conditions['inject_extra_fields']) ? $conditions['inject_extra_fields'] : 1;
-            $injectExtraFields = rtrim($injectExtraFields, ', ');
-        }
-
-        // Categories are many-to-many (course_rel_category): a course matches a code through its links.
-        $categoryFilter = '';
-        if ('ALL' === $categoryCode || empty($categoryCode)) {
-            // Nothing to do
-        } elseif ('NONE' === $categoryCode) {
-            $categoryFilter = ' AND NOT EXISTS (
-                SELECT 1 FROM course_rel_category crc_none WHERE crc_none.course_id = course.id
-            ) ';
-        } else {
-            $categoryFilter = ' AND course.id IN (
-                SELECT crc.course_id FROM course_rel_category crc
-                INNER JOIN course_category cc ON cc.id = crc.course_category_id
-                WHERE cc.code = "'.$categoryCode.'"
-            ) ';
-        }
-
-        //$sql = "SELECT DISTINCT course.*, $injectExtraFields
-        $sql = "SELECT DISTINCT(course.id)
-                FROM $courseTable course
-                $sqlInjectJoins
-                WHERE (
-                        course.code LIKE '%".$keyword."%' OR
-                        course.title LIKE '%".$keyword."%' OR
-                        course.tutor_name LIKE '%".$keyword."%'
-                    )
-                    $where
-                    $categoryFilter
-                    $sqlInjectWhere
-                    $avoidCoursesCondition
-                    $visibilityCondition
-                ORDER BY title, visual_code ASC
-                $limitFilter
-                ";
-
-        if (api_is_multiple_url_enabled()) {
-            $urlId = api_get_current_access_url_id();
-            if (-1 != $urlId) {
-                $tbl_url_rel_course = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-                $urlCondition = ' access_url_id = '.$urlId.' AND';
-                $allowBaseCategories = ('true' === api_get_setting('course.allow_base_course_category'));
-                if ($allowBaseCategories) {
-                    $urlCondition = ' (access_url_id = '.$urlId.' OR access_url_id = 1) AND ';
-                }
-
-                $sql = "SELECT DISTINCT(course.id)
-                        FROM $courseTable as course
-                        INNER JOIN $tbl_url_rel_course as url_rel_course
-                        ON (url_rel_course.c_id = course.id)
-                        $sqlInjectJoins
-                        WHERE
-                            access_url_id = $urlId AND
-                            (
-                                code LIKE '%".$keyword."%' OR
-                                title LIKE '%".$keyword."%' OR
-                                tutor_name LIKE '%".$keyword."%'
-                            )
-                            $where
-                            $categoryFilter
-                            $sqlInjectWhere
-                            $avoidCoursesCondition
-                            $visibilityCondition
-                        ORDER BY title, visual_code ASC
-                        $limitFilter
-                       ";
-            }
-        }
-
-        // TODO(db-neutral): SQL fragments injected by ExtraField::parseConditions()
-        return Database::query($sql);
-    }
-
-    /**
      * Search the courses database for a course that matches the search term.
      * The search is done on the code, title and tutor field of the course table.
      *
@@ -447,51 +353,56 @@ class CoursesAndSessionsCatalog
      * @param string $keyword      The string that the user submitted
      * @param array  $limit
      * @param bool   $justVisible  search only on visible courses in the catalogue
-     * @param array  $conditions
+     * @param array  $conditions   list of ExtraFieldFilter objects, all required (see
+     *                             ExtraField::processExtraFieldSearchFilters()); the former SQL fragments of
+     *                             ExtraField::parseConditions() are refused
      *
      * @return array an array containing a list of all the courses matching the the search term
      */
     public static function searchCourses($categoryCode, $keyword, $limit, $justVisible = false, $conditions = [])
     {
         $categoryCode = (string) $categoryCode;
-        if (empty($conditions)) {
-            $qb = Database::getManager()->getConnection()->createQueryBuilder()
-                ->select('DISTINCT course.id AS id', 'course.title', 'course.visual_code')
-                ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
-                ->where('(course.code LIKE :keyword OR course.title LIKE :keyword OR course.tutor_name LIKE :keyword)')
-                ->setParameter('keyword', '%'.$keyword.'%')
-                ->orderBy('course.title')
-                ->addOrderBy('course.visual_code', 'ASC');
-            if (api_is_multiple_url_enabled()) {
-                $urlId = api_get_current_access_url_id();
-                if (-1 != $urlId) {
-                    $qb->innerJoin(
-                        'course',
-                        Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE),
-                        'url_rel_course',
-                        'url_rel_course.c_id = course.id'
-                    )
-                        ->andWhere('url_rel_course.access_url_id = :urlId')
-                        ->setParameter('urlId', $urlId);
-                }
-            }
-            self::applyAvoidCourseCondition($qb);
-            if ('ALL' !== $categoryCode && !empty($categoryCode)) {
-                // The raw query never listed the soft-deleted courses
-                $qb->andWhere('course.deleted_at IS NULL');
-                self::applyCategoryCodeCondition($qb, [$categoryCode]);
-            }
-            if ($justVisible) {
-                CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
-            }
-            if (!empty($limit) && is_array($limit)) {
-                $qb->setFirstResult(isset($limit['start']) ? (int) $limit['start'] : 0)
-                    ->setMaxResults(isset($limit['length']) ? (int) $limit['length'] : 12);
-            }
-            $result = $qb->executeQuery();
-        } else {
-            $result = self::searchCoursesRaw($categoryCode, $keyword, $limit, $justVisible, $conditions);
+        if (!is_array($conditions)) {
+            throw new InvalidArgumentException('The extra field conditions must be a list of ExtraFieldFilter objects.');
         }
+        foreach ($conditions as $condition) {
+            if (!$condition instanceof ExtraFieldFilter) {
+                throw new InvalidArgumentException('The extra field conditions must be ExtraFieldFilter objects, not SQL fragments.');
+            }
+        }
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('DISTINCT course.id AS id', 'course.title', 'course.visual_code')
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
+            ->where('(course.code LIKE :keyword OR course.title LIKE :keyword OR course.tutor_name LIKE :keyword)')
+            ->setParameter('keyword', '%'.$keyword.'%')
+            ->orderBy('course.title')
+            ->addOrderBy('course.visual_code', 'ASC');
+        if (api_is_multiple_url_enabled()) {
+            $urlId = api_get_current_access_url_id();
+            if (-1 != $urlId) {
+                $qb->innerJoin(
+                    'course',
+                    Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE),
+                    'url_rel_course',
+                    'url_rel_course.c_id = course.id'
+                )
+                    ->andWhere('url_rel_course.access_url_id = :urlId')
+                    ->setParameter('urlId', $urlId);
+            }
+        }
+        self::applyAvoidCourseCondition($qb);
+        ExtraFieldFilterApplier::applyJoins($qb, 'course', array_values($conditions), 'AND', 'cxf');
+        if ('ALL' !== $categoryCode && !empty($categoryCode)) {
+            self::applyCategoryCodeCondition($qb, [$categoryCode]);
+        }
+        if ($justVisible) {
+            CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
+        }
+        if (!empty($limit) && is_array($limit)) {
+            $qb->setFirstResult(isset($limit['start']) ? (int) $limit['start'] : 0)
+                ->setMaxResults(isset($limit['length']) ? (int) $limit['length'] : 12);
+        }
+        $result = $qb->executeQuery();
 
         $courses = [];
         while ($row = Database::fetch_array($result)) {

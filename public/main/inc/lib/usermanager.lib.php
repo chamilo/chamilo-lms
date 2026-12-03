@@ -4426,6 +4426,55 @@ class UserManager
     }
 
     /**
+     * The ids of the users that the extra field filters of a user picker select (admin "add users to a course", "add
+     * users to a session", "add users to a session course"). The filters are the select fields (and the tag fields
+     * when $withTags) that are filterable and that the request ("field_<variable>") sets to something other than "0".
+     *
+     * @param bool $withTags also filter by the tag fields (the tag fields of the form give their id in "field_id")
+     *
+     * @return int[]|null null when no filter is set (the picker lists everybody)
+     */
+    public static function getPickerExtraFieldUserIds(array $request, bool $withTags = true): ?array
+    {
+        $extraFieldList = self::get_extra_fields();
+        $results = [];
+        if (is_array($extraFieldList)) {
+            foreach ($extraFieldList as $extraField) {
+                $isSelect = ExtraField::FIELD_TYPE_SELECT == $extraField[2];
+                $isTag = $withTags && ExtraField::FIELD_TYPE_TAG == $extraField[2];
+                if (1 != $extraField[8] || (!$isSelect && !$isTag)) {
+                    continue;
+                }
+                $variable = $extraField[1];
+                $varname = 'field_'.$variable;
+                if (self::is_extra_field_available($variable) && isset($request[$varname]) && '0' != $request[$varname]) {
+                    if ($isTag) {
+                        $results[] = self::get_extra_user_data_by_tags((int) ($request['field_id'] ?? 0), $request[$varname]);
+                    } else {
+                        $results[] = self::get_extra_user_data_by_value($variable, $request[$varname]);
+                    }
+                }
+            }
+        }
+        if ([] === $results) {
+            return null;
+        }
+
+        $final = [];
+        if (count($results) > 1) {
+            for ($i = 0; $i < count($results) - 1; $i++) {
+                if (is_array($results[$i + 1])) {
+                    $final = array_intersect($results[$i], $results[$i + 1]);
+                }
+            }
+        } else {
+            $final = $results[0];
+        }
+
+        return array_values(array_map('intval', $final));
+    }
+
+    /**
      * Show the search form.
      *
      * @param string $query the value of the search box

@@ -194,57 +194,20 @@ if (empty($first_letter_user)) {
 }
 
 $where_filter = null;
-$extra_field_result = [];
-//Filter by Extra Fields
-$use_extra_fields = false;
-if (is_array($extra_field_list)) {
-    if (is_array($new_field_list) && count($new_field_list) > 0) {
-        $result_list = [];
-        foreach ($new_field_list as $new_field) {
-            $varname = 'field_'.$new_field['variable'];
-            $fieldtype = $new_field['type'];
-            if (UserManager::is_extra_field_available($new_field['variable'])) {
-                if (isset($_POST[$varname]) && '0' != $_POST[$varname]) {
-                    $use_extra_fields = true;
-                    if (ExtraField::FIELD_TYPE_TAG == $fieldtype) {
-                        $extra_field_result[] = UserManager::get_extra_user_data_by_tags(
-                            intval($_POST['field_id']),
-                            $_POST[$varname]
-                        );
-                    } else {
-                        $extra_field_result[] = UserManager::get_extra_user_data_by_value(
-                            $new_field['variable'],
-                            $_POST[$varname]
-                        );
-                    }
-                }
-            }
-        }
-    }
-}
-
-if ($use_extra_fields) {
-    $final_result = [];
-    if (count($extra_field_result) > 1) {
-        for ($i = 0; $i < count($extra_field_result) - 1; $i++) {
-            if (is_array($extra_field_result[$i + 1])) {
-                $final_result = array_intersect($extra_field_result[$i], $extra_field_result[$i + 1]);
-            }
-        }
-    } else {
-        $final_result = $extra_field_result[0];
-    }
-
+//Filter by Extra Fields: the users must satisfy all the selected fields
+$final_result = UserManager::getPickerExtraFieldUserIds($_POST);
+if (null !== $final_result) {
+    $userIdList = implode("','", $final_result);
     if (api_is_multiple_url_enabled()) {
-        if (is_array($final_result) && count($final_result) > 0) {
-            $where_filter = " AND u.id IN  ('".implode("','", $final_result)."') ";
+        if (count($final_result) > 0) {
+            $where_filter = " AND u.id IN  ('".$userIdList."') ";
         } else {
             //no results
             $where_filter = " AND u.id  = -1";
         }
     } else {
-        if (is_array($final_result) && count($final_result) > 0) {
-            $where_filter = " AND id IN  ('".implode("','", $final_result)."') ";
+        if (count($final_result) > 0) {
+            $where_filter = " AND id IN  ('".$userIdList."') ";
         } else {
             //no results
             $where_filter = " AND id  = -1";

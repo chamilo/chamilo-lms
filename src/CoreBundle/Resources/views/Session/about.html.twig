@@ -22,7 +22,7 @@
                         {% if show_tutor and session.generalCoach %}
                             <div class="session-tutor">
                                 <em class="fa fa-user"></em> {{ 'General tutor'|trans }}:
-                                <em>{{ session.generalCoach.getFullName() }}</em>
+                                <em>{{ session.generalCoach.getFullName()|e }}</em>
                             </div>
                         {% endif %}
                         {% if session.getShowDescription() %}
@@ -145,7 +145,7 @@
                     <div class="col-sm-7">
                         {% if courses|length > 1 %}
                             <div class="course-title">
-                                <h3>{{ course_data.course.getTitle }}</h3>
+                                <h3>{{ course_data.course.getTitle|e }}</h3>
                             </div>
                         {% endif %}
                         <div class="course-description">
@@ -161,7 +161,7 @@
                             <li>{{ 'Tags'|trans }} :</li>
                             {% for tag in course_data.tags %}
                                 <li class="tag-value">
-                                    <span>{{ tag.getTag }}</span>
+                                    <span>{{ tag.getTag|e }}</span>
                                 </li>
                             {% endfor %}
                         </ul>
@@ -280,10 +280,10 @@
                                             <div class="coach-header">
                                                 <div class="coach-avatar">
                                                     <img class="img-circle img-responsive" src="{{ coach.image }}"
-                                                         alt="{{ coach.complete_name }}">
+                                                         alt="{{ coach.complete_name|e }}">
                                                 </div>
                                                 <div class="coach-title">
-                                                    <h4>{{ coach.complete_name }}</h4>
+                                                    <h4>{{ coach.complete_name|e }}</h4>
                                                     {% if coach.diploma %}
                                                         <p>{{ coach.diploma }}</p>
                                                     {% endif %}

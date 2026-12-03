@@ -140,6 +140,12 @@ switch ($action) {
 
         if ($isTeacher || $isPlatformAdmin) {
             if (!empty($_GET['session_id'])) {
+                // The session may be outside the teacher's authority.
+                if (!$isPlatformAdmin) {
+                    echo json_encode([]);
+                    break;
+                }
+
                 //if session is defined, lets find only courses of this session
                 $courseList = SessionManager::get_course_list_by_session_id(
                     $_GET['session_id'],
@@ -359,6 +365,13 @@ switch ($action) {
         session_write_close();
 
         $sessionId = (int) $_GET['session'];
+        // Same sessions as the certificate_report.php selector: managed or coached by the user.
+        if (!SessionManager::canManageSessionId($sessionId)
+            && !array_key_exists($sessionId, SessionManager::getSessionsCoachedByUser($userId))
+        ) {
+            echo json_encode([]);
+            break;
+        }
         $userTable = Database::get_main_table(TABLE_MAIN_USER);
         $coursesData = SessionManager::get_course_list_by_session_id($sessionId);
 

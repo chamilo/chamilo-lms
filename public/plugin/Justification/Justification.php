@@ -4,6 +4,8 @@
 use Chamilo\CoreBundle\Entity\JustificationDocument;
 use Chamilo\CoreBundle\Entity\JustificationDocumentRelUsers;
 use Chamilo\CoreBundle\Framework\Container;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 
 class Justification extends Plugin
@@ -400,33 +402,50 @@ class Justification extends Plugin
      */
     public function install()
     {
-        $sql = "CREATE TABLE IF NOT EXISTS ".self::TABLE_DOCUMENT." (
-            id INT unsigned NOT NULL auto_increment PRIMARY KEY,
-            code TEXT NULL,
-            title TEXT NULL,
-            validity_duration INT,
-            comment TEXT NULL,
-            date_manual_on INT
-        )";
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
 
-        $sql = "CREATE TABLE IF NOT EXISTS ".self::TABLE_DOCUMENT_REL_USER." (
-            id INT unsigned NOT NULL auto_increment PRIMARY KEY,
-            justification_document_id INT NOT NULL,
-            file_path VARCHAR(255),
-            user_id INT,
-            date_validity DATE
-        )";
-        Database::query($sql);
+        $table = $this->newTable(self::TABLE_DOCUMENT);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('code', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+        $table->addColumn('title', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+        $table->addColumn('validity_duration', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('comment', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+        $table->addColumn('date_manual_on', Types::INTEGER, ['notnull' => false]);
+        $table->setPrimaryKey(['id']);
+        if (!$schemaManager->tablesExist([$table->getName()])) {
+            $schemaManager->createTable($table);
+        }
+
+        $table = $this->newTable(self::TABLE_DOCUMENT_REL_USER);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('justification_document_id', Types::INTEGER);
+        $table->addColumn('file_path', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $table->addColumn('user_id', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('date_validity', Types::DATE_MUTABLE, ['notnull' => false]);
+        $table->setPrimaryKey(['id']);
+        if (!$schemaManager->tablesExist([$table->getName()])) {
+            $schemaManager->createTable($table);
+        }
     }
 
     public function uninstall()
     {
         // Drop the child table first because it can reference justification_document.
-        $sql = 'DROP TABLE IF EXISTS '.self::TABLE_DOCUMENT_REL_USER;
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        foreach ([self::TABLE_DOCUMENT_REL_USER, self::TABLE_DOCUMENT] as $table) {
+            if ($schemaManager->tablesExist([$table])) {
+                $schemaManager->dropTable($table);
+            }
+        }
+    }
 
-        $sql = 'DROP TABLE IF EXISTS '.self::TABLE_DOCUMENT;
-        Database::query($sql);
+    private function newTable(string $name): Table
+    {
+        $table = new Table($name);
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+
+        return $table;
     }
 }

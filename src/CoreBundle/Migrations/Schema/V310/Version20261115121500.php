@@ -10,7 +10,7 @@ use Chamilo\CoreBundle\Migrations\AbstractMigrationChamilo;
 use Doctrine\DBAL\Schema\Schema;
 
 /**
- * A deleted course keeps its row with deleted_at set, so that its id and code are never reused
+ * A deleted course keeps its row with deleted_at set, so that its id is never reused
  * (see DeletedCourseFilter and CourseRepository::deleteCourse()).
  */
 final class Version20261115121500 extends AbstractMigrationChamilo

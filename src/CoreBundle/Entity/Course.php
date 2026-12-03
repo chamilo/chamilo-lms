@@ -88,9 +88,8 @@ use const SORT_NATURAL;
 ]
 #[ORM\Table(name: 'course')]
 #[ORM\Index(columns: ['sticky'], name: 'idx_course_sticky')]
-// The repository method also sees deleted courses: their code stays reserved.
-#[UniqueEntity(fields: ['code'], repositoryMethod: 'findByIncludingDeleted')]
-#[UniqueEntity(fields: ['visualCode'], repositoryMethod: 'findByIncludingDeleted')]
+#[UniqueEntity('code')]
+#[UniqueEntity('visualCode')]
 #[ORM\Entity(repositoryClass: CourseRepository::class)]
 #[ORM\EntityListeners([ResourceListener::class, CourseListener::class])]
 class Course extends AbstractResource implements ResourceInterface, ResourceWithAccessUrlInterface, ResourceIllustrationInterface, ExtraFieldItemInterface, Stringable
@@ -372,8 +371,8 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     private ?int $duration = null;
 
     /**
-     * Set when the course is deleted. The row is kept so that its id and code are never reused,
-     * and DeletedCourseFilter hides it from every ORM query. Not exposed through the API.
+     * Set when the course is deleted. The row is kept so that its id is never reused (its code is
+     * replaced by a placeholder, so the code can be used again), and DeletedCourseFilter hides it from every ORM query. Not exposed through the API.
      */
     #[ORM\Column(name: 'deleted_at', type: 'datetime', nullable: true)]
     private ?DateTime $deletedAt = null;

@@ -61,7 +61,8 @@ class CourseDeletedRowTest extends AbstractApiTest
         $row = $connection->fetchAssociative('SELECT * FROM course WHERE id = ?', [$courseId]);
         $this->assertIsArray($row, 'The course row must survive the deletion so its id is never reused.');
         $this->assertNotNull($row['deleted_at']);
-        $this->assertSame($code, $row['code']);
+        $this->assertNotSame($code, $row['code'], 'The code must be released, only the id is reserved.');
+        $this->assertNull($row['visual_code']);
         $this->assertSame('Deleted row 2250', $row['title']);
         $this->assertNull($row['resource_node_id']);
 
@@ -187,7 +188,7 @@ class CourseDeletedRowTest extends AbstractApiTest
         return $listed;
     }
 
-    public function testANewCourseGetsAFreshIdAndCodeAfterADeletion(): void
+    public function testANewCourseGetsAFreshIdAndMayReuseTheCodeAfterADeletion(): void
     {
         $repo = self::getContainer()->get(CourseRepository::class);
         $course = $this->createCourse('Reused code 2250');
@@ -196,7 +197,7 @@ class CourseDeletedRowTest extends AbstractApiTest
 
         $repo->deleteCourse($course);
 
-        $this->assertTrue($repo->courseCodeExists($deletedCode), 'The code of a deleted course stays reserved.');
+        $this->assertFalse($repo->courseCodeExists($deletedCode), 'The code of a deleted course is released.');
 
         $sameCode = (new Course())
             ->setTitle('Reused code 2250')
@@ -204,17 +205,14 @@ class CourseDeletedRowTest extends AbstractApiTest
             ->addAccessUrl($this->getAccessUrl())
             ->setCreator($this->getUser('admin'))
         ;
-        $this->assertContains('code', array_map(
+        $this->assertNotContains('code', array_map(
             static fn ($violation) => $violation->getPropertyPath(),
             iterator_to_array($this->getViolations($sameCode))
         ));
 
         $new = $this->createCourse('Reused code 2250');
-        $this->assertGreaterThan($deletedId, $new->getId());
-        $this->assertNotSame($deletedCode, $new->getCode());
-
-        $this->setUpLegacy();
-        $this->assertNotSame($deletedCode, CourseManager::generate_nice_next_course_code($deletedCode));
+        $this->assertGreaterThan($deletedId, $new->getId(), 'The id of a deleted course is never reused.');
+        $this->assertSame($deletedCode, $new->getCode(), 'The slug of the title can take the released code again.');
     }
 
     private function deleteThroughHelper(Course $course): void

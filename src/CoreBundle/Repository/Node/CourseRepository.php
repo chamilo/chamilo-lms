@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Repository\Node;
 
-use Chamilo\CoreBundle\Doctrine\Filter\DeletedCourseFilter;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
@@ -37,6 +36,8 @@ use Throwable;
  */
 class CourseRepository extends ResourceRepository
 {
+    private const string DELETED_CODE_PREFIX = '_DELETED_';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Course::class);
@@ -44,14 +45,15 @@ class CourseRepository extends ResourceRepository
 
     /**
      * Deletes a course but keeps its row, so that its id is never given to another course and the
-     * logs that still point to it (track_e_default, ...) never attach to a new course.
+     * logs that still point to it (track_e_default, ...) never attach to a new course. Only the id
+     * is reserved: the code is released so that a new course can use it again.
      *
      * The course goes through the normal ORM removal, so every cascade still runs exactly as for a
      * hard delete: ORM cascades and entity listeners, and the database ON DELETE CASCADE / SET NULL
      * of the tables that point to the course (subscriptions, URL links, resource node and content,
-     * gradebook, ...). In the same transaction, the row is then written back with the same id, code
-     * and title, without resource node, and with deleted_at set. DeletedCourseFilter hides it from
-     * the ORM, and the code stays reserved.
+     * gradebook, ...). In the same transaction, the row is then written back with the same id and
+     * title, a placeholder code, without resource node, and with deleted_at set. DeletedCourseFilter
+     * hides it from the ORM.
      */
     public function deleteCourse(Course $course): void
     {
@@ -64,6 +66,10 @@ class CourseRepository extends ResourceRepository
             throw new RuntimeException('Course '.$courseId.' not found.');
         }
 
+        // The code column is unique and not nullable: a placeholder frees the real code. The leading
+        // underscore cannot come out of the code slug, so it never collides with a real course.
+        $row['code'] = self::DELETED_CODE_PREFIX.$courseId;
+        $row['visual_code'] = null;
         $row['resource_node_id'] = null;
         $row['deleted_at'] = gmdate('Y-m-d H:i:s');
 
@@ -83,20 +89,6 @@ class CourseRepository extends ResourceRepository
         }
 
         $em->clear();
-    }
-
-    /**
-     * Same as findBy(), but deleted courses are included. Used by the UniqueEntity constraints on
-     * the code and visual code, which must stay reserved after a course is deleted.
-     *
-     * @return Course[]
-     */
-    public function findByIncludingDeleted(array $criteria): array
-    {
-        return DeletedCourseFilter::withDeletedCourses(
-            $this->getEntityManager(),
-            fn (): array => $this->findBy($criteria)
-        );
     }
 
     public function findOneByCode(string $code): ?Course
@@ -327,9 +319,6 @@ class CourseRepository extends ResourceRepository
         return $queryBuilder;
     }
 
-    /**
-     * Deleted courses are included: their code stays reserved.
-     */
     public function courseCodeExists(string $code): bool
     {
         $qb = $this->createQueryBuilder('c')
@@ -339,10 +328,7 @@ class CourseRepository extends ResourceRepository
             ->getQuery()
         ;
 
-        return DeletedCourseFilter::withDeletedCourses(
-            $this->getEntityManager(),
-            static fn (): bool => (int) $qb->getSingleScalarResult() > 0
-        );
+        return (int) $qb->getSingleScalarResult() > 0;
     }
 
     public function findCourseAsArray($id)

@@ -17,7 +17,7 @@ use Doctrine\ORM\Query\Filter\SQLFilter;
  * A deleted course keeps its row, so that its id is never given to another course and the logs
  * that still point to it never attach to a new course. To the ORM, it is as if the row was gone.
  * The filter is enabled by default (config/packages/doctrine.yaml). Code that must see deleted
- * courses, such as the course code uniqueness checks, runs through withDeletedCourses().
+ * courses, such as admin code, runs through withDeletedCourses().
  */
 final class DeletedCourseFilter extends SQLFilter
 {

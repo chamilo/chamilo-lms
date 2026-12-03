@@ -256,6 +256,8 @@ class SessionController extends AbstractController
 
         $params = [
             'session' => $session,
+            // The page is public: filter the session manager's HTML with the reader's profile.
+            'session_description' => LegacySecurity::remove_XSS((string) $session->getDescription(), $readerHtmlProfile),
             'redirect_to_session' => $redirectToSession,
             'courses' => $courses,
             'essence' => $essence,

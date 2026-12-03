@@ -359,7 +359,32 @@ class ResourceFile implements Stringable
 
     public function getMetadata(): array
     {
-        return $this->metadata;
+        return $this->metadata ?? [];
+    }
+
+    #[Groups(['document:read'])]
+    public function isDocumentAlternativeFormat(): bool
+    {
+        return null !== $this->getDocumentFormatSourceId();
+    }
+
+    public function getDocumentFormatSourceId(): ?int
+    {
+        $id = $this->metadata['chamilo_document_format']['source_id'] ?? null;
+
+        return \is_int($id) && $id > 0 ? $id : null;
+    }
+
+    public function getDocumentFormatLabel(): string
+    {
+        return (string) ($this->metadata['chamilo_document_format']['label'] ?? '');
+    }
+
+    public function markAsDocumentAlternativeFormat(int $sourceId, string $label): self
+    {
+        $this->metadata['chamilo_document_format'] = ['source_id' => $sourceId, 'label' => $label];
+
+        return $this;
     }
 
     public function setMetadata(array $metadata): self

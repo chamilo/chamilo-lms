@@ -636,6 +636,9 @@ class BaseResourceFileAction
                                 // Quota check with delta: new - old
                                 $oldBytes = 0;
                                 $existingNode = $existingDocument->getResourceNode();
+                                if ($existingNode?->hasDocumentAlternativeFormats()) {
+                                    throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                                }
                                 $existingFile = $existingNode?->getFirstResourceFile();
                                 if ($existingFile instanceof ResourceFile) {
                                     $oldBytes = (int) ($existingFile->getSize() ?? 0);

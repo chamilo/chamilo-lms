@@ -2,6 +2,9 @@
 
 /* For licensing terms, see /license.txt. */
 
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 class PENSPlugin extends Plugin
 {
     private array $errorMessages = [];
@@ -50,30 +53,35 @@ class PENSPlugin extends Plugin
     private function installDatabase(): void
     {
         $pensTable = Database::get_main_table(self::TABLE_PENS);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$pensTable])) {
+            return;
+        }
 
-        $sql = "CREATE TABLE IF NOT EXISTS $pensTable (
-                    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-                    pens_version VARCHAR(255) NOT NULL,
-                    package_type VARCHAR(255) NOT NULL,
-                    package_type_version VARCHAR(255) NOT NULL,
-                    package_format VARCHAR(255) NOT NULL,
-                    package_id VARCHAR(255) NOT NULL,
-                    client VARCHAR(255) NOT NULL,
-                    vendor_data TEXT DEFAULT NULL,
-                    package_name VARCHAR(255) NOT NULL,
-                    created_at DATETIME NOT NULL,
-                    updated_at DATETIME DEFAULT NULL,
-                    PRIMARY KEY (id),
-                    UNIQUE KEY package_id (package_id)
-                )";
-
-        Database::query($sql);
+        $table = new Table($pensTable);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        foreach (['pens_version', 'package_type', 'package_type_version', 'package_format', 'package_id', 'client'] as $column) {
+            $table->addColumn($column, Types::STRING, ['length' => 255]);
+        }
+        $table->addColumn('vendor_data', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+        $table->addColumn('package_name', Types::STRING, ['length' => 255]);
+        $table->addColumn('created_at', Types::DATETIME_MUTABLE);
+        $table->addColumn('updated_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
+        $table->setPrimaryKey(['id']);
+        $table->addUniqueIndex(['package_id'], 'package_id');
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+        $schemaManager->createTable($table);
     }
 
     private function uninstallDatabase(): void
     {
         $pensTable = Database::get_main_table(self::TABLE_PENS);
-        Database::query("DROP TABLE IF EXISTS $pensTable");
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$pensTable])) {
+            $schemaManager->dropTable($pensTable);
+        }
     }
 
     public function getErrorMessages(): array

@@ -4,6 +4,8 @@
 
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
 
 /**
  * Class CourseLegalPlugin.
@@ -588,40 +590,53 @@ class CourseLegalPlugin extends Plugin
 
     public function install()
     {
-        $table = Database::get_main_table('session_rel_course_legal');
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-                    id int PRIMARY KEY AUTO_INCREMENT,
-                    c_id int,
-                    session_id int,
-                    content text,
-                    filename varchar(255)
-                )";
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
 
-        $table = Database::get_main_table('session_rel_course_rel_user_legal');
+        $table = $this->newTable(Database::get_main_table('session_rel_course_legal'));
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('c_id', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('session_id', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('content', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+        $table->addColumn('filename', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $table->setPrimaryKey(['id']);
+        if (!$schemaManager->tablesExist([$table->getName()])) {
+            $schemaManager->createTable($table);
+        }
 
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-                    id int PRIMARY KEY AUTO_INCREMENT,
-                    user_id int,
-                    c_id int,
-                    session_id int,
-                    web_agreement varchar(255),
-                    web_agreement_date datetime,
-                    mail_agreement varchar(255),
-                    mail_agreement_date datetime,
-                    mail_agreement_link varchar(255)
-                )";
-        Database::query($sql);
+        $table = $this->newTable(Database::get_main_table('session_rel_course_rel_user_legal'));
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('user_id', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('c_id', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('session_id', Types::INTEGER, ['notnull' => false]);
+        $table->addColumn('web_agreement', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $table->addColumn('web_agreement_date', Types::DATETIME_MUTABLE, ['notnull' => false]);
+        $table->addColumn('mail_agreement', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $table->addColumn('mail_agreement_date', Types::DATETIME_MUTABLE, ['notnull' => false]);
+        $table->addColumn('mail_agreement_link', Types::STRING, ['length' => 255, 'notnull' => false]);
+        $table->setPrimaryKey(['id']);
+        if (!$schemaManager->tablesExist([$table->getName()])) {
+            $schemaManager->createTable($table);
+        }
     }
 
     public function uninstall()
     {
-        $table = Database::get_main_table('session_rel_course_legal');
-        $sql = "DROP TABLE IF EXISTS $table ";
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        foreach (['session_rel_course_legal', 'session_rel_course_rel_user_legal'] as $table) {
+            $table = Database::get_main_table($table);
+            if ($schemaManager->tablesExist([$table])) {
+                $schemaManager->dropTable($table);
+            }
+        }
+    }
 
-        $table = Database::get_main_table('session_rel_course_rel_user_legal');
-        $sql = "DROP TABLE IF EXISTS $table ";
-        Database::query($sql);
+    private function newTable(string $name): Table
+    {
+        $table = new Table($name);
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+
+        return $table;
     }
 }

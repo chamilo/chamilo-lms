@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -266,6 +267,9 @@ class UserManagerTagSearchExtraFieldsTest extends AbstractApiTest
         $this->assertSame(['o2'], $this->search('Pag', 0, 1, 1), 'offset and rows');
         $this->assertSame(['o1', 'o2'], $this->search('Pag', 0, 0, 2));
         $this->assertSame([], $this->search('Pag', 0, 0, 0), 'zero rows');
+        // Negative values were an SQL error; they are clamped to 0
+        $this->assertSame(['o1', 'o2'], $this->search('Pag', 0, -4, 2), 'a negative offset is 0');
+        $this->assertSame([], $this->search('Pag', 0, 0, -3), 'a negative number of rows is 0');
     }
 
     public function testCountIsDistinctAndEmptyWhenTheOffsetSkipsTheOnlyRow(): void
@@ -388,7 +392,33 @@ class UserManagerTagSearchExtraFieldsTest extends AbstractApiTest
         $this->get('city', 'paris');
         $this->get('lang', 'fr');
         $this->get('kind', 'k2');
-        $this->assertSame(['c'], $this->search('Zq'), 'OLD: only the last two fields were intersected');
+        // The old code only intersected the last two fields and listed 'c' here: the filter now ANDs them all.
+        $this->assertSame([], $this->search('Zq'), 'every field must match');
+
+        $this->get('city', 'rome');
+        $this->assertSame(['c'], $this->search('Zq'), 'city, lang and kind all hold for c');
+    }
+
+    public function testTheFormFiltersAreBuiltFromTheFilterableFieldsOfTheRequest(): void
+    {
+        $this->fixtures();
+        $this->selectField('textf', ['t'], 1, 1);
+
+        $this->assertSame([], UserManager::getSearchFormExtraFieldFilters());
+
+        $this->get('city', 'paris');
+        $this->get('lang', '0');
+        $this->get('textf', 'x');
+        $filters = UserManager::getSearchFormExtraFieldFilters();
+        $this->assertCount(1, $filters);
+        $this->assertSame($this->f['city'], $filters[0]->fieldId);
+        $this->assertSame(ExtraFieldFilter::VALUE, $filters[0]->kind);
+        $this->assertSame('eq', $filters[0]->operator);
+        $this->assertSame(['paris'], $filters[0]->values);
+
+        $_GET['field_'.$this->key.'_lang'] = ['fr'];
+        $this->assertSame([], $this->search('Zq'), 'an array is not a value: it matches nobody');
+        $this->assertFalse(method_exists(UserManager::class, 'get_search_form_where_extra_fields'), 'the SQL fragment builder is gone');
     }
 
     public function testTheExtraFieldFilterAppliesToTheTagBranchToo(): void

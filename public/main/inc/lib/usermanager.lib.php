@@ -30,6 +30,8 @@ use Chamilo\CoreBundle\Event\UserUpdatedEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use ChamiloSession as Session;
 use Doctrine\DBAL\ArrayParameterType;
@@ -4314,70 +4316,58 @@ class UserManager
         $number_of_items = 10,
         $getCount = false
     ) {
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $table_user_tag_values = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        $field_id = (int) $field_id;
+        $from = max(0, (int) $from);
+        $number_of_items = max(0, (int) $number_of_items);
 
-        $field_id = intval($field_id);
-        $from = intval($from);
-        $number_of_items = intval($number_of_items);
-
-        $where_field = "";
-        $where_extra_fields = self::get_search_form_where_extra_fields();
-        if (0 != $field_id) {
-            $where_field = " field_id = $field_id AND ";
-        }
-
-        // all the information of the field
+        $qb = Database::getManager()->getConnection()->createQueryBuilder();
         if ($getCount) {
-            $select = "SELECT count(DISTINCT u.id) count";
+            $qb->select('COUNT(DISTINCT u.id) AS count');
         } else {
-            $select = "SELECT DISTINCT u.id, u.username, firstname, lastname, email, tag, picture_uri";
+            $qb->select('DISTINCT u.id', 'u.username', 'u.firstname', 'u.lastname', 'u.email', 'ut.tag', 'u.picture_uri');
         }
+        $qb
+            ->from('user', 'u')
+            ->innerJoin('u', 'access_url_rel_user', 'url_rel_user', 'u.id = url_rel_user.user_id')
+            ->leftJoin('u', 'user_rel_tag', 'uv', 'uv.user_id = u.id')
+            ->leftJoin('uv', 'tag', 'ut', 'uv.tag_id = ut.id')
+        ;
 
-        $sql = " $select
-                FROM $user_table u
-                INNER JOIN $access_url_rel_user_table url_rel_user
-                ON (u.id = url_rel_user.user_id)
-                LEFT JOIN $table_user_tag_values uv
-                ON (u.id AND uv.user_id AND uv.user_id = url_rel_user.user_id)
-                LEFT JOIN $table_user_tag ut ON (uv.tag_id = ut.id)
-                WHERE
-                    (
-                    ($where_field tag LIKE '".Database::escape_string($tag."%")."') OR
-                    (
-                        u.firstname LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        u.lastname LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        u.username LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        concat(u.firstname, ' ', u.lastname) LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        concat(u.lastname, ' ', u.firstname) LIKE '".Database::escape_string("%".$tag."%")."'
-                     )
-                    )
-                     ".(!empty($where_extra_fields) ? $where_extra_fields : '')."
-                     AND url_rel_user.access_url_id=".(int) api_get_current_access_url_id();
-
-        $keyword_active = true;
-        // only active users
-        if ($keyword_active) {
-            $sql .= " AND u.active='1'";
+        $tagCondition = 'ut.tag LIKE :tagPrefix';
+        if (0 !== $field_id) {
+            $tagCondition = 'ut.field_id = :tagFieldId AND '.$tagCondition;
+            $qb->setParameter('tagFieldId', $field_id);
         }
-        // avoid anonymous
-        $sql .= " AND u.status <> 6 ";
-        $sql .= " ORDER BY username";
-        $sql .= " LIMIT $from , $number_of_items";
+        $qb
+            ->where('(('.$tagCondition.') OR ('
+                .'u.firstname LIKE :nameLike OR u.lastname LIKE :nameLike OR u.username LIKE :nameLike'
+                .' OR concat(u.firstname, \' \', u.lastname) LIKE :nameLike'
+                .' OR concat(u.lastname, \' \', u.firstname) LIKE :nameLike))')
+            ->setParameter('tagPrefix', $tag.'%')
+            ->setParameter('nameLike', '%'.$tag.'%')
+        ;
+        foreach (self::getSearchFormExtraFieldFilters() as $index => $filter) {
+            $qb->andWhere(ExtraFieldFilterApplier::predicate($qb, $filter, 'u.id', 'tagExtra'.$index));
+        }
+        // only active users of the current access URL, without the anonymous
+        $qb
+            ->andWhere('url_rel_user.access_url_id = :accessUrlId')
+            ->andWhere('u.active = 1')
+            ->andWhere('u.status <> 6')
+            ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
+            ->orderBy('u.username', 'ASC')
+            ->setFirstResult($from)
+            ->setMaxResults($number_of_items)
+        ;
 
-        // TODO(db-neutral): SQL fragment built by get_search_form_where_extra_fields() spliced into the query
-        $result = Database::query($sql);
+        $rows = $qb->executeQuery()->fetchAllAssociative();
         $return = [];
 
-        if (Database::num_rows($result) > 0) {
+        if ([] !== $rows) {
             if ($getCount) {
-                $row = Database::fetch_assoc($result);
-
-                return $row['count'];
+                return $rows[0]['count'];
             }
-            while ($row = Database::fetch_assoc($result)) {
+            foreach ($rows as $row) {
                 $return[$row['id']] = $row;
             }
         }
@@ -4400,6 +4390,7 @@ class UserManager
                 // If is enabled to filter and is a "<select>" field type
                 if (1 == $extraField[8] && 4 == $extraField[2]) {
                     $fields[] = [
+                        'id' => (int) $extraField[0],
                         'name' => $extraField[3],
                         'variable' => $extraField[1],
                         'data' => $extraField[9],
@@ -4412,54 +4403,26 @@ class UserManager
     }
 
     /**
-     * Get extra where clauses for finding users based on extra filterable user fields (type select).
+     * The extra field conditions of the search form: for each filterable user field (select type) that the request
+     * (GET "field_<variable>") sets to something other than "0" ("Select"), the user must hold exactly that value.
+     * Every field must match (AND).
      *
-     * @return string With AND clauses based on user's ID which have the values to search in extra user fields
-     *                (or empty if no extra field exists)
+     * @return list<ExtraFieldFilter>
      */
-    public static function get_search_form_where_extra_fields()
+    public static function getSearchFormExtraFieldFilters(): array
     {
-        $useExtraFields = false;
-        $extraFields = self::getExtraFilterableFields();
-        $extraFieldResult = [];
-        if (is_array($extraFields) && count($extraFields) > 0) {
-            foreach ($extraFields as $extraField) {
-                $varName = 'field_'.$extraField['variable'];
-                if (self::is_extra_field_available($extraField['variable'])) {
-                    if (isset($_GET[$varName]) && '0' != $_GET[$varName]) {
-                        $useExtraFields = true;
-                        $extraFieldResult[] = self::get_extra_user_data_by_value(
-                            $extraField['variable'],
-                            $_GET[$varName]
-                        );
-                    }
-                }
+        $filters = [];
+        foreach (self::getExtraFilterableFields() as $extraField) {
+            $varName = 'field_'.$extraField['variable'];
+            if (!isset($_GET[$varName]) || '0' === $_GET[$varName]) {
+                continue;
             }
+            // An array is not a value of a select: it matches nobody, as the string "Array" always did
+            $value = is_string($_GET[$varName]) ? $_GET[$varName] : 'Array';
+            $filters[] = new ExtraFieldFilter($extraField['id'], ExtraFieldFilter::VALUE, 'eq', [$value]);
         }
 
-        if ($useExtraFields) {
-            $finalResult = [];
-            if (count($extraFieldResult) > 1) {
-                for ($i = 0; $i < count($extraFieldResult) - 1; $i++) {
-                    if (is_array($extraFieldResult[$i]) && is_array($extraFieldResult[$i + 1])) {
-                        $finalResult = array_intersect($extraFieldResult[$i], $extraFieldResult[$i + 1]);
-                    }
-                }
-            } else {
-                $finalResult = $extraFieldResult[0];
-            }
-
-            if (is_array($finalResult) && count($finalResult) > 0) {
-                $whereFilter = " AND u.id IN  ('".implode("','", $finalResult)."') ";
-            } else {
-                //no results
-                $whereFilter = " AND u.id  = -1 ";
-            }
-
-            return $whereFilter;
-        }
-
-        return '';
+        return $filters;
     }
 
     /**

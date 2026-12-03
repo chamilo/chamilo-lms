@@ -665,6 +665,14 @@
               />
             </div>
 
+            <ExerciseWordSelection
+              v-else-if="question.selectWords && isMatchingQuestion(question)"
+              v-model="answers[question.id].matching"
+              :words="question.matching.prompts.map((prompt) => ({ id: prompt.id, text: decodeHtml(prompt.answer) }))"
+              :groups="question.matching.options.filter((option) => !option.neutral).map((option) => ({ id: option.id, label: decodeHtml(option.answer) }))"
+              :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
+            />
+
             <div
               v-else-if="isMatchingDraggableQuestion(question)"
               class="space-y-4"
@@ -2007,6 +2015,7 @@ import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import AudioRecorder from "../../components/AudioRecorder.vue"
+import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
 import ExerciseFillBlanksRuntime from "./components/ExerciseFillBlanksRuntime.vue"
 import exerciseService from "../../services/exerciseService"
 import { markInlineTextImages } from "../../utils/inlineTextImages"

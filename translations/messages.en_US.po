@@ -44284,3 +44284,33 @@ msgstr "The learning path was saved, but audio narration is incomplete. Generate
 
 msgid "AI-generated narration"
 msgstr "AI-generated narration"
+
+msgid "Select words"
+msgstr "Select words"
+
+msgid "Not marked"
+msgstr "Not marked"
+
+msgid "Word groups"
+msgstr "Word groups"
+
+msgid "Text to classify"
+msgstr "Text to classify"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Choose a group, then select words. Select a marked word again to clear it."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Enter one group per line and a plain text passage. Changing either clears the word selections."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+
+msgid "Identify and classify words in a text."
+msgstr "Identify and classify words in a text."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Edit this word selection question using the modern exercise editor."

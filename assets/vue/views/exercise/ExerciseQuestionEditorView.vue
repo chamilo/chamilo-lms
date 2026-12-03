@@ -1296,7 +1296,67 @@
       </section>
 
       <section
-        v-if="isMatchingQuestion"
+        v-if="form.selectWords"
+        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4"
+      >
+        <h2 class="text-xl font-semibold text-gray-90">{{ t("Select words") }}</h2>
+        <p class="text-sm text-gray-70">{{ t("Enter one group per line and a plain text passage. Changing either clears the word selections.") }}</p>
+        <div class="space-y-1">
+          <label for="exercise-word-groups">{{ t("Word groups") }}</label>
+          <textarea
+            id="exercise-word-groups"
+            v-model="form.wordGroupText"
+            name="word_groups"
+            rows="3"
+            maxlength="700"
+            class="w-full rounded-lg border border-gray-25 px-3 py-2"
+            @input="form.wordSelections = {}"
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="exercise-word-text">{{ t("Text to classify") }}</label>
+          <textarea
+            id="exercise-word-text"
+            v-model="form.wordText"
+            name="word_text"
+            rows="5"
+            maxlength="5000"
+            class="w-full rounded-lg border border-gray-25 px-3 py-2"
+            @input="form.wordSelections = {}"
+          />
+        </div>
+        <ExerciseWordSelection
+          v-if="wordGroups.length && wordTokens.length"
+          v-model="form.wordSelections"
+          :groups="wordGroups"
+          :words="wordTokens"
+        />
+        <div class="max-w-xs space-y-1">
+          <label for="exercise-word-score">{{ t("Score") }}</label>
+          <input
+            id="exercise-word-score"
+            v-model.number="form.score"
+            name="word_score"
+            type="number"
+            min="0.01"
+            max="9999.99"
+            step="0.01"
+            required
+            class="w-full rounded-lg border border-gray-25 px-3 py-2"
+          />
+        </div>
+        <BaseButton
+          v-if="!isReadOnlyFromLearningPath"
+          :is-loading="isSaving"
+          :label="t('Save the question')"
+          icon="check"
+          :is-submit="true"
+          type="primary"
+        />
+      </section>
+
+      <section
+        v-if="isMatchingQuestion && !form.selectWords"
         class="space-y-5 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
       >
         <div class="space-y-1">
@@ -1917,6 +1977,7 @@
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
+import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -2099,6 +2160,10 @@ const fillBlanksSeparatorOptions = [
 const form = reactive({
   type: UNIQUE_ANSWER,
   simpleTrueFalse: false,
+  selectWords: false,
+  wordText: "",
+  wordGroupText: "",
+  wordSelections: {},
   title: "",
   description: "",
   feedback: "",
@@ -2180,6 +2245,8 @@ const isFillBlanksQuestion = computed(() => [FILL_IN_BLANKS, FILL_IN_BLANKS_COMB
 const isFillBlanksCombination = computed(() => FILL_IN_BLANKS_COMBINATION === Number(form.type))
 const isDropdownQuestion = computed(() => [MULTIPLE_ANSWER_DROPDOWN, MULTIPLE_ANSWER_DROPDOWN_COMBINATION].includes(Number(form.type)))
 const isDropdownCombinationQuestion = computed(() => MULTIPLE_ANSWER_DROPDOWN_COMBINATION === Number(form.type))
+const wordGroups = computed(() => form.wordGroupText.split("\n").map((value) => value.trim()).filter(Boolean).map((label, index) => ({ id: index + 1, label })))
+const wordTokens = computed(() => form.wordText.trim().split(/\s+/u).filter(Boolean).map((text, index) => ({ id: index + 1, text })))
 const isMatchingQuestion = computed(() => [MATCHING, MATCHING_COMBINATION, MATCHING_DRAGGABLE, MATCHING_DRAGGABLE_COMBINATION].includes(Number(form.type)))
 const isMatchingCombinationQuestion = computed(() => [MATCHING_COMBINATION, MATCHING_DRAGGABLE_COMBINATION].includes(Number(form.type)))
 const isDraggableOrderingQuestion = computed(() => DRAGGABLE === Number(form.type))
@@ -2411,6 +2478,10 @@ function getEditorParams() {
 
   if (!isEditMode.value && String(getQueryValue(route.query.simpleTrueFalse)) === "1") {
     params.simpleTrueFalse = 1
+  }
+
+  if (!isEditMode.value && String(getQueryValue(route.query.selectWords)) === "1") {
+    params.selectWords = 1
   }
 
   return params
@@ -2779,6 +2850,10 @@ function fillForm(data) {
   learningPathReadOnlyMessage.value = data.learningPathReadOnlyMessage || learningPathReadOnlyMessage.value
   form.type = Number(data.type || questionType.value || UNIQUE_ANSWER)
   form.simpleTrueFalse = true === data.simpleTrueFalse
+  form.selectWords = true === data.selectWords
+  form.wordText = data.wordText || ""
+  form.wordGroupText = (data.wordGroups || []).join("\n")
+  form.wordSelections = Object.fromEntries((data.wordAssignments || []).map((group, index) => [index + 1, Number(group)]).filter(([, group]) => group > 0))
   typeLabel.value = data.typeLabel || getTypeLabel(form.type)
   form.title = data.title || ""
   form.description = data.description || ""
@@ -3721,6 +3796,10 @@ function buildPayload() {
     questionId: isEditMode.value ? questionId.value : null,
     type: Number(form.type),
     simpleTrueFalse: form.simpleTrueFalse,
+    selectWords: form.selectWords,
+    wordText: form.wordText,
+    wordGroups: wordGroups.value.map((group) => group.label),
+    wordAssignments: wordTokens.value.map((word) => Number(form.wordSelections[word.id] || 0)),
     title: form.title,
     description: form.description,
     feedback: form.feedback,
@@ -3783,14 +3862,14 @@ function buildPayload() {
     difficulty: Number(form.difficulty || 1),
     categoryId: isStructuralQuestion.value && !isReadingComprehensionQuestion.value ? 0 : Number(form.categoryId || 0),
     parentMediaId: isStructuralQuestion.value ? 0 : normalizeParentMediaIdForPayload(),
-    matchingOptions: isMatchingQuestion.value
+    matchingOptions: isMatchingQuestion.value && !form.selectWords
       ? form.matchingOptions.map((option, index) => ({
           localId: option.localId,
           answer: option.answer,
           position: index + 1,
         }))
       : [],
-    matchingPairs: isMatchingQuestion.value
+    matchingPairs: isMatchingQuestion.value && !form.selectWords
       ? form.matchingPairs.map((pair, index) => ({
           answer: pair.answer,
           optionLocalId: pair.optionLocalId,
@@ -3827,6 +3906,15 @@ function validateForm() {
   if (!stripHtml(form.title)) {
     errorMessage.value = t("The title is required.")
     return false
+  }
+
+  if (form.selectWords) {
+    if (wordGroups.value.length < 1 || wordGroups.value.length > 8 || wordTokens.value.length < 2 || wordTokens.value.length > 300 ||
+      !wordTokens.value.some((word) => Number(form.wordSelections[word.id]) > 0) || !Number.isFinite(Number(form.score)) || Number(form.score) < 0.01 || Number(form.score) > 9999.99) {
+      errorMessage.value = t("Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word.")
+      return false
+    }
+    return true
   }
 
   if (form.simpleTrueFalse) {

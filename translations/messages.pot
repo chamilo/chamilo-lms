@@ -44276,3 +44276,33 @@ msgstr ""
 
 msgid "AI-generated narration"
 msgstr ""
+
+msgid "Select words"
+msgstr ""
+
+msgid "Not marked"
+msgstr ""
+
+msgid "Word groups"
+msgstr ""
+
+msgid "Text to classify"
+msgstr ""
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr ""
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr ""
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr ""
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr ""
+
+msgid "Identify and classify words in a text."
+msgstr ""
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr ""

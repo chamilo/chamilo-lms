@@ -140,6 +140,12 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
         $this->assertTrue(api_get_multiple_access_url());
         $this->assertSame(['ann', 'bob', 'cat', 'dan', 'eve'], $this->names($this->rows(['ids' => ['ann', 'bob', 'cat', 'dan', 'eve', 'zed']])), 'zed has no row for the URL');
         $this->assertSame(5, $this->total(['ids' => ['ann', 'bob', 'cat', 'dan', 'eve', 'zed']]));
+
+        // A user of the other URL only is not a user of this one either
+        $otherUrl = (int) $this->conn()->fetchOne('SELECT id FROM access_url WHERE url = ?', ['http://tcl-other-url.example/']);
+        $this->conn()->executeStatement('INSERT INTO access_url_rel_user (access_url_id, user_id) VALUES (?, ?)', [$otherUrl, $this->u['zed']]);
+        $this->assertSame(['ann', 'bob', 'cat', 'dan', 'eve'], $this->names($this->rows(['ids' => ['ann', 'bob', 'cat', 'dan', 'eve', 'zed']])));
+        $this->assertSame(5, $this->total(['ids' => ['ann', 'bob', 'cat', 'dan', 'eve', 'zed']]));
     }
 
     public function testTheKeywordIsALikeOnTheNamesAndTheEmailWithWildcardsAroundIt(): void
@@ -257,6 +263,22 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
                 $this->addToAssertionCount(1);
             }
         }
+    }
+
+    public function testTheFirstSelectOfADoubleSelectNeverFiltersExceptWithoutAHash(): void
+    {
+        $this->fixtures();
+        $variable = 'dblfx'.$this->seq;
+        $fieldId = $this->field($variable, ExtraField::FIELD_TYPE_DOUBLE_SELECT);
+        $form = new FormValidator('extra_fields', 'get');
+        $form->addElement('select', 'extra_'.$variable, '', [], ['multiple' => 'multiple']);
+        $extraField = new ExtraField('user');
+
+        $this->assertSame([], $extraField->processExtraFieldSearchFilters(['extra_'.$variable => '12#7'], $form)['filters'], 'id#id: no condition, as before');
+        $this->assertSame([], $extraField->processExtraFieldSearchFilters(['extra_'.$variable => ['12#7']], $form)['filters'], 'a list: no condition, as before');
+        $filters = $extraField->processExtraFieldSearchFilters(['extra_'.$variable => '12'], $form)['filters'];
+        $this->assertCount(1, $filters);
+        $this->assertSame([$fieldId, ExtraFieldFilter::OPTION, 'eq', ['']], [$filters[0]->fieldId, $filters[0]->kind, $filters[0]->operator, $filters[0]->values], 'without a hash: LIKE the empty option, nobody');
     }
 
     public function testTheSearchFormRulesBecomeFiltersLikeTheLegacyCode(): void

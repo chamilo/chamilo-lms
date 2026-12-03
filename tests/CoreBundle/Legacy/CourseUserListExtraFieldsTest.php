@@ -460,6 +460,64 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         $this->assertCount(5, $this->users(['code' => 'c1'] + $options), 'a rule without a field is ignored');
     }
 
+    public function testTiesAreBrokenByUserCourseAndSession(): void
+    {
+        $this->fixtures();
+
+        // Same names: the older user first, in both directions of the name sort
+        $this->conn()->executeStatement('UPDATE user SET firstname = ?, lastname = ? WHERE id IN (?, ?)', ['Same', 'Same', $this->u['ann'], $this->u['bob']]);
+        $this->assertSame(['ann', 'bob'], \array_slice($this->order(['code' => 'c1', 'order' => ['lastname' => 'ASC', 'firstname' => 'ASC']]), 3, 2));
+        $this->assertSame(['ann', 'bob'], \array_slice($this->order(['code' => 'c1', 'order' => ['lastname' => 'DESC', 'firstname' => 'DESC']]), 0, 2));
+
+        // One user in several courses: the first row is the course with the lowest id, and so on in a page
+        $page = fn (int $start) => $this->users(['userIds' => [$this->u['ann']], 'order' => ['username' => 'ASC'], 'limit' => [$start, 1]]);
+        foreach ([0 => 'c1', 1 => 'c2', 2 => 'c3'] as $start => $course) {
+            $this->assertSame($this->c[$course], (int) $page($start)[$this->u['ann']]['c_id'], 'row '.$start);
+        }
+        // One user in several sessions of the same course: the lowest session first
+        $sessionPage = fn (int $start) => $this->users(['sessions' => [$this->s['s2'], $this->s['s1']], 'userIds' => [$this->u['ann']], 'order' => ['username' => 'ASC'], 'limit' => [$start, 1]]);
+        $this->assertSame([$this->s['s1'], $this->s['s2'], $this->s['s2']], [(int) $sessionPage(0)[$this->u['ann']]['session_id'], (int) $sessionPage(1)[$this->u['ann']]['session_id'], (int) $sessionPage(2)[$this->u['ann']]['session_id']]);
+        $this->assertSame([$this->c['c1'], $this->c['c1'], $this->c['c2']], [(int) $sessionPage(0)[$this->u['ann']]['c_id'], (int) $sessionPage(1)[$this->u['ann']]['c_id'], (int) $sessionPage(2)[$this->u['ann']]['c_id']]);
+    }
+
+    public function testTheGridRequestIgnoresMalformedRulesAndKeepsSafeSearchFields(): void
+    {
+        $this->fixtures();
+
+        $_REQUEST = ['_search' => 'true', 'searchField' => 'lastname; DROP', 'searchOper' => 'eq', 'searchString' => 'x'];
+        $this->assertEquals(new GridFilter('lastnameDROP', 'eq', 'x'), getUserReportGridOptions()['search_filter']);
+
+        $textField = 'extra_textfx'.$this->seq;
+        $_REQUEST = ['_search' => 'true', 'filters' => json_encode(['groupOp' => 'AND', 'rules' => [
+            'not a rule',
+            ['field' => $textField, 'op' => 'cn'],
+            ['field' => $textField, 'op' => 'cn', 'data' => []],
+            ['field' => $textField, 'op' => 'cn', 'data' => [['nested']]],
+            ['field' => 'email', 'op' => 'eq'],
+        ]])];
+        $options = getUserReportGridOptions();
+        $this->assertSame([], $options['extra_filters']);
+        $this->assertSame([], $options['filters']);
+
+        $_REQUEST = ['_search' => 'true', 'filters' => json_encode(['groupOp' => 'OR'])];
+        $this->assertSame(['filters' => [], 'extra_filters' => [], 'group_operator' => 'OR', 'search_filter' => null], getUserReportGridOptions());
+        $_REQUEST = ['_search' => 'true', 'filters' => json_encode(['groupOp' => 'OR', 'rules' => 'x'])];
+        $this->assertSame([], getUserReportGridOptions()['filters']);
+    }
+
+    public function testTheWorkUserListSortsOnTheNamesOnly(): void
+    {
+        $this->fixtures();
+        $this->conn()->executeStatement('UPDATE user SET firstname = ?, lastname = ? WHERE id = ?', ['Zzz', 'Zzz', $this->u['ann']]);
+        $names = fn (array $ids): array => array_map(
+            fn (int $id): string => $this->short((string) $this->conn()->fetchOne('SELECT username FROM user WHERE id = ?', [$id])),
+            array_map('intval', $ids)
+        );
+
+        $this->assertSame(['bob', 'dan', 'eve', 'ann'], $names(getWorkUserList($this->code('c1'), 0, 0, 0, 0, 'username', 'asc')), 'username is not a sort column: the default order');
+        $this->assertSame(['ann', 'eve', 'dan', 'bob'], $names(getWorkUserList($this->code('c1'), 0, 0, 0, 0, 'lastname', 'desc')));
+    }
+
     public function testAColumnOutsideTheAllowlistIsRefused(): void
     {
         $this->fixtures();

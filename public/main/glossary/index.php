@@ -475,6 +475,9 @@ switch ($action) {
 
         break;
     case 'export_documents':
+        if (!api_is_allowed_to_edit(true, true, true)) {
+            api_not_allowed(true);
+        }
         GlossaryManager::movePdfToDocuments();
         header('Location: '.$currentUrl);
         exit;

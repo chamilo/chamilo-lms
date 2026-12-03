@@ -29,6 +29,21 @@
       <span dir="auto">{{ documentTitle }}</span>
     </a>
     <BaseAppLink
+      v-else-if="hasAlternativeFormats"
+      :to="{
+        name: 'DocumentsShow',
+        params: { node: route.params.node },
+        query: { ...route.query, id: data['@id'] },
+      }"
+      class="flex align-center"
+    >
+      <DocumentEntryThumbnail
+        :data="data"
+        :title="documentTitle"
+      />
+      <span dir="auto">{{ documentTitle }}</span>
+    </BaseAppLink>
+    <BaseAppLink
       v-else-if="isPreviewable"
       :data-type="dataType"
       :url="data.contentUrl"
@@ -75,6 +90,7 @@
 </template>
 <script setup>
 import { computed } from "vue"
+import { useRoute } from "vue-router"
 import DocumentEntryThumbnail from "./DocumentEntryThumbnail.vue"
 import { getCourseContext } from "../../utils/courseContext"
 import { useFileUtils } from "../../composables/fileUtils"
@@ -87,6 +103,7 @@ const props = defineProps({
   },
 })
 
+const route = useRoute()
 const cidQuery = getCourseContext()
 const platformConfigStore = usePlatformConfig()
 const { isFile: utilsIsFile, isImage, isVideo, isAudio, isPreviewable: utilsIsPreviewable } = useFileUtils()
@@ -163,6 +180,11 @@ const dataType = computed(() => {
 
 const isFile = computed(() => {
   return !!props.data && utilsIsFile(props.data)
+})
+
+const hasAlternativeFormats = computed(() => {
+  const files = props.data?.resourceNode?.resourceFiles
+  return !!route.params.node && Array.isArray(files) && files.some((file) => file.documentAlternativeFormat === true)
 })
 
 const isPreviewable = computed(() => {

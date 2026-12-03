@@ -634,7 +634,7 @@ final class LearningPathChamiloBackupExportService
         }
 
         foreach ($resourceNode->getResourceFiles() as $resourceFile) {
-            if (!$resourceFile instanceof ResourceFile) {
+            if (!$resourceFile instanceof ResourceFile || $resourceFile->isDocumentAlternativeFormat()) {
                 continue;
             }
 

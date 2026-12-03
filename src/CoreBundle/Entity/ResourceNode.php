@@ -228,6 +228,7 @@ class ResourceNode implements Stringable
         cascade: ['persist', 'remove'],
         fetch: 'EXTRA_LAZY',
     )]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $resourceFiles;
 
     public function __construct()
@@ -567,7 +568,7 @@ class ResourceNode implements Stringable
 
     public function hasEditableTextContent(): bool
     {
-        if ($resourceFile = $this->resourceFiles->first()) {
+        if ($resourceFile = $this->getFirstResourceFile()) {
             $mimeType = $resourceFile->getMimeType();
 
             if (str_contains($mimeType, 'text')) {
@@ -597,7 +598,7 @@ class ResourceNode implements Stringable
 
     public function isResourceFileAnImage(): bool
     {
-        if ($resourceFile = $this->resourceFiles->first()) {
+        if ($resourceFile = $this->getFirstResourceFile()) {
             $mimeType = $resourceFile->getMimeType();
             if (str_contains($mimeType, 'image')) {
                 return true;
@@ -659,7 +660,7 @@ class ResourceNode implements Stringable
 
     public function isResourceFileAVideo(): bool
     {
-        if ($resourceFile = $this->resourceFiles->first()) {
+        if ($resourceFile = $this->getFirstResourceFile()) {
             $mimeType = $resourceFile->getMimeType();
             if (str_contains($mimeType, 'video')) {
                 return true;
@@ -775,6 +776,23 @@ class ResourceNode implements Stringable
     #[Groups(['resource_node:read', 'document:read', 'message:read', 'personal_file:read'])]
     public function getFirstResourceFile(): ?ResourceFile
     {
-        return $this->resourceFiles->first() ?: null;
+        foreach ($this->resourceFiles as $file) {
+            if (!$file->isDocumentAlternativeFormat()) {
+                return $file;
+            }
+        }
+
+        return null;
+    }
+
+    public function hasDocumentAlternativeFormats(): bool
+    {
+        foreach ($this->resourceFiles as $file) {
+            if ($file->isDocumentAlternativeFormat()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

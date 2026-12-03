@@ -44344,3 +44344,18 @@ msgstr "For a Scratch assignment, add a public project link in Enrich question a
 
 msgid "Share your project on Scratch and paste its public project URL as your answer."
 msgstr "Share your project on Scratch and paste its public project URL as your answer."
+
+msgid "Alternative formats"
+msgstr "Alternative formats"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Upload another version of this media file. The original file will be kept."
+
+msgid "Format label"
+msgstr "Format label"
+
+msgid "Upload format"
+msgstr "Upload format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Remove the alternative formats before replacing the original file."

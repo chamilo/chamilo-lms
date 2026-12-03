@@ -44336,3 +44336,18 @@ msgstr ""
 
 msgid "Share your project on Scratch and paste its public project URL as your answer."
 msgstr ""
+
+msgid "Alternative formats"
+msgstr ""
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr ""
+
+msgid "Format label"
+msgstr ""
+
+msgid "Upload format"
+msgstr ""
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr ""

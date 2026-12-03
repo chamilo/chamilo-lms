@@ -4978,5 +4978,11 @@
     "Available at": "Available at",
     "Answer the question first. Other replies unlock after 30 minutes.": "Answer the question first. Other replies unlock after 30 minutes.",
     "The question and answer editing window has ended.": "The question and answer editing window has ended.",
-    "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes.": "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+    "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes.": "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes.",
+    "Generate audio narration for each page": "Generate audio narration for each page",
+    "Audio provider": "Audio provider",
+    "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider.": "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider.",
+    "Select an audio provider and a maximum of five pages.": "Select an audio provider and a maximum of five pages.",
+    "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}.": "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}.",
+    "AI-generated narration": "AI-generated narration"
 }

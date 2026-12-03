@@ -52,7 +52,7 @@ final readonly class LearningPathAiGeneratorProvider implements ProviderInterfac
         $this->assertLearningPathTeacher($this->security);
 
         $course = $this->cidReqHelper->requireDoctrineCourseEntity();
-        $this->cidReqHelper->getDoctrineSessionEntity();
+        $this->assertSessionBelongsToCourse($this->cidReqHelper->getDoctrineSessionEntity(), $course);
         $this->getContextGroup($this->entityManager, $this->cidReqHelper, $course);
 
         $result = new LearningPathAiGenerator();
@@ -61,6 +61,9 @@ final readonly class LearningPathAiGeneratorProvider implements ProviderInterfac
 
         if ($result->enabled) {
             $result->providers = $this->getProviderOptions();
+            foreach ($this->aiProviderFactory->getProvidersForType('audio') as $providerName) {
+                $result->audioProviders[] = ['label' => $providerName, 'value' => $providerName];
+            }
         }
 
         return $result;

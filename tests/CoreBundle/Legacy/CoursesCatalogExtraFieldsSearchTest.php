@@ -185,6 +185,14 @@ final class CoursesCatalogExtraFieldsSearchTest extends KernelTestCase
         $this->assertSame(['c3'], $this->search([['select', ['o1', 'o2']]], 'ALL', true, 'cx16_', ['start' => 2, 'length' => 5]));
     }
 
+    public function testALimitWithoutALengthShowsTwelveCoursesAndWithoutAStartStartsAtTheFirst(): void
+    {
+        $this->scenario();
+
+        $this->assertSame(['c1', 'c2', 'c3'], $this->search([['select', ['o1', 'o2']]], 'ALL', true, 'cx16_', ['start' => 0]));
+        $this->assertSame(['c1', 'c2'], $this->search([['select', ['o1', 'o2']]], 'ALL', true, 'cx16_', ['length' => 2]));
+    }
+
     public function testACourseWithSeveralMatchingValuesIsListedOnce(): void
     {
         $this->scenario();

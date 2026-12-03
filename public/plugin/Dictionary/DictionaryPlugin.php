@@ -2,6 +2,9 @@
 
 /* For licensing terms, see /license.txt */
 
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 /**
  * Dictionary plugin.
  */
@@ -56,7 +59,10 @@ class DictionaryPlugin extends Plugin
 
     public function uninstall(): void
     {
-        Database::query('DROP TABLE IF EXISTS '.self::TABLE_DICTIONARY);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([self::TABLE_DICTIONARY])) {
+            $schemaManager->dropTable(self::TABLE_DICTIONARY);
+        }
     }
 
     public function renderRegion($region): string
@@ -303,15 +309,21 @@ class DictionaryPlugin extends Plugin
 
     public function ensureTableExists(): void
     {
-        $sql = 'CREATE TABLE IF NOT EXISTS '.self::TABLE_DICTIONARY.' (
-            id INT NOT NULL AUTO_INCREMENT,
-            term VARCHAR(255) NOT NULL,
-            definition LONGTEXT NOT NULL,
-            PRIMARY KEY (id),
-            INDEX idx_plugin_dictionary_term (term)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci';
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([self::TABLE_DICTIONARY])) {
+            return;
+        }
 
-        Database::query($sql);
+        $table = new Table(self::TABLE_DICTIONARY);
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('term', Types::STRING, ['length' => 255]);
+        $table->addColumn('definition', Types::TEXT, ['length' => 4294967295]);
+        $table->setPrimaryKey(['id']);
+        $table->addIndex(['term'], 'idx_plugin_dictionary_term');
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+        $schemaManager->createTable($table);
     }
 
     public function isCurrentDictionaryPage(): bool

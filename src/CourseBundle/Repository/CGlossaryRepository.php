@@ -39,14 +39,19 @@ final class CGlossaryRepository extends ResourceRepository implements ResourceWi
 
     public function getLink(ResourceInterface $resource, RouterInterface $router, array $extraParams = []): string
     {
-        $courseNodeId = $resource instanceof CGlossary
-            ? (int) ($resource->getResourceNode()?->getParent()?->getId() ?? 0)
-            : 0;
+        $courseNodeId = 0;
+        if ($resource instanceof CGlossary) {
+            $courseNodeId = (int) ($resource->getResourceNode()?->getParent()?->getId()
+                ?? $resource->getFirstResourceLink()?->getCourse()?->getResourceNode()?->getId()
+                ?? 0);
+        }
+
+        if (0 === $courseNodeId) {
+            return '/';
+        }
 
         // The Vue glossary has no page for a single term: link to the term list.
-        $url = $courseNodeId > 0
-            ? '/resources/glossary/'.$courseNodeId.'/'
-            : '/main/glossary/index.php';
+        $url = '/resources/glossary/'.$courseNodeId.'/';
 
         return [] === $extraParams ? $url : $url.'?'.http_build_query($extraParams);
     }

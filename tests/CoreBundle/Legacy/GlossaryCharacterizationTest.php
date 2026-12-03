@@ -21,13 +21,13 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Characterization tests for GlossaryManager (glossary.lib.php).
  *
- * The glossary tool itself is Vue + API Platform now. The legacy page public/main/glossary/index.php only
- * redirects to it; the AJAX helper and the library survive. The library reads and writes through the CGlossary
+ * The glossary tool itself is Vue + API Platform now. The legacy page public/main/glossary/index.php is gone;
+ * the AJAX helper and the library survive. The library reads and writes through the CGlossary
  * repository (resource nodes and links), only get_glossary_term_by_glossary_name() still carries raw SQL.
  *
  * LIVE (glossary_ajax_request.php): get_glossary_terms, get_glossary_term_by_glossary_id,
  * get_glossary_term_by_glossary_name.
- * DEAD since index.php became a redirect, still covered: save_glossary, update_glossary, glossary_exists,
+ * DEAD since index.php was removed, still covered: save_glossary, update_glossary, glossary_exists,
  * delete_glossary, get_number_glossary_terms, get_glossary_data; exportToFormat/movePdfToDocuments not covered.
  *
  * Fixtures: resource_node + c_glossary + resource_link rows are raw INSERTs on course 1 (no repository creation,

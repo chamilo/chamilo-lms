@@ -447,6 +447,19 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         $this->assertSame(['cat'], $this->names($this->users($options)), 'alone it is the filter');
     }
 
+    public function testTheSearchRuleMayBeOnAnyAllowedColumnAndAnEmptyFieldIsNoRule(): void
+    {
+        $this->fixtures();
+
+        foreach (['email' => $this->email('bob'), 'firstname' => 'Fbob', 'username' => $this->username('bob'), 'official_code' => 'B2'] as $column => $value) {
+            $options = ['options' => ['search_filter' => new GridFilter($column, 'eq', $value)]];
+            $this->assertContains('bob', $this->names($this->users(['code' => 'c1'] + $options)), $column);
+            $this->assertNotContains('ann', $this->names($this->users(['code' => 'c1'] + $options)), $column);
+        }
+        $options = ['options' => ['filters' => [new GridFilter('', 'eq', 'x')]]];
+        $this->assertCount(5, $this->users(['code' => 'c1'] + $options), 'a rule without a field is ignored');
+    }
+
     public function testAColumnOutsideTheAllowlistIsRefused(): void
     {
         $this->fixtures();
@@ -471,6 +484,33 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         $this->value($other, $this->u['dan'], 'red');
         $filters = [new ExtraFieldFilter($other, ExtraFieldFilter::VALUE, 'cn', ['red'])];
         $this->assertSame(['dan'], $this->names($this->users(['userIds' => array_values($this->u), 'options' => ['extra_filters' => $filters]])));
+    }
+
+    public function testEdgesOfTheArguments(): void
+    {
+        $this->fixtures();
+
+        // An empty string limit is no limit (the attendance lists pass ''), a status 0 is a status in a course too
+        $this->assertCount(5, $this->users(['code' => 'c1', 'limit' => '']));
+        $this->assertSame([], $this->users(['code' => 'c1', 'status' => 0]));
+        $this->assertSame(['ann', 'zed'], $this->names($this->users(['code' => 'c1', 'session' => $this->s['s1'], 'status' => 0])));
+        // A lower case group operator is an operator
+        $options = $this->extra([['text', 'eq', 'red']], [], 'or', [], [['lastname', 'eq', 'Lcat']]);
+        $this->assertSame(['ann', 'cat'], $this->names($this->users($options)));
+    }
+
+    public function testAUserRegisteredOnlyOnAnotherUrlIsHidden(): void
+    {
+        $this->fixtures();
+        $this->conn()->executeStatement(
+            "INSERT INTO access_url (url, description, active, created_by, tms, lft, rgt, lvl, tree_root, limit_courses, limit_active_courses, limit_sessions, limit_users, limit_teachers, limit_disk_space, email, is_login_only)
+             VALUES ('http://cu-other-url2.example/', '', 1, 1, NOW(), 1, 2, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0)"
+        );
+        $other = (int) $this->conn()->lastInsertId();
+        $this->conn()->executeStatement('INSERT INTO access_url_rel_user (access_url_id, user_id) VALUES (?, ?)', [$other, $this->u['zed']]);
+
+        $this->assertSame(['ann', 'bob', 'cat', 'dan', 'eve'], $this->names($this->users(['code' => 'c3'])));
+        $this->assertSame(5, $this->users(['code' => 'c3', 'count' => true]));
     }
 
     // ------------------------------------------------------------------------------------------ callers

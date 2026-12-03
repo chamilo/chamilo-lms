@@ -97,6 +97,7 @@ import { setLocale } from "./i18n"
 import { useUxStore } from "./store/uxStore"
 import PluginRegion from "./components/layout/PluginRegion.vue"
 import { useCidReqStore } from "./store/cidReq"
+import { getLpExerciseFrameContext } from "./utils/lpExerciseEmbedding"
 
 const cidReqStore = useCidReqStore()
 const uxStore = useUxStore()
@@ -465,7 +466,20 @@ onMounted(async () => {
     configurable: true,
   })
 
-  await securityStore.checkSession()
+  const isLpRuntimeBoot = /^\/resources\/lp\/\d+\/\d+\/runtime$/.test(window.location.pathname)
+  if (isLpRuntimeBoot || getLpExerciseFrameContext(window.location.href, window)) {
+    // The protected LP and exercise routes perform their own server session check.
+    // Wait for the guard rather than checking again without the course context.
+    await router.isReady().catch(() => undefined)
+    if (
+      router.currentRoute.value.name !== "LpRuntime" &&
+      !getLpExerciseFrameContext(router.currentRoute.value.fullPath, window)
+    ) {
+      await securityStore.checkSession()
+    }
+  } else {
+    await securityStore.checkSession()
+  }
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker

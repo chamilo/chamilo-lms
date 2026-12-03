@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ConditionOptionsAdapter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Doctrine\ORM\QueryBuilder;
 
 class ExtraField extends Model
@@ -2824,6 +2825,95 @@ class ExtraField extends Model
 
     public function processExtraFieldSearch($values, $form, $alias, $condition = 'OR')
     {
+        [$filter, $fields, $defaults] = $this->collectSearchRules($values, $form);
+
+        $result = $this->getExtraFieldRules($filter, 'extra_', $condition);
+        $conditionArray = $result['condition_array'];
+
+        $whereCondition = '';
+        $extraCondition = '';
+        if (!empty($conditionArray)) {
+            $extraCondition = ' ( ';
+            $extraCondition .= implode(' AND ', $conditionArray);
+            $extraCondition .= ' ) ';
+        }
+        $whereCondition .= $extraCondition;
+        $conditions = $this->parseConditions(
+            [
+                'where' => $whereCondition,
+                'extra' => $result['extra_fields'],
+            ],
+            $alias
+        );
+
+        return ['condition' => $conditions, 'fields' => $fields, 'defaults' => $defaults];
+    }
+
+    /**
+     * Same search as processExtraFieldSearch() but as ExtraFieldFilter objects (to apply with ExtraFieldFilterApplier)
+     * instead of SQL fragments. The rules are the ones the legacy code built from the same form values: a field of
+     * the user that is visible and filterable, a value that is not empty; one text or select field with several
+     * values matches any of them as a substring, a tag field matches any of the tags, the first select of a double
+     * select never filtered (as before), and the fields are ANDed.
+     *
+     * @return array{filters: list<ExtraFieldFilter>, fields: array, defaults: array}
+     */
+    public function processExtraFieldSearchFilters($values, $form): array
+    {
+        [$filter, $fields, $defaults, $infoByVariable] = $this->collectSearchRules($values, $form);
+
+        $filters = [];
+        foreach ($filter->rules ?? [] as $rule) {
+            $info = $infoByVariable[str_replace('extra_', '', $rule->field)] ?? null;
+            if (null === $info) {
+                continue;
+            }
+            $fieldId = (int) $info['id'];
+            $data = $rule->data;
+
+            switch ((int) $info['value_type']) {
+                case self::FIELD_TYPE_DOUBLE_SELECT:
+                    // Only a value without "#" ever produced a condition (LIKE '')
+                    if (is_string($data) && false === strpos($data, '#')) {
+                        $filters[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, 'eq', ['']);
+                    }
+
+                    break;
+                case self::FIELD_TYPE_TAG:
+                    // A tag value that is not a list never filtered
+                    if (is_array($data)) {
+                        $tags = array_values(array_map('strval', array_filter($data, 'is_scalar')));
+                        if ([] !== $tags) {
+                            $filters[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, 'in', $tags);
+                        }
+                    }
+
+                    break;
+                default:
+                    $list = array_values(array_map('strval', array_filter((array) $data, 'is_scalar')));
+                    if ([] === $list) {
+                        break;
+                    }
+                    $filters[] = new ExtraFieldFilter(
+                        $fieldId,
+                        self::FIELD_TYPE_SELECT === (int) $info['value_type'] ? ExtraFieldFilter::OPTION : ExtraFieldFilter::VALUE,
+                        'in',
+                        $list
+                    );
+
+                    break;
+            }
+        }
+
+        return ['filters' => $filters, 'fields' => $fields, 'defaults' => $defaults];
+    }
+
+    /**
+     * Reads the search form values: the rules (stdClass with groupOp and rules), the non empty "extra_" values, the
+     * defaults to show again in the form, and the visible filterable fields of the type by variable.
+     */
+    private function collectSearchRules($values, $form): array
+    {
         // Parse params.
         $fields = [];
         foreach ($values as $key => $value) {
@@ -2839,6 +2929,7 @@ class ExtraField extends Model
 
         $extraFieldsAll = $this->get_all(['visible_to_self = ? AND filter = ?' => [1, 1]], 'option_order');
         $extraFieldsType = array_column($extraFieldsAll, 'value_type', 'variable');
+        $infoByVariable = array_column($extraFieldsAll, null, 'variable');
         $extraFields = array_column($extraFieldsAll, 'variable');
         $filter = new stdClass();
         $defaults = [];
@@ -2880,26 +2971,7 @@ class ExtraField extends Model
             }
         }
 
-        $result = $this->getExtraFieldRules($filter, 'extra_', $condition);
-        $conditionArray = $result['condition_array'];
-
-        $whereCondition = '';
-        $extraCondition = '';
-        if (!empty($conditionArray)) {
-            $extraCondition = ' ( ';
-            $extraCondition .= implode(' AND ', $conditionArray);
-            $extraCondition .= ' ) ';
-        }
-        $whereCondition .= $extraCondition;
-        $conditions = $this->parseConditions(
-            [
-                'where' => $whereCondition,
-                'extra' => $result['extra_fields'],
-            ],
-            $alias
-        );
-
-        return ['condition' => $conditions, 'fields' => $fields, 'defaults' => $defaults];
+        return [$filter, $fields, $defaults, $infoByVariable];
     }
 
     /**

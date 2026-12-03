@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
@@ -14,12 +15,11 @@ use Database;
 use Doctrine\DBAL\Connection;
 use ExtraField;
 use FormValidator;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Throwable;
 use TrackingCourseLog;
-use TypeError;
 
 /**
  * TrackingCourseLog::getUserData() and getNumberOfUsers(): the learners table of the course report. The users shown
@@ -165,13 +165,13 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
         $this->assertCount(5, $this->rows([]), 'keyword 0 is empty()');
     }
 
-    public function testAKeywordThatIsAnArrayIsAnError(): void
+    public function testAKeywordThatIsAnArrayMatchesNobody(): void
     {
         $this->fixtures();
 
         $_GET['user_keyword'] = ['Fann'];
-        $this->expectException(TypeError::class);
-        $this->rows([]);
+        $this->assertSame([], $this->rows([]));
+        $this->assertSame(0, $this->total([]));
     }
 
     // ------------------------------------------------------------------------------------------ order and page
@@ -215,12 +215,69 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
         $this->assertSame(['ann', 'bob'], $this->names($this->rows(['column' => 3, 'ids' => $ids, 'from' => '0', 'number' => '2'])), 'numeric strings');
     }
 
-    public function testAnUnknownOrderColumnIsAnError(): void
+    public function testAnUnknownOrderColumnFallsBackToTheOfficialCode(): void
     {
         $this->fixtures();
 
-        $this->expectException(Throwable::class);
-        $this->rows(['column' => 9, 'ids' => ['ann', 'bob']]);
+        $ids = ['dan', 'eve', 'ann'];
+        $expected = $this->order(['column' => 0, 'ids' => $ids]);
+        $this->assertSame(['eve', 'ann', 'dan'], $expected);
+        $this->assertSame($expected, $this->order(['column' => 9, 'ids' => $ids]));
+        $this->assertSame($expected, $this->order(['column' => -1, 'ids' => $ids]));
+    }
+
+    public function testANegativePageIsTheFirstPageOrEmpty(): void
+    {
+        $this->fixtures();
+
+        $this->assertSame(['ann', 'bob'], $this->names($this->rows(['column' => 3, 'from' => -5, 'number' => 2])));
+        $this->assertSame([], $this->rows(['column' => 3, 'from' => 0, 'number' => -2]));
+    }
+
+    public function testTheLegacyFragmentsAndMalformedFiltersAreRefused(): void
+    {
+        $this->fixtures();
+
+        foreach (['where' => ' AND 1 = 1 ', 'inject_joins' => ' JOIN x ', 'inject_where' => 'x', 'inject_extra_fields' => 'x', 'order' => 'x', 'limit' => '1', 'field_value_to_join' => ['x']] as $key => $value) {
+            try {
+                TrackingCourseLog::getUserData(0, 10, 0, 'ASC', [$key => $value], true, false, $this->code(), 0, false, [$this->u['ann']]);
+                $this->fail('The condition '.$key.' must be refused');
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString($key, $e->getMessage());
+            }
+        }
+        // Empty fragments (what the old form code returned when there was nothing to filter) are no fragments
+        $rows = TrackingCourseLog::getUserData(0, 10, 0, 'ASC', ['where' => '', 'inject_joins' => null, 'extra_filters' => []], true, false, $this->code(), 0, false, [$this->u['ann']]);
+        $this->assertSame(['ann'], $this->names($rows));
+        foreach (['x', ['not a filter']] as $bad) {
+            try {
+                TrackingCourseLog::getUserData(0, 10, 0, 'ASC', ['extra_filters' => $bad], true, false, $this->code(), 0, false, [$this->u['ann']]);
+                $this->fail('A malformed extra_filters must be refused');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testTheSearchFormRulesBecomeFiltersLikeTheLegacyCode(): void
+    {
+        $this->fixtures();
+        $form = new FormValidator('extra_fields', 'get');
+        $extraField = new ExtraField('user');
+        $names = [];
+        foreach (['text', 'select', 'tag'] as $key) {
+            $names[$key] = 'extra_'.$this->variable($key);
+            $form->addElement('select', $names[$key], '', [], ['multiple' => 'multiple']);
+        }
+
+        $result = $extraField->processExtraFieldSearchFilters([$names['text'] => 'red', $names['select'] => ['o1', 'o2'], $names['tag'] => ['js'], 'other' => 'x', $names['tag'].'_second' => 'y'], $form);
+        $this->assertCount(3, $result['filters']);
+        $this->assertSame([ExtraFieldFilter::VALUE, ExtraFieldFilter::OPTION, ExtraFieldFilter::TAG], array_map(static fn (ExtraFieldFilter $f): string => $f->kind, $result['filters']));
+        $this->assertSame([$this->f['text'], $this->f['select'], $this->f['tag']], array_map(static fn (ExtraFieldFilter $f): int => $f->fieldId, $result['filters']));
+        $this->assertSame([['red'], ['o1', 'o2'], ['js']], array_map(static fn (ExtraFieldFilter $f): array => $f->values, $result['filters']));
+        $this->assertSame([$names['text'], $names['select'], $names['tag'], $names['tag'].'_second'], array_keys($result['fields']), 'the extra_ values, as the legacy code returned them');
+
+        $this->assertSame([], $extraField->processExtraFieldSearchFilters(['extra_nonexistent' => 'x', $names['text'] => '', $names['select'] => '0'], $form)['filters'], 'unknown fields and empty values are no rules');
     }
 
     // ------------------------------------------------------------------------------------------ rows
@@ -335,14 +392,14 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
         $this->assertSame(2, $this->total(['extra' => [['tag', ['js', 'java']]]]), 'the count is distinct users');
     }
 
-    public function testTheRowsOfAUserAreDuplicatedByTheTagJoins(): void
+    public function testAUserIsOneRowWhateverTheNumberOfJoinedTagsAndValues(): void
     {
         $this->fixtures();
 
-        // ann has two tags: the tag filter joins the tags of the user once per value asked
+        // ann has two tags and two values: the joins used to give her one row per combination
         $names = $this->names($this->rows(['extra' => [['tag', ['js', 'php']]]]));
         $this->assertSame(['ann', 'bob'], array_values(array_unique($names)));
-        $this->assertSame(self::DUPLICATES, \count(array_keys($names, 'ann', true)), 'rows of ann');
+        $this->assertSame(1, \count(array_keys($names, 'ann', true)), 'one row per user, whatever the number of joined tags and values');
         $this->assertSame(1, $this->total(['extra' => [['tag', ['js', 'php']]], 'ids' => ['ann']]), 'the count is distinct users');
     }
 
@@ -355,12 +412,6 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
         $this->assertSame([], $this->rows(['extra' => [['select', "o1' OR '1'='1"]]]));
         $this->assertCount(5, $this->rows([]), 'the users table is still there');
     }
-
-    /**
-     * Rows of "ann" for a tag filter with two tags ("js", "php") on the old code: one per pair of tags that satisfies
-     * "tag of the first alias is js OR tag of the second alias is php" (3 of the 4 pairs) times her 2 value rows.
-     */
-    private const DUPLICATES = 6;
 
     // ------------------------------------------------------------------------------------------ helpers
 
@@ -403,16 +454,10 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
     {
         $conditions = [];
         if (isset($p['class'])) {
-            $conditions = [
-                'where' => ' AND gu.usergroup_id = '.($this->cls[$p['class']] ?? (int) $p['class']).' ',
-                'inject_joins' => ' INNER JOIN usergroup_rel_user gu ON (user.id = gu.user_id) ',
-            ];
+            $conditions['class_id'] = $this->cls[$p['class']] ?? (int) $p['class'];
         }
         if (isset($p['group'])) {
-            $conditions = [
-                'where' => ' AND gu.group_id = '.$this->grp.' ',
-                'inject_joins' => ' INNER JOIN c_group_rel_user gu ON (user.id = gu.user_id) ',
-            ];
+            $conditions['group_id'] = $this->grp;
         }
         if (isset($p['extra'])) {
             $values = [];
@@ -422,26 +467,13 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
                 $values[$variable] = $value;
                 $form->addElement('select', $variable, '', [], ['multiple' => 'multiple']);
             }
-            $extraField = new ExtraField('user');
-            $result = $extraField->processExtraFieldSearch($values, $form, 'user');
-            // The report page replaces the class by the extra fields, the test wants both
-            $conditions = $this->mergeLegacy($conditions, $result['condition']);
+            // The boundary of the page: the rules of the search form, as filters
+            $conditions['extra_filters'] = (new ExtraField('user'))->processExtraFieldSearchFilters($values, $form)['filters'];
         }
         $conditions['course_id'] = $this->courseId;
         $conditions['include_invited_users'] = (bool) ($p['invited'] ?? false);
 
         return $conditions;
-    }
-
-    private function mergeLegacy(array $class, array $extra): array
-    {
-        if ([] === $class) {
-            return $extra;
-        }
-        $extra['where'] = ($class['where'] ?? '').($extra['where'] ?? '');
-        $extra['inject_joins'] = ($class['inject_joins'] ?? '').($extra['inject_joins'] ?? '');
-
-        return $extra;
     }
 
     private function variable(string $key): string

@@ -198,6 +198,143 @@ function buyCoursesRowCounts(Connection $connection): array
     return $counts;
 }
 
+/**
+ * The plugin installers pinned by the "installer_*" scenarios: what to load, how to create the plugin, the tables it
+ * owns (dropped first), a row per table to prove an install over existing tables keeps the data, and how to
+ * install / uninstall it.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function installerPlugins(): array
+{
+    $plain = static fn (object $p, Connection $c) => $p->install();
+
+    return [
+        'learning_calendar' => [
+            'require' => ['LearningCalendar/LearningCalendarPlugin.php'],
+            'create' => static fn (): object => LearningCalendarPlugin::create(),
+            'tables' => ['learning_calendar', 'learning_calendar_events', 'learning_calendar_user', 'learning_calendar_control_point'],
+            'seed' => [
+                'learning_calendar' => ['title' => 'c', 'author_id' => 1],
+                'learning_calendar_events' => ['calendar_id' => 1, 'start_date' => '2030-01-02', 'end_date' => '2030-01-03', 'type' => 1],
+                'learning_calendar_user' => ['user_id' => 1, 'calendar_id' => 1],
+                'learning_calendar_control_point' => ['user_id' => 1, 'control_date' => '2030-01-02', 'control_value' => 1, 'created_at' => '2030-01-02 00:00:00', 'updated_at' => '2030-01-02 00:00:00'],
+            ],
+            'install' => $plain,
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'course_legal' => [
+            'require' => ['CourseLegal/CourseLegalPlugin.php'],
+            'create' => static fn (): object => CourseLegalPlugin::create(),
+            'tables' => ['session_rel_course_legal', 'session_rel_course_rel_user_legal'],
+            'seed' => [
+                'session_rel_course_legal' => ['c_id' => 1, 'session_id' => 0, 'content' => 'x', 'filename' => 'f'],
+                'session_rel_course_rel_user_legal' => ['user_id' => 1, 'c_id' => 1, 'session_id' => 0],
+            ],
+            'install' => $plain,
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'justification' => [
+            'require' => ['Justification/Justification.php'],
+            'create' => static fn (): object => Justification::create(),
+            'tables' => ['justification_document', 'justification_document_rel_users'],
+            'seed' => [
+                'justification_document' => ['code' => 'c', 'title' => 't', 'validity_duration' => 1, 'comment' => '', 'date_manual_on' => 0],
+                'justification_document_rel_users' => ['justification_document_id' => 1, 'file_path' => 'p', 'user_id' => 1, 'date_validity' => '2030-01-02'],
+            ],
+            'install' => $plain,
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'dictionary' => [
+            'require' => ['Dictionary/DictionaryPlugin.php'],
+            'create' => static fn (): object => DictionaryPlugin::create(),
+            'tables' => ['plugin_dictionary'],
+            'seed' => ['plugin_dictionary' => ['term' => 't', 'definition' => 'd']],
+            'install' => $plain,
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'pens' => [
+            'require' => ['Pens/lib/PENSPlugin.php'],
+            'create' => static fn (): object => PENSPlugin::create(),
+            'tables' => ['plugin_pens'],
+            'seed' => ['plugin_pens' => ['pens_version' => '1', 'package_type' => 't', 'package_type_version' => '1', 'package_format' => 'f', 'package_id' => 'p', 'client' => 'c', 'package_name' => 'n', 'created_at' => '2030-01-02 00:00:00']],
+            'install' => $plain,
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'redirection' => [
+            'require' => ['Redirection/RedirectionPlugin.php'],
+            'create' => static fn (): object => RedirectionPlugin::create(),
+            'tables' => ['plugin_redirection'],
+            'seed' => ['plugin_redirection' => ['user_id' => 5, 'url' => 'u']],
+            'install' => $plain,
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'tour' => [
+            'require' => ['Tour/config.php', 'Tour/src/tour_plugin.class.php'],
+            'create' => static fn (): object => Tour::create(),
+            'tables' => ['plugin_tour_log'],
+            'seed' => ['plugin_tour_log' => ['page_class' => 'p', 'user_id' => 1, 'visualization_datetime' => '2030-01-02 00:00:00']],
+            'install' => $plain,
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'migration_moodle' => [
+            'require' => ['MigrationMoodle/src/MigrationMoodlePlugin.php'],
+            'create' => static fn (): object => MigrationMoodlePlugin::create(),
+            'tables' => ['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'],
+            'seed' => [
+                'plugin_migrationmoodle_task' => ['name' => 't'],
+                'plugin_migrationmoodle_item' => ['task_id' => 1, 'hash' => 'h', 'extracted_id' => 1, 'loaded_id' => 1],
+            ],
+            'install' => static fn (object $p, Connection $c) => $p->ensureInternalTables(),
+            'uninstall' => static fn (object $p, Connection $c) => method_exists($p, 'dropInternalTables') ? $p->dropInternalTables() : dropTables($c, ['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task']),
+        ],
+        'migration_moodle_missing_fk' => [
+            'require' => ['MigrationMoodle/src/MigrationMoodlePlugin.php'],
+            'create' => static fn (): object => MigrationMoodlePlugin::create(),
+            'tables' => ['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'],
+            'prepare' => static function (object $p, Connection $c): void {
+                // Tables of an install made before the foreign key existed.
+                $c->executeStatement('CREATE TABLE plugin_migrationmoodle_task (id INT AUTO_INCREMENT NOT NULL, name VARCHAR(255) NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB');
+                $c->executeStatement('CREATE TABLE plugin_migrationmoodle_item (id INT AUTO_INCREMENT NOT NULL, task_id INT NOT NULL, hash VARCHAR(255) NOT NULL, extracted_id INT NOT NULL, loaded_id INT NOT NULL, INDEX IDX_HASH (hash), INDEX IDX_EXTRACTED_LOADED (extracted_id, loaded_id), INDEX IDX_LOADED (loaded_id), INDEX IDX_TASK (task_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB');
+            },
+            'seed' => [
+                'plugin_migrationmoodle_task' => ['name' => 't'],
+                'plugin_migrationmoodle_item' => ['task_id' => 1, 'hash' => 'h', 'extracted_id' => 1, 'loaded_id' => 1],
+            ],
+            'install' => static fn (object $p, Connection $c) => method_exists($p, 'installInternalTables') ? $p->installInternalTables() : $p->ensureInternalTables(),
+            'uninstall' => static fn (object $p, Connection $c) => dropTables($c, ['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task']),
+        ],
+        'embed_registry' => [
+            'require' => ['EmbedRegistry/EmbedRegistryPlugin.php'],
+            'create' => static fn (): object => EmbedRegistryPlugin::create(),
+            'tables' => ['plugin_embed_registry_shortcut'],
+            'prepare' => static function (object $p, Connection $c): void {
+                // ensureSchema() hands the creation of the embed table to the ORM schema tool: stand one in, only the shortcut table is of interest.
+                $c->executeStatement('DROP TABLE IF EXISTS plugin_embed_registry_embed');
+                $c->executeStatement('CREATE TABLE plugin_embed_registry_embed (id INT NOT NULL)');
+            },
+            'cleanup' => static function (Connection $c): void {
+                $c->executeStatement('DROP TABLE IF EXISTS plugin_embed_registry_embed');
+            },
+            'seed' => ['plugin_embed_registry_shortcut' => ['course_id' => 1, 'shortcut_id' => 1]],
+            'install' => static fn (object $p, Connection $c) => $p->ensureSchema(),
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+        'cstudio' => [
+            'require' => ['CStudio/teachdoc_hub.php'],
+            'create' => static fn (): object => teachdoc_hub::create(),
+            'tables' => ['plugin_oel_tools_teachdoc', 'plugin_oel_tools_token'],
+            'seed' => [
+                'plugin_oel_tools_teachdoc' => ['title' => 't', 'colors' => 'c', 'quizztheme' => 'q', 'local_folder' => 'f', 'date_create' => 'd', 'base_html' => '', 'base_css' => '', 'gpscomps' => '', 'gpsstyle' => '', 'options' => ''],
+                'plugin_oel_tools_token' => ['id_user' => 1, 'token' => 't'],
+            ],
+            'install' => $plain,
+            // The plugin keeps its tables on uninstall (the DROP is commented out in the plugin).
+            'uninstall' => static fn (object $p, Connection $c) => $p->uninstall(),
+        ],
+    ];
+}
+
 function plugin(string $file): void
 {
     require_once api_get_path(SYS_PLUGIN_PATH).$file;
@@ -669,6 +806,197 @@ switch ($scenario) {
         $connection->executeStatement("UPDATE plugin_buycourses_btcpay_account SET server_url = 'kept'");
         $ensure->invoke(new BuyCoursesPlugin());
         $result['rowsAfterSecondCall'] = $connection->fetchAllAssociative('SELECT * FROM plugin_buycourses_btcpay_account');
+
+        break;
+
+    case 'installer_install':
+    case 'installer_uninstall':
+    case 'installer_install_twice':
+        // $argv[2] names a plugin installer of installerPlugins(): fresh install, install over its own tables, uninstall.
+        $installer = installerPlugins()[$argv[2] ?? ''] ?? null;
+        if (null === $installer) {
+            fwrite(\STDERR, "Unknown installer {$argv[2]}\n");
+
+            exit(1);
+        }
+        foreach ($installer['require'] as $file) {
+            plugin($file);
+        }
+        $instance = $installer['create']();
+        dropTables($connection, $installer['tables']);
+        if (isset($installer['prepare'])) {
+            $installer['prepare']($instance, $connection);
+        }
+        if ('installer_uninstall' === $scenario) {
+            $installer['install']($instance, $connection);
+            $result['before'] = array_values(array_filter($installer['tables'], static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
+            $installer['uninstall']($instance, $connection);
+            $result['after'] = array_values(array_filter($installer['tables'], static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
+            $installer['uninstall']($instance, $connection);
+            $result['afterTwice'] = array_values(array_filter($installer['tables'], static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
+            dropTables($connection, $installer['tables']);
+            if (isset($installer['cleanup'])) {
+                $installer['cleanup']($connection);
+            }
+
+            break;
+        }
+        $installer['install']($instance, $connection);
+        $result['tables'] = [];
+        foreach ($installer['tables'] as $t) {
+            $result['tables'][$t] = snapshot($connection, $t);
+        }
+        if ('installer_install_twice' === $scenario) {
+            foreach ($installer['seed'] as $table => $row) {
+                $connection->insert($table, $row);
+            }
+            $installer['install']($instance, $connection);
+            $result['rows'] = [];
+            foreach ($installer['seed'] as $table => $row) {
+                $result['rows'][$table] = (int) $connection->fetchOne('SELECT COUNT(*) FROM '.$table);
+            }
+            $result['tablesAfterSecondInstall'] = [];
+            foreach ($installer['tables'] as $t) {
+                $result['tablesAfterSecondInstall'][$t] = snapshot($connection, $t);
+            }
+        }
+        $installer['uninstall']($instance, $connection);
+        dropTables($connection, $installer['tables']);
+        if (isset($installer['cleanup'])) {
+            $installer['cleanup']($connection);
+        }
+
+        break;
+
+    case 'learning_calendar_table_probe':
+        // my_events.php answers an empty list when one of its tables is missing: the probe function of the script, taken
+        // as it is written in the file (the script itself renders a response and exits).
+        $source = (string) file_get_contents(api_get_path(SYS_PLUGIN_PATH).'LearningCalendar/my_events.php');
+        preg_match('/function learning_calendar_table_exists\(.*?\n}\n/s', $source, $function);
+        eval($function[0]);
+        dropTables($connection, ['learning_calendar', 'learning_calendar_events']);
+        $connection->executeStatement('CREATE TABLE learning_calendar (id INT NOT NULL)');
+        $result['existing'] = learning_calendar_table_exists('learning_calendar');
+        $result['missing'] = learning_calendar_table_exists('learning_calendar_events');
+        dropTables($connection, ['learning_calendar']);
+
+        break;
+
+    case 'cstudio_control_old':
+    case 'cstudio_control_new':
+        // What controlinstall.php does to an install that predates some columns, and creates for a missing logs table.
+        dropTables($connection, ['plugin_oel_tools_teachdoc', 'plugin_oel_tools_token', 'plugin_oel_tools_logs']);
+        plugin('CStudio/teachdoc_hub.php');
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_teachdoc (id INT NOT NULL AUTO_INCREMENT, id_user INT, title LONGTEXT NOT NULL, colors VARCHAR(25) NOT NULL, PRIMARY KEY (id))');
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, PRIMARY KEY (id))');
+        $connection->executeStatement("INSERT INTO plugin_oel_tools_teachdoc (id_user, title, colors) VALUES (3, 't', 'c')");
+        if ('cstudio_control_old' === $scenario) {
+            foreach ([
+                'CREATE TABLE IF NOT EXISTS plugin_oel_tools_token(
+    id INT NOT NULL AUTO_INCREMENT,
+    id_user INT,
+    token VARCHAR(50),
+    PRIMARY KEY (id));',
+                'ALTER TABLE `plugin_oel_tools_teachdoc` ADD `options` LONGTEXT NOT NULL;',
+                'ALTER TABLE `plugin_oel_tools_teachdoc` ADD `quizztheme` VARCHAR(25) NOT NULL;',
+                "ALTER TABLE plugin_oel_tools_teachdoc ADD leveldoc TINYINT NOT NULL DEFAULT '0';",
+                "ALTER TABLE plugin_oel_tools_logs ADD result TINYINT NOT NULL DEFAULT '0';",
+            ] as $statement) {
+                $connection->executeStatement($statement);
+            }
+            // The logs table of a platform that has none yet.
+            $connection->executeStatement('DROP TABLE plugin_oel_tools_logs');
+            $connection->executeStatement("CREATE TABLE IF NOT EXISTS plugin_oel_tools_logs(
+        id INT NOT NULL AUTO_INCREMENT,
+        id_user INT,
+        id_page INT NOT NULL DEFAULT '0',
+        id_project INT NOT NULL DEFAULT '0',
+        type_log TINYINT NOT NULL DEFAULT '0',
+        title LONGTEXT,
+        logs LONGTEXT,
+        result TINYINT NOT NULL DEFAULT '0',
+        date_create INT,
+        send_xapi TINYINT,
+        PRIMARY KEY (id));");
+            $result['added'] = ['options', 'quizztheme', 'leveldoc'];
+        } else {
+            $hub = teachdoc_hub::create();
+            $hub->ensureTokenTable();
+            $result['added'] = $hub->ensureTeachdocColumns();
+            $result['again'] = $hub->ensureTeachdocColumns();
+            // The logs table of an install that has one without "result", then one that has none at all.
+            $result['logsWithoutResult'] = $hub->ensureLogsTable();
+            $connection->executeStatement('DROP TABLE plugin_oel_tools_logs');
+            $result['logsMissing'] = $hub->ensureLogsTable();
+            $result['logsAgain'] = $hub->ensureLogsTable();
+        }
+        foreach (['plugin_oel_tools_teachdoc', 'plugin_oel_tools_token', 'plugin_oel_tools_logs'] as $t) {
+            $result['tables'][$t] = snapshot($connection, $t);
+        }
+        $result['rows'] = (int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_oel_tools_teachdoc');
+        dropTables($connection, ['plugin_oel_tools_teachdoc', 'plugin_oel_tools_token', 'plugin_oel_tools_logs']);
+
+        break;
+
+    case 'cstudio_logs_old_column':
+        // The old way to add "result" to an existing logs table (see cstudio_control_old).
+        dropTables($connection, ['plugin_oel_tools_logs']);
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, id_page INT NOT NULL DEFAULT 0, id_project INT NOT NULL DEFAULT 0, type_log TINYINT NOT NULL DEFAULT 0, title LONGTEXT, logs LONGTEXT, date_create INT, send_xapi TINYINT, PRIMARY KEY (id))');
+        $connection->executeStatement("ALTER TABLE plugin_oel_tools_logs ADD result TINYINT NOT NULL DEFAULT '0';");
+        $result['table'] = snapshot($connection, 'plugin_oel_tools_logs');
+        dropTables($connection, ['plugin_oel_tools_logs']);
+
+        break;
+
+    case 'cstudio_logs_new_column':
+        dropTables($connection, ['plugin_oel_tools_logs']);
+        plugin('CStudio/teachdoc_hub.php');
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, id_page INT NOT NULL DEFAULT 0, id_project INT NOT NULL DEFAULT 0, type_log TINYINT NOT NULL DEFAULT 0, title LONGTEXT, logs LONGTEXT, date_create INT, send_xapi TINYINT, PRIMARY KEY (id))');
+        $result['created'] = teachdoc_hub::create()->ensureLogsTable();
+        $result['table'] = snapshot($connection, 'plugin_oel_tools_logs');
+        dropTables($connection, ['plugin_oel_tools_logs']);
+
+        break;
+
+    case 'embed_registry_access_event':
+        plugin('EmbedRegistry/EmbedRegistryPlugin.php');
+        $before = (int) $connection->fetchOne('SELECT COUNT(*) FROM track_e_access');
+        $logFile = tempnam(sys_get_temp_dir(), 'embed');
+        ini_set('error_log', $logFile);
+        EmbedRegistryPlugin::create()->saveEventAccessTool();
+        $result['log'] = trim(preg_replace('/^\[[^\]]*\] /m', '', (string) file_get_contents($logFile)));
+        unlink($logFile);
+        $result['added'] = (int) $connection->fetchOne('SELECT COUNT(*) FROM track_e_access') - $before;
+        $result['columns'] = $connection->fetchFirstColumn('SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', ['track_e_access']);
+
+        break;
+
+    case 'grading_electronic_columns':
+        plugin('GradingElectronic/src/GradingElectronicPlugin.php');
+        $method = new ReflectionMethod(GradingElectronicPlugin::class, 'getTableColumns');
+        $method->setAccessible(true);
+        $plugin = GradingElectronicPlugin::create();
+        foreach (['extra_field_values', 'user'] as $t) {
+            $expected = $connection->fetchFirstColumn('SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', [$t]);
+            $result[$t] = ['expected' => $expected, 'actual' => array_keys($method->invoke($plugin, $t)), 'allTrue' => array_unique(array_values($method->invoke($plugin, $t))) === [true]];
+        }
+
+        // A table that does not exist has no columns (the query used to fail quietly: Database::query() answers null).
+        try {
+            $result['missing'] = $method->invoke($plugin, 'no_such_table_wave17');
+        } catch (Throwable $e) {
+            $result['missing'] = 'exception';
+        }
+
+        break;
+
+    case 'pending_column_probe':
+        $source = (string) file_get_contents(dirname(__DIR__, 3).'/public/main/exercise/pending.php');
+        preg_match('/function pending_exercise_table_has_column\(.*?\n}\n/s', $source, $function);
+        eval($function[0]);
+        $result['existing'] = pending_exercise_table_has_column('track_e_exercises', 'exe_duration');
+        $result['missing'] = pending_exercise_table_has_column('track_e_exercises', 'no_such_column_wave17');
+        $result['wildcard'] = pending_exercise_table_has_column('track_e_exercises', 'exe_dur%');
 
         break;
 

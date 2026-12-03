@@ -24,10 +24,10 @@ trait PluginDdlScenarioTrait
     /**
      * @return array<string, mixed>
      */
-    protected static function runDdlScenario(string $scenario): array
+    protected static function runDdlScenario(string $scenario, string $argument = ''): array
     {
         $script = __DIR__.'/PluginDdlScenario.php';
-        exec('APP_ENV=test '.escapeshellarg(PHP_BINARY).' -d memory_limit=2G '.escapeshellarg($script).' '.escapeshellarg($scenario).' 2>&1', $out, $status);
+        exec('APP_ENV=test '.escapeshellarg(PHP_BINARY).' -d memory_limit=2G '.escapeshellarg($script).' '.escapeshellarg($scenario).('' !== $argument ? ' '.escapeshellarg($argument) : '').' 2>&1', $out, $status);
         $output = implode("\n", $out);
         // The updater of a plugin may render a page and exit: the report is what counts, not the exit status.
         if (1 !== preg_match('/##JSON##(.*)$/m', $output, $matches)) {

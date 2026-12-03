@@ -1,0 +1,544 @@
+{
+ "_cstudio_control": {
+  "added": [
+   "options",
+   "quizztheme",
+   "leveldoc"
+  ],
+  "rows": 1,
+  "tables": {
+   "plugin_oel_tools_logs": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "id_user|int(11)|YES|NULL||",
+     "id_page|int(11)|NO|0||",
+     "id_project|int(11)|NO|0||",
+     "type_log|tinyint(4)|NO|0||",
+     "title|longtext|YES|NULL||",
+     "logs|longtext|YES|NULL||",
+     "result|tinyint(4)|NO|0||",
+     "date_create|int(11)|YES|NULL||",
+     "send_xapi|tinyint(4)|YES|NULL||"
+    ]
+   },
+   "plugin_oel_tools_teachdoc": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "id_user|int(11)|YES|NULL||",
+     "title|longtext|NO|||",
+     "colors|varchar(25)|NO|||",
+     "options|longtext|NO|||",
+     "quizztheme|varchar(25)|NO|||",
+     "leveldoc|tinyint(4)|NO|0||"
+    ]
+   },
+   "plugin_oel_tools_token": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "id_user|int(11)|YES|NULL||",
+     "token|varchar(50)|YES|NULL||"
+    ]
+   }
+  }
+ },
+ "_cstudio_logs_result_column": {
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB",
+  "foreignKeys": [],
+  "indexes": [
+   "PRIMARY PRIMARY (id)"
+  ],
+  "raw": [
+   "id|int(11)|NO||auto_increment|",
+   "id_user|int(11)|YES|NULL||",
+   "id_page|int(11)|NO|0||",
+   "id_project|int(11)|NO|0||",
+   "type_log|tinyint(4)|NO|0||",
+   "title|longtext|YES|NULL||",
+   "logs|longtext|YES|NULL||",
+   "date_create|int(11)|YES|NULL||",
+   "send_xapi|tinyint(4)|YES|NULL||",
+   "result|tinyint(4)|NO|0||"
+  ]
+ },
+ "_embed_access": {
+  "added": 0,
+  "columns": [
+   "access_id",
+   "access_user_id",
+   "access_date",
+   "c_id",
+   "access_tool",
+   "session_id",
+   "user_ip"
+  ],
+  "log": "An exception occurred while executing a query: SQLSTATE[HY000]: General error: 1364 Field 'session_id' doesn't have a default value\n[EmbedRegistry] Unable to save access event: There happened an unknown error. Please contact the platform administrator."
+ },
+ "course_legal": {
+  "rows": {
+   "session_rel_course_legal": 1,
+   "session_rel_course_rel_user_legal": 1
+  },
+  "tables": {
+   "session_rel_course_legal": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "c_id|int(11)|YES|NULL||",
+     "session_id|int(11)|YES|NULL||",
+     "content|text|YES|NULL||",
+     "filename|varchar(255)|YES|NULL||"
+    ]
+   },
+   "session_rel_course_rel_user_legal": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "user_id|int(11)|YES|NULL||",
+     "c_id|int(11)|YES|NULL||",
+     "session_id|int(11)|YES|NULL||",
+     "web_agreement|varchar(255)|YES|NULL||",
+     "web_agreement_date|datetime|YES|NULL||",
+     "mail_agreement|varchar(255)|YES|NULL||",
+     "mail_agreement_date|datetime|YES|NULL||",
+     "mail_agreement_link|varchar(255)|YES|NULL||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "session_rel_course_legal",
+   "session_rel_course_rel_user_legal"
+  ]
+ },
+ "cstudio": {
+  "rows": {
+   "plugin_oel_tools_teachdoc": 1,
+   "plugin_oel_tools_token": 1
+  },
+  "tables": {
+   "plugin_oel_tools_teachdoc": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "id_user|int(11)|YES|NULL||",
+     "title|longtext|NO|||",
+     "id_parent|int(11)|YES|NULL||",
+     "order_lst|int(11)|YES|NULL||",
+     "type_node|int(11)|YES|NULL||",
+     "type_base|int(11)|YES|NULL||",
+     "colors|varchar(25)|NO|||",
+     "quizztheme|varchar(25)|NO|||",
+     "id_url|int(11)|YES|NULL||",
+     "lp_id|int(11)|YES|NULL||",
+     "behavior|tinyint(4)|NO|0||",
+     "leveldoc|tinyint(4)|NO|0||",
+     "local_folder|varchar(255)|NO|||",
+     "date_create|varchar(12)|NO|||",
+     "base_html|longtext|NO|||",
+     "base_css|longtext|NO|||",
+     "gpscomps|longtext|NO|||",
+     "gpsstyle|longtext|NO|||",
+     "recent_save|tinyint(4)|NO|0||",
+     "options|longtext|NO|||"
+    ]
+   },
+   "plugin_oel_tools_token": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "id_user|int(11)|YES|NULL||",
+     "token|varchar(50)|YES|NULL||"
+    ]
+   }
+  },
+  "tablesAfterUninstall": [
+   "plugin_oel_tools_teachdoc",
+   "plugin_oel_tools_token"
+  ],
+  "tablesBeforeUninstall": [
+   "plugin_oel_tools_teachdoc",
+   "plugin_oel_tools_token"
+  ]
+ },
+ "dictionary": {
+  "rows": {
+   "plugin_dictionary": 1
+  },
+  "tables": {
+   "plugin_dictionary": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "INDEX idx_plugin_dictionary_term (term)",
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "term|varchar(255)|NO|||",
+     "definition|longtext|NO|||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "plugin_dictionary"
+  ]
+ },
+ "embed_registry": {
+  "rows": {
+   "plugin_embed_registry_shortcut": 1
+  },
+  "tables": {
+   "plugin_embed_registry_shortcut": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "INDEX IDX_EMBED_REGISTRY_SHORTCUT_COURSE (course_id)",
+     "INDEX IDX_EMBED_REGISTRY_SHORTCUT_SHORTCUT (shortcut_id)",
+     "PRIMARY PRIMARY (id)",
+     "UNIQUE UNIQ_EMBED_REGISTRY_SHORTCUT_COURSE (course_id)",
+     "UNIQUE UNIQ_EMBED_REGISTRY_SHORTCUT_SHORTCUT (shortcut_id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "course_id|int(11)|NO|||",
+     "shortcut_id|int(11)|NO|||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "plugin_embed_registry_shortcut"
+  ]
+ },
+ "justification": {
+  "rows": {
+   "justification_document": 1,
+   "justification_document_rel_users": 1
+  },
+  "tables": {
+   "justification_document": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(10) unsigned|NO||auto_increment|",
+     "code|text|YES|NULL||",
+     "title|text|YES|NULL||",
+     "validity_duration|int(11)|YES|NULL||",
+     "comment|text|YES|NULL||",
+     "date_manual_on|int(11)|YES|NULL||"
+    ]
+   },
+   "justification_document_rel_users": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(10) unsigned|NO||auto_increment|",
+     "justification_document_id|int(11)|NO|||",
+     "file_path|varchar(255)|YES|NULL||",
+     "user_id|int(11)|YES|NULL||",
+     "date_validity|date|YES|NULL||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "justification_document",
+   "justification_document_rel_users"
+  ]
+ },
+ "learning_calendar": {
+  "rows": {
+   "learning_calendar": 1,
+   "learning_calendar_control_point": 1,
+   "learning_calendar_events": 1,
+   "learning_calendar_user": 1
+  },
+  "tables": {
+   "learning_calendar": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "title|varchar(255)|NO|''||",
+     "description|longtext|YES|NULL||",
+     "total_hours|int(11)|NO|0||",
+     "minutes_per_day|int(11)|NO|0||",
+     "disabled|int(11)|YES|0||",
+     "author_id|int(11)|NO|||"
+    ]
+   },
+   "learning_calendar_control_point": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "user_id|int(11)|NO|||",
+     "control_date|date|NO|||",
+     "control_value|int(11)|NO|||",
+     "created_at|datetime|NO|||",
+     "updated_at|datetime|NO|||"
+    ]
+   },
+   "learning_calendar_events": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "title|varchar(255)|YES|''||",
+     "calendar_id|int(11)|NO|||",
+     "start_date|date|NO|||",
+     "end_date|date|NO|||",
+     "type|int(11)|NO|||"
+    ]
+   },
+   "learning_calendar_user": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "user_id|int(11)|NO|||",
+     "calendar_id|int(11)|NO|||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "learning_calendar",
+   "learning_calendar_events",
+   "learning_calendar_user",
+   "learning_calendar_control_point"
+  ]
+ },
+ "migration_moodle": {
+  "rows": {
+   "plugin_migrationmoodle_item": 1,
+   "plugin_migrationmoodle_task": 1
+  },
+  "tables": {
+   "plugin_migrationmoodle_item": {
+    "collation": "utf8mb3_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [
+     "FK_TASK (task_id) -> plugin_migrationmoodle_task (id) onDelete='CASCADE'"
+    ],
+    "indexes": [
+     "INDEX IDX_EXTRACTED_LOADED (extracted_id,loaded_id)",
+     "INDEX IDX_HASH (hash)",
+     "INDEX IDX_LOADED (loaded_id)",
+     "INDEX IDX_TASK (task_id)",
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "task_id|int(11)|NO|||",
+     "hash|varchar(255)|NO|||",
+     "extracted_id|int(11)|NO|||",
+     "loaded_id|int(11)|NO|||"
+    ]
+   },
+   "plugin_migrationmoodle_task": {
+    "collation": "utf8mb3_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "name|varchar(255)|NO|||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "plugin_migrationmoodle_item",
+   "plugin_migrationmoodle_task"
+  ]
+ },
+ "migration_moodle_missing_fk": {
+  "rows": {
+   "plugin_migrationmoodle_item": 1,
+   "plugin_migrationmoodle_task": 1
+  },
+  "tables": {
+   "plugin_migrationmoodle_item": {
+    "collation": "utf8mb3_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [
+     "FK_TASK (task_id) -> plugin_migrationmoodle_task (id) onDelete='CASCADE'"
+    ],
+    "indexes": [
+     "INDEX IDX_EXTRACTED_LOADED (extracted_id,loaded_id)",
+     "INDEX IDX_HASH (hash)",
+     "INDEX IDX_LOADED (loaded_id)",
+     "INDEX IDX_TASK (task_id)",
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "task_id|int(11)|NO|||",
+     "hash|varchar(255)|NO|||",
+     "extracted_id|int(11)|NO|||",
+     "loaded_id|int(11)|NO|||"
+    ]
+   },
+   "plugin_migrationmoodle_task": {
+    "collation": "utf8mb3_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(11)|NO||auto_increment|",
+     "name|varchar(255)|NO|||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "plugin_migrationmoodle_item",
+   "plugin_migrationmoodle_task"
+  ]
+ },
+ "pens": {
+  "rows": {
+   "plugin_pens": 1
+  },
+  "tables": {
+   "plugin_pens": {
+    "collation": "utf8mb4_unicode_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)",
+     "UNIQUE package_id (package_id)"
+    ],
+    "raw": [
+     "id|int(10) unsigned|NO||auto_increment|",
+     "pens_version|varchar(255)|NO|||",
+     "package_type|varchar(255)|NO|||",
+     "package_type_version|varchar(255)|NO|||",
+     "package_format|varchar(255)|NO|||",
+     "package_id|varchar(255)|NO|||",
+     "client|varchar(255)|NO|||",
+     "vendor_data|text|YES|NULL||",
+     "package_name|varchar(255)|NO|||",
+     "created_at|datetime|NO|||",
+     "updated_at|datetime|YES|NULL||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "plugin_pens"
+  ]
+ },
+ "redirection": {
+  "rows": {
+   "plugin_redirection": 1
+  },
+  "tables": {
+   "plugin_redirection": {
+    "collation": "utf8mb4_uca1400_ai_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "PRIMARY PRIMARY (id)",
+     "UNIQUE user_id (user_id)"
+    ],
+    "raw": [
+     "id|int(10) unsigned|NO||auto_increment|",
+     "user_id|int(10) unsigned|NO|0||",
+     "url|varchar(2048)|NO|''||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "plugin_redirection"
+  ]
+ },
+ "tour": {
+  "rows": {
+   "plugin_tour_log": 1
+  },
+  "tables": {
+   "plugin_tour_log": {
+    "collation": "utf8mb4_uca1400_ai_ci",
+    "engine": "InnoDB",
+    "foreignKeys": [],
+    "indexes": [
+     "INDEX idx_tour_log_page_user (page_class,user_id)",
+     "PRIMARY PRIMARY (id)"
+    ],
+    "raw": [
+     "id|int(10) unsigned|NO||auto_increment|",
+     "page_class|varchar(255)|NO|||",
+     "user_id|int(10) unsigned|NO|||",
+     "visualization_datetime|datetime|NO|||"
+    ]
+   }
+  },
+  "tablesBeforeUninstall": [
+   "plugin_tour_log"
+  ]
+ }
+}

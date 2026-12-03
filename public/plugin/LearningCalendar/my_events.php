@@ -17,10 +17,7 @@ function learning_calendar_empty_response(): void
 
 function learning_calendar_table_exists(string $tableName): bool
 {
-    $tableName = Database::escape_string($tableName);
-    $result = Database::query("SHOW TABLES LIKE '$tableName'");
-
-    return false !== $result && Database::num_rows($result) > 0;
+    return Database::getManager()->getConnection()->createSchemaManager()->tablesExist([$tableName]);
 }
 
 try {

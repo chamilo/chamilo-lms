@@ -13,6 +13,8 @@ use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
 
 /**
@@ -92,51 +94,52 @@ class LearningCalendarPlugin extends Plugin
      */
     public function install()
     {
-        $sql = "
-            CREATE TABLE IF NOT EXISTS learning_calendar(
-              id int not null AUTO_INCREMENT primary key,
-              title varchar(255) not null default '',
-              description longtext default null,
-              total_hours int not null default 0,
-              minutes_per_day int not null default 0,
-              disabled int default 0,
-              author_id int(11) not null
-            )
-        ";
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        $tables = [];
 
-        $sql = "
-            CREATE TABLE IF NOT EXISTS learning_calendar_events(
-              id int not null AUTO_INCREMENT primary key,
-              title varchar(255) default '',
-              calendar_id int not null,
-              start_date date not null,
-              end_date date not null,
-              type int not null
-            )
-        ";
-        Database::query($sql);
+        $table = $this->newTable('learning_calendar');
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('title', Types::STRING, ['length' => 255, 'default' => '']);
+        $table->addColumn('description', Types::TEXT, ['length' => 4294967295, 'notnull' => false]);
+        $table->addColumn('total_hours', Types::INTEGER, ['default' => 0]);
+        $table->addColumn('minutes_per_day', Types::INTEGER, ['default' => 0]);
+        $table->addColumn('disabled', Types::INTEGER, ['notnull' => false, 'default' => 0]);
+        $table->addColumn('author_id', Types::INTEGER);
+        $table->setPrimaryKey(['id']);
+        $tables[] = $table;
 
-        $sql = '
-            CREATE TABLE IF NOT EXISTS learning_calendar_user(
-              id int not null AUTO_INCREMENT primary key,
-              user_id int(11) not null,
-              calendar_id int not null
-            )
-        ';
-        Database::query($sql);
+        $table = $this->newTable('learning_calendar_events');
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('title', Types::STRING, ['length' => 255, 'notnull' => false, 'default' => '']);
+        $table->addColumn('calendar_id', Types::INTEGER);
+        $table->addColumn('start_date', Types::DATE_MUTABLE);
+        $table->addColumn('end_date', Types::DATE_MUTABLE);
+        $table->addColumn('type', Types::INTEGER);
+        $table->setPrimaryKey(['id']);
+        $tables[] = $table;
 
-        $sql = '
-            CREATE TABLE IF NOT EXISTS learning_calendar_control_point(
-              id int not null AUTO_INCREMENT primary key,
-              user_id int(11) not null,
-              control_date date not null,
-              control_value int not null,
-              created_at datetime not null,
-              updated_at datetime not null
-            )
-        ';
-        Database::query($sql);
+        $table = $this->newTable('learning_calendar_user');
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('user_id', Types::INTEGER);
+        $table->addColumn('calendar_id', Types::INTEGER);
+        $table->setPrimaryKey(['id']);
+        $tables[] = $table;
+
+        $table = $this->newTable('learning_calendar_control_point');
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('user_id', Types::INTEGER);
+        $table->addColumn('control_date', Types::DATE_MUTABLE);
+        $table->addColumn('control_value', Types::INTEGER);
+        $table->addColumn('created_at', Types::DATETIME_MUTABLE);
+        $table->addColumn('updated_at', Types::DATETIME_MUTABLE);
+        $table->setPrimaryKey(['id']);
+        $tables[] = $table;
+
+        foreach ($tables as $table) {
+            if (!$schemaManager->tablesExist([$table->getName()])) {
+                $schemaManager->createTable($table);
+            }
+        }
 
         $extraField = new ExtraField('lp_item');
         $fieldInfo = $extraField->get_handler_field_info_by_field_variable('calendar');
@@ -171,6 +174,16 @@ class LearningCalendarPlugin extends Plugin
         return true;
     }
 
+    private function newTable(string $name): Table
+    {
+        $table = new Table($name);
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+
+        return $table;
+    }
+
     /**
      * Uninstall the plugin.
      */
@@ -183,9 +196,11 @@ class LearningCalendarPlugin extends Plugin
             'learning_calendar_control_point',
         ];
 
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
         foreach ($tables as $table) {
-            $sql = "DROP TABLE IF EXISTS $table";
-            Database::query($sql);
+            if ($schemaManager->tablesExist([$table])) {
+                $schemaManager->dropTable($table);
+            }
         }
 
         $extraField = new ExtraField('lp_item');

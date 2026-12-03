@@ -51,11 +51,5 @@ function removeExtraField(): void
  */
 function removePluginTables(): void
 {
-    $queries = [];
-    $queries[] = "DROP TABLE IF EXISTS plugin_migrationmoodle_item";
-    $queries[] = "DROP TABLE IF EXISTS plugin_migrationmoodle_task";
-
-    foreach ($queries as $query) {
-        Database::query($query);
-    }
+    MigrationMoodlePlugin::create()->dropInternalTables();
 }

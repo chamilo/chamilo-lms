@@ -346,6 +346,10 @@ $result = [];
 switch ($scenario) {
     case 'cleanup':
         dropTables($connection, PLUGIN_TABLES);
+        foreach (installerPlugins() as $installer) {
+            dropTables($connection, $installer['tables']);
+        }
+        dropTables($connection, ['plugin_oel_tools_logs']);
 
         break;
 
@@ -879,6 +883,25 @@ switch ($scenario) {
         $result['existing'] = learning_calendar_table_exists('learning_calendar');
         $result['missing'] = learning_calendar_table_exists('learning_calendar_events');
         dropTables($connection, ['learning_calendar']);
+
+        break;
+
+    case 'migration_moodle_scripts':
+        // createPluginTables() of install.php and removePluginTables() of uninstall.php, taken as written in the scripts (the
+        // scripts themselves start with the extra field of the plugin, which is none of the schema work).
+        plugin('MigrationMoodle/src/MigrationMoodlePlugin.php');
+        dropTables($connection, ['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task']);
+        foreach (['install.php' => 'createPluginTables', 'uninstall.php' => 'removePluginTables'] as $script => $function) {
+            $source = (string) file_get_contents(api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/'.$script);
+            preg_match('/function '.$function.'\(\): void\n\{.*?\n\}\n/s', $source, $match);
+            eval($match[0]);
+        }
+        $names = static fn (): array => array_values(array_filter(['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'], static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
+        createPluginTables();
+        $result['afterInstall'] = $names();
+        $result['foreignKeys'] = snapshot($connection, 'plugin_migrationmoodle_item')['foreignKeys'];
+        removePluginTables();
+        $result['afterUninstall'] = $names();
 
         break;
 

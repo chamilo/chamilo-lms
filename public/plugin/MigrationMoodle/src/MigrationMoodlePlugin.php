@@ -4,6 +4,9 @@
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\ForeignKeyConstraint;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
 
 /**
  * Class MigrationMoodlePlugin.
@@ -276,52 +279,83 @@ class MigrationMoodlePlugin extends Plugin
             return;
         }
 
-        Database::query(
-            "CREATE TABLE IF NOT EXISTS plugin_migrationmoodle_task (
-                id INT AUTO_INCREMENT NOT NULL,
-                name VARCHAR(255) NOT NULL,
-                PRIMARY KEY(id)
-            ) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB"
-        );
-
-        Database::query(
-            "CREATE TABLE IF NOT EXISTS plugin_migrationmoodle_item (
-                id INT AUTO_INCREMENT NOT NULL,
-                task_id INT NOT NULL,
-                hash VARCHAR(255) NOT NULL,
-                extracted_id INT NOT NULL,
-                loaded_id INT NOT NULL,
-                INDEX IDX_HASH (hash),
-                INDEX IDX_EXTRACTED_LOADED (extracted_id, loaded_id),
-                INDEX IDX_LOADED (loaded_id),
-                INDEX IDX_TASK (task_id),
-                PRIMARY KEY(id)
-            ) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB"
-        );
-
-        if (!$this->migrationMoodleForeignKeyExists()) {
-            Database::query(
-                "ALTER TABLE plugin_migrationmoodle_item
-                    ADD CONSTRAINT FK_TASK
-                    FOREIGN KEY (task_id)
-                    REFERENCES plugin_migrationmoodle_task (id)
-                    ON DELETE CASCADE"
-            );
-        }
+        $this->installInternalTables();
 
         $ensured = true;
     }
 
+    /**
+     * Create the tables of the plugin that are missing, and the foreign key of the items to their task.
+     */
+    public function installInternalTables(): void
+    {
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+
+        if (!$schemaManager->tablesExist(['plugin_migrationmoodle_task'])) {
+            $task = new Table('plugin_migrationmoodle_task');
+            $task->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+            $task->addColumn('name', Types::STRING, ['length' => 255]);
+            $task->setPrimaryKey(['id']);
+            $this->setTableOptions($task);
+            $schemaManager->createTable($task);
+        }
+
+        if (!$schemaManager->tablesExist(['plugin_migrationmoodle_item'])) {
+            $item = new Table('plugin_migrationmoodle_item');
+            $item->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+            $item->addColumn('task_id', Types::INTEGER);
+            $item->addColumn('hash', Types::STRING, ['length' => 255]);
+            $item->addColumn('extracted_id', Types::INTEGER);
+            $item->addColumn('loaded_id', Types::INTEGER);
+            $item->addIndex(['hash'], 'IDX_HASH');
+            $item->addIndex(['extracted_id', 'loaded_id'], 'IDX_EXTRACTED_LOADED');
+            $item->addIndex(['loaded_id'], 'IDX_LOADED');
+            $item->addIndex(['task_id'], 'IDX_TASK');
+            $item->setPrimaryKey(['id']);
+            $this->setTableOptions($item);
+            $schemaManager->createTable($item);
+        }
+
+        if (!$this->migrationMoodleForeignKeyExists()) {
+            $schemaManager->createForeignKey(
+                new ForeignKeyConstraint(['task_id'], 'plugin_migrationmoodle_task', ['id'], 'FK_TASK', ['onDelete' => 'CASCADE']),
+                'plugin_migrationmoodle_item'
+            );
+        }
+    }
+
+    /**
+     * Drop the tables of the plugin (the items first: they reference the tasks).
+     */
+    public function dropInternalTables(): void
+    {
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+
+        foreach (['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'] as $table) {
+            if ($schemaManager->tablesExist([$table])) {
+                $schemaManager->dropTable($table);
+            }
+        }
+    }
+
+    private function setTableOptions(Table $table): void
+    {
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8');
+        $table->addOption('collate', 'utf8_unicode_ci');
+    }
+
     private function migrationMoodleForeignKeyExists(): bool
     {
-        $sql = "SELECT COUNT(*) AS total
-                FROM information_schema.KEY_COLUMN_USAGE
-                WHERE TABLE_SCHEMA = DATABASE()
-                  AND TABLE_NAME = 'plugin_migrationmoodle_item'
-                  AND CONSTRAINT_NAME = 'FK_TASK'";
-        $row = Database::fetch_assoc(Database::query($sql));
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
 
-        return !empty($row) && (int) $row['total'] > 0;
+        foreach ($schemaManager->introspectTable('plugin_migrationmoodle_item')->getForeignKeys() as $foreignKey) {
+            if ('FK_TASK' === $foreignKey->getName()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

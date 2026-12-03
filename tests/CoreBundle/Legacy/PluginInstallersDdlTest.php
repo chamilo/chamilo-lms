@@ -111,6 +111,15 @@ final class PluginInstallersDdlTest extends TestCase
         $this->assertSame($golden['log'], $result['log']);
     }
 
+    public function testMigrationMoodleInstallAndUninstallScriptsCreateAndDropTheTables(): void
+    {
+        $result = self::runDdlScenario('migration_moodle_scripts');
+
+        $this->assertSame(['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'], $result['afterInstall']);
+        $this->assertSame(["FK_TASK (task_id) -> plugin_migrationmoodle_task (id) onDelete='CASCADE'"], $result['foreignKeys']);
+        $this->assertSame([], $result['afterUninstall']);
+    }
+
     public function testGradingElectronicReadsTheColumnNamesOfATable(): void
     {
         $result = self::runDdlScenario('grading_electronic_columns');

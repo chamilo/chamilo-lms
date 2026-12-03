@@ -44318,3 +44318,21 @@ msgstr ""
 
 msgid "Enter a valid GeoGebra material URL."
 msgstr ""
+
+msgid "Scratch example project"
+msgstr ""
+
+msgid "Scratch project"
+msgstr ""
+
+msgid "Preview Scratch project"
+msgstr ""
+
+msgid "Open in Scratch"
+msgstr ""
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr ""
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr ""

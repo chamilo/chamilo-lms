@@ -154,6 +154,11 @@
               :full-page="false"
               :title="t('Enrich question')"
             />
+            <ScratchProjectPreview
+              v-if="isOpenQuestion"
+              :url="scratchExampleUrl"
+              example
+            />
 
             <div class="grid gap-4 md:grid-cols-3">
               <BaseSelect
@@ -333,6 +338,16 @@
         />
         <p class="self-end pb-2 text-sm text-gray-70 md:col-span-2">
           {{ manualCorrectionHelpText }}
+        </p>
+        <p
+          v-if="isOpenQuestion"
+          class="text-sm text-gray-70 md:col-span-3"
+        >
+          {{
+            t(
+              "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL.",
+            )
+          }}
         </p>
       </section>
 
@@ -1978,6 +1993,8 @@ import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -2233,6 +2250,7 @@ const showUniqueAnswerAdaptiveScenario = computed(() => isUniqueAnswer.value && 
 const isHotspotCombinationQuestion = computed(() => HOT_SPOT_COMBINATION === Number(form.type))
 const isCalculatedAnswerQuestion = computed(() => CALCULATED_ANSWER === Number(form.type))
 const isOpenQuestion = computed(() => FREE_ANSWER === Number(form.type))
+const scratchExampleUrl = computed(() => (isOpenQuestion.value ? findScratchExampleUrl(form.description) : null))
 const isOralExpressionQuestion = computed(() => ORAL_EXPRESSION === Number(form.type))
 const isUploadAnswerQuestion = computed(() => UPLOAD_ANSWER === Number(form.type))
 const isOnlyofficeQuestion = computed(() => ANSWER_IN_OFFICE_DOC === Number(form.type))

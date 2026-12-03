@@ -438,6 +438,11 @@
                 dir="auto"
                 v-html="displayTranslatedHtml(question.description)"
               />
+              <ScratchProjectPreview
+                v-if="scratchExampleUrls[question.id]"
+                :url="scratchExampleUrls[question.id]"
+                example
+              />
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <BaseButton
@@ -954,10 +959,20 @@
               v-else-if="isOpenQuestion(question)"
               class="space-y-2"
             >
+              <p
+                v-if="scratchExampleUrls[question.id]"
+                class="text-sm text-gray-700"
+              >
+                {{ t("Share your project on Scratch and paste its public project URL as your answer.") }}
+              </p>
               <textarea
                 v-model="answers[question.id].text"
                 class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
                 :name="`question_${question.id}_text`"
+              />
+              <ScratchProjectPreview
+                v-if="scratchExampleUrls[question.id]"
+                :url="answers[question.id].text"
               />
             </div>
 
@@ -2017,6 +2032,8 @@ import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import AudioRecorder from "../../components/AudioRecorder.vue"
 import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
 import ExerciseFillBlanksRuntime from "./components/ExerciseFillBlanksRuntime.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import exerciseService from "../../services/exerciseService"
 import { markInlineTextImages } from "../../utils/inlineTextImages"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
@@ -2167,6 +2184,13 @@ const visibleQuestions = computed(() => {
   return question ? [question] : []
 })
 
+const scratchExampleUrls = computed(() =>
+  Object.fromEntries(
+    visibleQuestions.value
+      .filter(isOpenQuestion)
+      .map((question) => [question.id, findScratchExampleUrl(displayTranslatedHtml(question.description))]),
+  ),
+)
 const visibleQuestionTotal = computed(() => answerableQuestions.value.length)
 const isVisibleReadingInProgress = computed(() =>
   visibleQuestions.value.some((question) => isReadingQuestion(question) && !isReadingComplete(question)),

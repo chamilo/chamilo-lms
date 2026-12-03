@@ -2,6 +2,9 @@
 
 /* For licensing terms, see /license.txt */
 
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 /**
  * Redirection plugin.
  *
@@ -171,23 +174,31 @@ class RedirectionPlugin extends Plugin
 
     public function install(): void
     {
-        $table = Database::get_main_table('plugin_redirection');
+        $tableName = Database::get_main_table('plugin_redirection');
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$tableName])) {
+            return;
+        }
 
-        $sql = "CREATE TABLE IF NOT EXISTS $table (
-            id INT unsigned NOT NULL auto_increment PRIMARY KEY,
-            user_id INT unsigned NOT NULL DEFAULT 0,
-            url VARCHAR(2048) NOT NULL DEFAULT '',
-            UNIQUE KEY user_id (user_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
-
-        Database::query($sql);
+        $table = new Table($tableName);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('user_id', Types::INTEGER, ['unsigned' => true, 'default' => 0]);
+        $table->addColumn('url', Types::STRING, ['length' => 2048, 'default' => '']);
+        $table->setPrimaryKey(['id']);
+        $table->addUniqueIndex(['user_id'], 'user_id');
+        $table->addOption('engine', 'InnoDB');
+        // The collation is the server's default for the character set, as it was before.
+        $table->addOption('charset', 'utf8mb4');
+        $schemaManager->createTable($table);
     }
 
     public function uninstall(): void
     {
-        $table = Database::get_main_table('plugin_redirection');
-
-        Database::query("DROP TABLE IF EXISTS $table");
+        $tableName = Database::get_main_table('plugin_redirection');
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$tableName])) {
+            $schemaManager->dropTable($tableName);
+        }
     }
 
     public static function isAllowedRedirectUrl(string $url): bool

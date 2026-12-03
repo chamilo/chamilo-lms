@@ -5572,3 +5572,61 @@ When("I navigate {string} in the video learning path", async ({ page }, directio
     await expect(page.locator("video.lp-runtime-video, video.lp-impress-frame")).toBeVisible()
   }
 })
+
+// Scratch previews are opt-in and the external project host is not a CI dependency.
+// Override only these two client configuration values for this browser, not the database.
+Given("Scratch previews in this browser have HTML {string} and iframe {string}", async ({ page }, html: string, iframe: string) => {
+  await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
+    const response = await route.fetch()
+    if (!response.ok()) {
+      await route.fulfill({ response })
+      return
+    }
+    const data = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...data,
+        settings: {
+          ...data.settings,
+          "editor.enabled_insertHtml": html,
+          "editor.enable_iframe_inclusion": iframe,
+        },
+      },
+    })
+  })
+  await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
+    await route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+    })
+  })
+})
+
+Then("the Scratch {string} preview should open project {string}", async ({ page }, kind: string, id: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  const frame = preview.locator("iframe")
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toHaveAttribute(
+    "href",
+    `https://scratch.mit.edu/projects/${id}/`,
+  )
+  await expect(frame).toHaveCount(0)
+  await preview.getByRole("button", { name: "Preview Scratch project", exact: true }).click()
+  await expect(frame).toHaveAttribute("src", `https://scratch.mit.edu/projects/${id}/embed`)
+  await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin")
+  await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer")
+  const run = preview.frameLocator("iframe").getByRole("button", { name: "Run project" })
+  await run.click()
+  await expect(preview.frameLocator("iframe").getByRole("button", { name: "Project running" })).toBeVisible()
+  await preview.getByRole("button", { name: "Hide preview", exact: true }).click()
+  await expect(frame).toHaveCount(0)
+})
+
+Then("the Scratch {string} preview should be unavailable", async ({ page }, kind: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toBeVisible()
+  await expect(preview.getByRole("button", { name: "Preview Scratch project", exact: true })).toHaveCount(0)
+  await expect(preview.locator("iframe")).toHaveCount(0)
+})

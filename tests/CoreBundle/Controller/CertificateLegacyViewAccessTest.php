@@ -86,12 +86,11 @@ final class CertificateLegacyViewAccessTest extends WebTestCase
         $this->assertStringContainsString(self::SECRET, (string) $this->client->getResponse()->getContent());
     }
 
-    public function testArchivedCertificateIsOnlyShownToItsOwner(): void
+    public function testArchivedCertificateIsOnlyShownToItsOwnerAndAdmins(): void
     {
         $owner = $this->createUser('legacy_cert_owner_d');
         // An id without a current certificate: only the archived HTML remains.
-        $certificateId = 2000000000 + random_int(0, 100000000);
-        $this->insertLegacyReference($certificateId, (int) $owner->getId(), '<html><body>'.self::SECRET.'</body></html>');
+        $certificateId = $this->insertArchivedCertificate($owner, null);
 
         $this->client->request('GET', self::URL, ['id' => $certificateId]);
         $this->assertResponseStatusCodeSame(403);
@@ -104,12 +103,44 @@ final class CertificateLegacyViewAccessTest extends WebTestCase
         $this->client->request('GET', self::URL, ['id' => $certificateId]);
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString(self::SECRET, (string) $this->client->getResponse()->getContent());
+
+        $this->client->loginUser($this->createUser('legacy_cert_admin_d', '', '', 'ROLE_ADMIN'));
+        $this->client->request('GET', self::URL, ['id' => $certificateId]);
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString(self::SECRET, (string) $this->client->getResponse()->getContent());
     }
 
-    private function createCertificate(User $owner): GradebookCertificate
+    public function testArchivedCertificateFollowsTheCourseRulesOf111(): void
     {
-        $em = $this->getEntityManager();
+        // As in 1.11.x, an archived certificate has no publish flag: public certificates
+        // of the course are open to anonymous visitors, but a logged-in learner who is
+        // not the owner still needs to manage the course.
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('certificate.allow_public_certificates', 'true')
+        ;
+        $category = $this->createCategory();
+        // Subscribe before the first request: the client then reboots the kernel and the
+        // course no longer belongs to the current entity manager.
+        $teacher = $this->createUser('legacy_cert_teacher_f');
+        $category->getCourse()->addUserAsTeacher($teacher);
+        $this->getEntityManager()->flush();
+        $certificateId = $this->insertArchivedCertificate($this->createUser('legacy_cert_owner_f'), $category);
 
+        $this->client->request('GET', self::URL, ['id' => $certificateId]);
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString(self::SECRET, (string) $this->client->getResponse()->getContent());
+
+        $this->client->loginUser($this->createUser('legacy_cert_other_f'));
+        $this->client->request('GET', self::URL, ['id' => $certificateId]);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->client->loginUser($teacher);
+        $this->client->request('GET', self::URL, ['id' => $certificateId]);
+        $this->assertResponseIsSuccessful();
+    }
+
+    private function createCategory(): GradebookCategory
+    {
         $category = (new GradebookCategory())
             ->setTitle('Legacy certificate')
             ->setCourse($this->createCourse('Legacy certificate '.uniqid()))
@@ -118,8 +149,28 @@ final class CertificateLegacyViewAccessTest extends WebTestCase
             ->setLocked(0)
             ->setGenerateCertificates(true)
         ;
-        $em->persist($category);
-        $em->flush();
+        $this->getEntityManager()->persist($category);
+        $this->getEntityManager()->flush();
+
+        return $category;
+    }
+
+    private function insertArchivedCertificate(User $owner, ?GradebookCategory $category): int
+    {
+        $certificateId = 2000000000 + random_int(0, 100000000);
+        $this->insertLegacyReference(
+            $certificateId,
+            (int) $owner->getId(),
+            '<html><body>'.self::SECRET.'</body></html>',
+            $category?->getId(),
+        );
+
+        return $certificateId;
+    }
+
+    private function createCertificate(User $owner): GradebookCertificate
+    {
+        $category = $this->createCategory();
 
         // The resource listener takes the creator of the certificate file from the token.
         $tokenStorage = self::getContainer()->get('security.token_storage');
@@ -138,12 +189,12 @@ final class CertificateLegacyViewAccessTest extends WebTestCase
         return $certificate;
     }
 
-    private function insertLegacyReference(int $certificateId, int $userId, ?string $html): void
+    private function insertLegacyReference(int $certificateId, int $userId, ?string $html, ?int $categoryId = null): void
     {
         $this->getEntityManager()->getConnection()->insert('gradebook_certificate_legacy_reference', [
             'certificate_id' => $certificateId,
             'legacy_user_id' => $userId,
-            'cat_id' => null,
+            'cat_id' => $categoryId,
             'score_certificate' => 100,
             'created_at' => (new DateTime())->format('Y-m-d H:i:s'),
             'path_certificate' => null,

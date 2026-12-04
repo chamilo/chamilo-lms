@@ -4018,6 +4018,51 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Analyses all resources in one or many courses and pre-trains the AI model to answer any question on this or these courses (make sure content can be shared with the configured AI services).',
                 ],
                 [
+                    'name' => 'student_success_self_service',
+                    'title' => 'Enable learner self-service analysis',
+                    'comment' => 'Allow learners to request aggregate study advice when explicitly enabled in their course.',
+                ],
+                [
+                    'name' => 'student_success_self_service_max_requests',
+                    'title' => 'Maximum learner analyses',
+                    'comment' => 'Completed analyses per learner and course context per quota period. Zero means unlimited.',
+                ],
+                [
+                    'name' => 'student_success_self_service_period',
+                    'title' => 'Learner analysis quota period',
+                    'comment' => 'Calendar day, week or month.',
+                ],
+                [
+                    'name' => 'student_success_self_service_cooldown_minutes',
+                    'title' => 'Learner analysis cooldown minutes',
+                    'comment' => 'Minimum elapsed minutes between completed analyses.',
+                ],
+                [
+                    'name' => 'student_success_self_service_monthly_token_budget',
+                    'title' => 'Learner analysis monthly token budget',
+                    'comment' => 'Optional per-portal token budget. Usage may be estimated. Zero means unlimited.',
+                ],
+                [
+                    'name' => 'student_success_self_service_young_learner_mode',
+                    'title' => 'Learner analysis audience',
+                    'comment' => 'Use a young learner prompt automatically, always or never.',
+                ],
+                [
+                    'name' => 'student_success_self_service_young_learner_age',
+                    'title' => 'Learner analysis age threshold',
+                    'comment' => 'Young learner age threshold, between 1 and 18.',
+                ],
+                [
+                    'name' => 'student_success_self_service_share_with_teachers',
+                    'title' => 'Share learner analyses with teachers',
+                    'comment' => 'Allow teachers to read learner-requested analyses. Disabled by default for privacy.',
+                ],
+                [
+                    'name' => 'student_success_self_service_retention_days',
+                    'title' => 'Learner analysis retention days',
+                    'comment' => 'Days to retain analysis content. Zero means keep until deleted.',
+                ],
+                [
                     'name' => 'toolbox',
                     'title' => 'AI Toolbox',
                     'comment' => 'Allows teachers to create and version AI-assisted educational applications inside courses.',

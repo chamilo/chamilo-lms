@@ -36,6 +36,7 @@ import wiki from "./wiki"
 import courseProgress from "./courseProgress"
 import courseSettings from "./courseSettings"
 import courseReporting from "./courseReporting"
+import studentSuccess from "./studentSuccess"
 import globalReporting from "./globalReporting"
 import courseUser from "./courseUser"
 import courseSession from "./courseSession"
@@ -601,6 +602,7 @@ const router = createRouter({
     courseProgress,
     courseSettings,
     courseReporting,
+    studentSuccess,
     globalReporting,
     courseUser,
     courseSession,

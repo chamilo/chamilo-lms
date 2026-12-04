@@ -44474,3 +44474,198 @@ msgstr ""
 
 msgid "You are not allowed to access this course tool."
 msgstr ""
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr ""
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr ""
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "Analyse my progress"
+msgstr ""
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr ""
+
+msgid "Analysis content is retained until you delete it."
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Calendar day, week or month."
+msgstr ""
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr ""
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr ""
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr ""
+
+msgid "Delete all my analyses"
+msgstr ""
+
+msgid "Enable learner self-service analysis"
+msgstr ""
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr ""
+
+msgid "Estimated requests"
+msgstr ""
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr ""
+
+msgid "High priority"
+msgstr ""
+
+msgid "I understand"
+msgstr ""
+
+msgid "Learner analysis age threshold"
+msgstr ""
+
+msgid "Learner analysis audience"
+msgstr ""
+
+msgid "Learner analysis cooldown minutes"
+msgstr ""
+
+msgid "Learner analysis monthly token budget"
+msgstr ""
+
+msgid "Learner analysis quota period"
+msgstr ""
+
+msgid "Learner analysis retention days"
+msgstr ""
+
+msgid "Learner analysis usage"
+msgstr ""
+
+msgid "Learner-requested analyses"
+msgstr ""
+
+msgid "Looking at your results…"
+msgstr ""
+
+msgid "Low priority"
+msgstr ""
+
+msgid "Maximum learner analyses"
+msgstr ""
+
+msgid "Medium priority"
+msgstr ""
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr ""
+
+msgid "My learning coach"
+msgstr ""
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr ""
+
+msgid "Personal analyses are not enabled in this course."
+msgstr ""
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr ""
+
+msgid "Please accept the current privacy notice first."
+msgstr ""
+
+msgid "Prepare this course for learner analyses"
+msgstr ""
+
+msgid "Privacy notice"
+msgstr ""
+
+msgid "Quota period ends: %s"
+msgstr ""
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr ""
+
+msgid "Share learner analyses with teachers"
+msgstr ""
+
+msgid "Study tips"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr ""
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr ""
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr ""
+
+msgid "This course is prepared for learner analyses."
+msgstr ""
+
+msgid "Tokens"
+msgstr ""
+
+msgid "Too many results. Select a shorter date range."
+msgstr ""
+
+msgid "Topics to reinforce"
+msgstr ""
+
+msgid "Try again from %s"
+msgstr ""
+
+msgid "Unlimited analyses"
+msgstr ""
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr ""
+
+msgid "What you're doing well"
+msgstr ""
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr ""
+
+msgid "You have used all your analyses for this period."
+msgstr ""
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr ""
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr ""
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr ""
+
+msgid "Your analysis is already being prepared…"
+msgstr ""
+
+msgid "Your next steps"
+msgstr ""
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr ""
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr ""
+
+msgid "%s analyses remaining out of %s"
+msgstr ""

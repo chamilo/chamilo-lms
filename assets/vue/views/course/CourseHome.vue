@@ -84,6 +84,13 @@
         }}
       </p>
 
+      <LearnerCoachEntry
+        v-if="isAiCourseAnalyzerEnabled && courseSettingsStore.isSettingEnabled('student_success_self_service', 'ai_helpers')"
+        :course-id="Number(course.id)"
+        :session-id="Number(session?.id || 0)"
+        :teacher="isAllowedToEdit"
+      />
+
       <CourseThematicProgress />
 
       <div
@@ -342,6 +349,7 @@ import {
   resolveIntroductionLayout,
 } from "../../utils/introductionPosition"
 import CourseThematicProgress from "../../components/course/CourseThematicProgress.vue"
+import LearnerCoachEntry from "../../components/studentSuccess/LearnerCoachEntry.vue"
 import PluginRegion from "../../components/layout/PluginRegion.vue"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 

@@ -69,6 +69,17 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminLearnerCoachUsage",
+      path: "ai/student-success-usage",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Learner analysis usage",
+        breadcrumbParents: sectionCrumbs("tracking"),
+      },
+      component: () => import("../views/studentSuccess/LearnerCoachUsageView.vue"),
+    },
+    {
       name: "AdminAntivirusScans",
       path: "antivirus-scans",
       meta: {

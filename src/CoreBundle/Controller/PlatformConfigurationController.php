@@ -238,6 +238,7 @@ class PlatformConfigurationController extends AbstractController
                 'lp.hide_scorm_export_link',
                 'ai_helpers.enable_ai_helpers',
                 'ai_helpers.course_analyser',
+                'ai_helpers.student_success_self_service',
                 'lp.hide_scorm_pdf_link',
                 'display.table_default_row',
                 'display.table_row_list',
@@ -371,6 +372,7 @@ class PlatformConfigurationController extends AbstractController
             'glossary_terms_generator',
             'video_generator',
             'course_analyser',
+            'student_success_self_service',
         ];
 
         $settingsByCategory = [

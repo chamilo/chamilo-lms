@@ -968,6 +968,7 @@ final class UserMergeHelper
             ['table' => 'ticket_ticket', 'field' => 'sys_insert_user_id'],
             ['table' => 'ticket_ticket', 'field' => 'sys_lastedit_user_id'],
             ['table' => 'ai_requests', 'field' => 'user_id'],
+            ['table' => 'student_success_learner_analysis', 'field' => 'user_id'],
             ['table' => 'welfare_report', 'field' => 'target_user_id'],
         ];
     }
@@ -1010,6 +1011,7 @@ final class UserMergeHelper
         return [
             ['table' => 'notification', 'field' => 'dest_user_id'],
             ['table' => 'message_tag', 'field' => 'user_id'],
+            ['table' => 'student_success_learner_notice', 'field' => 'user_id'],
         ];
     }
 

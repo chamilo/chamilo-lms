@@ -284,6 +284,11 @@ class ResourceNodeVoter extends Voter
             // the submission belongs to. Neither is good enough to hand over somebody
             // else's work, so membership of the submission's own course is required.
             if (self::VIEW === $attribute) {
+                $submission = $this->findStudentSubmission($resourceNode, $resourceTypeTitle);
+                if (null !== $submission) {
+                    return $this->canViewOthersSubmission($submission, $user);
+                }
+
                 return $this->resourceAccessResolver->belongsToResourceCourse($resourceNode, $user);
             }
 
@@ -912,6 +917,61 @@ class ResourceNodeVoter extends Voter
         $user = $token->getUser();
 
         return StudentPublicationCommentVisibilityHelper::canSeeComment($comment, $user instanceof User ? $user : null);
+    }
+
+    /**
+     * The learner submission a student publication node, its correction or its comment belongs
+     * to; null for an assignment.
+     */
+    private function findStudentSubmission(ResourceNode $resourceNode, string $resourceTypeTitle): ?CStudentPublication
+    {
+        $publicationRepo = $this->entityManager->getRepository(CStudentPublication::class);
+        $publication = match ($resourceTypeTitle) {
+            'student_publications' => $publicationRepo->findOneBy(['resourceNode' => $resourceNode]),
+            'student_publications_corrections' => null !== $resourceNode->getParent()
+                ? $publicationRepo->findOneBy(['resourceNode' => $resourceNode->getParent()])
+                : null,
+            'student_publications_comments' => $this->entityManager
+                ->getRepository(CStudentPublicationComment::class)
+                ->findOneBy(['resourceNode' => $resourceNode])
+                ?->getPublication(),
+            default => null,
+        };
+
+        if ($publication instanceof CStudentPublication && 'file' === $publication->getFiletype()) {
+            return $publication;
+        }
+
+        return null;
+    }
+
+    /**
+     * Someone else's submission is for the people who correct it. Another learner only reads it
+     * when its course shows new submissions to everybody (show_score 0) and it was accepted and
+     * published, as getFile() in work.lib.php does.
+     */
+    private function canViewOthersSubmission(CStudentPublication $submission, User $user): bool
+    {
+        if (StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user)) {
+            return true;
+        }
+
+        if (true !== $submission->getAccepted()) {
+            return false;
+        }
+
+        foreach ($submission->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            $course = $link->getCourse();
+            if ($course instanceof Course
+                && 0 === (int) $course->getShowScore()
+                && $link->isPublished()
+                && $this->resourceAccessResolver->belongsToLink($link, $user)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function canViewOwnStudentPublicationRelatedResource(ResourceNode $resourceNode, TokenInterface $token): bool

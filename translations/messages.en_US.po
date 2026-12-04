@@ -14390,6 +14390,9 @@ msgstr "Your server must provide the following libraries to enable all features 
 msgid "PHP version"
 msgstr "PHP version"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (how PHP is run by the web server)"
+
 msgid "Support"
 msgstr "Support"
 
@@ -30134,6 +30137,12 @@ msgstr "Send access details to user by email"
 msgid "Course sent to"
 msgstr "Course sent to"
 
+msgid "Resend invitation"
+msgstr "Resend invitation"
+
+msgid "Invitation resent to"
+msgstr "Invitation resent to"
+
 msgid "An error occurred while sending the course."
 msgstr "An error occurred while sending the course."
 
@@ -44245,3 +44254,444 @@ msgstr "Certificate not issued"
 
 msgid "Either condition"
 msgstr "Either condition"
+
+msgid "Question and answer forum"
+msgstr "Question and answer forum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Other replies unlock 30 minutes after your first answer."
+
+msgid "Available at"
+msgstr "Available at"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Answer the question first. Other replies unlock after 30 minutes."
+
+msgid "The question and answer editing window has ended."
+msgstr "The question and answer editing window has ended."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+
+msgid "Generate audio narration for each page"
+msgstr "Generate audio narration for each page"
+
+msgid "Audio provider"
+msgstr "Audio provider"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Select an audio provider and a maximum of five pages."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-generated narration"
+
+msgid "Select words"
+msgstr "Select words"
+
+msgid "Not marked"
+msgstr "Not marked"
+
+msgid "Word groups"
+msgstr "Word groups"
+
+msgid "Text to classify"
+msgstr "Text to classify"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Choose a group, then select words. Select a marked word again to clear it."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Enter one group per line and a plain text passage. Changing either clears the word selections."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+
+msgid "Identify and classify words in a text."
+msgstr "Identify and classify words in a text."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Edit this word selection question using the modern exercise editor."
+
+msgid "Insert GeoGebra"
+msgstr "Insert GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra material URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Enter a valid GeoGebra material URL."
+
+msgid "Scratch example project"
+msgstr "Scratch example project"
+
+msgid "Scratch project"
+msgstr "Scratch project"
+
+msgid "Preview Scratch project"
+msgstr "Preview Scratch project"
+
+msgid "Open in Scratch"
+msgstr "Open in Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Share your project on Scratch and paste its public project URL as your answer."
+
+msgid "Alternative formats"
+msgstr "Alternative formats"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Upload another version of this media file. The original file will be kept."
+
+msgid "Format label"
+msgstr "Format label"
+
+msgid "Upload format"
+msgstr "Upload format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Remove the alternative formats before replacing the original file."
+
+msgid "Require password change after administrator reset"
+msgstr "Require password change after administrator reset"
+
+msgid "Temporary password validity (hours)"
+msgstr "Temporary password validity (hours)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "This temporary password has expired. Contact an administrator or request a password reset."
+
+msgid "Password change required."
+msgstr "Password change required."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Choose a password different from your temporary password."
+
+msgid "Change your temporary password before continuing."
+msgstr "Change your temporary password before continuing."
+
+msgid "Require 2FA for these roles"
+msgstr "Require 2FA for these roles"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Invalid JSON for required 2FA roles."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Required 2FA configuration must contain roles and only supported keys."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Invalid required 2FA roles or option types."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Invalid or duplicate required 2FA role."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Invalid required 2FA exemption."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Enable 2FA must be turned on to require it for roles."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Your role requires two-factor authentication."
+
+msgid "Regenerate recovery codes"
+msgstr "Regenerate recovery codes"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Too many authentication attempts. Try again later."
+
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Save these recovery codes in a safe place. Each code can be used only once."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Your role requires two-factor authentication. Set it up to continue."
+
+msgid "QR code for your authenticator app"
+msgstr "QR code for your authenticator app"
+
+msgid "Manual setup key"
+msgstr "Manual setup key"
+
+msgid "Set up two-factor authentication before"
+msgstr "Set up two-factor authentication before"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Regenerating recovery codes invalidates all previous recovery codes."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Enter an authentication code or a recovery code."
+
+msgid "Authentication code"
+msgstr "Authentication code"
+
+msgid "Remind me later"
+msgstr "Remind me later"
+
+msgid "Reset 2FA"
+msgstr "Reset 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Two-factor authentication has been reset."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+
+msgid "Require re-enrolment"
+msgstr "Require re-enrolment"
+
+msgid "Authentication code or recovery code"
+msgstr "Authentication code or recovery code"
+
+msgid "Set up two-factor authentication"
+msgstr "Set up two-factor authentication"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Users matching the new role policy will be asked to set up two-factor authentication."
+
+msgid "Course tool access rules"
+msgstr "Course tool access rules"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+
+msgid "Invalid course tool access rules."
+msgstr "Invalid course tool access rules."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Use an existing course and a private administrator-managed tool access field of the correct type."
+
+msgid "You are not allowed to access this course tool."
+msgstr "You are not allowed to access this course tool."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Allow learners to request aggregate study advice when explicitly enabled in their course."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Allow learners to request their own Student Success analysis"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+
+msgid "Always"
+msgstr "Always"
+
+msgid "Analyse my progress"
+msgstr "Analyse my progress"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analysis content is retained for %s days when scheduled cleanup is enabled."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analysis content is retained until you delete it."
+
+msgid "Automatic"
+msgstr "Automatic"
+
+msgid "Calendar day, week or month."
+msgstr "Calendar day, week or month."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Completed analyses per learner and course context per quota period. Zero means unlimited."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Days to retain analysis content. Zero means keep until deleted."
+
+msgid "Delete all my analyses"
+msgstr "Delete all my analyses"
+
+msgid "Enable learner self-service analysis"
+msgstr "Enable learner self-service analysis"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Enable the course analyser before learner self-service analysis."
+
+msgid "Estimated requests"
+msgstr "Estimated requests"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+
+msgid "High priority"
+msgstr "High priority"
+
+msgid "I understand"
+msgstr "I understand"
+
+msgid "Learner analysis age threshold"
+msgstr "Learner analysis age threshold"
+
+msgid "Learner analysis audience"
+msgstr "Learner analysis audience"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Learner analysis cooldown minutes"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Learner analysis monthly token budget"
+
+msgid "Learner analysis quota period"
+msgstr "Learner analysis quota period"
+
+msgid "Learner analysis retention days"
+msgstr "Learner analysis retention days"
+
+msgid "Learner analysis usage"
+msgstr "Learner analysis usage"
+
+msgid "Learner-requested analyses"
+msgstr "Learner-requested analyses"
+
+msgid "Looking at your results…"
+msgstr "Looking at your results…"
+
+msgid "Low priority"
+msgstr "Low priority"
+
+msgid "Maximum learner analyses"
+msgstr "Maximum learner analyses"
+
+msgid "Medium priority"
+msgstr "Medium priority"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimum elapsed minutes between completed analyses."
+
+msgid "My learning coach"
+msgstr "My learning coach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Personal analyses are not enabled in this course."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Personal analyses are paused while you are taking a test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Please accept the current privacy notice first."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Prepare this course for learner analyses"
+
+msgid "Privacy notice"
+msgstr "Privacy notice"
+
+msgid "Quota period ends: %s"
+msgstr "Quota period ends: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Request personal study advice based on a sample of your learning activity."
+
+msgid "Share learner analyses with teachers"
+msgstr "Share learner analyses with teachers"
+
+msgid "Study tips"
+msgstr "Study tips"
+
+msgid "Summary"
+msgstr "Summary"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "The analysis could not be completed. Please try again later."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "The analysis is not available right now. Please try again later or ask your teacher."
+
+msgid "This course is prepared for learner analyses."
+msgstr "This course is prepared for learner analyses."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Too many results. Select a shorter date range."
+
+msgid "Topics to reinforce"
+msgstr "Topics to reinforce"
+
+msgid "Try again from %s"
+msgstr "Try again from %s"
+
+msgid "Unlimited analyses"
+msgstr "Unlimited analyses"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Use a young learner prompt automatically, always or never."
+
+msgid "What you're doing well"
+msgstr "What you're doing well"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+
+msgid "You have used all your analyses for this period."
+msgstr "You have used all your analyses for this period."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "You just received an analysis. Try the suggested next steps before requesting another."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Young learner age threshold, between 1 and 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Your analyses are not shared with teachers through course reporting."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Your analysis is already being prepared…"
+
+msgid "Your next steps"
+msgstr "Your next steps"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Your teacher has not prepared this course for personal analyses yet."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Your teachers may see analyses created after you accept this notice."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyses remaining out of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Deleting messages: %s of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Messages deleted: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."

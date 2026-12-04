@@ -177,7 +177,30 @@
       v-if="thread?.repliesHiddenUntilParticipation"
       class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
     >
-      {{ t("Post your contribution to see the replies of the other participants.") }}
+      <template v-if="thread.questionAnswer && thread.questionAnswerUnlockAt">
+        <p>{{ t("Other replies unlock 30 minutes after your first answer.") }}</p>
+        <p>{{ t("Available at") }}: {{ new Date(thread.questionAnswerUnlockAt).toLocaleString() }}</p>
+        <BaseButton
+          :label="t('Refresh')"
+          icon="refresh"
+          type="primary-text"
+          size="small"
+          @click="loadPosts"
+        />
+      </template>
+      <template v-else-if="thread.questionAnswer">
+        {{ t("Answer the question first. Other replies unlock after 30 minutes.") }}
+      </template>
+      <template v-else>
+        {{ t("Post your contribution to see the replies of the other participants.") }}
+      </template>
+    </div>
+
+    <div
+      v-if="thread?.questionAnswer && thread?.questionAnswerUnlockAt && !thread?.repliesHiddenUntilParticipation"
+      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+    >
+      {{ t("The question and answer editing window has ended.") }}
     </div>
 
     <div
@@ -541,7 +564,7 @@
 
 <script setup>
 import ProgressBar from "primevue/progressbar"
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -1445,8 +1468,25 @@ async function deleteAttachment(attachment) {
   }
 }
 
+let questionAnswerTimer
+watch(
+  () => [thread.value?.repliesHiddenUntilParticipation, thread.value?.questionAnswerUnlockAt],
+  ([hidden, unlockAt]) => {
+    clearTimeout(questionAnswerTimer)
+    if (hidden && unlockAt) {
+      const remaining = new Date(unlockAt).getTime() - Date.now()
+      if (Number.isFinite(remaining)) {
+        questionAnswerTimer = setTimeout(loadPosts, Math.max(1000, remaining + 1000))
+      }
+    }
+  },
+)
+
 onMounted(loadPosts)
 
 useStudentViewRefresh(loadPosts)
-onBeforeUnmount(disconnectPostObserver)
+onBeforeUnmount(() => {
+  clearTimeout(questionAnswerTimer)
+  disconnectPostObserver()
+})
 </script>

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Doctrine\DBAL\Types\Types;
@@ -132,6 +133,13 @@ final readonly class ExerciseGlobalQuestionProvider implements ProviderInterface
                 'migratedToVue' => true,
                 'editor' => 'vue',
             ];
+            if (SelectWordsQuestion::TYPE === $type) {
+                $types[] = array_replace($types[array_key_last($types)], [
+                    'label' => SelectWordsQuestion::LABEL,
+                    'icon' => SelectWordsQuestion::ICON,
+                    'selectWords' => true,
+                ]);
+            }
             if (1 === $type) {
                 $types[] = array_replace($types[array_key_last($types)], [
                     'label' => SimpleTrueFalseQuestion::LABEL,

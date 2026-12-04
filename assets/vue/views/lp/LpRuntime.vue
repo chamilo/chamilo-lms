@@ -339,6 +339,12 @@
           v-if="!isReportingMode && runtime.audioUrl"
           class="lp-runtime-audio"
         >
+          <p
+            v-if="runtime.audioTitle?.startsWith('ai-narration-lp-')"
+            class="px-2 text-sm text-gray-50"
+          >
+            {{ t("AI-generated narration") }}
+          </p>
           <audio
             :key="`${runtime.currentItemId}-${runtime.audioUrl}`"
             :aria-label="runtime.audioTitle || t('Audio')"
@@ -562,6 +568,12 @@ import permissionService from "../../services/permissionService"
 import platformConfigService from "../../services/platformConfigService"
 import { createScormRuntimeApi } from "../../services/scormRuntimeApi"
 import { renderAiMarkdown } from "../../utils/renderAiMarkdown"
+import {
+  LP_EXERCISE_CONTEXT_PROVIDER,
+  getLpExerciseContext,
+  isInitialLpExerciseOverviewLoad,
+  sameUserRoles,
+} from "../../utils/lpExerciseEmbedding"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -605,6 +617,7 @@ const runtimeLoadedAt = ref(Date.now())
 const clockTick = ref(Date.now())
 let clockTimer = null
 let refreshTimer = null
+const loadedContentFrames = new WeakSet()
 let trackingTimer = null
 let lastBeaconAt = 0
 let runtimeSyncQueue = Promise.resolve()
@@ -1824,19 +1837,25 @@ async function loadRuntime({ recordCurrent = true } = {}) {
     const itemId = Number(route.query.item_id || 0)
     const data = await fetchRuntime(itemId)
 
-    if (!applyRuntime(data, { contentChanged: true })) {
+    const toolboxTeacherPreview = Boolean(data.isToolboxContent && data.canManage)
+    const recordItem = recordCurrent && !toolboxTeacherPreview && data.runtimeSupported && data.currentItemId > 0
+    // Opening the item may create a new LP item view and therefore change the
+    // exercise URL. Do not boot a second SPA with the provisional view id.
+    const deferExercise =
+      recordItem && getLpExerciseContext(data.contentUrl, window.location.origin)?.page === "overview"
+
+    if (!deferExercise && !applyRuntime(data, { contentChanged: true })) {
       return
     }
 
-    const toolboxTeacherPreview = Boolean(data.isToolboxContent && data.canManage)
-
-    if (recordCurrent && !toolboxTeacherPreview && data.runtimeSupported && data.currentItemId > 0) {
+    if (recordItem) {
       await lpService.openRuntimeItem(lpId.value, contextParams.value, {
         itemId: data.currentItemId,
         allowNewAttempt: false,
       })
       const refreshedData = await fetchRuntime(data.currentItemId)
       const contentChanged =
+        deferExercise ||
         Number(refreshedData.currentItemId || 0) !== Number(data.currentItemId || 0) ||
         String(refreshedData.contentUrl || "") !== String(data.contentUrl || "")
 
@@ -1900,7 +1919,15 @@ function handleIframeLoad(event) {
   bindAiLearningHelperFrame()
   scormRuntimeContext?.logLms("Content iframe load event starts", 2)
   scormRuntimeContext?.logLms("Content type is SCO; skipping auto LMSInitialize()", 2)
-  scheduleRuntimeRefresh()
+  // The native overview is read-only, and the parent has just fetched the
+  // recorded item state. Later loads, completion messages, focus, visibility
+  // changes and the tracking timer still refresh progress as before.
+  if (
+    isImpressMode.value ||
+    !isInitialLpExerciseOverviewLoad(contentFrame.value, activeContentUrl.value, window.location.origin, loadedContentFrames)
+  ) {
+    scheduleRuntimeRefresh()
+  }
 }
 
 function handleMediaLoad(event) {
@@ -2031,7 +2058,44 @@ onBeforeRouteLeave(async (to) => {
   }
 })
 
+function provideLpExerciseContext(source, url, childUser) {
+  const frame = contentFrame.value
+  const expected = getLpExerciseContext(activeContentUrl.value, window.location.origin)
+  const requested = getLpExerciseContext(url, window.location.origin)
+  const { cid, sid, gid } = contextParams.value
+
+  if (
+    !frame ||
+    frame.contentWindow !== source ||
+    !expected ||
+    expected.page !== "overview" ||
+    expected.itemViewId <= 0 ||
+    !requested ||
+    requested.href !== expected.href ||
+    frame.src !== expected.href ||
+    expected.cid !== cid ||
+    expected.sid !== sid ||
+    expected.gid !== gid ||
+    gid !== 0 ||
+    expected.lpId !== lpId.value ||
+    expected.itemId !== Number(runtime.value?.currentItemId) ||
+    isImpressMode.value ||
+    isToolboxContent.value ||
+    isCStudioContent.value ||
+    !securityStore.isAuthenticated ||
+    securityStore.sessionLost ||
+    securityStore.isLoading ||
+    securityStore.isCourseAdmin ||
+    !sameUserRoles(securityStore.user, childUser)
+  ) {
+    return null
+  }
+
+  return cidReqStore.getLoadedLpExerciseContext(cid, sid)
+}
+
 onMounted(() => {
+  window[LP_EXERCISE_CONTEXT_PROVIDER] = provideLpExerciseContext
   document.documentElement.classList.add("lp-runtime-document")
   document.body.classList.add("lp-runtime-document")
   window.addEventListener("message", handleRuntimeMessage)
@@ -2048,6 +2112,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (window[LP_EXERCISE_CONTEXT_PROVIDER] === provideLpExerciseContext) {
+    delete window[LP_EXERCISE_CONTEXT_PROVIDER]
+  }
   document.documentElement.classList.remove("lp-runtime-document")
   document.body.classList.remove("lp-runtime-document")
   window.removeEventListener("message", handleRuntimeMessage)

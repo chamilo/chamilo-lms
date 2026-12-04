@@ -438,6 +438,11 @@
                 dir="auto"
                 v-html="displayTranslatedHtml(question.description)"
               />
+              <ScratchProjectPreview
+                v-if="scratchExampleUrls[question.id]"
+                :url="scratchExampleUrls[question.id]"
+                example
+              />
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <BaseButton
@@ -664,6 +669,14 @@
                 :segments="question.fillBlanks.segments"
               />
             </div>
+
+            <ExerciseWordSelection
+              v-else-if="question.selectWords && isMatchingQuestion(question)"
+              v-model="answers[question.id].matching"
+              :words="question.matching.prompts.map((prompt) => ({ id: prompt.id, text: decodeHtml(prompt.answer) }))"
+              :groups="question.matching.options.filter((option) => !option.neutral).map((option) => ({ id: option.id, label: decodeHtml(option.answer) }))"
+              :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
+            />
 
             <div
               v-else-if="isMatchingDraggableQuestion(question)"
@@ -946,10 +959,20 @@
               v-else-if="isOpenQuestion(question)"
               class="space-y-2"
             >
+              <p
+                v-if="scratchExampleUrls[question.id]"
+                class="text-sm text-gray-700"
+              >
+                {{ t("Share your project on Scratch and paste its public project URL as your answer.") }}
+              </p>
               <textarea
                 v-model="answers[question.id].text"
                 class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
                 :name="`question_${question.id}_text`"
+              />
+              <ScratchProjectPreview
+                v-if="scratchExampleUrls[question.id]"
+                :url="answers[question.id].text"
               />
             </div>
 
@@ -1998,7 +2021,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -2007,7 +2030,10 @@ import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import AudioRecorder from "../../components/AudioRecorder.vue"
+import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
 import ExerciseFillBlanksRuntime from "./components/ExerciseFillBlanksRuntime.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import exerciseService from "../../services/exerciseService"
 import { markInlineTextImages } from "../../utils/inlineTextImages"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
@@ -2158,6 +2184,13 @@ const visibleQuestions = computed(() => {
   return question ? [question] : []
 })
 
+const scratchExampleUrls = computed(() =>
+  Object.fromEntries(
+    visibleQuestions.value
+      .filter(isOpenQuestion)
+      .map((question) => [question.id, findScratchExampleUrl(displayTranslatedHtml(question.description))]),
+  ),
+)
 const visibleQuestionTotal = computed(() => answerableQuestions.value.length)
 const isVisibleReadingInProgress = computed(() =>
   visibleQuestions.value.some((question) => isReadingQuestion(question) && !isReadingComplete(question)),
@@ -5457,7 +5490,6 @@ function scheduleRuntimeHtmlEnhancement() {
 
   nextTick(() => {
     markZoomableRuntimeImages()
-    markInlineTextImages(".exercise-runtime-html img")
     applyGlossaryTermsToRuntimeHtml()
   })
 }
@@ -5709,6 +5741,10 @@ onBeforeUnmount(() => {
 })
 
 onMounted(loadRuntime)
+
+// After every render rather than from the watchers above: a question can appear without any of them
+// changing, e.g. when the attempt starts on a test made of structural pages
+onUpdated(() => markInlineTextImages(".exercise-runtime-html img"))
 
 watch(
   () => [

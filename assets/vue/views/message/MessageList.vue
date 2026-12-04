@@ -1,6 +1,9 @@
 <template>
   <div class="message-list flex flex-col">
-    <SectionHeader :title="title">
+    <SectionHeader
+      :title="title"
+      :inert="isDeleting"
+    >
       <BaseButton
         icon="email-plus"
         only-icon
@@ -21,7 +24,8 @@
       />
 
       <BaseButton
-        :disabled="0 === selectedItems.length || isLoading"
+        :disabled="0 === selectedItems.length || isLoading || isDeleting"
+        data-testid="delete-selected-messages"
         icon="delete"
         only-icon
         type="danger"
@@ -48,19 +52,32 @@
       />
     </SectionHeader>
 
-    <div class="overflow-x-auto">
+    <p
+      v-if="isDeleting"
+      class="my-2 text-sm"
+      role="status"
+      aria-live="polite"
+    >
+      {{ t("Deleting messages: {0} of {1}", [deleteProgress.deleted, deleteProgress.total]) }}
+    </p>
+
+    <div
+      class="overflow-x-auto"
+      :inert="isDeleting"
+      :aria-busy="isDeleting"
+    >
       <BaseTable
-        ref="dtMessages"
+        :key="tableVersion"
         v-model:selected-items="selectedItems"
         :is-loading="isLoading"
         :row-class="rowClass"
-        :rows="initialRowsPerPage"
-        :sort-order="-1"
+        v-model:rows="rows"
+        v-model:sort-order="sortOrder"
+        v-model:sort-field="sortField"
         :total-items="totalItems"
         :values="items"
         data-key="@id"
         lazy
-        sort-field="sendDate"
         @page="onPage"
         @sort="sortingChanged"
       >
@@ -216,6 +233,7 @@
         <Column :header="t('Actions')">
           <template #body="slotProps">
             <BaseButton
+              :disabled="isDeleting"
               icon="delete"
               size="small"
               type="danger"
@@ -254,6 +272,7 @@ import messageRelUserService from "../../services/messagereluser"
 import { findAll as findAllMessageTags } from "../../services/messageTagService"
 import { useMessageReceiverFormatter } from "../../composables/message/messageFormatter"
 import { usePlatformConfig } from "../../store/platformConfig"
+import { deleteMailboxSelection } from "../../utils/deleteMailboxSelection"
 
 const route = useRoute()
 const router = useRouter()
@@ -321,7 +340,6 @@ const mMessageList = ref(null)
 
 const mToggleMessagesList = (event) => mMessageList.value.toggle(event)
 
-const dtMessages = ref(null)
 const initialRowsPerPage = 10
 
 const goToCompose = () => {
@@ -344,6 +362,12 @@ const selectedTag = ref(null)
 const searchText = ref("")
 
 const selectedItems = ref([])
+const isDeleting = ref(false)
+const deleteProgress = ref({ deleted: 0, total: 0 })
+const tableVersion = ref(0)
+const sortField = ref("sendDate")
+const sortOrder = ref(-1)
+let mounted = true
 
 const rowClass = (data) => {
   const myReceiver = findMyReceiver(data)
@@ -357,12 +381,17 @@ const rowClass = (data) => {
 
 let fetchPayload = {}
 
-const rows = ref(10)
+const rows = ref(initialRowsPerPage)
 
 function loadMessages(reset = true) {
   if (reset) {
+    selectedItems.value = []
     store.dispatch("message/resetList")
-    dtMessages.value.resetPage()
+    fetchPayload.page = 1
+    rows.value = fetchPayload.itemsPerPage ?? initialRowsPerPage
+    sortField.value = fetchPayload["order[title]"] ? "title" : "sendDate"
+    sortOrder.value = fetchPayload[`order[${sortField.value}]`] === "asc" ? 1 : -1
+    tableVersion.value++
   }
 
   fetchPayload.msgType = MESSAGE_TYPE_INBOX
@@ -382,7 +411,7 @@ function loadMessages(reset = true) {
     fetchPayload.search = searchText.value
   }
 
-  store.dispatch("message/fetchAll", fetchPayload)
+  return store.dispatch("message/fetchAll", { ...fetchPayload })
 }
 
 const showingInbox = ref(false)
@@ -489,50 +518,80 @@ function sortingChanged(event) {
 }
 
 function findMyReceiver(message, receiverType = showingInbox.value ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER) {
-  const receivers = [...message.receiversTo, ...message.receiversCc, ...message.receiversSender]
+  const receivers = [...(message.receiversTo ?? []), ...(message.receiversCc ?? []), ...(message.receiversSender ?? [])]
   return receivers.find(({ receiver, receiverType: type }) => {
-    const isSelf = receiver["@id"] === securityStore.user["@id"]
+    const isSelf = receiver?.["@id"] === securityStore.user["@id"]
     return isSelf && type === receiverType
   })
 }
 
-async function deleteMessage(message) {
+async function deleteMessages(messages, receiverType, multiple = false) {
+  if (isDeleting.value || isLoading.value || !mounted) {
+    return
+  }
+
+  isDeleting.value = true
+  deleteProgress.value = { deleted: 0, total: messages.length }
+
   try {
-    const myReceiver = findMyReceiver(message)
+    const result = await deleteMailboxSelection(
+      messages,
+      (message) => findMyReceiver(message, receiverType),
+      (receiver) => store.dispatch("messagereluser/del", receiver),
+      (progress) => (deleteProgress.value = progress),
+      () => mounted,
+    )
 
-    if (myReceiver) {
-      await store.dispatch("messagereluser/del", myReceiver)
+    if (!mounted) return
 
-      notification.showSuccessNotification(t("Message deleted"))
+    if (result.deleted === result.total) {
+      notification.showSuccessNotification(
+        multiple ? t("Messages deleted: {0}", [result.deleted]) : t("Message deleted"),
+      )
+    } else if (multiple) {
+      notification.showWarningNotification(
+        t("Messages deleted: {0}. Deletion not confirmed: {1}. Refresh and try again.", [
+          result.deleted,
+          result.total - result.deleted,
+        ]),
+        { persistent: true },
+      )
+    } else {
+      notification.showErrorNotification(t("Error deleting message"))
     }
+
+    selectedItems.value = []
+    // Refresh the list and unread badge once, even after a partial failure.
     await messageRelUserStore.findUnreadCount()
-    loadMessages()
-  } catch (e) {
-    notification.showErrorNotification(t("Error deleting message"))
+    if (mounted) {
+      await loadMessages()
+    }
+  } catch {
+    if (mounted) notification.showErrorNotification(t("Error deleting message"))
+  } finally {
+    isDeleting.value = false
   }
 }
 
 function showDlgConfirmDeleteSingle(dataOrItem) {
+  if (isDeleting.value || isLoading.value) return
   const item = dataOrItem.data || dataOrItem
+  const receiverType = showingInbox.value ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER
 
   requireConfirmation({
     message: t("Are you sure you want to delete {0}?", [item.title]),
-    accept: async () => {
-      await deleteMessage(item)
-    },
+    accept: () => deleteMessages([item], receiverType),
   })
 }
 
 function showDlgConfirmDeleteMultiple() {
+  if (isDeleting.value || isLoading.value || !selectedItems.value.length) return
+  const messages = [...selectedItems.value]
+  const receiverType = showingInbox.value ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER
+
   requireConfirmation({
     message: t("Are you sure you want to delete the selected items?"),
-    accept: async () => {
-      for (const message of selectedItems.value) {
-        await deleteMessage(message)
-      }
-      selectedItems.value = []
-      loadMessages()
-    },
+    accept: () => deleteMessages(messages, receiverType, true),
   })
 }
 
@@ -588,6 +647,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  mounted = false
   if (onMessageRead) {
     window.removeEventListener("message:read", onMessageRead)
   }

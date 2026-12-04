@@ -367,7 +367,8 @@ final class UserAddController extends AbstractController
             false,
             null,
             0,
-            $emailTemplate
+            $emailTemplate,
+            applyTemporaryPasswordPolicy: true
         );
 
         if (!$userId) {

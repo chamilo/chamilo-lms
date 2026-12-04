@@ -655,11 +655,11 @@ class GlossaryManager
         /** @var CGlossary $glossary */
         foreach ($glossaries as $glossary) {
             $decoration = $repo->addTitleDecoration($glossary, $course, $session);
-            $array[0] = $glossary->getTitle().$decoration;
+            $array[0] = Security::remove_XSS($glossary->getTitle()).$decoration;
             if (!$view || 'table' === $view) {
-                $array[1] = str_replace(['<p>', '</p>'], ['', '<br />'], $glossary->getDescription());
+                $array[1] = Security::remove_XSS(str_replace(['<p>', '</p>'], ['', '<br />'], $glossary->getDescription()));
             } else {
-                $array[1] = $glossary->getDescription();
+                $array[1] = Security::remove_XSS($glossary->getDescription());
             }
 
             if (isset($_GET['action']) && 'export' === $_GET['action']) {

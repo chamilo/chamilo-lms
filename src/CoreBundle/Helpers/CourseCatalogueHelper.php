@@ -105,38 +105,36 @@ readonly class CourseCatalogueHelper
 
         $currentUser = $this->userHelper->getCurrent();
 
+        // Each restriction is one AND-ed group: an orWhere() would OR it with every condition added before.
+        // Courses with an allow list are shown only to the users on it (never to anonymous users).
         $restrictedCourses = $this->getRestrictedCoursesId();
-        $allowedCoursesToCurrentUser = $this->getRestrictedCoursesId(true, $currentUser);
 
         if ($restrictedCourses) {
-            $qb
-                ->andWhere($qb->expr()->notIn('c.id', ':restricted_courses'))
-                ->setParameter('restricted_courses', $restrictedCourses)
-            ;
+            $allowedCoursesToCurrentUser = $currentUser ? $this->getRestrictedCoursesId(true, $currentUser) : [];
+            $condition = $qb->expr()->notIn('c.id', ':restricted_courses');
 
             if ($allowedCoursesToCurrentUser) {
-                $qb
-                    ->orWhere($qb->expr()->in('c.id', ':allowed_courses_to_current_user'))
-                    ->setParameter('allowed_courses_to_current_user', $allowedCoursesToCurrentUser)
-                ;
+                $condition = $qb->expr()->orX(
+                    $condition,
+                    $qb->expr()->in('c.id', ':allowed_courses_to_current_user')
+                );
+                $qb->setParameter('allowed_courses_to_current_user', $allowedCoursesToCurrentUser);
             }
+
+            $qb
+                ->andWhere($condition)
+                ->setParameter('restricted_courses', $restrictedCourses)
+            ;
         }
 
-        $restrictedHiddenCourses = $this->getRestrictedCoursesId(false);
+        // Courses with a deny list are hidden from the users on it, and from anonymous users.
         $notAllowedCoursesToCurrentUser = $this->getRestrictedCoursesId(false, $currentUser);
 
-        if ($restrictedHiddenCourses) {
+        if ($notAllowedCoursesToCurrentUser) {
             $qb
-                ->andWhere($qb->expr()->notIn('c.id', ':restricted_hidden_courses'))
-                ->setParameter('restricted_hidden_courses', $restrictedHiddenCourses)
+                ->andWhere($qb->expr()->notIn('c.id', ':not_allowed_courses_to_current_user'))
+                ->setParameter('not_allowed_courses_to_current_user', $notAllowedCoursesToCurrentUser)
             ;
-
-            if ($notAllowedCoursesToCurrentUser) {
-                $qb
-                    ->orWhere($qb->expr()->notIn('c.id', ':not_allowed_courses_to_current_user'))
-                    ->setParameter('not_allowed_courses_to_current_user', $notAllowedCoursesToCurrentUser)
-                ;
-            }
         }
     }
 

@@ -4713,7 +4713,7 @@ class Exercise
                                     );
                                 }
                             }
-                            $matching[$answerAutoId] = $choice[$answerAutoId];
+                            $matching[$answerAutoId] = $choice[$answerAutoId] ?? 0;
                         }
                         $matchingCorrectAnswers[$questionId]['form_values']['count_options'] = count($choice);
                     }
@@ -5633,6 +5633,18 @@ class Exercise
 
         if ($debug) {
             error_log('-- End answer loop --');
+        }
+
+        if (MATCHING === $answerType && \Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion::MARKER === $objQuestionTmp->extra) {
+            $choices = $from_database
+                ? array_column($this->getTrackedAttemptRows($exeId, $questionId), 'answer', 'position')
+                : (array) $choice;
+            $questionScore = \Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion::score(
+                $this->getQuestionAnswerRows($questionId),
+                $choices,
+                (float) $questionWeighting
+            );
+            $totalScore = $questionScore;
         }
 
         $final_answer = true;
@@ -8227,15 +8239,15 @@ class Exercise
     }
 
     /**
-     * Answers of a question: iid, answer, correct and ponderation. $condition is a fixed DQL condition on the
+     * Answers of a question: iid, answer, correct, ponderation and position. $condition is a fixed DQL condition on the
      * correct column of the "a" alias chosen by the caller (never user input).
      *
-     * @return array<int, array{iid: int, answer: string, correct: int|null, ponderation: float}>
+     * @return array<int, array{iid: int, answer: string, correct: int|null, ponderation: float, position: int}>
      */
     private function getQuestionAnswerRows(int $questionId, ?string $condition = null, string $orderBy = 'a.iid'): array
     {
         $qb = Container::getEntityManager()->createQueryBuilder()
-            ->select('a.iid AS iid', 'a.answer AS answer', 'a.correct AS correct', 'a.ponderation AS ponderation')
+            ->select('a.iid AS iid', 'a.answer AS answer', 'a.correct AS correct', 'a.ponderation AS ponderation', 'a.position AS position')
             ->from(CQuizAnswer::class, 'a')
             ->where('IDENTITY(a.question) = :questionId')
             ->orderBy($orderBy)

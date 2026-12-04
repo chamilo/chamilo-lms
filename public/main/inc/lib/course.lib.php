@@ -4591,7 +4591,6 @@ class CourseManager
                 $row = Database::fetch_array($result);
                 $count = $row['count'] + 1;
                 $wanted_code = $wanted_code.'_'.$count;
-                // course_code_exists() also sees deleted courses, whose code stays reserved.
                 if (!self::course_code_exists($wanted_code)) {
                     return $wanted_code;
                 }

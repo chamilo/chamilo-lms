@@ -1,20 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Component\LegacyCliBootstrapper;
 use Chamilo\CoreBundle\Controller\ErrorController;
 use Chamilo\CoreBundle\EventListener\ExceptionListener;
+use Chamilo\CoreBundle\EventSubscriber\CourseToolAccessSubscriber;
+use Chamilo\CoreBundle\EventSubscriber\TemporaryPasswordGuardSubscriber;
+use Chamilo\CoreBundle\EventSubscriber\TwoFactorEnforcementSubscriber;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
-use Chamilo\CoreBundle\Component\LegacyCliBootstrapper;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\Kernel;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\ErrorHandler\Debug;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBag;
-use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 // Use when running PHPUnit tests.
 if (isset($fileToLoad)) {
@@ -31,7 +37,7 @@ $envFile = __DIR__.'/../../../.env';
 if (file_exists($envFile)) {
     (new Dotenv())->load($envFile);
 } else {
-    throw new \RuntimeException('APP_ENV environment variable is not defined.
+    throw new RuntimeException('APP_ENV environment variable is not defined.
         You need to define environment variables for configuration to load variables from a .env file.');
 }
 
@@ -41,10 +47,9 @@ if ($debug) {
     Debug::enable();
 }
 
-$isCli = php_sapi_name() === 'cli';
+$isCli = \PHP_SAPI === 'cli';
 if ($isCli) {
-
-    $kernel = new Chamilo\Kernel($env, $debug);
+    $kernel = new Kernel($env, $debug);
     $kernel->boot();
 
     if (!$kernel->isInstalled()) {
@@ -61,10 +66,11 @@ if ($isCli) {
         && dirname($entryScript, 2) === realpath(__DIR__.'/../../plugin')
     ) {
         http_response_code(403);
+
         exit;
     }
 
-    $kernel = new Chamilo\Kernel($env, $debug);
+    $kernel = new Kernel($env, $debug);
     // Loading Request from Sonata. In order to use Sonata Pages Bundle.
     $request = Request::createFromGlobals();
     if (!empty($_SERVER['TRUSTED_PROXIES'])) {
@@ -80,15 +86,15 @@ if ($isCli) {
     $currentBaseUrl = $request->getBaseUrl();
 
     if (empty($currentBaseUrl)) {
-        $currentBaseUrl = $request->getSchemeAndHttpHost() . $request->getBasePath();
+        $currentBaseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
     }
 
     // Catch Symfony kernel exceptions (e.g. CidReqListener) in prod.
     // Needed because set_exception_handler() won't catch them here.
     try {
         $response = $kernel->handle($request, HttpKernelInterface::MAIN_REQUEST, false);
-    } catch (\Throwable $exception) {
-        if (\in_array($kernel->getEnvironment(), ['dev', 'test'], true)) {
+    } catch (Throwable $exception) {
+        if (in_array($kernel->getEnvironment(), ['dev', 'test'], true)) {
             throw $exception;
         }
 
@@ -114,12 +120,20 @@ if ($isCli) {
             // Same as the exception handler below: keep the status of the exception (e.g. a 403 for a JSON caller).
             try {
                 $response = $kernel->getContainer()->get(ErrorController::class)->show($request, $exception);
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 $response = new Response('An error occurred.', 500);
             }
         }
 
         $response->send();
+
+        exit;
+    }
+
+    // A direct legacy script must not continue after the temporary password guard blocked it.
+    if ($response->headers->has(TemporaryPasswordGuardSubscriber::BLOCKED_HEADER) || $response->headers->has(TwoFactorEnforcementSubscriber::BLOCKED_HEADER) || $response->headers->has(CourseToolAccessSubscriber::BLOCKED_HEADER)) {
+        $response->send();
+
         exit;
     }
 
@@ -141,10 +155,10 @@ if ($isCli) {
 
     // Catch legacy exceptions after kernel execution.
     // Complements the try/catch above for full coverage.
-    set_exception_handler(function ($exception) use ($kernel, $container, $request) {
+    set_exception_handler(function ($exception) use ($kernel, $container, $request): void {
         if (
-            in_array($kernel->getEnvironment(), ['dev', 'test'], true) &&
-            !($exception instanceof NotAllowedException)
+            in_array($kernel->getEnvironment(), ['dev', 'test'], true)
+            && !($exception instanceof NotAllowedException)
         ) {
             throw $exception;
         }
@@ -178,7 +192,7 @@ if ($isCli) {
 
     $currentUri = $request->getRequestUri();
 
-    $fullUrl = $currentBaseUrl . $currentUri;
+    $fullUrl = $currentBaseUrl.$currentUri;
     $posMain = strpos($fullUrl, '/main');
     $posPlugin = strpos($fullUrl, '/plugin');
     $posCourse = strpos($fullUrl, '/course');
@@ -186,6 +200,7 @@ if ($isCli) {
 
     if (false === $posMain && false === $posPlugin && false === $posCourse && false === $posCertificate) {
         echo 'Cannot load current URL';
+
         exit;
     }
 

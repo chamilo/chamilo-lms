@@ -342,7 +342,7 @@ class Attendance
         foreach ($attendances as $attendance) {
             $row = [];
             $id = $attendance->getIid();
-            $title = $attendance->getTitle();
+            $title = htmlspecialchars((string) $attendance->getTitle(), ENT_QUOTES);
             $active = $attendance->getActive();
             $session_star = '';
             /*if ($session_id == $attendance[6]) {

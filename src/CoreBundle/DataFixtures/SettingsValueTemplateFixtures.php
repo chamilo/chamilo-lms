@@ -30,6 +30,16 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
         return [
             'security' => [
                 [
+                    'variable' => '2fa_force_roles',
+                    'json_example' => [
+                        'roles' => ['ADMIN', 'GLOBAL_ADMIN'],
+                        'include_inherited_roles' => true,
+                        'grace_period_days' => 0,
+                        'enforce_for_sso' => false,
+                        'exempt_usernames' => [],
+                    ],
+                ],
+                [
                     'variable' => 'mcp_allowed_roles',
                     'json_example' => [
                         'ADMIN' => true,
@@ -321,6 +331,11 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'size' => '720x1280',
                                 'token_cost' => 3000,
                             ],
+                            'audio' => [
+                                'model' => 'gpt-4o-mini-tts',
+                                'voice' => 'alloy',
+                                'token_cost' => 2000,
+                            ],
                             'document' => [
                                 'url' => 'https://api.openai.com/v1/chat/completions',
                                 'model' => 'gpt-4o',
@@ -337,6 +352,21 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'url' => 'https://api.openai.com/v1/files',
                             ],
                         ],
+                        'gemini' => [
+                            'api_key' => 'GEMINI_KEY',
+                            'monthly_token_limit' => 10000,
+                            'text' => [
+                                'url' => 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
+                                'model' => 'gemini-3.8-flash',
+                                'temperature' => 0.7,
+                                'max_output_tokens' => 1000,
+                            ],
+                            'audio' => [
+                                'model' => 'gemini-3.8-flash-tts',
+                                'voice' => 'Kore',
+                                'token_cost' => 2000,
+                            ],
+                        ],
                         'grok' => [
                             'api_key' => 'GROK_KEY',
                             'monthly_token_limit' => 10000,
@@ -347,6 +377,12 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'temperature' => 0.7,
                                 'max_tokens' => 1000,
                                 'timeout' => 180,
+                            ],
+                            'audio' => [
+                                'url' => 'https://api.x.ai/v1/tts',
+                                'voice' => 'eve',
+                                'language' => 'auto',
+                                'token_cost' => 2000,
                             ],
                         ],
                     ],
@@ -400,6 +436,12 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                 ],
             ],
             'course' => [
+                [
+                    'variable' => 'tool_access_rules',
+                    'json_example' => [
+                        ['course_id' => 13, 'tool' => 'forum', 'field' => 'tool_access_age', 'operator' => 'gte', 'value' => 18],
+                    ],
+                ],
                 [
                     'variable' => 'course_log_hide_columns',
                     'json_example' => ['columns' => [1, 9]],

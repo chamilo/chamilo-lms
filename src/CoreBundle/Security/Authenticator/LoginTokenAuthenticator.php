@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authenticator;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Exception;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
@@ -59,7 +60,14 @@ class LoginTokenAuthenticator extends AbstractAuthenticator
         $passport = new SelfValidatingPassport(
             new UserBadge(
                 $username,
-                fn (string $username) => $this->userRepository->findOneBy(['username' => $username])
+                function (string $username): ?User {
+                    $user = $this->userRepository->findOneBy(['username' => $username]);
+                    if ($user instanceof User && $user->mustChangePassword()) {
+                        throw new AuthenticationException('Password change required.');
+                    }
+
+                    return $user;
+                }
             )
         );
         $passport->setAttribute('source', self::SOURCE);

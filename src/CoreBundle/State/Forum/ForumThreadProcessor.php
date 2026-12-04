@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -69,6 +70,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         private readonly MessageHelper $messageHelper,
         private readonly CidReqHelper $cidReqHelper,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -187,7 +189,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
         }
 
         $this->registerForumEventLog('new-thread', 'thread', (string) $thread->getIid());
@@ -726,7 +728,7 @@ final class ForumThreadProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('The forum is locked.');
         }
 
-        if (1 !== (int) $forum->getAllowNewThreads()) {
+        if ($forum->isQuestionAnswer() || 1 !== (int) $forum->getAllowNewThreads()) {
             throw new AccessDeniedHttpException('New threads are not allowed in this forum.');
         }
     }

@@ -118,7 +118,7 @@
           <div class="flex flex-wrap items-center gap-3">
             <a
               v-for="questionType in questionTypes"
-              :key="`question-type-${questionType.type}-${questionType.simpleTrueFalse ? 'simple' : 'standard'}`"
+              :key="`question-type-${questionType.type}-${questionType.simpleTrueFalse ? 'simple' : questionType.selectWords ? 'words' : 'standard'}`"
               :aria-disabled="isQuestionTypeDisabled(questionType)"
               :aria-label="questionTypeTitle(questionType)"
               :class="questionTypeCardClass(questionType)"
@@ -126,7 +126,7 @@
               :title="questionTypeTitle(questionType)"
               @click="openQuestionType(questionType, $event)"
             >
-              <span :class="questionTypeIconClass(questionType)">
+              <span :class="questionTypeIconClass()">
                 <img
                   :alt="translatedQuestionTypeLabel(questionType.label)"
                   class="h-16 w-16 object-contain"
@@ -873,6 +873,9 @@ function isVueQuestionType(questionTypeOrId) {
 }
 
 function questionTypeHelp(questionTypeOrId) {
+  if (questionTypeOrId?.selectWords) {
+    return "Identify and classify words in a text."
+  }
   const type = getQuestionTypeId(questionTypeOrId)
 
   return (
@@ -963,8 +966,8 @@ function questionTypeCardClass(questionType) {
   ]
 }
 
-function questionTypeIconClass(questionType) {
-  return ["relative flex h-16 w-16 items-center justify-center transition group-hover:scale-105"]
+function questionTypeIconClass() {
+  return "relative flex h-16 w-16 items-center justify-center transition group-hover:scale-105"
 }
 
 function isSingleCorrectAnswerQuestion(type) {
@@ -1021,7 +1024,7 @@ function questionCreateRoute(questionType) {
   return {
     name: "ExerciseQuestionCreate",
     params: { ...route.params, exerciseId, questionType: Number(questionType.type) },
-    query: { ...getContextParams(), ...(questionType.simpleTrueFalse ? { simpleTrueFalse: 1 } : {}) },
+    query: { ...getContextParams(), ...(questionType.simpleTrueFalse ? { simpleTrueFalse: 1 } : {}), ...(questionType.selectWords ? { selectWords: 1 } : {}) },
   }
 }
 

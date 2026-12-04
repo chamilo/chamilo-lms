@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Service\CourseToolCustomizationService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\AbstractPlugin;
@@ -51,6 +52,7 @@ final class CToolStateProvider implements ProviderInterface
         protected RequestStack $requestStack,
         private readonly PluginHelper $pluginHelper,
         private readonly CourseToolCustomizationService $customization,
+        private readonly CourseToolAccessPolicy $toolAccessPolicy,
     ) {
         $this->transformer = new CourseToolDataTranformer(
             $this->requestStack,
@@ -136,6 +138,11 @@ final class CToolStateProvider implements ProviderInterface
             $toolModel = $resolved['model'];
             $resolvedName = $resolved['name'];
             $legacyPlugin = $resolved['plugin'] ?? null;
+
+            if ('forum' === $resolvedName && !$isPlatformAdmin
+                && !$this->toolAccessPolicy->canAccessForum((int) $course->getId(), $user instanceof User ? $user : null)) {
+                continue;
+            }
 
             if ($this->shouldHideToolFromTeacher($cTool, $resolvedName, $hiddenToolsFromTeachers, $user)) {
                 continue;

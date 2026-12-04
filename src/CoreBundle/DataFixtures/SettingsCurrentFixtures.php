@@ -1369,6 +1369,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => "Add fields in the password update page to enable 2FA using a TOTP authenticator app. When disabled globally, users won't see 2FA fields and won't be prompted for 2FA at login, even if they had enabled it previously.",
                 ],
                 [
+                    'name' => '2fa_force_roles',
+                    'title' => 'Require 2FA for these roles',
+                    'comment' => 'JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly.',
+                ],
+                [
                     'name' => 'filter_terms',
                     'title' => 'Filter terms',
                     'comment' => 'Give a list of terms, one by line, to be filtered out of web pages and e-mails. These terms will be replaced by ***.',
@@ -1689,6 +1694,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                 ],
             ],
             'course' => [
+                [
+                    'name' => 'tool_access_rules',
+                    'title' => 'Course tool access rules',
+                    'comment' => 'Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable.',
+                ],
                 [
                     'name' => 'course_settings_policies',
                     'title' => 'Course settings policies',
@@ -3357,6 +3367,16 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Some features of Chamilo will connect to the exterior from the server. For example to make sure an external content exists when creating a link or showing an embedded page in the learning path. If your Chamilo server uses a proxy to get out of its network, this would be the place to configure it.',
                 ],
                 [
+                    'name' => 'force_password_change_after_admin_reset',
+                    'title' => 'Require password change after administrator reset',
+                    'comment' => 'Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import.',
+                ],
+                [
+                    'name' => 'temporary_password_ttl_hours',
+                    'title' => 'Temporary password validity (hours)',
+                    'comment' => 'A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change.',
+                ],
+                [
                     'name' => 'password_rotation_days',
                     'title' => 'Password rotation interval (days)',
                     'comment' => 'Number of days before users must rotate their password (0 = disabled).',
@@ -3996,6 +4016,51 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'course_analyser',
                     'title' => 'Course analyser',
                     'comment' => 'Analyses all resources in one or many courses and pre-trains the AI model to answer any question on this or these courses (make sure content can be shared with the configured AI services).',
+                ],
+                [
+                    'name' => 'student_success_self_service',
+                    'title' => 'Enable learner self-service analysis',
+                    'comment' => 'Allow learners to request aggregate study advice when explicitly enabled in their course.',
+                ],
+                [
+                    'name' => 'student_success_self_service_max_requests',
+                    'title' => 'Maximum learner analyses',
+                    'comment' => 'Completed analyses per learner and course context per quota period. Zero means unlimited.',
+                ],
+                [
+                    'name' => 'student_success_self_service_period',
+                    'title' => 'Learner analysis quota period',
+                    'comment' => 'Calendar day, week or month.',
+                ],
+                [
+                    'name' => 'student_success_self_service_cooldown_minutes',
+                    'title' => 'Learner analysis cooldown minutes',
+                    'comment' => 'Minimum elapsed minutes between completed analyses.',
+                ],
+                [
+                    'name' => 'student_success_self_service_monthly_token_budget',
+                    'title' => 'Learner analysis monthly token budget',
+                    'comment' => 'Optional per-portal token budget. Usage may be estimated. Zero means unlimited.',
+                ],
+                [
+                    'name' => 'student_success_self_service_young_learner_mode',
+                    'title' => 'Learner analysis audience',
+                    'comment' => 'Use a young learner prompt automatically, always or never.',
+                ],
+                [
+                    'name' => 'student_success_self_service_young_learner_age',
+                    'title' => 'Learner analysis age threshold',
+                    'comment' => 'Young learner age threshold, between 1 and 18.',
+                ],
+                [
+                    'name' => 'student_success_self_service_share_with_teachers',
+                    'title' => 'Share learner analyses with teachers',
+                    'comment' => 'Allow teachers to read learner-requested analyses. Disabled by default for privacy.',
+                ],
+                [
+                    'name' => 'student_success_self_service_retention_days',
+                    'title' => 'Learner analysis retention days',
+                    'comment' => 'Days to retain analysis content. Zero means keep until deleted.',
                 ],
                 [
                     'name' => 'toolbox',

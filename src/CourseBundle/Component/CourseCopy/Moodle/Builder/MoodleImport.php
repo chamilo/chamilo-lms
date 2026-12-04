@@ -1326,11 +1326,39 @@ class MoodleImport
     {
         $h = trim($hash);
         if ('' === $h || \strlen($h) < 2) {
-            return $workDir.'/files/'.$h;
+            return $this->confineToWorkDir($workDir, $workDir.'/files/'.$h);
         }
 
         // export convention: files/<two first letters>/<full-hash>
-        return $workDir.'/files/'.substr($h, 0, 2).'/'.$h;
+        return $this->confineToWorkDir($workDir, $workDir.'/files/'.substr($h, 0, 2).'/'.$h);
+    }
+
+    /**
+     * Resolve a candidate source path and confirm it stays inside the extraction root.
+     *
+     * Returns the canonical path only when it points to an existing readable file located
+     * inside $workDir. Rejects ../ traversal, absolute paths and symlinks that resolve
+     * outside the work directory, which a crafted backup can plant in import metadata
+     * (asset_relpath, contenthash, manifest paths). Returns '' on any rejection, so every
+     * caller's is_file() guard keeps treating an escaping path as a missing file.
+     */
+    private function confineToWorkDir(string $workDir, string $candidate): string
+    {
+        $rootReal = realpath($workDir);
+        if (false === $rootReal) {
+            return '';
+        }
+
+        $real = realpath($candidate);
+        if (false === $real) {
+            return '';
+        }
+
+        if ($real !== $rootReal && !str_starts_with($real, rtrim($rootReal, '/').'/')) {
+            return '';
+        }
+
+        return $real;
     }
 
     /**
@@ -4779,8 +4807,8 @@ class MoodleImport
             }
 
             if ('' === $sourceAbs && '' !== $assetRelPath) {
-                $candidate = rtrim($workDir, '/').'/'.$assetRelPath;
-                if (is_file($candidate)) {
+                $candidate = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.$assetRelPath);
+                if ('' !== $candidate && is_file($candidate)) {
                     $sourceAbs = $candidate;
                 }
             }
@@ -5237,8 +5265,8 @@ class MoodleImport
         if (\is_array($manifest['items'] ?? null)) {
             foreach ($manifest['items'] as $it) {
                 if (($it['kind'] ?? '') === 'thematic' && !empty($it['path'])) {
-                    $path = rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/');
-                    if (is_file($path)) {
+                    $path = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/'));
+                    if ('' !== $path && is_file($path)) {
                         $files[] = $path;
                     }
                 }
@@ -5355,8 +5383,8 @@ class MoodleImport
         if (\is_array($manifest['items'] ?? null)) {
             foreach ($manifest['items'] as $it) {
                 if (($it['kind'] ?? '') === 'attendance' && !empty($it['path'])) {
-                    $path = rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/');
-                    if (is_file($path)) {
+                    $path = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/'));
+                    if ('' !== $path && is_file($path)) {
                         $files[] = $path;
                     }
                 }
@@ -5485,8 +5513,8 @@ class MoodleImport
         if (\is_array($manifest['items'] ?? null)) {
             foreach ($manifest['items'] as $it) {
                 if (($it['kind'] ?? '') === 'gradebook' && !empty($it['path'])) {
-                    $path = rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/');
-                    if (is_file($path)) {
+                    $path = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/'));
+                    if ('' !== $path && is_file($path)) {
                         $files[] = $path;
                     }
                 }
@@ -6127,10 +6155,10 @@ class MoodleImport
             $filesize    = (int)    ($f->getElementsByTagName('filesize')->item(0)?->nodeValue ?? 0);
 
             // Moodle file path inside backup: files/aa/bb/<contenthash>
-            $src = rtrim($exportRoot, '/').'/files/'.substr($contenthash, 0, 2).'/'.substr($contenthash, 2, 2).'/'.$contenthash;
+            $src = $this->confineToWorkDir($exportRoot, rtrim($exportRoot, '/').'/files/'.substr($contenthash, 0, 2).'/'.substr($contenthash, 2, 2).'/'.$contenthash);
             $dst = $destBase.'/'.$filename;
 
-            if (is_file($src)) {
+            if ('' !== $src && is_file($src)) {
                 @copy($src, $dst);
             } else {
                 // keep record even if missing; size may still be useful

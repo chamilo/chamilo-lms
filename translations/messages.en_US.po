@@ -44683,3 +44683,15 @@ msgstr "Your teachers may see analyses created after you accept this notice."
 
 msgid "%s analyses remaining out of %s"
 msgstr "%s analyses remaining out of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Deleting messages: %s of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Messages deleted: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."

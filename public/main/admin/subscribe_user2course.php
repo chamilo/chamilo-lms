@@ -331,7 +331,8 @@ if (is_array($extra_field_list)) {
                             $checked = 'selected="true"';
                         }
                     }
-                    echo '<option value="'.$option['tag'].'" '.$checked.'>'.$option['tag'].'</option>';
+                    $tag = htmlspecialchars($option['tag'], ENT_QUOTES, 'UTF-8');
+                    echo '<option value="'.$tag.'" '.$checked.'>'.$tag.'</option>';
                 } else {
                     if (isset($_POST[$varname])) {
                         if ($_POST[$varname] == $option[1]) {
@@ -396,7 +397,7 @@ if (is_array($extra_field_list)) {
               $officialCode = !empty($user['official_code']) ? $user['official_code'].' - ' : '? - ';
               $userName = $officialCode.$userName;
           }
-          echo $userName; ?>
+          echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?>
           </option>
     <?php
       } ?>

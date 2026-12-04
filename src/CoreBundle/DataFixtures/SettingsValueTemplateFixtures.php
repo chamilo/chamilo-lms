@@ -437,6 +437,12 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
             ],
             'course' => [
                 [
+                    'variable' => 'tool_access_rules',
+                    'json_example' => [
+                        ['course_id' => 13, 'tool' => 'forum', 'field' => 'tool_access_age', 'operator' => 'gte', 'value' => 18],
+                    ],
+                ],
+                [
                     'variable' => 'course_log_hide_columns',
                     'json_example' => ['columns' => [1, 9]],
                 ],

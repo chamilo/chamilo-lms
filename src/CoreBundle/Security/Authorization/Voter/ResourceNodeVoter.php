@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
@@ -77,6 +78,7 @@ class ResourceNodeVoter extends Voter
         private readonly CourseStudentAccessChecker $studentAccessChecker,
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly ForumReplyVisibility $forumReplyVisibility,
+        private readonly CourseToolAccessPolicy $toolAccessPolicy,
     ) {}
 
     public static function getReaderMask(): int
@@ -123,6 +125,10 @@ class ResourceNodeVoter extends Voter
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
         $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
+
+        if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
 
         // Do not let the generic resource routes expose answers hidden by the forum setting.
         // Run before the public-file shortcuts, and keep every existing ACL check afterwards.

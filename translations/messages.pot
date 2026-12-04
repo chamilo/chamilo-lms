@@ -44459,3 +44459,18 @@ msgstr ""
 
 msgid "Users matching the new role policy will be asked to set up two-factor authentication."
 msgstr ""
+
+msgid "Course tool access rules"
+msgstr ""
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr ""
+
+msgid "Invalid course tool access rules."
+msgstr ""
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr ""
+
+msgid "You are not allowed to access this course tool."
+msgstr ""

@@ -55,6 +55,15 @@ if ($isCli) {
     Container::setContainer($container);
     LegacyCliBootstrapper::prepareCliRequest($container);
 } else {
+    // Plugin (un)install scripts only run when AppPlugin includes them, never as the requested script.
+    $entryScript = realpath(get_included_files()[0]);
+    if (in_array(basename($entryScript), ['install.php', 'uninstall.php'], true)
+        && dirname($entryScript, 2) === realpath(__DIR__.'/../../plugin')
+    ) {
+        http_response_code(403);
+        exit;
+    }
+
     $kernel = new Chamilo\Kernel($env, $debug);
     // Loading Request from Sonata. In order to use Sonata Pages Bundle.
     $request = Request::createFromGlobals();

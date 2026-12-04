@@ -30,6 +30,16 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
         return [
             'security' => [
                 [
+                    'variable' => '2fa_force_roles',
+                    'json_example' => [
+                        'roles' => ['ADMIN', 'GLOBAL_ADMIN'],
+                        'include_inherited_roles' => true,
+                        'grace_period_days' => 0,
+                        'enforce_for_sso' => false,
+                        'exempt_usernames' => [],
+                    ],
+                ],
+                [
                     'variable' => 'mcp_allowed_roles',
                     'json_example' => [
                         'ADMIN' => true,

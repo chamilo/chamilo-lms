@@ -44375,3 +44375,87 @@ msgstr ""
 
 msgid "Change your temporary password before continuing."
 msgstr ""
+
+msgid "Require 2FA for these roles"
+msgstr ""
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr ""
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr ""
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr ""
+
+msgid "Invalid required 2FA roles or option types."
+msgstr ""
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr ""
+
+msgid "Invalid required 2FA exemption."
+msgstr ""
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr ""
+
+msgid "Your role requires two-factor authentication."
+msgstr ""
+
+msgid "Regenerate recovery codes"
+msgstr ""
+
+msgid "Too many authentication attempts. Try again later."
+msgstr ""
+
+msgid "Two-factor authentication"
+msgstr ""
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr ""
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr ""
+
+msgid "QR code for your authenticator app"
+msgstr ""
+
+msgid "Manual setup key"
+msgstr ""
+
+msgid "Set up two-factor authentication before"
+msgstr ""
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr ""
+
+msgid "Enter an authentication code or a recovery code."
+msgstr ""
+
+msgid "Authentication code"
+msgstr ""
+
+msgid "Remind me later"
+msgstr ""
+
+msgid "Reset 2FA"
+msgstr ""
+
+msgid "Two-factor authentication has been reset."
+msgstr ""
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr ""
+
+msgid "Require re-enrolment"
+msgstr ""
+
+msgid "Authentication code or recovery code"
+msgstr ""
+
+msgid "Set up two-factor authentication"
+msgstr ""
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr ""

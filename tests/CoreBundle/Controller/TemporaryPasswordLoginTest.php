@@ -20,6 +20,9 @@ final class TemporaryPasswordLoginTest extends WebTestCase
     public function testTemporaryPasswordRedirectAndServerSideRestrictions(): void
     {
         $client = self::createClient();
+        // A forwarded empty Authorization header is not an API credential.
+        $client->setServerParameter('HTTP_AUTHORIZATION', '');
+        $client->setServerParameter('HTTP_X_CHAMILO_API_KEY', '');
         $username = 'temporary_valid_'.uniqid();
         $user = $this->createUser($username, role: 'ROLE_TEACHER');
         self::assertNotNull($user);

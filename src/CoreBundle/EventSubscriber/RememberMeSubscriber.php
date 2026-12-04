@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Helpers\ValidationTokenHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ValidationTokenRepository;
 use Chamilo\CoreBundle\Security\RememberMeLifetime;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use DateTime;
 use DateTimeImmutable;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -25,6 +26,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 use Symfony\Component\Security\Http\Session\SessionAuthenticationStrategyInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 final class RememberMeSubscriber implements EventSubscriberInterface
 {
@@ -41,6 +43,14 @@ final class RememberMeSubscriber implements EventSubscriberInterface
         private readonly string $appSecret,
         private readonly RememberMeLifetime $rememberMeLifetime,
     ) {}
+
+    private ?TwoFactorPolicy $twoFactorPolicy = null;
+
+    #[Required]
+    public function setTwoFactorPolicy(TwoFactorPolicy $policy): void
+    {
+        $this->twoFactorPolicy = $policy;
+    }
 
     public static function getSubscribedEvents(): array
     {
@@ -59,7 +69,7 @@ final class RememberMeSubscriber implements EventSubscriberInterface
         $token = $event->getAuthenticatedToken();
         $user = $token?->getUser();
 
-        if (!$user instanceof User || $user->mustChangePassword()) {
+        if (!$user instanceof User || $user->mustChangePassword() || $this->twoFactorPolicy?->required($user)) {
             return;
         }
 
@@ -172,7 +182,7 @@ final class RememberMeSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if ($user->mustChangePassword()) {
+        if ($user->mustChangePassword() || $this->twoFactorPolicy?->required($user)) {
             $this->tokenRepository->remove($tokenEntity, true);
             $request->attributes->set('_remember_me_clear', true);
 

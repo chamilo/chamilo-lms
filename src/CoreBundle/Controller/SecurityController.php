@@ -27,14 +27,14 @@ use Chamilo\CoreBundle\Security\Authenticator\OAuth2\AbstractAuthenticator as OA
 use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Security\RememberMeLifetime;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
-use OTPHP\TOTP;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -55,16 +55,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const FILTER_VALIDATE_BOOLEAN;
 use const JSON_THROW_ON_ERROR;
-use const OPENSSL_RAW_DATA;
 
 class SecurityController extends AbstractController
 {
-    /**
-     * Prefix used to identify HKDF-based encryption format for MFA secrets.
-     * Legacy secrets have no prefix and remain readable for backward compatibility.
-     */
-    private const string MFA_SECRET_V2_PREFIX = 'v2:';
-
     private const int SESSION_EXPIRATION_WARNING_SECONDS = 180;
     private const string SESSION_KEEP_ALIVE_KEY = '_session_keep_alive_at';
     private const int PENDING_2FA_MAX_ATTEMPTS = 5;
@@ -82,6 +75,8 @@ class SecurityController extends AbstractController
         private readonly RememberMeLifetime $rememberMeLifetime,
         private readonly ClockInterface $clock,
         private readonly LoginRedirectResolver $loginRedirectResolver,
+        private readonly TwoFactorCredentials $twoFactorCredentials,
+        private readonly TwoFactorPolicy $twoFactorPolicy,
     ) {}
 
     #[Route('/login_json', name: 'login_json', methods: ['POST'])]
@@ -153,11 +148,14 @@ class SecurityController extends AbstractController
                 return $this->json(['requires2FA' => true], Response::HTTP_OK);
             }
 
-            if (!$this->isTOTPValid($user, (string) $totpCode)) {
+            if (!$this->isTOTPValid($user, $totpCode)) {
                 $tokenStorage->setToken(null);
                 $request->getSession()->invalidate();
 
                 return $this->json(['error' => 'Invalid 2FA code.'], Response::HTTP_UNAUTHORIZED);
+            }
+            if (null !== ($token = $tokenStorage->getToken())) {
+                $this->twoFactorPolicy->markVerified($user, $token);
             }
         }
 
@@ -253,6 +251,13 @@ class SecurityController extends AbstractController
             ]);
         }
 
+        if (null !== ($token = $tokenStorage->getToken()) && $this->twoFactorPolicy->restricted($user, $token)) {
+            return $this->json([
+                'requires2FAEnrolment' => !$this->twoFactorPolicy->enrolled($user),
+                'redirect' => $this->generateUrl($this->twoFactorPolicy->enrolled($user) ? 'account_two_factor_verify' : 'account_two_factor_setup'),
+            ]);
+        }
+
         $data = json_decode(
             $this->serializer->serialize($user, 'jsonld', ['groups' => ['user_json:read']]),
             true,
@@ -275,7 +280,7 @@ class SecurityController extends AbstractController
         bool $rememberRequested,
     ): Response {
         // Remember Me: only on HTTPS and only when enabled in Security settings.
-        $ttlSeconds = $rememberRequested && $request->isSecure()
+        $ttlSeconds = $rememberRequested && $request->isSecure() && !$this->twoFactorPolicy->required($user)
             ? $this->rememberMeLifetime->getSeconds()
             : 0;
         if ($ttlSeconds > 0) {
@@ -555,6 +560,10 @@ class SecurityController extends AbstractController
             ) {
                 $session->remove(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
                 $security->login($user, 'json_login', 'main');
+                if (null !== ($token = $this->tokenStorage->getToken())) {
+                    $token->setAttribute(TwoFactorPolicy::SSO, $user->getId());
+                    $this->twoFactorPolicy->markVerified($user, $token);
+                }
 
                 return new RedirectResponse($this->loginRedirectResolver->resolve($user));
             }
@@ -576,96 +585,9 @@ class SecurityController extends AbstractController
         ]);
     }
 
-    /**
-     * Validates the provided TOTP code for the given user.
-     *
-     * @param mixed $user
-     */
-    private function isTOTPValid($user, string $totpCode): bool
+    private function isTOTPValid(User $user, mixed $totpCode): bool
     {
-        $decryptedSecret = $this->decryptTOTPSecret($user->getMfaSecret(), $_ENV['APP_SECRET']);
-
-        // Safety guard: if secret cannot be decrypted, never accept the code.
-        if ('' === $decryptedSecret) {
-            return false;
-        }
-
-        $totp = TOTP::create($decryptedSecret, clock: $this->clock);
-
-        return $totp->verify($totpCode);
-    }
-
-    /**
-     * Derive a dedicated 32-byte encryption key for MFA secrets via HKDF.
-     * This avoids using APP_SECRET directly as an OpenSSL key for new secrets.
-     */
-    private function deriveMfaKey(string $baseKey): string
-    {
-        $baseKey = (string) $baseKey;
-        if ('' === $baseKey) {
-            return '';
-        }
-
-        // 32 bytes for AES-256 key length.
-        return hash_hkdf('sha256', $baseKey, 32, 'chamilo:mfa:totp-secret:v1');
-    }
-
-    /**
-     * Decrypts the stored TOTP secret.
-     *
-     * Supports:
-     * - v2 format (HKDF-derived key): v2:<base64(iv + ciphertext_raw)>
-     * - legacy format (APP_SECRET used directly): base64(iv.'::'.$encryptedSecret)
-     */
-    private function decryptTOTPSecret(string $encryptedSecret, string $encryptionKey): string
-    {
-        $cipherMethod = 'aes-256-cbc';
-
-        try {
-            $encryptedSecret = (string) $encryptedSecret;
-            if ('' === $encryptedSecret) {
-                return '';
-            }
-
-            // v2 format (preferred): v2:<base64(iv + ciphertext_raw)>
-            if (str_starts_with($encryptedSecret, self::MFA_SECRET_V2_PREFIX)) {
-                $payload = base64_decode(substr($encryptedSecret, \strlen(self::MFA_SECRET_V2_PREFIX)), true);
-                if (false === $payload) {
-                    return '';
-                }
-
-                $ivLen = openssl_cipher_iv_length($cipherMethod);
-                if (\strlen($payload) <= $ivLen) {
-                    return '';
-                }
-
-                $iv = substr($payload, 0, $ivLen);
-                $ciphertextRaw = substr($payload, $ivLen);
-
-                $derivedKey = $this->deriveMfaKey($encryptionKey);
-                if ('' === $derivedKey) {
-                    return '';
-                }
-
-                $pt = openssl_decrypt($ciphertextRaw, $cipherMethod, $derivedKey, OPENSSL_RAW_DATA, $iv);
-
-                return false === $pt ? '' : (string) $pt;
-            }
-
-            // Legacy format: base64(iv.'::'.$encryptedSecret)
-            $decoded = base64_decode($encryptedSecret, true);
-            if (false === $decoded) {
-                return '';
-            }
-
-            [$iv, $encryptedData] = explode('::', $decoded, 2) + ['', ''];
-
-            return (string) (openssl_decrypt((string) $encryptedData, $cipherMethod, $encryptionKey, 0, (string) $iv) ?: '');
-        } catch (Exception $e) {
-            error_log('Exception caught during decryption: '.$e->getMessage());
-
-            return '';
-        }
+        return $this->twoFactorCredentials->verify($user, $totpCode, $this->twoFactorPolicy->enabled());
     }
 
     private function mustRenewPasswordAtFirstLogin(User $user): bool

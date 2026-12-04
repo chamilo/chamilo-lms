@@ -8,8 +8,8 @@ namespace Chamilo\CoreBundle\Form;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
-use OTPHP\TOTP;
-use Psr\Clock\ClockInterface;
+use Chamilo\CoreBundle\Security\TwoFactor\TotpSecretCipher;
+use Chamilo\CoreBundle\Security\TwoFactor\TotpVerifier;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -21,8 +21,6 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use const OPENSSL_RAW_DATA;
-
 /**
  * @template T of object
  *
@@ -30,16 +28,11 @@ use const OPENSSL_RAW_DATA;
  */
 class ChangePasswordType extends AbstractType
 {
-    /**
-     * Prefix used to identify HKDF-based encryption format for MFA secrets.
-     * Legacy secrets have no prefix and remain readable for backward compatibility.
-     */
-    private const string MFA_SECRET_V2_PREFIX = 'v2:';
-
     public function __construct(
         private readonly TranslatorInterface $translator,
         private readonly PasswordPolicyValidator $passwordPolicyValidator,
-        private readonly ClockInterface $clock,
+        private readonly TotpSecretCipher $totpSecretCipher,
+        private readonly TotpVerifier $totpVerifier,
     ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -135,8 +128,7 @@ class ChangePasswordType extends AbstractType
                         ));
                     } elseif ($user->getMfaEnabled()) {
                         // Decrypt the stored MFA secret (supports both v2 and legacy formats).
-                        $appSecret = (string) ($_ENV['APP_SECRET'] ?? '');
-                        $decryptedSecret = $this->decryptTOTPSecret((string) $user->getMfaSecret(), $appSecret);
+                        $decryptedSecret = $this->totpSecretCipher->decrypt($user->getMfaSecret());
 
                         if ('' === $decryptedSecret) {
                             $form->get('confirm2FACode')->addError(new FormError(
@@ -146,11 +138,7 @@ class ChangePasswordType extends AbstractType
                             return;
                         }
 
-                        $totp = TOTP::create($decryptedSecret, clock: $this->clock);
-                        $portal = $options['portal_name'] ?? 'Chamilo';
-                        $totp->setLabel($portal.' - '.$user->getEmail());
-
-                        if (!$totp->verify((string) $code)) {
+                        if (!$this->totpVerifier->verifyAgainstSecret($decryptedSecret, $code)) {
                             $form->get('confirm2FACode')->addError(new FormError(
                                 $this->translator->trans('The 2FA code is invalid or expired.')
                             ));
@@ -160,7 +148,7 @@ class ChangePasswordType extends AbstractType
                         // user proves, with a valid code, that their authenticator app holds it.
                         $pendingSecret = (string) ($options['pending_mfa_secret'] ?? '');
 
-                        if ('' === $pendingSecret || !TOTP::create($pendingSecret, clock: $this->clock)->verify((string) $code)) {
+                        if (!$this->totpVerifier->verifyAgainstSecret($pendingSecret, $code)) {
                             $form->get('confirm2FACode')->addError(new FormError(
                                 $this->translator->trans('The 2FA code is invalid or expired.')
                             ));
@@ -185,79 +173,5 @@ class ChangePasswordType extends AbstractType
             // Secret generated for a first 2FA activation, not saved yet (see AccountController).
             'pending_mfa_secret' => null,
         ]);
-    }
-
-    /**
-     * Derive a dedicated 32-byte encryption key for MFA secrets via HKDF.
-     * This avoids using APP_SECRET directly as an OpenSSL key for new secrets.
-     */
-    private function deriveMfaKey(string $baseKey): string
-    {
-        $baseKey = (string) $baseKey;
-        if ('' === $baseKey) {
-            return '';
-        }
-
-        // 32 bytes for AES-256 key length.
-        return hash_hkdf('sha256', $baseKey, 32, 'chamilo:mfa:totp-secret:v1');
-    }
-
-    /**
-     * Decrypts the stored TOTP secret.
-     *
-     * Supports:
-     * - v2 format (HKDF-derived key): v2:<base64(iv + ciphertext_raw)>
-     * - legacy format (APP_SECRET used directly): base64(iv.'::'.$encryptedSecret)
-     */
-    private function decryptTOTPSecret(string $encryptedSecret, string $encryptionKey): string
-    {
-        $cipherMethod = 'aes-256-cbc';
-
-        $encryptedSecret = (string) $encryptedSecret;
-        if ('' === $encryptedSecret) {
-            return '';
-        }
-
-        // v2 format (preferred): v2:<base64(iv + ciphertext_raw)>
-        if (str_starts_with($encryptedSecret, self::MFA_SECRET_V2_PREFIX)) {
-            $payload = base64_decode(substr($encryptedSecret, \strlen(self::MFA_SECRET_V2_PREFIX)), true);
-            if (false === $payload) {
-                return '';
-            }
-
-            $ivLen = openssl_cipher_iv_length($cipherMethod);
-            if (\strlen($payload) <= $ivLen) {
-                return '';
-            }
-
-            $iv = substr($payload, 0, $ivLen);
-            $ciphertextRaw = substr($payload, $ivLen);
-
-            $derivedKey = $this->deriveMfaKey($encryptionKey);
-            if ('' === $derivedKey) {
-                return '';
-            }
-
-            $pt = openssl_decrypt($ciphertextRaw, $cipherMethod, $derivedKey, OPENSSL_RAW_DATA, $iv);
-
-            return false === $pt ? '' : (string) $pt;
-        }
-
-        // Legacy format: base64(iv.'::'.$encryptedSecret)
-        $decoded = base64_decode($encryptedSecret, true);
-        if (false === $decoded) {
-            return '';
-        }
-
-        $parts = explode('::', $decoded, 2);
-        if (2 !== \count($parts)) {
-            return '';
-        }
-
-        [$iv, $encryptedData] = $parts;
-
-        $pt = openssl_decrypt((string) $encryptedData, $cipherMethod, (string) $encryptionKey, 0, (string) $iv);
-
-        return false === $pt ? '' : (string) $pt;
     }
 }

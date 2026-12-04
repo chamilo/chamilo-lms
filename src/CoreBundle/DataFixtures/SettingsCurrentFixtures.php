@@ -1369,6 +1369,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => "Add fields in the password update page to enable 2FA using a TOTP authenticator app. When disabled globally, users won't see 2FA fields and won't be prompted for 2FA at login, even if they had enabled it previously.",
                 ],
                 [
+                    'name' => '2fa_force_roles',
+                    'title' => 'Require 2FA for these roles',
+                    'comment' => 'JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly.',
+                ],
+                [
                     'name' => 'filter_terms',
                     'title' => 'Filter terms',
                     'comment' => 'Give a list of terms, one by line, to be filtered out of web pages and e-mails. These terms will be replaced by ***.',

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 use Chamilo\CoreBundle\Controller\BaseController;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
@@ -70,10 +71,40 @@ class SessionAdminController extends BaseController
                 'description' => $course->getDescription(),
                 'visibility' => $course->getVisibility(),
                 'illustrationUrl' => $this->normalizePath($illustrationUrl),
+                'categories' => array_map(
+                    fn (CourseCategory $category): array => [
+                        'id' => $category->getId(),
+                        'title' => $category->getTitle(),
+                        'ancestors' => $this->getCategoryAncestors($category),
+                    ],
+                    $course->getCategories()->toArray()
+                ),
             ];
         }, $courses);
 
         return $this->json($data);
+    }
+
+    /**
+     * Parents of the category, from the root down, so that filtering the dashboard by a
+     * category also keeps the courses of all its sub-categories.
+     *
+     * @return array<int, array{id: int, title: string}>
+     */
+    private function getCategoryAncestors(CourseCategory $category): array
+    {
+        $ancestors = [];
+        $seen = [$category->getId() => true];
+        $parent = $category->getParent();
+
+        // The visited list stops on a parent loop left by bad data.
+        while (null !== $parent && !isset($seen[$parent->getId()])) {
+            $seen[$parent->getId()] = true;
+            array_unshift($ancestors, ['id' => $parent->getId(), 'title' => $parent->getTitle()]);
+            $parent = $parent->getParent();
+        }
+
+        return $ancestors;
     }
 
     private function normalizePath(?string $path): string

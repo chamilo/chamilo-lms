@@ -440,7 +440,9 @@ class CourseRepository extends ResourceRepository
     public function getCoursesByAccessUrl(AccessUrl $url): array
     {
         return $this->createQueryBuilder('c')
+            ->addSelect('cat')
             ->innerJoin('c.urls', 'u')
+            ->leftJoin('c.categories', 'cat')
             ->where('u.url = :url')
             ->setParameter('url', $url)
             ->orderBy('c.title', 'ASC')

@@ -73,6 +73,7 @@ class CertificateController extends AbstractController
 SELECT
     certificate_id,
     legacy_user_id,
+    cat_id,
     path_certificate,
     html_content
 FROM gradebook_certificate_legacy_reference
@@ -110,7 +111,10 @@ SQL,
 
             $html = $this->readCertificateHtml($certificate, $hash);
         } else {
-            $this->assertArchivedCertificateAccess((int) $legacyReference['legacy_user_id']);
+            $this->assertArchivedCertificateAccess(
+                (int) $legacyReference['legacy_user_id'],
+                (int) ($legacyReference['cat_id'] ?? 0),
+            );
 
             $html = (string) ($legacyReference['html_content'] ?? '');
 
@@ -411,19 +415,49 @@ SQL,
     }
 
     /**
-     * An archived certificate has no current row to check publication or course
-     * management against, so only its owner and platform admins may read it.
+     * Same rules as certificates/index.php in 1.11.x, which archived certificates come from:
+     * anonymous visitors only when the platform and the course allow public certificates
+     * (there is no publish flag); other users only as owner, admin, course teacher or
+     * staff of the certificate session.
      */
-    private function assertArchivedCertificateAccess(int $ownerId): void
+    private function assertArchivedCertificateAccess(int $ownerId, int $categoryId): void
     {
+        $category = $categoryId > 0 ? $this->entityManager->find(GradebookCategory::class, $categoryId) : null;
+        $course = $category instanceof GradebookCategory ? $category->getCourse() : null;
         $currentUser = $this->userHelper->getCurrent();
 
-        if ($currentUser instanceof User && (int) $currentUser->getId() === $ownerId) {
+        if (!$currentUser instanceof User) {
+            if (null !== $course
+                && $this->isSettingEnabled('certificate.allow_public_certificates')
+                && $this->certificateGenerator->isPublicCertificateEnabledForCourse($course)
+            ) {
+                return;
+            }
+
+            throw new AccessDeniedHttpException('The requested certificate is not accessible.');
+        }
+
+        if ((int) $currentUser->getId() === $ownerId || $this->isGranted('ROLE_ADMIN')) {
             return;
         }
 
-        if ($this->isGranted('ROLE_ADMIN')) {
+        if (null !== $course && $course->hasUserAsTeacher($currentUser)) {
             return;
+        }
+
+        $session = $category instanceof GradebookCategory ? $category->getSession() : null;
+
+        if ($session instanceof Session) {
+            if ($session->hasCourseCoachInCourse($currentUser, $course) || $session->hasUserAsGeneralCoach($currentUser)) {
+                return;
+            }
+
+            if ($this->isGranted('ROLE_SESSION_MANAGER')
+                && ($this->isSettingEnabled('session.allow_session_admins_to_manage_all_sessions')
+                    || $session->hasUserAsSessionAdmin($currentUser))
+            ) {
+                return;
+            }
         }
 
         throw new AccessDeniedHttpException('The requested certificate is not accessible.');

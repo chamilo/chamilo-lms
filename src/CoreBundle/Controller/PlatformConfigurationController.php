@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Bbb;
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ForcedLoginRedirectHelper;
@@ -18,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasConfiguration;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Service\Mcp\McpAccessPolicy;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -36,6 +38,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Tour;
 
 #[Route('/platform-config')]
@@ -61,9 +64,14 @@ class PlatformConfigurationController extends AbstractController
         TicketProjectHelper $ticketProjectHelper,
         CasConfiguration $casConfiguration,
         Request $request,
+        TwoFactorPolicy $twoFactorPolicy,
+        TokenStorageInterface $tokens,
     ): Response {
         $requestSession = $request->getSession();
-        $temporaryPassword = true === $this->userHelper->getCurrent()?->mustChangePassword();
+        $currentUser = $this->userHelper->getCurrent();
+        $token = $tokens->getToken();
+        $temporaryPassword = true === $currentUser?->mustChangePassword();
+        $restrictedBootstrap = $temporaryPassword || ($currentUser instanceof User && null !== $token && $twoFactorPolicy->restricted($currentUser, $token));
 
         $enabledOAuthProviders = $authenticationConfigHelper->getEnabledOAuthProviders();
 
@@ -164,7 +172,7 @@ class PlatformConfigurationController extends AbstractController
         $configuration['plugins']['dictionary'] = $this->getDictionaryFrontendConfig();
 
         // A restricted password-change session may only receive the public configuration.
-        if (!$temporaryPassword && $this->isGranted('ROLE_USER')) {
+        if (!$restrictedBootstrap && $this->isGranted('ROLE_USER')) {
             $variables = [
                 'platform.site_name',
                 'platform.timezone',
@@ -313,7 +321,7 @@ class PlatformConfigurationController extends AbstractController
         }
 
         $response = new JsonResponse($configuration);
-        if ($temporaryPassword) {
+        if ($restrictedBootstrap) {
             $response->headers->set('Cache-Control', 'private, no-store');
         }
 

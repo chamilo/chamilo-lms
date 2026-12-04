@@ -44383,3 +44383,87 @@ msgstr "Choose a password different from your temporary password."
 
 msgid "Change your temporary password before continuing."
 msgstr "Change your temporary password before continuing."
+
+msgid "Require 2FA for these roles"
+msgstr "Require 2FA for these roles"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Invalid JSON for required 2FA roles."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Required 2FA configuration must contain roles and only supported keys."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Invalid required 2FA roles or option types."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Invalid or duplicate required 2FA role."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Invalid required 2FA exemption."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Enable 2FA must be turned on to require it for roles."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Your role requires two-factor authentication."
+
+msgid "Regenerate recovery codes"
+msgstr "Regenerate recovery codes"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Too many authentication attempts. Try again later."
+
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Save these recovery codes in a safe place. Each code can be used only once."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Your role requires two-factor authentication. Set it up to continue."
+
+msgid "QR code for your authenticator app"
+msgstr "QR code for your authenticator app"
+
+msgid "Manual setup key"
+msgstr "Manual setup key"
+
+msgid "Set up two-factor authentication before"
+msgstr "Set up two-factor authentication before"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Regenerating recovery codes invalidates all previous recovery codes."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Enter an authentication code or a recovery code."
+
+msgid "Authentication code"
+msgstr "Authentication code"
+
+msgid "Remind me later"
+msgstr "Remind me later"
+
+msgid "Reset 2FA"
+msgstr "Reset 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Two-factor authentication has been reset."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+
+msgid "Require re-enrolment"
+msgstr "Require re-enrolment"
+
+msgid "Authentication code or recovery code"
+msgstr "Authentication code or recovery code"
+
+msgid "Set up two-factor authentication"
+msgstr "Set up two-factor authentication"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Users matching the new role policy will be asked to set up two-factor authentication."

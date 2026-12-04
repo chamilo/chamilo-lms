@@ -57,6 +57,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             'access_to_personal_file_for_all' => 'false',
             'password_rotation_days' => '0',
             '2fa_enable' => 'false',
+            '2fa_force_roles' => '',
             'proxy_settings' => '',
             'login_max_attempt_before_blocking_account' => '0',
             'force_renew_password_at_first_login' => 'false',
@@ -131,6 +132,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             ->add('access_to_personal_file_for_all', YesNoType::class)
             ->add('password_rotation_days', TextType::class)
             ->add('2fa_enable', YesNoType::class)
+            ->add('2fa_force_roles', TextareaType::class, ['required' => false, 'constraints' => [new Json()]])
             ->add('proxy_settings', TextareaType::class)
             ->add('login_max_attempt_before_blocking_account', TextType::class)
             ->add('force_renew_password_at_first_login', YesNoType::class)

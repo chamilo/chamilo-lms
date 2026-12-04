@@ -471,6 +471,15 @@
                   type="primary-alternative"
                   @click="openStudentSuccessCoach(data)"
                 />
+                <BaseButton
+                  v-if="canReadLearnerAnalyses && data.role === 'student'"
+                  :label="t('Learner-requested analyses')"
+                  icon="eye"
+                  only-icon
+                  size="small"
+                  type="primary-alternative"
+                  @click="openLearnerHistory(data.id)"
+                />
               </div>
             </template>
           </Column>
@@ -540,6 +549,12 @@
     :course-id="Number(configuration.courseId || cid || 0)"
     :session-id="Number(configuration.sessionId || 0)"
   />
+  <LearnerCoachTeacherHistory
+    v-model:visible="learnerHistoryVisible"
+    :user-id="selectedLearnerHistoryId"
+    :course-id="Number(configuration.courseId || cid || 0)"
+    :session-id="Number(configuration.sessionId || 0)"
+  />
   <StudentSuccessAiCoachDialog
     v-model:visible="studentSuccessDialogVisible"
     :learner="selectedStudentSuccessLearner"
@@ -569,11 +584,15 @@ import courseReportingService from "../../services/courseReportingService"
 import CourseReportingTabs from "./CourseReportingTabs.vue"
 import CourseAutomationPanel from "../../components/courseReporting/CourseAutomationPanel.vue"
 import StudentSuccessAiCoachDialog from "../../components/courseReporting/StudentSuccessAiCoachDialog.vue"
+import LearnerCoachTeacherHistory from "../../components/studentSuccess/LearnerCoachTeacherHistory.vue"
+import { usePlatformConfig } from "../../store/platformConfig"
+import learnerCoachService from "../../services/learnerCoachService"
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
+const learnerPlatformConfig = usePlatformConfig()
 
 const configuration = reactive({
   courseId: 0,
@@ -637,6 +656,15 @@ const errorMessage = ref("")
 const tableSortField = ref("lastname")
 const tableSortOrder = ref(1)
 const studentSuccessDialogVisible = ref(false)
+const learnerHistoryVisible = ref(false)
+const selectedLearnerHistoryId = ref(0)
+const canReadLearnerAnalyses = ref(false)
+let learnerStatusGeneration = 0
+
+function openLearnerHistory(userId) {
+  selectedLearnerHistoryId.value = Number(userId)
+  learnerHistoryVisible.value = true
+}
 const selectedStudentSuccessLearner = ref(null)
 
 const allColumns = [
@@ -801,6 +829,14 @@ async function loadConfiguration() {
 
   try {
     Object.assign(configuration, await courseReportingService.getConfiguration(requestContext()))
+    const learnerToken = ++learnerStatusGeneration
+    canReadLearnerAnalyses.value = false
+    learnerHistoryVisible.value = false
+    if (configuration.canUseStudentSuccessAiCoach && [true, "true"].includes(learnerPlatformConfig.getSetting("ai_helpers.student_success_self_service"))) {
+      learnerCoachService.teacherStatus(Number(configuration.courseId || cid.value), Number(configuration.sessionId || 0)).then((learnerStatus) => {
+        if (learnerToken === learnerStatusGeneration) canReadLearnerAnalyses.value = learnerStatus.shareWithTeachers === true
+      }).catch(() => { /* Keep the existing teacher coach unchanged. */ })
+    }
 
     const defaultVariables = new Set(configuration.defaultExtraFieldVariables || [])
     const defaultExtraIds = (configuration.extraFields || [])

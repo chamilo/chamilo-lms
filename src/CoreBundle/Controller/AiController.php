@@ -3124,6 +3124,13 @@ class AiController extends AbstractController
             return new JsonResponse(['success' => false, 'text' => 'Course not found.'], 404);
         }
 
+        // Same object-level check as the analysis endpoint: the message carries the course title.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
+        }
+
         $user = $this->getUser();
         if (!\is_object($user) || !method_exists($user, 'getId')) {
             return new JsonResponse(['success' => false, 'text' => 'User is not authenticated.'], 401);

@@ -291,7 +291,7 @@ final class CStudentPublicationCommentTest extends AbstractApiTest
     }
 
     /**
-     * @param array{course: Course, submission: CStudentPublication} $ctx
+     * @param array{course: Course, submission: CStudentPublication, ...} $ctx
      */
     private function postComment(User $user, array $ctx, string $comment): void
     {

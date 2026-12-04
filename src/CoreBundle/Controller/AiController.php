@@ -159,6 +159,13 @@ class AiController extends AbstractController
             return new JsonResponse(['documents' => []], 404);
         }
 
+        // The list exposes the course documents, so only for a course the teacher can edit.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['documents' => []], 403);
+        }
+
         $documents = [];
         $seen = [];
         $qb = $this->em->createQueryBuilder();

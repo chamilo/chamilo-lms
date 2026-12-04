@@ -997,6 +997,8 @@
     "Password (leave blank to auto)": "Mot de passe (laisser vide pour auto)",
     "Send access details to user by email": "Envoyer les d\u00e9tails d'acc\u00e8s \u00e0 l'utilisateur par e-mail",
     "Course sent to": "Cours envoy\u00e9 \u00e0",
+    "Resend invitation": "Renvoyer l'invitation",
+    "Invitation resent to": "Invitation renvoy\u00e9e \u00e0",
     "User created": "Utilisateur cr\u00e9\u00e9",
     "Could not create user": "L'utilisateur n'a pas pu \u00eatre cr\u00e9\u00e9",
     "A user with this username already exists": "Un utilisateur avec ce nom d'utilisateur existe d\u00e9j\u00e0",

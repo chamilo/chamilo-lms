@@ -1019,6 +1019,8 @@
     "Password (leave blank to auto)": "Password (leave blank to auto)",
     "Send access details to user by email": "Send access details to user by email",
     "Course sent to": "Course sent to",
+    "Resend invitation": "Resend invitation",
+    "Invitation resent to": "Invitation resent to",
     "User created": "User created",
     "Could not create user": "Could not create user",
     "A user with this username already exists": "A user with this username already exists",

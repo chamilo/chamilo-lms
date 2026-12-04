@@ -30111,6 +30111,12 @@ msgstr ""
 msgid "Course sent to"
 msgstr ""
 
+msgid "Resend invitation"
+msgstr ""
+
+msgid "Invitation resent to"
+msgstr ""
+
 msgid "An error occurred while sending the course."
 msgstr ""
 

@@ -11,6 +11,6 @@
  */
 require_once __DIR__.'/config.php';
 
-api_protect_admin_script(true);
+api_protect_admin_script();
 
 Test2pdfPlugin::create()->uninstall();

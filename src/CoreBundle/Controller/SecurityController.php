@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Security\Authenticator\LoginTokenAuthenticator;
 use Chamilo\CoreBundle\Security\Authenticator\OAuth2\AbstractAuthenticator as OAuth2Authenticator;
 use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Security\RememberMeLifetime;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeImmutable;
@@ -118,6 +119,15 @@ class SecurityController extends AbstractController
             ], Response::HTTP_UNAUTHORIZED);
         }
 
+        if (TemporaryPasswordPolicy::expiredAt($user, $this->clock->now())) {
+            $tokenStorage->setToken(null);
+            $request->getSession()->invalidate();
+
+            return $this->json([
+                'error' => $translator->trans('This temporary password has expired. Contact an administrator or request a password reset.'),
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+
         if (User::ACTIVE !== $user->getActive()) {
             if (User::INACTIVE === $user->getActive()) {
                 $message = $translator->trans('Your account has not been activated.');
@@ -203,6 +213,14 @@ class SecurityController extends AbstractController
 
                 $request->getSession()->remove('term_and_condition');
             }
+        }
+
+        if ($user->mustChangePassword()) {
+            return $this->json([
+                'force_password_change' => true,
+                'temporary_password' => true,
+                'redirect' => $this->generateUrl('chamilo_core_account_change_password'),
+            ]);
         }
 
         if ($this->mustRenewPasswordAtFirstLogin($user)) {

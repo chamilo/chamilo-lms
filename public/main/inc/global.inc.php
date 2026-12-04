@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Controller\ErrorController;
 use Chamilo\CoreBundle\EventListener\ExceptionListener;
+use Chamilo\CoreBundle\EventSubscriber\TemporaryPasswordGuardSubscriber;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Component\LegacyCliBootstrapper;
 use Chamilo\CoreBundle\Framework\Container;
@@ -110,6 +111,12 @@ if ($isCli) {
             }
         }
 
+        $response->send();
+        exit;
+    }
+
+    // A direct legacy script must not continue after the temporary password guard blocked it.
+    if ($response->headers->has(TemporaryPasswordGuardSubscriber::BLOCKED_HEADER)) {
         $response->send();
         exit;
     }

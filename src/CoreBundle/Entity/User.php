@@ -763,6 +763,12 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\Column(name: 'password_updated_at', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $passwordUpdatedAt = null;
 
+    #[ORM\Column(name: 'must_change_password', type: 'boolean', options: ['default' => false])]
+    private bool $mustChangePassword = false;
+
+    #[ORM\Column(name: 'password_temporary_expires_at', type: 'datetime', nullable: true)]
+    private ?DateTimeInterface $passwordTemporaryExpiresAt = null;
+
     /**
      * Context roles must NEVER be persisted.
      * They are computed per-request from course/session/group context.
@@ -2687,6 +2693,32 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     public function setMfaLastUsed(?DateTimeInterface $mfaLastUsed): self
     {
         $this->mfaLastUsed = $mfaLastUsed;
+
+        return $this;
+    }
+
+    public function mustChangePassword(): bool
+    {
+        return $this->mustChangePassword;
+    }
+
+    public function getPasswordTemporaryExpiresAt(): ?DateTimeInterface
+    {
+        return $this->passwordTemporaryExpiresAt;
+    }
+
+    public function markTemporaryPassword(?DateTimeInterface $expiresAt): self
+    {
+        $this->mustChangePassword = true;
+        $this->passwordTemporaryExpiresAt = $expiresAt;
+
+        return $this;
+    }
+
+    public function clearTemporaryPassword(): self
+    {
+        $this->mustChangePassword = false;
+        $this->passwordTemporaryExpiresAt = null;
 
         return $this;
     }

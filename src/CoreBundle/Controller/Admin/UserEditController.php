@@ -432,7 +432,8 @@ final class UserEditController extends AbstractController
             (bool) $sendMail,
             $resetPassword,
             $user->getAddress(),
-            $emailTemplate
+            $emailTemplate,
+            applyTemporaryPasswordPolicy: true
         );
 
         UserManager::subscribeUserToBossList(

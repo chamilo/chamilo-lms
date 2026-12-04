@@ -63,6 +63,7 @@ class PlatformConfigurationController extends AbstractController
         Request $request,
     ): Response {
         $requestSession = $request->getSession();
+        $temporaryPassword = true === $this->userHelper->getCurrent()?->mustChangePassword();
 
         $enabledOAuthProviders = $authenticationConfigHelper->getEnabledOAuthProviders();
 
@@ -162,7 +163,8 @@ class PlatformConfigurationController extends AbstractController
         $configuration['plugins']['rss'] = $this->getRssFrontendConfig();
         $configuration['plugins']['dictionary'] = $this->getDictionaryFrontendConfig();
 
-        if ($this->isGranted('ROLE_USER')) {
+        // A restricted password-change session may only receive the public configuration.
+        if (!$temporaryPassword && $this->isGranted('ROLE_USER')) {
             $variables = [
                 'platform.site_name',
                 'platform.timezone',
@@ -310,7 +312,12 @@ class PlatformConfigurationController extends AbstractController
             $configuration['settings']['security.allow_captcha'] = $settingsManager->getSetting('security.allow_captcha', true);
         }
 
-        return new JsonResponse($configuration);
+        $response = new JsonResponse($configuration);
+        if ($temporaryPassword) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
     }
 
     #[Route('/list/course_settings', name: 'course_settings_list', methods: ['GET'])]

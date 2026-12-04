@@ -1695,6 +1695,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
             ],
             'course' => [
                 [
+                    'name' => 'tool_access_rules',
+                    'title' => 'Course tool access rules',
+                    'comment' => 'Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable.',
+                ],
+                [
                     'name' => 'course_settings_policies',
                     'title' => 'Course settings policies',
                     'comment' => 'Platform defaults and course edit permissions; managed in Course settings.',

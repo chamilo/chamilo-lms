@@ -44359,3 +44359,27 @@ msgstr "Upload format"
 
 msgid "Remove the alternative formats before replacing the original file."
 msgstr "Remove the alternative formats before replacing the original file."
+
+msgid "Require password change after administrator reset"
+msgstr "Require password change after administrator reset"
+
+msgid "Temporary password validity (hours)"
+msgstr "Temporary password validity (hours)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "This temporary password has expired. Contact an administrator or request a password reset."
+
+msgid "Password change required."
+msgstr "Password change required."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Choose a password different from your temporary password."
+
+msgid "Change your temporary password before continuing."
+msgstr "Change your temporary password before continuing."

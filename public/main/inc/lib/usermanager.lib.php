@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Entity\UserApiKey;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
@@ -374,7 +375,8 @@ class UserManager
         $form = null,
         $creatorId = 0,
         $emailTemplate = [],
-        $redirectToURLAfterLogin = ''
+        $redirectToURLAfterLogin = '',
+        bool $applyTemporaryPasswordPolicy = false
     ) {
         $authSources = !empty($authSources) ? $authSources : [UserAuthSource::PLATFORM];
         $creatorId = empty($creatorId) ? api_get_user_id() : $creatorId;
@@ -525,6 +527,10 @@ class UserManager
             if ($dob instanceof \DateTime) {
                 $user->setDateOfBirth($dob);
             }
+        }
+
+        if ($applyTemporaryPasswordPolicy && in_array(UserAuthSource::PLATFORM, $authSources, true)) {
+            Container::$container->get(TemporaryPasswordPolicy::class)->issue($user);
         }
 
         $repo->updateUser($user, true);
@@ -1361,7 +1367,8 @@ class UserManager
         $send_email = false,
         $reset_password = 0,
         $address = null,
-        $emailTemplate = []
+        $emailTemplate = [],
+        bool $applyTemporaryPasswordPolicy = false
     ) {
         $eventDispatcher = Container::getEventDispatcher();
 
@@ -1455,6 +1462,10 @@ class UserManager
 
         if (!is_null($password)) {
             $user->setPlainPassword($password);
+            if ($applyTemporaryPasswordPolicy && in_array((int) $reset_password, [1, 2], true)
+                && in_array(UserAuthSource::PLATFORM, $auth_sources, true)) {
+                Container::$container->get(TemporaryPasswordPolicy::class)->issue($user);
+            }
         }
 
         $user->setRoleFromStatus($status);

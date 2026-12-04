@@ -59,7 +59,7 @@ final class RememberMeSubscriber implements EventSubscriberInterface
         $token = $event->getAuthenticatedToken();
         $user = $token?->getUser();
 
-        if (!$user instanceof User) {
+        if (!$user instanceof User || $user->mustChangePassword()) {
             return;
         }
 
@@ -168,6 +168,13 @@ final class RememberMeSubscriber implements EventSubscriberInterface
             $this->tokenRepository->remove($tokenEntity, true);
             $request->attributes->set('_remember_me_clear', true);
             $this->debug('User not found for remember-me token', ['userId' => $userId]);
+
+            return;
+        }
+
+        if ($user->mustChangePassword()) {
+            $this->tokenRepository->remove($tokenEntity, true);
+            $request->attributes->set('_remember_me_clear', true);
 
             return;
         }

@@ -172,7 +172,8 @@ function updateUsers(
                 $language,
                 '',
                 $sendEmail,
-                $changePassMethod
+                $changePassMethod,
+                applyTemporaryPasswordPolicy: true
             );
 
             if (!empty($user['Courses']) && !is_array($user['Courses'])) {

@@ -3357,6 +3357,16 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Some features of Chamilo will connect to the exterior from the server. For example to make sure an external content exists when creating a link or showing an embedded page in the learning path. If your Chamilo server uses a proxy to get out of its network, this would be the place to configure it.',
                 ],
                 [
+                    'name' => 'force_password_change_after_admin_reset',
+                    'title' => 'Require password change after administrator reset',
+                    'comment' => 'Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import.',
+                ],
+                [
+                    'name' => 'temporary_password_ttl_hours',
+                    'title' => 'Temporary password validity (hours)',
+                    'comment' => 'A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change.',
+                ],
+                [
                     'name' => 'password_rotation_days',
                     'title' => 'Password rotation interval (days)',
                     'comment' => 'Number of days before users must rotate their password (0 = disabled).',

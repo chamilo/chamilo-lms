@@ -58,7 +58,14 @@ if ($form->validate()) {
             exit;
         }
 
+        if ($user->mustChangePassword() && UserManager::isPasswordValid($user, $password)) {
+            Display::addFlash(Display::return_message(get_lang('Choose a password different from your temporary password.'), 'warning'));
+            header('Location: '.api_get_self().'?token='.urlencode($token));
+            exit;
+        }
+
         $user->setPlainPassword($password);
+        $user->clearTemporaryPassword();
         Container::getUserRepository()->updateUser($user, true);
 
         $user->setConfirmationToken(null);

@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Form\ProfileType;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
@@ -142,7 +143,11 @@ class AccountController extends BaseController
         $isFirstLogin = $this->isFirstLoginPasswordChange($user, $settingsManager);
         $passwordRenewalRequest = $this->getPasswordRenewalRequest($user, $entityManager);
         $isPasswordRenewalRequested = $passwordRenewalRequest instanceof ExtraFieldValues;
-        $isForcedPasswordChange = $isRotation || $isFirstLogin || $isPasswordRenewalRequested;
+        $isTemporaryPassword = $user->mustChangePassword();
+        if (TemporaryPasswordPolicy::expiredAt($user, $this->clock->now())) {
+            return $this->redirectToRoute('logout');
+        }
+        $isForcedPasswordChange = $isRotation || $isFirstLogin || $isPasswordRenewalRequested || $isTemporaryPassword;
 
         $session = $request->getSession();
 
@@ -227,6 +232,13 @@ class AccountController extends BaseController
                         ));
                     }
 
+                    if ($isTemporaryPassword && $passwordChangeRequested && '' !== $newPassword
+                        && $passwordHasher->isPasswordValid($user, $newPassword)) {
+                        $form->get('newPassword')->addError(new FormError(
+                            $this->translator->trans('Choose a password different from your temporary password.')
+                        ));
+                    }
+
                     $encryptedSecret = null;
                     if ($form->isValid() && $twoFaToggleRequested && $enable2FA) {
                         $secret = (string) $session->get('temporary_mfa_secret', '');
@@ -250,8 +262,9 @@ class AccountController extends BaseController
                         if ($passwordChangeRequested) {
                             $user->setPlainPassword($newPassword);
                             $user->setPasswordUpdatedAt(new DateTimeImmutable());
+                            $user->clearTemporaryPassword();
 
-                            if ($isFirstLogin || $isPasswordRenewalRequested) {
+                            if ($isFirstLogin || $isPasswordRenewalRequested || $isTemporaryPassword) {
                                 $user->setPasswordRequestedAt(null);
                             }
 
@@ -284,6 +297,7 @@ class AccountController extends BaseController
             'user' => $user,
             'showQRCode' => $showQRCode,
             'is_first_login' => $isFirstLogin,
+            'is_temporary_password' => $isTemporaryPassword,
             'is_forced_password_change' => $isForcedPasswordChange,
             'password_check_enabled' => 'true' === $settingsManager->getSetting('security.check_password', true),
             'password_castle_enabled' => 'true' === $settingsManager->getSetting('security.allow_strength_pass_checker', true),

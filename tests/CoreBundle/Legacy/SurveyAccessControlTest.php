@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
+use SurveyManager;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -130,7 +131,7 @@ final class SurveyAccessControlTest extends KernelTestCase
         $id = $this->survey();
         $this->publish($id, 1);
 
-        $this->assertTrue(\SurveyManager::surveyBelongsToCourse($id, 1, 0));
+        $this->assertTrue(SurveyManager::surveyBelongsToCourse($id, 1, 0));
     }
 
     public function testSurveyOfAnotherCourseIsRejected(): void
@@ -138,18 +139,18 @@ final class SurveyAccessControlTest extends KernelTestCase
         $id = $this->survey();
         $this->publish($id, 2);
 
-        $this->assertFalse(\SurveyManager::surveyBelongsToCourse($id, 1, 0), 'a teacher of course 1 must not reach a course 2 survey');
-        $this->assertTrue(\SurveyManager::surveyBelongsToCourse($id, 2, 0));
+        $this->assertFalse(SurveyManager::surveyBelongsToCourse($id, 1, 0), 'a teacher of course 1 must not reach a course 2 survey');
+        $this->assertTrue(SurveyManager::surveyBelongsToCourse($id, 2, 0));
     }
 
     public function testUnknownEmptyOrUnlinkedIdIsRejected(): void
     {
-        $this->assertFalse(\SurveyManager::surveyBelongsToCourse(999999999, 1, 0));
-        $this->assertFalse(\SurveyManager::surveyBelongsToCourse(0, 1, 0));
-        $this->assertFalse(\SurveyManager::surveyBelongsToCourse($this->survey(), 1, 0), 'no resource link');
+        $this->assertFalse(SurveyManager::surveyBelongsToCourse(999999999, 1, 0));
+        $this->assertFalse(SurveyManager::surveyBelongsToCourse(0, 1, 0));
+        $this->assertFalse(SurveyManager::surveyBelongsToCourse($this->survey(), 1, 0), 'no resource link');
         $id = $this->survey();
         $this->publish($id, 1);
-        $this->assertFalse(\SurveyManager::surveyBelongsToCourse($id, 0, 0));
+        $this->assertFalse(SurveyManager::surveyBelongsToCourse($id, 0, 0));
     }
 
     public function testBaseCourseSurveyIsVisibleInASessionButSessionSurveyIsNotInTheBaseCourse(): void
@@ -161,10 +162,10 @@ final class SurveyAccessControlTest extends KernelTestCase
         $inSession = $this->survey();
         $this->publish($inSession, 1, $sid);
 
-        $this->assertTrue(\SurveyManager::surveyBelongsToCourse($base, 1, $sid));
-        $this->assertTrue(\SurveyManager::surveyBelongsToCourse($inSession, 1, $sid));
-        $this->assertFalse(\SurveyManager::surveyBelongsToCourse($inSession, 1, 0));
-        $this->assertFalse(\SurveyManager::surveyBelongsToCourse($inSession, 1, $other));
+        $this->assertTrue(SurveyManager::surveyBelongsToCourse($base, 1, $sid));
+        $this->assertTrue(SurveyManager::surveyBelongsToCourse($inSession, 1, $sid));
+        $this->assertFalse(SurveyManager::surveyBelongsToCourse($inSession, 1, 0));
+        $this->assertFalse(SurveyManager::surveyBelongsToCourse($inSession, 1, $other));
     }
 
     public function testQuestionMustBelongToTheSurvey(): void
@@ -173,9 +174,9 @@ final class SurveyAccessControlTest extends KernelTestCase
         $b = $this->survey();
         $q = $this->question($a);
 
-        $this->assertTrue(\SurveyManager::surveyQuestionBelongsToSurvey($q, $a));
-        $this->assertFalse(\SurveyManager::surveyQuestionBelongsToSurvey($q, $b));
-        $this->assertFalse(\SurveyManager::surveyQuestionBelongsToSurvey(0, $a));
-        $this->assertFalse(\SurveyManager::surveyQuestionBelongsToSurvey($q, 0));
+        $this->assertTrue(SurveyManager::surveyQuestionBelongsToSurvey($q, $a));
+        $this->assertFalse(SurveyManager::surveyQuestionBelongsToSurvey($q, $b));
+        $this->assertFalse(SurveyManager::surveyQuestionBelongsToSurvey(0, $a));
+        $this->assertFalse(SurveyManager::surveyQuestionBelongsToSurvey($q, 0));
     }
 }

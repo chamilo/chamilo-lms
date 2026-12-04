@@ -66,11 +66,13 @@
           v-model="form.lastname"
           :placeholder="t('Last name')"
           class="w-full"
+          name="lastname"
         />
         <InputText
           v-model="form.firstname"
           :placeholder="t('First name')"
           class="w-full"
+          name="firstname"
         />
         <InputText
           v-if="extraFieldKey"
@@ -146,6 +148,14 @@
               </td>
               <td class="px-4 py-2 text-right">
                 <Button
+                  v-if="user.existingSessionId"
+                  icon="mdi mdi-send"
+                  size="small"
+                  :label="t('Resend invitation')"
+                  @click="resendInvitationTo(user)"
+                />
+                <Button
+                  v-else
                   icon="mdi mdi-send"
                   size="small"
                   :label="t('Send course invitation')"
@@ -351,6 +361,7 @@ async function searchStudent() {
   const filters = {
     lastname: form.value.lastname,
     firstname: form.value.firstname,
+    courseId,
     pagination: false,
   }
 
@@ -401,6 +412,18 @@ async function sendCourseTo(user) {
     await sessionService.sendCourseNotification(session.id, user.id)
     await searchStudent()
     showSuccessNotification(`${t("Course sent to")} ${user.email}`)
+  } catch (e) {
+    console.error(e)
+    showErrorNotification(t("An error occurred while sending the course"))
+  }
+}
+
+async function resendInvitationTo(user) {
+  try {
+    await sessionService.resendInvitation(user.existingSessionId, user.id, courseId)
+    await sessionService.sendCourseNotification(user.existingSessionId, user.id)
+    await searchStudent()
+    showSuccessNotification(`${t("Invitation resent to")} ${user.email}`)
   } catch (e) {
     console.error(e)
     showErrorNotification(t("An error occurred while sending the course"))

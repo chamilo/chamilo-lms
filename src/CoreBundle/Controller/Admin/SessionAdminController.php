@@ -12,8 +12,10 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -375,6 +377,7 @@ class SessionAdminController extends BaseController
         ExtraFieldValuesRepository $extraFieldValuesRepo,
         AccessUrlHelper $accessUrlHelper,
         SettingsManager $settingsManager,
+        SessionRelCourseRelUserRepository $sessionRelCourseRelUserRepository,
     ): JsonResponse {
         $lastname = $request->query->get('lastname');
         $firstname = $request->query->get('firstname');
@@ -410,6 +413,13 @@ class SessionAdminController extends BaseController
             $accessUrl
         );
 
+        // With a course, tell which users already learn it in a session of this URL, so the
+        // page offers to resend that invitation instead of creating another session.
+        $courseId = $request->query->getInt('courseId');
+        $existingSessionIds = $courseId > 0
+            ? $this->findLatestStudentSessionIds($sessionRelCourseRelUserRepository, $users, $courseId, (int) $currentUrl->getId())
+            : [];
+
         $data = [];
         foreach ($users as $user) {
             $extra = [];
@@ -438,11 +448,122 @@ class SessionAdminController extends BaseController
                 'isActive' => $user->getIsActive(),
                 'hasLocalAccess' => $localAccess,
                 'extra' => $extra,
+                'existingSessionId' => $existingSessionIds[$user->getId()] ?? null,
             ];
         }
 
         return $this->json([
             'items' => $data,
         ]);
+    }
+
+    /**
+     * Sends a learner's invitation to a course again, as if it were sent now: the session
+     * opens now for one week (the length the register page gives a new invitation), and the
+     * page then sends the notification again with send-course-notification.
+     */
+    #[Route('/sessions/{id}/resend-invitation', name: 'chamilo_core_admin_sessionadmin_session_resend_invitation', methods: ['POST'])]
+    public function resendInvitation(
+        int $id,
+        Request $request,
+        SessionRelCourseRelUserRepository $sessionRelCourseRelUserRepository,
+        AccessUrlHelper $accessUrlHelper,
+        EntityManagerInterface $entityManager
+    ): JsonResponse {
+        $data = json_decode($request->getContent(), true);
+        $userId = (int) ($data['userId'] ?? 0);
+        $courseId = (int) ($data['courseId'] ?? 0);
+
+        if (!$userId || !$courseId) {
+            return $this->json(['error' => 'Missing data'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // Only a session of the current URL in which this user learns this course.
+        $rel = $sessionRelCourseRelUserRepository->createQueryBuilder('srcu')
+            ->innerJoin('srcu.session', 's')
+            ->innerJoin('s.urls', 'au')
+            ->where('s.id = :session')
+            ->andWhere('srcu.user = :user')
+            ->andWhere('srcu.course = :course')
+            ->andWhere('srcu.status = :student')
+            ->andWhere('au.url = :url')
+            ->setParameter('session', $id)
+            ->setParameter('user', $userId)
+            ->setParameter('course', $courseId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('url', (int) $accessUrlHelper->getCurrent()->getId())
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+
+        if (!$rel instanceof SessionRelCourseRelUser) {
+            return $this->json(['error' => 'Relation not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        $session = $rel->getSession();
+        $start = new DateTime();
+        $end = (clone $start)->modify('+7 days');
+
+        $session
+            ->setAccessStartDate(clone $start)
+            ->setAccessEndDate(clone $end)
+            ->setDisplayStartDate(clone $start)
+            ->setDisplayEndDate(clone $end)
+            ->setCoachAccessStartDate(clone $start)
+            ->setCoachAccessEndDate(clone $end)
+        ;
+        $entityManager->flush();
+
+        return $this->json([
+            'success' => true,
+            'accessStartDate' => $start->format(DateTime::ATOM),
+            'accessEndDate' => $end->format(DateTime::ATOM),
+        ]);
+    }
+
+    /**
+     * @param iterable<User> $users
+     *
+     * @return array<int, int> the latest session id per user id
+     */
+    private function findLatestStudentSessionIds(
+        SessionRelCourseRelUserRepository $repository,
+        iterable $users,
+        int $courseId,
+        int $urlId
+    ): array {
+        $userIds = [];
+        foreach ($users as $user) {
+            $userIds[] = (int) $user->getId();
+        }
+
+        if (!$userIds) {
+            return [];
+        }
+
+        $rows = $repository->createQueryBuilder('srcu')
+            ->select('IDENTITY(srcu.user) AS userId', 'MAX(s.id) AS sessionId')
+            ->innerJoin('srcu.session', 's')
+            ->innerJoin('s.urls', 'au')
+            ->where('srcu.course = :course')
+            ->andWhere('srcu.status = :student')
+            ->andWhere('srcu.user IN (:users)')
+            ->andWhere('au.url = :url')
+            ->setParameter('course', $courseId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('users', $userIds)
+            ->setParameter('url', $urlId)
+            ->groupBy('srcu.user')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[(int) $row['userId']] = (int) $row['sessionId'];
+        }
+
+        return $ids;
     }
 }

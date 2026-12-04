@@ -33,6 +33,7 @@
     <li><a href="#4.Files-permissions">Restricting files permissions</a></li>
     <li><a href="#5.HSTS">HTTP Headers Security</a></li>
     <li><a href="#6.SSL">SSL</a></li>
+    <li><a href="#7.Template-files">Restricting access to template files</a></li>
 </ol>
 
 <h2><a id="1.Disclosing-server-info"></a>1. Disclosing server info</h2>
@@ -134,6 +135,28 @@ In Chamilo 3.0, we intend to send you security-related notifications through the
     right after the update, each time.</p>
     <p>To test the level of security of your SSL certificate and its configuration in your web server, you can
     use online checkers like <a href="https://www.ssllabs.com/ssltest/analyze.html">SSLLabs'</a>.</p>
+
+<h2><a id="7.Template-files"></a>7. Restricting access to template files</h2>
+    <p>The template files (<code>.twig</code> and <code>.tpl</code>) under <code>public/main/template/</code> and
+    <code>public/plugin/</code> are read by PHP from the filesystem and are not meant to be served over HTTP. Your
+    own templates in <code>public/main/template/overrides/</code> are among them.</p>
+    <p>The <code>public/.htaccess</code> file shipped with Chamilo denies direct access to them. If your Apache
+    configuration does not allow <code>.htaccess</code> overrides, add the following to your VirtualHost definition
+    (replace <code>/var/www/chamilo</code> with your Chamilo root):</p>
+    <pre>
+  &lt;Directory /var/www/chamilo/public&gt;
+    &lt;FilesMatch "\.(twig|tpl)$"&gt;
+      Require all denied
+    &lt;/FilesMatch&gt;
+  &lt;/Directory&gt;
+    </pre>
+    <p>For Nginx, add this rule near the top of your location blocks (before any generic location rules) so it
+    takes priority:</p>
+    <pre>
+  location ~* \.(twig|tpl)$ {
+    deny all;
+  }
+    </pre>
 
 <hr />
 <h2>Authors</h2>

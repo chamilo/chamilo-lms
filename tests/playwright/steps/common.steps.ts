@@ -3732,3 +3732,13 @@ When(
   },
 )
 
+
+// Ported from master: picks an option of a PrimeVue Select (BaseSelect) by its exact label.
+When("I select the dropdown option {string} in {string}", async ({ page }, optionText: string, fieldId: string) => {
+  const field = page.locator(`#${fieldId}`)
+  await field.scrollIntoViewIfNeeded()
+  await field.click({ force: true })
+  const overlay = page.locator(".p-select-overlay")
+  await overlay.waitFor({ state: "visible" })
+  await overlay.getByText(optionText, { exact: true }).click()
+})

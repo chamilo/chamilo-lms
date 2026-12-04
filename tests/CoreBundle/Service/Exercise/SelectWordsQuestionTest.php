@@ -75,7 +75,8 @@ final class SelectWordsQuestionTest extends TestCase
                     break;
 
                 case 'noninteger':
-                    $data->wordAssignments = [1, '0', 2];
+                    // Untyped like a JSON payload, so the invalid value reaches normalize().
+                    $data->wordAssignments = json_decode('[1, "0", 2]', true);
 
                     break;
 

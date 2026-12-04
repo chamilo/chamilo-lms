@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -262,6 +263,7 @@ trait ForumNotificationHelperTrait
         User $author,
         MessageHelper $messageHelper,
         CidReqHelper $cidReqHelper,
+        ForumParticipationSettingsHelper $participationSettings,
     ): int {
         if (!$this->canSendForumNotification($course, $session, $forum, $thread, $post)) {
             return 0;
@@ -274,7 +276,7 @@ trait ForumNotificationHelperTrait
             if (ForumQuestionAnswer::openingPostId($entityManager, $thread) !== $post->getIid()) {
                 return 0;
             }
-        } elseif ($this->participationSettings->areRepliesHiddenUntilParticipation($course)) {
+        } elseif ($participationSettings->areRepliesHiddenUntilParticipation($course)) {
             $openingId = $entityManager->createQueryBuilder()
                 ->select('p.iid')
                 ->from(CForumPost::class, 'p')

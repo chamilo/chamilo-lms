@@ -169,7 +169,7 @@ class ResourceFile implements Stringable
     protected ?string $crop = null;
 
     /**
-     * @var string[]
+     * @var array<string, mixed>|null
      */
     #[ORM\Column(type: 'json', nullable: true)]
     protected ?array $metadata = [];

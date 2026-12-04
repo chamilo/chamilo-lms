@@ -7,12 +7,13 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\Document;
 
 use Chamilo\CoreBundle\Service\Document\DocumentFormatPolicy;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DocumentFormatPolicyTest extends TestCase
 {
-    #[DataProvider('formats')]
+    /**
+     * @dataProvider formats
+     */
     public function testOnlySameFamilyWithMatchingSafeFilenameIsAllowed(?string $source, ?string $detected, string $name, bool $expected): void
     {
         self::assertSame($expected, DocumentFormatPolicy::accepts($source, $detected, $name));

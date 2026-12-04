@@ -56,14 +56,20 @@ final class TwoFactorForceConfig
             }
             $roles[] = 'ROLE_'.$role;
         }
+        $exemptUsernames = [];
         foreach ($config['exempt_usernames'] as $username) {
             if (!\is_string($username) || '' === trim($username) || \strlen($username) > 255) {
                 throw new InvalidArgumentException('Invalid required 2FA exemption.');
             }
+            $exemptUsernames[] = $username;
         }
-        $config['roles'] = $roles;
-        $config['exempt_usernames'] = array_values(array_unique($config['exempt_usernames']));
 
-        return $config;
+        return [
+            'roles' => $roles,
+            'include_inherited_roles' => $config['include_inherited_roles'],
+            'grace_period_days' => $config['grace_period_days'],
+            'enforce_for_sso' => $config['enforce_for_sso'],
+            'exempt_usernames' => array_values(array_unique($exemptUsernames)),
+        ];
     }
 }

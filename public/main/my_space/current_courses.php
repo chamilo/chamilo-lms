@@ -372,16 +372,7 @@ function build_current_courses_rows(int $userId, int $sessionId = 0): array
                 }
             }
 
-            // 6.c) Announcements count (optional – commented out for perf).
-            /*
-            $sqlNews = "SELECT COUNT(n.iid) AS total
-                        FROM $tNews n
-                        WHERE n.c_id = $courseId";
-            $resNews = Database::query($sqlNews);
-            if ($rowNews = Database::fetch_array($resNews)) {
-                $rows[$rowIndex]['total_announcements'] = (int) $rowNews['total'];
-            }
-            */
+            // 6.c) Announcements count: not computed, for performance.
 
             $rowIndex++;
         }

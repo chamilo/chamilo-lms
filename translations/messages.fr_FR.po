@@ -38125,7 +38125,7 @@ msgid "Open thread"
 msgstr "Ouvrir le fil"
 
 msgid "Close thread"
-msgstr "Fermer le fil"
+msgstr "Verrouiller le fil"
 
 msgid "Delete thread"
 msgstr "Supprimer le fil"

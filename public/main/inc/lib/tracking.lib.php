@@ -2525,14 +2525,6 @@ class Tracking
                 ->setMaxResults(1);
             $count_quiz = $qb->getQuery()->getSingleScalarResult();
 
-            /*$sql = "SELECT count(iid)
-    		        FROM $tbl_course_quiz
-    				WHERE c_id = {$course_info['real_id']} $condition_active $condition_quiz ";
-            $count_quiz = 0;
-            $countQuizResult = Database::query($sql);
-            if (!empty($countQuizResult)) {
-                $count_quiz = Database::fetch_row($countQuizResult);
-            }*/
             if (!empty($count_quiz) && !empty($student_id)) {
                 if (is_array($student_id)) {
                     $student_id = array_map('intval', $student_id);
@@ -7641,31 +7633,6 @@ class Tracking
         }
 
         // 11. Notebook
-        /*$sql = "SELECT notebook_id FROM $TBL_NOTEBOOK
-                WHERE
-                    user_id = $user_id AND
-                    session_id = $origin_session_id AND
-                    course = '$origin_course_code' AND
-                    c_id = $course_id";
-        if ($debug) {
-            var_dump($sql);
-        }
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $id = $row['notebook_id'];
-            if ($update_database) {
-                $sql = "UPDATE $TBL_NOTEBOOK
-                        SET session_id = $new_session_id
-                        WHERE c_id = $course_id AND notebook_id = $id";
-                if ($debug) {
-                    var_dump($sql);
-                }
-                $res = Database::query($sql);
-                if ($debug) {
-                    var_dump($res);
-                }
-            }
-        }*/
 
         if ($update_database) {
             echo Display::return_message(get_lang('Stats moved.'));

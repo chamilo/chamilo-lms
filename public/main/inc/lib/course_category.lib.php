@@ -286,9 +286,6 @@ class CourseCategory
         $repo->save($category);
 
         // Updating children
-        /*$sql = "UPDATE $tbl_category SET parent_id = '$code'
-            WHERE parent_id = '$old_code'";
-        Database::query($sql);*/
 
         return $category;
     }

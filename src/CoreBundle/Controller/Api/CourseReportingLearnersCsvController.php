@@ -167,12 +167,7 @@ final readonly class CourseReportingLearnersCsvController
                     $line[] = (string) ($row['extraFields'][(string) $field['variable']] ?? '');
                 }
 
-                fputcsv($output, CsvFormulaEscaper::escapeRow(array_map(
-                    fn (mixed $value): mixed => \is_string($value)
-                        ? $this->neutralizeSpreadsheetFormula($value)
-                        : $value,
-                    $line
-                )));
+                fputcsv($output, CsvFormulaEscaper::escapeRow($line));
             }
 
             fclose($output);
@@ -187,15 +182,6 @@ final readonly class CourseReportingLearnersCsvController
         $response->headers->set('Cache-Control', 'private, no-store');
 
         return $response;
-    }
-
-    private function neutralizeSpreadsheetFormula(string $value): string
-    {
-        if ('' !== $value && \in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 
     private function formatDuration(int $seconds): string

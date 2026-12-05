@@ -15,6 +15,9 @@ use Stringable;
  */
 final class SpreadsheetFormulaEscaper
 {
+    /**
+     * @return ($value is string ? string : mixed)
+     */
     public static function escapeCell(mixed $value): mixed
     {
         if (!\is_string($value) && !$value instanceof Stringable) {

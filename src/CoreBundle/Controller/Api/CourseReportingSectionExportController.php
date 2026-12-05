@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContextResolver;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingHeaderTranslator;
@@ -133,7 +134,7 @@ final readonly class CourseReportingSectionExportController
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Course reporting');
         $headers = $this->getTranslatedHeaders($data['columns'], $locale);
-        $sheet->fromArray(array_map($this->neutralizeSpreadsheetFormula(...), $headers), null, 'A1');
+        $sheet->fromArray(SpreadsheetFormulaEscaper::escapeRow($headers), null, 'A1');
 
         $rowNumber = 2;
         foreach ($data['items'] as $item) {
@@ -192,7 +193,7 @@ final readonly class CourseReportingSectionExportController
             $type = (string) ($column['type'] ?? '');
             $value = $this->formatExportValue($item[$key] ?? '', $type);
             if (!\is_int($value) && !\is_float($value)) {
-                $value = $this->neutralizeSpreadsheetFormula((string) $value);
+                $value = SpreadsheetFormulaEscaper::escapeCell((string) $value);
             }
             $row[] = $value;
         }
@@ -227,15 +228,6 @@ final readonly class CourseReportingSectionExportController
         }
 
         return (string) $value;
-    }
-
-    private function neutralizeSpreadsheetFormula(string $value): string
-    {
-        if ('' !== $value && \in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 
     private function isExportAllowed(string $section, string $format, string $mode): bool

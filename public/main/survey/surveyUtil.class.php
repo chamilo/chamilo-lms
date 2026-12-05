@@ -2325,21 +2325,6 @@ class SurveyUtil
 
         return $repo->getCount($qb);
 
-        /*$table_survey = Database::get_course_table(TABLE_SURVEY);
-        $course_id = api_get_course_int_id();
-
-        $search_restriction = self::survey_search_restriction();
-        if ($search_restriction) {
-            $search_restriction = 'WHERE c_id = '.$course_id.' AND '.$search_restriction;
-        } else {
-            $search_restriction = "WHERE c_id = $course_id";
-        }
-        $sql = "SELECT count(iid) AS total_number_of_items
-                FROM $table_survey $search_restriction";
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        return $obj->total_number_of_items;*/
     }
 
     /**

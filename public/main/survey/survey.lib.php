@@ -1123,9 +1123,6 @@ class SurveyManager
 
                     $question_id = $question->getIid();
                     if ($question_id) {
-                        /*$sql = "UPDATE $tbl_survey_question SET question_id = $question_id
-                                WHERE iid = $question_id";
-                        Database::query($sql);*/
                         $form_content['question_id'] = $question_id;
                         $message = 'The question has been added.';
                         $error = false;
@@ -1253,11 +1250,6 @@ class SurveyManager
         $course_id = api_get_course_int_id();
         $survey_id = (int) $survey_id;
 
-        /*$sql = "DELETE FROM $table_survey_question
-                WHERE $course_condition survey_id = '".$survey_id."'";
-
-        // Deleting the survey questions
-        Database::query($sql);*/
 
         // Deleting all the options of the questions of the survey
         //self::delete_all_survey_questions_options($survey_id, $shared);

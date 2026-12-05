@@ -74,17 +74,6 @@ $(function() {
 
 // Checking if there is another survey with this code.
 // If this is the case there will be a language choice
-/*$sql = "SELECT * FROM $table_survey
-        WHERE code='".Database::escape_string($survey_data['code'])."'";
-$result = Database::query($sql);
-if (Database::num_rows($result) > 1) {
-    echo Display::return_message(
-        get_lang(
-            'This survey code already exists. That probably means the survey exists in other languages. Invited people will choose between different languages.'
-        ),
-        'warning'
-    );
-}*/
 
 $invitationUrl = api_get_path(WEB_CODE_PATH).'survey/survey_invitation.php?survey_id='.$surveyId.'&'.api_get_cidreq();
 // Invited / answered message

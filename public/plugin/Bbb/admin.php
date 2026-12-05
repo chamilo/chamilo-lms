@@ -502,6 +502,13 @@ function bbb_admin_render_participants(array $meeting): string
 function bbb_admin_render_actions(array $meeting): string
 {
     $links = (string) ($meeting['action_links'] ?? '');
+    if (!empty($meeting['analytics_eligible']) && !empty($meeting['analytics_meeting_id']) && 0 === (int) ($meeting['status'] ?? 1)) {
+        $links .= Display::url(
+            '<em class="mdi mdi-chart-line" aria-hidden="true"></em>',
+            api_get_path(WEB_PLUGIN_PATH).'Bbb/analytics.php?admin=1&meeting_id='.(int) $meeting['analytics_meeting_id'],
+            ['title' => BbbPlugin::create()->get_lang('LearningAnalytics'), 'aria-label' => BbbPlugin::create()->get_lang('LearningAnalytics')]
+        );
+    }
 
     if ('' === trim($links)) {
         return '<span class="text-gray-50">-</span>';

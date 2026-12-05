@@ -1048,6 +1048,12 @@ HTML;
 $tpl = new Template($tool_name);
 
 $tpl->assign('allow_to_edit', $allowToEdit);
+$tpl->assign('analytics_base_url', !$isGlobal && !$isGlobalPerUser && api_is_allowed_to_edit() && api_get_course_int_id()
+    ? api_get_path(WEB_PLUGIN_PATH).'Bbb/analytics.php?'.http_build_query([
+        'cid' => api_get_course_int_id(), 'sid' => api_get_session_id(), 'gid' => api_get_group_id(),
+    ])
+    : '');
+$tpl->assign('analytics_group_id', (int) api_get_group_id());
 $tpl->assign('meetings', $meetings);
 $tpl->assign('conference_url', $conferenceUrl);
 $tpl->assign('users_online', $usersOnline);

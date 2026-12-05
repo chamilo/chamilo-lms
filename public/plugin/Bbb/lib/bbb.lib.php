@@ -537,7 +537,7 @@ class Bbb
             $result = $this->api->createMeetingWithXmlResponseArray($bbbParams);
 
             if ((string)($result['returncode'] ?? '') === 'SUCCESS') {
-                if ($this->plugin->get('allow_regenerate_recording') === 'true' && !empty($result['internalMeetingID'])) {
+                if (!empty($result['internalMeetingID'])) {
                     $meeting->setInternalMeetingId($result['internalMeetingID']);
                     $em->flush();
                 }
@@ -1428,6 +1428,8 @@ class Bbb
             'id' => $meeting->getId(),
             'remote_id' => $meeting->getRemoteId(),
             'internal_meeting_id' => $meeting->getInternalMeetingId(),
+            'analytics_eligible' => 'bbb' === $meeting->getServiceProvider() && $meeting->getAccessUrl()?->getId() === (int) $this->accessUrl,
+            'analytics_meeting_id' => $meeting->getId(),
             'meeting_name' => $meeting->getTitle(),
             'status' => $meeting->getStatus(),
             'visibility' => $meeting->getVisibility(),

@@ -1922,13 +1922,24 @@ HOTSPOT;
      */
     public static function completeExpiredAttempt(int $exeId, string $expiredAt): void
     {
-        Database::query(
-            "UPDATE ".Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES)."
-            SET status = 'completed',
-                exe_date = FROM_UNIXTIME(LEAST(UNIX_TIMESTAMP('".Database::escape_string($expiredAt)."'), UNIX_TIMESTAMP()))
-            WHERE exe_id = ".$exeId."
-              AND status = 'incomplete'"
-        );
+        // Both instants in UTC: the SQL it replaces compared the UTC time limit with the MySQL session time (and wrote
+        // that session time back), which is only right when that time zone is UTC.
+        $expiredTimestamp = strtotime($expiredAt.' UTC');
+        if (false === $expiredTimestamp) {
+            return;
+        }
+
+        Database::getConnection()->createQueryBuilder()
+            ->update(Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES))
+            ->set('status', ':completed')
+            ->set('exe_date', ':endedAt')
+            ->where('exe_id = :exeId')
+            ->andWhere('status = :incomplete')
+            ->setParameter('completed', 'completed')
+            ->setParameter('endedAt', gmdate('Y-m-d H:i:s', min($expiredTimestamp, time())))
+            ->setParameter('exeId', $exeId)
+            ->setParameter('incomplete', 'incomplete')
+            ->executeStatement();
     }
 
     /**

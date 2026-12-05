@@ -101,4 +101,18 @@ final class ExerciseExpiredAttemptTest extends KernelTestCase
             [$id]
         ));
     }
+
+    public function testATimeLimitStillAheadEndsTheAttemptNowInUtc(): void
+    {
+        $id = $this->exe('incomplete');
+        $before = time();
+
+        ExerciseLib::completeExpiredAttempt($id, gmdate('Y-m-d H:i:s', $before + 7200));
+
+        $row = $this->row($id);
+        $this->assertSame('completed', $row['status']);
+        $endedAt = (int) strtotime($row['exe_date'].' UTC');
+        $this->assertGreaterThanOrEqual($before, $endedAt);
+        $this->assertLessThanOrEqual(time(), $endedAt);
+    }
 }

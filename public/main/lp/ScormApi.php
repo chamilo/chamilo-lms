@@ -538,7 +538,7 @@ class ScormApi
                 FROM $tbl_track_login
                 WHERE login_user_id= ".api_get_user_id()."
                 ORDER BY login_date DESC
-                LIMIT 0,1";
+                LIMIT 1";
 
             $q_last_connection = Database::query($sql);
             if (Database::num_rows($q_last_connection) > 0) {

@@ -90,7 +90,7 @@ class AddCourse
             // Check whether they are unique.
             $query = "SELECT 1 FROM $course_table
                       WHERE code='".$keys_course_id."'
-                      LIMIT 0, 1";
+                      LIMIT 1";
             $result = Database::query($query);
 
             if (Database::num_rows($result)) {

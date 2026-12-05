@@ -105,6 +105,18 @@ final class SessionImportStudentsTest extends KernelTestCase
         $this->assertSame(0, (int) $this->courseRow($other->getId(), 1)['nbr_users'], 'the other session is not refreshed');
     }
 
+    public function testAUserAlreadyCoachOfTheCourseIsSubscribedAsAStudentToo(): void
+    {
+        $session = $this->createSession('si_both');
+        $a = $this->createUser('si_both_a');
+        $this->conn->insert('session_rel_course_rel_user', ['session_id' => $session->getId(), 'c_id' => 1, 'user_id' => $a->getId(), 'status' => 2, 'visibility' => 1, 'legal_agreement' => 0, 'progress' => 0]);
+
+        SessionManager::ensureStudentsInSessionCourse($session->getId(), 1, [$a->getId()]);
+
+        $this->assertSame([$a->getId()], $this->students($session->getId(), 1), 'the unique key includes the status');
+        $this->assertSame(2, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM session_rel_course_rel_user WHERE session_id = ? AND user_id = ?', [$session->getId(), $a->getId()]));
+    }
+
     public function testAnEmptyUserListStillLinksTheCourseWithAZeroCount(): void
     {
         $session = $this->createSession('si_empty');

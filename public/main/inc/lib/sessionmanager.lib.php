@@ -3658,30 +3658,49 @@ class SessionManager
         $tblSessionCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE); // session_rel_course
         $tblSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER); // session_rel_course_rel_user
 
-        Database::query(
-            "INSERT IGNORE INTO $tblSessionCourse (c_id, session_id, position, nbr_users)
-             VALUES ($courseId, $sessionId, 0, 0)"
+        // (session_id, c_id) is the unique key of session_rel_course.
+        Database::insertIfAbsent(
+            $tblSessionCourse,
+            ['c_id' => $courseId, 'session_id' => $sessionId, 'position' => 0, 'nbr_users' => 0],
+            ['session_id', 'c_id']
         );
 
+        // (session_id, c_id, user_id, status) is the unique key of session_rel_course_rel_user.
         foreach ($userIds as $userId) {
-            $userId = (int) $userId;
-            Database::query(
-                "INSERT IGNORE INTO $tblSessionCourseUser (user_id, session_id, c_id, status, visibility, legal_agreement, progress)
-                 VALUES ($userId, $sessionId, $courseId, ".STUDENT.", 1, 0, 0)"
+            Database::insertIfAbsent(
+                $tblSessionCourseUser,
+                [
+                    'user_id' => (int) $userId,
+                    'session_id' => $sessionId,
+                    'c_id' => $courseId,
+                    'status' => STUDENT,
+                    'visibility' => 1,
+                    'legal_agreement' => 0,
+                    'progress' => 0,
+                ],
+                ['session_id', 'c_id', 'user_id', 'status']
             );
         }
 
-        Database::query(
-            "UPDATE $tblSessionCourse sc
-             SET sc.nbr_users = (
-                 SELECT COUNT(*)
-                 FROM $tblSessionCourseUser scu
-                 WHERE scu.session_id = $sessionId
-                   AND scu.c_id = $courseId
-                   AND scu.status = ".STUDENT."
-             )
-             WHERE sc.session_id = $sessionId AND sc.c_id = $courseId"
-        );
+        $connection = Database::getConnection();
+        $students = (int) $connection->createQueryBuilder()
+            ->select('COUNT(*)')
+            ->from($tblSessionCourseUser)
+            ->where('session_id = :session', 'c_id = :course', 'status = :status')
+            ->setParameter('session', $sessionId)
+            ->setParameter('course', $courseId)
+            ->setParameter('status', STUDENT)
+            ->executeQuery()
+            ->fetchOne();
+
+        $connection->createQueryBuilder()
+            ->update($tblSessionCourse)
+            ->set('nbr_users', ':students')
+            ->where('session_id = :session', 'c_id = :course')
+            ->setParameter('students', $students)
+            ->setParameter('session', $sessionId)
+            ->setParameter('course', $courseId)
+            ->executeStatement();
     }
 
     /**

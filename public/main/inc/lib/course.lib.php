@@ -28,6 +28,7 @@ use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
+use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -5716,6 +5717,77 @@ class CourseManager
             ->executeQuery();
 
         return Database::fetch_array($result);
+    }
+
+    /**
+     * Status of a user in each course he is subscribed to, human resources manager subscriptions excluded.
+     *
+     * @return array<int, int> course id => status
+     */
+    public static function getUserCourseStatuses(int $userId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(cu.course) AS courseId', 'cu.status AS status')
+            ->from(CourseRelUser::class, 'cu')
+            ->where('cu.user = :userId')
+            ->andWhere('cu.relationType <> :rrhh')
+            ->setParameter('userId', $userId)
+            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        $statuses = [];
+        foreach ($rows as $row) {
+            $statuses[(int) $row['courseId']] = (int) $row['status'];
+        }
+
+        return $statuses;
+    }
+
+    /**
+     * Set the value of a course setting: update it when the course already has a row for that variable, create the
+     * row (titled with the variable) otherwise.
+     */
+    public static function setCourseSettingValue(int $courseId, string $variable, string $value): void
+    {
+        $em = Database::getManager();
+
+        $existing = (int) $em->createQueryBuilder()
+            ->select('COUNT(s.iid)')
+            ->from(CCourseSetting::class, 's')
+            ->where('s.cId = :courseId')
+            ->andWhere('s.variable = :variable')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('variable', $variable)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        if ($existing > 0) {
+            $em->createQueryBuilder()
+                ->update(CCourseSetting::class, 's')
+                ->set('s.value', ':value')
+                ->where('s.cId = :courseId')
+                ->andWhere('s.variable = :variable')
+                ->setParameter('value', $value)
+                ->setParameter('courseId', $courseId)
+                ->setParameter('variable', $variable)
+                ->getQuery()
+                ->execute()
+            ;
+
+            return;
+        }
+
+        $setting = (new CCourseSetting())
+            ->setCId($courseId)
+            ->setVariable($variable)
+            ->setValue($value)
+            ->setTitle($variable)
+        ;
+        $em->persist($setting);
+        $em->flush();
     }
 
     public static function saveSettingChanges($courseInfo, $params)

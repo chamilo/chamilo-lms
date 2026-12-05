@@ -294,6 +294,18 @@ class Database
     }
 
     /**
+     * Adds the page limit of the connection's platform to a SELECT statement (LIMIT .. OFFSET .. on MySQL, PostgreSQL
+     * and SQLite) in place of the MySQL-only "LIMIT offset, count" written by hand.
+     *
+     * Use it for a statement that is built as a string; with a query builder call setFirstResult()/setMaxResults().
+     * A $count of 0 returns no row, like LIMIT n,0 did.
+     */
+    public static function addLimit(string $sql, int $count, int $offset = 0): string
+    {
+        return self::getConnection()->getDatabasePlatform()->modifyLimitQuery($sql, max(0, $count), max(0, $offset));
+    }
+
+    /**
      * Database insert.
      *
      * @throws \Doctrine\DBAL\Exception

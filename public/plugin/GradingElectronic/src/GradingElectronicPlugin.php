@@ -8,6 +8,7 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Doctrine\Common\Collections\Criteria;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
@@ -641,8 +642,8 @@ class GradingElectronicPlugin extends Plugin
             $externalId = $passedRow['external_id'];
             $sheet->fromArray([
                 ctype_digit($externalId) ? (int) $externalId : $externalId,
-                $passedRow['firstname'],
-                $passedRow['lastname'],
+                SpreadsheetFormulaEscaper::escapeCell($passedRow['firstname']),
+                SpreadsheetFormulaEscaper::escapeCell($passedRow['lastname']),
                 $passedRow['score_percent'],
                 'Pass',
                 $dateEarned,

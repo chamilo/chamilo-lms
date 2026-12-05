@@ -2743,55 +2743,52 @@ function getPendingWorkList(
     $start = max(0, (int) $start);
     $limit = max(0, (int) $limit);
 
-    $sql = "
-    SELECT DISTINCT
-        work.iid,
-        work.title,
-        work.sent_date,
-        work.qualification,
-        work.qualificator_id,
-        work.extensions,
-        work.contains_file,
-        LOWER(CONCAT(
-            SUBSTR(HEX(rn.uuid), 1, 8), '-',
-            SUBSTR(HEX(rn.uuid), 9, 4), '-',
-            SUBSTR(HEX(rn.uuid), 13, 4), '-',
-            SUBSTR(HEX(rn.uuid), 17, 4), '-',
-            SUBSTR(HEX(rn.uuid), 21)
-        )) AS resource_node_uuid,
-        parent.iid AS work_id,
-        parent.title AS work_name,
-        u.id AS user_id,
-        u.firstname,
-        u.lastname,
-        u.username,
-        course.id AS course_id,
-        course.code AS course_code,
-        course.title AS course_title,
-        rl.session_id
-    FROM $workTable work
-        INNER JOIN $userTable u
-            ON u.id = work.user_id
-        INNER JOIN $resourceNodeTable rn
-            ON rn.id = work.resource_node_id
-        INNER JOIN $resourceLinkTable rl
-            ON rl.resource_node_id = rn.id
-        INNER JOIN $courseTable course
-            ON course.id = rl.c_id
-        LEFT JOIN $workTable parent
-            ON parent.iid = work.parent_id
-        WHERE $where
-        ORDER BY $orderBy $direction
-    ";
+    $qb = Database::getConnection()->createQueryBuilder()
+        ->select(
+            'DISTINCT work.iid',
+            'work.title',
+            'work.sent_date',
+            'work.qualification',
+            'work.qualificator_id',
+            'work.extensions',
+            'work.contains_file',
+            "LOWER(CONCAT(
+                SUBSTR(HEX(rn.uuid), 1, 8), '-',
+                SUBSTR(HEX(rn.uuid), 9, 4), '-',
+                SUBSTR(HEX(rn.uuid), 13, 4), '-',
+                SUBSTR(HEX(rn.uuid), 17, 4), '-',
+                SUBSTR(HEX(rn.uuid), 21)
+            )) AS resource_node_uuid",
+            'parent.iid AS work_id',
+            'parent.title AS work_name',
+            'u.id AS user_id',
+            'u.firstname',
+            'u.lastname',
+            'u.username',
+            'course.id AS course_id',
+            'course.code AS course_code',
+            'course.title AS course_title',
+            'rl.session_id'
+        )
+        ->from($workTable, 'work')
+        ->innerJoin('work', $userTable, 'u', 'u.id = work.user_id')
+        ->innerJoin('work', $resourceNodeTable, 'rn', 'rn.id = work.resource_node_id')
+        ->innerJoin('rn', $resourceLinkTable, 'rl', 'rl.resource_node_id = rn.id')
+        ->innerJoin('rl', $courseTable, 'course', 'course.id = rl.c_id')
+        ->leftJoin('work', $workTable, 'parent', 'parent.iid = work.parent_id')
+        ->where($where)
+        // $orderBy comes from the allowlist above and $direction is asc or desc.
+        ->orderBy($orderBy, $direction)
+    ;
 
     if ($limit > 0) {
-        $sql .= " LIMIT $start, $limit";
+        $qb->setFirstResult($start)->setMaxResults($limit);
     }
 
-    $result = Database::query($sql);
+    $result = $qb->executeQuery();
     $works = [];
 
-    while ($row = Database::fetch_assoc($result)) {
+    while ($row = $result->fetchAssociative()) {
         $itemId = (int) ($row['iid'] ?? 0);
         $courseIdFromLink = (int) ($row['course_id'] ?? 0);
         $sessionIdFromLink = (int) ($row['session_id'] ?? 0);

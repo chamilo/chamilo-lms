@@ -58,7 +58,13 @@ final class CourseToolAccessRules
             ) {
                 throw new InvalidArgumentException('Invalid course tool access rules.');
             }
-            $result[] = $rule;
+            $result[] = [
+                'course_id' => $rule['course_id'],
+                'tool' => 'forum',
+                'field' => $rule['field'],
+                'operator' => (string) $rule['operator'],
+                'value' => $rule['value'],
+            ];
         }
 
         return $result;

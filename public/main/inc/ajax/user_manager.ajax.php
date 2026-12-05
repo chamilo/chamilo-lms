@@ -43,11 +43,31 @@ switch ($action) {
         $userId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
         $user_info = api_get_user_info($userId);
         $isAnonymous = api_is_anonymous();
+        $currentUserId = api_get_user_id();
         // Close the session as we don't need it any further
         session_write_close();
 
         if (empty($user_info)) {
             break;
+        }
+
+        // Unprivileged users may only see the users related to them, as in GET /api/users
+        if (!$isAnonymous) {
+            $authorizationChecker = Container::getAuthorizationChecker();
+            $isPrivileged = $authorizationChecker->isGranted('ROLE_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_SUPER_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_GLOBAL_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_TEACHER')
+                || $authorizationChecker->isGranted('ROLE_SESSION_MANAGER');
+            $allowSendToAll = 'true' === api_get_setting('message.allow_send_message_to_all_platform_users')
+                && 1 === (int) $user_info['active'];
+
+            if (!$isPrivileged
+                && !$allowSendToAll
+                && !Container::getUserRepository()->isRelatedUser($currentUserId, $userId)
+            ) {
+                break;
+            }
         }
 
         // Anonymous visitors may only see the teachers (or session coaches) of a course published in the catalog

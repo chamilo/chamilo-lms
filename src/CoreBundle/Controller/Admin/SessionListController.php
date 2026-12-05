@@ -152,8 +152,14 @@ class SessionListController extends AbstractController
             ;
         }
 
-        // Session admin restriction: only show sessions they manage
-        if (!$this->isGranted('ROLE_ADMIN')) {
+        // Session admin restriction: only show the sessions they manage, unless the platform
+        // lets session admins manage all of them
+        $managesAllSessions = 'true' === $this->settingsManager->getSetting(
+            'session.allow_session_admins_to_manage_all_sessions',
+            true
+        );
+
+        if (!$this->isGranted('ROLE_ADMIN') && !$managesAllSessions) {
             $user = $this->getUser();
             $qb->join('s.users', 'sru')
                 ->andWhere('sru.user = :currentUser')

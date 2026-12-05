@@ -81,23 +81,6 @@ class ChamiloPens extends Plugin
         ]);
     }
 
-    public static function findByPackageId($packageId)
-    {
-        $table = Database::get_main_table(self::TABLE_NAME);
-        $cleanPackageId = Database::escape_string((string) $packageId);
-
-        $sql = "SELECT * FROM $table WHERE package_id = '$cleanPackageId' LIMIT 1";
-        $results = Database::query($sql);
-
-        if (1 === Database::num_rows($results)) {
-            $row = Database::fetch_assoc($results);
-
-            return new self($row);
-        }
-
-        return null;
-    }
-
     public static function findAll()
     {
         $table = Database::get_main_table(self::TABLE_NAME);

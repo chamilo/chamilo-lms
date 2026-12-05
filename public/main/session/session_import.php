@@ -134,9 +134,6 @@ function sessionImportExtractCourseCodes(string $rawCourses): array
  */
 function sessionImportEnsureCourseSubscriptionsFromCsv(string $csvFile, array $sessionIdList): void
 {
-    $tblSessionCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE); // session_rel_course
-    $tblSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER); // session_rel_course_rel_user
-
     $rows = sessionImportReadCsvRows($csvFile);
     if (empty($rows) || empty($sessionIdList)) {
         return;
@@ -200,32 +197,8 @@ function sessionImportEnsureCourseSubscriptionsFromCsv(string $csvFile, array $s
                 continue;
             }
 
-            // Make sure the course is linked to the session (idempotent).
-            Database::query(
-                "INSERT IGNORE INTO $tblSessionCourse (c_id, session_id, position, nbr_users)
-                 VALUES ($courseId, $sessionId, 0, 0)"
-            );
-
-            // Insert session-course-user for each student (idempotent).
-            foreach ($userIds as $userId) {
-                Database::query(
-                    "INSERT IGNORE INTO $tblSessionCourseUser (user_id, session_id, c_id, status, visibility, legal_agreement, progress)
-                     VALUES ($userId, $sessionId, $courseId, ".STUDENT.", 1, 0, 0)"
-                );
-            }
-
-            // Refresh nbr_users in session_rel_course (count students only).
-            Database::query(
-                "UPDATE $tblSessionCourse sc
-                 SET sc.nbr_users = (
-                     SELECT COUNT(*)
-                     FROM $tblSessionCourseUser scu
-                     WHERE scu.session_id = $sessionId
-                       AND scu.c_id = $courseId
-                       AND scu.status = ".STUDENT."
-                 )
-                 WHERE sc.session_id = $sessionId AND sc.c_id = $courseId"
-            );
+            // Link the course to the session, subscribe the students and refresh nbr_users (idempotent).
+            SessionManager::ensureStudentsInSessionCourse($sessionId, $courseId, $userIds);
         }
     }
 }

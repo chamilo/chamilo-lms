@@ -3648,6 +3648,43 @@ class SessionManager
     }
 
     /**
+     * Links a course to a session and subscribes users to it as students, then refreshes the student count of the
+     * session-course. Idempotent: what is already there is left as it is (used by the session CSV import).
+     *
+     * @param int[] $userIds
+     */
+    public static function ensureStudentsInSessionCourse(int $sessionId, int $courseId, array $userIds): void
+    {
+        $tblSessionCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE); // session_rel_course
+        $tblSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER); // session_rel_course_rel_user
+
+        Database::query(
+            "INSERT IGNORE INTO $tblSessionCourse (c_id, session_id, position, nbr_users)
+             VALUES ($courseId, $sessionId, 0, 0)"
+        );
+
+        foreach ($userIds as $userId) {
+            $userId = (int) $userId;
+            Database::query(
+                "INSERT IGNORE INTO $tblSessionCourseUser (user_id, session_id, c_id, status, visibility, legal_agreement, progress)
+                 VALUES ($userId, $sessionId, $courseId, ".STUDENT.", 1, 0, 0)"
+            );
+        }
+
+        Database::query(
+            "UPDATE $tblSessionCourse sc
+             SET sc.nbr_users = (
+                 SELECT COUNT(*)
+                 FROM $tblSessionCourseUser scu
+                 WHERE scu.session_id = $sessionId
+                   AND scu.c_id = $courseId
+                   AND scu.status = ".STUDENT."
+             )
+             WHERE sc.session_id = $sessionId AND sc.c_id = $courseId"
+        );
+    }
+
+    /**
      * Get the session information by name.
      *
      * @param string $name

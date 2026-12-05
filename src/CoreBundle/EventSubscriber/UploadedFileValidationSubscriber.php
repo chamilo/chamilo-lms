@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\EventSubscriber;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -39,9 +40,39 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         // Its dedicated validation remains responsible for the file contents.
         $supportBotImport = $request->isMethod('POST')
             && '/api/support-bot/admin/trees/import' === $request->getPathInfo();
-        $sanitized = $this->sanitizeRecursive($files, $supportBotImport);
+        // BBB uses a direct legacy script rather than a resolved Symfony route.
+        // Only its top-level analytics file is eligible for the in-memory JSON exception.
+        $bbbFile = $files['analytics_file'] ?? null;
+        if ($bbbFile instanceof UploadedFile && $this->isBbbAnalyticsImport($request)) {
+            unset($files['analytics_file']);
+            $sanitized = $this->sanitizeRecursive($files, $supportBotImport);
+            $sanitized['analytics_file'] = $this->sanitizeUploadedFile($bbbFile, false, true);
+        } else {
+            $sanitized = $this->sanitizeRecursive($files, $supportBotImport);
+        }
 
         $request->files->replace($sanitized);
+    }
+
+    private function isBbbAnalyticsImport(Request $request): bool
+    {
+        if (!$request->isMethod('POST')
+            || '1' !== ($request->query->all()['admin'] ?? null)
+            || 'import' !== ($request->request->all()['analytics_action'] ?? null)) {
+            return false;
+        }
+
+        $path = $request->getPathInfo();
+        if ('/plugin/Bbb/analytics.php' !== $path
+            && !('/' === $path && str_ends_with($request->getBaseUrl(), '/plugin/Bbb/analytics.php'))) {
+            return false;
+        }
+
+        // Resolve the actual PHP entry point, not just a client-controlled URL.
+        $expected = realpath(\dirname(__DIR__, 3).'/public/plugin/Bbb/analytics.php');
+        $script = $request->server->get('SCRIPT_FILENAME');
+
+        return false !== $expected && \is_string($script) && $expected === realpath($script);
     }
 
     /**
@@ -85,7 +116,7 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         return null;
     }
 
-    private function sanitizeUploadedFile(UploadedFile $file, bool $supportBotImport = false): UploadedFile
+    private function sanitizeUploadedFile(UploadedFile $file, bool $supportBotImport = false, bool $bbbAnalyticsImport = false): UploadedFile
     {
         // Keep invalid uploads untouched; controllers usually handle isValid()/getError().
         if (!$file->isValid()) {
@@ -96,11 +127,18 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
 
         $decision = $this->policy->filter($originalName);
 
-        // Whitelist-only exception for the administrator's in-memory JSON import.
+        // BBB never stores the temporary file. Still require a simple JSON filename
+        // and honor explicit blacklist decisions, including replacement mode.
+        if ($bbbAnalyticsImport && (1 !== preg_match('/\A[\pL\pN][\pL\pN _-]{0,127}\.json\z/uiD', $originalName)
+            || \in_array($decision['reason'] ?? '', ['Extension in blacklist', 'Extension replaced (blacklist)'], true))) {
+            throw new BadRequestHttpException('File upload rejected by extension policy.');
+        }
+
+        // Whitelist-only exception for administrator in-memory JSON imports.
         // Explicit blacklist denials and all other routes retain the global policy.
         // Restrict filenames to one .json extension to prevent double-extension tricks.
         if (
-            $supportBotImport
+            ($supportBotImport || $bbbAnalyticsImport)
             && 1 === preg_match('/\A[\pL\pN][\pL\pN _-]{0,127}\.json\z/uiD', $originalName)
             && \in_array(
                 $decision['reason'] ?? '',

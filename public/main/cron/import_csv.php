@@ -2719,12 +2719,6 @@ class ImportCsv
 
                 //$studentInfo = api_get_user_info($studentId);
 
-                /*$sql = "SELECT id FROM $userTable WHERE id = $studentId";
-                $result = Database::query($sql);
-                if (empty(Database::num_rows($result))) {
-                    $this->logger->addInfo("Student chamilo id not found: $studentId row data StudentId: ".$row['StudentId']);
-                    continue;
-                }*/
 
                 $careerId = $row['CareerId'];
 

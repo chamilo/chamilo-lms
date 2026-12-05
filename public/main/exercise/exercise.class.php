@@ -10002,11 +10002,6 @@ class Exercise
             echo $message;*/
 
             // Showing the score
-            /*$queryfree = "SELECT marks FROM $TBL_TRACK_ATTEMPT
-                          WHERE exe_id = $id AND question_id =  $questionId";
-            $resfree = Database::query($queryfree);
-            $questionScore = Database::result($resfree, 0, 'marks');
-            $totalScore += $questionScore;*/
             $relPath = api_get_path(REL_CODE_PATH);
             $hotspotCidReqQueryParams = json_encode(
                 api_get_cidreq_params(

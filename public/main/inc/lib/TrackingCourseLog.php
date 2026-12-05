@@ -1484,18 +1484,6 @@ class TrackingCourseLog
         return $rows;
     }
 
-    private static function fetchAllAssoc(string $sql): array
-    {
-        $result = Database::query($sql);
-        $rows = [];
-
-        while ($row = Database::fetch_array($result, 'ASSOC')) {
-            $rows[] = $row;
-        }
-
-        return $rows;
-    }
-
     /**
      * Returns learners connected to the course since a given date.
      *

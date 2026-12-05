@@ -408,57 +408,6 @@ class Evaluation implements GradebookItem
     }
 
     /**
-     * Check if an evaluation name (with the same parent category) already exists.
-     *
-     * @param string $name to check (if not given, the name property of this object will be checked)
-     * @param        $parent parent category
-     *
-     * @return bool
-     * @throws Exception
-     */
-    public function does_name_exist($name, $parent)
-    {
-        if (!isset($name)) {
-            $name = $this->name;
-            $parent = $this->category;
-        }
-        // BROKEN today (left raw on purpose): gradebook_evaluation has no user_id column, the query fails with
-        // "Unknown column 'user_id'". Callers: none found in public/main or src.
-        $tbl_grade_evaluations = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = "SELECT count(id) AS number
-                FROM $tbl_grade_evaluations
-                WHERE title = '".Database::escape_string($name)."'";
-
-        if (api_is_allowed_to_edit()) {
-            $parent = Category::load($parent);
-            $courseId = $parent[0]->getCourseId();
-            if (isset($courseId) && !empty($courseId)) {
-                $table = Database :: get_main_table(TABLE_MAIN_COURSE_USER);
-                $sql .= ' AND user_id IN (
-					 SELECT user_id FROM '.$table.'
-					 WHERE
-						c_id = '.$courseId.' AND
-						status = '.COURSEMANAGER.'
-					)';
-            } else {
-                $sql .= ' AND user_id = '.api_get_user_id();
-            }
-        } else {
-            $sql .= ' AND user_id = '.api_get_user_id();
-        }
-
-        if (!isset($parent)) {
-            $sql .= ' AND category_id is null';
-        } else {
-            $sql .= ' AND category_id = '.intval($parent);
-        }
-        $result = Database::query($sql);
-        $number = Database::fetch_row($result);
-
-        return 0 != $number[0];
-    }
-
-    /**
      * Are there any results for this evaluation yet ?
      * The 'max' property should not be changed then.
      *

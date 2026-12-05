@@ -781,6 +781,17 @@ final class WorkListsCharacterizationTest extends KernelTestCase
             static fn ($t) => str_starts_with($t, 'w2_pn_')
         )));
         $this->assertCount(2, getPendingWorkList(1, 2, 'title', 'asc', '', false, 1));
+        // The page is what comes after the offset, in the sort order (LIMIT offset, rows).
+        $title = static fn (?array $rows): array => array_values(array_filter(
+            array_column($rows ?? [], 'title'),
+            static fn ($t) => str_starts_with((string) $t, 'w2_pn_')
+        ));
+        $this->assertSame(['w2_pn_b', 'w2_pn_c'], $title(getPendingWorkList(1, 2, 'title', 'asc', '', false, 1)));
+        $this->assertSame(['w2_pn_c'], $title(getPendingWorkList(2, 5, 'title', 'asc', '', false, 1)));
+        $this->assertSame(['w2_pn_a'], $title(getPendingWorkList(0, 1, 'title', 'asc', '', false, 1)));
+        // No row limit means no LIMIT at all, whatever the offset.
+        $this->assertSame(['w2_pn_a', 'w2_pn_b', 'w2_pn_c'], $title(getPendingWorkList(0, 0, 'title', 'asc', '', false, 1)));
+        $this->assertSame(['w2_pn_a', 'w2_pn_b', 'w2_pn_c'], $title(getPendingWorkList(3, 0, 'title', 'asc', '', false, 1)));
     }
 
     public function testPendingListLeavesOutWorkOfInvitees(): void

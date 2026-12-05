@@ -281,10 +281,13 @@ class SystemAnnouncementManager
 
         foreach ($group_array as $group_id) {
             if (0 != intval($group_id)) {
-                $sql = "INSERT INTO $tbl_announcement_group SET
-                        announcement_id=".intval($announcement_id).",
-                        group_id=".intval($group_id);
-                $res = Database::query($sql);
+                $res = Database::insert(
+                    $tbl_announcement_group,
+                    [
+                        'announcement_id' => (int) $announcement_id,
+                        'group_id' => (int) $group_id,
+                    ]
+                );
                 if (false === $res) {
                     return false;
                 }

@@ -428,7 +428,7 @@ switch ($sale['payment_type']) {
                     ],
                     'quantity' => 1,
                 ]],
-                'customer_email' => $_SESSION['_user']['email'],
+                'customer_email' => $userInfo['email'],
                 'mode' => 'payment',
                 'success_url' => api_get_path(WEB_PLUGIN_PATH).'buycourses/src/stripe_success.php',
                 'cancel_url' => api_get_path(WEB_PLUGIN_PATH).'buycourses/src/stripe_cancel.php',

@@ -54,7 +54,7 @@ if (isset($_REQUEST['d'])) {
     }
 }
 
-if (empty($currentUserId)) {
+if (empty($currentUserId) || api_is_anonymous()) {
     Session::write('buy_course_redirect', api_get_self().'?'.$queryString);
     header('Location: '.api_get_path(WEB_CODE_PATH).'auth/inscription.php');
     exit;

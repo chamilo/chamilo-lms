@@ -3731,6 +3731,140 @@ class SessionManager
     }
 
     /**
+     * Ids of the sessions a human resources manager follows (DRH relation), restricted to the sessions of the
+     * given access URL when one is passed.
+     *
+     * @return int[]
+     */
+    public static function getDrhSessionIds(int $userId, ?int $accessUrlId = null): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(sru.session) AS sessionId')
+            ->from(SessionRelUser::class, 'sru')
+            ->where('sru.user = :userId')
+            ->andWhere('sru.relationType = :relationType')
+            ->setParameter('userId', $userId)
+            ->setParameter('relationType', Session::DRH)
+        ;
+
+        if (null !== $accessUrlId) {
+            $qb
+                ->innerJoin(AccessUrlRelSession::class, 'a', 'WITH', 'a.session = sru.session')
+                ->andWhere('a.url = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId)
+            ;
+        }
+
+        return array_map('intval', array_column($qb->getQuery()->getArrayResult(), 'sessionId'));
+    }
+
+    /**
+     * Id and title (as "name") of the given sessions, indexed by id and ordered by title.
+     *
+     * @param int[] $sessionIds
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    public static function getSessionNamesByIds(array $sessionIds): array
+    {
+        $sessionIds = array_map('intval', $sessionIds);
+        if (empty($sessionIds)) {
+            return [];
+        }
+
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS name')
+            ->from(Session::class, 's')
+            ->where('s.id IN (:sessionIds)')
+            ->orderBy('s.title', 'ASC')
+            ->setParameter('sessionIds', $sessionIds)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        $sessions = [];
+        foreach ($rows as $row) {
+            $sessions[(int) $row['id']] = ['id' => (int) $row['id'], 'name' => (string) $row['name']];
+        }
+
+        return $sessions;
+    }
+
+    /**
+     * Remove the DRH relation of a user to sessions: to the given ones, or to all of them when $sessionIds is null.
+     *
+     * @param int[]|null $sessionIds
+     */
+    public static function unsubscribeDrhFromSessions(int $userId, ?array $sessionIds = null): void
+    {
+        if (null !== $sessionIds && empty($sessionIds)) {
+            return;
+        }
+
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->delete(SessionRelUser::class, 'sru')
+            ->where('sru.user = :userId')
+            ->andWhere('sru.relationType = :relationType')
+            ->setParameter('userId', $userId)
+            ->setParameter('relationType', Session::DRH)
+        ;
+
+        if (null !== $sessionIds) {
+            $qb
+                ->andWhere('sru.session IN (:sessionIds)')
+                ->setParameter('sessionIds', array_map('intval', $sessionIds))
+            ;
+        }
+
+        $qb->getQuery()->execute();
+    }
+
+    /**
+     * Sessions whose title starts with $prefix (case-insensitive, "%" and "_" are taken literally), id and title
+     * (as "name") ordered by title, optionally without some ids and restricted to an access URL.
+     *
+     * @param int[] $excludedIds
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    public static function searchSessionNamesByTitlePrefix(
+        string $prefix,
+        array $excludedIds = [],
+        ?int $accessUrlId = null
+    ): array {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS name')
+            ->from(Session::class, 's')
+            ->where('LOWER(s.title) LIKE :prefix')
+            ->orderBy('s.title', 'ASC')
+            ->setParameter('prefix', addcslashes(mb_strtolower($prefix), '%_\\').'%')
+        ;
+
+        $excludedIds = array_map('intval', $excludedIds);
+        if (!empty($excludedIds)) {
+            $qb
+                ->andWhere('s.id NOT IN (:excludedIds)')
+                ->setParameter('excludedIds', $excludedIds)
+            ;
+        }
+
+        if (null !== $accessUrlId) {
+            $qb
+                ->innerJoin(AccessUrlRelSession::class, 'a', 'WITH', 'a.session = s')
+                ->andWhere('a.url = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId)
+            ;
+        }
+
+        $sessions = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $sessions[] = ['id' => (int) $row['id'], 'name' => (string) $row['name']];
+        }
+
+        return $sessions;
+    }
+
+    /**
      * Get the session information by name.
      *
      * @param string $name

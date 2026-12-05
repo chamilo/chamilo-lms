@@ -1104,7 +1104,7 @@ class UserManager
 
     /**
      * Deletes a user from the system or marks the user as deleted based on the $destroy flag.
-     * If $destroy is false, the user is only marked as deleted (e.g., active = -1) but not actually removed from the database.
+     * If $destroy is false, the user is only marked as deleted (e.g., active = -2) but not actually removed from the database.
      * This allows for the possibility of restoring the user at a later time. If $destroy is true, the user and all their relations
      * are permanently removed from the database.
      *

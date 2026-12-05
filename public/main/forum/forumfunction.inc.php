@@ -127,14 +127,7 @@ function store_forum(array $values, array $courseInfo = [], bool $returnId = fal
     if (null === $values['forum_category']) {
         $new_max = null;
     } else {
-        /*$sql = "SELECT MAX(forum_order) as sort_max
-                FROM $table_forums
-                WHERE
-                    c_id = $courseId AND
-                    forum_category='".Database::escape_string($values['forum_category'])."'";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-        $new_max = $row['sort_max'] + 1;*/
+        // Unused: the forum order is not computed here.
     }
 
     // Forum images
@@ -3032,83 +3025,6 @@ function add_forum_attachment_file($file_comment, CForumPost $post)
 function edit_forum_attachment_file($file_comment, $post_id, $id_attach)
 {
     throw new Exception('edit_forum_attachment_file');
-    /*
-    $_course = api_get_course_info();
-    $table_forum_attachment = Database::get_course_table(TABLE_FORUM_ATTACHMENT);
-    $course_id = api_get_course_int_id();
-
-    $filesData = [];
-
-    if (!is_array($_FILES['user_upload']['name'])) {
-        $filesData[] = $_FILES['user_upload'];
-    } else {
-        $fileCount = count($_FILES['user_upload']['name']);
-        $fileKeys = array_keys($_FILES['user_upload']);
-
-        for ($i = 0; $i < $fileCount; $i++) {
-            foreach ($fileKeys as $key) {
-                $filesData[$i][$key] = $_FILES['user_upload'][$key][$i];
-            }
-        }
-    }
-
-    foreach ($filesData as $attachment) {
-        if (empty($attachment['name'])) {
-            continue;
-        }
-
-        $upload_ok = process_uploaded_file($attachment);
-
-        if (!$upload_ok) {
-            continue;
-        }
-
-        $course_dir = $_course['path'].'/upload/forum';
-        $sys_course_path = api_get_path(SYS_COURSE_PATH);
-        $updir = $sys_course_path.$course_dir;
-
-        // Try to add an extension to the file if it hasn't one.
-        $new_file_name = add_ext_on_mime(stripslashes($attachment['name']), $attachment['type']);
-        // User's file name
-        $file_name = $attachment['name'];
-
-        if (!filter_extension($new_file_name)) {
-            Display::addFlash(
-                Display::return_message(
-                    get_lang('File upload failed: this file extension or file type is prohibited'),
-                    'error'
-                )
-            );
-        } else {
-            $new_file_name = uniqid('');
-            $new_path = $updir.'/'.$new_file_name;
-            $result = @move_uploaded_file($attachment['tmp_name'], $new_path);
-            $safe_file_comment = Database::escape_string($file_comment);
-            $safe_file_name = Database::escape_string($file_name);
-            $safe_new_file_name = Database::escape_string($new_file_name);
-            $safe_post_id = (int) $post_id;
-            $safe_id_attach = (int) $id_attach;
-            // Storing the attachments if any.
-            if ($result) {
-                $sql = "UPDATE $table_forum_attachment
-                        SET
-                            filename = '$safe_file_name',
-                            comment = '$safe_file_comment',
-                            path = '$safe_new_file_name',
-                            post_id = '$safe_post_id',
-                            size ='".$attachment['size']."'
-                        WHERE c_id = $course_id AND id = '$safe_id_attach'";
-                Database::query($sql);
-                api_item_property_update(
-                    $_course,
-                    TOOL_FORUM_ATTACH,
-                    $safe_id_attach,
-                    'ForumAttachmentUpdated',
-                    api_get_user_id()
-                );
-            }
-        }
-    }*/
 }
 
 /**

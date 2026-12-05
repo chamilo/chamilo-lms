@@ -123,32 +123,19 @@ $logTable = Database::get_main_table('plugin_buycourses_recurring_ipn_log');
 $plugin->ensureRecurringIpnLogTable();
 
 $eventKeySql = Database::escape_string($eventKey);
-$profileIdSql = Database::escape_string($profileId);
-$txnIdSql = Database::escape_string($txnId);
-$txnTypeSql = Database::escape_string($txnType);
-$paymentStatusSql = Database::escape_string($paymentStatus);
-$rawPayloadSql = Database::escape_string(json_encode($postData, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE));
-$nowSql = Database::escape_string(api_get_utc_datetime());
 
-$insertResult = Database::query(
-    "INSERT IGNORE INTO $logTable
-        (event_key, profile_id, txn_id, txn_type, payment_status, raw_payload, processed_at)
-     VALUES
-        ('$eventKeySql', '$profileIdSql', '$txnIdSql', '$txnTypeSql', '$paymentStatusSql', '$rawPayloadSql', '$nowSql')"
+// event_key is unique: a repeated delivery of the same event is not recorded twice.
+$isNewEvent = $plugin->recordRecurringIpnEvent(
+    $eventKey,
+    $profileId,
+    $txnId,
+    $txnType,
+    $paymentStatus,
+    (string) json_encode($postData, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+    api_get_utc_datetime()
 );
 
-if (false === $insertResult) {
-    $log('Unable to insert IPN event log.', [
-        'event_key' => $eventKey,
-        'profile_id' => $profileId,
-    ]);
-
-    $respond('LOG_ERROR', 500);
-}
-
-$duplicateCheck = Database::query('SELECT ROW_COUNT() AS inserted_count');
-$duplicateRow = $duplicateCheck ? Database::fetch_array($duplicateCheck, 'ASSOC') : ['inserted_count' => 1];
-if (0 === (int) ($duplicateRow['inserted_count'] ?? 1)) {
+if (!$isNewEvent) {
     $log('Duplicate IPN event ignored.', [
         'event_key' => $eventKey,
         'profile_id' => $profileId,
@@ -294,8 +281,7 @@ $reactivateCoursesForSubscriptionSale = static function (
         $courseUpdate = Database::query(
             "UPDATE $courseTable
                 SET visibility = $previousVisibility
-                WHERE id = $courseId
-                LIMIT 1"
+                WHERE id = $courseId"
         );
 
         if (false === $courseUpdate) {
@@ -318,8 +304,7 @@ $reactivateCoursesForSubscriptionSale = static function (
                     deleted_at = NULL,
                     updated_at = '$now',
                     last_action = 'reactivated'
-                WHERE id = $subscriptionCourseId
-                LIMIT 1"
+                WHERE id = $subscriptionCourseId"
         );
 
         if (false === $subscriptionCourseUpdate) {

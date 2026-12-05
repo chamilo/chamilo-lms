@@ -215,8 +215,7 @@ $closeCoursesForSubscriptionSale = static function (
         $courseUpdate = Database::query(
             "UPDATE $courseTable
                 SET visibility = $closedCourseVisibility
-                WHERE id = $courseId
-                LIMIT 1"
+                WHERE id = $courseId"
         );
 
         if (false === $courseUpdate) {
@@ -238,8 +237,7 @@ $closeCoursesForSubscriptionSale = static function (
                     closed_at = '$now',
                     updated_at = '$now',
                     last_action = 'closed'
-                WHERE id = $subscriptionCourseId
-                LIMIT 1"
+                WHERE id = $subscriptionCourseId"
         );
 
         if (false === $subscriptionCourseUpdate) {
@@ -283,18 +281,9 @@ $hideClosedCoursesForSubscriptionSale = static function (
         return ['found' => 0, 'hidden' => 0, 'errors' => 0];
     }
 
-    $sql = "SELECT sc.id, sc.course_id, sc.closed_at, sc.context_json, c.visibility AS current_visibility
-        FROM $subscriptionCourseTable sc
-        INNER JOIN $courseTable c ON c.id = sc.course_id AND c.deleted_at IS NULL
-        WHERE sc.service_sale_id = $serviceSaleId
-          AND sc.status = 'closed'
-          AND sc.closed_at IS NOT NULL
-          AND sc.closed_at <= DATE_SUB('$now', INTERVAL $hideAfterDays DAY)
-        ORDER BY sc.id ASC";
-
-    $result = Database::query($sql);
-
-    if (false === $result) {
+    try {
+        $dueRows = BuyCoursesPlugin::create()->getClosedSubscriptionCoursesDueForHiding($serviceSaleId, $now, $hideAfterDays);
+    } catch (Throwable $exception) {
         error_log('[BuyCourses][Recurring Cron] Failed to read closed courses for hiding. service_sale_id='.$serviceSaleId);
 
         return ['found' => 0, 'hidden' => 0, 'errors' => 1];
@@ -304,7 +293,7 @@ $hideClosedCoursesForSubscriptionSale = static function (
     $hidden = 0;
     $errors = 0;
 
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($dueRows as $row) {
         ++$found;
 
         $subscriptionCourseId = (int) ($row['id'] ?? 0);
@@ -352,8 +341,7 @@ $hideClosedCoursesForSubscriptionSale = static function (
         $courseUpdate = Database::query(
             "UPDATE $courseTable
                 SET visibility = $hiddenCourseVisibility
-                WHERE id = $courseId
-                LIMIT 1"
+                WHERE id = $courseId"
         );
 
         if (false === $courseUpdate) {
@@ -375,8 +363,7 @@ $hideClosedCoursesForSubscriptionSale = static function (
                     hidden_at = '$now',
                     updated_at = '$now',
                     last_action = 'hidden'
-                WHERE id = $subscriptionCourseId
-                LIMIT 1"
+                WHERE id = $subscriptionCourseId"
         );
 
         if (false === $subscriptionCourseUpdate) {
@@ -488,8 +475,7 @@ $reactivateCoursesForSubscriptionSale = static function (
         $courseUpdate = Database::query(
             "UPDATE $courseTable
                 SET visibility = $previousVisibility
-                WHERE id = $courseId
-                LIMIT 1"
+                WHERE id = $courseId"
         );
 
         if (false === $courseUpdate) {
@@ -513,8 +499,7 @@ $reactivateCoursesForSubscriptionSale = static function (
                     deleted_at = NULL,
                     updated_at = '$now',
                     last_action = 'reactivated'
-                WHERE id = $subscriptionCourseId
-                LIMIT 1"
+                WHERE id = $subscriptionCourseId"
         );
 
         if (false === $subscriptionCourseUpdate) {
@@ -604,7 +589,6 @@ while ($sale = Database::fetch_assoc($expiredResult)) {
                 UPDATE $serviceSaleTable
                 SET recurring_payment = $suspendedRecurringStatus
                 WHERE id = $saleId
-                LIMIT 1
             ";
 
             $updated = Database::query($updateSql);

@@ -3712,14 +3712,20 @@ class SessionManager
     public static function subscribeDrhToSessions(int $userId, array $sessionIds): void
     {
         $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
+        $registeredAt = api_get_utc_datetime();
 
         foreach ($sessionIds as $sessionId) {
-            $sessionId = (int) $sessionId;
-            Database::query(
-                "INSERT IGNORE INTO $tblSessionRelUser
-                    (session_id, user_id, relation_type, duration, registered_at)
-                 VALUES
-                    ($sessionId, $userId, ".Session::DRH.", 0, UTC_TIMESTAMP())"
+            // (session_id, user_id, relation_type) is the unique key of session_rel_user.
+            Database::insertIfAbsent(
+                $tblSessionRelUser,
+                [
+                    'session_id' => (int) $sessionId,
+                    'user_id' => $userId,
+                    'relation_type' => Session::DRH,
+                    'duration' => 0,
+                    'registered_at' => $registeredAt,
+                ],
+                ['session_id', 'user_id', 'relation_type']
             );
         }
     }

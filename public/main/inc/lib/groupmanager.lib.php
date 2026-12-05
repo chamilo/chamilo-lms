@@ -93,13 +93,6 @@ class GroupManager
         $qb = $repo->getResourcesByCourse($course);
 
         return $qb->getQuery()->getResult();
-        /*$table_group = Database::get_course_table(TABLE_GROUP);
-        $courseId = !empty($courseId) ? (int) $courseId : api_get_course_int_id();
-
-        $sql = "SELECT * FROM $table_group WHERE c_id = $courseId  ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');*/
     }
 
     /**
@@ -1084,15 +1077,6 @@ class GroupManager
         $qb->select('count(resource)');
 
         return $qb->getQuery()->getSingleScalarResult();
-        /*$courseId = api_get_course_int_id();
-        $table = Database::get_course_table(TABLE_GROUP);
-        $sql = "SELECT COUNT(id) AS number_of_groups
-                FROM $table
-                WHERE c_id = $courseId ";
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        return $obj->number_of_groups;*/
     }
 
     /**
@@ -1247,9 +1231,6 @@ class GroupManager
             Database::getManager()->flush();
         }
 
-        /*$sql = "DELETE FROM $table_group_cat
-                WHERE iid='".$cat_id."'";
-        Database::query($sql);*/
 
         return true;
     }

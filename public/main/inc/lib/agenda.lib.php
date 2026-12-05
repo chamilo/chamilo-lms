@@ -656,16 +656,6 @@ class Agenda
         $event = null;
         switch ($this->type) {
             case 'personal':
-                /*$sql = "SELECT * FROM ".$this->tbl_personal_agenda."
-                        WHERE id = $id AND user = ".api_get_user_id();
-                $result = Database::query($sql);
-                if (Database::num_rows($result)) {
-                    $event = Database::fetch_assoc($result);
-                    $event['description'] = $event['text'];
-                    $event['content'] = $event['text'];
-                    $event['start_date'] = $event['date'];
-                    $event['end_date'] = $event['enddate'];
-                }*/
                 break;
             case 'course':
                 $repo = Container::getCalendarEventRepository();

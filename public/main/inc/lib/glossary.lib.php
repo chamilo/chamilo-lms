@@ -67,22 +67,6 @@ class GlossaryManager
 
         return $glossaryData;
 
-        /*
-        $table = Database::get_course_table(TABLE_GLOSSARY);
-        $session_id = api_get_session_id();
-        $sql_filter = api_get_session_condition($session_id);
-        $course_id = api_get_course_int_id();
-
-        $sql = "SELECT glossary_id as id, title, description
-                FROM $table
-                WHERE c_id = $course_id $sql_filter";
-        $rs = Database::query($sql);
-        while ($row = Database::fetch_array($rs)) {
-            $glossary_data[] = $row;
-        }
-
-        return $glossary_data;
-        */
     }
 
     /**
@@ -105,23 +89,6 @@ class GlossaryManager
 
         return $description;
 
-        /*
-        $table = Database::get_course_table(TABLE_GLOSSARY);
-        $course_id = api_get_course_int_id();
-        $glossary_id = (int) $glossary_id;
-
-        $sql = "SELECT description
-                FROM $table
-                WHERE c_id = $course_id  AND glossary_id =".$glossary_id;
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs) > 0) {
-            $row = Database::fetch_array($rs);
-
-            return $row['description'];
-        }
-
-        return '';
-        */
     }
 
     /**
@@ -262,29 +229,6 @@ class GlossaryManager
                 // Nothing to update: do not report a success.
                 return false;
             }
-            /*
-
-            $sql = "UPDATE $table SET
-                        name = '".Database::escape_string($values['title'])."',
-                        description	= '".Database::escape_string($values['description'])."'
-                    WHERE
-                        c_id = $course_id AND
-                        glossary_id = ".intval($values['glossary_id']);
-            $result = Database::query($sql);
-            if (false === $result) {
-                return false;
-            }
-
-            //update glossary into item_property
-            /*api_item_property_update(
-                api_get_course_info(),
-                TOOL_GLOSSARY,
-                intval($values['glossary_id']),
-                'GlossaryUpdated',
-                api_get_user_id()
-            );* /
-
-            */
             if ($showMessage) {
                 // display the feedback message
                 Display::addFlash(
@@ -331,27 +275,6 @@ class GlossaryManager
         }
 
         return false;
-        /*
-
-        // Database table definition
-        $table = Database::get_course_table(TABLE_GLOSSARY);
-        $course_id = api_get_course_int_id();
-
-        $sql = "SELECT name FROM $table
-                WHERE
-                    c_id = $course_id AND
-                    name = '".Database::escape_string($term)."'";
-        if ('' != $not_id) {
-            $sql .= " AND glossary_id <> '".intval($not_id)."'";
-        }
-        $result = Database::query($sql);
-        $count = Database::num_rows($result);
-        if ($count > 0) {
-            return true;
-        } else {
-            return false;
-        }
-        */
     }
 
     /**
@@ -582,32 +505,6 @@ class GlossaryManager
         }
 
         return $count;
-        /*
-
-        // Database table definition
-        $t_glossary = Database::get_course_table(TABLE_GLOSSARY);
-        $course_id = api_get_course_int_id();
-        $session_id = (int) $session_id;
-        $sql_filter = api_get_session_condition($session_id, true, true);
-
-        $keyword = isset($_GET['keyword']) ? Database::escape_string($_GET['keyword']) : '';
-        $keywordCondition = '';
-        if (!empty($keyword)) {
-            $keywordCondition = "AND (name LIKE '%$keyword%' OR description LIKE '%$keyword%')";
-        }
-
-        $sql = "SELECT count(glossary_id) as total
-                FROM $t_glossary
-                WHERE c_id = $course_id $sql_filter
-                $keywordCondition ";
-        $res = Database::query($sql);
-        if (false === $res) {
-            return 0;
-        }
-        $obj = Database::fetch_object($res);
-
-        return $obj->total;
-        */
     }
 
     /**

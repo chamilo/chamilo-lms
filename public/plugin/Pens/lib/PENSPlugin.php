@@ -75,6 +75,61 @@ class PENSPlugin extends Plugin
         $schemaManager->createTable($table);
     }
 
+    /**
+     * Stores the metadata of a received package. When a package with the same package_id is already there, its
+     * metadata is updated and its creation date kept.
+     *
+     * @param array{pens_version: string, package_type: string, package_type_version: string, package_format: string,
+     *     package_id: string, client: string, vendor_data: string, package_name: string} $package
+     */
+    public static function savePackage(array $package): void
+    {
+        $table = Database::get_main_table(self::TABLE_PENS);
+        $createdAt = api_get_utc_datetime();
+
+        $cleanPensVersion = Database::escape_string((string) $package['pens_version']);
+        $cleanPackageType = Database::escape_string((string) $package['package_type']);
+        $cleanPackageTypeVersion = Database::escape_string((string) $package['package_type_version']);
+        $cleanPackageFormat = Database::escape_string((string) $package['package_format']);
+        $cleanPackageId = Database::escape_string((string) $package['package_id']);
+        $cleanClient = Database::escape_string((string) $package['client']);
+        $cleanVendorData = Database::escape_string((string) $package['vendor_data']);
+        $cleanPackageName = Database::escape_string((string) $package['package_name']);
+
+        $sql = "INSERT INTO $table (
+                    pens_version,
+                    package_type,
+                    package_type_version,
+                    package_format,
+                    package_id,
+                    client,
+                    vendor_data,
+                    package_name,
+                    created_at
+                ) VALUES (
+                    '$cleanPensVersion',
+                    '$cleanPackageType',
+                    '$cleanPackageTypeVersion',
+                    '$cleanPackageFormat',
+                    '$cleanPackageId',
+                    '$cleanClient',
+                    '$cleanVendorData',
+                    '$cleanPackageName',
+                    '$createdAt'
+                )
+                ON DUPLICATE KEY UPDATE
+                    pens_version = VALUES(pens_version),
+                    package_type = VALUES(package_type),
+                    package_type_version = VALUES(package_type_version),
+                    package_format = VALUES(package_format),
+                    client = VALUES(client),
+                    vendor_data = VALUES(vendor_data),
+                    package_name = VALUES(package_name),
+                    updated_at = '$createdAt'";
+
+        Database::query($sql);
+    }
+
     private function uninstallDatabase(): void
     {
         $pensTable = Database::get_main_table(self::TABLE_PENS);

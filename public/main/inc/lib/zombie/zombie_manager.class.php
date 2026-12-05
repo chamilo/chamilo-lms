@@ -124,13 +124,14 @@ class ZombieManager
         $sql .= ' AND user.active <> '.USER_SOFT_DELETED;
 
         // Order by a whitelisted column.
-        $sql .= " ORDER BY `$column` $direction";
+        // $column is one of the allowlisted names above, so it needs no quoting.
+        $sql .= " ORDER BY $column $direction";
 
         // Apply pagination only when both values are provided.
         if (null !== $from && null !== $count) {
             $from = (int) $from;
             $count = (int) $count;
-            $sql .= " LIMIT $from, $count";
+            $sql = Database::addLimit($sql, $count, $from);
         }
 
         $result = Database::query($sql);

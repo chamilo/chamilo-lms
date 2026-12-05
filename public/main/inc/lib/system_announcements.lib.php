@@ -445,11 +445,6 @@ class SystemAnnouncementManager
             );
         }
 
-        /*foreach ($list as $key => $title) {
-            $value = isset($visibility[$key]) && $visibility[$key] ? 1 : 0;
-            $sql = "UPDATE $table SET $key = '$value' WHERE id = $id";
-            Database::query($sql);
-        }*/
 
         if ($sendEmailTest) {
             self::send_system_announcement_by_email($announcement, true);

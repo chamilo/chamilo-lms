@@ -47,6 +47,8 @@ $coordinates = substr($coordinates, 0, -1);
 $TBL_TRACK_E_HOTSPOT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_HOTSPOT);
 
 // update db
+// TODO(db-neutral): UPDATE ... LIMIT 1. Not migrated because this endpoint no longer matches the schema: track_e_hotspot has
+// no id nor coordinate column any more (hotspot_id, hotspot_coordinate) and nothing calls this file.
 $update_id = $_SESSION['exerciseResult'][$questionId]['ids'][$answerId];
 $sql = "UPDATE $TBL_TRACK_E_HOTSPOT
         SET coordinate = '".Database::escape_string($coordinates)."'

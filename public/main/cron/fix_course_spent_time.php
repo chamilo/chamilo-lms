@@ -19,6 +19,8 @@ $sendMessage = true;
 $userId = 868; // User id that will receive a report
 $update = false;
 
+// TODO(db-neutral): UNIX_TIMESTAMP() differences ordered and limited in SQL (top N by duration); this script is disabled by the exit above,
+// so it was not migrated. A rewrite would select the candidate rows and compute the difference in PHP.
 $sql = "SELECT 
     course_access_id, 
     counter, 

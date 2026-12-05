@@ -39,6 +39,8 @@ if ('poly' == $_GET['type'] || 'delineation' == $_GET['type'] || 'oar' == $_GET[
     $hotspot_coordinates = api_substr($hotspot_coordinates, 0, -2);
 }
 $course_id = api_get_course_int_id();
+// TODO(db-neutral): UPDATE ... LIMIT 1. Not migrated because this endpoint no longer matches the schema: c_quiz_answer has no
+// c_id nor id column any more (only iid), and nothing calls this file. Decide whether to delete it or rewrite it on iid.
 $sql = "UPDATE $TBL_ANSWER SET
             hotspot_coordinates = '".Database::escape_string($hotspot_coordinates)."',
             hotspot_type = '".Database::escape_string($hotspot_type)."'

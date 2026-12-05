@@ -111,7 +111,8 @@ final class SettingsSearchCharacterizationTest extends KernelTestCase
         $rows = searchSetting('zzsrch shape title');
 
         $this->assertCount(1, $rows);
-        $this->assertSame(array_keys($expected), array_keys($rows[0]));
+        // The column order differs between a schema built from the entities and a migrated one.
+        $this->assertEqualsCanonicalizing(array_keys($expected), array_keys($rows[0]));
         foreach ($expected as $key => $value) {
             $this->assertSame($value, $rows[0][$key], $key);
         }

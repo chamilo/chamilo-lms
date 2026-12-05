@@ -1208,6 +1208,73 @@ class BuyCoursesPlugin extends Plugin
         ));
     }
 
+    /**
+     * Records a recurring IPN event once (the unique key is event_key).
+     *
+     * @return bool true when the event was recorded, false when it was already there (duplicate delivery)
+     */
+    public function recordRecurringIpnEvent(
+        string $eventKey,
+        string $profileId,
+        string $txnId,
+        string $txnType,
+        string $paymentStatus,
+        string $rawPayload,
+        string $processedAt
+    ): bool {
+        $logTable = Database::get_main_table(self::TABLE_RECURRING_IPN_LOG);
+        $eventKeySql = Database::escape_string($eventKey);
+        $profileIdSql = Database::escape_string($profileId);
+        $txnIdSql = Database::escape_string($txnId);
+        $txnTypeSql = Database::escape_string($txnType);
+        $paymentStatusSql = Database::escape_string($paymentStatus);
+        $rawPayloadSql = Database::escape_string($rawPayload);
+        $nowSql = Database::escape_string($processedAt);
+
+        Database::query(
+            "INSERT IGNORE INTO $logTable
+                (event_key, profile_id, txn_id, txn_type, payment_status, raw_payload, processed_at)
+             VALUES
+                ('$eventKeySql', '$profileIdSql', '$txnIdSql', '$txnTypeSql', '$paymentStatusSql', '$rawPayloadSql', '$nowSql')"
+        );
+
+        $row = Database::fetch_array(Database::query('SELECT ROW_COUNT() AS inserted_count'), 'ASSOC');
+
+        return 0 !== (int) ($row['inserted_count'] ?? 1);
+    }
+
+    /**
+     * Closed courses of a recurring sale that have been closed for at least $hideAfterDays days at $now.
+     *
+     * @param string $now UTC datetime, Y-m-d H:i:s
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getClosedSubscriptionCoursesDueForHiding(int $serviceSaleId, string $now, int $hideAfterDays): array
+    {
+        $subscriptionCourseTable = Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE);
+        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
+        $nowSql = Database::escape_string($now);
+
+        $result = Database::query(
+            "SELECT sc.id, sc.course_id, sc.closed_at, sc.context_json, c.visibility AS current_visibility
+             FROM $subscriptionCourseTable sc
+             INNER JOIN $courseTable c ON c.id = sc.course_id AND c.deleted_at IS NULL
+             WHERE sc.service_sale_id = $serviceSaleId
+               AND sc.status = 'closed'
+               AND sc.closed_at IS NOT NULL
+               AND sc.closed_at <= DATE_SUB('$nowSql', INTERVAL $hideAfterDays DAY)
+             ORDER BY sc.id ASC"
+        );
+
+        $rows = [];
+        while ($row = Database::fetch_assoc($result)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
     private function newBtcPayTable(): Table
     {
         return $this->newPluginTable(

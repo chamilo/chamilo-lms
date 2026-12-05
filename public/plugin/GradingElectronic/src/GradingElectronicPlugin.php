@@ -641,7 +641,7 @@ class GradingElectronicPlugin extends Plugin
             ++$row;
             $externalId = $passedRow['external_id'];
             $sheet->fromArray([
-                ctype_digit($externalId) ? (int) $externalId : $externalId,
+                ctype_digit($externalId) ? (int) $externalId : SpreadsheetFormulaEscaper::escapeCell($externalId),
                 SpreadsheetFormulaEscaper::escapeCell($passedRow['firstname']),
                 SpreadsheetFormulaEscaper::escapeCell($passedRow['lastname']),
                 $passedRow['score_percent'],

@@ -1915,6 +1915,23 @@ HOTSPOT;
     }
 
     /**
+     * Completes an incomplete attempt whose time limit has passed: the attempt ends at the time limit (or now if that
+     * is still ahead). An attempt that is not 'incomplete' is left alone.
+     *
+     * @param string $expiredAt UTC datetime (Y-m-d H:i:s) at which the attempt had to end
+     */
+    public static function completeExpiredAttempt(int $exeId, string $expiredAt): void
+    {
+        Database::query(
+            "UPDATE ".Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES)."
+            SET status = 'completed',
+                exe_date = FROM_UNIXTIME(LEAST(UNIX_TIMESTAMP('".Database::escape_string($expiredAt)."'), UNIX_TIMESTAMP()))
+            WHERE exe_id = ".$exeId."
+              AND status = 'incomplete'"
+        );
+    }
+
+    /**
      * @param int $exeId
      *
      * @return array

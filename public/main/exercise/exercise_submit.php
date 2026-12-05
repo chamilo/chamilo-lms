@@ -817,13 +817,7 @@ if ($time_control) {
     // Sends the exercise form when the expired time is finished.
     $htmlHeadXtra[] = $objExercise->showTimeControlJS($time_left);
     if (isset($exe_id) && $time_left <= 0) {
-        Database::query('
-        UPDATE '.Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES)."
-        SET status = 'completed',
-            exe_date = FROM_UNIXTIME(LEAST(UNIX_TIMESTAMP('".Database::escape_string($clock_expired_time)."'), UNIX_TIMESTAMP()))
-        WHERE exe_id = ".(int) $exe_id."
-          AND status = 'incomplete'
-    ");
+        ExerciseLib::completeExpiredAttempt((int) $exe_id, (string) $clock_expired_time);
 
         $resultUrl = 'exercise_result.php?'.$resultBaseQuery;
         header('Location: '.$resultUrl);

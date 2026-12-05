@@ -279,13 +279,6 @@ class scorm extends learnpath
             // -for learnpath
             // -for items
             // -for views?
-            /*$get_max = "SELECT MAX(display_order) FROM $lpTable WHERE c_id = $courseId ";
-            $res_max = Database::query($get_max);
-            $dsp = 1;
-            if (Database::num_rows($res_max) > 0) {
-                $row = Database::fetch_array($res_max);
-                $dsp = $row[0] + 1;
-            }*/
 
             $name = $oOrganization->get_name();
             $lp = (new CLp())
@@ -395,14 +388,6 @@ class scorm extends learnpath
                 $lpItemRepo->create($lpItem);
 
                 $item_id = $lpItem->getIid();
-                /*if ($item_id) {
-                    // Now update previous item to change next_item_id.
-                    $upd = "UPDATE $lpItemTable SET next_item_id = $item_id
-                            WHERE iid = $previous";
-                    Database::query($upd);
-                    // Update previous item id.
-                    $previous = $item_id;
-                }*/
 
                 // Code for indexing, now only index specific fields like terms and the title.
                 /*if (!empty($_POST['index_document'])) {

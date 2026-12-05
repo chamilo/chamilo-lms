@@ -216,38 +216,7 @@ class learnpathItem
                 $this->children[] = $row['iid'];
             }
 
-            /*
-                    // Xapian full text search does not work
-                    // and if the option is activated it generates an error
-                    // So I comment this part of the code to avoid unnecesary errors
-                        // Get search_did.
-                        if ('true' === api_get_setting('search_enabled')) {
-                            $tbl_se_ref = Database::get_main_table(TABLE_MAIN_SEARCH_ENGINE_REF);
-                            $sql = 'SELECT *
-                                    FROM %s
-                                    WHERE
-                                        course_code=\'%s\' AND
-                                        tool_id=\'%s\' AND
-                                        ref_id_high_level=%s AND
-                                        ref_id_second_level=%d
-                                    LIMIT 1';
-                            // TODO: Verify if it's possible to assume the actual course instead
-                            // of getting it from db.
-                            $sql = sprintf(
-                                $sql,
-                                $tbl_se_ref,
-                                api_get_course_id(),
-                                TOOL_LEARNPATH,
-                                $this->lp_id,
-                                $id
-                            );
-                            $res = Database::query($sql);
-                            if (Database::num_rows($res) > 0) {
-                                $se_ref = Database::fetch_array($res);
-                                $this->search_did = (int) $se_ref['search_did'];
-                            }
-                        }
-            */
+            // The search_did is not loaded: the Xapian full text search is not supported.
         }
     }
 
@@ -1846,15 +1815,6 @@ class learnpathItem
         $perc = 100;
         // Time from the course
         $tc = $timeTotalCourse;
-        /*if (!empty($sessionId) && $sessionId != 0) {
-            $sql = "SELECT hours, perc FROM plugin_licences_course_session WHERE session_id = $sessionId";
-            $res = Database::query($sql);
-            if (Database::num_rows($res) > 0) {
-                $aux = Database::fetch_assoc($res);
-                $perc = $aux['perc'];
-                $tc = $aux['hours'] * 60;
-            }
-        }*/
         // Percentage of the learning paths
         $pl = 0;
         if (!empty($timeTotalCourse)) {

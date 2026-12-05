@@ -524,52 +524,6 @@ class learnpath
         if ($new_item_id) {
             // @todo fix upload audio.
             // Upload audio.
-            /*if (!empty($_FILES['mp3']['name'])) {
-                // Create the audio folder if it does not exist yet.
-                $filepath = api_get_path(SYS_COURSE_PATH).$_course['path'].'/document/';
-                if (!is_dir($filepath.'audio')) {
-                    mkdir(
-                        $filepath.'audio',
-                        api_get_permissions_for_new_directories()
-                    );
-                    DocumentManager::addDocument(
-                        $_course,
-                        '/audio',
-                        'folder',
-                        0,
-                        'audio',
-                        '',
-                        0,
-                        true,
-                        null,
-                        $sessionId,
-                        $userId
-                    );
-                }
-
-                $file_path = handle_uploaded_document(
-                    $_course,
-                    $_FILES['mp3'],
-                    api_get_path(SYS_COURSE_PATH).$_course['path'].'/document',
-                    '/audio',
-                    $userId,
-                    '',
-                    '',
-                    '',
-                    '',
-                    false
-                );
-
-                // Getting the filename only.
-                $file_components = explode('/', $file_path);
-                $file = $file_components[count($file_components) - 1];
-
-                // Store the mp3 file in the lp_item table.
-                $sql = "UPDATE $tbl_lp_item SET
-                          audio = '".Database::escape_string($file)."'
-                        WHERE iid = '".intval($new_item_id)."'";
-                Database::query($sql);
-            }*/
         }
 
         return $new_item_id;
@@ -647,15 +601,6 @@ class learnpath
                 break;
             case 'manual':
             default:
-                /*$get_max = "SELECT MAX(display_order)
-                            FROM $tbl_lp WHERE c_id = $course_id";
-                $res_max = Database::query($get_max);
-                if (Database::num_rows($res_max) < 1) {
-                    $dsp = 1;
-                } else {
-                    $row = Database::fetch_array($res_max);
-                    $dsp = $row[0] + 1;
-                }*/
 
                 $category = null;
                 if (!empty($categoryId)) {
@@ -6066,26 +6011,6 @@ document.addEventListener("DOMContentLoaded", function () {
             $url.'&action=delete_item'
         );
 
-        /*if (in_array($itemType, [TOOL_DOCUMENT, TOOL_LP_FINAL_ITEM, TOOL_HOTPOTATOES])) {
-            $documentData = DocumentManager::get_document_data_by_id($path, $course_code);
-            if (empty($documentData)) {
-                // Try with iid
-                $table = Database::get_course_table(TABLE_DOCUMENT);
-                $sql = "SELECT path FROM $table
-                        WHERE
-                              c_id = ".api_get_course_int_id()." AND
-                              iid = ".$path." AND
-                              path NOT LIKE '%_DELETED_%'";
-                $result = Database::query($sql);
-                $documentData = Database::fetch_array($result);
-                if ($documentData) {
-                    $documentData['absolute_path_from_document'] = '/document'.$documentData['path'];
-                }
-            }
-            if (isset($documentData['absolute_path_from_document'])) {
-                $return .= get_lang('File').': '.$documentData['absolute_path_from_document'];
-            }
-        }*/
 
         if (!empty($audio_player)) {
             $return .= $audio_player;
@@ -6413,11 +6338,6 @@ document.addEventListener("DOMContentLoaded", function () {
         $lps = $qb->getQuery()->getResult();
 
         //$session_id = api_get_session_id();
-        /*$session_condition = api_get_session_condition($session_id, true, true);
-        $sql = "SELECT * FROM $tbl_lp
-                WHERE c_id = $course_id $session_condition
-                ORDER BY display_order ";
-        $rs = Database::query($sql);*/
 
         $items = [get_lang('none')];
         foreach ($lps as $lp) {

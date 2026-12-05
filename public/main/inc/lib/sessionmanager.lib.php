@@ -3704,6 +3704,27 @@ class SessionManager
     }
 
     /**
+     * Subscribes a human resources manager to sessions (relation type DRH). A session he is already subscribed to is
+     * left as it is.
+     *
+     * @param int[] $sessionIds
+     */
+    public static function subscribeDrhToSessions(int $userId, array $sessionIds): void
+    {
+        $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
+
+        foreach ($sessionIds as $sessionId) {
+            $sessionId = (int) $sessionId;
+            Database::query(
+                "INSERT IGNORE INTO $tblSessionRelUser
+                    (session_id, user_id, relation_type, duration, registered_at)
+                 VALUES
+                    ($sessionId, $userId, ".Session::DRH.", 0, UTC_TIMESTAMP())"
+            );
+        }
+    }
+
+    /**
      * Get the session information by name.
      *
      * @param string $name

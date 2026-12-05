@@ -150,13 +150,7 @@ function saveDashboardAssignedSessionsForUser(int $userId, array $sessionIds): v
         Database::query($sql);
     }
 
-    foreach ($sessionIds as $sessionId) {
-        $sql = "INSERT IGNORE INTO $tblSessionRelUser
-                (session_id, user_id, relation_type, duration, registered_at)
-                VALUES
-                ($sessionId, $userId, ".Session::DRH.", 0, UTC_TIMESTAMP())";
-        Database::query($sql);
-    }
+    SessionManager::subscribeDrhToSessions($userId, $sessionIds);
 }
 
 function search_sessions($needle, $type)

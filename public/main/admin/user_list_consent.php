@@ -210,7 +210,7 @@ function get_user_data($from, $number_of_items, $column, $direction)
     $from = (int) $from;
     $number_of_items = (int) $number_of_items;
     $sql .= " ORDER BY col$column $direction ";
-    $sql .= " LIMIT $from,$number_of_items";
+    $sql = Database::addLimit($sql, $number_of_items, $from);
 
     $res = Database::query($sql);
 

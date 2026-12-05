@@ -84,8 +84,8 @@ $sql = "SELECT
         LEFT JOIN room r ON src.room_id = r.id
         LEFT JOIN branch b ON r.branch_id = b.id
         WHERE src.session_id = $sessionId
-        ORDER BY $sortColumn
-        LIMIT $from, ".($limit + 1);
+        ORDER BY $sortColumn";
+$sql = Database::addLimit($sql, $limit + 1, $from);
 $result = Database::query($sql);
 $courseRows = Database::store_result($result);
 $hasNextPage = count($courseRows) > $limit;

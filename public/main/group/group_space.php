@@ -471,8 +471,7 @@ function get_group_user_data($from, $number_of_items, $column, $direction)
                 WHERE
                     group_rel_user.c_id = $course_id AND
                     g.iid = '".$groupInfo['iid']."'
-                ORDER BY col$column $direction
-                LIMIT $from, $number_of_items";
+                ORDER BY col$column $direction";
     } else {
         if (api_is_allowed_to_edit()) {
             $sql = 'SELECT DISTINCT
@@ -490,8 +489,7 @@ function get_group_user_data($from, $number_of_items, $column, $direction)
                     WHERE
                         g.iid = '".$groupInfo['iid']."' AND
                         gu.c_id = $course_id
-                    ORDER BY col$column $direction
-                    LIMIT $from, $number_of_items";
+                    ORDER BY col$column $direction";
         } else {
             $sql = 'SELECT DISTINCT
                     user.id AS col0,
@@ -509,11 +507,11 @@ function get_group_user_data($from, $number_of_items, $column, $direction)
                         group_rel_user.c_id = $course_id AND
                         group_rel_user.user_id = user.id AND
                         g.iid = '".$groupInfo['iid']."'
-                    ORDER BY col$column $direction
-                    LIMIT $from, $number_of_items";
+                    ORDER BY col$column $direction";
         }
     }
 
+    $sql = Database::addLimit($sql, (int) $number_of_items, (int) $from);
     $return = [];
     $result = Database::query($sql);
     while ($row = Database::fetch_row($result)) {

@@ -265,8 +265,8 @@ switch ($action) {
                 ) as aa
                 ON aa.exe_user_id = u.id
                 WHERE u.active <> ".USER_SOFT_DELETED."
-                ORDER BY $sidx $sord
-                LIMIT $start, $limit";
+                ORDER BY $sidx $sord";
+        $sql = Database::addLimit($sql, (int) $limit, (int) $start);
 
         $result = Database::query($sql);
         $results = [];

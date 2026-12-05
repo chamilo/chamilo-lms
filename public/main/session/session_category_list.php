@@ -112,8 +112,8 @@ if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
                 ) as nbr_session
 	 			FROM $tbl_session_category sc
 	 			$where
-	 			ORDER BY `$sort` $order
-	 			LIMIT $from,".($limit + 1);
+	 			ORDER BY `$sort` $order";
+    $query = Database::addLimit($query, $limit + 1, (int) $from);
 
     $query_rows = "SELECT count(*) as total_rows
                   FROM $tbl_session_category sc $where ";

@@ -128,8 +128,8 @@ $sql = "SELECT
           AND scru.status IN (".Session::STUDENT.', '.Session::COURSE_COACH.")
           AND url.access_url_id = $accessUrlId
         GROUP BY u.id, u.firstname, u.lastname, u.username
-        ORDER BY $orderBy
-        LIMIT $from, ".($limit + 1);
+        ORDER BY $orderBy";
+$sql = Database::addLimit($sql, $limit + 1, $from);
 $result = Database::query($sql);
 $userRows = Database::store_result($result);
 $hasNextPage = count($userRows) > $limit;

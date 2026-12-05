@@ -6,10 +6,12 @@ namespace Chamilo\Tests\CoreBundle\Repository\Node;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Group;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -498,5 +500,60 @@ class UserRepositoryTest extends AbstractApiTest
             $adminIri
         );
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * The user popup uses isRelatedUser() so that a learner cannot read the profile of any
+     * user by looping over ids: only the users they already share a relation with are visible.
+     */
+    public function testIsRelatedUserOnlyAcceptsUsersWithARelation(): void
+    {
+        $em = $this->getEntityManager();
+
+        /** @var UserRepository $userRepo */
+        $userRepo = self::getContainer()->get(UserRepository::class);
+        $sessionRepo = self::getContainer()->get(SessionRepository::class);
+
+        $student = $this->createUser('student');
+        $classmate = $this->createUser('classmate');
+        $stranger = $this->createUser('stranger');
+        $friend = $this->createUser('friend');
+        $teacher = $this->createUser('teacher', '', '', 'ROLE_TEACHER');
+        $coach = $this->createUser('coach', '', '', 'ROLE_TEACHER');
+
+        $student->addFriend($friend);
+        $userRepo->update($student);
+
+        $course = $this->createCourse('related');
+        $course
+            ->addUserAsStudent($student)
+            ->addUserAsStudent($classmate)
+            ->addUserAsTeacher($teacher)
+        ;
+        $em->flush();
+
+        $session = $this->createSession('related');
+        $sessionCourse = $this->createCourse('related session course');
+        $session->addCourse($sessionCourse);
+        $sessionRepo->addUserInCourse(Session::STUDENT, $student, $sessionCourse, $session);
+        $sessionRepo->addUserInCourse(Session::COURSE_COACH, $coach, $sessionCourse, $session);
+        $sessionRepo->update($session);
+
+        $studentId = (int) $student->getId();
+
+        $this->assertTrue($userRepo->isRelatedUser($studentId, $studentId));
+        $this->assertTrue($userRepo->isRelatedUser($studentId, (int) $friend->getId()));
+        $this->assertTrue($userRepo->isRelatedUser((int) $friend->getId(), $studentId));
+        $this->assertTrue($userRepo->isRelatedUser($studentId, (int) $teacher->getId()));
+        $this->assertTrue($userRepo->isRelatedUser((int) $teacher->getId(), $studentId));
+        $this->assertTrue($userRepo->isRelatedUser($studentId, (int) $coach->getId()));
+        $this->assertTrue($userRepo->isRelatedUser((int) $coach->getId(), $studentId));
+
+        // No relation at all: the case reported in the advisory.
+        $this->assertFalse($userRepo->isRelatedUser($studentId, (int) $stranger->getId()));
+        $this->assertFalse($userRepo->isRelatedUser((int) $stranger->getId(), $studentId));
+        // Sharing a course as students is not a relation, as in GET /api/users.
+        $this->assertFalse($userRepo->isRelatedUser($studentId, (int) $classmate->getId()));
+        $this->assertFalse($userRepo->isRelatedUser($studentId, (int) $this->getAdmin()->getId()));
     }
 }

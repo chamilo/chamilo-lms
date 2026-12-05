@@ -56,6 +56,21 @@ class ChamiloSession extends System\Session
     }
 
     /**
+     * Returns whether the current user is excluded from the configured session lifetime
+     * (platform and session administrators when "session_lifetime_exclude_admins" is enabled).
+     *
+     * @return bool
+     */
+    public static function is_lifetime_excluded(): bool
+    {
+        if (true !== api_get_configuration_value('session_lifetime_exclude_admins')) {
+            return false;
+        }
+
+        return api_is_platform_admin(true);
+    }
+
+    /**
      * Starts the Chamilo session.
      *
      * The default lifetime for session is set here. It is not possible to have it
@@ -144,6 +159,11 @@ class ChamiloSession extends System\Session
      */
     public function end_time()
     {
+        // The session of excluded users never expires: is_expired() relies on this value.
+        if (self::is_lifetime_excluded()) {
+            return PHP_INT_MAX;
+        }
+
         $start_time = $this->start_time();
         $lifetime = self::session_lifetime();
 

@@ -661,6 +661,44 @@ class SessionManager
     }
 
     /**
+     * Gets the sessions whose certificates the current user can list in the certificate reports:
+     * an HR manager only gets the sessions assigned to them, and everybody only the sessions of
+     * the current access URL.
+     *
+     * @return array Session names, indexed by session id
+     */
+    public static function getSessionsForCertificateReport(): array
+    {
+        $tblSession = Database::get_main_table(TABLE_MAIN_SESSION);
+        $joins = "";
+        $where = "WHERE 1 = 1";
+
+        if (api_is_drh()) {
+            $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
+            $joins .= " INNER JOIN $tblSessionRelUser session_rel_user ON (s.id = session_rel_user.session_id)";
+            $where .= " AND session_rel_user.user_id = ".api_get_user_id();
+        }
+
+        if (api_is_multiple_url_enabled()) {
+            $accessUrlId = api_get_current_access_url_id();
+            if ($accessUrlId != -1) {
+                $tblSessionRelAccessUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
+                $joins .= " INNER JOIN $tblSessionRelAccessUrl session_rel_url ON (s.id = session_rel_url.session_id)";
+                $where .= " AND session_rel_url.access_url_id = ".(int) $accessUrlId;
+            }
+        }
+
+        $result = Database::query("SELECT DISTINCT s.id, s.name FROM $tblSession s $joins $where ORDER BY s.name");
+
+        $sessions = [];
+        while ($row = Database::fetch_assoc($result)) {
+            $sessions[(int) $row['id']] = $row['name'];
+        }
+
+        return $sessions;
+    }
+
+    /**
      * Gets the admin session list callback of the session/session_list.php page.
      *
      * @param array  $options           order and limit keys
@@ -8345,13 +8383,23 @@ class SessionManager
         $tbl_session_field_values = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
         $tbl_session_field_options = Database::get_main_table(TABLE_EXTRA_FIELD_OPTIONS);
 
+        if (!api_is_platform_admin() && !api_is_session_admin() && !api_is_teacher()) {
+            api_not_allowed(true);
+        }
+
         $where = 'WHERE 1 = 1 ';
         $user_id = api_get_user_id();
 
-        if (api_is_session_admin() &&
-            'false' == api_get_setting('allow_session_admins_to_see_all_sessions')
-        ) {
-            $where .= " WHERE s.session_admin_id = $user_id ";
+        if (!api_is_platform_admin()) {
+            if (api_is_session_admin() &&
+                'false' === api_get_setting('allow_session_admins_to_manage_all_sessions')
+            ) {
+                $where .= " AND s.session_admin_id = $user_id ";
+            }
+
+            if (api_is_teacher() && 'true' === api_get_setting('allow_teachers_to_create_sessions')) {
+                $where .= " AND s.id_coach = $user_id ";
+            }
         }
 
         $extraFieldTables = '';
@@ -8912,14 +8960,22 @@ class SessionManager
         $tbl_session_field_values = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
         $tbl_session_field_options = Database::get_main_table(TABLE_EXTRA_FIELD_OPTIONS);
 
+        if (!api_is_platform_admin() && !api_is_session_admin() && !api_is_teacher()) {
+            api_not_allowed(true);
+        }
+
         $where = 'WHERE 1 = 1 ';
         $user_id = api_get_user_id();
 
         if (!api_is_platform_admin()) {
             if (api_is_session_admin() &&
-                'false' == api_get_setting('allow_session_admins_to_manage_all_sessions')
+                'false' === api_get_setting('allow_session_admins_to_manage_all_sessions')
             ) {
                 $where .= " AND s.session_admin_id = $user_id ";
+            }
+
+            if (api_is_teacher() && 'true' === api_get_setting('allow_teachers_to_create_sessions')) {
+                $where .= " AND s.id_coach = $user_id ";
             }
         }
 

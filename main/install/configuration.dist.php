@@ -168,6 +168,12 @@ $_configuration['password_encryption'] = '{ENCRYPT_PASSWORD}';
 $_configuration['session_stored_in_db'] = false;
 // Session lifetime
 $_configuration['session_lifetime'] = SESSION_LIFETIME;
+// Exclude platform administrators and session administrators from the session lifetime limit.
+// Warning: this removes the inactivity timeout of the most sensitive accounts (forgotten open
+// computer, stolen session cookie), so only enable it when it is really needed.
+// It only has an effect when session_lifetime is lower than the PHP session.gc_maxlifetime
+// setting: after session.gc_maxlifetime seconds of inactivity, PHP deletes the session anyway.
+//$_configuration['session_lifetime_exclude_admins'] = false;
 // Activation for multi-url access
 // When enabling multi-url, settings can be configured by multi-url using a simple
 // sub-element. E.g. $_configuration['session_lifetime'][1] = true; could be turned into
@@ -1590,6 +1596,12 @@ $_configuration['required_extra_fields_in_profile'] = [
 // Deprecated: anonymous users are always blocked in main/social/download_my_files.php,
 // which also checks that the requester is allowed to read the owner personal files.
 //$_configuration['block_my_files_access'] = false;
+
+// Restore the access to the personal files (my_files) of every user for everyone,
+// including anonymous users, as it was before 1.11.42. By default (false), only the owner,
+// the administrators, the reviewers of the related exercise attempts and the teachers or
+// HR managers of the owner can access these files.
+//$_configuration['restore_access_my_file_for_all'] = false;
 
 // Allow .htaccess files in SCORM packages
 //$_configuration['allow_htaccess_import_from_scorm'] = false;

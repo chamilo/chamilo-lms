@@ -37,6 +37,11 @@ switch ($event->type) {
             api_not_allowed(true);
         }
 
+        // A completed checkout session is not always paid (delayed payment methods)
+        if (!in_array($checkoutSession->payment_status, ['paid', 'no_payment_required'])) {
+            break;
+        }
+
         $buyingCourse = false;
         $buyingSession = false;
 

@@ -84,9 +84,14 @@ function isAllowedToDownloadMyFile($ownerId, $relativePath)
     return false;
 }
 
-// Personal files are private: anonymous access is never allowed, whatever the
-// value of the "block_my_files_access" setting is.
-api_block_anonymous_users();
+// Restores the pre-1.11.42 behaviour: anyone, even anonymous users, can read the
+// personal files of every user (see "restore_access_my_file_for_all" in configuration.php).
+$allowAccessForAll = true === api_get_configuration_value('restore_access_my_file_for_all');
+
+// Personal files are private: anonymous access is not allowed.
+if (!$allowAccessForAll) {
+    api_block_anonymous_users();
+}
 
 $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : 0;
 $file = $_GET['file'] ?? '';
@@ -101,14 +106,19 @@ if (empty($dir)) {
 }
 
 // The "user_id" parameter is attacker controlled: never trust it to grant access.
-if (!isAllowedToDownloadMyFile($userId, $file)) {
+if (!$allowAccessForAll && !isAllowedToDownloadMyFile($userId, $file)) {
     api_not_allowed(true);
 }
 
 $file = $dir.'/my_files/'.$file;
 
 if (Security::check_abs_path($file, $dir.'my_files/')) {
-    $result = DocumentManager::file_send_for_download($file);
+    // The browser would run the scripts of an HTML, SVG or XML file in the Chamilo origin,
+    // with the session of whoever opens it: deliver those files as a download.
+    $mimeType = DocumentManager::file_get_mime_type(basename($file));
+    $forceDownload = false !== stripos($mimeType, 'html') || false !== stripos($mimeType, 'xml');
+
+    $result = DocumentManager::file_send_for_download($file, $forceDownload);
     if ($result === false) {
         exit;
     }

@@ -416,8 +416,15 @@ switch ($sale['payment_type']) {
             \Stripe\Stripe::setApiKey($stripeParams['secret_key']);
             \Stripe\Stripe::setAppInfo("ChamiloBuyCoursesPlugin");
 
+            // Since the Stripe API version 2026-09-30 (endive), payment_method_types is replaced by
+            // allowed_payment_method_types. The card restriction must be kept: other payment methods
+            // (SEPA debit, bank transfer...) are not paid yet when the checkout session is completed.
+            $paymentMethodTypesParam = substr(\Stripe\Stripe::getApiVersion(), 0, 10) >= '2026-09-30'
+                ? 'allowed_payment_method_types'
+                : 'payment_method_types';
+
             $session = \Stripe\Checkout\Session::create([
-                'payment_method_types' => ['card'],
+                $paymentMethodTypesParam => ['card'],
                 'line_items' => [[
                     'price_data' => [
                         'unit_amount_decimal' => $sale['price'] * 100,

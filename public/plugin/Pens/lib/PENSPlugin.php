@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt. */
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
@@ -85,49 +86,39 @@ class PENSPlugin extends Plugin
     public static function savePackage(array $package): void
     {
         $table = Database::get_main_table(self::TABLE_PENS);
-        $createdAt = api_get_utc_datetime();
+        $now = api_get_utc_datetime();
+        $metadata = [
+            'pens_version' => (string) $package['pens_version'],
+            'package_type' => (string) $package['package_type'],
+            'package_type_version' => (string) $package['package_type_version'],
+            'package_format' => (string) $package['package_format'],
+            'client' => (string) $package['client'],
+            'vendor_data' => (string) $package['vendor_data'],
+            'package_name' => (string) $package['package_name'],
+        ];
+        $packageId = (string) $package['package_id'];
 
-        $cleanPensVersion = Database::escape_string((string) $package['pens_version']);
-        $cleanPackageType = Database::escape_string((string) $package['package_type']);
-        $cleanPackageTypeVersion = Database::escape_string((string) $package['package_type_version']);
-        $cleanPackageFormat = Database::escape_string((string) $package['package_format']);
-        $cleanPackageId = Database::escape_string((string) $package['package_id']);
-        $cleanClient = Database::escape_string((string) $package['client']);
-        $cleanVendorData = Database::escape_string((string) $package['vendor_data']);
-        $cleanPackageName = Database::escape_string((string) $package['package_name']);
+        $connection = Database::getConnection();
+        // package_id is the unique key (index package_id) that decides between inserting and updating.
+        $exists = false !== $connection->createQueryBuilder()
+            ->select('id')
+            ->from($table)
+            ->where('package_id = :packageId')
+            ->setParameter('packageId', $packageId)
+            ->executeQuery()
+            ->fetchOne();
 
-        $sql = "INSERT INTO $table (
-                    pens_version,
-                    package_type,
-                    package_type_version,
-                    package_format,
-                    package_id,
-                    client,
-                    vendor_data,
-                    package_name,
-                    created_at
-                ) VALUES (
-                    '$cleanPensVersion',
-                    '$cleanPackageType',
-                    '$cleanPackageTypeVersion',
-                    '$cleanPackageFormat',
-                    '$cleanPackageId',
-                    '$cleanClient',
-                    '$cleanVendorData',
-                    '$cleanPackageName',
-                    '$createdAt'
-                )
-                ON DUPLICATE KEY UPDATE
-                    pens_version = VALUES(pens_version),
-                    package_type = VALUES(package_type),
-                    package_type_version = VALUES(package_type_version),
-                    package_format = VALUES(package_format),
-                    client = VALUES(client),
-                    vendor_data = VALUES(vendor_data),
-                    package_name = VALUES(package_name),
-                    updated_at = '$createdAt'";
+        if (!$exists) {
+            try {
+                $connection->insert($table, $metadata + ['package_id' => $packageId, 'created_at' => $now]);
 
-        Database::query($sql);
+                return;
+            } catch (UniqueConstraintViolationException) {
+                // The same package was delivered twice at once and the other request inserted it first: update it.
+            }
+        }
+
+        $connection->update($table, $metadata + ['updated_at' => $now], ['package_id' => $packageId]);
     }
 
     private function uninstallDatabase(): void

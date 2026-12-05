@@ -128,7 +128,8 @@ class AccountTwoFactorActivationTest extends WebTestCase
         $secret = $this->activate($client, $username);
         $user = $this->reloadUser($username);
         $user->setMfaBackupCodes('test-only-backup-codes');
-        $user->setMfaLastUsed(new DateTime());
+        // Before the activation step, so the current code is not a replay.
+        $user->setMfaLastUsed(new DateTime('-1 hour'));
         self::getContainer()->get(UserRepository::class)->updateUser($user);
         $before = $this->credentialSnapshot($user);
 
@@ -238,6 +239,7 @@ class AccountTwoFactorActivationTest extends WebTestCase
         $username = 'mfa_deactivate_and_password';
         $client = $this->loginAs($username);
         $secret = $this->activate($client, $username);
+        $this->forgetLastCode($username);
 
         $this->submitChange($client, $username, 'New-password-42!', 'New-password-42!', false, $this->currentCode($secret));
 
@@ -418,6 +420,17 @@ class AccountTwoFactorActivationTest extends WebTestCase
         }
 
         return $totp->now();
+    }
+
+    /**
+     * Activation consumed the code of the current period, so the same code is refused as a replay. Moving the last
+     * use back lets the next form use a current code without waiting for the next period.
+     */
+    private function forgetLastCode(string $username): void
+    {
+        $user = $this->reloadUser($username);
+        $user->setMfaLastUsed(new DateTime('-1 hour'));
+        self::getContainer()->get(UserRepository::class)->updateUser($user);
     }
 
     private function reloadUser(string $username): User

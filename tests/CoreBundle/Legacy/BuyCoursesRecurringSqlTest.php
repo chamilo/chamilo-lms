@@ -131,9 +131,12 @@ final class BuyCoursesRecurringSqlTest extends BuyCoursesCharacterizationTestCas
     {
         $this->conn->executeStatement('DELETE FROM plugin_buycourses_subscription_course');
         $due = $this->closedCourse(904, 1, '2020-01-01 00:00:00');
+        $this->closedCourse(905, 2, '2020-01-01 00:00:00');
+        $this->assertSame([$due], $this->dueIds(904, '2030-01-01 00:00:00', 1), 'another sale is left out');
+
+        $this->conn->executeStatement('DELETE FROM plugin_buycourses_subscription_course');
         $this->closedCourse(904, 2, '2020-01-01 00:00:00', 'hidden');
-        $this->closedCourse(905, 3, '2020-01-01 00:00:00');
-        $this->assertSame([$due], $this->dueIds(904, '2030-01-01 00:00:00', 1), 'a hidden one and another sale are left out');
+        $this->assertSame([], $this->dueIds(904, '2030-01-01 00:00:00', 1), 'an already hidden one');
 
         $this->conn->executeStatement('DELETE FROM plugin_buycourses_subscription_course');
         $this->closedCourse(904, 1, null);

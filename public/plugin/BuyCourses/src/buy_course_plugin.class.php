@@ -1222,25 +1222,20 @@ class BuyCoursesPlugin extends Plugin
         string $rawPayload,
         string $processedAt
     ): bool {
-        $logTable = Database::get_main_table(self::TABLE_RECURRING_IPN_LOG);
-        $eventKeySql = Database::escape_string($eventKey);
-        $profileIdSql = Database::escape_string($profileId);
-        $txnIdSql = Database::escape_string($txnId);
-        $txnTypeSql = Database::escape_string($txnType);
-        $paymentStatusSql = Database::escape_string($paymentStatus);
-        $rawPayloadSql = Database::escape_string($rawPayload);
-        $nowSql = Database::escape_string($processedAt);
-
-        Database::query(
-            "INSERT IGNORE INTO $logTable
-                (event_key, profile_id, txn_id, txn_type, payment_status, raw_payload, processed_at)
-             VALUES
-                ('$eventKeySql', '$profileIdSql', '$txnIdSql', '$txnTypeSql', '$paymentStatusSql', '$rawPayloadSql', '$nowSql')"
+        // event_key is the unique key (uniq_event_key) that decides whether the event is already there.
+        return Database::insertIfAbsent(
+            Database::get_main_table(self::TABLE_RECURRING_IPN_LOG),
+            [
+                'event_key' => $eventKey,
+                'profile_id' => $profileId,
+                'txn_id' => $txnId,
+                'txn_type' => $txnType,
+                'payment_status' => $paymentStatus,
+                'raw_payload' => $rawPayload,
+                'processed_at' => $processedAt,
+            ],
+            ['event_key']
         );
-
-        $row = Database::fetch_array(Database::query('SELECT ROW_COUNT() AS inserted_count'), 'ASSOC');
-
-        return 0 !== (int) ($row['inserted_count'] ?? 1);
     }
 
     /**
@@ -1252,27 +1247,25 @@ class BuyCoursesPlugin extends Plugin
      */
     public function getClosedSubscriptionCoursesDueForHiding(int $serviceSaleId, string $now, int $hideAfterDays): array
     {
-        $subscriptionCourseTable = Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE);
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-        $nowSql = Database::escape_string($now);
+        // The cut-off is computed in UTC here: $now is already a UTC datetime and DATE_SUB() on a literal did the same
+        // calendar arithmetic, without the session time zone.
+        $cutoff = (new \DateTimeImmutable($now, new \DateTimeZone('UTC')))
+            ->modify('-'.max(0, $hideAfterDays).' days')
+            ->format('Y-m-d H:i:s');
 
-        $result = Database::query(
-            "SELECT sc.id, sc.course_id, sc.closed_at, sc.context_json, c.visibility AS current_visibility
-             FROM $subscriptionCourseTable sc
-             INNER JOIN $courseTable c ON c.id = sc.course_id AND c.deleted_at IS NULL
-             WHERE sc.service_sale_id = $serviceSaleId
-               AND sc.status = 'closed'
-               AND sc.closed_at IS NOT NULL
-               AND sc.closed_at <= DATE_SUB('$nowSql', INTERVAL $hideAfterDays DAY)
-             ORDER BY sc.id ASC"
-        );
-
-        $rows = [];
-        while ($row = Database::fetch_assoc($result)) {
-            $rows[] = $row;
-        }
-
-        return $rows;
+        return Database::getConnection()->createQueryBuilder()
+            ->select('sc.id', 'sc.course_id', 'sc.closed_at', 'sc.context_json', 'c.visibility AS current_visibility')
+            ->from(Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE), 'sc')
+            ->innerJoin('sc', Database::get_main_table(TABLE_MAIN_COURSE), 'c', 'c.id = sc.course_id AND c.deleted_at IS NULL')
+            ->where('sc.service_sale_id = :sale')
+            ->andWhere("sc.status = 'closed'")
+            ->andWhere('sc.closed_at IS NOT NULL')
+            ->andWhere('sc.closed_at <= :cutoff')
+            ->orderBy('sc.id', 'ASC')
+            ->setParameter('sale', $serviceSaleId)
+            ->setParameter('cutoff', $cutoff)
+            ->executeQuery()
+            ->fetchAllAssociative();
     }
 
     private function newBtcPayTable(): Table

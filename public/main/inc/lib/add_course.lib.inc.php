@@ -214,20 +214,6 @@ class AddCourse
     }
 
     /**
-     * Executed only before create_course_tables().
-     *
-     * @assert (null) === null
-     */
-    public static function drop_course_tables()
-    {
-        $list = self::get_course_tables();
-        foreach ($list as $table) {
-            $sql = "DROP TABLE IF EXISTS ".DB_COURSE_PREFIX.$table;
-            Database::query($sql);
-        }
-    }
-
-    /**
      * Sorts pictures by type (used?).
      *
      * @param array List of files (sthg like array(0=>array('png'=>1)))

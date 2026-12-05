@@ -317,19 +317,23 @@ class Login
                 $user_table = Database::get_main_table(TABLE_MAIN_USER);
                 $track_e_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
 
-                $sql = "SELECT user.*, UNIX_TIMESTAMP(login.login_date) login_date
-                        FROM $user_table
-                        LEFT JOIN $track_e_login login
-                        ON user.user_id  = login.login_user_id
-                        WHERE user.user_id = '".$_user['user_id']."'
-                        ORDER BY login.login_date DESC LIMIT 1";
+                // The row of the user with the date of his last login (the user table has no user_id column since 2.0).
+                $uData = Database::getConnection()->createQueryBuilder()
+                    ->select('u.*', 'login.login_date AS last_login_date')
+                    ->from($user_table, 'u')
+                    ->leftJoin('u', $track_e_login, 'login', 'u.id = login.login_user_id')
+                    ->where('u.id = :id')
+                    ->orderBy('login.login_date', 'DESC')
+                    ->setMaxResults(1)
+                    ->setParameter('id', (int) $_user['user_id'])
+                    ->executeQuery()
+                    ->fetchAssociative();
 
-                $result = Database::query($sql);
-
-                if (Database::num_rows($result) > 0) {
+                if (false !== $uData) {
+                    // Login dates are stored in UTC.
+                    $uData['login_date'] = null !== $uData['last_login_date'] ? strtotime($uData['last_login_date'].' UTC') : null;
+                    unset($uData['last_login_date']);
                     // Extracting the user data
-
-                    $uData = Database::fetch_array($result);
                     $userEntity = api_get_user_entity($uData['id']);
 
                     $_user['firstName'] = $userEntity->getFirstname();

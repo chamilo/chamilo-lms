@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -92,11 +93,11 @@ final readonly class ExerciseRuntimeReportExportService
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Learner score');
-        $sheet->fromArray($exportData['headers'], null, 'A1');
+        $sheet->fromArray(SpreadsheetFormulaEscaper::escapeRow($exportData['headers']), null, 'A1');
 
         $rowNumber = 2;
         foreach ($exportData['rows'] as $row) {
-            $sheet->fromArray($row, null, 'A'.$rowNumber);
+            $sheet->fromArray(SpreadsheetFormulaEscaper::escapeRow($row), null, 'A'.$rowNumber);
             ++$rowNumber;
         }
 

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Service\AdminStatistics\AdminStatisticsQueryService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xls;
@@ -172,15 +173,6 @@ final class AdminStatisticsExportController extends AbstractController
             return $value;
         }
 
-        return $this->neutralizeSpreadsheetFormula(strip_tags((string) $value));
-    }
-
-    private function neutralizeSpreadsheetFormula(string $value): string
-    {
-        if ('' !== $value && \in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'".$value;
-        }
-
-        return $value;
+        return SpreadsheetFormulaEscaper::escapeCell(strip_tags((string) $value));
     }
 }

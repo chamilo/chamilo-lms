@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContextResolver;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingSectionQueryService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -389,7 +390,7 @@ final readonly class GlobalReportingExportController
             $type = (string) ($column['type'] ?? '');
             $value = $this->formatValue($item[$key] ?? '', $type);
             if (!\is_int($value) && !\is_float($value)) {
-                $value = $this->neutralizeSpreadsheetFormula((string) $value);
+                $value = SpreadsheetFormulaEscaper::escapeCell((string) $value);
             }
             $row[] = $value;
         }
@@ -437,14 +438,5 @@ final readonly class GlobalReportingExportController
         $prefix = (string) ($column['prefix'] ?? '');
 
         return '' === $prefix ? $label : $prefix.' ('.$label.')';
-    }
-
-    private function neutralizeSpreadsheetFormula(string $value): string
-    {
-        if ('' !== $value && \in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 }

@@ -214,11 +214,15 @@ class GradebookUtils
      */
     public static function setAttendanceWeight(int $attendanceId, float $weight): void
     {
-        $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
-        $sql = 'UPDATE '.$tbl_attendance.' SET
-                    attendance_weight ='.$weight.'
-                WHERE iid = '.$attendanceId;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CAttendance::class, 'a')
+            ->set('a.attendanceWeight', ':weight')
+            ->where('a.iid = :attendanceId')
+            ->setParameter('weight', $weight)
+            ->setParameter('attendanceId', $attendanceId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -226,11 +230,15 @@ class GradebookUtils
      */
     public static function setForumThreadWeight(int $threadId, float $weight): void
     {
-        $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-        $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                    thread_weight = '.$weight.'
-                WHERE iid = '.$threadId;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadWeight', ':weight')
+            ->where('t.iid = :threadId')
+            ->setParameter('weight', $weight)
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

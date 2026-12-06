@@ -210,6 +210,30 @@ class GradebookUtils
     }
 
     /**
+     * Sets the weight kept in an attendance sheet when its gradebook link is edited (gradebook_edit_link.php).
+     */
+    public static function setAttendanceWeight(int $attendanceId, float $weight): void
+    {
+        $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
+        $sql = 'UPDATE '.$tbl_attendance.' SET
+                    attendance_weight ='.$weight.'
+                WHERE iid = '.$attendanceId;
+        Database::query($sql);
+    }
+
+    /**
+     * Sets the weight kept in a forum thread when its gradebook link is edited (gradebook_edit_link.php).
+     */
+    public static function setForumThreadWeight(int $threadId, float $weight): void
+    {
+        $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
+        $sql = 'UPDATE '.$tbl_forum_thread.' SET
+                    thread_weight = '.$weight.'
+                WHERE iid = '.$threadId;
+        Database::query($sql);
+    }
+
+    /**
      * Tells whether a gradebook category (root or sub-category) belongs to the given course.
      * Every page that takes a category id from the request must check this before reading
      * or writing through Category::load()/save()/delete_all()/move_to_cat()...

@@ -2367,16 +2367,24 @@ class learnpath
     {
         $phpobjectives = [];
         if (!empty($lpItemViewId)) {
-            $lpItemViewId = (int) $lpItemViewId;
-            $courseId = (int) $courseId;
-            $table = Database::get_course_table(TABLE_LP_IV_OBJECTIVE);
-            $sql = "SELECT objective_id, status, score_raw, score_max, score_min
-                    FROM $table
-                    WHERE lp_iv_id = $lpItemViewId AND c_id = $courseId
-                    ORDER BY iid ASC";
-            $res = Database::query($sql);
-            while ($row = Database::fetch_row($res)) {
-                $phpobjectives[] = $row;
+            $rows = Container::getEntityManager()->createQueryBuilder()
+                ->select(
+                    'o.objectiveId AS objective_id',
+                    'o.status AS status',
+                    'o.scoreRaw AS score_raw',
+                    'o.scoreMax AS score_max',
+                    'o.scoreMin AS score_min'
+                )
+                ->from(CLpIvObjective::class, 'o')
+                ->where('o.lpIvId = :lpIvId')
+                ->andWhere('o.cId = :courseId')
+                ->setParameter('lpIvId', (int) $lpItemViewId)
+                ->setParameter('courseId', (int) $courseId)
+                ->orderBy('o.iid', 'ASC')
+                ->getQuery()
+                ->getArrayResult();
+            foreach ($rows as $row) {
+                $phpobjectives[] = array_values($row);
             }
         }
 

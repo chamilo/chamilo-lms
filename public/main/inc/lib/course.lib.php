@@ -3617,6 +3617,32 @@ class CourseManager
     }
 
     /**
+     * Descriptions of the base course shown in the catalogue popup (inc/ajax/course_home.ajax.php), in display order,
+     * keyed by id, as objects with id, title and content as get_details_course_description_html() expects.
+     *
+     * @return array<int, object>
+     */
+    public static function getCatalogueCourseDescriptions(int $courseId): array
+    {
+        $course = Container::getEntityManager()->getRepository(Course::class)->find($courseId);
+        if (!$course instanceof Course) {
+            return [];
+        }
+
+        $descriptions = [];
+        foreach (Container::getCourseDescriptionRepository()->findAllInCourseForCatalogue($course) as $description) {
+            $id = (int) $description->getIid();
+            $descriptions[$id] = (object) [
+                'id' => $id,
+                'title' => (string) $description->getTitle(),
+                'content' => (string) $description->getContent(),
+            ];
+        }
+
+        return $descriptions;
+    }
+
+    /**
      * Lists details of the course description.
      *
      * @param array        The course description

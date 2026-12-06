@@ -6468,32 +6468,11 @@ EOT;
         int $sessionId,
         array $userIds = []
     ): int {
-        $TBL_ATT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-        $TBL_EXE = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-
-        $userSql = '';
-        if (!empty($userIds)) {
-            $userSql = ' AND te.exe_user_id IN ('.implode(',', array_map('intval', $userIds)).') ';
-        }
-        $sessionSql = $sessionId > 0
-            ? ' AND te.session_id = '.$sessionId.' '
-            : ' AND (te.session_id IS NULL OR te.session_id = 0) ';
-
-        $sql = "
-        SELECT COUNT(DISTINCT te.exe_id) AS total
-        FROM $TBL_ATT ta
-        INNER JOIN $TBL_EXE te ON te.exe_id = ta.exe_id
-        WHERE te.c_id = $courseId
-          AND te.exe_exo_id = $exerciseId
-          AND ta.question_id = $questionId
-          AND te.status <> 'incomplete'
-          $sessionSql
-          $userSql
-    ";
-
-        $row = Database::fetch_assoc(Database::query($sql));
-
-        return (int) ($row['total'] ?? 0);
+        return self::attemptsOfQuestionQueryBuilder($courseId, $exerciseId, $questionId, $sessionId, $userIds)
+            ->select('COUNT(DISTINCT te.exeId)')
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
     }
 
     /**
@@ -6509,35 +6488,49 @@ EOT;
         int $sessionId,
         array $userIds = []
     ): int {
-        $TBL_ATT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-        $TBL_EXE = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $TBL_QQQ = Database::get_course_table(TABLE_QUIZ_QUESTION);
+        return self::attemptsOfQuestionQueryBuilder($courseId, $exerciseId, $questionId, $sessionId, $userIds)
+            ->select('COUNT(DISTINCT te.exeId)')
+            ->innerJoin(CQuizQuestion::class, 'qq', 'WITH', 'qq.iid = ta.questionId')
+            ->andWhere('ta.marks < qq.ponderation')
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+    }
 
-        $userSql = '';
-        if (!empty($userIds)) {
-            $userSql = ' AND te.exe_user_id IN ('.implode(',', array_map('intval', $userIds)).') ';
+    /**
+     * @param int[] $userIds
+     */
+    private static function attemptsOfQuestionQueryBuilder(
+        int $courseId,
+        int $exerciseId,
+        int $questionId,
+        int $sessionId,
+        array $userIds
+    ): QueryBuilder {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->from(TrackEAttempt::class, 'ta')
+            ->innerJoin('ta.trackExercise', 'te')
+            ->where('IDENTITY(te.course) = :courseId')
+            ->andWhere('IDENTITY(te.quiz) = :exerciseId')
+            ->andWhere('ta.questionId = :questionId')
+            ->andWhere('te.status <> :incomplete')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('exerciseId', $exerciseId)
+            ->setParameter('questionId', $questionId)
+            ->setParameter('incomplete', 'incomplete')
+        ;
+        if ($sessionId > 0) {
+            $qb->andWhere('IDENTITY(te.session) = :sessionId')->setParameter('sessionId', $sessionId);
+        } else {
+            $qb->andWhere('te.session IS NULL');
         }
-        $sessionSql = $sessionId > 0
-            ? ' AND te.session_id = '.$sessionId.' '
-            : ' AND (te.session_id IS NULL OR te.session_id = 0) ';
+        if (!empty($userIds)) {
+            $qb->andWhere('IDENTITY(te.user) IN (:userIds)')
+                ->setParameter('userIds', array_map('intval', $userIds))
+            ;
+        }
 
-        $sql = "
-        SELECT COUNT(DISTINCT te.exe_id) AS wrong
-        FROM $TBL_ATT ta
-        INNER JOIN $TBL_EXE te ON te.exe_id = ta.exe_id
-        INNER JOIN $TBL_QQQ qq ON qq.iid = ta.question_id
-        WHERE te.c_id = $courseId
-          AND te.exe_exo_id = $exerciseId
-          AND ta.question_id = $questionId
-          AND te.status <> 'incomplete'
-          AND ta.marks < qq.ponderation
-          $sessionSql
-          $userSql
-    ";
-
-        $row = Database::fetch_assoc(Database::query($sql));
-
-        return (int) ($row['wrong'] ?? 0);
+        return $qb;
     }
 
     /**

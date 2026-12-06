@@ -75,6 +75,7 @@ final class W22LearnpathHasAudioItemTest extends KernelTestCase
         $lp = $this->lp('w22audio-no');
         $this->item($lp, null);
         $this->item($lp, '');
+        $this->item($lp, '0');
 
         $this->assertFalse(learnpath::hasAudioItem($lp));
     }

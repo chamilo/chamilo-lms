@@ -2359,21 +2359,19 @@ class learnpath
      */
     public static function hasAudioItem(int $lpId): bool
     {
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        // Getting all the information about the item.
-        $sql = "SELECT audio FROM $tbl_lp_item
-        WHERE lp_id = ".$lpId;
-        $res_media = Database::query($sql);
+        // PHP's empty() also treats the string "0" as empty: keep it out as before (NULL never matches NOT IN).
+        $count = (int) Database::getManager()->createQueryBuilder()
+            ->select('COUNT(i.iid)')
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->andWhere('i.audio NOT IN (:emptyAudio)')
+            ->setParameter('lpId', $lpId)
+            ->setParameter('emptyAudio', ['', '0'])
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        if (Database::num_rows($res_media) > 0) {
-            while ($row_media = Database::fetch_array($res_media)) {
-                if (!empty($row_media['audio'])) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return $count > 0;
     }
 
     /**

@@ -4617,6 +4617,85 @@ class UserManager
     }
 
     /**
+     * Users that can still be assigned to a HR manager or a student boss (list of
+     * admin/dashboard_add_users_to_user.php): not anonymous, not the current user, not the manager himself, not
+     * already assigned, and not HR manager, session admin or anonymous.
+     *
+     * @param int[]                 $assignedUserIds users already assigned, to leave out
+     * @param int|null              $accessUrlId     restrict to the users of this URL (multiple URLs), null on a single URL
+     * @param string                $letterField     'firstname' or 'lastname', field the first letters are searched in
+     * @param array<string, string> $conditions      advanced search: field (username, firstname, lastname,
+     *                                               official_code, email) => text contained in the field
+     *
+     * @return array<int, array{user_id: string, username: string, lastname: string, firstname: string}>
+     */
+    public static function getUsersToAssignToHrManager(
+        int $managerId,
+        int $anonymousId,
+        int $currentUserId,
+        array $assignedUserIds,
+        ?int $accessUrlId,
+        ?string $firstLetters,
+        string $letterField,
+        array $conditions
+    ): array {
+        $tblUser = Database::get_main_table(TABLE_MAIN_USER);
+        $tblAccessUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+
+        $withoutAssigned = '';
+        if (count($assignedUserIds) > 0) {
+            $withoutAssigned = ' user.id NOT IN('.implode(',', $assignedUserIds).') AND ';
+        }
+        $searchUser = '';
+        if (!empty($firstLetters)) {
+            $needle = Database::escape_string($firstLetters);
+            $searchUser = 'AND '.$letterField." LIKE '$needle%'";
+        }
+        $sqlConditions = '';
+        $tempConditions = [];
+        foreach ($conditions as $field => $value) {
+            $field = Database::escape_string($field);
+            $value = Database::escape_string($value);
+            $tempConditions[] = $field.' LIKE \'%'.$value.'%\'';
+        }
+        if (!empty($tempConditions)) {
+            $sqlConditions = ' AND '.implode(' AND ', $tempConditions);
+        }
+
+        if (null !== $accessUrlId) {
+            $sql = "SELECT user.id as user_id, username, lastname, firstname
+                    FROM $tblUser user
+                    LEFT JOIN $tblAccessUrlRelUser au
+                    ON (au.user_id = user.id)
+                    WHERE user.active <> ".USER_SOFT_DELETED." AND
+                        $withoutAssigned
+                        user.id NOT IN ($anonymousId, $currentUserId, $managerId) AND
+                        status NOT IN(".DRH.', '.SESSIONADMIN.', '.ANONYMOUS.") $searchUser AND
+                        access_url_id = ".$accessUrlId."
+                        $sqlConditions
+                    ORDER BY firstname";
+        } else {
+            $sql = "SELECT id as user_id, username, lastname, firstname
+                    FROM $tblUser user
+                    WHERE user.active <> -1 AND
+                        $withoutAssigned
+                        id NOT IN ($anonymousId, $currentUserId, $managerId) AND
+                        status NOT IN(".DRH.', '.SESSIONADMIN.', '.ANONYMOUS.")
+                        $searchUser
+                        $sqlConditions
+                    ORDER BY firstname ";
+        }
+
+        $rows = [];
+        $result = Database::query($sql);
+        while ($row = Database::fetch_assoc($result)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
      * get users followed by human resource manager.
      *
      * @param int    $userId

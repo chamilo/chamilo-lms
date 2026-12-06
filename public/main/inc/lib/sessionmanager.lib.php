@@ -3731,6 +3731,16 @@ class SessionManager
     }
 
     /**
+     * Changes the title of a session (used to rename the sessions of an anonymized user).
+     */
+    public static function setSessionTitle(int $sessionId, string $title): void
+    {
+        $tableSession = Database::get_main_table(TABLE_MAIN_SESSION);
+        $sql = "UPDATE $tableSession SET title = '$title' WHERE id = $sessionId";
+        Database::query($sql);
+    }
+
+    /**
      * Ids of the sessions a human resources manager follows (DRH relation), restricted to the sessions of the
      * given access URL when one is passed.
      *

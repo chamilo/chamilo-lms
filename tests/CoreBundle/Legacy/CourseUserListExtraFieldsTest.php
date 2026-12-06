@@ -751,12 +751,15 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
     {
         $this->fixtures();
 
-        $user = ['active', 'address', 'api_token', 'biography', 'competences', 'confirmation_token', 'created_at', 'creator_id',
-            'credentials_expire_at', 'credentials_expired', 'date_of_birth', 'diplomas', 'email', 'email_canonical', 'expired',
-            'expires_at', 'firstname', 'gender', 'hr_dept_id', 'last_login', 'lastname', 'locale', 'locked', 'mfa_backup_codes',
-            'mfa_enabled', 'mfa_last_used', 'mfa_secret', 'mfa_service', 'official_code', 'openarea', 'openid', 'password',
-            'password_requested_at', 'password_updated_at', 'phone', 'picture_uri', 'productions', 'profile_completed',
-            'roles', 'salt', 'status', 'teach', 'theme', 'timezone', 'updated_at', 'username', 'username_canonical', 'uuid', 'website'];
+        // Every column of the user table is a key of the row (course.* then replaces id and resource_node_id): the list
+        // is read from the table so that a new user column does not make this test stale.
+        $user = array_values(array_diff(
+            array_map(
+                static fn ($column): string => $column->getName(),
+                $this->getEntityManager()->getConnection()->createSchemaManager()->introspectTable('user')->getColumns(),
+            ),
+            ['id', 'resource_node_id'],
+        ));
         $course = ['id', 'resource_node_id', 'expiration_date'];
 
         $row = $this->users(['code' => 'c1'])[$this->u['bob']];

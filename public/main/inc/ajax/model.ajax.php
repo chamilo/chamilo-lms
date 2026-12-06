@@ -105,23 +105,7 @@ if ($isDiagnosisLoadSearch) {
     $canViewUsergroupFromCourse = false;
 
     if (!empty($courseInfoAjax) && api_is_allowed_to_edit()) {
-        if ($sessionIdAjax > 0) {
-            $table = Database::get_main_table(TABLE_USERGROUP_REL_SESSION);
-            $sql = "SELECT session_id
-                    FROM $table
-                    WHERE usergroup_id = $usergroupId AND session_id = $sessionIdAjax
-                    LIMIT 1";
-            $result = Database::query($sql);
-            $canViewUsergroupFromCourse = Database::num_rows($result) > 0;
-        } else {
-            $table = Database::get_main_table(TABLE_USERGROUP_REL_COURSE);
-            $sql = "SELECT course_id
-                    FROM $table
-                    WHERE usergroup_id = $usergroupId AND course_id = $courseIdAjax
-                    LIMIT 1";
-            $result = Database::query($sql);
-            $canViewUsergroupFromCourse = Database::num_rows($result) > 0;
-        }
+        $canViewUsergroupFromCourse = $usergroupAjax->isSubscribedToCourseContext($usergroupId, $courseIdAjax, $sessionIdAjax);
     }
 
     if (!$canViewUsergroupFromCourse) {

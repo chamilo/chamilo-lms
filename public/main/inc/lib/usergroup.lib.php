@@ -1238,6 +1238,33 @@ class UserGroupModel extends Model
     }
 
     /**
+     * Tells whether a class is subscribed to the session when one is given, to the course otherwise
+     * (access check of the usergroup users listing opened from a course).
+     */
+    public function isSubscribedToCourseContext(int $usergroupId, int $courseId, int $sessionId): bool
+    {
+        if ($sessionId > 0) {
+            $table = Database::get_main_table(TABLE_USERGROUP_REL_SESSION);
+            $sql = "SELECT session_id
+                    FROM $table
+                    WHERE usergroup_id = $usergroupId AND session_id = $sessionId
+                    LIMIT 1";
+            $result = Database::query($sql);
+
+            return Database::num_rows($result) > 0;
+        }
+
+        $table = Database::get_main_table(TABLE_USERGROUP_REL_COURSE);
+        $sql = "SELECT course_id
+                    FROM $table
+                    WHERE usergroup_id = $usergroupId AND course_id = $courseId
+                    LIMIT 1";
+        $result = Database::query($sql);
+
+        return Database::num_rows($result) > 0;
+    }
+
+    /**
      * Checks whether a user still belongs to another class subscribed to the same course.
      */
     private function userBelongsToAnotherUsergroupInCourse(int $userId, int $courseId, int $excludedUsergroupId): bool

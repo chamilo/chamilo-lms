@@ -1519,26 +1519,12 @@ class learnpath
             return '';
         }
 
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $tbl_lp_item_view = Database::get_course_table(TABLE_LP_ITEM_VIEW);
         $itemViewId = (int) ($item->db_item_view_id ?? 0);
         $row = [];
 
         if ($itemViewId > 0) {
             // Getting all the information about the item.
-            $sql = "SELECT lp_view.status
-                    FROM $tbl_lp_item as lpi
-                    INNER JOIN $tbl_lp_item_view as lp_view
-                    ON (lpi.iid = lp_view.lp_item_id)
-                    WHERE
-                        lp_view.iid = $itemViewId AND
-                        lpi.iid = $lpItemId
-                    ";
-            $result = Database::query($sql);
-            $row = Database::fetch_assoc($result);
-            if (!is_array($row)) {
-                $row = [];
-            }
+            $row = self::getItemViewRow($itemViewId, $lpItemId);
         }
 
         $output = '';
@@ -5163,18 +5149,7 @@ class learnpath
             $new_title = $originalTitle;
 
             if ($new_comment || $new_title) {
-                $tbl_doc = Database::get_course_table(TABLE_DOCUMENT);
-                $ct = '';
-                if ($new_comment) {
-                    $ct .= ", comment='".Database::escape_string($new_comment)."'";
-                }
-                if ($new_title) {
-                    $ct .= ", title='".Database::escape_string($new_title)."' ";
-                }
-
-                $sql = "UPDATE $tbl_doc SET ".substr($ct, 1)."
-                        WHERE iid = $document_id ";
-                Database::query($sql);
+                self::updateDocumentTitleAndComment((int) $document_id, (string) $new_comment, (string) $new_title);
             }
         }
 
@@ -8481,7 +8456,6 @@ document.addEventListener("DOMContentLoaded", function () {
         $finalItem = $this->getFinalItem();
 
         $lpId = (int) $this->lp_id;
-        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
 
         $finalItemIid = 0;
         $title = '';
@@ -8706,17 +8680,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     $finalItemIid = (int) $created;
                 } else {
                     // Fallback: re-fetch iid
-                    $sqlIid = "SELECT iid
-                       FROM $tableLpItem
-                       WHERE lp_id = $lpId
-                         AND item_type = '".Database::escape_string(TOOL_LP_FINAL_ITEM)."'
-                       ORDER BY iid DESC
-                       LIMIT 1";
-                    $resIid = Database::query($sqlIid);
-                    if ($resIid && Database::num_rows($resIid) > 0) {
-                        $rowIid = Database::fetch_array($resIid);
-                        $finalItemIid = isset($rowIid['iid']) ? (int) $rowIid['iid'] : 0;
-                    }
+                    $finalItemIid = self::getLastItemIidOfType($lpId, TOOL_LP_FINAL_ITEM);
                 }
 
                 Display::addFlash(Display::return_message(get_lang('Added'), 'confirmation', false));
@@ -8747,8 +8711,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 // Update LP item title
                 if ($finalItemIid > 0) {
-                    $safeTitle = Database::escape_string($newTitle);
-                    Database::query("UPDATE $tableLpItem SET title = '$safeTitle' WHERE iid = $finalItemIid");
+                    self::setLpItemTitle($finalItemIid, (string) $newTitle);
                 }
 
                 Display::addFlash(Display::return_message(get_lang('Update successful'), 'confirmation', false));
@@ -8756,11 +8719,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Persist ref in c_lp_item.ref for THIS item
             if (api_is_allowed_to_edit(null, true) && $finalItemIid > 0) {
-                if ($selectedRef > 0) {
-                    Database::query("UPDATE $tableLpItem SET ref = $selectedRef WHERE iid = $finalItemIid");
-                } else {
-                    Database::query("UPDATE $tableLpItem SET ref = NULL WHERE iid = $finalItemIid");
-                }
+                self::setLpItemRef($finalItemIid, $selectedRef);
             }
 
             // Redirect back to the final item form (same action), so the UI doesn't "disappear"
@@ -10117,5 +10076,90 @@ document.addEventListener("DOMContentLoaded", function () {
         </video>';
 
         return $html;
+    }
+
+    /**
+     * The view row ('status') of an LP item view, only when it belongs to the given LP item. [] when none.
+     */
+    public static function getItemViewRow(int $itemViewId, int $lpItemId): array
+    {
+        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
+        $tbl_lp_item_view = Database::get_course_table(TABLE_LP_ITEM_VIEW);
+        $sql = "SELECT lp_view.status
+                FROM $tbl_lp_item as lpi
+                INNER JOIN $tbl_lp_item_view as lp_view
+                ON (lpi.iid = lp_view.lp_item_id)
+                WHERE
+                    lp_view.iid = $itemViewId AND
+                    lpi.iid = $lpItemId
+                ";
+        $result = Database::query($sql);
+        $row = Database::fetch_assoc($result);
+
+        return is_array($row) ? $row : [];
+    }
+
+    /**
+     * Sets the comment and/or the title of a document row; an empty value (or "0") is left untouched.
+     */
+    public static function updateDocumentTitleAndComment(int $documentId, string $comment, string $title): void
+    {
+        $tbl_doc = Database::get_course_table(TABLE_DOCUMENT);
+        $ct = '';
+        if ($comment) {
+            $ct .= ", comment='".Database::escape_string($comment)."'";
+        }
+        if ($title) {
+            $ct .= ", title='".Database::escape_string($title)."' ";
+        }
+        if ('' === $ct) {
+            return;
+        }
+
+        $sql = "UPDATE $tbl_doc SET ".substr($ct, 1)."
+                WHERE iid = $documentId ";
+        Database::query($sql);
+    }
+
+    /**
+     * The highest iid of the items of the given type in an LP, 0 when none.
+     */
+    public static function getLastItemIidOfType(int $lpId, string $itemType): int
+    {
+        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
+        $sqlIid = "SELECT iid
+                   FROM $tableLpItem
+                   WHERE lp_id = $lpId
+                     AND item_type = '".Database::escape_string($itemType)."'
+                   ORDER BY iid DESC
+                   LIMIT 1";
+        $resIid = Database::query($sqlIid);
+        if ($resIid && Database::num_rows($resIid) > 0) {
+            $rowIid = Database::fetch_array($resIid);
+
+            return isset($rowIid['iid']) ? (int) $rowIid['iid'] : 0;
+        }
+
+        return 0;
+    }
+
+    public static function setLpItemTitle(int $itemId, string $title): void
+    {
+        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
+        $safeTitle = Database::escape_string($title);
+        Database::query("UPDATE $tableLpItem SET title = '$safeTitle' WHERE iid = $itemId");
+    }
+
+    /**
+     * Stores the ref of an LP item; a ref <= 0 clears it.
+     */
+    public static function setLpItemRef(int $itemId, int $ref): void
+    {
+        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
+        if ($ref > 0) {
+            Database::query("UPDATE $tableLpItem SET ref = $ref WHERE iid = $itemId");
+        } else {
+            Database::query("UPDATE $tableLpItem SET ref = NULL WHERE iid = $itemId");
+        }
     }
 }

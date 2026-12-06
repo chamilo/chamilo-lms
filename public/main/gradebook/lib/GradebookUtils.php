@@ -194,17 +194,19 @@ class GradebookUtils
     /**
      * Evaluations of a gradebook category ordered by title, as listed by gradebook_edit_all.php.
      *
-     * @return array<int, array<int|string, mixed>>
+     * @return array<int, array{id: int, title: string, weight: float}>
      */
     public static function getEvaluationRowsOfCategory(int $categoryId): array
     {
-        $table_evaluation = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = "SELECT * FROM $table_evaluation
-        WHERE category_id = $categoryId
-        ORDER BY title";
-        $result = Database::query($sql);
-
-        return Database::store_result($result);
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('e.id AS id', 'e.title AS title', 'e.weight AS weight')
+            ->from(GradebookEvaluation::class, 'e')
+            ->where('IDENTITY(e.category) = :categoryId')
+            ->setParameter('categoryId', $categoryId)
+            ->orderBy('e.title', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**

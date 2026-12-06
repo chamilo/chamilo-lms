@@ -83,6 +83,10 @@ foreach ($rooms as $room) {
 $currentTutorIds = array_map('intval', SessionManager::getCoachesByCourseSession($sessionId, $courseId));
 
 if (isset($_POST['formSent']) && (int) $_POST['formSent'] === 1) {
+    // Legacy pages are not covered by CsrfProtectionListener: the form carries the session token (protect()).
+    if (!hash_equals(Security::get_existing_token(), (string) ($_POST['protect_token'] ?? ''))) {
+        api_not_allowed(true);
+    }
     $roomId = isset($_POST['room_id']) ? (int) $_POST['room_id'] : 0;
     $room = null;
 
@@ -159,6 +163,7 @@ $form = new FormValidator(
     'post',
     api_get_self().'?id_session='.$sessionId.'&course_code='.urlencode($courseCode).'&page='.urlencode($page)
 );
+$form->protect();
 $form->addSelect('room_id', get_lang('Room'), $roomOptions, ['class' => 'w-full']);
 $tutorSelect = $form->addSelect(
     'id_coach',

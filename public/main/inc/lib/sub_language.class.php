@@ -342,6 +342,39 @@ class SubLanguageManager
     }
 
     /**
+     * Rows of every language in table order, as listed by admin/languages.php.
+     *
+     * @return array<int, array<string, string|null>>
+     */
+    public static function getAllLanguageRowsInTableOrder(): array
+    {
+        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
+        $result = Database::query("SELECT * FROM $table");
+        $rows = [];
+        while ($row = Database::fetch_assoc($result)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Make several languages available or unavailable at once (bulk action of admin/languages.php).
+     *
+     * @param int[] $ids
+     */
+    public static function setLanguagesAvailable(array $ids, bool $available): void
+    {
+        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
+        $ids = array_map('intval', $ids);
+        if (empty($ids)) {
+            return;
+        }
+        $value = $available ? '1' : '0';
+        Database::query("UPDATE $table SET available='$value' WHERE id IN ('".implode("','", $ids)."')");
+    }
+
+    /**
      * Make available the language.
      *
      * @param int $language_id language id

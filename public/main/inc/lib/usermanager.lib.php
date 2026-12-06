@@ -6371,19 +6371,20 @@ class UserManager
      */
     public static function getAdministratorRows(bool $firstNameFirst): array
     {
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $order_clause = $firstNameFirst ? ' ORDER BY firstname, lastname' : ' ORDER BY lastname, firstname';
-        $sql = "SELECT user.id AS user_id, lastname, firstname, email
-        FROM $tbl_user user
-        WHERE user.roles LIKE '%ROLE_ADMIN%'
-           OR user.roles LIKE '%ROLE_GLOBAL_ADMIN%'".$order_clause;
-        $result_admins = Database::query($sql);
-        $rows = [];
-        while ($row = Database::fetch_assoc($result_admins)) {
-            $rows[] = $row;
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname AS lastname', 'u.firstname AS firstname', 'u.email AS email')
+            ->from(User::class, 'u')
+            ->where('u.roles LIKE :admin OR u.roles LIKE :globalAdmin')
+            ->setParameter('admin', '%ROLE_ADMIN%')
+            ->setParameter('globalAdmin', '%ROLE_GLOBAL_ADMIN%')
+        ;
+        if ($firstNameFirst) {
+            $qb->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC');
+        } else {
+            $qb->orderBy('u.lastname', 'ASC')->addOrderBy('u.firstname', 'ASC');
         }
 
-        return $rows;
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**

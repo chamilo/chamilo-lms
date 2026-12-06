@@ -85,6 +85,18 @@ final class W22UserManagerAdministratorRowsTest extends AbstractApiTest
         $this->assertSame([$b, $a, $c], $this->mine(false, 'w22'));
     }
 
+    public function testTheSecondSortKeyBreaksTies(): void
+    {
+        // Created in the reverse order of the expected result so the row ids cannot explain it.
+        $y = $this->user('w22tie-y', 'w22same', 'w22y-last', 'ROLE_ADMIN');
+        $x = $this->user('w22tie-x', 'w22same', 'w22x-last', 'ROLE_ADMIN');
+        $q = $this->user('w22tie-q', 'w22q-first', 'w22samelast', 'ROLE_ADMIN');
+        $p = $this->user('w22tie-p', 'w22p-first', 'w22samelast', 'ROLE_ADMIN');
+
+        $this->assertSame([$p, $q, $x, $y], $this->mine(true, 'w22'));
+        $this->assertSame([$p, $q, $x, $y], $this->mine(false, 'w22'));
+    }
+
     public function testTheRowsHaveTheFourColumnsTheCsvExportReads(): void
     {
         $this->user('w22col-a', 'w22col', 'last', 'ROLE_ADMIN');

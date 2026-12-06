@@ -29,9 +29,15 @@ class Result
      */
     public static function deleteAttempt(int $resultId, int $attemptId): void
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT_ATTEMPT);
-        $sql = "DELETE FROM $table WHERE result_id = ".$resultId." AND id = $attemptId";
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(GradebookResultAttempt::class, 'a')
+            ->where('IDENTITY(a.result) = :resultId')
+            ->andWhere('a.id = :attemptId')
+            ->setParameter('resultId', $resultId)
+            ->setParameter('attemptId', $attemptId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

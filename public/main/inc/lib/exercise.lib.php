@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEAttemptQualify;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\TrackEHotspot;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AiHelper;
@@ -6413,6 +6414,45 @@ EOT;
     public static function isInternalAttemptExport(): bool
     {
         return self::$internalAttemptExport;
+    }
+
+    /**
+     * Revision history of an attempt (exercise/exercise_history.php): one row per correction saved for a question of the
+     * attempt, ordered by question position, with the name of the author (empty names for the original value, which has
+     * no author).
+     *
+     * @return array<int, array{question: string, marks: float, teacher_comment: string, firstname: string, lastname: string, insert_date: string}>
+     */
+    public static function getAttemptRevisionHistory(int $exeId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'q.question AS question',
+                'a.marks AS marks',
+                'a.teacherComment AS teacher_comment',
+                'COALESCE(u.firstname, \'\') AS firstname',
+                'COALESCE(u.lastname, \'\') AS lastname',
+                'a.insertDate AS insert_date'
+            )
+            ->from(TrackEAttemptQualify::class, 'a')
+            ->innerJoin(CQuizQuestion::class, 'q', 'WITH', 'q.iid = a.questionId')
+            ->leftJoin(User::class, 'u', 'WITH', 'u.id = a.author')
+            ->where('IDENTITY(a.trackExercise) = :exeId')
+            ->setParameter('exeId', $exeId)
+            ->orderBy('q.position', 'ASC')
+            ->addOrderBy('a.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(
+            static function (array $row): array {
+                $row['insert_date'] = $row['insert_date']->format('Y-m-d H:i:s');
+
+                return $row;
+            },
+            $rows
+        );
     }
 
     /**

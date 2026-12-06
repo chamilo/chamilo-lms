@@ -85,7 +85,7 @@ class Auth
 
         $courseInfo = api_get_course_info($course_code);
         // Check if course can be unsubscribe
-        if ('1' !== $courseInfo['unsubscribe']) {
+        if (!$courseInfo['unsubscribe']) {
             return false;
         }
         $courseId = $courseInfo['real_id'];

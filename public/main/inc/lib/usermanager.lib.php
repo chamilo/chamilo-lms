@@ -4650,9 +4650,10 @@ class UserManager
         $qb = Container::getEntityManager()->createQueryBuilder()
             ->select('u.id AS user_id', 'u.username AS username', 'u.lastname AS lastname', 'u.firstname AS firstname')
             ->from(User::class, 'u')
-            // The legacy SQL used a different "inactive" value on a single URL (-1) than on multiple URLs (-2).
-            ->where('u.active <> :excludedActive')
-            ->setParameter('excludedActive', null !== $accessUrlId ? USER_SOFT_DELETED : -1)
+            // Soft-deleted users are never offered. On a single URL the automatically inactivated users (-1) are left
+            // out too, as the legacy SQL did.
+            ->where('u.active NOT IN (:excludedActive)')
+            ->setParameter('excludedActive', null !== $accessUrlId ? [USER_SOFT_DELETED] : [USER_SOFT_DELETED, -1])
             ->andWhere('u.id NOT IN (:excludedUsers)')
             ->setParameter('excludedUsers', array_merge([$anonymousId, $currentUserId, $managerId], array_map('intval', $assignedUserIds)))
             ->andWhere('u.status NOT IN (:excludedStatuses)')

@@ -108,18 +108,18 @@ final class W3aUsersToAssignToHrManagerTest extends KernelTestCase
         $this->assertSame($expected, $this->ids($t, $this->urlId($student)));
     }
 
-    public function testInactiveStatesAreFilteredDifferentlyOnASingleUrlAndOnMultipleUrls(): void
+    public function testSoftDeletedUsersAreNeverOfferedAndAutomaticallyInactiveOnesOnlyOnASingleUrlAreLeftOut(): void
     {
         $t = $this->tag();
         $active = $this->user($t.'a', $t.'a', 'x');
         $inactive = $this->user($t.'b', $t.'b', 'x', 1, 0);
         $automatic = $this->user($t.'c', $t.'c', 'x', 1, -1);
-        $deleted = $this->user($t.'d', $t.'d', 'x', 1, -2);
+        $this->user($t.'d', $t.'d', 'x', 1, -2);
         $url = $this->urlId($active);
 
-        // Legacy behaviour kept as is: a single URL leaves out the automatically inactivated users (-1) but lists the
-        // soft-deleted ones (-2); multiple URLs do the opposite.
-        $this->assertSame([$active, $inactive, $deleted], $this->ids($t));
+        // Soft-deleted users (-2) are never offered. A single URL also leaves out the automatically inactivated
+        // users (-1), multiple URLs list them.
+        $this->assertSame([$active, $inactive], $this->ids($t));
         $this->assertSame([$active, $inactive, $automatic], $this->ids($t, $url));
     }
 

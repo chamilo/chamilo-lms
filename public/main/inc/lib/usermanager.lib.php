@@ -6369,11 +6369,15 @@ class UserManager
      */
     public static function setActiveColumn(int $userId, int $status): void
     {
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "UPDATE $user_table
-                        SET active = '".$status."'
-                        WHERE id = '".$userId."'";
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.active', ':active')
+            ->where('u.id = :userId')
+            ->setParameter('active', $status)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

@@ -471,44 +471,6 @@ class Thematic
         $em->flush();
 
         return true;
-
-        /*$_course = api_get_course_info();
-        $thematic_data = self::getThematicList(api_get_course_id());
-        $table = Database::get_course_table(TABLE_THEMATIC_ADVANCE);
-
-        $affected_rows = 0;
-        $user_id = api_get_user_id();*/
-
-        /*$all = [];
-        if (!empty($thematic_data)) {
-            foreach ($thematic_data as $thematic) {
-                $thematic_id = $thematic['id'];
-                if (!empty($thematic_advance_data[$thematic['id']])) {
-                    foreach ($thematic_advance_data[$thematic['id']] as $thematic_advance) {
-                        $all[] = $thematic_advance['id'];
-                    }
-                }
-            }
-        }*/
-        $error = null;
-        $a_thematic_advance_ids = [];
-        $course_id = api_get_course_int_id();
-        $sessionId = api_get_session_id();
-
-
-        // Update done thematic for others advances (done_advance = 0)
-        if (!empty($a_thematic_advance_ids) && count($a_thematic_advance_ids) > 0) {
-            $diff = array_diff($all, $a_thematic_advance_ids);
-            if (!empty($diff)) {
-                $upd = "UPDATE $table SET done_advance = 0
-                        WHERE iid IN(".implode(',', $diff).') ';
-                Database::query($upd);
-            }
-
-            // update item_property
-        }
-
-        return $affected_rows;
     }
 
     /**

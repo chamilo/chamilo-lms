@@ -178,16 +178,18 @@ class Link extends Model
         $courseId = null,
         $sessionId = null
     ) {
-        $tblLink = Database::get_course_table(TABLE_LINK);
-        $linkUrl = Database::escape_string($linkUrl);
-        $linkId = (int) $linkId;
         if ('' != $linkUrl) {
-            $sql = "UPDATE $tblLink SET
-                    url = '$linkUrl'
-                    WHERE iid = $linkId ";
-            $resLink = Database::query($sql);
+            Container::getEntityManager()->createQueryBuilder()
+                ->update(CLink::class, 'l')
+                ->set('l.url', ':url')
+                ->where('l.iid = :linkId')
+                ->setParameter('url', (string) $linkUrl)
+                ->setParameter('linkId', (int) $linkId)
+                ->getQuery()
+                ->execute()
+            ;
 
-            return $resLink;
+            return true;
         }
 
         return false;

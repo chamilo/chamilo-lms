@@ -6365,6 +6365,28 @@ class UserManager
     }
 
     /**
+     * Administrators (platform administrators and global administrators) for the list of my_space/admin.php.
+     *
+     * @return array<int, array{user_id: string, lastname: string, firstname: string, email: string}>
+     */
+    public static function getAdministratorRows(bool $firstNameFirst): array
+    {
+        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
+        $order_clause = $firstNameFirst ? ' ORDER BY firstname, lastname' : ' ORDER BY lastname, firstname';
+        $sql = "SELECT user.id AS user_id, lastname, firstname, email
+        FROM $tbl_user user
+        WHERE user.roles LIKE '%ROLE_ADMIN%'
+           OR user.roles LIKE '%ROLE_GLOBAL_ADMIN%'".$order_clause;
+        $result_admins = Database::query($sql);
+        $rows = [];
+        while ($row = Database::fetch_assoc($result_admins)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
      * Sets the active column of a user, without logging or notifying anything (active_user of user_manager.ajax.php).
      */
     public static function setActiveColumn(int $userId, int $status): void

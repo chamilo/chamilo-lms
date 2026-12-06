@@ -10033,9 +10033,15 @@ class SessionManager
      */
     public static function setPosition(int $sessionId, int $position): void
     {
-        $table = Database::get_main_table(TABLE_MAIN_SESSION);
-        $sql = "UPDATE $table SET position = $position WHERE id = $sessionId ";
-        Database::query($sql);
+        Database::getManager()->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->set('s.position', ':position')
+            ->where('s.id = :sessionId')
+            ->setParameter('position', $position)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

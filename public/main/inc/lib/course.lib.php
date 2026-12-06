@@ -5770,16 +5770,20 @@ class CourseManager
      */
     public static function getIdAndTitleListByIds(array $courseIds): array
     {
-        $tblCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-        $ids = implode(',', array_map('intval', $courseIds));
-        $sql = "SELECT id, title FROM $tblCourse WHERE id IN ($ids) ORDER BY title";
-        $res = Database::query($sql);
-        $rows = [];
-        while ($row = Database::fetch_assoc($res)) {
-            $rows[] = $row;
+        $ids = array_map('intval', $courseIds);
+        if (empty($ids)) {
+            return [];
         }
 
-        return $rows;
+        return Database::getManager()->createQueryBuilder()
+            ->select('c.id AS id', 'c.title AS title')
+            ->from(Course::class, 'c')
+            ->where('c.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->orderBy('c.title', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**

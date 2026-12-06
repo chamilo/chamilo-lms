@@ -29,14 +29,19 @@ class SettingsCurrentRepository extends ServiceEntityRepository
      */
     public function resetCheckboxAndRadioValues(string $variable, int $accessUrlId): void
     {
-        $key = \Database::escape_string($variable);
-        $sql = "UPDATE settings
-                    SET selected_value = 'false'
-                    WHERE
-                        variable = '".$key."' AND
-                        access_url = ".$accessUrlId." AND
-                        type IN ('checkbox', 'radio')";
-        \Database::query($sql);
+        $this->createQueryBuilder('s')
+            ->update()
+            ->set('s.selectedValue', ':off')
+            ->where('s.variable = :variable')
+            ->andWhere('IDENTITY(s.url) = :url')
+            ->andWhere('s.type IN (:types)')
+            ->setParameter('off', 'false')
+            ->setParameter('variable', $variable)
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('types', ['checkbox', 'radio'])
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -46,14 +51,14 @@ class SettingsCurrentRepository extends ServiceEntityRepository
      */
     public function findSubkeysByVariable(string $variable): array
     {
-        $sql = "SELECT subkey FROM settings
-                        WHERE variable = '$variable'";
-        $res = \Database::query($sql);
-        $subkeys = [];
-        while ($row = \Database::fetch_array($res)) {
-            $subkeys[] = $row['subkey'];
-        }
+        $rows = $this->createQueryBuilder('s')
+            ->select('s.subkey AS subkey')
+            ->where('s.variable = :variable')
+            ->setParameter('variable', $variable)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        return $subkeys;
+        return array_column($rows, 'subkey');
     }
 }

@@ -3803,6 +3803,61 @@ class CourseManager
     }
 
     /**
+     * Courses (code, title) whose code starts like $codeLike, left out the ones with the given codes.
+     * Used by the lists of dashboard_add_courses_to_user.php to assign courses to a HR manager.
+     *
+     * @param string   $codeLike      LIKE pattern for the course code (the caller adds the trailing %)
+     * @param string[] $excludedCodes codes of the courses to leave out
+     * @param int|null $accessUrlId   restrict to the courses of this URL (multiple URLs), null on a single URL
+     * @param bool     $orderByTitle
+     *
+     * @return array<int, array{code: string, title: string}>
+     */
+    public static function getCoursesByCodeLikeExcluding(
+        string $codeLike,
+        array $excludedCodes,
+        ?int $accessUrlId,
+        bool $orderByTitle
+    ): array {
+        $tblCourse = Database::get_main_table(TABLE_MAIN_COURSE);
+        $tblCourseRelAccessUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $needle = Database::escape_string($codeLike);
+        $quoted = [];
+        foreach ($excludedCodes as $code) {
+            $quoted[] = "'".$code."'";
+        }
+        $without = '';
+        if (count($quoted) > 0) {
+            $without = ' AND c.code NOT IN('.implode(',', $quoted).')';
+        }
+        $order = $orderByTitle ? ' ORDER BY c.title' : '';
+        if (null !== $accessUrlId) {
+            $sql = "SELECT c.code, c.title
+                    FROM $tblCourse c
+                    LEFT JOIN $tblCourseRelAccessUrl a
+                    ON (a.c_id = c.id)
+                    WHERE
+                        c.code LIKE '$needle' $without AND
+                        access_url_id = ".$accessUrlId.$order;
+        } else {
+            $sql = "SELECT c.code, c.title
+                    FROM $tblCourse c
+                    WHERE
+                        c.code LIKE '$needle'
+                        AND c.deleted_at IS NULL
+                        $without $order";
+        }
+
+        $rows = [];
+        $rs = Database::query($sql);
+        while ($row = Database::fetch_assoc($rs)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
      * @deprecated Use get_courses_followed_by_hrm().
      */
     public static function get_courses_followed_by_drh(

@@ -2,6 +2,9 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CPlagiarismCompilatioDocs;
+
 /**
  * Build the communication with the SOAP server Compilatio.net
  * call several methods for the file management in Compilatio.net.
@@ -515,14 +518,21 @@ class Compilatio
         $documentId = (int) $documentId;
         $courseId = (int) $courseId;
 
-        $table = Database::get_course_table(TABLE_PLAGIARISM);
-        $sql = "SELECT compilatio_id FROM $table
-                WHERE document_id = $documentId AND c_id= $courseId";
-        $result = Database::query($sql);
-        $result = Database::fetch_object($result);
+        $result = Container::getEntityManager()->createQueryBuilder()
+            ->select('d.compilatioId AS compilatioId')
+            ->from(CPlagiarismCompilatioDocs::class, 'd')
+            ->where('d.documentId = :documentId')
+            ->andWhere('d.cId = :courseId')
+            ->orderBy('d.id', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('documentId', $documentId)
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-        if ($result) {
-            return (string) $result->compilatio_id;
+        if (null !== $result) {
+            return (string) $result['compilatioId'];
         }
 
         return 0;

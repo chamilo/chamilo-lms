@@ -169,6 +169,25 @@ class GradebookUtils
     }
 
     /**
+     * Dependencies of a gradebook category on other courses, as shown in the category edit form of
+     * admin/gradebook_list.php.
+     *
+     * @return array{depends: ?string, minimum_to_validate: ?string, gradebooks_to_validate_in_dependence: ?string}|false
+     */
+    public static function getCategoryDependencyData(int $categoryId): array|false
+    {
+        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
+        $sql = "SELECT
+                    depends,
+                    minimum_to_validate,
+                    gradebooks_to_validate_in_dependence
+                FROM $table WHERE id = ".$categoryId;
+        $result = Database::query($sql);
+
+        return Database::fetch_assoc($result);
+    }
+
+    /**
      * Tells whether a gradebook category (root or sub-category) belongs to the given course.
      * Every page that takes a category id from the request must check this before reading
      * or writing through Category::load()/save()/delete_all()/move_to_cat()...

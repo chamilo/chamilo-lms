@@ -27,7 +27,6 @@ if (empty($courseInfo)) {
     api_not_allowed(true);
 }
 
-$userTable = Database::get_main_table(TABLE_MAIN_USER);
 $sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
 $courseId = (int) $courseInfo['real_id'];
@@ -150,27 +149,10 @@ if (isset($_POST['formSent']) && (int) $_POST['formSent'] === 1) {
     exit;
 }
 
-$orderClause = api_sort_by_first_name()
-    ? ' ORDER BY firstname, lastname, username'
-    : ' ORDER BY lastname, firstname, username';
-
-if (api_is_multiple_url_enabled()) {
-    $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-    $sql = "SELECT u.id AS user_id, u.lastname, u.firstname, u.username
-            FROM $userTable u
-            INNER JOIN $accessUrlRelUserTable a ON u.id = a.user_id
-            WHERE u.status = 1
-              AND u.active = 1
-              AND a.access_url_id = $accessUrlId".$orderClause;
-} else {
-    $sql = "SELECT id AS user_id, lastname, firstname, username
-            FROM $userTable
-            WHERE status = 1
-              AND active = 1".$orderClause;
-}
-
-$result = Database::query($sql);
-$tutors = Database::store_result($result);
+$tutors = UserManager::getActiveTeacherRowsForTutorSelection(
+    (bool) api_sort_by_first_name(),
+    api_is_multiple_url_enabled() ? (int) $accessUrlId : null
+);
 
 if (!api_is_platform_admin() && api_is_teacher()) {
     $userInfo = api_get_user_info();

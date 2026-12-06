@@ -6388,6 +6388,40 @@ class UserManager
     }
 
     /**
+     * Active teachers (status 1) offered as tutors of a course in a session (session/session_course_edit.php).
+     *
+     * @param int|null $accessUrlId restrict to the users of this URL (multiple URLs), null on a single URL
+     *
+     * @return array<int, array{user_id: string, lastname: string, firstname: string, username: string}>
+     */
+    public static function getActiveTeacherRowsForTutorSelection(bool $firstNameFirst, ?int $accessUrlId): array
+    {
+        $userTable = Database::get_main_table(TABLE_MAIN_USER);
+        $orderClause = $firstNameFirst
+            ? ' ORDER BY firstname, lastname, username'
+            : ' ORDER BY lastname, firstname, username';
+
+        if (null !== $accessUrlId) {
+            $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+            $sql = "SELECT u.id AS user_id, u.lastname, u.firstname, u.username
+            FROM $userTable u
+            INNER JOIN $accessUrlRelUserTable a ON u.id = a.user_id
+            WHERE u.status = 1
+              AND u.active = 1
+              AND a.access_url_id = $accessUrlId".$orderClause;
+        } else {
+            $sql = "SELECT id AS user_id, lastname, firstname, username
+            FROM $userTable
+            WHERE status = 1
+              AND active = 1".$orderClause;
+        }
+
+        $result = Database::query($sql);
+
+        return Database::store_result($result);
+    }
+
+    /**
      * Sets the active column of a user, without logging or notifying anything (active_user of user_manager.ajax.php).
      */
     public static function setActiveColumn(int $userId, int $status): void

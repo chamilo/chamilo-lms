@@ -192,6 +192,22 @@ class GradebookUtils
     }
 
     /**
+     * Evaluations of a gradebook category ordered by title, as listed by gradebook_edit_all.php.
+     *
+     * @return array<int, array<int|string, mixed>>
+     */
+    public static function getEvaluationRowsOfCategory(int $categoryId): array
+    {
+        $table_evaluation = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
+        $sql = "SELECT * FROM $table_evaluation
+        WHERE category_id = $categoryId
+        ORDER BY title";
+        $result = Database::query($sql);
+
+        return Database::store_result($result);
+    }
+
+    /**
      * Tells whether a gradebook category (root or sub-category) belongs to the given course.
      * Every page that takes a category id from the request must check this before reading
      * or writing through Category::load()/save()/delete_all()/move_to_cat()...

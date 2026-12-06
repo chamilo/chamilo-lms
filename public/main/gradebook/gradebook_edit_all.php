@@ -39,7 +39,6 @@ Event::registerLog($logInfo);
 $course_id = api_get_course_int_id();
 
 $table_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-$table_evaluation = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
 $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
 $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 
@@ -164,11 +163,7 @@ foreach ($links as &$row) {
                </td></tr>';
 }
 
-$sql = "SELECT * FROM $table_evaluation
-        WHERE category_id = $my_selectcat
-        ORDER BY title";
-$result = Database::query($sql);
-$evaluations = Database::store_result($result);
+$evaluations = GradebookUtils::getEvaluationRowsOfCategory($my_selectcat);
 foreach ($evaluations as $evaluationRow) {
     $item_weight = $evaluationRow['weight'];
     // update only if value changed

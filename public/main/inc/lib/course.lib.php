@@ -9,6 +9,7 @@ use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField as EntityExtraField;
 use Chamilo\CoreBundle\Entity\ResourceFile;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
@@ -3617,7 +3618,7 @@ class CourseManager
     }
 
     /**
-     * Descriptions of the base course shown in the catalogue popup (inc/ajax/course_home.ajax.php), in display order,
+     * Published descriptions of the base course shown in the catalogue popup (inc/ajax/course_home.ajax.php), in display order,
      * keyed by id, as objects with id, title and content as get_details_course_description_html() expects.
      *
      * @return array<int, object>
@@ -3625,12 +3626,32 @@ class CourseManager
     public static function getCatalogueCourseDescriptions(int $courseId): array
     {
         $course = Container::getEntityManager()->getRepository(Course::class)->find($courseId);
-        if (!$course instanceof Course) {
+        // A closed or hidden course is not in the catalogue: do not disclose its descriptions.
+        if (!$course instanceof Course
+            || \in_array($course->getVisibility(), [COURSE_VISIBILITY_CLOSED, COURSE_VISIBILITY_HIDDEN], true)
+        ) {
             return [];
         }
 
         $descriptions = [];
         foreach (Container::getCourseDescriptionRepository()->findAllInCourseForCatalogue($course) as $description) {
+            // The repository ignores the visibility: the popup is public, so only published descriptions are shown.
+            $published = false;
+            foreach ($description->getResourceNode()->getResourceLinks() as $link) {
+                if (
+                    $link->getCourse()?->getId() === $course->getId()
+                    && null === $link->getSession()
+                    && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
+                ) {
+                    $published = true;
+
+                    break;
+                }
+            }
+            if (!$published) {
+                continue;
+            }
+
             $id = (int) $description->getIid();
             $descriptions[$id] = (object) [
                 'id' => $id,

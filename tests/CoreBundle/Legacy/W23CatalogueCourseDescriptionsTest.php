@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -39,7 +40,7 @@ final class W23CatalogueCourseDescriptionsTest extends AbstractApiTest
         Database::setConnection($this->getEntityManager()->getConnection());
     }
 
-    private function description($course, $teacher, string $title, string $content, int $type): CCourseDescription
+    private function description($course, $teacher, string $title, string $content, int $type, int $visibility = ResourceLink::VISIBILITY_PUBLISHED, $session = null): CCourseDescription
     {
         $description = (new CCourseDescription())
             ->setTitle($title)
@@ -48,7 +49,7 @@ final class W23CatalogueCourseDescriptionsTest extends AbstractApiTest
             ->setProgress(0)
             ->setParent($course)
             ->setCreator($teacher)
-            ->addCourseLink($course, null)
+            ->addCourseLink($course, $session, null, $visibility)
         ;
         $this->getEntityManager()->persist($description);
 
@@ -80,5 +81,44 @@ final class W23CatalogueCourseDescriptionsTest extends AbstractApiTest
 
         $this->assertSame([], CourseManager::getCatalogueCourseDescriptions((int) $course->getId()));
         $this->assertSame([], CourseManager::getCatalogueCourseDescriptions(987654321));
+    }
+
+    public function testOnlyPublishedDescriptionsOfTheBaseCourseAreShown(): void
+    {
+        $course = $this->createCourse('w23cd-vis');
+        $teacher = $this->createUser('w23cd-vis-teacher');
+        $published = $this->description($course, $teacher, 'Public', 'p', 2);
+        $this->description($course, $teacher, 'Draft', 'd', 3, ResourceLink::VISIBILITY_DRAFT);
+        $this->description($course, $teacher, 'Pending', 'x', 4, ResourceLink::VISIBILITY_PENDING);
+        $session = $this->createSession('w23cd-vis-session');
+        $this->description($course, $teacher, 'Session only', 's', 6, ResourceLink::VISIBILITY_PUBLISHED, $session);
+        $this->getEntityManager()->flush();
+        $this->getEntityManager()->clear();
+
+        $rows = CourseManager::getCatalogueCourseDescriptions((int) $course->getId());
+
+        $this->assertSame([(int) $published->getIid()], array_keys($rows));
+        $this->assertSame(['Public'], array_column($rows, 'title'));
+    }
+
+    public function testAClosedOrHiddenCourseDisclosesNothing(): void
+    {
+        $teacher = $this->createUser('w23cd-closed-teacher');
+        foreach ([COURSE_VISIBILITY_CLOSED, COURSE_VISIBILITY_HIDDEN] as $visibility) {
+            $course = $this->createCourse('w23cd-closed-'.$visibility);
+            $this->description($course, $teacher, 'Secret', 's', 2);
+            $course->setVisibility($visibility);
+            $this->getEntityManager()->flush();
+            $this->getEntityManager()->clear();
+
+            $this->assertSame([], CourseManager::getCatalogueCourseDescriptions((int) $course->getId()), 'visibility '.$visibility);
+        }
+
+        $open = $this->createCourse('w23cd-open');
+        $this->description($open, $teacher, 'Shown', 's', 2);
+        $open->setVisibility(COURSE_VISIBILITY_OPEN_WORLD);
+        $this->getEntityManager()->flush();
+        $this->getEntityManager()->clear();
+        $this->assertCount(1, CourseManager::getCatalogueCourseDescriptions((int) $open->getId()));
     }
 }

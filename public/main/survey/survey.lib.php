@@ -2317,6 +2317,26 @@ class SurveyManager
     }
 
     /**
+     * The invitation of a course with the given code (survey/meeting.php), as a row with the columns of the table.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function getInvitationRowByCode(int $courseId, string $invitationCode): ?array
+    {
+        $table_survey_invitation = Database::get_course_table(TABLE_SURVEY_INVITATION);
+        $sql = "SELECT * FROM $table_survey_invitation
+            WHERE
+                c_id = $courseId AND
+                invitation_code = '".Database::escape_string($invitationCode)."'";
+        $result = Database::query($sql);
+        if (Database::num_rows($result) < 1) {
+            return null;
+        }
+
+        return Database::fetch_assoc($result) ?: null;
+    }
+
+    /**
      * Same as surveyBelongsToCourse() for the course and session of the current request.
      */
     public static function surveyBelongsToCurrentCourse(int $surveyId): bool

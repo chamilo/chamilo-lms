@@ -24,19 +24,13 @@ $repo = Container::getSurveyRepository();
 $questionRepo = Container::getSurveyQuestionRepository();
 
 if (!empty($invitationcode) || !api_is_allowed_to_edit()) {
-    $table_survey_invitation = Database::get_course_table(TABLE_SURVEY_INVITATION);
     $table_survey = Database::get_course_table(TABLE_SURVEY);
 
-    $sql = "SELECT * FROM $table_survey_invitation
-            WHERE
-                c_id = $courseId AND
-                invitation_code = '".Database::escape_string($invitationcode)."'";
-    $result = Database::query($sql);
-    if (Database::num_rows($result) < 1) {
+    $survey_invitation = SurveyManager::getInvitationRowByCode($courseId, (string) $invitationcode);
+    if (null === $survey_invitation) {
         api_not_allowed(true, get_lang('Wrong invitation code'));
     }
 
-    $survey_invitation = Database::fetch_assoc($result);
     if ($survey_invitation) {
         $surveyId = (int) $survey_invitation['survey_id'];
         $invitedUser = (string) $survey_invitation['user_id'];

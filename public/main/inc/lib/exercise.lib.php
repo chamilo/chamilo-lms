@@ -6503,23 +6503,28 @@ EOT;
      */
     public static function getLastOpenAttemptId(int $exerciseId, int $userId, int $courseId, int $sessionId): ?int
     {
-        $tbl_stats_exercices = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $sessionCondition = api_get_session_condition($sessionId);
-        $sql = 'SELECT exe_id FROM '.$tbl_stats_exercices.'
-                WHERE
-                    exe_exo_id = "'.$exerciseId.'" AND
-                    exe_user_id ="'.$userId.'" AND
-                    c_id = '.$courseId.' AND
-                    status = ""
-                    '.$sessionCondition.'
-                ORDER BY exe_date DESC, exe_id DESC
-                LIMIT 1';
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            return (int) Database::result($result, 0, 0);
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('te.exeId')
+            ->from(TrackEExercise::class, 'te')
+            ->where('IDENTITY(te.quiz) = :exerciseId')
+            ->andWhere('IDENTITY(te.user) = :userId')
+            ->andWhere('IDENTITY(te.course) = :courseId')
+            ->andWhere("te.status = ''")
+            ->orderBy('te.exeDate', 'DESC')
+            ->addOrderBy('te.exeId', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('exerciseId', $exerciseId)
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+        ;
+        if ($sessionId > 0) {
+            $qb->andWhere('IDENTITY(te.session) = :sessionId')->setParameter('sessionId', $sessionId);
+        } else {
+            $qb->andWhere('te.session IS NULL');
         }
+        $exeId = $qb->getQuery()->getOneOrNullResult();
 
-        return null;
+        return null === $exeId ? null : (int) $exeId['exeId'];
     }
 
     /**

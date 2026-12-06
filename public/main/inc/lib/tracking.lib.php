@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\TrackEDownloads;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
@@ -4534,17 +4535,17 @@ class Tracking
      */
     public static function countCourseAccesses(int $userId, int $courseId, int $sessionId): int
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $sql = "SELECT DISTINCT count(course_access_id) as count
-                FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    session_id = $sessionId AND
-                    user_id = $userId";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-
-        return (int) $row['count'];
+        return (int) Database::getManager()->createQueryBuilder()
+            ->select('COUNT(ca.courseAccessId)')
+            ->from(TrackECourseAccess::class, 'ca')
+            ->where('ca.cId = :courseId')
+            ->andWhere('ca.sessionId = :sessionId')
+            ->andWhere('IDENTITY(ca.user) = :userId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**

@@ -5963,16 +5963,19 @@ class SessionManager
      */
     public static function getCourseSubscriptionsOfUser(int $userId): array
     {
-        $sql = 'SELECT session_id, c_id
-                FROM '.Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER).'
-                WHERE user_id='.$userId;
-        $rs = Database::query($sql);
-        $rows = [];
-        while ($row = Database::fetch_assoc($rs)) {
-            $rows[] = ['session_id' => (int) $row['session_id'], 'c_id' => (int) $row['c_id']];
-        }
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(scu.session) AS sessionId', 'IDENTITY(scu.course) AS courseId')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->where('IDENTITY(scu.user) = :userId')
+            ->orderBy('scu.id', 'ASC')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
 
-        return $rows;
+        return array_map(
+            static fn (array $row): array => ['session_id' => (int) $row['sessionId'], 'c_id' => (int) $row['courseId']],
+            $rows
+        );
     }
 
     /**

@@ -1279,19 +1279,18 @@ class CourseManager
      */
     public static function getCourseIdsOfUserExceptHrm(int $userId): array
     {
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $sql = "SELECT c_id
-                FROM $tbl_course_user
-                WHERE
-                    relation_type <> ".COURSE_RELATION_TYPE_RRHH." AND
-                    user_id = ".$userId;
-        $rs = Database::query($sql);
-        $ids = [];
-        while ($row = Database::fetch_array($rs)) {
-            $ids[] = (int) $row['c_id'];
-        }
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(cru.course) AS courseId')
+            ->from(CourseRelUser::class, 'cru')
+            ->where('cru.relationType <> :hrm')
+            ->andWhere('IDENTITY(cru.user) = :userId')
+            ->orderBy('cru.id', 'ASC')
+            ->setParameter('hrm', COURSE_RELATION_TYPE_RRHH)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
 
-        return $ids;
+        return array_map(static fn (array $row): int => (int) $row['courseId'], $rows);
     }
 
     /**

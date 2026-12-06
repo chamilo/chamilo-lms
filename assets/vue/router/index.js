@@ -498,6 +498,16 @@ const router = createRouter({
           meta: { requiresAuth: true },
         },
         {
+          path: "assignments/pending",
+          name: "AssignmentPendingList",
+          component: () => import("../views/assignments/AssignmentPendingList.vue"),
+          meta: {
+            requiresAuth: true,
+            showBreadcrumb: true,
+            breadcrumb: "Pending assignments",
+          },
+        },
+        {
           path: "exercise/pending-attempts",
           name: "ExercisePendingAttempts",
           component: () => import("../views/exercise/ExercisePendingAttemptsView.vue"),

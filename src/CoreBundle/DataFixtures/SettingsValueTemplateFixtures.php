@@ -135,6 +135,8 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                             'session_admin' => true,
                             'search' => true,
                             'question_manager' => false,
+                            'pending_assignments' => false,
+                            'pending_corrections' => false,
                         ],
                         'topbar' => [
                             'topbar_my_certificates' => true,

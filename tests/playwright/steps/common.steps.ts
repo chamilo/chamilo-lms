@@ -5630,3 +5630,31 @@ Then("the Scratch {string} preview should be unavailable", async ({ page }, kind
   await expect(preview.getByRole("button", { name: "Preview Scratch project", exact: true })).toHaveCount(0)
   await expect(preview.locator("iframe")).toHaveCount(0)
 })
+
+// Not ported — new, for pendingAssignments.feature. A feature that changes a platform setting to test it must
+// leave the setting as it found it, and that value differs from box to box (display.show_tabs is a JSON object
+// an administrator edits): remember the field's value before the change, put it back at the end.
+const rememberedFieldValues: Record<string, string> = {}
+
+When("I remember the value of the field {string}", async ({ page }, field: string) => {
+  rememberedFieldValues[field] = await (await resolveField(page, field)).inputValue()
+})
+
+When("I restore the remembered value of the field {string}", async ({ page }, field: string) => {
+  if (!(field in rememberedFieldValues)) {
+    throw new Error(`No value remembered for "${field}" — run "I remember the value of the field ..." first.`)
+  }
+  await fillReliably(await resolveField(page, field), rememberedFieldValues[field])
+})
+
+// Turns on main menu entries (comma-separated keys) in the "Main menu entries" JSON (display.show_tabs),
+// keeping every other entry as it is.
+When("I enable the menu entries {string} in the field {string}", async ({ page }, keys: string, field: string) => {
+  const locator = await resolveField(page, field)
+  const config = JSON.parse((await locator.inputValue()) || "{}")
+  config.menu = config.menu || {}
+  for (const key of keys.split(",").map((k) => k.trim())) {
+    config.menu[key] = true
+  }
+  await fillReliably(locator, JSON.stringify(config))
+})

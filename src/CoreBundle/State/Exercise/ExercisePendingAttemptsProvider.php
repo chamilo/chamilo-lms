@@ -191,9 +191,8 @@ final readonly class ExercisePendingAttemptsProvider implements ProviderInterfac
             throw new AccessDeniedHttpException('You are not allowed to view pending exercise attempts.');
         }
 
-        if (!$this->isSettingEnabled('exercise.my_courses_show_pending_exercise_attempts')) {
-            throw new AccessDeniedHttpException('Pending exercise attempts are disabled.');
-        }
+        // exercise.my_courses_show_pending_exercise_attempts only shows the shortcut button on the
+        // "My courses" page: the report itself is also reached from the main menu, which has its own switch.
     }
 
     private function isGlobalExerciseManager(): bool

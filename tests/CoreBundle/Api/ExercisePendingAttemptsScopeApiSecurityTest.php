@@ -36,15 +36,6 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
     private const string EXPORT_URI = '/api/exercise/pending-attempts/export.csv';
     private const string VICTIM_IP = '203.0.113.45';
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        self::getContainer()->get(SettingsManager::class)
-            ->updateSetting('exercise.my_courses_show_pending_exercise_attempts', 'true')
-        ;
-    }
-
     public function testPlatformTeacherSubscribedAsStudentDoesNotSeeClassmatesAttempts(): void
     {
         $context = $this->createCourseWithPendingAttempt('scope_atk');
@@ -76,6 +67,20 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
 
         $this->assertContains($context['attemptId'], $this->attemptIds($data));
         $this->assertContains($context['course']->getId(), array_column($data['courseOptions'], 'value'));
+    }
+
+    /**
+     * The setting only shows the shortcut button on "My courses": the report is also opened from the main
+     * menu, whose entry has its own switch, so turning the button off must not lock the teacher out.
+     */
+    public function testTheMyCoursesButtonSettingDoesNotLockTheReport(): void
+    {
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('exercise.my_courses_show_pending_exercise_attempts', 'false')
+        ;
+        $context = $this->createCourseWithPendingAttempt('scope_off');
+
+        $this->assertContains($context['attemptId'], $this->attemptIds($this->fetchReport($context['teacher'], $context['course'])));
     }
 
     public function testPlatformAdminSeesPendingAttempts(): void

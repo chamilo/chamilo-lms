@@ -5083,5 +5083,10 @@
     "Your next steps": "Your next steps",
     "Your teacher has not prepared this course for personal analyses yet.": "Your teacher has not prepared this course for personal analyses yet.",
     "Your teachers may see analyses created after you accept this notice.": "Your teachers may see analyses created after you accept this notice.",
-    "{0} analyses remaining out of {1}": "{0} analyses remaining out of {1}"
+    "{0} analyses remaining out of {1}": "{0} analyses remaining out of {1}",
+    "You will find below all the work that have been submitted by students in one of your course (it could be in the base course or in a course in a session). You can filter the list selecting a specific course or a work status.": "You will find below all the work that have been submitted by students in one of your course (it could be in the base course or in a course in a session). You can filter the list selecting a specific course or a work status.",
+    "Submission": "Submission",
+    "Reviewed": "Reviewed",
+    "Not reviewed": "Not reviewed",
+    "Correction": "Correction"
 }

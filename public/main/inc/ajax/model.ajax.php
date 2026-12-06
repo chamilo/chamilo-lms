@@ -127,12 +127,6 @@ if ($isDiagnosisLoadSearch) {
     if (!$canViewUsergroupFromCourse) {
         $usergroupAjax->protectScript($userGroupInfoAjax, true, true);
     }
-} elseif ('get_work_pending_list' === $action) {
-    api_block_anonymous_users();
-
-    if (!api_is_platform_admin(false, true) && false === api_is_teacher()) {
-        api_not_allowed(true);
-    }
 } elseif (in_array($action, $courseActions, true)) {
     api_protect_course_script();
 
@@ -1013,21 +1007,6 @@ switch ($action) {
         $work_id = $_REQUEST['work_id'];
         $count = get_count_work($work_id);
         break;
-    case 'get_work_pending_list':
-        $courseId = !empty($_REQUEST['course']) ? (int) $_REQUEST['course'] : null;
-        $status = !empty($_REQUEST['status']) ? (int) $_REQUEST['status'] : 0;
-
-        $count = getPendingWorkList(
-            null,
-            null,
-            null,
-            null,
-            $whereCondition,
-            true,
-            $courseId,
-            $status
-        );
-        break;
     case 'get_work_user_list_others':
         $work_id = $_REQUEST['work_id'];
         $count = get_count_work($work_id, api_get_user_id());
@@ -1850,41 +1829,6 @@ switch ($action) {
             $sord,
             $work_id,
             $whereCondition
-        );
-        break;
-    case 'get_work_pending_list':
-        api_block_anonymous_users();
-
-        if (!api_is_platform_admin(false, true) && false === api_is_teacher()) {
-            exit;
-        }
-
-        $courseId = !empty($_REQUEST['course']) ? (int) $_REQUEST['course'] : null;
-        $status = !empty($_REQUEST['status']) ? (int) $_REQUEST['status'] : 0;
-
-        $columns = [
-            'course',
-            'work_name',
-            'fullname',
-            'title',
-            'qualification',
-            'sent_date',
-            'qualificator_id',
-            'correction',
-            'actions',
-        ];
-
-        $sidx = in_array($sidx, $columns, true) ? $sidx : 'sent_date';
-
-        $result = getPendingWorkList(
-            $start,
-            $limit,
-            $sidx,
-            $sord,
-            $whereCondition,
-            false,
-            $courseId,
-            $status
         );
         break;
     case 'get_work_user_list_others':
@@ -2923,7 +2867,6 @@ $allowed_actions = [
     'get_work_user_list',
     'get_work_user_list_others',
     'get_work_user_list_all',
-    'get_work_pending_list',
     'get_timelines',
     'get_grade_models',
     'get_extra_fields',

@@ -527,11 +527,6 @@ class SurveyManager
             api_get_session_id()
         );
 
-        /*// Deleting groups of this survey
-        $sql = "DELETE FROM $table_survey_question_group
-                WHERE c_id = $course_id AND iid='".$survey_id."'";
-        Database::query($sql);*/
-
         // Deleting the questions of the survey
         self::delete_all_survey_questions($surveyId, false);
 

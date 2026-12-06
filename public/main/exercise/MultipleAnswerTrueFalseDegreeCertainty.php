@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
 use ChamiloSession as Session;
 
 /**
@@ -1127,21 +1128,19 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
      */
     public static function getPercentagePosition($optionId)
     {
-        $tblAnswerOption = Database::get_course_table(TABLE_QUIZ_QUESTION_OPTION);
-        $courseId = api_get_course_int_id();
-        $optionId = (int) $optionId;
-        $sql = "SELECT position
-                FROM $tblAnswerOption
-                WHERE c_id = $courseId AND id = $optionId";
-        $res = Database::query($sql);
-
-        if (0 == Database::num_rows($res)) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('o.position AS position')
+            ->from(CQuizQuestionOption::class, 'o')
+            ->where('o.iid = :optionId')
+            ->setParameter('optionId', (int) $optionId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if ([] === $rows) {
             return 0;
         }
 
-        $data = Database::fetch_assoc($res);
-
-        return $data['position'];
+        return $rows[0]['position'];
     }
 
     /**

@@ -38,6 +38,7 @@
         "public/main/dropbox/dropbox_init.inc.php",
         "public/main/dropbox/recover_dropbox_files.php",
         "public/main/dropbox/update.php",
+        "public/main/exercise/exercise_global_report.php",
         "public/main/exercise/hotspot_save.inc.php",
         "public/main/exercise/hotspot_updatescore.inc.php",
         "public/main/forum/editpost.php",

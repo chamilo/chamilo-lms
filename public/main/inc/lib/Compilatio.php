@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CPlagiarismCompilatioDocs;
+use Chamilo\CourseBundle\Entity\CStudentPublication;
 
 /**
  * Build the communication with the SOAP server Compilatio.net
@@ -505,6 +506,32 @@ class Compilatio
         ;
 
         return array_column($rows, 'documentId');
+    }
+
+    /**
+     * Ids of the active submissions of an assignment folder that have a Compilatio document (the ones the work list
+     * refreshes while their analysis is running).
+     *
+     * @return int[]
+     */
+    public static function getAnalysedWorkIdsOfFolder(int $folderId, int $courseId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('w.iid AS iid')
+            ->from(CStudentPublication::class, 'w')
+            ->where('IDENTITY(w.publicationParent) = :folderId')
+            ->andWhere('w.active = 1')
+            ->setParameter('folderId', $folderId)
+            ->orderBy('w.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        $withDocument = array_map('intval', self::getDocumentIdsOfCourse($courseId));
+
+        return array_values(array_filter(
+            array_map('intval', array_column($rows, 'iid')),
+            static fn (int $id): bool => \in_array($id, $withDocument, true)
+        ));
     }
 
     /**

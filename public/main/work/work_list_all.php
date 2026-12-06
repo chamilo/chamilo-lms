@@ -540,7 +540,6 @@ if ($allowAntiPlagiarism) {
     Display::panel($table);
     echo '</div>';
 
-    $workTable = Database:: get_course_table(TABLE_STUDENT_PUBLICATION);
     $courseId = $courseInfo['real_id'];
     $formAction['analyseCompilatio'] = [
         'label' => get_lang('Start Compilatio analysis'),
@@ -589,14 +588,9 @@ if ($allowAntiPlagiarism) {
 
     echo $html;
 
-    $listCompilatioDocId = Compilatio::getDocumentIdsOfCourse((int) $courseId);
     $javascriptWorkId = '';
-    $sql = "SELECT * FROM $workTable WHERE c_id= $courseId AND parent_id= $workId AND active = 1";
-    $res = Database::query($sql);
-    while ($data = Database::fetch_array($res)) {
-        if (in_array($data['id'], $listCompilatioDocId)) {
-            $javascriptWorkId .= $data['id'].'a';
-        }
+    foreach (Compilatio::getAnalysedWorkIdsOfFolder((int) $workId, (int) $courseId) as $analysedWorkId) {
+        $javascriptWorkId .= $analysedWorkId.'a';
     } ?>
     <!--
         Lets display the javascript AJAX tools for refreshing datas that needed to be refreshed

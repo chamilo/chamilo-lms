@@ -74,7 +74,7 @@ final class W2bApiLibIsocodeTest extends AbstractApiTest
     {
         $this->getEntityManager()->getConnection()->executeStatement(
             'INSERT INTO language (original_name, english_name, isocode, available) VALUES (?, ?, ?, 1)',
-            [$englishName, $englishName, $isocode]
+            ['Orig '.$englishName, $englishName, $isocode]
         );
     }
 
@@ -107,6 +107,14 @@ final class W2bApiLibIsocodeTest extends AbstractApiTest
         $this->assertSame('zz_ZB', api_get_platform_default_isocode());
 
         $this->stubSettings(['platformLanguage' => 'W2bTestLan']);
+        $this->assertNull(api_get_platform_default_isocode());
+    }
+
+    public function testTheEnglishNameFallbackDoesNotMatchTheOriginalName(): void
+    {
+        $this->language('W2bTestLang', 'zz_ZB');
+        $this->stubSettings(['platformLanguage' => 'Orig W2bTestLang']);
+
         $this->assertNull(api_get_platform_default_isocode());
     }
 

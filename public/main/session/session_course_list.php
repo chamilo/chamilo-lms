@@ -20,9 +20,7 @@ if (empty($sessionId)) {
 }
 
 $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-$sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
 $sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-$sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
 $action = $_REQUEST['action'] ?? '';
@@ -45,22 +43,7 @@ if ('delete' === $action) {
         $courseIds = array_values(array_unique(array_filter(array_map('intval', $checkedIds))));
 
         if (!empty($courseIds)) {
-            $courseIdList = implode(',', $courseIds);
-            $result = Database::query(
-                "DELETE FROM $sessionRelCourseTable
-                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
-            );
-            $affectedRows = Database::affected_rows($result);
-
-            Database::query(
-                "DELETE FROM $sessionRelCourseRelUserTable
-                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
-            );
-            Database::query(
-                "UPDATE $sessionTable
-                 SET nbr_courses = GREATEST(0, nbr_courses - $affectedRows)
-                 WHERE id = $sessionId"
-            );
+            SessionManager::removeCoursesFromSession($sessionId, $courseIds);
 
             Display::addFlash(Display::return_message(get_lang('Update successful')));
         }

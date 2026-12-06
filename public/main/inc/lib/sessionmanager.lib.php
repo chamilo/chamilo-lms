@@ -10029,6 +10029,37 @@ class SessionManager
     }
 
     /**
+     * Removes courses from a session in bulk (course list of session/session_course_list.php): the course
+     * subscriptions, the users subscribed through them and the course counter of the session. Nothing else is
+     * cleaned up (see unsubscribe_course_from_session() for the complete removal of one course).
+     *
+     * @param int[] $courseIds
+     */
+    public static function removeCoursesFromSession(int $sessionId, array $courseIds): void
+    {
+        $sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
+        $sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
+        $sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
+        $courseIdList = implode(',', array_map('intval', $courseIds));
+
+        $result = Database::query(
+            "DELETE FROM $sessionRelCourseTable
+                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
+        );
+        $affectedRows = Database::affected_rows($result);
+
+        Database::query(
+            "DELETE FROM $sessionRelCourseRelUserTable
+                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
+        );
+        Database::query(
+            "UPDATE $sessionTable
+                 SET nbr_courses = GREATEST(0, nbr_courses - $affectedRows)
+                 WHERE id = $sessionId"
+        );
+    }
+
+    /**
      * Sets the position of a session in the custom session list (drag and drop order of session.ajax.php).
      */
     public static function setPosition(int $sessionId, int $position): void

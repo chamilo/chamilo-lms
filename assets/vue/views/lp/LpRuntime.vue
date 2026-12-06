@@ -7,6 +7,7 @@
         'lp-view-collapsed': tocCollapsed,
         'lp-toc-hidden': runtime?.hideToc,
         'lp-runtime-impress-mode': isImpressMode,
+        'lp-runtime-native': isNativeLearningPath,
       },
     ]"
   >
@@ -568,6 +569,7 @@ import permissionService from "../../services/permissionService"
 import platformConfigService from "../../services/platformConfigService"
 import { createScormRuntimeApi } from "../../services/scormRuntimeApi"
 import { renderAiMarkdown } from "../../utils/renderAiMarkdown"
+import { makeEmbeddedVideosResponsive } from "../../utils/responsiveEmbeddedVideos"
 import {
   LP_EXERCISE_CONTEXT_PROVIDER,
   getLpExerciseContext,
@@ -608,6 +610,7 @@ const previewImageFailed = ref(false)
 const errorMessage = ref("")
 const menuOpen = ref(false)
 const tocCollapsed = ref(false)
+let mobileTocMediaQuery = null
 const initialized = ref(false)
 const impressActiveIsSection = ref(false)
 const collapsedSections = ref(new Set())
@@ -640,6 +643,9 @@ const lpId = computed(() => Number(route.params.lpId || 0))
 const hasCStudioEditorContext = computed(() => String(route.query.teachdoc || "").toLowerCase() === "edit")
 const isCStudioContent = computed(() => Boolean(runtime.value?.isCStudioContent) || hasCStudioEditorContext.value)
 const isToolboxContent = computed(() => Boolean(runtime.value?.isToolboxContent))
+const isNativeLearningPath = computed(
+  () => Number(runtime.value?.lpType) === 1 && !isCStudioContent.value && !isToolboxContent.value,
+)
 const isToolboxItem = computed(() => String(currentItem.value?.itemType || "").toLowerCase() === "toolbox")
 const isToolboxTeacherPreview = computed(() => Boolean(runtime.value?.isToolboxPreview))
 const isCStudioPreview = computed(() => {
@@ -1077,6 +1083,12 @@ function expandCurrentAncestors() {
     parentId = Number(itemsById.value[parentId]?.parentId || 0)
   }
   collapsedSections.value = next
+}
+
+function collapseTocOnMobile() {
+  if (isNativeLearningPath.value && !isImpressMode.value && mobileTocMediaQuery?.matches) {
+    tocCollapsed.value = true
+  }
 }
 
 function toggleToc() {
@@ -1751,6 +1763,7 @@ function applyRuntime(data, { contentChanged = false } = {}) {
   if (!initialized.value) {
     menuOpen.value = Boolean(data.showToolbarByDefault)
     tocCollapsed.value = String(data.displayMode || "") === "embedframe"
+    collapseTocOnMobile()
     // lp.lp_view_accordion: every chapter starts folded, the learner unfolds the ones they need
     if (data.accordionToc) {
       collapsedSections.value = new Set(
@@ -1904,6 +1917,7 @@ async function openItem(itemId) {
     })
     const data = await fetchRuntime(id)
     applyRuntime(data, { contentChanged: true })
+    collapseTocOnMobile()
   } catch (error) {
     iframeLoading.value = false
     showErrorNotification(error)
@@ -1915,6 +1929,18 @@ async function openItem(itemId) {
 function handleIframeLoad(event) {
   contentFrame.value = event?.target || contentFrame.value
   iframeLoading.value = false
+  if (
+    isNativeLearningPath.value &&
+    !isImpressMode.value &&
+    !runtime.value?.scorm?.enabled &&
+    ["document", "readout_text"].includes(
+      String(currentItem.value?.itemType || "")
+        .trim()
+        .toLowerCase(),
+    )
+  ) {
+    makeEmbeddedVideosResponsive(contentFrame.value)
+  }
   void setupEmbeddedVideoWatchers(contentFrame.value)
   bindAiLearningHelperFrame()
   scormRuntimeContext?.logLms("Content iframe load event starts", 2)
@@ -1924,7 +1950,12 @@ function handleIframeLoad(event) {
   // changes and the tracking timer still refresh progress as before.
   if (
     isImpressMode.value ||
-    !isInitialLpExerciseOverviewLoad(contentFrame.value, activeContentUrl.value, window.location.origin, loadedContentFrames)
+    !isInitialLpExerciseOverviewLoad(
+      contentFrame.value,
+      activeContentUrl.value,
+      window.location.origin,
+      loadedContentFrames,
+    )
   ) {
     scheduleRuntimeRefresh()
   }
@@ -2095,6 +2126,8 @@ function provideLpExerciseContext(source, url, childUser) {
 }
 
 onMounted(() => {
+  mobileTocMediaQuery = window.matchMedia("(max-width: 767px)")
+  mobileTocMediaQuery.addEventListener("change", collapseTocOnMobile)
   window[LP_EXERCISE_CONTEXT_PROVIDER] = provideLpExerciseContext
   document.documentElement.classList.add("lp-runtime-document")
   document.body.classList.add("lp-runtime-document")
@@ -2112,6 +2145,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  mobileTocMediaQuery?.removeEventListener("change", collapseTocOnMobile)
+  mobileTocMediaQuery = null
   if (window[LP_EXERCISE_CONTEXT_PROVIDER] === provideLpExerciseContext) {
     delete window[LP_EXERCISE_CONTEXT_PROVIDER]
   }
@@ -2898,6 +2933,11 @@ button.lp-runtime-menu-link {
     transform: none;
   }
 
+  .lp-runtime-native .lp-runtime-collapse {
+    top: 16px;
+    inset-inline-end: 112px;
+  }
+
   .lp-runtime-navigation {
     top: 16px;
     inset-inline-end: 16px;
@@ -2911,6 +2951,12 @@ button.lp-runtime-menu-link {
   .lp-runtime-content,
   .lp-view-collapsed .lp-runtime-content {
     padding: 12px;
+  }
+
+  #learning_path_main.lp-runtime-player.lp-runtime-native
+    #learning_path_right_zone.lp-runtime-content:not(.lp-runtime-content--impress):not(.lp-runtime-content--reporting) {
+    padding-block: 64px 12px !important;
+    padding-inline: 12px !important;
   }
 }
 

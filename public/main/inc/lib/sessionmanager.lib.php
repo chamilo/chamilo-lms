@@ -10037,26 +10037,39 @@ class SessionManager
      */
     public static function removeCoursesFromSession(int $sessionId, array $courseIds): void
     {
-        $sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
-        $sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-        $sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $courseIdList = implode(',', array_map('intval', $courseIds));
+        $em = Container::getEntityManager();
+        $courseIds = array_map('intval', $courseIds);
 
-        $result = Database::query(
-            "DELETE FROM $sessionRelCourseTable
-                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
-        );
-        $affectedRows = Database::affected_rows($result);
+        $affectedRows = (int) $em->createQueryBuilder()
+            ->delete(SessionRelCourse::class, 'src')
+            ->where('src.session = :sessionId')
+            ->andWhere('src.course IN (:courseIds)')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseIds', $courseIds)
+            ->getQuery()
+            ->execute()
+        ;
 
-        Database::query(
-            "DELETE FROM $sessionRelCourseRelUserTable
-                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
-        );
-        Database::query(
-            "UPDATE $sessionTable
-                 SET nbr_courses = GREATEST(0, nbr_courses - $affectedRows)
-                 WHERE id = $sessionId"
-        );
+        $em->createQueryBuilder()
+            ->delete(SessionRelCourseRelUser::class, 'srcu')
+            ->where('srcu.session = :sessionId')
+            ->andWhere('srcu.course IN (:courseIds)')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseIds', $courseIds)
+            ->getQuery()
+            ->execute()
+        ;
+
+        // Never below zero: DQL has no GREATEST().
+        $em->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->set('s.nbrCourses', 'CASE WHEN s.nbrCourses > :affectedRows THEN s.nbrCourses - :affectedRows ELSE 0 END')
+            ->where('s.id = :sessionId')
+            ->setParameter('affectedRows', $affectedRows)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

@@ -62,10 +62,12 @@ class SessionManagerAdminGridRequestTest extends AbstractApiTest
         $this->savedRequest = $_REQUEST;
         $_REQUEST = [];
 
-        if (!self::$loaded) {
+        if (!self::$loaded && !\function_exists('getSessionGridOptions')) {
             $source = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/model.ajax.php');
             $start = strpos($source, "/**\n * The options of the sessions admin grid");
-            $end = strpos($source, '// If there is no search request sent by jqgrid');
+            // Stop before the user report options: CourseUserListExtraFieldsTest extracts that block itself, and a
+            // function declared by both would be a fatal error when the whole suite runs in one process.
+            $end = strpos($source, "/**\n * The options of the user report lists");
             $this->assertNotFalse($start);
             $this->assertNotFalse($end);
             eval('use Chamilo\CoreBundle\Helpers\GridFilter; use Chamilo\CoreBundle\Helpers\ExtraFieldFilter; '.substr($source, $start, $end - $start));

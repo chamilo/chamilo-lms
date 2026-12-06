@@ -147,6 +147,19 @@ final class W2bDashboardBlocksTest extends KernelTestCase
         $this->assertSame(0, (int) $rows[0]['active']);
     }
 
+    public function testThePathIsNotInterpolatedWhenDisabling(): void
+    {
+        $path = "w2b_q'uote";
+        $id = $this->block($path, 1);
+        $other = $this->block('block_course', 1);
+
+        $disabled = $this->disabledByPath();
+
+        $this->assertSame(0, $this->active($id));
+        $this->assertSame(1, $this->active($other));
+        $this->assertArrayHasKey($path, $disabled);
+    }
+
     public function testTheCheckboxIsCheckedOnlyForAnActiveBlockOfThatPath(): void
     {
         $this->block('w2b_on', 1);

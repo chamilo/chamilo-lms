@@ -2355,6 +2355,35 @@ class learnpath
     }
 
     /**
+     * Return the objectives of an item view as the rows the SCORM API initialization script sends to the browser:
+     * [objective_id, status, score_raw, score_max, score_min], in creation order.
+     *
+     * @param int $lpItemViewId Learnpath Item View ID
+     * @param int $courseId     Course ID
+     *
+     * @return array<int, array>
+     */
+    public static function getItemViewObjectiveRows($lpItemViewId, $courseId): array
+    {
+        $phpobjectives = [];
+        if (!empty($lpItemViewId)) {
+            $lpItemViewId = (int) $lpItemViewId;
+            $courseId = (int) $courseId;
+            $table = Database::get_course_table(TABLE_LP_IV_OBJECTIVE);
+            $sql = "SELECT objective_id, status, score_raw, score_max, score_min
+                    FROM $table
+                    WHERE lp_iv_id = $lpItemViewId AND c_id = $courseId
+                    ORDER BY iid ASC";
+            $res = Database::query($sql);
+            while ($row = Database::fetch_row($res)) {
+                $phpobjectives[] = $row;
+            }
+        }
+
+        return $phpobjectives;
+    }
+
+    /**
      * Return the objectives as an array for the given lp_iv_id.
      * This method can be used as static.
      *

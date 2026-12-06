@@ -5957,6 +5957,25 @@ class SessionManager
     }
 
     /**
+     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php).
+     *
+     * @return array<int, array{session_id: int, c_id: int}>
+     */
+    public static function getCourseSubscriptionsOfUser(int $userId): array
+    {
+        $sql = 'SELECT session_id, c_id
+                FROM '.Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER).'
+                WHERE user_id='.$userId;
+        $rs = Database::query($sql);
+        $rows = [];
+        while ($row = Database::fetch_assoc($rs)) {
+            $rows[] = ['session_id' => (int) $row['session_id'], 'c_id' => (int) $row['c_id']];
+        }
+
+        return $rows;
+    }
+
+    /**
      * @param int  $userId
      * @param bool $ignoreVisibilityForAdmins
      * @param bool $ignoreTimeLimit

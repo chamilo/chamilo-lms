@@ -1273,6 +1273,28 @@ class CourseManager
     }
 
     /**
+     * Ids of the courses a user is subscribed to, any relation but HRM (my_space/myStudents.php).
+     *
+     * @return int[]
+     */
+    public static function getCourseIdsOfUserExceptHrm(int $userId): array
+    {
+        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
+        $sql = "SELECT c_id
+                FROM $tbl_course_user
+                WHERE
+                    relation_type <> ".COURSE_RELATION_TYPE_RRHH." AND
+                    user_id = ".$userId;
+        $rs = Database::query($sql);
+        $ids = [];
+        while ($row = Database::fetch_array($rs)) {
+            $ids[] = (int) $row['c_id'];
+        }
+
+        return $ids;
+    }
+
+    /**
      * @deprecated Use isUserSubscribedInCourseAsHrm().
      */
     public static function isUserSubscribedInCourseAsDrh($userId, $courseInfo)

@@ -6498,6 +6498,31 @@ EOT;
     }
 
     /**
+     * Id of the most recent attempt of a user at a test that is still open (empty status) in a course and session
+     * (my_space/myStudents.php), or null when there is none.
+     */
+    public static function getLastOpenAttemptId(int $exerciseId, int $userId, int $courseId, int $sessionId): ?int
+    {
+        $tbl_stats_exercices = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
+        $sessionCondition = api_get_session_condition($sessionId);
+        $sql = 'SELECT exe_id FROM '.$tbl_stats_exercices.'
+                WHERE
+                    exe_exo_id = "'.$exerciseId.'" AND
+                    exe_user_id ="'.$userId.'" AND
+                    c_id = '.$courseId.' AND
+                    status = ""
+                    '.$sessionCondition.'
+                ORDER BY exe_date DESC, exe_id DESC
+                LIMIT 1';
+        $result = Database::query($sql);
+        if (Database::num_rows($result) > 0) {
+            return (int) Database::result($result, 0, 0);
+        }
+
+        return null;
+    }
+
+    /**
      * @param int[] $userIds
      */
     private static function attemptsOfQuestionQueryBuilder(

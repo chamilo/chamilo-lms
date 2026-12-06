@@ -4530,6 +4530,24 @@ class Tracking
     }
 
     /**
+     * Number of course accesses (visits) of a user in a course and session (my_space/myStudents.php PDF export).
+     */
+    public static function countCourseAccesses(int $userId, int $courseId, int $sessionId): int
+    {
+        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
+        $sql = "SELECT DISTINCT count(course_access_id) as count
+                FROM $table
+                WHERE
+                    c_id = $courseId AND
+                    session_id = $sessionId AND
+                    user_id = $userId";
+        $result = Database::query($sql);
+        $row = Database::fetch_array($result);
+
+        return (int) $row['count'];
+    }
+
+    /**
      * Get course list inside a session from a student.
      *
      * @param int $user_id   Student id

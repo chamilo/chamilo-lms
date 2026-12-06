@@ -220,10 +220,6 @@ if (!empty($details)) {
     }
 }
 
-// Database Table Definitions
-$tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-$tbl_stats_exercices = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-
 switch ($action) {
     case 'add_work_time':
         if (false === $workingTimeEdit) {
@@ -266,15 +262,7 @@ switch ($action) {
             $courseTimeSpent = Tracking::get_time_spent_on_the_course($studentId, $courseId, $sessionToExport);
             $timeSpentPerCourse[$courseId] = $courseTimeSpent;
             $timeSpent += $courseTimeSpent;
-            $sql = "SELECT DISTINCT count(course_access_id) as count
-                    FROM $table
-                    WHERE
-                        c_id = $courseId AND
-                        session_id = $sessionToExport AND
-                        user_id = $studentId";
-            $result = Database::query($sql);
-            $row = Database::fetch_array($result);
-            $numberVisits += $row['count'];
+            $numberVisits += Tracking::countCourseAccesses((int) $studentId, (int) $courseId, (int) $sessionToExport);
             $courseProgress = Tracking::get_avg_student_progress($studentId, $course['code'], [], api_get_session_entity($sessionToExport));
             $progressPerCourse[$courseId] = $courseProgress;
             $progress += $courseProgress;
@@ -737,30 +725,19 @@ if (!empty($sessions_coached_by_user)) {
     }
 }
 
-$sql = "SELECT c_id
-        FROM $tbl_course_user
-        WHERE
-            relation_type <> ".COURSE_RELATION_TYPE_RRHH." AND
-            user_id = ".$studentId;
-$rs = Database::query($sql);
-
-while ($row = Database::fetch_array($rs)) {
+foreach (CourseManager::getCourseIdsOfUserExceptHrm((int) $studentId) as $courseIdOfUser) {
     if ($drh_can_access_all_courses) {
-        $courses_in_session[0][] = $row['c_id'];
+        $courses_in_session[0][] = $courseIdOfUser;
     } else {
-        if (isset($courses[$row['c_id']])) {
-            $courses_in_session[0][] = $row['c_id'];
+        if (isset($courses[$courseIdOfUser])) {
+            $courses_in_session[0][] = $courseIdOfUser;
         }
     }
 }
 
 // Get the list of sessions where the user is subscribed as student
-$sql = 'SELECT session_id, c_id
-        FROM '.Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER).'
-        WHERE user_id='.$studentId;
-$rs = Database::query($sql);
 $tmp_sessions = [];
-while ($row = Database::fetch_assoc($rs)) {
+foreach (SessionManager::getCourseSubscriptionsOfUser((int) $studentId) as $row) {
     $tmp_sessions[] = $row['session_id'];
     if ($drh_can_access_all_courses) {
         if (in_array($row['session_id'], $tmp_sessions)) {
@@ -2111,19 +2088,13 @@ if (empty($details)) {
                 echo '</td>';
                 echo '<td>'.$count_attempts.'</td>';
                 echo '<td>';
-                $sessionCondition = api_get_session_condition($sessionId);
-                $sql = 'SELECT exe_id FROM '.$tbl_stats_exercices.'
-                        WHERE
-                            exe_exo_id = "'.$exercise_id.'" AND
-                            exe_user_id ="'.$studentId.'" AND
-                            c_id = '.$courseId.' AND
-                            status = ""
-                            '.$sessionCondition.'
-                        ORDER BY exe_date DESC
-                        LIMIT 1';
-                $result_last_attempt = Database::query($sql);
-                if (Database::num_rows($result_last_attempt) > 0) {
-                    $id_last_attempt = Database::result($result_last_attempt, 0, 0);
+                $id_last_attempt = ExerciseLib::getLastOpenAttemptId(
+                    (int) $exercise_id,
+                    (int) $studentId,
+                    (int) $courseId,
+                    (int) $sessionId
+                );
+                if (null !== $id_last_attempt) {
                     if ($count_attempts > 0) {
                         $qualifyLink = '';
                         if ($allowToQualify) {

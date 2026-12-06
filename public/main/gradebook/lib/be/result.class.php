@@ -25,6 +25,16 @@ class Result
     private $score;
 
     /**
+     * Deletes one attempt of a result (gradebook_view_result.php).
+     */
+    public static function deleteAttempt(int $resultId, int $attemptId): void
+    {
+        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT_ATTEMPT);
+        $sql = "DELETE FROM $table WHERE result_id = ".$resultId." AND id = $attemptId";
+        Database::query($sql);
+    }
+
+    /**
      * Result constructor.
      */
     public function __construct()

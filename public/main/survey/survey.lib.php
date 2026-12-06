@@ -2284,6 +2284,36 @@ class SurveyManager
     }
 
     /**
+     * Every answer given to a survey, as rows with the answering user (the identifier stored in the answer: a user id
+     * or an invitation code), the question id, the option id and the value, in saving order (the export by class of
+     * survey/survey_list.php). c_survey_answer has no course column: the course is the one of the survey.
+     *
+     * @return array<int, array{user: string, question_id: int, option_id: string, value: int}>
+     */
+    public static function getAnswerRowsOfSurvey(int $surveyId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('a.user AS user', 'IDENTITY(a.question) AS question_id', 'a.optionId AS option_id', 'a.value AS value')
+            ->from(CSurveyAnswer::class, 'a')
+            ->where('IDENTITY(a.survey) = :surveyId')
+            ->setParameter('surveyId', $surveyId)
+            ->orderBy('a.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(
+            static fn (array $row): array => [
+                'user' => (string) $row['user'],
+                'question_id' => (int) $row['question_id'],
+                'option_id' => (string) $row['option_id'],
+                'value' => (int) $row['value'],
+            ],
+            $rows
+        );
+    }
+
+    /**
      * Tells whether a survey is published in the given course (and session when given). c_survey has no course
      * column: its course is the resource link of its node. Every page taking a survey id from the request must
      * call this before reading or writing through the helpers, which do not scope by course.

@@ -111,7 +111,6 @@ if (isset($_POST['action']) && $_POST['action'] && isset($_POST['id']) && is_arr
 
             $table_survey_question = Database::get_course_table(TABLE_SURVEY_QUESTION);
             $table_survey_question_option = Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION);
-            $table_survey_answer = Database::get_course_table(TABLE_SURVEY_ANSWER);
 
             foreach ($_POST['id'] as $value) {
                 /** @var CSurvey $survey */
@@ -136,22 +135,13 @@ if (isset($_POST['action']) && $_POST['action'] && isset($_POST['id']) && is_arr
                 $surveyData['group_title'] = $groupTitle;
 
                 $firstUser = '';
-                $table = Database::get_course_table(TABLE_SURVEY_INVITATION);
-                $sql = "SELECT * FROM $table
-                        WHERE
-                            answered = 1 AND
-                            c_id = $course_id AND
-                            session_id = $sessionId AND
-                            survey_code = '".Database::escape_string($surveyData['code'])."'
-                        ";
-                $result = Database::query($sql);
                 $usersWithAnswers = [];
-                while ($row = Database::fetch_array($result)) {
-                    if (isset($usersWithAnswers[$row['user_id']])) {
+                foreach (SurveyManager::getInvitationsAnswered((string) $survey->getCode(), $course_id, $sessionId) as $invitation) {
+                    $invitedUser = $invitation->getUser();
+                    if (null === $invitedUser || isset($usersWithAnswers[$invitedUser->getId()])) {
                         continue;
                     }
-                    $userInfo = api_get_user_info($row['user_id']);
-                    $usersWithAnswers[$row['user_id']] = $userInfo;
+                    $usersWithAnswers[$invitedUser->getId()] = api_get_user_info($invitedUser->getId());
                 }
 
                 $sql = "SELECT
@@ -192,12 +182,9 @@ if (isset($_POST['action']) && $_POST['action'] && isset($_POST['id']) && is_arr
                     continue;
                 }
 
-                $sql = "SELECT * FROM $table_survey_answer
-                        WHERE c_id = $course_id AND survey_id = $surveyId ";
                 $userAnswers = [];
                 $all_answers = [];
-                $result = Database::query($sql);
-                while ($answers_of_user = Database::fetch_assoc($result)) {
+                foreach (SurveyManager::getAnswerRowsOfSurvey((int) $surveyId) as $answers_of_user) {
                     $userAnswers[$answers_of_user['user']][$surveyId][$answers_of_user['question_id']][] = $answers_of_user['option_id'];
                     $all_answers[$answers_of_user['user']][$answers_of_user['question_id']][] = $answers_of_user;
                 }

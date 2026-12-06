@@ -4377,7 +4377,7 @@ class CourseManager
         $params['document'] = '';
         $params['category'] = $course_info['categoryName'] ?? '';
         if (Course::CLOSED != $course_visibility &&
-            false === $is_coach && $allowUnsubscribe && '1' === $course_info['unsubscribe']) {
+            false === $is_coach && $allowUnsubscribe && $course_info['unsubscribe']) {
             $params['unregister_button'] =
                 CoursesAndSessionsCatalog::return_unregister_button(
                     ['code' => $course_info['code']],

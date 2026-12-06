@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\TrackEDownloads;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
@@ -4540,18 +4541,19 @@ class Tracking
     {
         $user_id = (int) $user_id;
         $sessionId = (int) $sessionId;
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-
-        $sql = "SELECT c.code
-                FROM $tbl_session_course_user sc
-                INNER JOIN $courseTable c ON (c.id = sc.c_id)
-                WHERE
-                    sc.user_id = $user_id AND
-                    sc.session_id = $sessionId";
-        $result = Database::query($sql);
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('c.code AS code')
+            ->from(SessionRelCourseRelUser::class, 'sc')
+            ->innerJoin('sc.course', 'c')
+            ->where('sc.user = :userId')
+            ->andWhere('sc.session = :sessionId')
+            ->orderBy('sc.id', 'ASC')
+            ->setParameter('userId', $user_id)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getArrayResult();
         $courses = [];
-        while ($row = Database::fetch_array($result)) {
+        foreach ($rows as $row) {
             $courses[$row['code']] = $row['code'];
         }
 

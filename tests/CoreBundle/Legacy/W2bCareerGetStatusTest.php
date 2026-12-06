@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Career;
+use Chamilo\CoreBundle\Entity\Career as CareerEntity;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -78,6 +79,15 @@ final class W2bCareerGetStatusTest extends AbstractApiTest
         $this->assertEquals(1, $career->get_status($active));
         $this->assertEquals(0, $career->get_status($archived));
         $this->assertEquals(1, $career->get_status((string) $active));
+    }
+
+    public function testTheStatusIsReadFromTheDatabaseEvenWhenTheEntityIsAlreadyLoaded(): void
+    {
+        $id = $this->career(1);
+        $this->getEntityManager()->find(CareerEntity::class, $id);
+        $this->conn()->executeStatement('UPDATE career SET status = 0 WHERE id = ?', [$id]);
+
+        $this->assertEquals(0, (new Career())->get_status($id));
     }
 
     public function testAnUnknownCareerGivesFalse(): void

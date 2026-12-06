@@ -686,17 +686,27 @@ export function useSidebarMenu() {
       }
     }
 
-    if (
-      isMenuTabEnabled("videoconference") &&
-      platformConfigStore.plugins?.bbb?.show_global_conference_link &&
-      platformConfigStore.plugins?.bbb?.listingURL
-    ) {
-      const conferenceItems = [
-        {
+    if (isMenuTabEnabled("videoconference")) {
+      const conferenceItems = []
+      const bbb = platformConfigStore.plugins?.bbb
+      const teams = platformConfigStore.plugins?.teams
+
+      if (bbb?.show_global_conference_link && bbb?.listingURL) {
+        conferenceItems.push({
           label: t("Conference Room"),
-          url: platformConfigStore.plugins.bbb.listingURL,
-        },
-      ]
+          url: bbb.listingURL,
+        })
+      }
+
+      if (teams?.enabled && (teams.personalEnabled || teams.globalEnabled)) {
+        conferenceItems.push({
+          label: t("Microsoft Teams"),
+          route: {
+            name: "TeamsHubList",
+            query: { scope: teams.personalEnabled ? "personal" : "global" },
+          },
+        })
+      }
 
       if (conferenceItems.length > 0) {
         items.push(

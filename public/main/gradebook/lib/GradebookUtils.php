@@ -8,6 +8,7 @@ use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\GradebookComment;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookLink;
+use Chamilo\CoreBundle\Entity\GradebookLinkevalLog;
 use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
@@ -296,16 +297,17 @@ class GradebookUtils
      */
     public static function countForumThreadLinks(int $resourceNodeId, int $courseId): int
     {
-        $tbl_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $sql_l = 'SELECT count(*) FROM '.$tbl_link.'
-                      WHERE
-                            ref_id='.$resourceNodeId.' AND
-                            c_id='.$courseId.' AND
-                            type = 5;';
-        $res_l = Database::query($sql_l);
-        $row = Database::fetch_row($res_l);
-
-        return (int) $row[0];
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.resourceNode) = :nodeId')
+            ->andWhere('IDENTITY(l.course) = :courseId')
+            ->andWhere('l.type = 5')
+            ->setParameter('nodeId', $resourceNodeId)
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
     }
 
     /**
@@ -313,42 +315,56 @@ class GradebookUtils
      */
     public static function setForumThreadQualification(int $threadId, float $weight, string $title): void
     {
-        $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-        $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                            thread_qualify_max= "'.$weight.'",
-                            thread_weight= "'.$weight.'",
-                            thread_title_qualify = "'.Database::escape_string($title).'"
-						WHERE iid ='.$threadId;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadQualifyMax', ':weight')
+            ->set('t.threadWeight', ':weight')
+            ->set('t.threadTitleQualify', ':title')
+            ->where('t.iid = :threadId')
+            ->setParameter('weight', $weight)
+            ->setParameter('title', $title)
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
-     * Rows of the history of an evaluation or of a link, oldest first as stored: title, description, weight, visible,
-     * type, created_at, then the id of the user who changed it ($type 'evaluation') or his username ($type 'link').
-     * Rows whose author no longer exists are not listed.
+     * Rows of the history of an evaluation or of a link: title, description, weight, visible, type, created_at,
+     * then the id of the user who changed it ($type 'evaluation') or his username ($type 'link').
+     * Rows without author are not listed.
      *
      * @return array<int, array<int, mixed>>
      */
     public static function getLinkEvalLogRows(int $linkEvalId, string $type): array
     {
-        $t_linkeval_log = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINKEVAL_LOG);
-        $t_user = Database::get_main_table(TABLE_MAIN_USER);
-        $last = 'link' === $type ? 'us.username' : 'us.id as user_id';
-        $sql = "SELECT le.title,le.description,le.weight,le.visible,le.type,le.created_at, $last
-        FROM $t_linkeval_log le
-        INNER JOIN $t_user us
-        ON le.user_id_log = us.id
-        WHERE
-            le.id_linkeval_log=".$linkEvalId." AND
-            le.type = '".('link' === $type ? 'link' : 'evaluation')."'
-        ";
-        $result = Database::query($sql);
-        $rows = [];
-        while ($row = Database::fetch_row($result)) {
-            $rows[] = $row;
-        }
+        $type = 'link' === $type ? 'link' : 'evaluation';
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('le.title', 'le.description', 'le.weight', 'le.visible', 'le.type', 'le.createdAt')
+            ->addSelect('link' === $type ? 'us.username AS author' : 'us.id AS author')
+            ->from(GradebookLinkevalLog::class, 'le')
+            ->innerJoin('le.user', 'us')
+            ->where('le.idLinkevalLog = :id')
+            ->andWhere('le.type = :type')
+            ->setParameter('id', $linkEvalId)
+            ->setParameter('type', $type)
+            ->orderBy('le.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        return $rows;
+        return array_map(
+            static fn (array $row): array => [
+                $row['title'],
+                $row['description'],
+                $row['weight'],
+                null === $row['visible'] ? null : (int) $row['visible'],
+                $row['type'],
+                $row['createdAt']->format('Y-m-d H:i:s'),
+                $row['author'],
+            ],
+            $rows
+        );
     }
 
     /**

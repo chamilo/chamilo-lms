@@ -273,6 +273,20 @@ final class JustificationPluginCharacterizationTest extends PluginCharacterizati
         $this->assertSame('2032-01-02', $this->plugin->getUserJustification($row)['date_validity']);
     }
 
+    public function testAnInvalidDateLeavesTheRowUnchanged(): void
+    {
+        $user = $this->rawUser('ju_sv');
+        $doc = $this->document('sv', 'JU_SV');
+        $row = $this->justification($user, $doc, 'user_'.$user.'/a.pdf', '2026-12-31');
+
+        // The SQL UPDATE failed on strict MySQL with an error page; no row is touched now and nothing breaks.
+        $this->plugin->setUserJustificationDate($row, 'not a date');
+        $this->plugin->setUserJustificationDate($row, '');
+        $this->plugin->setUserJustificationDate($row, '2031-02-31');
+
+        $this->assertSame('2026-12-31', $this->plugin->getUserJustification($row)['date_validity']);
+    }
+
     public function testAUserRowIsDeletedOnlyForItsOwner(): void
     {
         $user = $this->rawUser('ju_dr');

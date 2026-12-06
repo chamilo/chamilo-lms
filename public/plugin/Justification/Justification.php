@@ -305,13 +305,24 @@ class Justification extends Plugin
      */
     public function setUserJustificationDate(int $id, string $date, ?int $userId = null): void
     {
-        $date = Database::escape_string($date);
-        $sql = "UPDATE ".self::TABLE_DOCUMENT_REL_USER." SET date_validity = '$date'
-                    WHERE id = $id";
-        if (null !== $userId) {
-            $sql .= ' AND user_id = '.$userId;
+        $dayText = substr(trim($date), 0, 10);
+        $day = DateTime::createFromFormat('!Y-m-d', $dayText);
+        if (false === $day || $day->format('Y-m-d') !== $dayText) {
+            return;
         }
-        Database::query($sql);
+
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->update(JustificationDocumentRelUsers::class, 'j')
+            ->set('j.dateValidity', ':date')
+            ->where('j.id = :id')
+            ->setParameter('date', $day, Types::DATE_MUTABLE)
+            ->setParameter('id', $id)
+        ;
+        if (null !== $userId) {
+            $qb->andWhere('IDENTITY(j.user) = :userId')
+                ->setParameter('userId', $userId);
+        }
+        $qb->getQuery()->execute();
     }
 
     /**
@@ -319,9 +330,14 @@ class Justification extends Plugin
      */
     public function deleteUserJustificationRowOfUser(int $id, int $userId): void
     {
-        $sql = "DELETE FROM ".self::TABLE_DOCUMENT_REL_USER."
-                    WHERE id = $id AND user_id = ".$userId;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(JustificationDocumentRelUsers::class, 'j')
+            ->where('j.id = :id')
+            ->andWhere('IDENTITY(j.user) = :userId')
+            ->setParameter('id', $id)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->execute();
     }
 
     public function deleteUserJustification(int $id): bool

@@ -2355,6 +2355,28 @@ class learnpath
     }
 
     /**
+     * Tells whether at least one item of the learning path has an audio file (audio player of lp_view.php).
+     */
+    public static function hasAudioItem(int $lpId): bool
+    {
+        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
+        // Getting all the information about the item.
+        $sql = "SELECT audio FROM $tbl_lp_item
+        WHERE lp_id = ".$lpId;
+        $res_media = Database::query($sql);
+
+        if (Database::num_rows($res_media) > 0) {
+            while ($row_media = Database::fetch_array($res_media)) {
+                if (!empty($row_media['audio'])) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Return the objectives of an item view as the rows the SCORM API initialization script sends to the browser:
      * [objective_id, status, score_raw, score_max, score_min], in creation order.
      *

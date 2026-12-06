@@ -1428,34 +1428,21 @@ if ($form->validate()) {
 
     if ($userId) {
         // Storing the extended profile
-        $store_extended = false;
-        $sql = "UPDATE ".Database::get_main_table(TABLE_MAIN_USER)." SET ";
-
-        if ('true' == api_get_setting('extended_profile') && 'true' == api_get_setting('extendedprofile_registration', 'mycomptetences')) {
-            $sql_set[] = "competences = '".Database::escape_string($values['competences'])."'";
-            $store_extended = true;
+        $extendedProfileFields = [];
+        if ('true' == api_get_setting('extended_profile')) {
+            $extendedProfileSettings = [
+                'mycomptetences' => 'competences',
+                'mydiplomas' => 'diplomas',
+                'myteach' => 'teach',
+                'mypersonalopenarea' => 'openarea',
+            ];
+            foreach ($extendedProfileSettings as $settingName => $fieldName) {
+                if ('true' == api_get_setting('extendedprofile_registration', $settingName)) {
+                    $extendedProfileFields[$fieldName] = $values[$fieldName];
+                }
+            }
         }
-
-        if ('true' == api_get_setting('extended_profile') && 'true' == api_get_setting('extendedprofile_registration', 'mydiplomas')) {
-            $sql_set[] = "diplomas = '".Database::escape_string($values['diplomas'])."'";
-            $store_extended = true;
-        }
-
-        if ('true' == api_get_setting('extended_profile') && 'true' == api_get_setting('extendedprofile_registration', 'myteach')) {
-            $sql_set[] = "teach = '".Database::escape_string($values['teach'])."'";
-            $store_extended = true;
-        }
-
-        if ('true' == api_get_setting('extended_profile') && 'true' == api_get_setting('extendedprofile_registration', 'mypersonalopenarea')) {
-            $sql_set[] = "openarea = '".Database::escape_string($values['openarea'])."'";
-            $store_extended = true;
-        }
-
-        if ($store_extended) {
-            $sql .= implode(',', $sql_set);
-            $sql .= " WHERE user_id = ".intval($userId)."";
-            Database::query($sql);
-        }
+        UserManager::saveExtendedProfileFields((int) $userId, $extendedProfileFields);
 
         // Saving user to Session if it was set
         if (!empty($sessionToRedirect) && !$sessionPremiumChecker) {

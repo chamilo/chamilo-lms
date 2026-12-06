@@ -1099,6 +1099,33 @@ class UserManager
     }
 
     /**
+     * Store the "extended profile" text fields (competences, diplomas, teach, openarea) of a user, as the
+     * registration form does. Unknown keys are ignored. Returns false when nothing was stored.
+     *
+     * @param array<string, mixed> $fields
+     */
+    public static function saveExtendedProfileFields(int $userId, array $fields): bool
+    {
+        $allowed = ['competences', 'diplomas', 'teach', 'openarea'];
+        $fields = array_intersect_key($fields, array_flip($allowed));
+        if ($userId <= 0 || empty($fields)) {
+            return false;
+        }
+
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->where('u.id = :id')
+            ->setParameter('id', $userId)
+        ;
+        foreach ($fields as $name => $value) {
+            $qb->set('u.'.$name, ':'.$name)->setParameter($name, (string) $value);
+        }
+        $qb->getQuery()->execute();
+
+        return true;
+    }
+
+    /**
      * Deletes a user from the system or marks the user as deleted based on the $destroy flag.
      * If $destroy is false, the user is only marked as deleted (e.g., active = -1) but not actually removed from the database.
      * This allows for the possibility of restoring the user at a later time. If $destroy is true, the user and all their relations

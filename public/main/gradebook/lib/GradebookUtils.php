@@ -242,6 +242,33 @@ class GradebookUtils
     }
 
     /**
+     * Clears the qualification kept in a forum thread when its gradebook link is deleted (gradebook/index.php).
+     */
+    public static function resetForumThreadQualification(int $threadId): void
+    {
+        $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
+        $sql = 'UPDATE '.$tbl_forum_thread.' SET
+                            thread_qualify_max = 0,
+                            thread_weight = 0,
+                            thread_title_qualify = ""
+                        WHERE iid = '.$threadId;
+        Database::query($sql);
+    }
+
+    /**
+     * Clears the qualification kept in an attendance sheet when its gradebook link is deleted (gradebook/index.php).
+     */
+    public static function resetAttendanceQualification(int $attendanceId): void
+    {
+        $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
+        $sql = 'UPDATE '.$tbl_attendance.' SET
+                            attendance_weight = 0,
+                            attendance_qualify_title = ""
+                        WHERE iid = '.$attendanceId;
+        Database::query($sql);
+    }
+
+    /**
      * Tells whether a gradebook category (root or sub-category) belongs to the given course.
      * Every page that takes a category id from the request must check this before reading
      * or writing through Category::load()/save()/delete_all()/move_to_cat()...

@@ -4,6 +4,9 @@ const endpoint = (cid) => `/ai/course/${Number(cid)}/student-success`
 const params = (cid, sid) => ({ cid: Number(cid), sid: Number(sid || 0) })
 
 export default {
+  entryStatus(cid, sid, studentView = false) {
+    return baseService.get(`${endpoint(cid)}/entry-status`, { ...params(cid, sid), studentView: studentView ? 1 : 0 })
+  },
   status(cid, sid) {
     return baseService.get(`${endpoint(cid)}/me/status`, params(cid, sid))
   },

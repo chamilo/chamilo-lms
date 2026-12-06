@@ -68,6 +68,23 @@ final class StudentSuccessLearnerController extends AbstractController
         private readonly AiChatCompletionClientInterface $client,
     ) {}
 
+    #[Route('/entry-status', name: 'chamilo_core_learner_coach_entry_status', methods: ['GET'])]
+    public function entryStatus(Request $request, int $courseId): JsonResponse
+    {
+        [$course, $session, $user] = $this->courseContext($request, $courseId);
+        $teacher = !$request->query->getBoolean('studentView') && $this->canTeach($user, $course, $session);
+
+        if ((!$teacher && !$this->student($user, $course, $session)) || !$this->enabled($courseId)) {
+            return $this->privateJson(['enabled' => false]);
+        }
+
+        return $this->privateJson([
+            'enabled' => true,
+            'teacher' => $teacher,
+            'courseAnalysisAvailable' => $this->storage->hasCourseAnalysis($course, $session),
+        ]);
+    }
+
     #[Route('/me/status', name: 'chamilo_core_learner_coach_status', methods: ['GET'])]
     public function status(Request $request, int $courseId): JsonResponse
     {
@@ -290,6 +307,25 @@ final class StudentSuccessLearnerController extends AbstractController
 
     private function context(Request $request, int $courseId, bool $teacher = false): array
     {
+        [$course, $session, $user, $context] = $this->courseContext($request, $courseId, $teacher);
+        if ($teacher) {
+            if (!$this->canTeach($user, $course, $session)) {
+                throw new AccessDeniedHttpException('Teacher access is required.');
+            }
+        } elseif (!$this->student($user, $course, $session)) {
+            throw new AccessDeniedHttpException('Learner access is required.');
+        }
+
+        return [$course, $session, $user, $context];
+    }
+
+    /**
+     * Shared portal, course and session authorization for discovery and protected operations.
+     *
+     * @return array{Course, ?Session, User, array{user: int, course: int, session: int, url: int}}
+     */
+    private function courseContext(Request $request, int $courseId, bool $teacher = false): array
+    {
         if ((!$teacher && ($request->query->has('userId') || $request->getPayload()->has('userId'))) || $request->query->has('id_session') || $request->query->has('session_id') || ($request->query->has('cid') && $request->query->getInt('cid') !== $courseId)) {
             throw new BadRequestHttpException('Invalid learner context.');
         }
@@ -316,19 +352,16 @@ final class StudentSuccessLearnerController extends AbstractController
         if (null !== $session) {
             $this->denyAccessUnlessGranted(SessionVoter::VIEW, $session);
         }
-        if ($teacher) {
-            $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
-            if (!$this->isGranted('ROLE_ADMIN') && (null === $session ? !$this->isGranted(CourseVoter::EDIT, $course) : !$session->hasUserAsGeneralCoach($user) && !$session->hasCourseCoachInCourse($user, $course))) {
-                throw new AccessDeniedHttpException('Teacher access is required.');
-            }
-        } else {
-            $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
-            if (!$this->student($user, $course, $session)) {
-                throw new AccessDeniedHttpException('Learner access is required.');
-            }
-        }
+        $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
 
         return [$course, $session, $user, ['user' => (int) $user->getId(), 'course' => $courseId, 'session' => $sid, 'url' => $url]];
+    }
+
+    private function canTeach(User $user, Course $course, ?Session $session): bool
+    {
+        return $this->isGranted('ROLE_ADMIN') || (null === $session
+            ? $this->isGranted(CourseVoter::EDIT, $course)
+            : $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
     }
 
     private function student(User $user, Course $course, ?Session $session): bool

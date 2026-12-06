@@ -4,6 +4,7 @@
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookResult;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use ChamiloSession as Session;
 
@@ -729,25 +730,30 @@ class Evaluation implements GradebookItem
      */
     public function get_not_subscribed_students($first_letter_user = '')
     {
-        // BROKEN today (left raw on purpose): the user table has no user_id column, the query fails with
-        // "Unknown column 'user_id'". Callers: gradebook_add_user.php and fe/evalform.class.php.
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
+        $em = Container::getEntityManager();
+        $subscribed = $em->createQueryBuilder()
+            ->select('IDENTITY(r.user)')
+            ->from(GradebookResult::class, 'r')
+            ->where('IDENTITY(r.evaluation) = :evaluationId')
+            ->getDQL()
+        ;
+        $rows = $em->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username')
+            ->from(User::class, 'u')
+            ->where('u.lastname LIKE :letter')
+            ->andWhere('u.status = :status')
+            ->andWhere('u.id NOT IN ('.$subscribed.')')
+            ->setParameter('letter', addcslashes($first_letter_user, '%_\\').'%')
+            ->setParameter('status', STUDENT)
+            ->setParameter('evaluationId', (int) $this->get_id())
+            ->orderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        $sql = "SELECT user_id,lastname,firstname,username
-                FROM $tbl_user
-                WHERE
-                    lastname LIKE '".Database::escape_string($first_letter_user)."%' AND
-                    status = ".STUDENT." AND user_id NOT IN (
-                        SELECT user_id FROM $table
-                        WHERE evaluation_id = ".$this->get_id()."
-                    )
-                ORDER BY lastname";
-
-        $result = Database::query($sql);
-        $users = Database::store_result($result);
-
-        return $users;
+        // Callers read the columns by position (id, lastname, firstname, username).
+        return array_map(static fn (array $row): array => array_merge(array_values($row), $row), $rows);
     }
 
     /**

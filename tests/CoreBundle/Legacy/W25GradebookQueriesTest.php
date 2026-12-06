@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
+use Evaluation;
 use Gradebook;
 use GradebookUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -177,8 +178,22 @@ final class W25GradebookQueriesTest extends AbstractApiTest
         $this->assertFalse(Gradebook::is_active($courseId), 'a session link does not count for a base tool');
         $this->resourceLink($node, $courseId, 2, ['user_id' => 1]);
         $this->assertFalse(Gradebook::is_active($courseId), 'a link for one user does not count');
+        $groupId = (int) $this->createGroup('w25gl-group', $course)->getIid();
+        $this->resourceLink($node, $courseId, 2, ['group_id' => $groupId]);
+        $this->assertFalse(Gradebook::is_active($courseId), 'a link for one group does not count');
+        $userGroupId = (int) $this->createUserGroup('w25gl-usergroup')->getId();
+        $this->resourceLink($node, $courseId, 2, ['usergroup_id' => $userGroupId]);
+        $this->assertFalse(Gradebook::is_active($courseId), 'a link for one class does not count');
+        $filters = $this->getEntityManager()->getFilters();
+        $softDelete = $filters->isEnabled('softdeleteable');
+        if ($softDelete) {
+            $filters->disable('softdeleteable');
+        }
         $this->resourceLink($node, $courseId, 2, ['deleted_at' => '2020-02-02 00:00:00']);
-        $this->assertFalse(Gradebook::is_active($courseId), 'a deleted link does not count');
+        $this->assertFalse(Gradebook::is_active($courseId), 'a deleted link does not count, even without the Doctrine filter');
+        if ($softDelete) {
+            $filters->enable('softdeleteable');
+        }
         $this->resourceLink($node, $courseId, 1);
         $this->assertFalse(Gradebook::is_active($courseId), 'the latest course wide link wins: visibility 1');
         $this->resourceLink($node, $courseId, 2);
@@ -244,5 +259,49 @@ final class W25GradebookQueriesTest extends AbstractApiTest
         $this->assertEquals($skills['w25 skill b'], $byName['w25 skill b']);
         $this->assertEquals($skills['w25 skill a'], $byName['w25 skill a']);
         $this->assertSame([], (new Gradebook())->getSkillsByGradebook($gb + 987654));
+    }
+
+    public function testStudentsWithoutResultInTheEvaluationAreListedByLastname(): void
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        $mk = function (string $username, string $last, int $status): int {
+            $user = $this->createUser($username);
+            $this->getEntityManager()->flush();
+            $this->getEntityManager()->getConnection()->update(
+                'user',
+                ['lastname' => $last, 'firstname' => 'F-'.$username, 'status' => $status],
+                ['id' => $user->getId()]
+            );
+
+            return (int) $user->getId();
+        };
+        $zed = $mk('w25ns-zed', 'Zzw25', 5);
+        $abe = $mk('w25ns-abe', 'Zzw25', 5);
+        $graded = $mk('w25ns-graded', 'Zzw25graded', 5);
+        $teacher = $mk('w25ns-teacher', 'Zzw25teacher', 1);
+        $other = $mk('w25ns-other-eval', 'Zzw25other', 5);
+        $conn->insert('gradebook_evaluation', ['title' => 'w25 eval', 'created_at' => '2020-01-01 00:00:00', 'weight' => 1, 'max' => 10, 'visible' => 1, 'type' => '', 'locked' => 0]);
+        $evalId = (int) $conn->lastInsertId();
+        $conn->insert('gradebook_evaluation', ['title' => 'w25 eval 2', 'created_at' => '2020-01-01 00:00:00', 'weight' => 1, 'max' => 10, 'visible' => 1, 'type' => '', 'locked' => 0]);
+        $otherEval = (int) $conn->lastInsertId();
+        $conn->insert('gradebook_result', ['evaluation_id' => $evalId, 'user_id' => $graded, 'created_at' => '2020-01-01 00:00:00']);
+        $conn->insert('gradebook_result', ['evaluation_id' => $otherEval, 'user_id' => $other, 'created_at' => '2020-01-01 00:00:00']);
+        $this->getEntityManager()->clear();
+
+        $evaluation = new Evaluation();
+        $evaluation->set_id($evalId);
+        $rows = $evaluation->get_not_subscribed_students('Zzw25');
+
+        $ids = array_column($rows, 0);
+        $this->assertSame([$zed, $abe, $other], array_map('intval', $ids), 'by lastname, ties by id');
+        $this->assertNotContains($graded, array_map('intval', $ids), 'a student with a result is not listed');
+        $this->assertNotContains($teacher, array_map('intval', $ids), 'a teacher is not a student');
+        $this->assertContains($other, array_map('intval', $ids), 'a result in another evaluation does not count');
+        $this->assertSame('Zzw25', $rows[0][1]);
+        $this->assertSame('F-w25ns-zed', $rows[0][2]);
+        $this->assertSame($rows[0]['username'], $rows[0][3]);
+        $this->assertSame($rows[0]['user_id'], $rows[0][0]);
+        $this->assertSame([], $evaluation->get_not_subscribed_students('Qqqnone'));
+        $this->assertSame([], $evaluation->get_not_subscribed_students('Zzw25_'), 'LIKE wildcards of the letter are literal');
     }
 }

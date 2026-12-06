@@ -57,6 +57,7 @@
         "public/main/inc/lib/webservices/Rest.php",
         "public/main/inc/lib/webservices/RestResponse.php",
         "public/main/inc/lib/webservices/WebService.class.php",
+        "public/main/lp/ScormExport.php",
         "public/main/lp/aicc.class.php",
         "public/main/lp/aiccBlock.class.php",
         "public/main/lp/aiccItem.class.php",

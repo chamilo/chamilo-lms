@@ -242,6 +242,20 @@ class GradebookUtils
     }
 
     /**
+     * Name of the resource (test, assignment, lesson, forum thread, attendance, survey) a gradebook link points to,
+     * as listed by gradebook_edit_all.php. Empty when the link does not exist.
+     */
+    public static function getLinkResourceName(int $linkId): string
+    {
+        $links = LinkFactory::load($linkId);
+        if (empty($links)) {
+            return '';
+        }
+
+        return (string) $links[0]->get_name();
+    }
+
+    /**
      * Weight of a gradebook link, null when the link does not exist (survey edition form, survey/create_new_survey.php).
      */
     public static function getLinkWeight(int $linkId): ?float

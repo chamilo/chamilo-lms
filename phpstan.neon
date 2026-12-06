@@ -20,7 +20,6 @@ parameters:
 	excludes_analyse:
 		- public/main/admin/index.php
 		- public/main/admin/settings.php
-		- public/main/admin/user_move_stats.php
 		- public/main/admin/settings.lib.php
 		- public/main/admin/user_update_import.php
 		- public/main/admin/teachers_time_by_session_report.php

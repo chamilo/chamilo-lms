@@ -617,23 +617,6 @@ class Agenda
                         $this->storeAgendaEventAsAnnouncement($event, $usersToSend);
                     }
 
-                    // Add attachment.
-                    if (isset($attachmentArray) && !empty($attachmentArray)) {
-                        $counter = 0;
-                        foreach ($attachmentArray as $attachmentItem) {
-                            if (isset($attachmentItem['id'])) {
-                                $this->updateAttachment(
-                                    $attachmentItem['id'],
-                                    $id,
-                                    $attachmentItem,
-                                    $attachmentCommentList[$counter],
-                                    $this->course
-                                );
-                                $counter++;
-                            }
-                        }
-                    }
-
                     return true;
                 }
 
@@ -737,44 +720,6 @@ class Agenda
     }
 
     /**
-     * Show a list with all the attachments according to the post's id.
-     *
-     * @param int   $attachmentId
-     * @param int   $eventId
-     * @param array $courseInfo
-     *
-     * @return array with the post info
-     *
-     * @deprecated only called by updateAttachment() (no caller passes attachments); selects c_id/path columns that c_calendar_event_attachment no longer has.
-     */
-    public function getAttachment($attachmentId, $eventId, $courseInfo)
-    {
-        if (empty($courseInfo) || empty($attachmentId) || empty($eventId)) {
-            return [];
-        }
-
-        $tableAttachment = Database::get_course_table(TABLE_AGENDA_ATTACHMENT);
-        $courseId = (int) $courseInfo['real_id'];
-        $eventId = (int) $eventId;
-        $attachmentId = (int) $attachmentId;
-
-        $row = [];
-        $sql = "SELECT iid, path, filename, comment
-                FROM $tableAttachment
-                WHERE
-                    c_id = $courseId AND
-                    agenda_id = $eventId AND
-                    iid = $attachmentId
-                ";
-        $result = Database::query($sql);
-        if (0 != Database::num_rows($result)) {
-            $row = Database::fetch_assoc($result);
-        }
-
-        return $row;
-    }
-
-    /**
      * Add an attachment file into agenda.
      *
      * @param CCalendarEvent $event
@@ -820,31 +765,6 @@ class Agenda
             $em->persist($attachment);
             $em->flush();
         }
-    }
-
-    /**
-     * @param int    $attachmentId
-     * @param int    $eventId
-     * @param array  $fileUserUpload
-     * @param string $comment
-     * @param array  $courseInfo
-     */
-    public function updateAttachment(
-        $attachmentId,
-        $eventId,
-        $fileUserUpload,
-        $comment,
-        $courseInfo
-    ) {
-        $attachment = $this->getAttachment(
-            $attachmentId,
-            $eventId,
-            $courseInfo
-        );
-        if (!empty($attachment)) {
-            $this->deleteAttachmentFile($attachmentId);
-        }
-        $this->addAttachment($eventId, $fileUserUpload, $comment, $courseInfo);
     }
 
     /**

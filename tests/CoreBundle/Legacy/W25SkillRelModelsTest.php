@@ -53,7 +53,7 @@ final class W25SkillRelModelsTest extends AbstractApiTest
 
         $conn = $this->getEntityManager()->getConnection();
         $url = (int) $this->getAccessUrl()->getId();
-        foreach (['root' => 'Root', 'mid' => 'Mid', 'leafB' => 'Beta', 'leafA' => 'Alpha', 'leafC' => 'Gamma', 'lone' => 'Lone', 'other' => 'Aaa other'] as $key => $title) {
+        foreach (['root' => 'Root', 'mid' => 'Mid', 'leafB' => 'Beta', 'leafA' => 'Alpha', 'leafC' => 'Gamma', 'lone' => 'Lone', 'other' => 'Aaa other', 'tie1' => 'Same', 'tie2' => 'Same'] as $key => $title) {
             $conn->insert('skill', ['title' => $title, 'short_code' => $key, 'description' => '', 'access_url_id' => $url, 'icon' => '', 'status' => 1, 'acquirable' => 1, 'updated_at' => '2020-01-01 00:00:00']);
             $this->s[$key] = (int) $conn->lastInsertId();
         }
@@ -64,7 +64,10 @@ final class W25SkillRelModelsTest extends AbstractApiTest
         // Its relation row id is the id of the skill 'other' (titled "Aaa other"), so it sorts first, and then leafC is
         // a second row of leafC under a different parent.
         $this->rel['leafC'] = $this->relation($conn, $this->s['leafC'], $this->s['mid'], $this->s['other']);
-        $this->relation($conn, $this->s['leafC'], $this->s['root'], null);
+        $this->relation($conn, $this->s['leafC'], $this->s['root'], 900000000 + $this->s['leafC']);
+        // Two children of 'lone' with the same title: the relation row id breaks the tie.
+        $this->relation($conn, $this->s['tie1'], $this->s['lone'], $this->s['tie1']);
+        $this->relation($conn, $this->s['tie2'], $this->s['lone'], $this->s['tie2']);
         // A root skill with no parent row at all, and a skill whose parent is NULL.
         $this->relation($conn, $this->s['root'], null, $this->s['root']);
 
@@ -74,6 +77,8 @@ final class W25SkillRelModelsTest extends AbstractApiTest
         $this->profileB = (int) $conn->lastInsertId();
         $conn->insert('skill_profile', ['title' => 'Profile empty', 'description' => 'dE']);
         $this->profileEmpty = (int) $conn->lastInsertId();
+        // A relation row whose profile is NULL belongs to no profile.
+        $conn->insert('skill_rel_profile', ['skill_id' => $this->s['lone'], 'profile_id' => null]);
         $conn->insert('skill_rel_profile', ['skill_id' => $this->s['leafA'], 'profile_id' => $this->profileA]);
         $conn->insert('skill_rel_profile', ['skill_id' => $this->s['leafB'], 'profile_id' => $this->profileA]);
         $conn->insert('skill_rel_profile', ['skill_id' => $this->s['leafB'], 'profile_id' => $this->profileB]);
@@ -81,7 +86,7 @@ final class W25SkillRelModelsTest extends AbstractApiTest
 
     private function relation($conn, int $skill, ?int $parent, ?int $id): int
     {
-        $data = ['skill_id' => $skill, 'parent_id' => $parent, 'relation_type' => 0, 'level' => 3];
+        $data = ['skill_id' => $skill, 'parent_id' => $parent, 'relation_type' => 7, 'level' => 3];
         if (null !== $id) {
             $existing = (int) $conn->fetchOne('SELECT COUNT(*) FROM skill_rel_skill WHERE id = ?', [$id]);
             if (0 === $existing) {
@@ -102,6 +107,7 @@ final class W25SkillRelModelsTest extends AbstractApiTest
         self::assertCount(3, $parents);
         self::assertSame(['id', 'skill_id', 'parent_id', 'relation_type', 'level'], array_keys($parents[2]));
         self::assertSame(3, (int) $parents[2]['level']);
+        self::assertSame(7, (int) $parents[2]['relation_type']);
         self::assertSame($this->s['mid'], (int) $parents[2]['parent_id']);
 
         $noChild = $model->getSkillParents($this->s['leafA'], false);
@@ -158,7 +164,9 @@ final class W25SkillRelModelsTest extends AbstractApiTest
         // Only the rows whose id is a skill id are returned: the second leafC row (under root) has no skill with its id.
         $underRoot = $model->getChildren($this->s['root']);
         self::assertSame([$this->s['mid']], array_map(static fn (array $r): int => (int) $r['skill_id'], $underRoot));
-        self::assertSame([], $model->getChildren($this->s['lone']));
+        self::assertSame(7, (int) $children[0]['relation_type']);
+        self::assertSame([$this->s['tie1'], $this->s['tie2']], array_map(static fn (array $r): int => (int) $r['skill_id'], $model->getChildren($this->s['lone'])));
+        self::assertSame([], $model->getChildren($this->s['tie1']));
         self::assertSame([], $model->getChildren(0));
     }
 
@@ -177,15 +185,15 @@ final class W25SkillRelModelsTest extends AbstractApiTest
         self::assertFalse($model->getProfileInfo(0));
     }
 
-    public function testGetProfilesListsOneRowPerSkillOfProfile(): void
+    public function testGetProfilesListsOneRowPerSkillOfProfileInRelationOrder(): void
     {
         $model = new SkillProfileModel();
         $rows = $model->getProfiles();
         $mine = array_values(array_filter($rows, fn (array $r): bool => \in_array((int) $r['profile_id'], [$this->profileA, $this->profileB, $this->profileEmpty], true)));
-        usort($mine, static fn (array $a, array $b): int => [$a['profile_id'], $a['skill_id']] <=> [$b['profile_id'], $b['skill_id']]);
         self::assertCount(3, $mine);
+        self::assertCount(0, array_filter($rows, static fn (array $r): bool => null === $r['profile_id']));
         self::assertSame(
-            [[$this->profileA, $this->s['leafB'], 'Profile A'], [$this->profileA, $this->s['leafA'], 'Profile A'], [$this->profileB, $this->s['leafB'], 'Profile B']],
+            [[$this->profileA, $this->s['leafA'], 'Profile A'], [$this->profileA, $this->s['leafB'], 'Profile A'], [$this->profileB, $this->s['leafB'], 'Profile B']],
             array_map(static fn (array $r): array => [(int) $r['profile_id'], (int) $r['skill_id'], $r['title']], $mine)
         );
         self::assertSame('dB', $mine[2]['description']);

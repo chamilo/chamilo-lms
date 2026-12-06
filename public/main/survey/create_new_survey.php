@@ -95,7 +95,6 @@ $repo = Container::getSurveyRepository();
 
 $_course = api_get_course_info();
 $this_section = SECTION_COURSES;
-$table_gradebook_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
 
 /** @todo this has to be moved to a more appropriate place (after the display_header of the code) */
 // If user is not teacher or if he's a coach trying to access an element out of his session
@@ -164,12 +163,10 @@ if ('edit' === $action && isset($survey_id) && is_numeric($survey_id)) {
         $gradebook_link_id = $link_info['id'];
         $defaults['category_id'] = $link_info['category_id'];
         $gradebook_link_id = (int) $gradebook_link_id;
-        $sql = "SELECT weight FROM $table_gradebook_link WHERE id = $gradebook_link_id";
-        $result = Database::query($sql);
-        $gradeBookData = Database::fetch_array($result);
-        if ($gradeBookData) {
+        $linkWeight = GradebookUtils::getLinkWeight($gradebook_link_id);
+        if (null !== $linkWeight) {
             $defaults['survey_qualify_gradebook'] = $gradebook_link_id;
-            $defaults['survey_weight'] = number_format($gradeBookData['weight'], 2, '.', '');
+            $defaults['survey_weight'] = number_format($linkWeight, 2, '.', '');
         }
     }
 } else {

@@ -242,6 +242,22 @@ class GradebookUtils
     }
 
     /**
+     * Weight of a gradebook link, null when the link does not exist (survey edition form, survey/create_new_survey.php).
+     */
+    public static function getLinkWeight(int $linkId): ?float
+    {
+        $table_gradebook_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
+        $sql = "SELECT weight FROM $table_gradebook_link WHERE id = $linkId";
+        $result = Database::query($sql);
+        $gradeBookData = Database::fetch_array($result);
+        if ($gradeBookData) {
+            return (float) $gradeBookData['weight'];
+        }
+
+        return null;
+    }
+
+    /**
      * Clears the qualification kept in a forum thread when its gradebook link is deleted (gradebook/index.php).
      */
     public static function resetForumThreadQualification(int $threadId): void

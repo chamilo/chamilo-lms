@@ -34,7 +34,7 @@ use Throwable;
 
 final class DemoCoursesFixtures extends Fixture implements FixtureGroupInterface, DependentFixtureInterface
 {
-    private const array DEMO_COURSES = [
+    public const array DEMO_COURSES = [
         [
             'title' => 'AI Act',
             'code' => 'AIACT',

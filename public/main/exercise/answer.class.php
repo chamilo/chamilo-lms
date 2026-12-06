@@ -1055,4 +1055,89 @@ class Answer
             ->execute();
     }
 
+
+    /**
+     * Options (iid, answer) of a question, in display order, read straight from the table
+     * (multiple_answer_dropdown_admin.php).
+     *
+     * @return array<int, array{iid: string, answer: string}>
+     */
+    public static function getAnswerOptionRows(int $questionId): array
+    {
+        $tblQuizAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
+        $sql = "SELECT iid, answer
+        FROM $tblQuizAnswer
+        WHERE question_id = {$questionId}
+        ORDER BY position ASC";
+        $res = Database::query($sql);
+        $rows = [];
+        while ($row = Database::fetch_array($res)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Correct options (iid, answer, ponderation) of a question, in display order, read straight from the table.
+     *
+     * @return array<int, array{iid: string, answer: string, ponderation: string}>
+     */
+    public static function getCorrectAnswerRows(int $questionId): array
+    {
+        $tblQuizAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
+        $sql = "SELECT iid, answer, ponderation
+            FROM $tblQuizAnswer
+            WHERE question_id = {$questionId} AND correct = 1
+            ORDER BY position ASC";
+        $res = Database::query($sql);
+        $rows = [];
+        while ($row = Database::fetch_array($res)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Sets every option of a question as incorrect and without weight.
+     */
+    public static function resetCorrectAndWeighting(int $questionId): void
+    {
+        $tblQuizAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
+        Database::query(
+            "UPDATE $tblQuizAnswer
+         SET correct = 0, ponderation = 0
+         WHERE question_id = {$questionId}"
+        );
+    }
+
+    /**
+     * Marks as correct the given options of a question.
+     *
+     * @param int[] $answerIids
+     */
+    public static function markAnswersCorrect(int $questionId, array $answerIids): void
+    {
+        $tblQuizAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
+        $in = implode(', ', array_map('intval', $answerIids));
+        Database::query(
+            "UPDATE $tblQuizAnswer
+             SET correct = 1
+             WHERE question_id = {$questionId} AND iid IN ($in)"
+        );
+    }
+
+    /**
+     * Sets the weight of one option of a question.
+     */
+    public static function setAnswerWeighting(int $questionId, int $answerIid, float $weighting): void
+    {
+        $tblQuizAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
+        Database::query(
+            "UPDATE $tblQuizAnswer
+                 SET ponderation = {$weighting}
+                 WHERE question_id = {$questionId} AND iid = {$answerIid}"
+        );
+    }
 }

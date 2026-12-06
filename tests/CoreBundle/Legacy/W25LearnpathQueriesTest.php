@@ -14,7 +14,6 @@ use learnpath;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Throwable;
 
 /**
  * The small queries of the learnpath class: the status of an item view, the document title/comment update of
@@ -182,10 +181,15 @@ final class W25LearnpathQueriesTest extends AbstractApiTest
         self::assertSame('Final one', $this->itemRow($this->itemA1)['title']);
     }
 
-    public function testClearingTheRefFailsBecauseTheColumnIsNotNull(): void
+    public function testClearingTheRefStoresTheEmptyStringBecauseTheColumnIsNotNull(): void
     {
-        // Known bug pinned before the fix: "SET ref = NULL" on a NOT NULL column raises (the page dies).
-        $this->expectException(Throwable::class);
+        // The old "SET ref = NULL" raised on this NOT NULL column (the page died); no ref is the empty string.
         learnpath::setLpItemRef($this->itemA1, 0);
+        self::assertSame('', $this->itemRow($this->itemA1)['ref']);
+        learnpath::setLpItemRef($this->itemA2, 7);
+        learnpath::setLpItemRef($this->itemA2, -3);
+        self::assertSame('', $this->itemRow($this->itemA2)['ref']);
+        self::assertSame('orig', $this->itemRow($this->itemB1)['ref']);
+        self::assertSame('Final one', $this->itemRow($this->itemA1)['title']);
     }
 }

@@ -10083,20 +10083,19 @@ document.addEventListener("DOMContentLoaded", function () {
      */
     public static function getItemViewRow(int $itemViewId, int $lpItemId): array
     {
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $tbl_lp_item_view = Database::get_course_table(TABLE_LP_ITEM_VIEW);
-        $sql = "SELECT lp_view.status
-                FROM $tbl_lp_item as lpi
-                INNER JOIN $tbl_lp_item_view as lp_view
-                ON (lpi.iid = lp_view.lp_item_id)
-                WHERE
-                    lp_view.iid = $itemViewId AND
-                    lpi.iid = $lpItemId
-                ";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('iv.status AS status')
+            ->from(CLpItemView::class, 'iv')
+            ->innerJoin('iv.item', 'i')
+            ->where('iv.iid = :itemViewId')
+            ->andWhere('i.iid = :lpItemId')
+            ->setParameter('itemViewId', $itemViewId)
+            ->setParameter('lpItemId', $lpItemId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
 
-        return is_array($row) ? $row : [];
+        return $rows[0] ?? [];
     }
 
     /**
@@ -10104,21 +10103,21 @@ document.addEventListener("DOMContentLoaded", function () {
      */
     public static function updateDocumentTitleAndComment(int $documentId, string $comment, string $title): void
     {
-        $tbl_doc = Database::get_course_table(TABLE_DOCUMENT);
-        $ct = '';
+        $qb = Database::getManager()->createQueryBuilder()
+            ->update(CDocument::class, 'd')
+            ->where('d.iid = :documentId')
+            ->setParameter('documentId', $documentId);
         if ($comment) {
-            $ct .= ", comment='".Database::escape_string($comment)."'";
+            $qb->set('d.comment', ':comment')->setParameter('comment', $comment);
         }
         if ($title) {
-            $ct .= ", title='".Database::escape_string($title)."' ";
+            $qb->set('d.title', ':title')->setParameter('title', $title);
         }
-        if ('' === $ct) {
+        if (!$comment && !$title) {
             return;
         }
 
-        $sql = "UPDATE $tbl_doc SET ".substr($ct, 1)."
-                WHERE iid = $documentId ";
-        Database::query($sql);
+        $qb->getQuery()->execute();
     }
 
     /**
@@ -10126,40 +10125,45 @@ document.addEventListener("DOMContentLoaded", function () {
      */
     public static function getLastItemIidOfType(int $lpId, string $itemType): int
     {
-        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
-        $sqlIid = "SELECT iid
-                   FROM $tableLpItem
-                   WHERE lp_id = $lpId
-                     AND item_type = '".Database::escape_string($itemType)."'
-                   ORDER BY iid DESC
-                   LIMIT 1";
-        $resIid = Database::query($sqlIid);
-        if ($resIid && Database::num_rows($resIid) > 0) {
-            $rowIid = Database::fetch_array($resIid);
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('i.iid AS iid')
+            ->from(CLpItem::class, 'i')
+            ->where('i.lp = :lpId')
+            ->andWhere('i.itemType = :itemType')
+            ->orderBy('i.iid', 'DESC')
+            ->setParameter('lpId', $lpId)
+            ->setParameter('itemType', $itemType)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
 
-            return isset($rowIid['iid']) ? (int) $rowIid['iid'] : 0;
-        }
-
-        return 0;
+        return (int) ($rows[0]['iid'] ?? 0);
     }
 
     public static function setLpItemTitle(int $itemId, string $title): void
     {
-        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
-        $safeTitle = Database::escape_string($title);
-        Database::query("UPDATE $tableLpItem SET title = '$safeTitle' WHERE iid = $itemId");
+        Database::getManager()->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.title', ':title')
+            ->where('i.iid = :itemId')
+            ->setParameter('title', $title)
+            ->setParameter('itemId', $itemId)
+            ->getQuery()
+            ->execute();
     }
 
     /**
-     * Stores the ref of an LP item; a ref <= 0 clears it.
+     * Stores the ref of an LP item; a ref <= 0 clears it (the column is NOT NULL: the empty string).
      */
     public static function setLpItemRef(int $itemId, int $ref): void
     {
-        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
-        if ($ref > 0) {
-            Database::query("UPDATE $tableLpItem SET ref = $ref WHERE iid = $itemId");
-        } else {
-            Database::query("UPDATE $tableLpItem SET ref = NULL WHERE iid = $itemId");
-        }
+        Database::getManager()->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.ref', ':ref')
+            ->where('i.iid = :itemId')
+            ->setParameter('ref', $ref > 0 ? (string) $ref : '')
+            ->setParameter('itemId', $itemId)
+            ->getQuery()
+            ->execute();
     }
 }

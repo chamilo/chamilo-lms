@@ -176,15 +176,19 @@ class GradebookUtils
      */
     public static function getCategoryDependencyData(int $categoryId): array|false
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
-        $sql = "SELECT
-                    depends,
-                    minimum_to_validate,
-                    gradebooks_to_validate_in_dependence
-                FROM $table WHERE id = ".$categoryId;
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'c.depends AS depends',
+                'c.minimumToValidate AS minimum_to_validate',
+                'c.gradeBooksToValidateInDependence AS gradebooks_to_validate_in_dependence'
+            )
+            ->from(GradebookCategory::class, 'c')
+            ->where('c.id = :id')
+            ->setParameter('id', $categoryId)
+            ->getQuery()
+            ->getArrayResult();
 
-        return Database::fetch_assoc($result);
+        return $rows[0] ?? false;
     }
 
     /**

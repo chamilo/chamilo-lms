@@ -3607,20 +3607,25 @@ class GroupManager
      */
     public static function countGroupUsers(int $courseId, int $groupId): int
     {
-        $table = Database::get_course_table(TABLE_GROUP_USER);
-        $sql = "SELECT count(iid) AS number_of_users
-                FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    group_id = '".$groupId."'";
-        $return = Database::fetch_assoc(Database::query($sql));
+        $count = Database::getManager()->createQueryBuilder()
+            ->select('COUNT(gu.iid)')
+            ->from(CGroupRelUser::class, 'gu')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $groupId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        return (int) ($return['number_of_users'] ?? 0);
+        return (int) $count;
     }
 
     /**
      * Rows (numeric arrays) of the users of a group for the group space table: id, the two name columns,
      * the e-mail (unless a student cannot see it) and the active flag.
+     * The e-mail setting lists one row per subscription; the other two cases list each user once.
+     * An unknown $column sorts by the first column (the old query failed with an SQL error).
      */
     public static function getGroupUserRows(
         int $courseId,
@@ -3633,68 +3638,41 @@ class GroupManager
         bool $isAllowedToEdit,
         bool $westernNameOrder
     ): array {
-        $table_group_user = Database::get_course_table(TABLE_GROUP_USER);
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $tableGroup = Database::get_course_table(TABLE_GROUP);
-
-        if ($showEmailSetting) {
-            $sql = 'SELECT user.id AS col0,
-                '.($westernNameOrder
-                ? 'user.firstname AS col1, user.lastname AS col2,'
-                : 'user.lastname AS col1, user.firstname AS col2,')."
-                user.email AS col3,
-                user.active AS col4
-                FROM $table_user user
-                INNER JOIN $table_group_user group_rel_user
-                    ON (group_rel_user.user_id = user.id)
-                INNER JOIN $tableGroup g
-                    ON (group_rel_user.group_id = g.iid)
-                WHERE
-                    group_rel_user.c_id = $courseId AND
-                    g.iid = '".$groupId."'
-                ORDER BY col$column $direction";
-        } elseif ($isAllowedToEdit) {
-            $sql = 'SELECT DISTINCT
-                    u.id AS col0,
-                    '.($westernNameOrder
-                    ? 'u.firstname AS col1, u.lastname AS col2,'
-                    : 'u.lastname AS col1, u.firstname AS col2,')."
-                    u.email AS col3,
-                    u.active AS col4
-                    FROM $table_user u
-                    INNER JOIN $table_group_user gu
-                        ON (gu.user_id = u.id)
-                    INNER JOIN $tableGroup g
-                        ON (gu.group_id = g.iid)
-                    WHERE
-                        g.iid = '".$groupId."' AND
-                        gu.c_id = $courseId
-                    ORDER BY col$column $direction";
+        $withEmail = $showEmailSetting || $isAllowedToEdit;
+        $columns = [
+            0 => 'u.id',
+            1 => $westernNameOrder ? 'u.firstname' : 'u.lastname',
+            2 => $westernNameOrder ? 'u.lastname' : 'u.firstname',
+        ];
+        if ($withEmail) {
+            $columns[3] = 'u.email';
+            $columns[4] = 'u.active';
         } else {
-            $sql = 'SELECT DISTINCT
-                    user.id AS col0,
-                    '.($westernNameOrder
-                    ? 'user.firstname AS col1, user.lastname AS col2 '
-                    : 'user.lastname AS col1, user.firstname AS col2 ')."
-                    , user.active AS col3
-                    FROM $table_user user
-                    INNER JOIN $table_group_user group_rel_user
-                        ON (group_rel_user.user_id = user.id)
-                    INNER JOIN $tableGroup g
-                        ON (group_rel_user.group_id = g.iid)
-                    WHERE
-                        g.iid = '".$groupId."' AND
-                        group_rel_user.c_id = $courseId
-                    ORDER BY col$column $direction";
+            $columns[3] = 'u.active';
         }
 
-        $sql = Database::addLimit($sql, $numberOfItems, $from);
-        $rows = [];
-        $result = Database::query($sql);
-        while ($row = Database::fetch_row($result)) {
-            $rows[] = $row;
+        $qb = Database::getManager()->createQueryBuilder();
+        $select = [];
+        foreach ($columns as $index => $field) {
+            $select[] = $field.' AS col'.$index;
+        }
+        $qb
+            ->select(implode(', ', $select))
+            ->from(CGroupRelUser::class, 'gu')
+            ->innerJoin('gu.user', 'u')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->orderBy($columns[$column] ?? $columns[0], 'desc' === strtolower(trim($direction)) ? 'DESC' : 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $groupId)
+            ->setFirstResult(max(0, $from))
+            ->setMaxResults(max(0, $numberOfItems))
+        ;
+        if (!$showEmailSetting) {
+            $qb->distinct();
         }
 
-        return $rows;
+        return array_map('array_values', $qb->getQuery()->getArrayResult());
     }
 }

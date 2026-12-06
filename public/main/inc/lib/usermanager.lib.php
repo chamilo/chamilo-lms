@@ -4639,60 +4639,49 @@ class UserManager
         string $letterField,
         array $conditions
     ): array {
-        $tblUser = Database::get_main_table(TABLE_MAIN_USER);
-        $tblAccessUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        $fields = [
+            'username' => 'u.username',
+            'firstname' => 'u.firstname',
+            'lastname' => 'u.lastname',
+            'official_code' => 'u.officialCode',
+            'email' => 'u.email',
+        ];
 
-        $withoutAssigned = '';
-        if (count($assignedUserIds) > 0) {
-            $withoutAssigned = ' user.id NOT IN('.implode(',', $assignedUserIds).') AND ';
-        }
-        $searchUser = '';
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.username AS username', 'u.lastname AS lastname', 'u.firstname AS firstname')
+            ->from(User::class, 'u')
+            // The legacy SQL used a different "inactive" value on a single URL (-1) than on multiple URLs (-2).
+            ->where('u.active <> :excludedActive')
+            ->setParameter('excludedActive', null !== $accessUrlId ? USER_SOFT_DELETED : -1)
+            ->andWhere('u.id NOT IN (:excludedUsers)')
+            ->setParameter('excludedUsers', array_merge([$anonymousId, $currentUserId, $managerId], array_map('intval', $assignedUserIds)))
+            ->andWhere('u.status NOT IN (:excludedStatuses)')
+            ->setParameter('excludedStatuses', [DRH, SESSIONADMIN, ANONYMOUS])
+            ->orderBy('u.firstname', 'ASC')
+        ;
         if (!empty($firstLetters)) {
-            $needle = Database::escape_string($firstLetters);
-            $searchUser = 'AND '.$letterField." LIKE '$needle%'";
+            if (!in_array($letterField, ['firstname', 'lastname'], true)) {
+                throw new InvalidArgumentException('Invalid name field');
+            }
+            $qb->andWhere($fields[$letterField].' LIKE :firstLetters')
+                ->setParameter('firstLetters', $firstLetters.'%');
         }
-        $sqlConditions = '';
-        $tempConditions = [];
+        $i = 0;
         foreach ($conditions as $field => $value) {
-            $field = Database::escape_string($field);
-            $value = Database::escape_string($value);
-            $tempConditions[] = $field.' LIKE \'%'.$value.'%\'';
+            if (!isset($fields[$field])) {
+                throw new InvalidArgumentException('Invalid search field');
+            }
+            $qb->andWhere($fields[$field].' LIKE :condition'.$i)
+                ->setParameter('condition'.$i, '%'.$value.'%');
+            $i++;
         }
-        if (!empty($tempConditions)) {
-            $sqlConditions = ' AND '.implode(' AND ', $tempConditions);
-        }
-
         if (null !== $accessUrlId) {
-            $sql = "SELECT user.id as user_id, username, lastname, firstname
-                    FROM $tblUser user
-                    LEFT JOIN $tblAccessUrlRelUser au
-                    ON (au.user_id = user.id)
-                    WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        $withoutAssigned
-                        user.id NOT IN ($anonymousId, $currentUserId, $managerId) AND
-                        status NOT IN(".DRH.', '.SESSIONADMIN.', '.ANONYMOUS.") $searchUser AND
-                        access_url_id = ".$accessUrlId."
-                        $sqlConditions
-                    ORDER BY firstname";
-        } else {
-            $sql = "SELECT id as user_id, username, lastname, firstname
-                    FROM $tblUser user
-                    WHERE user.active <> -1 AND
-                        $withoutAssigned
-                        id NOT IN ($anonymousId, $currentUserId, $managerId) AND
-                        status NOT IN(".DRH.', '.SESSIONADMIN.', '.ANONYMOUS.")
-                        $searchUser
-                        $sqlConditions
-                    ORDER BY firstname ";
+            $qb->innerJoin(AccessUrlRelUser::class, 'au', 'WITH', 'au.user = u')
+                ->andWhere('IDENTITY(au.url) = :urlId')
+                ->setParameter('urlId', $accessUrlId);
         }
 
-        $rows = [];
-        $result = Database::query($sql);
-        while ($row = Database::fetch_assoc($result)) {
-            $rows[] = $row;
-        }
-
-        return $rows;
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**

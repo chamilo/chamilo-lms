@@ -85,10 +85,14 @@
       </p>
 
       <LearnerCoachEntry
-        v-if="isAiCourseAnalyzerEnabled && courseSettingsStore.isSettingEnabled('student_success_self_service', 'ai_helpers')"
+        v-if="
+          securityStore.isAuthenticated &&
+          isAiCourseAnalyzerEnabled &&
+          courseSettingsStore.isSettingEnabled('student_success_self_service', 'ai_helpers')
+        "
         :course-id="Number(course.id)"
         :session-id="Number(session?.id || 0)"
-        :teacher="isAllowedToEdit"
+        :student-view="platformConfigStore.isStudentViewActive"
       />
 
       <CourseThematicProgress />
@@ -333,6 +337,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Sortable from "sortablejs"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
 import { useCidReqStore } from "../../store/cidReq"
+import { useSecurityStore } from "../../store/securityStore"
 import { storeToRefs } from "pinia"
 import courseService from "../../services/courseService"
 import baseService from "../../services/baseService"
@@ -355,6 +360,7 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 
 const { t } = useI18n()
 const cidReqStore = useCidReqStore()
+const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const courseHomeToolsStore = useCourseHomeToolsStore()
 const { course, session } = storeToRefs(cidReqStore)

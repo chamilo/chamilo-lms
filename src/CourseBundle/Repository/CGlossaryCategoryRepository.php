@@ -12,6 +12,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CGlossaryCategory;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CGlossaryCategory>
+ */
 final class CGlossaryCategoryRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -31,13 +34,13 @@ final class CGlossaryCategoryRepository extends ResourceRepository
             ->andWhere('category.iid = :categoryId')
             ->andWhere('link.course = :course')
             ->setParameter('categoryId', $categoryId)
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setMaxResults(1)
         ;
 
         if ($session instanceof Session) {
             $qb->andWhere('(link.session = :session OR link.session IS NULL)')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('link.session IS NULL');
@@ -56,13 +59,13 @@ final class CGlossaryCategoryRepository extends ResourceRepository
             ->andWhere('category.title = :title')
             ->andWhere('link.course = :course')
             ->setParameter('title', $title)
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setMaxResults(1)
         ;
 
         if ($session instanceof Session) {
             $qb->andWhere('link.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('link.session IS NULL');
@@ -85,13 +88,13 @@ final class CGlossaryCategoryRepository extends ResourceRepository
             ->andWhere('category.iid = :categoryId')
             ->andWhere('link.course = :course')
             ->setParameter('categoryId', $categoryId)
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setMaxResults(1)
         ;
 
         if ($session instanceof Session) {
             $qb->andWhere('link.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('link.session IS NULL');

@@ -27,7 +27,7 @@ use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Datetime;
+use DateTime;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
@@ -138,7 +138,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         ]);
 
         $user->setPassword($newHashedPassword);
-        $user->setPasswordUpdatedAt(new Datetime());
+        $user->setPasswordUpdatedAt(new DateTime());
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
     }
@@ -492,7 +492,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $em = $this->getEntityManager();
         $connection = $em->getConnection();
 
-        $currentDate = (new Datetime())->format('Y-m-d H:i:s');
+        $currentDate = (new DateTime())->format('Y-m-d H:i:s');
         $updatedContent = \sprintf(
             $this->translator->trans('This message was deleted when the user was removed from the platform on %s'),
             $currentDate
@@ -808,7 +808,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->select('COUNT(u)')
             ->innerJoin('u.portals', 'p')
             ->where('p.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -827,7 +827,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->select('COUNT(u)')
             ->innerJoin('u.portals', 'p')
             ->where('p.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
         ;
 
         $this->addRoleListQueryBuilder(['ROLE_TEACHER'], $qb);
@@ -1093,7 +1093,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
         $qb
             ->andWhere('u.expirationDate IS NULL OR u.expirationDate > :now')
-            ->setParameter('now', new Datetime(), Types::DATETIME_MUTABLE)
+            ->setParameter('now', new DateTime(), Types::DATETIME_MUTABLE)
         ;
 
         return $qb;
@@ -1300,7 +1300,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         int $from = 0,
         int $number_of_items = 10,
         bool $getCount = false
-    ): array {
+    ): array|int {
         $qb = $this->createQueryBuilder('u');
 
         if ($getCount) {
@@ -1354,7 +1354,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ;
         }
 
-        return $getCount ? $qb->getQuery()->getSingleScalarResult() : $qb->getQuery()->getResult();
+        return $getCount ? (int) $qb->getQuery()->getSingleScalarResult() : $qb->getQuery()->getResult();
     }
 
     public function getUserRelationWithType(int $userId, int $friendId): ?array
@@ -1548,7 +1548,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         if (null !== $accessUrl) {
             $qb->join('u.portals', 'p')
                 ->andWhere('p.url = :url')
-                ->setParameter('url', $accessUrl)
+                ->setParameter('url', (int) $accessUrl->getId())
             ;
         }
 

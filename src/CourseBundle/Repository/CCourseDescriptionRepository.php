@@ -13,6 +13,9 @@ use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CCourseDescription>
+ */
 final class CCourseDescriptionRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

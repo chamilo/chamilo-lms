@@ -461,6 +461,8 @@ Return only valid questions without extra text.',
     private function convertMessagesForAnthropic(array $messages): array
     {
         $systemParts = [];
+
+        /** @var list<array{role: string, content: string}> $converted */
         $converted = [];
 
         foreach ($messages as $message) {

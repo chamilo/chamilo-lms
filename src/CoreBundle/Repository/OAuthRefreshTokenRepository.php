@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\OAuthRefreshToken;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -46,7 +47,7 @@ final class OAuthRefreshTokenRepository extends ServiceEntityRepository
             ->andWhere('token.id = :id')
             ->andWhere('token.rotatedAt IS NULL')
             ->andWhere('token.revokedAt IS NULL')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('id', $id)
             ->getQuery()
             ->execute()
@@ -63,7 +64,7 @@ final class OAuthRefreshTokenRepository extends ServiceEntityRepository
             ->set('token.revokedReason', ':reason')
             ->andWhere('token.grantId = :grantId')
             ->andWhere('token.revokedAt IS NULL')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('reason', $reason)
             ->setParameter('grantId', $grantId)
             ->getQuery()
@@ -88,7 +89,7 @@ final class OAuthRefreshTokenRepository extends ServiceEntityRepository
             ->andWhere('token.absoluteExpiresAt > :now')
             ->setParameter('userId', $userId)
             ->setParameter('accessUrlId', $accessUrlId)
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->orderBy('token.consentedAt', 'DESC')
             ->getQuery()
             ->getResult()
@@ -116,7 +117,7 @@ final class OAuthRefreshTokenRepository extends ServiceEntityRepository
             ->setParameter('grantId', $grantId)
             ->setParameter('userId', $userId)
             ->setParameter('accessUrlId', $accessUrlId)
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult()
@@ -128,7 +129,7 @@ final class OAuthRefreshTokenRepository extends ServiceEntityRepository
         return (int) $this->createQueryBuilder('token')
             ->delete()
             ->andWhere('token.absoluteExpiresAt < :before')
-            ->setParameter('before', $before)
+            ->setParameter('before', $before, Types::DATETIME_MUTABLE)
             ->getQuery()
             ->execute()
         ;

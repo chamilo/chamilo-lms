@@ -11,6 +11,9 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
 
+/**
+ * @extends ServiceEntityRepository<TrackEAttempt>
+ */
 class TrackEAttemptRepository extends ServiceEntityRepository
 {
     public function __construct(

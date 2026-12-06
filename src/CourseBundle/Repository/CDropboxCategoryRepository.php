@@ -11,6 +11,8 @@ use Chamilo\CourseBundle\Entity\CDropboxCategory;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ResourceRepository<CDropboxCategory>
+ *
  * Custom queries for Dropbox categories.
  */
 final class CDropboxCategoryRepository extends ResourceRepository

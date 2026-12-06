@@ -78,7 +78,7 @@ final class RoomMapTest extends TestCase
         $errors = [];
         foreach ($validator->validate($room) as $violation) {
             if ('roomMap' === $violation->getPropertyPath()) {
-                $errors[] = $violation->getMessage();
+                $errors[] = (string) $violation->getMessage();
             }
         }
 

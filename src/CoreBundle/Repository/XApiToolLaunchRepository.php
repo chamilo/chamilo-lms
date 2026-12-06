@@ -18,11 +18,6 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<XApiToolLaunch>
- *
- * @method XApiToolLaunch|null find($id, $lockMode = null, $lockVersion = null)
- * @method XApiToolLaunch|null findOneBy(array $criteria, array $orderBy = null)
- * @method XApiToolLaunch[]    findAll()
- * @method XApiToolLaunch[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class XApiToolLaunchRepository extends ServiceEntityRepository
 {
@@ -65,12 +60,12 @@ class XApiToolLaunchRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('tl');
         $qb->select($qb->expr()->count('tl.id'))
             ->where($qb->expr()->eq('tl.course', ':course'))
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if ($session) {
             $qb->andWhere($qb->expr()->eq('tl.session', ':session'))
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere($qb->expr()->isNull('tl.session'));

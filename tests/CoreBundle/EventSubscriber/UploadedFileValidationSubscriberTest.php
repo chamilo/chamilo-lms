@@ -101,7 +101,12 @@ final class UploadedFileValidationSubscriberTest extends TestCase
             $kernel = $this->createMock(HttpKernelInterface::class);
             $subscriber->onKernelRequest(new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST));
 
-            return $request->files->get($field);
+            $file = $request->files->get($field);
+            if (\is_array($file)) {
+                self::fail('One file was expected, not a list of files.');
+            }
+
+            return $file;
         } finally {
             @unlink($temporaryFile);
         }

@@ -126,7 +126,7 @@ final class ResourceNodeVoterCourseNodeTest extends AbstractApiTest
     }
 
     /**
-     * @param array{node: int, title: string} $ctx
+     * @param array{node: int, title: string, ...} $ctx
      */
     private function assertCourseNodeUntouched(array $ctx): void
     {

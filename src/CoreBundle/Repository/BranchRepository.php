@@ -14,6 +14,9 @@ use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<Branch>
+ */
 class BranchRepository extends ServiceEntityRepository
 {
     use NestedTreeRepositoryTrait;

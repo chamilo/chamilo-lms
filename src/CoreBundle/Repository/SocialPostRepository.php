@@ -10,6 +10,9 @@ use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<SocialPost>
+ */
 class SocialPostRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

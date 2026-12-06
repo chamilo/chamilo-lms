@@ -16,6 +16,9 @@ use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CLinkCategory>
+ */
 final class CLinkCategoryRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

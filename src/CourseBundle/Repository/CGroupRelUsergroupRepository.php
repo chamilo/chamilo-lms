@@ -11,6 +11,9 @@ use Chamilo\CourseBundle\Entity\CGroupRelUsergroup;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CGroupRelUsergroup>
+ */
 class CGroupRelUsergroupRepository extends ServiceEntityRepository
 {
     use NonResourceRepository;

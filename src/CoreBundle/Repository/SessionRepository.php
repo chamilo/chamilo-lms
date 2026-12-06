@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
 use Doctrine\ORM\QueryBuilder;
@@ -24,6 +25,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Exception;
 
 /**
+ * @extends ServiceEntityRepository<Session>
+ *
  * @author Julio Montoya <gugli100@gmail.com>
  */
 class SessionRepository extends ServiceEntityRepository
@@ -75,8 +78,8 @@ class SessionRepository extends ServiceEntityRepository
             ->leftJoin('s.urls', 'urls')
             ->where($qb->expr()->eq('sru.user', ':user'))
             ->andWhere($qb->expr()->eq('urls.url', ':url'))
-            ->setParameter('user', $user)
-            ->setParameter('url', $url)
+            ->setParameter('user', (int) $user->getId())
+            ->setParameter('url', (int) $url->getId())
         ;
 
         // When manual session ordering is enabled, position is the primary sort
@@ -103,7 +106,7 @@ class SessionRepository extends ServiceEntityRepository
         return $qb
             ->innerJoin('s.courses', 'src')
             ->where($qb->expr()->eq('src.course', ':course'))
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->getQuery()->getResult()
         ;
     }
@@ -229,7 +232,7 @@ class SessionRepository extends ServiceEntityRepository
                     $qb->expr()->andX($nonDuration, $dateBasedCurrent)
                 )
             )
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('coachRelationType', 3)
             // IMPORTANT: stable ordering for scan pagination in the provider
             ->addOrderBy('s.position', 'ASC')
@@ -261,7 +264,7 @@ class SessionRepository extends ServiceEntityRepository
 
         $qb->andWhere($nonDuration)
             ->andWhere($upcomingStart)
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
         ;
 
         if ('true' === $this->settingsManager->getSetting('session.session_list_order')) {
@@ -442,8 +445,8 @@ class SessionRepository extends ServiceEntityRepository
             ->innerJoin('sru.user', 'u')
             ->innerJoin('u.portals', 'p')
             ->andWhere('sru.session = :session AND p.url = :url')
-            ->setParameter('session', $session)
-            ->setParameter('url', $url)
+            ->setParameter('session', (int) $session->getId())
+            ->setParameter('url', (int) $url->getId())
         ;
 
         return $qb;
@@ -622,7 +625,7 @@ class SessionRepository extends ServiceEntityRepository
                 AND child.accessEndDate >= :currentDate
             )')
             ->setParameter('false', false)
-            ->setParameter('currentDate', $currentDate)
+            ->setParameter('currentDate', $currentDate, Types::DATETIME_MUTABLE)
         ;
 
         return $qb->getQuery()->getResult();

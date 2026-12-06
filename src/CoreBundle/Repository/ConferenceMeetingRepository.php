@@ -12,11 +12,15 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Entity\CGroup;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ServiceEntityRepository<ConferenceMeeting>
+ *
  * Repository for the ConferenceMeeting entity.
  */
 class ConferenceMeetingRepository extends ServiceEntityRepository
@@ -121,7 +125,7 @@ class ConferenceMeetingRepository extends ServiceEntityRepository
             ->set('m.status', 0)
             ->set('m.closedAt', ':closedAt')
             ->where('m.id = :id')
-            ->setParameter('closedAt', $closedAt)
+            ->setParameter('closedAt', DateTimeImmutable::createFromInterface($closedAt), Types::DATETIME_IMMUTABLE)
             ->setParameter('id', $id)
             ->getQuery()
             ->execute()
@@ -183,18 +187,18 @@ class ConferenceMeetingRepository extends ServiceEntityRepository
             ->andWhere('m.accessUrl = :accessUrl')
             ->andWhere('m.course = :course')
             ->setParameter('provider', 'teams')
-            ->setParameter('accessUrl', $accessUrl)
-            ->setParameter('course', $course)
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if ($session instanceof Session) {
-            $qb->andWhere('m.session = :session')->setParameter('session', $session);
+            $qb->andWhere('m.session = :session')->setParameter('session', (int) $session->getId());
         } else {
             $qb->andWhere('m.session IS NULL');
         }
 
         if ($group instanceof CGroup) {
-            $qb->andWhere('m.group = :group')->setParameter('group', $group);
+            $qb->andWhere('m.group = :group')->setParameter('group', (int) $group->getIid());
         } else {
             $qb->andWhere('m.group IS NULL');
         }
@@ -218,8 +222,8 @@ class ConferenceMeetingRepository extends ServiceEntityRepository
             ->andWhere('m.course IS NULL')
             ->andWhere('m.user = :user')
             ->setParameter('provider', 'teams')
-            ->setParameter('accessUrl', $accessUrl)
-            ->setParameter('user', $user)
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
+            ->setParameter('user', (int) $user->getId())
             ->orderBy('m.startAt', 'DESC')
             ->addOrderBy('m.createdAt', 'DESC')
             ->getQuery()
@@ -238,7 +242,7 @@ class ConferenceMeetingRepository extends ServiceEntityRepository
             ->andWhere('m.course IS NULL')
             ->andWhere('m.user IS NULL')
             ->setParameter('provider', 'teams')
-            ->setParameter('accessUrl', $accessUrl)
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
             ->orderBy('m.startAt', 'DESC')
             ->addOrderBy('m.createdAt', 'DESC')
             ->getQuery()

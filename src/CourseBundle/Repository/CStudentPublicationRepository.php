@@ -30,6 +30,9 @@ use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
+/**
+ * @extends ResourceRepository<CStudentPublication>
+ */
 final class CStudentPublicationRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -140,7 +143,7 @@ final class CStudentPublicationRepository extends ResourceRepository
         $qb
             ->andWhere('resource.publicationParent =:publicationParent')
             ->andWhere("resource.filetype = 'file'")
-            ->setParameter('publicationParent', $publication)
+            ->setParameter('publicationParent', (int) $publication->getIid())
         ;
 
         if (null !== $user) {
@@ -262,7 +265,7 @@ final class CStudentPublicationRepository extends ResourceRepository
             ->andWhere('rl.visibility = 2')
             ->andWhere('rl.deletedAt IS NULL')
             ->andWhere('rl.course = :course')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setParameter('userId', $userId)
             ->orderBy('resource.sentDate', 'DESC')
             ->distinct()
@@ -270,7 +273,7 @@ final class CStudentPublicationRepository extends ResourceRepository
 
         if ($session) {
             $qb->andWhere('rl.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('rl.session IS NULL');
@@ -373,12 +376,12 @@ final class CStudentPublicationRepository extends ResourceRepository
             ->andWhere($session ? 'rl.session = :session' : 'rl.session IS NULL')
             ->andWhere('sp.active IN (0, 1)')
             ->andWhere('sp.filetype = :filetype')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setParameter('filetype', 'folder')
         ;
 
         if ($session) {
-            $qb->setParameter('session', $session);
+            $qb->setParameter('session', (int) $session->getId());
         }
 
         $workFolders = $qb->getQuery()->getResult();
@@ -418,7 +421,7 @@ final class CStudentPublicationRepository extends ResourceRepository
                 ->andWhere('sp.publicationParent IN (:workIds)')
                 ->andWhere("sp.filetype = 'file'")
                 ->andWhere('sp.active IN (0, 1)')
-                ->setParameter('user', $user)
+                ->setParameter('user', (int) $user->getId())
                 ->setParameter('workIds', $workIds)
             ;
 
@@ -460,12 +463,12 @@ final class CStudentPublicationRepository extends ResourceRepository
             ->setParameter('assignmentId', $assignmentId)
             ->setParameter('filetype', 'file')
             ->setParameter('publishedVisibility', 2)
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if ($session instanceof Session) {
             $qb->andWhere('resourceLink.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('resourceLink.session IS NULL');
@@ -480,7 +483,7 @@ final class CStudentPublicationRepository extends ResourceRepository
         }
 
         $qb->andWhere('submission.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
         ;
 
         $allowedOrderFields = ['title', 'sentDate', 'qualification'];

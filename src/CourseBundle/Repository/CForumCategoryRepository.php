@@ -13,6 +13,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CForumCategory;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CForumCategory>
+ */
 class CForumCategoryRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

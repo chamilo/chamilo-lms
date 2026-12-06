@@ -122,7 +122,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
         $resourceName = $resource->getResourceName();
 
         foreach ($resourceNode->getResourceFiles() as $resourceFile) {
-            if (null !== $resourceFile) {
+            if (null !== $resourceFile && !$resourceFile->isDocumentAlternativeFormat()) {
                 $originalName = $resourceFile->getOriginalName();
                 $originalExtension = pathinfo($originalName, PATHINFO_EXTENSION);
 
@@ -445,6 +445,9 @@ abstract class ResourceRepository extends ServiceEntityRepository
             $qb->setParameter('group', $group);
         }
 
+        // A link to a class (usergroup) only records a subscription: it is not a place where the resource lives.
+        $qb->andWhere('links.userGroup IS NULL');
+
         return $qb;
     }
 
@@ -608,6 +611,11 @@ abstract class ResourceRepository extends ServiceEntityRepository
         return $qb;
     }
 
+    /**
+     * What the user may SEE in the course: created by the user, linked to the user, or linked to nobody (addressed
+     * to everyone, as an announcement for the whole course). To count or list what a user WROTE, use
+     * getResourcesByCourseCreatedByUser(): this one credits every user with all the resources linked to no user.
+     */
     public function getResourcesByCourseLinkedToUser(
         User $user,
         Course $course,
@@ -618,6 +626,24 @@ abstract class ResourceRepository extends ServiceEntityRepository
         $qb = $this->getResourcesByCourse($course, $session, $group, $parentNode);
         $qb->andWhere('node.creator = :user OR (links.user = :user OR links.user IS NULL)');
         $qb->setParameter('user', $user);
+
+        return $qb;
+    }
+
+    /**
+     * The resources of the course (and session/group) that the user created: forum posts written, works
+     * submitted, documents uploaded.
+     */
+    public function getResourcesByCourseCreatedByUser(
+        User $user,
+        Course $course,
+        ?Session $session = null,
+        ?CGroup $group = null,
+        ?ResourceNode $parentNode = null
+    ): QueryBuilder {
+        $qb = $this->getResourcesByCourse($course, $session, $group, $parentNode);
+        $qb->andWhere('node.creator = :creator');
+        $qb->setParameter('creator', (int) $user->getId());
 
         return $qb;
     }
@@ -830,28 +856,35 @@ abstract class ResourceRepository extends ServiceEntityRepository
         }
     }
 
+    /**
+     * Changing the visibility of a resource (e.g. a folder) only affects that resource, as in
+     * Chamilo 1.11. Pass $recursive = true for a tool that really needs to cascade to children.
+     */
     public function setVisibilityPublished(
         AbstractResource $resource,
         ?Course $course = null,
         ?Session $session = null,
+        bool $recursive = false,
     ): void {
-        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PUBLISHED, true, $course, $session);
+        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PUBLISHED, $recursive, $course, $session);
     }
 
     public function setVisibilityDraft(
         AbstractResource $resource,
         ?Course $course = null,
         ?Session $session = null,
+        bool $recursive = false,
     ): void {
-        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_DRAFT, true, $course, $session);
+        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_DRAFT, $recursive, $course, $session);
     }
 
     public function setVisibilityPending(
         AbstractResource $resource,
         ?Course $course = null,
         ?Session $session = null,
+        bool $recursive = false,
     ): void {
-        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PENDING, true, $course, $session);
+        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PENDING, $recursive, $course, $session);
     }
 
     public function addResourceNode(

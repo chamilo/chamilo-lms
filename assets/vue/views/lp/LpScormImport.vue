@@ -67,7 +67,7 @@
           :disabled="saving"
           :label="t('Cancel')"
           icon="close"
-          type="plain"
+          type="tertiary-alternative"
           @click="cancel"
         />
       </div>

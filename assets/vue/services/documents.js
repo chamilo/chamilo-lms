@@ -1,6 +1,5 @@
 import makeService, { asResponse, toServiceError } from "./api"
 import baseService from "./baseService"
-import prettyBytes from "pretty-bytes"
 
 const oldService = makeService("documents")
 
@@ -118,7 +117,9 @@ function formatBytesAsMb(bytes) {
     return `${rounded} MB`
   }
 
-  return `${String(rounded).replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1")} MB`
+  return `${String(rounded)
+    .replace(/\.0+$/, "")
+    .replace(/(\.\d*?)0+$/, "$1")} MB`
 }
 
 /**
@@ -281,7 +282,8 @@ export default {
    * Retrieves all document templates for a given course.
    */
   getTemplates: async (courseId) => {
-    return baseService.get(`/template/all-templates/${courseId}`)
+    const response = await baseService.get("/api/document-templates", { cid: courseId })
+    return Array.isArray(response?.templates) ? response.templates : []
   },
 
   /**
@@ -388,6 +390,17 @@ export default {
   },
 
   /**
+   * Moves selected documents together in a single transaction.
+   * @param {Array<number|string>} ids
+   * @param {number|string} parentResourceNodeId
+   * @param {Object} [params={}]
+   * @returns {Promise<Object>}
+   */
+  async moveSelectedDocuments(ids, parentResourceNodeId, params = {}) {
+    return baseService.post("/api/documents/move-selected", { ids, parentResourceNodeId }, {}, { params })
+  },
+
+  /**
    * Replaces a document file.
    * @param {number|string} iid
    * @param {FormData} formData
@@ -403,7 +416,7 @@ export default {
    * @returns {Promise<Object>}
    */
   async isDocumentTemplate(documentId) {
-    return baseService.get(`/template/document-templates/${documentId}/is-template`)
+    return baseService.get(`/api/document-templates/${documentId}/is-template`)
   },
 
   /**
@@ -412,7 +425,7 @@ export default {
    * @returns {Promise<any>}
    */
   async deleteDocumentTemplate(documentId) {
-    return baseService.post(`/template/document-templates/${documentId}/delete`)
+    return baseService.delete(`/api/document-templates/${documentId}`)
   },
 
   /**
@@ -421,7 +434,7 @@ export default {
    * @returns {Promise<Object>}
    */
   async createDocumentTemplate(formData) {
-    return baseService.post("/template/document-templates/create", formData)
+    return baseService.post("/api/document-templates", formData)
   },
 
   // ----------------------------

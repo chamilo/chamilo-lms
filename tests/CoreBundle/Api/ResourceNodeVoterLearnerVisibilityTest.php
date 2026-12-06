@@ -8,16 +8,22 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * A learner reads a resource only while its link is published, whatever the context the request
@@ -122,6 +128,55 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
 
         $this->assertReadStatus($ctx['sessionLearner'], $document, $query, 403);
         $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$itemId['lp'].'&lp_item_id='.$itemId['item'], 200);
+    }
+
+    /**
+     * A link to a class only records a subscription: asked directly, the voter must not let a learner of the
+     * course view a resource whose only link in the course context is a published class link.
+     */
+    public function testPublishedClassLinkAloneDoesNotGrantViewToALearner(): void
+    {
+        $ctx = $this->bootstrapScenario('class_link');
+        $documentId = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        $em = $this->getEntityManager();
+        $nodeId = (int) $em->getRepository(CDocument::class)->find($documentId)->getResourceNode()->getId();
+        $em->clear();
+
+        $this->assertTrue($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId), 'sanity: the published course link lets the learner view');
+
+        $em->getConnection()->executeStatement('DELETE FROM resource_link WHERE resource_node_id = ?', [$nodeId]);
+        $em->clear();
+        $this->assertFalse($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId), 'sanity: without any link the learner cannot view');
+
+        $node = $em->find(ResourceNode::class, $nodeId);
+        $node->addResourceLink(
+            (new ResourceLink())
+                ->setCourse($em->getRepository(Course::class)->find($ctx['course']->getId()))
+                ->setUserGroup($this->createUserGroup('rnv_class_link'))
+                ->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
+        );
+        $em->flush();
+        $em->clear();
+
+        $this->assertFalse($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId));
+    }
+
+    private function learnerMayView(Course $course, User $learner, int $nodeId): bool
+    {
+        $em = $this->getEntityManager();
+        $user = $em->find(User::class, $learner->getId());
+        $user->addTemporaryRole('ROLE_CURRENT_COURSE_STUDENT');
+        $container = self::getContainer();
+        $container->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+        $request = Request::create('/?cid='.$course->getId());
+        $request->setSession(new HttpSession(new MockArraySessionStorage()));
+        $container->get('request_stack')->push($request);
+
+        try {
+            return $container->get('security.authorization_checker')->isGranted('VIEW', $em->find(ResourceNode::class, $nodeId));
+        } finally {
+            $container->get('request_stack')->pop();
+        }
     }
 
     /**
@@ -267,6 +322,14 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         return ['lp' => (int) $lp->getIid(), 'item' => (int) $item->getIid()];
     }
 
+    private function readStatus(User $user, int $documentId, string $query): int
+    {
+        return $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+            'GET',
+            '/api/documents/'.$documentId.$query
+        )->getStatusCode();
+    }
+
     private function assertReadStatus(User $user, int $documentId, string $query, int $expected): void
     {
         $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
@@ -274,5 +337,30 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
             '/api/documents/'.$documentId.$query
         );
         $this->assertResponseStatusCodeSame($expected);
+    }
+
+    public function testAnonymousReadsPublishedWorldOpenFilesOnly(): void
+    {
+        /** @var CourseRepository $courseRepo */
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+
+        $course = $this->createCourse('RNV world-open');
+        $course->setVisibility(Course::OPEN_WORLD);
+        $courseRepo->update($course);
+
+        $publishedDoc = $this->document($course, ResourceLink::VISIBILITY_PUBLISHED);
+        $draftDoc = $this->document($course, ResourceLink::VISIBILITY_DRAFT);
+
+        // No account and no course context: the public read branch of ResourceNodeVoter
+        // serves the published base-course file but must keep the draft one private.
+        self::createClient()->request('GET', '/api/documents/'.$publishedDoc);
+        $this->assertResponseStatusCodeSame(200);
+
+        $response = self::createClient()->request('GET', '/api/documents/'.$draftDoc);
+        $this->assertContains(
+            $response->getStatusCode(),
+            [401, 403],
+            'A draft file of a world-open course must be denied to anonymous users.'
+        );
     }
 }

@@ -158,6 +158,12 @@ final class LearningPathRuntime
     public string $contentUrl = '';
 
     #[Groups(['learning_path_runtime:read'])]
+    public int $videoResumeItemViewId = 0;
+
+    #[Groups(['learning_path_runtime:read'])]
+    public int $videoResumePosition = 0;
+
+    #[Groups(['learning_path_runtime:read'])]
     public bool $externalLinkRequiresNewTab = false;
 
     #[Groups(['learning_path_runtime:read'])]

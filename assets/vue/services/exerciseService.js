@@ -154,6 +154,17 @@ export default {
     return await baseService.get(`/api/exercise/runtime/${exerciseId}`, cleanParams(params), exerciseRequestConfig())
   },
 
+  async saveExerciseUserIdentifier(value, params = {}, exerciseId) {
+    const queryString = buildQueryString(params)
+
+    return await baseService.post(
+      `/api/exercise/overview/${exerciseId}/user-identifier${queryString}`,
+      { value },
+      {},
+      exerciseRequestConfig(),
+    )
+  },
+
   async startExerciseAttempt(payload = {}, params = {}, exerciseId) {
     const queryString = buildQueryString(params)
 
@@ -268,6 +279,25 @@ export default {
     )
   },
 
+  async getExerciseAttemptRecycleBin(params = {}, exerciseId) {
+    return await baseService.get(
+      `/api/exercise/runtime/${exerciseId}/recycle-bin`,
+      cleanParams(params),
+      exerciseRequestConfig(),
+    )
+  },
+
+  async restoreExerciseAttempt(params = {}, exerciseId, archiveId) {
+    const queryString = buildQueryString(params)
+
+    return await baseService.post(
+      `/api/exercise/runtime/${exerciseId}/recycle-bin/${archiveId}/restore${queryString}`,
+      {},
+      {},
+      exerciseRequestConfig(),
+    )
+  },
+
   async deleteExerciseRuntimeAttempt(payload = {}, params = {}, exerciseId, attemptId) {
     const queryString = buildQueryString(params)
 
@@ -332,6 +362,35 @@ export default {
 
     return await baseService.post(
       `/api/exercise/runtime/${exerciseId}/attempt/${attemptId}/correction${queryString}`,
+      payload,
+      {},
+      exerciseRequestConfig(),
+    )
+  },
+
+  async saveExerciseRuntimeCorrectionAudio(formData, params = {}, exerciseId, attemptId) {
+    const queryString = buildQueryString(params)
+
+    return await baseService.postForm(
+      `/api/exercise/runtime/${exerciseId}/attempt/${attemptId}/correction-audio${queryString}`,
+      formData,
+      exerciseRequestConfig(),
+    )
+  },
+
+  async getExerciseRuntimeQuestionGrading(params = {}, exerciseId) {
+    return await baseService.get(
+      `/api/exercise/runtime/${exerciseId}/question-grading`,
+      cleanParams(params),
+      exerciseRequestConfig(),
+    )
+  },
+
+  async saveExerciseRuntimeQuestionScore(payload = {}, params = {}, exerciseId, attemptId) {
+    const queryString = buildQueryString(params)
+
+    return await baseService.post(
+      `/api/exercise/runtime/${exerciseId}/attempt/${attemptId}/question-score${queryString}`,
       payload,
       {},
       exerciseRequestConfig(),

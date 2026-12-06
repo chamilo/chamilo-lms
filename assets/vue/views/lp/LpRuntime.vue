@@ -7,6 +7,7 @@
         'lp-view-collapsed': tocCollapsed,
         'lp-toc-hidden': runtime?.hideToc,
         'lp-runtime-impress-mode': isImpressMode,
+        'lp-runtime-native': isNativeLearningPath,
       },
     ]"
   >
@@ -29,7 +30,7 @@
       <BaseButton
         :label="t('Back to learning paths')"
         :route="{ name: 'LpList', query: route.query }"
-        type="plain"
+        type="tertiary-alternative"
       />
     </div>
 
@@ -40,7 +41,7 @@
         :disabled="isReturningToCStudio"
         :label="t('Back')"
         icon="arrow-left"
-        type="black"
+        type="tertiary-alternative"
         @click="returnToCStudio"
       />
 
@@ -339,6 +340,12 @@
           v-if="!isReportingMode && runtime.audioUrl"
           class="lp-runtime-audio"
         >
+          <p
+            v-if="runtime.audioTitle?.startsWith('ai-narration-lp-')"
+            class="px-2 text-sm text-gray-50"
+          >
+            {{ t("AI-generated narration") }}
+          </p>
           <audio
             :key="`${runtime.currentItemId}-${runtime.audioUrl}`"
             :aria-label="runtime.audioTitle || t('Audio')"
@@ -368,6 +375,7 @@
           @open-item="openItem"
           @video-ended="handleVideoEnded"
           @video-playing="hideVideoNextOverlay"
+          @video-bookmark-change="handleVideoBookmarkChange"
         />
 
         <div
@@ -421,6 +429,8 @@
             @ended="handleVideoEnded"
             @play="hideVideoNextOverlay"
             @seeking="hideVideoNextOverlay"
+            @pause="handleVideoBookmarkChange"
+            @seeked="handleVideoBookmarkChange"
           />
 
           <iframe
@@ -457,7 +467,7 @@
               />
               <BaseButton
                 :label="t('Close')"
-                type="black"
+                type="tertiary-alternative"
                 @click="hideVideoNextOverlay"
               />
             </div>
@@ -516,10 +526,9 @@
                 {{ t("AI response") }}
               </div>
               <div
-                class="max-h-[min(46vh,520px)] overflow-y-auto whitespace-pre-wrap pe-1 text-sm leading-6 text-gray-90"
-              >
-                {{ aiHelperAnswer }}
-              </div>
+                class="lp-ai-helper-answer max-h-[min(46vh,520px)] overflow-y-auto break-words pe-1 text-sm leading-6 text-gray-90"
+                v-html="renderAiMarkdown(aiHelperAnswer)"
+              />
             </div>
           </div>
 
@@ -559,6 +568,14 @@ import lpService from "../../services/lpService"
 import permissionService from "../../services/permissionService"
 import platformConfigService from "../../services/platformConfigService"
 import { createScormRuntimeApi } from "../../services/scormRuntimeApi"
+import { renderAiMarkdown } from "../../utils/renderAiMarkdown"
+import { makeEmbeddedVideosResponsive } from "../../utils/responsiveEmbeddedVideos"
+import {
+  LP_EXERCISE_CONTEXT_PROVIDER,
+  getLpExerciseContext,
+  isInitialLpExerciseOverviewLoad,
+  sameUserRoles,
+} from "../../utils/lpExerciseEmbedding"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -593,15 +610,24 @@ const previewImageFailed = ref(false)
 const errorMessage = ref("")
 const menuOpen = ref(false)
 const tocCollapsed = ref(false)
+let mobileTocMediaQuery = null
 const initialized = ref(false)
 const impressActiveIsSection = ref(false)
 const collapsedSections = ref(new Set())
+// Item whose chapters the TOC last unfolded; 0 until the first load
+let tocCurrentItemId = 0
 const runtimeLoadedAt = ref(Date.now())
 const clockTick = ref(Date.now())
 let clockTimer = null
 let refreshTimer = null
+const loadedContentFrames = new WeakSet()
 let trackingTimer = null
 let lastBeaconAt = 0
+let runtimeSyncQueue = Promise.resolve()
+let pendingRuntimeSyncs = 0
+let videoBookmarkElement = null
+let videoBookmarkViewId = 0
+let videoBookmarkLastPosition = null
 let scormRuntimeContext = null
 let scormRuntimeKey = ""
 let toolboxCommitQueue = Promise.resolve()
@@ -617,6 +643,9 @@ const lpId = computed(() => Number(route.params.lpId || 0))
 const hasCStudioEditorContext = computed(() => String(route.query.teachdoc || "").toLowerCase() === "edit")
 const isCStudioContent = computed(() => Boolean(runtime.value?.isCStudioContent) || hasCStudioEditorContext.value)
 const isToolboxContent = computed(() => Boolean(runtime.value?.isToolboxContent))
+const isNativeLearningPath = computed(
+  () => Number(runtime.value?.lpType) === 1 && !isCStudioContent.value && !isToolboxContent.value,
+)
 const isToolboxItem = computed(() => String(currentItem.value?.itemType || "").toLowerCase() === "toolbox")
 const isToolboxTeacherPreview = computed(() => Boolean(runtime.value?.isToolboxPreview))
 const isCStudioPreview = computed(() => {
@@ -669,48 +698,6 @@ const cStudioEditorUrl = computed(() => {
   return `/plugin/CStudio/oel_tools_teachdoc_link.php?${query.toString()}`
 })
 
-function exposeLegacyCidContext() {
-  const query = new URLSearchParams()
-
-  if (contextParams.value.cid) {
-    query.set("cid", contextParams.value.cid)
-  }
-
-  if (contextParams.value.sid) {
-    query.set("sid", contextParams.value.sid)
-  }
-
-  if (contextParams.value.gid) {
-    query.set("gid", contextParams.value.gid)
-  }
-
-  if (contextParams.value.gradebook) {
-    query.set("gradebook", contextParams.value.gradebook)
-  }
-
-  const queryParams = query.toString()
-
-  try {
-    const currentCidReq = window.chamiloCidReq
-
-    if (currentCidReq && typeof currentCidReq === "object") {
-      currentCidReq.queryParams = queryParams
-
-      return
-    }
-
-    Object.defineProperty(window, "chamiloCidReq", {
-      configurable: true,
-      enumerable: true,
-      writable: true,
-      value: {
-        queryParams,
-      },
-    })
-  } catch (error) {
-    console.warn("Unable to expose legacy course context.", error)
-  }
-}
 const currentItem = computed(
   () => runtime.value?.items?.find((item) => Number(item.id) === Number(runtime.value.currentItemId)) || null,
 )
@@ -907,6 +894,7 @@ async function openRuntimeReporting() {
   }
 
   await waitForToolboxScormCommits()
+  await flushVideoBookmark()
   await flushScormRuntime("runtime-reporting")
   contentFrame.value = null
   iframeLoading.value = false
@@ -947,6 +935,7 @@ async function leaveRuntime(url) {
   }
 
   await waitForToolboxScormCommits()
+  await flushVideoBookmark()
   await flushScormRuntime("runtime-exit")
   await restoreTeacherViewAfterRuntime()
   window.location.assign(targetUrl)
@@ -1094,6 +1083,12 @@ function expandCurrentAncestors() {
     parentId = Number(itemsById.value[parentId]?.parentId || 0)
   }
   collapsedSections.value = next
+}
+
+function collapseTocOnMobile() {
+  if (isNativeLearningPath.value && !isImpressMode.value && mobileTocMediaQuery?.matches) {
+    tocCollapsed.value = true
+  }
 }
 
 function toggleToc() {
@@ -1290,7 +1285,7 @@ async function returnToCStudio() {
 }
 
 function stopCurrentVideoPlayback() {
-  const video = runtimeVideo.value
+  const video = videoBookmarkElement || runtimeVideo.value
   if (!(video instanceof HTMLVideoElement)) {
     return
   }
@@ -1300,6 +1295,91 @@ function stopCurrentVideoPlayback() {
   } catch (error) {
     console.warn("Unable to stop the current LP video before changing item.", error)
   }
+}
+
+function clearVideoBookmark() {
+  videoBookmarkElement = null
+  videoBookmarkViewId = 0
+  videoBookmarkLastPosition = null
+}
+
+function prepareVideoBookmark(video) {
+  if (!(video instanceof HTMLVideoElement) || video.readyState < 1) {
+    return
+  }
+
+  const viewId = Number(runtime.value?.videoResumeItemViewId || 0)
+  if (videoBookmarkElement === video && videoBookmarkViewId === viewId) {
+    return
+  }
+
+  videoBookmarkElement = video
+  videoBookmarkViewId = viewId
+  const position = Number(runtime.value?.videoResumePosition || 0)
+  videoBookmarkLastPosition = position
+  if (viewId > 0 && Number.isFinite(video.duration) && position > 0 && position < video.duration) {
+    video.currentTime = position
+  }
+}
+
+function buildRuntimeSyncPayload() {
+  const payload = { itemId: Number(runtime.value?.currentItemId || 0) }
+  const video = videoBookmarkElement
+  if (
+    videoBookmarkViewId > 0 &&
+    videoBookmarkViewId === Number(runtime.value?.videoResumeItemViewId || 0) &&
+    video instanceof HTMLVideoElement &&
+    video.readyState >= 1 &&
+    Number.isFinite(video.duration) &&
+    Number.isFinite(video.currentTime)
+  ) {
+    payload.videoResumeItemViewId = videoBookmarkViewId
+    payload.videoResumePosition = video.ended ? 0 : Math.max(0, Math.min(604800, Math.floor(video.currentTime)))
+  }
+  return payload
+}
+
+// Serialize the existing sync requests so a pause/seek or navigation cannot overtake a timer sync.
+function enqueueRuntimeSync(payload) {
+  const id = lpId.value
+  const params = { ...contextParams.value }
+  if (payload.videoResumeItemViewId) {
+    videoBookmarkLastPosition = payload.videoResumePosition
+  }
+  pendingRuntimeSyncs += 1
+  isSyncingRuntime.value = true
+  runtimeSyncQueue = runtimeSyncQueue.then(async () => {
+    try {
+      await lpService.syncRuntime(id, params, payload)
+    } catch (error) {
+      if (
+        payload.videoResumeItemViewId === videoBookmarkViewId &&
+        payload.videoResumePosition === videoBookmarkLastPosition
+      ) {
+        videoBookmarkLastPosition = null
+      }
+      console.error("[LearningPathRuntime] Unable to synchronize runtime progress.", error)
+    } finally {
+      pendingRuntimeSyncs -= 1
+      isSyncingRuntime.value = pendingRuntimeSyncs > 0
+    }
+  })
+  return runtimeSyncQueue
+}
+
+function flushVideoBookmark() {
+  const payload = buildRuntimeSyncPayload()
+  if (!payload.videoResumeItemViewId || payload.videoResumePosition === videoBookmarkLastPosition) {
+    return runtimeSyncQueue
+  }
+  return enqueueRuntimeSync(payload)
+}
+
+function handleVideoBookmarkChange(event) {
+  if (event?.target !== videoBookmarkElement || isChangingItem.value || isLoading.value || isReportingMode.value) {
+    return
+  }
+  void flushVideoBookmark()
 }
 
 function hideVideoNextOverlay() {
@@ -1318,7 +1398,8 @@ async function leaveVideoFullscreen() {
   }
 }
 
-async function handleVideoEnded() {
+async function handleVideoEnded(event) {
+  handleVideoBookmarkChange(event)
   await leaveVideoFullscreen()
   showVideoNextOverlay()
 }
@@ -1660,6 +1741,7 @@ function applyRuntime(data, { contentChanged = false } = {}) {
 
   if (contentChanged) {
     stopCurrentVideoPlayback()
+    clearVideoBookmark()
     hideVideoNextOverlay()
     clearEmbeddedVideoWatchers()
     resetAiLearningHelper()
@@ -1668,6 +1750,9 @@ function applyRuntime(data, { contentChanged = false } = {}) {
 
   installScormRuntime(data, { forceRecreate: contentChanged })
   runtime.value = data
+  if (!contentChanged && videoBookmarkElement) {
+    prepareVideoBookmark(videoBookmarkElement)
+  }
   if (contentChanged) {
     activeContentUrl.value = String(data?.contentUrl || "")
   }
@@ -1678,6 +1763,13 @@ function applyRuntime(data, { contentChanged = false } = {}) {
   if (!initialized.value) {
     menuOpen.value = Boolean(data.showToolbarByDefault)
     tocCollapsed.value = String(data.displayMode || "") === "embedframe"
+    collapseTocOnMobile()
+    // lp.lp_view_accordion: every chapter starts folded, the learner unfolds the ones they need
+    if (data.accordionToc) {
+      collapsedSections.value = new Set(
+        (data.items || []).filter((item) => item.isSection && item.hasChildren).map((item) => Number(item.id)),
+      )
+    }
     initialized.value = true
   }
 
@@ -1688,7 +1780,16 @@ function applyRuntime(data, { contentChanged = false } = {}) {
     iframeLoading.value = Boolean(data.contentUrl) && !data.externalLinkRequiresNewTab
   }
 
-  nextTick(expandCurrentAncestors)
+  // Unfold the chapters of the item only when the learner moves to another one: not on the first
+  // load, which keeps every chapter folded, nor on a state refresh, which would reopen a chapter the
+  // learner just folded.
+  const currentItemId = Number(data.currentItemId || 0)
+  if (currentItemId !== tocCurrentItemId) {
+    if (tocCurrentItemId > 0) {
+      nextTick(expandCurrentAncestors)
+    }
+    tocCurrentItemId = currentItemId
+  }
 
   return true
 }
@@ -1714,17 +1815,7 @@ async function syncRuntimeState() {
     return
   }
 
-  isSyncingRuntime.value = true
-
-  try {
-    await lpService.syncRuntime(lpId.value, contextParams.value, {
-      itemId: Number(runtime.value.currentItemId),
-    })
-  } catch (error) {
-    console.error("[LearningPathRuntime] Unable to synchronize runtime progress.", error)
-  } finally {
-    isSyncingRuntime.value = false
-  }
+  await enqueueRuntimeSync(buildRuntimeSyncPayload())
 }
 
 async function refreshRuntimeState() {
@@ -1759,19 +1850,25 @@ async function loadRuntime({ recordCurrent = true } = {}) {
     const itemId = Number(route.query.item_id || 0)
     const data = await fetchRuntime(itemId)
 
-    if (!applyRuntime(data, { contentChanged: true })) {
+    const toolboxTeacherPreview = Boolean(data.isToolboxContent && data.canManage)
+    const recordItem = recordCurrent && !toolboxTeacherPreview && data.runtimeSupported && data.currentItemId > 0
+    // Opening the item may create a new LP item view and therefore change the
+    // exercise URL. Do not boot a second SPA with the provisional view id.
+    const deferExercise =
+      recordItem && getLpExerciseContext(data.contentUrl, window.location.origin)?.page === "overview"
+
+    if (!deferExercise && !applyRuntime(data, { contentChanged: true })) {
       return
     }
 
-    const toolboxTeacherPreview = Boolean(data.isToolboxContent && data.canManage)
-
-    if (recordCurrent && !toolboxTeacherPreview && data.runtimeSupported && data.currentItemId > 0) {
+    if (recordItem) {
       await lpService.openRuntimeItem(lpId.value, contextParams.value, {
         itemId: data.currentItemId,
         allowNewAttempt: false,
       })
       const refreshedData = await fetchRuntime(data.currentItemId)
       const contentChanged =
+        deferExercise ||
         Number(refreshedData.currentItemId || 0) !== Number(data.currentItemId || 0) ||
         String(refreshedData.contentUrl || "") !== String(data.contentUrl || "")
 
@@ -1792,14 +1889,15 @@ async function openItem(itemId) {
   }
 
   impressActiveIsSection.value = false
+  isChangingItem.value = true
   stopCurrentVideoPlayback()
   hideVideoNextOverlay()
   clearEmbeddedVideoWatchers()
   resetAiLearningHelper()
-  isChangingItem.value = true
   iframeLoading.value = true
 
   try {
+    await flushVideoBookmark()
     await waitForToolboxScormCommits()
     await flushScormRuntime("navigation")
     contentFrame.value = null
@@ -1819,6 +1917,7 @@ async function openItem(itemId) {
     })
     const data = await fetchRuntime(id)
     applyRuntime(data, { contentChanged: true })
+    collapseTocOnMobile()
   } catch (error) {
     iframeLoading.value = false
     showErrorNotification(error)
@@ -1830,14 +1929,40 @@ async function openItem(itemId) {
 function handleIframeLoad(event) {
   contentFrame.value = event?.target || contentFrame.value
   iframeLoading.value = false
+  if (
+    isNativeLearningPath.value &&
+    !isImpressMode.value &&
+    !runtime.value?.scorm?.enabled &&
+    ["document", "readout_text"].includes(
+      String(currentItem.value?.itemType || "")
+        .trim()
+        .toLowerCase(),
+    )
+  ) {
+    makeEmbeddedVideosResponsive(contentFrame.value)
+  }
   void setupEmbeddedVideoWatchers(contentFrame.value)
   bindAiLearningHelperFrame()
   scormRuntimeContext?.logLms("Content iframe load event starts", 2)
   scormRuntimeContext?.logLms("Content type is SCO; skipping auto LMSInitialize()", 2)
-  scheduleRuntimeRefresh()
+  // The native overview is read-only, and the parent has just fetched the
+  // recorded item state. Later loads, completion messages, focus, visibility
+  // changes and the tracking timer still refresh progress as before.
+  if (
+    isImpressMode.value ||
+    !isInitialLpExerciseOverviewLoad(
+      contentFrame.value,
+      activeContentUrl.value,
+      window.location.origin,
+      loadedContentFrames,
+    )
+  ) {
+    scheduleRuntimeRefresh()
+  }
 }
 
-function handleMediaLoad() {
+function handleMediaLoad(event) {
+  prepareVideoBookmark(event?.target)
   clearEmbeddedVideoWatchers()
   resetAiLearningHelper()
   contentFrame.value = null
@@ -1848,6 +1973,9 @@ function handleMediaLoad() {
 function handleImpressActiveChange(item) {
   const isSection = Boolean(item?.isSection)
   if (isSection && !impressActiveIsSection.value) {
+    stopCurrentVideoPlayback()
+    void flushVideoBookmark()
+    clearVideoBookmark()
     void flushScormRuntime("presentation-section")
     void syncRuntimeState()
   }
@@ -1934,8 +2062,11 @@ function handlePageHide() {
   const now = Date.now()
   flushPendingToolboxCommitBeacon("pagehide")
   scormRuntimeContext?.flushBeacon("pagehide")
+  const payload = buildRuntimeSyncPayload()
   if (
     isToolboxTeacherPreview.value ||
+    isChangingItem.value ||
+    isReportingMode.value ||
     isSyncingRuntime.value ||
     now - lastBeaconAt < 1000 ||
     !runtime.value ||
@@ -1945,12 +2076,11 @@ function handlePageHide() {
   }
 
   lastBeaconAt = now
-  lpService.syncRuntimeBeacon(lpId.value, contextParams.value, {
-    itemId: Number(runtime.value.currentItemId),
-  })
+  lpService.syncRuntimeBeacon(lpId.value, contextParams.value, payload)
 }
 
 onBeforeRouteLeave(async (to) => {
+  await flushVideoBookmark()
   await waitForToolboxScormCommits()
   await flushScormRuntime("route-leave")
 
@@ -1959,8 +2089,46 @@ onBeforeRouteLeave(async (to) => {
   }
 })
 
+function provideLpExerciseContext(source, url, childUser) {
+  const frame = contentFrame.value
+  const expected = getLpExerciseContext(activeContentUrl.value, window.location.origin)
+  const requested = getLpExerciseContext(url, window.location.origin)
+  const { cid, sid, gid } = contextParams.value
+
+  if (
+    !frame ||
+    frame.contentWindow !== source ||
+    !expected ||
+    expected.page !== "overview" ||
+    expected.itemViewId <= 0 ||
+    !requested ||
+    requested.href !== expected.href ||
+    frame.src !== expected.href ||
+    expected.cid !== cid ||
+    expected.sid !== sid ||
+    expected.gid !== gid ||
+    gid !== 0 ||
+    expected.lpId !== lpId.value ||
+    expected.itemId !== Number(runtime.value?.currentItemId) ||
+    isImpressMode.value ||
+    isToolboxContent.value ||
+    isCStudioContent.value ||
+    !securityStore.isAuthenticated ||
+    securityStore.sessionLost ||
+    securityStore.isLoading ||
+    securityStore.isCourseAdmin ||
+    !sameUserRoles(securityStore.user, childUser)
+  ) {
+    return null
+  }
+
+  return cidReqStore.getLoadedLpExerciseContext(cid, sid)
+}
+
 onMounted(() => {
-  exposeLegacyCidContext()
+  mobileTocMediaQuery = window.matchMedia("(max-width: 767px)")
+  mobileTocMediaQuery.addEventListener("change", collapseTocOnMobile)
+  window[LP_EXERCISE_CONTEXT_PROVIDER] = provideLpExerciseContext
   document.documentElement.classList.add("lp-runtime-document")
   document.body.classList.add("lp-runtime-document")
   window.addEventListener("message", handleRuntimeMessage)
@@ -1977,6 +2145,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  mobileTocMediaQuery?.removeEventListener("change", collapseTocOnMobile)
+  mobileTocMediaQuery = null
+  if (window[LP_EXERCISE_CONTEXT_PROVIDER] === provideLpExerciseContext) {
+    delete window[LP_EXERCISE_CONTEXT_PROVIDER]
+  }
   document.documentElement.classList.remove("lp-runtime-document")
   document.body.classList.remove("lp-runtime-document")
   window.removeEventListener("message", handleRuntimeMessage)
@@ -1989,6 +2162,7 @@ onBeforeUnmount(() => {
   flushPendingToolboxCommitBeacon("unmount")
   scormRuntimeContext?.flushBeacon("unmount")
   stopCurrentVideoPlayback()
+  clearVideoBookmark()
   clearEmbeddedVideoWatchers()
   resetAiLearningHelper()
   clearScormRuntime()
@@ -2006,6 +2180,24 @@ body.lp-runtime-document {
 </style>
 
 <style scoped>
+.lp-ai-helper-answer :deep(ul) {
+  list-style-type: disc;
+  padding-inline-start: 1.5rem;
+}
+
+.lp-ai-helper-answer :deep(ol) {
+  list-style-type: decimal;
+  padding-inline-start: 1.5rem;
+}
+
+.lp-ai-helper-answer :deep(hr) {
+  margin-block: 0.75rem;
+}
+
+.lp-ai-helper-answer :deep(a) {
+  text-decoration: underline;
+}
+
 .lp-toolbox-preview-notice {
   z-index: 30;
   display: flex;
@@ -2741,6 +2933,11 @@ button.lp-runtime-menu-link {
     transform: none;
   }
 
+  .lp-runtime-native .lp-runtime-collapse {
+    top: 16px;
+    inset-inline-end: 112px;
+  }
+
   .lp-runtime-navigation {
     top: 16px;
     inset-inline-end: 16px;
@@ -2754,6 +2951,12 @@ button.lp-runtime-menu-link {
   .lp-runtime-content,
   .lp-view-collapsed .lp-runtime-content {
     padding: 12px;
+  }
+
+  #learning_path_main.lp-runtime-player.lp-runtime-native
+    #learning_path_right_zone.lp-runtime-content:not(.lp-runtime-content--impress):not(.lp-runtime-content--reporting) {
+    padding-block: 64px 12px !important;
+    padding-inline: 12px !important;
   }
 }
 

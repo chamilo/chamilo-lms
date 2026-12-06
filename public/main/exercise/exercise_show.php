@@ -25,7 +25,11 @@ $printHeaders = 'learnpath' === $origin;
 $id = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0; //exe id
 $action     = $_GET['action'] ?? ($_REQUEST['action'] ?? null);
 $exportType = $_GET['export_type'] ?? null;
-$exportTypeAllResults = ($action === 'export' && in_array($exportType, ['all_results', 'result_pdf'], true));
+// Skips the access checks below: only ExerciseLib::getAttemptPdfHtml() (already authorized, in-process) may ask for
+// it. The export_type request parameter alone must never grant it, or any attempt could be read without a login.
+$exportTypeAllResults = ($action === 'export'
+    && in_array($exportType, ['all_results', 'result_pdf'], true)
+    && ExerciseLib::isInternalAttemptExport());
 
 if (empty($id)) {
     api_not_allowed(true);
@@ -53,7 +57,12 @@ if (!$exportTypeAllResults) {
             api_not_allowed($printHeaders);
         }
     } else {
-        api_protect_course_script($printHeaders, false, true);
+        api_protect_course_script($printHeaders, false, TOOL_QUIZ);
+
+        // The access checks below apply to the current course, so the attempt must belong to it.
+        if ((int) ($track_exercise_info['c_id'] ?? 0) !== api_get_course_int_id()) {
+            api_not_allowed($printHeaders);
+        }
     }
 }
 
@@ -1110,6 +1119,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 2,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
             'origin' => $origin,
             'details' => 'true',
@@ -1126,6 +1136,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 1,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
         ]);
 
@@ -1194,7 +1205,7 @@ if ('student_progress' == $origin) {
 } elseif ('myprogress' == $origin) {
         ?>
     <button type="button" class="save"
-            onclick="top.location.href='../auth/my_progress.php?cid=<?php echo api_get_course_int_id(); ?>'"
+            onclick="top.location.href='/reporting/my-progress?<?php echo http_build_query(['courseId' => api_get_course_int_id(), 'sessionId' => api_get_session_id()]); ?>'"
             value="<?php echo get_lang('Quit test'); ?>">
         <?php echo get_lang('Quit test'); ?>
     </button>

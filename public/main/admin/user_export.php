@@ -19,6 +19,7 @@ $session_course_user_table = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_
 
 $tool_name = get_lang('Export users list');
 $interbreadcrumb[] = ["url" => 'index.php', "name" => get_lang('Administration')];
+$interbreadcrumb[] = ['url' => '/admin/users', 'name' => get_lang('User management')];
 
 $accessUrl = Container::getAccessUrlUtil()->getCurrent();
 
@@ -30,7 +31,7 @@ $coursesSessions = array_merge($coursesSessions, $allCoursesFromSessions);
 
 $courses = [];
 $courses[''] = '--';
-$sql = "SELECT code,visual_code,title FROM $course_table ORDER BY visual_code";
+$sql = "SELECT code,visual_code,title FROM $course_table WHERE deleted_at IS NULL ORDER BY visual_code";
 
 if (api_is_multiple_url_enabled()) {
     $tbl_course_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
@@ -94,7 +95,6 @@ if ($form->validate()) {
                 ".(('none' != api_get_configuration_value('password_encryption')) ? " " : "u.password AS Password, ")."
                 u.status		AS Status,
                 u.official_code	AS OfficialCode,
-                u.phone		AS PhoneNumber,
                 u.created_at AS RegistrationDate";
     if (strlen($course_code) > 0) {
         $sql .= " FROM $user_table u, $course_user_table cu
@@ -171,6 +171,8 @@ if ($form->validate()) {
     $res = Database::query($sql);
     while ($user = Database::fetch_assoc($res)) {
         $userEntity = api_get_user_entity($user['UserId']);
+        // Read through Doctrine so encrypted phone values never appear in exports.
+        $user['PhoneNumber'] = $userEntity->getPhone();
         $user['LastName'] = $userEntity->getLastname();
         $user['FirstName'] = $userEntity->getFirstname();
         $user['UserName'] = $userEntity->getUsername();

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Bbb;
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ForcedLoginRedirectHelper;
@@ -17,8 +18,11 @@ use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Security\Authenticator\Cas\CasConfiguration;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Service\Conference\TeamsPluginConfigurationInterface;
 use Chamilo\CoreBundle\Service\Mcp\McpAccessPolicy;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
@@ -35,6 +39,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Tour;
 
 #[Route('/platform-config')]
@@ -46,6 +51,7 @@ class PlatformConfigurationController extends AbstractController
         private readonly UserHelper $userHelper,
         private readonly ThemeHelper $themeHelper,
         private readonly StudentViewHelper $studentViewHelper,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
     ) {}
 
     #[Route('/list', name: 'platform_config_list', methods: ['GET'])]
@@ -58,9 +64,16 @@ class PlatformConfigurationController extends AbstractController
         ForcedLoginRedirectHelper $forcedLoginRedirectHelper,
         TicketProjectHelper $ticketProjectHelper,
         TeamsPluginConfigurationInterface $teamsPluginConfiguration,
+        CasConfiguration $casConfiguration,
         Request $request,
+        TwoFactorPolicy $twoFactorPolicy,
+        TokenStorageInterface $tokens,
     ): Response {
         $requestSession = $request->getSession();
+        $currentUser = $this->userHelper->getCurrent();
+        $token = $tokens->getToken();
+        $temporaryPassword = true === $currentUser?->mustChangePassword();
+        $restrictedBootstrap = $temporaryPassword || ($currentUser instanceof User && null !== $token && $twoFactorPolicy->restricted($currentUser, $token));
 
         $enabledOAuthProviders = $authenticationConfigHelper->getEnabledOAuthProviders();
 
@@ -69,6 +82,12 @@ class PlatformConfigurationController extends AbstractController
         $forcedLoginMethod = $forcedLoginRedirectHelper->isEscapeActive($request)
             ? null
             : $authenticationConfigHelper->getForcedLoginMethod();
+
+        $casPortal = $casConfiguration->resolvePortal($request);
+        $casEnabled = null !== $casPortal && null !== $casConfiguration->get($casPortal);
+        if ('cas' === $forcedLoginMethod && !$casEnabled) {
+            $forcedLoginMethod = null;
+        }
 
         if ($forcedLoginMethod) {
             if (\array_key_exists($forcedLoginMethod, $enabledOAuthProviders)) {
@@ -95,7 +114,11 @@ class PlatformConfigurationController extends AbstractController
             'studentview' => $this->studentViewHelper->isActive() ? 'studentview' : 'teacherview',
             'plugins' => [],
             'visual_theme' => $this->themeHelper->getVisualTheme(),
+            'page_backgrounds' => $this->themeHelper->getPageBackgroundUrls(),
             'oauth2_providers' => $oauth2Providers,
+            'cas_auth' => $casEnabled && \in_array($forcedLoginMethod, [null, 'cas'], true)
+                ? ['title' => 'CAS', 'url' => $urlGenerator->generate('chamilo.cas_start')]
+                : null,
             'ldap_auth' => null,
             'forced_login_method' => $forcedLoginMethod,
         ];
@@ -113,6 +136,7 @@ class PlatformConfigurationController extends AbstractController
             ];
         }
 
+        $configuration['settings']['security.remember_me_days'] = $settingsManager->getSetting('security.remember_me_days', true);
         $configuration['settings']['registration.allow_registration'] = $settingsManager->getSetting('registration.allow_registration', true);
         $configuration['settings']['catalog.course_catalog_published'] = $settingsManager->getSetting('catalog.course_catalog_published', true);
         $configuration['settings']['catalog.hide_public_link'] = $settingsManager->getSetting('catalog.hide_public_link', true);
@@ -126,11 +150,15 @@ class PlatformConfigurationController extends AbstractController
         $configuration['settings']['course.hide_course_rating'] = $settingsManager->getSetting('course.hide_course_rating', true);
         $configuration['settings']['display.display_categories_on_homepage'] = $settingsManager->getSetting('display.display_categories_on_homepage', true);
         $configuration['settings']['admin.chamilo_latest_news'] = $settingsManager->getSetting('admin.chamilo_latest_news', true);
+        $configuration['settings']['admin.automatic_update_checks'] = $settingsManager->getSetting('admin.automatic_update_checks', true);
         $configuration['settings']['admin.chamilo_support'] = $settingsManager->getSetting('admin.chamilo_support', true);
         $configuration['settings']['platform.session_admin_access_to_all_users_on_all_urls'] = $settingsManager->getSetting('platform.session_admin_access_to_all_users_on_all_urls', true);
         $configuration['settings']['profile.login_is_email'] = $settingsManager->getSetting('profile.login_is_email', true);
         $configuration['settings']['platform.timepicker_increment'] = (int) $settingsManager->getSetting('platform.timepicker_increment', true);
         $configuration['settings']['course.course_student_info'] = $this->decodeSetting($settingsManager->getSetting('course.course_student_info', true));
+        $configuration['settings']['course.display_coursecode_in_courselist'] = $settingsManager->getSetting('course.display_coursecode_in_courselist', true);
+        $configuration['settings']['course.course_images_in_courses_list'] = $settingsManager->getSetting('course.course_images_in_courses_list', true);
+        $configuration['settings']['course.enable_unsubscribe_button_on_my_course_page'] = $settingsManager->getSetting('course.enable_unsubscribe_button_on_my_course_page', true);
         $configuration['settings']['platform.institution_address'] = $settingsManager->getSetting('platform.institution_address', true);
         $configuration['settings']['platform.platform_logo_url'] = $settingsManager->getSetting('platform.platform_logo_url', true);
         $configuration['settings']['platform.disable_copy_paste'] = $settingsManager->getSetting('platform.disable_copy_paste', true);
@@ -145,7 +173,8 @@ class PlatformConfigurationController extends AbstractController
         $configuration['plugins']['rss'] = $this->getRssFrontendConfig();
         $configuration['plugins']['dictionary'] = $this->getDictionaryFrontendConfig();
 
-        if ($this->isGranted('ROLE_USER')) {
+        // A restricted password-change session may only receive the public configuration.
+        if (!$restrictedBootstrap && $this->isGranted('ROLE_USER')) {
             $variables = [
                 'platform.site_name',
                 'platform.timezone',
@@ -203,16 +232,15 @@ class PlatformConfigurationController extends AbstractController
                 'session.session_automatic_creation_user_id',
                 'session.session_list_view_remaining_days',
                 'profile.use_users_timezone',
-                'registration.redirect_after_login',
                 'display.show_tabs_per_role',
                 'workflows.session_admin_user_subscription_search_extra_field_to_search',
-                'platform.push_notification_settings',
                 'session.user_session_display_mode',
                 'course.resource_sequence_show_dependency_in_course_intro',
                 'message.allow_message_tool',
                 'lp.hide_scorm_export_link',
                 'ai_helpers.enable_ai_helpers',
                 'ai_helpers.course_analyser',
+                'ai_helpers.student_success_self_service',
                 'lp.hide_scorm_pdf_link',
                 'display.table_default_row',
                 'display.table_row_list',
@@ -247,11 +275,16 @@ class PlatformConfigurationController extends AbstractController
                 'exercise.my_courses_show_pending_exercise_attempts',
                 'certificate.allow_public_certificates',
                 'certificate.allow_certificates_search',
+                'certificate.transcript_enabled',
             ];
 
             foreach ($variables as $variable) {
                 $configuration['settings'][$variable] = $settingsManager->getSetting($variable, true);
             }
+
+            $configuration['settings']['platform.push_notification_settings'] = $this->getPublicPushNotificationSettings(
+                $settingsManager->getSetting('platform.push_notification_settings', true)
+            );
 
             $user = $this->userHelper->getCurrent();
 
@@ -298,7 +331,12 @@ class PlatformConfigurationController extends AbstractController
             $configuration['settings']['security.allow_captcha'] = $settingsManager->getSetting('security.allow_captcha', true);
         }
 
-        return new JsonResponse($configuration);
+        $response = new JsonResponse($configuration);
+        if ($restrictedBootstrap) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
     }
 
     #[Route('/list/course_settings', name: 'course_settings_list', methods: ['GET'])]
@@ -330,6 +368,7 @@ class PlatformConfigurationController extends AbstractController
             'enable_forum_auto_launch' => $courseSettingsManager->getCourseSettingValue('enable_forum_auto_launch'),
             'display_info_advance_inside_homecourse' => $courseSettingsManager->getCourseSettingValue('display_info_advance_inside_homecourse'),
             'student_validate_own_attendance' => $courseSettingsManager->getCourseSettingValue('student_validate_own_attendance'),
+            'introduction_position' => $courseSettingsManager->getCourseSettingValue('introduction_position') ?: 'above',
         ];
 
         $aiSettings = [
@@ -343,6 +382,7 @@ class PlatformConfigurationController extends AbstractController
             'glossary_terms_generator',
             'video_generator',
             'course_analyser',
+            'student_success_self_service',
         ];
 
         $settingsByCategory = [
@@ -393,7 +433,7 @@ class PlatformConfigurationController extends AbstractController
         ]);
 
         if ($categorized instanceof CCourseSetting) {
-            return $categorized->getValue();
+            return (string) $this->courseSettingPolicyManager->effectiveValue($variable, $categorized->getValue(), null, $category);
         }
 
         /**
@@ -408,7 +448,7 @@ class PlatformConfigurationController extends AbstractController
         ]);
 
         if ($legacyNullCategory instanceof CCourseSetting) {
-            return $legacyNullCategory->getValue();
+            return (string) $this->courseSettingPolicyManager->effectiveValue($variable, $legacyNullCategory->getValue(), null, $category);
         }
 
         /** @var CCourseSetting|null $legacyEmptyCategory */
@@ -419,16 +459,35 @@ class PlatformConfigurationController extends AbstractController
         ]);
 
         if ($legacyEmptyCategory instanceof CCourseSetting) {
-            return $legacyEmptyCategory->getValue();
+            return (string) $this->courseSettingPolicyManager->effectiveValue($variable, $legacyEmptyCategory->getValue(), null, $category);
         }
 
-        return null;
+        $value = $this->courseSettingPolicyManager->effectiveValue($variable, null, null, $category);
+
+        return null === $value ? null : (string) $value;
     }
 
     /**
      * Decodes a setting stored as a JSON string or native array.
      * Returns the string 'false' unchanged (used as a sentinel by the settings system).
      */
+    /**
+     * Only the values the browser needs to subscribe: the Gotify token and the VAPID private key stay on the server.
+     */
+    private function getPublicPushNotificationSettings(mixed $setting): string
+    {
+        $decoded = \is_string($setting) ? json_decode($setting, true) : null;
+
+        if (!\is_array($decoded)) {
+            return '';
+        }
+
+        return (string) json_encode([
+            'enabled' => (bool) ($decoded['enabled'] ?? false),
+            'vapid_public_key' => (string) ($decoded['vapid_public_key'] ?? ''),
+        ]);
+    }
+
     private function decodeSetting(mixed $setting): mixed
     {
         if ('false' === $setting) {

@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Mcp;
 use Chamilo\CoreBundle\Controller\Api\BaseResourceFileAction;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
@@ -16,9 +18,12 @@ use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
 use Chamilo\CoreBundle\Mcp\Dto\CourseDocumentInput;
 use Chamilo\CoreBundle\Mcp\Dto\ResourceFileInput;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Service\Gradebook\CertificateZipImporter;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\ORM\EntityManager;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -78,17 +83,37 @@ class CourseDocumentCreator extends BaseResourceFileAction
         private readonly CidReqHelper $cidReqHelper,
         private readonly AiDisclosureHelper $aiDisclosureHelper,
         private readonly ResourceDefaultVisibilityHelper $resourceDefaultVisibilityHelper,
+        private readonly CertificateZipImporter $certificateZipImporter,
     ) {}
 
     /**
      * The typed entry point, for in-process callers.
      *
      * $course is what those callers have and a session does not give them; it
-     * binds the resource link and gates the parent node. Session and group are
-     * deliberately not part of it -- they only ever create base-course content.
+     * binds the resource link and gates the parent node. Optional session and group
+     * arguments must come from the caller's authorized, server-resolved context.
      */
-    public function create(CourseDocumentInput $input, Course $course): CDocument
+    public function create(CourseDocumentInput $input, Course $course, ?Session $session = null, ?CGroup $group = null): CDocument
     {
+        $resourceLinkList = $this->buildResourceLinkListFromContext(
+            $this->cidReqHelper,
+            [['visibility' => $input->visibility]],
+            ResourceLink::VISIBILITY_PUBLISHED,
+            $course
+        );
+        if (null !== $session) {
+            if (!$session->hasCourse($course)) {
+                throw new BadRequestHttpException('The session does not contain this course.');
+            }
+            $resourceLinkList[0]['sid'] = (int) $session->getId();
+        }
+        if (null !== $group) {
+            if ($group->getResourceNode()?->getParent()?->getId() !== $course->getResourceNode()?->getId()) {
+                throw new BadRequestHttpException('The group does not belong to this course.');
+            }
+            $resourceLinkList[0]['gid'] = (int) $group->getIid();
+        }
+
         $document = new CDocument();
 
         $result = $this->handleCreateFile(
@@ -99,12 +124,7 @@ class CourseDocumentCreator extends BaseResourceFileAction
                 parentResourceNodeId: $input->parentResourceNodeId,
                 title: $input->title,
                 comment: $input->comment,
-                resourceLinkList: $this->buildResourceLinkListFromContext(
-                    $this->cidReqHelper,
-                    [['visibility' => $input->visibility]],
-                    ResourceLink::VISIBILITY_PUBLISHED,
-                    $course
-                ),
+                resourceLinkList: $resourceLinkList,
                 uploadFile: $input->uploadFile,
                 contentFile: $input->contentFile,
                 contentFileExtension: $input->contentFileExtension ?? 'html',
@@ -143,6 +163,32 @@ class CourseDocumentCreator extends BaseResourceFileAction
             ),
             $course
         );
+
+        $uploadedFile = $request->files->get('uploadFile');
+        if ('certificate' === $request->request->get('filetype')
+            && $uploadedFile instanceof UploadedFile
+            && 'zip' === strtolower((string) $uploadedFile->getClientOriginalExtension())
+        ) {
+            $currentCourse = $course ?? $this->cidReqHelper->getDoctrineCourseEntity();
+            if (!$currentCourse instanceof Course || $this->cidReqHelper->getGroupEntity()) {
+                throw new BadRequestHttpException('Certificate ZIP import requires a course context without a group.');
+            }
+
+            $parentNodeId = (int) $request->request->get('parentResourceNodeId', 0);
+            $this->assertParentNodeIsInCurrentCourse($this->cidReqHelper, $parentNodeId, $this->entityManager, $course);
+            $parentNode = $this->entityManager->getRepository(ResourceNode::class)->find($parentNodeId);
+            if (!$parentNode instanceof ResourceNode) {
+                throw new BadRequestHttpException('Invalid certificate ZIP destination.');
+            }
+
+            return $this->certificateZipImporter->import(
+                $uploadedFile,
+                $currentCourse,
+                $this->cidReqHelper->getSessionEntity(),
+                $parentNode,
+                ResourceLink::VISIBILITY_PENDING,
+            );
+        }
 
         $isUncompressZipEnabled = 'true' === (string) $request->request->get('isUncompressZipEnabled', 'false');
         $fileExistsOption = (string) $request->request->get('fileExistsOption', 'rename');

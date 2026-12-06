@@ -11,15 +11,18 @@ declare(strict_types=1);
  * It marks expired recurring service sales as suspended when no successful IPN extended them,
  * closes only courses created under the expired subscription, hides them after the configured
  * grace period and reactivates them when the subscription becomes active again.
+ * Permanent deletion is opt-in through the Symfony console command, not this script.
  *
  * Usage:
  *   php public/plugin/BuyCourses/src/process_recurring_subscriptions.php
- *   php public/plugin/BuyCourses/src/process_recurring_subscriptions.php --dry-run
+ *   php bin/console chamilo:buycourses:process-recurring-subscriptions --dry-run
+ *   php bin/console chamilo:buycourses:process-recurring-subscriptions --delete-expired
  */
 
 $cidReset = true;
 
 require_once __DIR__.'/../config.php';
+require_once __DIR__.'/admin_token.lib.php';
 
 $plugin = BuyCoursesPlugin::create();
 
@@ -28,6 +31,11 @@ $isDryRun = $isCli && in_array('--dry-run', $argv ?? [], true);
 
 if (!$isCli && !api_is_platform_admin()) {
     api_not_allowed(true);
+}
+
+// The web trigger runs the renewal batch: it needs the admin token (cron/CLI has no session and is exempt).
+if (!$isCli) {
+    buycoursesRequireAdminToken(api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/service_panel.php');
 }
 
 $includeServices = 'true' === $plugin->get('include_services');
@@ -120,7 +128,8 @@ $closeCoursesForSubscriptionSale = static function (
     string $now,
     bool $isDryRun,
     callable $decodeContext,
-    callable $encodeContextForSql
+    callable $encodeContextForSql,
+    array $excludedSubscriptionCourseIds = []
 ): array {
     $serviceSaleId = (int) $serviceSaleId;
 
@@ -128,11 +137,20 @@ $closeCoursesForSubscriptionSale = static function (
         return ['found' => 0, 'closed' => 0, 'errors' => 0];
     }
 
+    $excludedSubscriptionCourseIds = array_values(array_unique(array_filter(
+        array_map('intval', $excludedSubscriptionCourseIds),
+        static fn (int $id): bool => $id > 0
+    )));
+    $excludedSql = empty($excludedSubscriptionCourseIds)
+        ? ''
+        : ' AND sc.id NOT IN ('.implode(',', $excludedSubscriptionCourseIds).')';
+
     $sql = "SELECT sc.id, sc.course_id, sc.status, sc.context_json, c.visibility AS current_visibility
         FROM $subscriptionCourseTable sc
-        INNER JOIN $courseTable c ON c.id = sc.course_id
+        INNER JOIN $courseTable c ON c.id = sc.course_id AND c.deleted_at IS NULL
         WHERE sc.service_sale_id = $serviceSaleId
           AND sc.status = 'active'
+          $excludedSql
         ORDER BY sc.id ASC";
 
     $result = Database::query($sql);
@@ -178,6 +196,10 @@ $closeCoursesForSubscriptionSale = static function (
         );
 
         if ($isDryRun) {
+            if ('cli' === PHP_SAPI) {
+                echo \sprintf('PLAN close course_id=%d service_sale_id=%d', $courseId, $serviceSaleId).PHP_EOL;
+            }
+
             continue;
         }
 
@@ -263,7 +285,7 @@ $hideClosedCoursesForSubscriptionSale = static function (
 
     $sql = "SELECT sc.id, sc.course_id, sc.closed_at, sc.context_json, c.visibility AS current_visibility
         FROM $subscriptionCourseTable sc
-        INNER JOIN $courseTable c ON c.id = sc.course_id
+        INNER JOIN $courseTable c ON c.id = sc.course_id AND c.deleted_at IS NULL
         WHERE sc.service_sale_id = $serviceSaleId
           AND sc.status = 'closed'
           AND sc.closed_at IS NOT NULL
@@ -314,6 +336,10 @@ $hideClosedCoursesForSubscriptionSale = static function (
         );
 
         if ($isDryRun) {
+            if ('cli' === PHP_SAPI) {
+                echo \sprintf('PLAN hide course_id=%d service_sale_id=%d', $courseId, $serviceSaleId).PHP_EOL;
+            }
+
             continue;
         }
 
@@ -448,6 +474,10 @@ $reactivateCoursesForSubscriptionSale = static function (
         );
 
         if ($isDryRun) {
+            if ('cli' === PHP_SAPI) {
+                echo \sprintf('PLAN reactivate course_id=%d service_sale_id=%d', $courseId, $serviceSaleId).PHP_EOL;
+            }
+
             continue;
         }
 
@@ -536,6 +566,7 @@ $processed = 0;
 $suspended = 0;
 $coursesFound = 0;
 $coursesClosed = 0;
+$coursesReassigned = 0;
 $coursesHideFound = 0;
 $coursesHidden = 0;
 $reactivationProcessed = 0;
@@ -591,20 +622,62 @@ while ($sale = Database::fetch_assoc($expiredResult)) {
         error_log('[BuyCourses][Recurring Cron] Expired recurring sale already inactive. Processing linked courses. '.$logContext);
     }
 
-    $closeResult = $closeCoursesForSubscriptionSale(
+    $reassignResult = $plugin->reassignExpiredSubscriptionCoursesToActiveServiceSales(
         $saleId,
-        $subscriptionCourseTable,
-        $courseTable,
-        $closedCourseVisibility,
-        $now,
-        $isDryRun,
-        $decodeContext,
-        $encodeContextForSql
+        $isDryRun
     );
 
-    $coursesFound += (int) $closeResult['found'];
-    $coursesClosed += (int) $closeResult['closed'];
-    $errors += (int) $closeResult['errors'];
+    $coursesReassigned += (int) ($reassignResult['reassigned'] ?? 0);
+    $errors += (int) ($reassignResult['errors'] ?? 0);
+
+    if ((int) ($reassignResult['reassigned'] ?? 0) > 0) {
+        error_log(
+            '[BuyCourses][Recurring Cron] Reassigned courses from expired sale to another active sale '.
+            'of the same service. service_sale_id='.
+            $saleId.
+            ' reassigned='.
+            (int) $reassignResult['reassigned'].
+            ' remaining='.
+            (int) ($reassignResult['remaining'] ?? 0).
+            ' dry_run='.
+            ($isDryRun ? 'true' : 'false')
+        );
+    }
+
+    // Start the closing countdown at the end of the paid service period, not at
+    // the moment the customer requests cancellation (access remains paid until date_end).
+    $closeAfterDays = $behavior['close_after_days'];
+    $closeDue = false;
+    if (null !== $closeAfterDays) {
+        try {
+            $closeDue = (new DateTimeImmutable($dateEnd, new DateTimeZone('UTC')))
+                ->modify('+'.(int) $closeAfterDays.' days')
+                <= new DateTimeImmutable($now, new DateTimeZone('UTC'));
+        } catch (Throwable $exception) {
+            ++$errors;
+            error_log('[BuyCourses][Recurring Cron] Invalid service end date for closing. service_sale_id='.$saleId);
+        }
+    }
+
+    if ($closeDue) {
+        $closeResult = $closeCoursesForSubscriptionSale(
+            $saleId,
+            $subscriptionCourseTable,
+            $courseTable,
+            $closedCourseVisibility,
+            $now,
+            $isDryRun,
+            $decodeContext,
+            $encodeContextForSql,
+            is_array($reassignResult['reassigned_subscription_course_ids'] ?? null)
+                ? $reassignResult['reassigned_subscription_course_ids']
+                : []
+        );
+
+        $coursesFound += (int) $closeResult['found'];
+        $coursesClosed += (int) $closeResult['closed'];
+        $errors += (int) $closeResult['errors'];
+    }
 
     if (null !== $behavior['hide_after_days']) {
         $hideResult = $hideClosedCoursesForSubscriptionSale(
@@ -624,13 +697,10 @@ while ($sale = Database::fetch_assoc($expiredResult)) {
         $errors += (int) $hideResult['errors'];
     }
 
-    if (null !== $behavior['delete_after_days']) {
-        error_log(
-            '[BuyCourses][Recurring Cron] delete_after_days is configured but delete action is intentionally not implemented yet. service_sale_id='.
-            $saleId.
-            ' delete_after_days='.
-            (int) $behavior['delete_after_days']
-        );
+    // Permanent deletion is performed only by the Symfony command's explicit
+    // --delete-expired option, after closing/hiding/reassignment have succeeded.
+    if (null !== $behavior['delete_after_days'] && $isCli && !$isDryRun) {
+        echo 'INFO service_sale_id='.$saleId.' deletion requires --delete-expired'.PHP_EOL;
     }
 }
 
@@ -686,11 +756,12 @@ while ($sale = Database::fetch_assoc($activeResult)) {
 }
 
 $summary = sprintf(
-    '[BuyCourses][Recurring Cron] Finished. processed=%d suspended=%d courses_found=%d courses_closed=%d courses_hide_found=%d courses_hidden=%d reactivation_processed=%d courses_reactivation_found=%d courses_reactivated=%d errors=%d dry_run=%s',
+    '[BuyCourses][Recurring Cron] Finished. processed=%d suspended=%d courses_found=%d courses_closed=%d courses_reassigned=%d courses_hide_found=%d courses_hidden=%d reactivation_processed=%d courses_reactivation_found=%d courses_reactivated=%d errors=%d dry_run=%s',
     $processed,
     $suspended,
     $coursesFound,
     $coursesClosed,
+    $coursesReassigned,
     $coursesHideFound,
     $coursesHidden,
     $reactivationProcessed,

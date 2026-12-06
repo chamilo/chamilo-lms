@@ -12,6 +12,7 @@ use ApiPlatform\Symfony\Action\NotFoundAction;
 use Chamilo\CourseBundle\Repository\CStudentPublicationAssignmentRepository;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 use Stringable;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -53,6 +54,42 @@ class CStudentPublicationAssignment implements Stringable
     #[ORM\OneToOne(inversedBy: 'assignment', targetEntity: CStudentPublication::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'publication_id', referencedColumnName: 'iid', onDelete: 'CASCADE')]
     protected CStudentPublication $publication;
+
+    #[ORM\Column(name: 'allow_multiple_files', type: 'boolean', options: ['default' => false])]
+    #[Groups(['student_publication:read'])]
+    private bool $allowMultipleFiles = false;
+
+    #[ORM\Column(name: 'max_submissions', type: 'integer', options: ['default' => 0])]
+    #[Groups(['student_publication:read'])]
+    #[Assert\Range(min: 0, max: 1000)]
+    private int $maxSubmissions = 0;
+
+    public function getAllowMultipleFiles(): bool
+    {
+        return $this->allowMultipleFiles;
+    }
+
+    public function setAllowMultipleFiles(bool $allowMultipleFiles): self
+    {
+        $this->allowMultipleFiles = $allowMultipleFiles;
+
+        return $this;
+    }
+
+    public function getMaxSubmissions(): int
+    {
+        return $this->maxSubmissions;
+    }
+
+    public function setMaxSubmissions(int $maxSubmissions): self
+    {
+        if ($maxSubmissions < 0 || $maxSubmissions > 1000) {
+            throw new InvalidArgumentException('The submission limit must be between 0 and 1000.');
+        }
+        $this->maxSubmissions = $maxSubmissions;
+
+        return $this;
+    }
 
     public function __toString(): string
     {

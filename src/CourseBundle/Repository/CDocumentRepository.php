@@ -25,6 +25,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Throwable;
 
 use const ENT_HTML5;
@@ -61,6 +62,10 @@ final class CDocumentRepository extends ResourceRepository
         $resourceFile = $resourceNode->getFirstResourceFile();
         if (!$resourceFile instanceof ResourceFile) {
             return false;
+        }
+
+        if ($resourceNode->hasDocumentAlternativeFormats()) {
+            throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
         }
 
         $resourceNodeRepository = $this->getResourceNodeRepository();
@@ -115,7 +120,7 @@ final class CDocumentRepository extends ResourceRepository
 
     public function countUserDocuments(User $user, Course $course, ?Session $session = null, ?CGroup $group = null): int
     {
-        $qb = $this->getResourcesByCourseLinkedToUser($user, $course, $session, $group);
+        $qb = $this->getResourcesByCourseCreatedByUser($user, $course, $session, $group);
         $qb->select('count(resource)');
         $this->addFileTypeQueryBuilder('file', $qb);
 

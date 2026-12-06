@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHierarchyHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Chamilo\CoreBundle\Service\Update\InstalledChamiloVersionProvider;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
@@ -57,6 +58,7 @@ class AccessUrlListController extends AbstractController
         private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly AccessUrlHierarchyHelper $accessUrlHierarchy,
         private readonly UserHelper $userHelper,
+        private readonly SessionTimeLimit $sessionTimeLimit,
     ) {}
 
     private function currentUser(): User
@@ -672,10 +674,11 @@ class AccessUrlListController extends AbstractController
             $scopeTypes
         );
 
+        $durationSql = $this->sessionTimeLimit->sql('login_course_date', 'logout_course_date');
         $totalTimeSeconds = (int) $connection->fetchOne(
             "SELECT COALESCE(SUM(
                 CASE WHEN logout_course_date IS NOT NULL AND logout_course_date >= login_course_date
-                     THEN TIMESTAMPDIFF(SECOND, login_course_date, logout_course_date)
+                     THEN $durationSql
                      ELSE 0 END
             ), 0) FROM track_e_course_access WHERE c_id = :courseId{$userScopeSql}",
             ['courseId' => $id, ...$scopeParams],
@@ -738,7 +741,7 @@ class AccessUrlListController extends AbstractController
         $rows = $connection->fetchAllAssociative(
             'SELECT COALESCE(session_id, 0) AS sessionKey, COALESCE(SUM(
                 CASE WHEN logout_course_date IS NOT NULL AND logout_course_date >= login_course_date
-                     THEN TIMESTAMPDIFF(SECOND, login_course_date, logout_course_date)
+                     THEN '.$this->sessionTimeLimit->sql('login_course_date', 'logout_course_date').'
                      ELSE 0 END
             ), 0) AS timeSeconds
                FROM track_e_course_access
@@ -890,10 +893,10 @@ class AccessUrlListController extends AbstractController
     }
 
     /**
-     * Daily login counts for the "Multi URLs" dashboard's chart. Login records
-     * (track_e_login) carry no access_url_id column, so a scoped admin's figures are only
-     * an approximation: logins by users *currently* registered in one of their managed
-     * URLs, not necessarily the URL they were registered in at the time of that login.
+     * Daily login counts for the "Multi URLs" dashboard's chart. A scoped admin gets the
+     * logins made on one of their managed URLs by users currently registered in one of them.
+     * Logins recorded before track_e_login had access_url_id are NULL and still count, so for
+     * those the figures are an approximation based on the user's current registration.
      * An unrestricted admin gets the same install-wide, unscoped figures as before. Every
      * row counts as a login regardless of session duration, per this feature's own
      * requirement.
@@ -932,7 +935,10 @@ class AccessUrlListController extends AbstractController
             $qb->andWhere(
                 'IDENTITY(l.user) IN (SELECT IDENTITY(scopeRel.user) FROM '.AccessUrlRelUser::class.' scopeRel '
                 .'WHERE scopeRel.url IN (:managedUrlIds))'
-            )->setParameter('managedUrlIds', $managedUrlIds);
+            )
+                ->andWhere('l.accessUrlId IN (:managedUrlIds) OR l.accessUrlId IS NULL')
+                ->setParameter('managedUrlIds', $managedUrlIds)
+            ;
         }
 
         $rows = $qb->getQuery()->getArrayResult();

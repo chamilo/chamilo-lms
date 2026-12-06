@@ -2,8 +2,11 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageAttachment;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserFriendRelationType;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
@@ -32,32 +35,6 @@ class SocialManager extends UserManager
     }
 
     /**
-     * Allow to see contacts list.
-     *
-     * @author isaac flores paz
-     *
-     * @return array
-     */
-    public static function show_list_type_friends()
-    {
-        $table = Database::get_main_table(TABLE_MAIN_USER_FRIEND_RELATION_TYPE);
-        $sql = 'SELECT id, title FROM '.$table.'
-                WHERE id<>6
-                ORDER BY id ASC';
-        $result = Database::query($sql);
-        $friend_relation_list = [];
-        while ($row = Database::fetch_assoc($result)) {
-            $friend_relation_list[] = $row;
-        }
-        $count_list = count($friend_relation_list);
-        if (0 == $count_list) {
-            $friend_relation_list[] = get_lang('Unknown');
-        } else {
-            return $friend_relation_list;
-        }
-    }
-
-    /**
      * Get the kind of relation between contacts.
      *
      * @param int  $user_id     user id
@@ -70,37 +47,43 @@ class SocialManager extends UserManager
      */
     public static function get_relation_between_contacts($user_id, $user_friend, $includeRH = false)
     {
-        $table = Database::get_main_table(TABLE_MAIN_USER_FRIEND_RELATION_TYPE);
-        $userRelUserTable = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        if (false == $includeRH) {
-            $sql = 'SELECT rt.id as id
-                FROM '.$table.' rt
-                WHERE rt.id = (
-                    SELECT uf.relation_type
-                    FROM '.$userRelUserTable.' uf
-                    WHERE
-                        user_id='.((int) $user_id).' AND
-                        friend_user_id='.((int) $user_friend).' AND
-                        uf.relation_type <> '.UserRelUser::USER_RELATION_TYPE_RRHH.'
-                    LIMIT 1
-                )';
-        } else {
-            $sql = 'SELECT rt.id as id
-                FROM '.$table.' rt
-                WHERE rt.id = (
-                    SELECT uf.relation_type
-                    FROM '.$userRelUserTable.' uf
-                    WHERE
-                        user_id='.((int) $user_id).' AND
-                        friend_user_id='.((int) $user_friend).'
-                    LIMIT 1
-                )';
-        }
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_assoc($res);
+        $entityManager = Container::getEntityManager();
 
-            return (int) $row['id'];
+        // The relation type stored for the directed pair. A pair can hold several rows (one per relation type): the
+        // raw query took "the first" one with no ORDER BY, which in practice was the lowest type (unique index order),
+        // so that order is now explicit.
+        $pairQuery = $entityManager->createQueryBuilder()
+            ->select('r.relationType AS relation_type')
+            ->from(UserRelUser::class, 'r')
+            ->where('IDENTITY(r.user) = :userId')
+            ->andWhere('IDENTITY(r.friend) = :friendId')
+            ->orderBy('r.relationType', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('userId', (int) $user_id)
+            ->setParameter('friendId', (int) $user_friend)
+        ;
+        if (false == $includeRH) {
+            $pairQuery
+                ->andWhere('r.relationType <> :rrhh')
+                ->setParameter('rrhh', UserRelUser::USER_RELATION_TYPE_RRHH)
+            ;
+        }
+        $pairRows = $pairQuery->getQuery()->getArrayResult();
+
+        // Only a type that exists in user_friend_relation_type counts as a relation.
+        $relationRows = [];
+        if (count($pairRows) > 0) {
+            $relationRows = $entityManager->createQueryBuilder()
+                ->select('t.id AS id')
+                ->from(UserFriendRelationType::class, 't')
+                ->where('t.id = :typeId')
+                ->setParameter('typeId', (int) $pairRows[0]['relation_type'])
+                ->getQuery()
+                ->getArrayResult()
+            ;
+        }
+        if (count($relationRows) > 0) {
+            return (int) $relationRows[0]['id'];
         } else {
             if ('true' === api_get_setting('social.social_make_teachers_friend_all')) {
                 $adminsList = UserManager::get_all_administrators();
@@ -123,9 +106,9 @@ class SocialManager extends UserManager
                         }
                     }
                 }
-            } else {
-                return UserRelUser::USER_UNKNOWN;
             }
+
+            return UserRelUser::USER_UNKNOWN;
         }
     }
 
@@ -150,31 +133,41 @@ class SocialManager extends UserManager
     ) {
         $user_id = (int) $user_id;
 
-        $tbl_my_friend = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $tbl_my_user = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = 'SELECT friend_user_id FROM '.$tbl_my_friend.'
-                WHERE
-                    relation_type NOT IN ('.UserRelUser::USER_RELATION_TYPE_DELETED.', '.UserRelUser::USER_RELATION_TYPE_RRHH.') AND
-                    friend_user_id<>'.$user_id.' AND
-                    user_id='.$user_id;
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select('IDENTITY(r.friend) AS friend_user_id')
+            ->from(UserRelUser::class, 'r')
+            ->where('r.relationType NOT IN (:excludedTypes)')
+            ->andWhere('IDENTITY(r.friend) <> :userId')
+            ->andWhere('IDENTITY(r.user) = :userId')
+            ->setParameter('excludedTypes', [
+                UserRelUser::USER_RELATION_TYPE_DELETED,
+                UserRelUser::USER_RELATION_TYPE_RRHH,
+            ])
+            ->setParameter('userId', $user_id)
+        ;
         if (isset($id_group) && $id_group > 0) {
-            $sql .= ' AND relation_type='.$id_group;
+            $qb->andWhere('r.relationType = :groupId')->setParameter('groupId', (int) $id_group);
         }
         if (isset($search_name)) {
             $search_name = trim($search_name);
             $search_name = str_replace(' ', '', $search_name);
-            $sql .= ' AND friend_user_id IN (
-                SELECT user_id FROM '.$tbl_my_user.'
-                WHERE
-                    firstName LIKE "%'.Database::escape_string($search_name).'%" OR
-                    lastName LIKE "%'.Database::escape_string($search_name).'%" OR
-                    '.(api_is_western_name_order() ? 'concat(firstName, lastName)' : 'concat(lastName, firstName)').' LIKE concat("%","'.Database::escape_string($search_name).'","%")
-                ) ';
+            $glued = api_is_western_name_order() ? 'CONCAT(u.firstname, u.lastname)' : 'CONCAT(u.lastname, u.firstname)';
+            $matchingUsers = $em->createQueryBuilder()
+                ->select('u.id')
+                ->from(User::class, 'u')
+                ->where('u.firstname LIKE :search OR u.lastname LIKE :search OR '.$glued.' LIKE :search')
+                ->getDQL()
+            ;
+            $qb->andWhere('IDENTITY(r.friend) IN ('.$matchingUsers.')')
+                ->setParameter('search', '%'.$search_name.'%')
+            ;
         }
 
-        $res = Database::query($sql);
+        $res = $qb->getQuery()->getArrayResult();
         $list = [];
-        while ($row = Database::fetch_assoc($res)) {
+        foreach ($res as $row) {
+            $row['friend_user_id'] = (int) $row['friend_user_id'];
             if ($load_extra_info) {
                 $userInfo = api_get_user_info($row['friend_user_id']);
                 $list[] = [
@@ -194,76 +187,6 @@ class SocialManager extends UserManager
     }
 
     /**
-     * Get number of messages sent to other users.
-     *
-     * @param int $userId
-     *
-     * @return int
-     */
-    public static function getCountMessagesSent($userId)
-    {
-        $userId = (int) $userId;
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT COUNT(*) FROM '.$table.'
-                WHERE
-                    user_sender_id='.$userId.' AND
-                    msg_status < 5';
-        $res = Database::query($sql);
-        $row = Database::fetch_row($res);
-
-        return $row[0];
-    }
-
-    /**
-     * Get number of messages received from other users.
-     *
-     * @param int $receiver_id
-     *
-     * @return int
-     */
-    public static function getCountMessagesReceived($receiver_id)
-    {
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT COUNT(*) FROM '.$table.'
-                WHERE
-                    user_receiver_id='.intval($receiver_id).' AND
-                    msg_status < 4';
-        $res = Database::query($sql);
-        $row = Database::fetch_row($res);
-
-        return $row[0];
-    }
-
-    /**
-     * Get number of messages posted on own wall.
-     *
-     * @param int $userId
-     *
-     * @return int
-     */
-    public static function getCountWallPostedMessages($userId)
-    {
-        $userId = (int) $userId;
-
-        if (empty($userId)) {
-            return 0;
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT COUNT(*)
-                FROM '.$table.'
-                WHERE
-                    user_sender_id='.$userId.' AND
-                    (msg_status = '.MESSAGE_STATUS_WALL.' OR
-                    msg_status = '.MESSAGE_STATUS_WALL_POST.') AND
-                    parent_id = 0';
-        $res = Database::query($sql);
-        $row = Database::fetch_row($res);
-
-        return $row[0];
-    }
-
-    /**
      * Get invitation list received by user.
      *
      * @author isaac flores paz
@@ -272,6 +195,8 @@ class SocialManager extends UserManager
      * @param int $limit
      *
      * @return array
+     *
+     * Queries message.user_receiver_id/msg_status, columns that no longer exist: it always fails. Still called from inc/ajax/message.ajax.php (get_notifications_friends).
      */
     public static function get_list_invitation_of_friends_by_user_id($userId, $limit = 0)
     {
@@ -282,143 +207,32 @@ class SocialManager extends UserManager
             return [];
         }
 
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT user_sender_id, send_date, title, content
-                FROM '.$table.'
-                WHERE
-                    user_receiver_id = '.$userId.' AND
-                    msg_status = '.MESSAGE_STATUS_INVITATION_PENDING;
-        if (null != $limit && $limit > 0) {
-            $sql .= ' LIMIT '.$limit;
+        // The recipients live in message_rel_user and the status column of `message` is `status`: the invitations
+        // still waiting for an answer are the messages of the invitation type received by this user.
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(m.sender) AS user_sender_id', 'm.sendDate AS send_date', 'm.title AS title', 'm.content AS content')
+            ->from(Message::class, 'm')
+            ->innerJoin('m.receivers', 'mr')
+            ->where('IDENTITY(mr.receiver) = :userId')
+            ->andWhere('m.msgType = :type')
+            ->andWhere('m.status = :status')
+            ->orderBy('m.sendDate', 'DESC')
+            ->addOrderBy('m.id', 'DESC')
+            ->setParameter('userId', $userId)
+            ->setParameter('type', Message::MESSAGE_TYPE_INVITATION)
+            ->setParameter('status', Message::MESSAGE_STATUS_INVITATION_PENDING)
+        ;
+        if ($limit > 0) {
+            $qb->setMaxResults($limit);
         }
-        $res = Database::query($sql);
         $list = [];
-        while ($row = Database::fetch_assoc($res)) {
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            // The old query returned the date as the string of the column.
+            $row['send_date'] = $row['send_date'] instanceof DateTimeInterface ? $row['send_date']->format('Y-m-d H:i:s') : $row['send_date'];
             $list[] = $row;
         }
 
         return $list;
-    }
-
-    /**
-     * Get invitation list sent by user.
-     *
-     * @author Julio Montoya <gugli100@gmail.com>
-     *
-     * @param int $userId
-     *
-     * @return array
-     */
-    public static function get_list_invitation_sent_by_user_id($userId)
-    {
-        $userId = (int) $userId;
-
-        if (empty($userId)) {
-            return [];
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT user_receiver_id, send_date,title,content
-                FROM '.$table.'
-                WHERE
-                    user_sender_id = '.$userId.' AND
-                    msg_status = '.MESSAGE_STATUS_INVITATION_PENDING;
-        $res = Database::query($sql);
-        $list = [];
-        while ($row = Database::fetch_assoc($res)) {
-            $list[$row['user_receiver_id']] = $row;
-        }
-
-        return $list;
-    }
-
-    /**
-     * Get count invitation sent by user.
-     *
-     * @author Julio Montoya <gugli100@gmail.com>
-     *
-     * @param int $userId
-     *
-     * @return int
-     */
-    public static function getCountInvitationSent($userId)
-    {
-        $userId = (int) $userId;
-
-        if (empty($userId)) {
-            return 0;
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'SELECT count(user_receiver_id) count
-                FROM '.$table.'
-                WHERE
-                    user_sender_id = '.$userId.' AND
-                    msg_status = '.MESSAGE_STATUS_INVITATION_PENDING;
-        $res = Database::query($sql);
-        if (Database::num_rows($res)) {
-            $row = Database::fetch_assoc($res);
-
-            return (int) $row['count'];
-        }
-
-        return 0;
-    }
-
-    /**
-     * Accepts invitation.
-     *
-     * @param int $user_send_id
-     * @param int $user_receiver_id
-     *
-     * @return bool
-     *
-     * @author isaac flores paz
-     * @author Julio Montoya <gugli100@gmail.com> Cleaning code
-     */
-    public static function invitation_accepted($user_send_id, $user_receiver_id)
-    {
-        if (empty($user_send_id) || empty($user_receiver_id)) {
-            return false;
-        }
-
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = "UPDATE $table
-                SET msg_status = ".MESSAGE_STATUS_INVITATION_ACCEPTED."
-                WHERE
-                    user_sender_id = ".((int) $user_send_id)." AND
-                    user_receiver_id=".((int) $user_receiver_id)." AND
-                    msg_status = ".MESSAGE_STATUS_INVITATION_PENDING;
-        Database::query($sql);
-
-        return true;
-    }
-
-    /**
-     * Denies invitation.
-     *
-     * @param int user sender id
-     * @param int user receiver id
-     *
-     * @return bool
-     *
-     * @author isaac flores paz
-     * @author Julio Montoya <gugli100@gmail.com> Cleaning code
-     */
-    public static function invitation_denied($user_send_id, $user_receiver_id)
-    {
-        if (empty($user_send_id) || empty($user_receiver_id)) {
-            return false;
-        }
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = 'DELETE FROM '.$table.'
-                WHERE
-                    user_sender_id =  '.((int) $user_send_id).' AND
-                    user_receiver_id='.((int) $user_receiver_id).' AND
-                    msg_status = '.MESSAGE_STATUS_INVITATION_PENDING;
-        Database::query($sql);
-
-        return true;
     }
 
     /**
@@ -628,217 +442,6 @@ class SocialManager extends UserManager
     }
 
     /**
-     * Gets all messages from someone's wall (within specific limits).
-     *
-     * @param int        $userId     id of wall shown
-     * @param int|string $parentId   id message (Post main)
-     * @param int|array  $groupId
-     * @param int|array  $friendId
-     * @param string     $startDate  Date from which we want to show the messages, in UTC time
-     * @param int        $start      Limit for the number of parent messages we want to show
-     * @param int        $length     Wall message query offset
-     * @param bool       $getCount
-     * @param array      $threadList
-     *
-     * @return array|int
-     *
-     * @author Yannick Warnier
-     */
-    public static function getWallMessages(
-        $userId,
-        $parentId = 0,
-        $groupId = 0,
-        $friendId = 0,
-        $startDate = '',
-        $start = 0,
-        $length = 10,
-        $getCount = false,
-        $threadList = []
-    ) {
-        $tblMessage = Database::get_main_table(TABLE_MESSAGE);
-
-        $parentId = (int) $parentId;
-        $userId = (int) $userId;
-        $start = (int) $start;
-        $length = (int) $length;
-
-        $select = " SELECT
-                    id,
-                    user_sender_id,
-                    user_receiver_id,
-                    send_date,
-                    content,
-                    parent_id,
-                    msg_status,
-                    group_id,
-                    '' as forum_id,
-                    '' as thread_id,
-                    '' as c_id
-                  ";
-
-        if ($getCount) {
-            $select = ' SELECT count(id) as count_items ';
-        }
-
-        $sqlBase = "$select FROM $tblMessage m WHERE ";
-        $sql = [];
-        $sql[1] = $sqlBase."msg_status <> ".MESSAGE_STATUS_WALL_DELETE.' AND ';
-
-        // Get my own posts
-        $userReceiverCondition = ' (
-            user_receiver_id = '.$userId.' AND
-            msg_status IN ('.MESSAGE_STATUS_WALL_POST.', '.MESSAGE_STATUS_WALL.') AND
-            parent_id = '.$parentId.'
-        )';
-
-        $sql[1] .= $userReceiverCondition;
-
-        $sql[2] = $sqlBase.' msg_status = '.MESSAGE_STATUS_PROMOTED.' ';
-
-        // Get my group posts
-        $groupCondition = '';
-        if (!empty($groupId)) {
-            if (is_array($groupId)) {
-                $groupId = array_map('intval', $groupId);
-                $groupId = implode(",", $groupId);
-                $groupCondition = " ( group_id IN ($groupId) ";
-            } else {
-                $groupId = (int) $groupId;
-                $groupCondition = " ( group_id = $groupId ";
-            }
-            $groupCondition .= ' AND (msg_type = '.Message::MESSAGE_TYPE_GROUP.') ';
-        }
-        if (!empty($groupCondition)) {
-            $sql[3] = $sqlBase.$groupCondition;
-        }
-
-        // Get my friend posts
-        $friendCondition = '';
-        if (!empty($friendId)) {
-            if (is_array($friendId)) {
-                $friendId = array_map('intval', $friendId);
-                $friendId = implode(",", $friendId);
-                $friendCondition = " ( user_receiver_id IN ($friendId) ";
-            } else {
-                $friendId = (int) $friendId;
-                $friendCondition = " ( user_receiver_id = $friendId ";
-            }
-            $friendCondition .= ' AND msg_status = '.MESSAGE_STATUS_WALL_POST.' AND parent_id = 0) ';
-        }
-        if (!empty($friendCondition)) {
-            $sql[4] = $sqlBase.$friendCondition;
-        }
-
-        if (!empty($threadList)) {
-            if ($getCount) {
-                $select = ' SELECT count(iid) count_items ';
-            } else {
-                $select = " SELECT
-                                iid as id,
-                                poster_id as user_sender_id,
-                                '' as user_receiver_id,
-                                post_date as send_date,
-                                post_text as content,
-                                '' as parent_id,
-                                ".MESSAGE_STATUS_FORUM." as msg_status,
-                                '' as group_id,
-                                forum_id,
-                                thread_id,
-                                c_id
-                            ";
-            }
-
-            $threadList = array_map('intval', $threadList);
-            $threadList = implode("','", $threadList);
-            $condition = " thread_id IN ('$threadList') ";
-            $sql[5] = "$select
-                    FROM c_forum_post
-                    WHERE $condition
-                ";
-        }
-
-        if ($getCount) {
-            $count = 0;
-            foreach ($sql as $oneQuery) {
-                if (!empty($oneQuery)) {
-                    $res = Database::query($oneQuery);
-                    $row = Database::fetch_array($res);
-                    $count += (int) $row['count_items'];
-                }
-            }
-
-            return $count;
-        }
-
-        $sqlOrder = ' ORDER BY send_date DESC ';
-        $sqlLimit = " LIMIT $start, $length ";
-        $messages = [];
-        foreach ($sql as $index => $oneQuery) {
-            if (5 === $index) {
-                // Exception only for the forum query above (field name change)
-                $oneQuery .= ' ORDER BY post_date DESC '.$sqlLimit;
-            } else {
-                $oneQuery .= $sqlOrder.$sqlLimit;
-            }
-            $res = Database::query($oneQuery);
-            $em = Database::getManager();
-            if (Database::num_rows($res) > 0) {
-                $repo = $em->getRepository(CForumPost::class);
-                $repoThread = $em->getRepository(CForumThread::class);
-                $groups = [];
-                $userGroup = new UserGroupModel();
-                $urlGroup = api_get_path(WEB_CODE_PATH).'social/group_view.php?id=';
-                while ($row = Database::fetch_assoc($res)) {
-                    $row['group_info'] = [];
-                    if (!empty($row['group_id'])) {
-                        if (!in_array($row['group_id'], $groups)) {
-                            $group = $userGroup->get($row['group_id']);
-                            $group['url'] = $urlGroup.$group['id'];
-                            $groups[$row['group_id']] = $group;
-                            $row['group_info'] = $group;
-                        } else {
-                            $row['group_info'] = $groups[$row['group_id']];
-                        }
-                    }
-
-                    // Forums
-                    $row['post_title'] = '';
-                    $row['forum_title'] = '';
-                    $row['thread_url'] = '';
-                    if (MESSAGE_STATUS_FORUM === (int) $row['msg_status']) {
-                        // @todo use repositories to get post and threads.
-                        /** @var CForumPost $post */
-                        $post = $repo->find($row['id']);
-                        /** @var CForumThread $thread */
-                        $thread = $repoThread->find($row['thread_id']);
-                        if ($post && $thread) {
-                            //$courseInfo = api_get_course_info_by_id($post->getCId());
-                            $row['post_title'] = $post->getForum()->getTitle();
-                            $row['forum_title'] = $thread->getTitle();
-                            $postLink = $post->getResourceNode()?->getResourceLinks()->first();
-                            $row['thread_url'] = $postLink ? getForumToolUrl(
-                                (int) $postLink->getCourse()?->getId(),
-                                (int) $postLink->getSession()?->getId(),
-                                0,
-                                $post->getForum()->getIid(),
-                                $post->getThread()->getIid()
-                            ) : '';
-                        }
-                    }
-
-                    $messages[$row['id']] = $row;
-                }
-            }
-        }
-        // Reordering messages by ID (reverse order) is enough to have the
-        // latest first, as there is currently no option to edit messages
-        // afterwards
-        krsort($messages);
-
-        return $messages;
-    }
-
-    /**
      * @return array
      */
     public static function getAttachmentPreviewList(Message $message)
@@ -876,39 +479,6 @@ class SocialManager extends UserManager
         }
 
         return implode('', $previews);
-    }
-
-    /**
-     * @param array $messages
-     *
-     * @return array
-     */
-    public static function formatWallMessages($messages)
-    {
-        $data = [];
-        $users = [];
-        foreach ($messages as $key => $message) {
-            $userIdLoop = $message['user_sender_id'];
-            $userFriendIdLoop = $message['user_receiver_id'];
-            if (!isset($users[$userIdLoop])) {
-                $users[$userIdLoop] = api_get_user_info($userIdLoop);
-            }
-
-            if (!isset($users[$userFriendIdLoop])) {
-                $users[$userFriendIdLoop] = api_get_user_info($userFriendIdLoop);
-            }
-
-            $html = self::headerMessagePost(
-                $users[$userIdLoop],
-                $users[$userFriendIdLoop],
-                $message
-            );
-
-            $data[$key] = $message;
-            $data[$key]['html'] = $html;
-        }
-
-        return $data;
     }
 
     /**
@@ -1244,29 +814,6 @@ class SocialManager extends UserManager
     }
 
     /**
-     * @param string $message
-     * @param string $content
-     *
-     * @return string
-     */
-    public static function wrapPost($message, $content)
-    {
-        $class = '';
-        if (MESSAGE_STATUS_PROMOTED === (int) $message['msg_status']) {
-            $class = 'promoted_post';
-        }
-
-        return Display::panel($content, '',
-            '',
-            'default',
-            '',
-            'post_'.$message['id'],
-            null,
-            $class
-        );
-    }
-
-    /**
      * Get HTML code block for user skills.
      *
      * @param int    $userId      The user ID
@@ -1310,7 +857,6 @@ class SocialManager extends UserManager
             $fieldVisibilityKeys = array_keys($fieldVisibility);
         }
 
-        $t_ufo = Database::get_main_table(TABLE_EXTRA_FIELD_OPTIONS);
         $extra_user_data = UserManager::get_extra_user_data($user_id);
 
         $extra_information = '';
@@ -1421,12 +967,16 @@ class SocialManager extends UserManager
                             $value_options = [];
                             // get option display text from user_field_options table
                             foreach ($id_options as $id_option) {
-                                $sql = "SELECT display_text
-                                    FROM $t_ufo
-                                    WHERE id = '$id_option'";
-                                $res_options = Database::query($sql);
-                                $row_options = Database::fetch_row($res_options);
-                                $value_options[] = $row_options[0];
+                                $optionRows = Container::getEntityManager()->createQueryBuilder()
+                                    ->select('o.displayText AS display_text')
+                                    ->from(ExtraFieldOptions::class, 'o')
+                                    ->where('o.id = :optionId')
+                                    ->setParameter('optionId', (int) $id_option)
+                                    ->setMaxResults(1)
+                                    ->getQuery()
+                                    ->getArrayResult()
+                                ;
+                                $value_options[] = $optionRows[0]['display_text'] ?? null;
                             }
                             $extra_information_value .= '<li class="list-group-item">'.ucfirst($extraFieldInfo['display_text']).': '
                                 .' '.implode(' ', $value_options).'</li>';
@@ -1570,153 +1120,6 @@ class SocialManager extends UserManager
         }
 
         return $extra_information;
-    }
-
-    /**
-     * @param int   $countPost
-     * @param array $htmlHeadXtra
-     */
-    public static function getScrollJs($countPost, &$htmlHeadXtra)
-    {
-        // $ajax_url = api_get_path(WEB_AJAX_PATH).'message.ajax.php';
-        $socialAjaxUrl = api_get_path(WEB_AJAX_PATH).'social.ajax.php';
-        $javascriptDir = api_get_path(LIBRARY_PATH).'javascript/';
-        $locale = api_get_language_isocode();
-
-        // Add Jquery scroll pagination plugin
-        //$htmlHeadXtra[] = api_get_js('jscroll/jquery.jscroll.js');
-        // Add Jquery Time ago plugin
-        //$htmlHeadXtra[] = api_get_asset('jquery-timeago/jquery.timeago.js');
-        $timeAgoLocaleDir = $javascriptDir.'jquery-timeago/locales/jquery.timeago.'.$locale.'.js';
-        if (file_exists($timeAgoLocaleDir)) {
-            $htmlHeadXtra[] = api_get_js('jquery-timeago/locales/jquery.timeago.'.$locale.'.js');
-        }
-
-        if ($countPost > self::DEFAULT_WALL_POSTS) {
-            $htmlHeadXtra[] = '<script>
-            $(function() {
-                var container = $("#wallMessages");
-                container.jscroll({
-                    loadingHtml: "<div class=\"well_border\">'.get_lang('Loading').' </div>",
-                    nextSelector: "a.nextPage:last",
-                    contentSelector: "",
-                    callback: timeAgo
-                });
-            });
-            </script>';
-        }
-
-        $htmlHeadXtra[] = '<script>
-            function deleteMessage(id)
-            {
-                $.ajax({
-                    url: "'.$socialAjaxUrl.'?a=delete_message" + "&id=" + id,
-                    success: function (result) {
-                        if (result) {
-                            $("#message_" + id).parent().parent().parent().parent().html(result);
-                        }
-                    }
-                });
-            }
-
-            function deleteComment(id)
-            {
-                $.ajax({
-                    url: "'.$socialAjaxUrl.'?a=delete_message" + "&id=" + id,
-                    success: function (result) {
-                        if (result) {
-                            $("#message_" + id).parent().parent().parent().html(result);
-                        }
-                    }
-                });
-            }
-
-            function submitComment(messageId)
-            {
-                var data = $("#form_comment_"+messageId).serializeArray();
-                $.ajax({
-                    type : "POST",
-                    url: "'.$socialAjaxUrl.'?a=send_comment" + "&id=" + messageId,
-                    data: data,
-                    success: function (result) {
-                        if (result) {
-                            $("#post_" + messageId + " textarea").val("");
-                            $("#post_" + messageId + " .sub-mediapost").prepend(result);
-                            $("#post_" + messageId + " .sub-mediapost").append(
-                                $(\'<div id=result_\' + messageId +\'>'.addslashes(get_lang('Saved.')).'</div>\')
-                            );
-
-                            $("#result_" + messageId + "").fadeIn("fast", function() {
-                                $("#result_" + messageId + "").delay(1000).fadeOut("fast", function() {
-                                    $(this).remove();
-                                });
-                            });
-                        }
-                    }
-                });
-            }
-
-            $(function() {
-                timeAgo();
-
-                /*$(".delete_message").on("click", function() {
-                    var id = $(this).attr("id");
-                    id = id.split("_")[1];
-                    $.ajax({
-                        url: "'.$socialAjaxUrl.'?a=delete_message" + "&id=" + id,
-                        success: function (result) {
-                            if (result) {
-                                $("#message_" + id).parent().parent().parent().parent().html(result);
-                            }
-                        }
-                    });
-                });
-
-
-                $(".delete_comment").on("click", function() {
-                    var id = $(this).attr("id");
-                    id = id.split("_")[1];
-                    $.ajax({
-                        url: "'.$socialAjaxUrl.'?a=delete_message" + "&id=" + id,
-                        success: function (result) {
-                            if (result) {
-                                $("#message_" + id).parent().parent().parent().html(result);
-                            }
-                        }
-                    });
-                });
-                */
-            });
-
-            function timeAgo() {
-                $(".timeago").timeago();
-            }
-            </script>';
-    }
-
-    /**
-     * @param int $userId
-     * @param int $countPost
-     *
-     * @return string
-     */
-    public static function getAutoExtendLink($userId, $countPost)
-    {
-        $userId = (int) $userId;
-        $socialAjaxUrl = api_get_path(WEB_AJAX_PATH).'social.ajax.php';
-        $socialAutoExtendLink = '';
-        if ($countPost > self::DEFAULT_WALL_POSTS) {
-            $socialAutoExtendLink = Display::url(
-                get_lang('See more'),
-                $socialAjaxUrl.'?u='.$userId.'&a=list_wall_message&start='.
-                self::DEFAULT_WALL_POSTS.'&length='.self::DEFAULT_SCROLL_NEW_POST,
-                [
-                    'class' => 'nextPage next',
-                ]
-            );
-        }
-
-        return $socialAutoExtendLink;
     }
 
     /**

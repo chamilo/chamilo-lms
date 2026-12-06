@@ -31,6 +31,7 @@ $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
 /* Header */
 $tool_name = get_lang('Add users to course');
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];
+$interbreadcrumb[] = ['url' => '/admin/courses', 'name' => get_lang('Course management')];
 
 $htmlHeadXtra[] = '<script>
 function validate_filter() {
@@ -83,6 +84,7 @@ if (isset($_POST['form_sent']) && $_POST['form_sent']) {
     $form_sent = $_POST['form_sent'];
     $users = isset($_POST['UserList']) && is_array($_POST['UserList']) ? $_POST['UserList'] : [];
     $courses = isset($_POST['CourseList']) && is_array($_POST['CourseList']) ? $_POST['CourseList'] : [];
+    $courses = array_values(array_filter($courses, 'is_string'));
     $first_letter_user = Database::escape_string($_POST['firstLetterUser']);
     $first_letter_course = Database::escape_string($_POST['firstLetterCourse']);
 
@@ -285,10 +287,13 @@ $result = Database::query($sql);
 $db_users = Database::store_result($result);
 unset($result);
 
+$courseCodesIn = implode("','", array_map('Database::escape_string', $courses));
+
 $sql = "SELECT code,visual_code,title
         FROM $tbl_course
         WHERE visual_code LIKE '".$first_letter_course."%'
-        ORDER BY ".(count($courses) > 0 ? "(code IN('".implode("','", $courses)."')) DESC," : "")." visual_code";
+        AND deleted_at IS NULL
+        ORDER BY ".(count($courses) > 0 ? "(code IN('".$courseCodesIn."')) DESC," : "")." visual_code";
 
 if (api_is_multiple_url_enabled()) {
     $tbl_course_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
@@ -301,7 +306,7 @@ if (api_is_multiple_url_enabled()) {
                 WHERE
                     access_url_id =  $access_url_id  AND
                     (visual_code LIKE '".$first_letter_course."%' )
-                ORDER BY ".(count($courses) > 0 ? "(code IN('".implode("','", $courses)."')) DESC," : "")." visual_code";
+                ORDER BY ".(count($courses) > 0 ? "(code IN('".$courseCodesIn."')) DESC," : "")." visual_code";
     }
 }
 
@@ -328,7 +333,8 @@ if (is_array($extra_field_list)) {
                             $checked = 'selected="true"';
                         }
                     }
-                    echo '<option value="'.$option['tag'].'" '.$checked.'>'.$option['tag'].'</option>';
+                    $tag = htmlspecialchars($option['tag'], ENT_QUOTES, 'UTF-8');
+                    echo '<option value="'.$tag.'" '.$checked.'>'.$tag.'</option>';
                 } else {
                     if (isset($_POST[$varname])) {
                         if ($_POST[$varname] == $option[1]) {
@@ -393,7 +399,7 @@ if (is_array($extra_field_list)) {
               $officialCode = !empty($user['official_code']) ? $user['official_code'].' - ' : '? - ';
               $userName = $officialCode.$userName;
           }
-          echo $userName; ?>
+          echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?>
           </option>
     <?php
       } ?>

@@ -20,16 +20,19 @@ class CreateCLinkCategoryAction extends BaseResourceFileAction
         $title = $data['category_title'];
         $description = $data['description'];
         $parentResourceNodeId = $data['parentResourceNodeId'];
-        $resourceLinkList = json_decode($data['resourceLinkList'], true);
+        $resourceLinkList = $this->buildResourceLinkListFromContext(
+            $cidReqHelper,
+            (array) json_decode((string) ($data['resourceLinkList'] ?? '[]'), true),
+        );
 
         $linkCategory = (new CLinkCategory())
             ->setTitle($title)
             ->setDescription($description)
         ;
 
-        if (!empty($parentResourceNodeId)) {
-            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
-            $linkCategory->setParentResourceNode($parentResourceNodeId);
+        $parentNodeId = $this->resolveParentNodeInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em);
+        if (null !== $parentNodeId) {
+            $linkCategory->setParentResourceNode($parentNodeId);
         }
 
         if (!empty($resourceLinkList)) {

@@ -788,7 +788,9 @@ EOD;
     }
     $form->applyFilter(['lastname', 'firstname'], 'trim');
     $form->addRule('lastname', get_lang('Required field'), 'required');
-    $form->addRule('firstname', get_lang('Required field'), 'required');
+    if ('false' !== api_get_setting('registration.firstname_required')) {
+        $form->addRule('firstname', get_lang('Required field'), 'required');
+    }
 
     if ('true' === api_get_setting('login_is_email')) {
         $form->applyFilter('email', 'trim');
@@ -1854,7 +1856,7 @@ if ($form->validate()) {
             $user = api_get_user_entity();
 
             if ($introPage) {
-                header('Location: '.api_get_path(WEB_PATH).'resources/pages/edit?id=/api/pages/'.$introPage->getId());
+                header('Location: '.api_get_path(WEB_PATH).'resources/pages/edit?id=/api/pages/'.$introPage->getId().'&admin_origin=platform');
                 exit;
             }
 
@@ -1883,7 +1885,7 @@ if ($form->validate()) {
             $em->persist($page);
             $em->flush();
 
-            header('Location: '.api_get_path(WEB_PATH).'resources/pages/edit?id=/api/pages/'.$page->getId());
+            header('Location: '.api_get_path(WEB_PATH).'resources/pages/edit?id=/api/pages/'.$page->getId().'&admin_origin=platform');
             exit;
         }
         $tpl->assign('inscription_header', $inscriptionHeader);

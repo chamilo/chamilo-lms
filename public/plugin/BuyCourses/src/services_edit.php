@@ -7,14 +7,17 @@ declare(strict_types=1);
  * Edit services for the Buy Courses plugin.
  */
 
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 
 $cidReset = true;
 
 require_once '../../../main/inc/global.inc.php';
+require_once __DIR__.'/admin_token.lib.php';
 
 api_protect_admin_script(true);
+
+// Every form of this page carries the token (CsrfProtectionListener does not cover legacy plugin pages).
+buycoursesRequireAdminTokenOnPost();
 
 $serviceId = isset($_GET['id'])
     ? (int) $_GET['id']
@@ -31,20 +34,14 @@ $globalSettingsParams = $plugin->getGlobalParameters();
 $defaultGlobalTax = (int) ($globalSettingsParams['global_tax_perc'] ?? 0);
 $upsaleOptions = $plugin->getServiceUpsaleOptions($serviceId);
 
-/** @var array<int, User> $users */
-$users = Container::getUserRepository()->findByRoleList(
-    ['ROLE_TEACHER', 'ROLE_ADMIN', 'ROLE_SESSION_MANAGER', 'ROLE_GLOBAL_ADMIN'],
-    ''
-);
-$userOptions = [];
-
-if (!empty($users)) {
-    foreach ($users as $user) {
-        $userOptions[$user->getId()] = $user->getFullNameWithUsername();
-    }
-}
+$userOptions = [0 => get_lang('Select')];
 
 $htmlHeadXtra[] = api_get_css_asset('cropper/dist/cropper.min.css');
+$htmlHeadXtra[] = '<script src="'.htmlspecialchars(
+    api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/service_owner_search.js',
+    ENT_QUOTES,
+    'UTF-8'
+).'" defer></script>';
 $htmlHeadXtra[] = api_get_asset('cropper/dist/cropper.min.js');
 
 // View
@@ -64,10 +61,18 @@ if (empty($service)) {
 }
 
 $currentOwnerId = (int) ($service['owner_id'] ?? 0);
-if ($currentOwnerId > 0 && !isset($userOptions[$currentOwnerId])) {
-    $currentOwner = Container::getUserRepository()->find($currentOwnerId);
-    if (null !== $currentOwner) {
-        $userOptions[$currentOwnerId] = $currentOwner->getFullNameWithUsername();
+$selectedOwnerId = 'POST' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && isset($_POST['owner_id'])
+    ? (int) $_POST['owner_id']
+    : $currentOwnerId;
+
+foreach (array_unique([$currentOwnerId, $selectedOwnerId]) as $ownerId) {
+    if ($ownerId <= 0 || isset($userOptions[$ownerId])) {
+        continue;
+    }
+
+    $owner = Container::getUserRepository()->find($ownerId);
+    if (null !== $owner) {
+        $userOptions[$ownerId] = $owner->getFullNameWithUsername();
     }
 }
 
@@ -130,6 +135,7 @@ $form = new FormValidator(
     'post',
     api_get_self().'?id='.$serviceId
 );
+buycoursesAdminTokenField($form);
 
 $form->addText('name', $plugin->get_lang('ServiceName'));
 $form->addRule('name', get_lang('ThisFieldIsRequired'), 'required');
@@ -228,7 +234,12 @@ $form->addHtml(
 $form->addSelect(
     'owner_id',
     get_lang('Owner'),
-    $userOptions
+    $userOptions,
+    [
+        'data-buycourses-owner-search-url' => 'service_owner_search.php',
+        'data-buycourses-owner-search-placeholder' => get_lang('Search').' '.get_lang('Owner'),
+        'data-buycourses-owner-search-error' => get_lang('Error'),
+    ]
 );
 $form->addCheckBox(
     'active',
@@ -316,7 +327,14 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
     $values = buycoursesBuildPostedServicePayload($serviceId, $plugin);
 
     if (isset($_POST['delete_service'])) {
-        $plugin->deleteService($serviceId);
+        if (!$plugin->deleteService($serviceId)) {
+            Display::addFlash(
+                Display::return_message($plugin->get_lang('ServiceHasCompletedSales'), 'error')
+            );
+
+            header('Location: services_edit.php?id='.$serviceId);
+            exit;
+        }
 
         Display::addFlash(
             Display::return_message($plugin->get_lang('ServiceDeleted'), 'error')

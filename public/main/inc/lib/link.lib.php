@@ -263,7 +263,6 @@ class Link extends Model
         $link = $repo->find($id);
         if ($link) {
             $repo->delete($link);
-            self::delete_link_from_search_engine(api_get_course_id(), $id);
             SkillModel::deleteSkillsFromItem($id, ITEM_TYPE_LINK);
             Display::addFlash(Display::return_message(get_lang('The link has been deleted')));
 
@@ -271,36 +270,6 @@ class Link extends Model
         }
 
         return false;
-    }
-
-    /**
-     * Removes a link from search engine database.
-     *
-     * @param string $course_id Course code
-     * @param int    $link_id   Document id to delete
-     */
-    public static function delete_link_from_search_engine($course_id, $link_id)
-    {
-        // Remove from search engine if enabled.
-        if ('true' === api_get_setting('search_enabled')) {
-            $tbl_se_ref = Database::get_main_table(
-                TABLE_MAIN_SEARCH_ENGINE_REF
-            );
-            $sql = 'SELECT * FROM %s WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_high_level=%s LIMIT 1';
-            $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_LINK, $link_id);
-            $res = Database:: query($sql);
-            if (Database:: num_rows($res) > 0) {
-                $row = Database::fetch_array($res);
-                $di = new ChamiloIndexer();
-                $di->remove_document($row['search_did']);
-            }
-            $sql = 'DELETE FROM %s WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_high_level=%s LIMIT 1';
-            $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_LINK, $link_id);
-            Database:: query($sql);
-
-            // Remove terms from db.
-            delete_all_values_for_item($course_id, TOOL_DOCUMENT, $link_id);
-        }
     }
 
     /**
@@ -312,7 +281,6 @@ class Link extends Model
      */
     public static function getLinkInfo($id)
     {
-        $tbl_link = Database::get_course_table(TABLE_LINK);
         $course_id = api_get_course_int_id();
         $id = (int) $id;
 
@@ -320,12 +288,35 @@ class Link extends Model
             return [];
         }
 
-        $sql = "SELECT * FROM $tbl_link
-                WHERE iid= $id ";
-        $result = Database::query($sql);
-        $data = [];
-        if (Database::num_rows($result)) {
-            $data = Database::fetch_array($result);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'l.iid AS iid',
+                'IDENTITY(l.resourceNode) AS resource_node_id',
+                'IDENTITY(l.category) AS category_id',
+                'IDENTITY(l.customImage) AS custom_image_id',
+                'l.url AS url',
+                'l.title AS title',
+                'l.description AS description',
+                'l.target AS target'
+            )
+            ->from(CLink::class, 'l')
+            ->where('l.iid = :iid')
+            ->setParameter('iid', $id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if ([] === $rows) {
+            return [];
+        }
+
+        // Same shape as the former Database::fetch_array(): the named columns (integers stay integers), then the
+        // values again under 0..n.
+        $data = $rows[0];
+        foreach (['resource_node_id', 'category_id'] as $column) {
+            $data[$column] = null === $data[$column] ? null : (int) $data[$column];
+        }
+        foreach ($data as $value) {
+            $data[] = $value;
         }
 
         return $data;
@@ -1359,21 +1350,6 @@ Do you really want to delete this category and its links ?')."')) return false;\
 
             foreach ($specific_fields as $specific_field) {
                 $default_values = '';
-                if ('editlink' === $action) {
-                    $filter = [
-                        'field_id' => $specific_field['id'],
-                        'ref_id' => intval($_GET['id']),
-                        'tool_id' => '\''.TOOL_LINK.'\'',
-                    ];
-                    $values = get_specific_field_values_list($filter, ['value']);
-                    if (!empty($values)) {
-                        $arr_str_values = [];
-                        foreach ($values as $value) {
-                            $arr_str_values[] = $value['value'];
-                        }
-                        $default_values = implode(', ', $arr_str_values);
-                    }
-                }
                 $specificFieldName = (string) ($specific_field['name'] ?? '');
                 if ('' === trim($specificFieldName)) {
                     $specificFieldName = (string) ($specific_field['code'] ?? '');
@@ -1452,18 +1428,34 @@ Do you really want to delete this category and its links ?')."')) return false;\
      */
     public static function getCategory($id)
     {
-        $table = Database::get_course_table(TABLE_LINK_CATEGORY);
         $id = (int) $id;
         $courseId = api_get_course_int_id();
 
         if (empty($id) || empty($courseId)) {
             return [];
         }
-        $sql = "SELECT * FROM $table
-                WHERE iid = $id";
-        $result = Database::query($sql);
 
-        return Database::fetch_assoc($result);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'c.iid AS iid',
+                'IDENTITY(c.resourceNode) AS resource_node_id',
+                'c.title AS title',
+                'c.description AS description'
+            )
+            ->from(CLinkCategory::class, 'c')
+            ->where('c.iid = :iid')
+            ->setParameter('iid', $id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if ([] === $rows) {
+            return false;
+        }
+
+        $row = $rows[0];
+        $row['resource_node_id'] = null === $row['resource_node_id'] ? null : (int) $row['resource_node_id'];
+
+        return $row;
     }
 
     /**

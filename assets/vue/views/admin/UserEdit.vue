@@ -4,6 +4,12 @@
       <SectionHeader :title="t('Edit user information')" />
       <div class="flex gap-1">
         <BaseButton
+          v-if="data.twoFactorResetUrl"
+          :label="t('Reset 2FA')"
+          :to-url="data.twoFactorResetUrl"
+          type="primary-text"
+        />
+        <BaseButton
           :label="t('Information')"
           icon="information"
           only-icon
@@ -58,8 +64,8 @@
               v-model="form.firstname"
               :label="t('First name')"
               name="firstname"
-              required
-              show-required-marker
+              :required="data.firstnameRequired"
+              :show-required-marker="data.firstnameRequired"
             />
             <BaseInputText
               id="lastname"
@@ -84,8 +90,8 @@
               v-model="form.firstname"
               :label="t('First name')"
               name="firstname"
-              required
-              show-required-marker
+              :required="data.firstnameRequired"
+              :show-required-marker="data.firstnameRequired"
             />
           </template>
 
@@ -427,9 +433,11 @@ const { uppyLocale } = useUppyLocale()
 const userId = Number(route.params.userId)
 
 const data = ref({
+  twoFactorResetUrl: null,
   westernNameOrder: true,
   loginIsEmail: false,
   emailRequired: false,
+  firstnameRequired: true,
   hideNeverExpireOption: false,
   adminsCanSetUsersPass: false,
   hideFields: false,

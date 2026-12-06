@@ -6,60 +6,61 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
-use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Legal;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\ValidationToken;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
-use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\ValidationTokenHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
-use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Repository\TrackEOnlineRepository;
 use Chamilo\CoreBundle\Repository\ValidationTokenRepository;
 use Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator;
 use Chamilo\CoreBundle\Security\Authenticator\LoginTokenAuthenticator;
+use Chamilo\CoreBundle\Security\Authenticator\OAuth2\AbstractAuthenticator as OAuth2Authenticator;
+use Chamilo\CoreBundle\Security\LoginRedirectResolver;
+use Chamilo\CoreBundle\Security\RememberMeLifetime;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
-use OTPHP\TOTP;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use const OPENSSL_RAW_DATA;
+use const FILTER_VALIDATE_BOOLEAN;
+use const JSON_THROW_ON_ERROR;
 
 class SecurityController extends AbstractController
 {
-    /**
-     * Prefix used to identify HKDF-based encryption format for MFA secrets.
-     * Legacy secrets have no prefix and remain readable for backward compatibility.
-     */
-    private const string MFA_SECRET_V2_PREFIX = 'v2:';
-
     private const int SESSION_EXPIRATION_WARNING_SECONDS = 180;
     private const string SESSION_KEEP_ALIVE_KEY = '_session_keep_alive_at';
+    private const int PENDING_2FA_MAX_ATTEMPTS = 5;
 
     public function __construct(
         private SerializerInterface $serializer,
@@ -70,9 +71,12 @@ class SecurityController extends AbstractController
         private AuthorizationCheckerInterface $authorizationChecker,
         private readonly UserHelper $userHelper,
         private readonly RouterInterface $router,
-        private readonly AccessUrlHelper $accessUrlHelper,
-        private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly AccessUrlRepository $accessUrlRepo,
+        private readonly RememberMeLifetime $rememberMeLifetime,
+        private readonly ClockInterface $clock,
+        private readonly LoginRedirectResolver $loginRedirectResolver,
+        private readonly TwoFactorCredentials $twoFactorCredentials,
+        private readonly TwoFactorPolicy $twoFactorPolicy,
     ) {}
 
     #[Route('/login_json', name: 'login_json', methods: ['POST'])]
@@ -94,7 +98,7 @@ class SecurityController extends AbstractController
             $dataRequest = [];
         }
 
-        $rememberRequested = (bool) ($dataRequest['_remember_me'] ?? false);
+        $rememberRequested = filter_var($dataRequest['_remember_me'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         $user = $this->userHelper->getCurrent();
 
@@ -107,6 +111,15 @@ class SecurityController extends AbstractController
 
             return $this->json([
                 'error' => $translator->trans('Authentication failed.'),
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+
+        if (TemporaryPasswordPolicy::expiredAt($user, $this->clock->now())) {
+            $tokenStorage->setToken(null);
+            $request->getSession()->invalidate();
+
+            return $this->json([
+                'error' => $translator->trans('This temporary password has expired. Contact an administrator or request a password reset.'),
             ], Response::HTTP_UNAUTHORIZED);
         }
 
@@ -135,11 +148,14 @@ class SecurityController extends AbstractController
                 return $this->json(['requires2FA' => true], Response::HTTP_OK);
             }
 
-            if (!$this->isTOTPValid($user, (string) $totpCode)) {
+            if (!$this->isTOTPValid($user, $totpCode)) {
                 $tokenStorage->setToken(null);
                 $request->getSession()->invalidate();
 
                 return $this->json(['error' => 'Invalid 2FA code.'], Response::HTTP_UNAUTHORIZED);
+            }
+            if (null !== ($token = $tokenStorage->getToken())) {
+                $this->twoFactorPolicy->markVerified($user, $token);
             }
         }
 
@@ -185,7 +201,7 @@ class SecurityController extends AbstractController
                     $request->getSession()->start();
                     $request->getSession()->set('term_and_condition', $tempTermAndCondition);
 
-                    $afterLogin = $this->getRedirectAfterLoginPath($user);
+                    $afterLogin = $this->loginRedirectResolver->resolve($user);
 
                     return $this->json([
                         'load_terms' => true,
@@ -195,6 +211,14 @@ class SecurityController extends AbstractController
 
                 $request->getSession()->remove('term_and_condition');
             }
+        }
+
+        if ($user->mustChangePassword()) {
+            return $this->json([
+                'force_password_change' => true,
+                'temporary_password' => true,
+                'redirect' => $this->generateUrl('chamilo_core_account_change_password'),
+            ]);
         }
 
         if ($this->mustRenewPasswordAtFirstLogin($user)) {
@@ -227,28 +251,39 @@ class SecurityController extends AbstractController
             ]);
         }
 
-        $redirectUrl = $this->calculateRedirectUrl(
-            $user,
-            $this->entityManager->getRepository(Course::class),
-        );
-
-        if (null !== $redirectUrl) {
+        if (null !== ($token = $tokenStorage->getToken()) && $this->twoFactorPolicy->restricted($user, $token)) {
             return $this->json([
-                'redirect' => $redirectUrl,
+                'requires2FAEnrolment' => !$this->twoFactorPolicy->enrolled($user),
+                'redirect' => $this->generateUrl($this->twoFactorPolicy->enrolled($user) ? 'account_two_factor_verify' : 'account_two_factor_setup'),
             ]);
         }
 
-        $data = null;
-        if ($user) {
-            $data = $this->serializer->serialize($user, 'jsonld', ['groups' => ['user_json:read']]);
-        }
+        $data = json_decode(
+            $this->serializer->serialize($user, 'jsonld', ['groups' => ['user_json:read']]),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        // The client goes there: only the server reads the redirect settings.
+        $data['afterLogin'] = $this->loginRedirectResolver->resolve($user);
 
-        $response = new JsonResponse($data, Response::HTTP_OK, [], true);
+        return $this->withRememberMeCookie(new JsonResponse($data), $request, $user, $rememberRequested);
+    }
 
-        // Remember Me: only on HTTPS.
-        if ($rememberRequested && $request->isSecure()) {
-            $ttlSeconds = 1209600; // 14 days
-
+    /**
+     * Add a persistent cookie to successful login responses, including
+     * course-based redirects. Do not call before MFA, terms or password checks.
+     */
+    private function withRememberMeCookie(
+        Response $response,
+        Request $request,
+        User $user,
+        bool $rememberRequested,
+    ): Response {
+        // Remember Me: only on HTTPS and only when enabled in Security settings.
+        $ttlSeconds = $rememberRequested && $request->isSecure() && !$this->twoFactorPolicy->required($user)
+            ? $this->rememberMeLifetime->getSeconds()
+            : 0;
+        if ($ttlSeconds > 0) {
             // Opportunistic cleanup of expired remember-me tokens.
             /** @var ValidationTokenRepository $validationTokenRepo */
             $validationTokenRepo = $this->entityManager->getRepository(ValidationToken::class);
@@ -292,7 +327,11 @@ class SecurityController extends AbstractController
         $user = $this->userHelper->getCurrent();
         $data = $this->serializer->serialize($user, 'jsonld', ['groups' => ['user_json:read']]);
 
-        return new JsonResponse(['isAuthenticated' => true, 'user' => json_decode($data)], Response::HTTP_OK);
+        return new JsonResponse([
+            'isAuthenticated' => true,
+            'user' => json_decode($data),
+            'contextRoles' => $this->getCurrentContextRoles(),
+        ], Response::HTTP_OK);
     }
 
     #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
@@ -419,12 +458,19 @@ class SecurityController extends AbstractController
     #[Route('/course-context-roles', name: 'course_context_roles', methods: ['GET'])]
     public function courseContextRoles(): JsonResponse
     {
+        return new JsonResponse(['roles' => $this->getCurrentContextRoles()], Response::HTTP_OK);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getCurrentContextRoles(): array
+    {
         $token = $this->tokenStorage->getToken();
-        $roles = null !== $token
+
+        return null !== $token
             ? array_values(array_intersect($token->getRoleNames(), User::CONTEXT_ROLES))
             : [];
-
-        return new JsonResponse(['roles' => $roles], Response::HTTP_OK);
     }
 
     #[Route('/login/token/request', name: 'login_token_request', methods: ['GET'])]
@@ -475,95 +521,73 @@ class SecurityController extends AbstractController
     }
 
     /**
-     * Validates the provided TOTP code for the given user.
+     * TOTP step of a login that the identity provider already confirmed, for users who
+     * turned on 2FA. The session stays anonymous until a valid code is entered.
      *
-     * @param mixed $user
+     * @see OAuth2Authenticator::onAuthenticationSuccess()
      */
-    private function isTOTPValid($user, string $totpCode): bool
-    {
-        $decryptedSecret = $this->decryptTOTPSecret($user->getMfaSecret(), $_ENV['APP_SECRET']);
+    #[Route('/login/2fa', name: 'login_2fa', methods: ['GET', 'POST'])]
+    public function loginTwoFactor(
+        Request $request,
+        Security $security,
+        UserRepository $userRepository,
+        CsrfTokenManagerInterface $csrfTokenManager,
+        TranslatorInterface $translator,
+    ): Response {
+        $session = $request->getSession();
+        $pending = $session->get(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
 
-        // Safety guard: if secret cannot be decrypted, never accept the code.
-        if ('' === $decryptedSecret) {
-            return false;
+        $user = null;
+        if (\is_array($pending) && (int) ($pending['expires_at'] ?? 0) >= time()) {
+            $user = $userRepository->find((int) ($pending['user_id'] ?? 0));
         }
 
-        $totp = TOTP::create($decryptedSecret);
+        if (!$user instanceof User || !$user->isActive() || !$user->getMfaEnabled()) {
+            $session->remove(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
 
-        return $totp->verify($totpCode);
+            return new RedirectResponse($this->router->generate('login'));
+        }
+
+        $error = null;
+
+        if ($request->isMethod('POST')) {
+            $submittedToken = (string) $request->request->get('_token', '');
+            $code = trim((string) $request->request->get('totp', ''));
+
+            if ($csrfTokenManager->isTokenValid(new CsrfToken('login_2fa', $submittedToken))
+                && '' !== $code
+                && $this->isTOTPValid($user, $code)
+            ) {
+                $session->remove(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
+                $security->login($user, 'json_login', 'main');
+                if (null !== ($token = $this->tokenStorage->getToken())) {
+                    $token->setAttribute(TwoFactorPolicy::SSO, $user->getId());
+                    $this->twoFactorPolicy->markVerified($user, $token);
+                }
+
+                return new RedirectResponse($this->loginRedirectResolver->resolve($user));
+            }
+
+            $pending['attempts'] = (int) ($pending['attempts'] ?? 0) + 1;
+
+            if ($pending['attempts'] >= self::PENDING_2FA_MAX_ATTEMPTS) {
+                $session->remove(OAuth2Authenticator::PENDING_2FA_SESSION_KEY);
+
+                return new RedirectResponse($this->router->generate('login'));
+            }
+
+            $session->set(OAuth2Authenticator::PENDING_2FA_SESSION_KEY, $pending);
+            $error = $translator->trans('The 2FA code is invalid or expired.');
+        }
+
+        return $this->render('@ChamiloCore/Security/login_2fa.html.twig', [
+            'error' => $error,
+        ]);
     }
 
-    /**
-     * Derive a dedicated 32-byte encryption key for MFA secrets via HKDF.
-     * This avoids using APP_SECRET directly as an OpenSSL key for new secrets.
-     */
-    private function deriveMfaKey(string $baseKey): string
+    private function isTOTPValid(User $user, mixed $totpCode): bool
     {
-        $baseKey = (string) $baseKey;
-        if ('' === $baseKey) {
-            return '';
-        }
-
-        // 32 bytes for AES-256 key length.
-        return hash_hkdf('sha256', $baseKey, 32, 'chamilo:mfa:totp-secret:v1');
-    }
-
-    /**
-     * Decrypts the stored TOTP secret.
-     *
-     * Supports:
-     * - v2 format (HKDF-derived key): v2:<base64(iv + ciphertext_raw)>
-     * - legacy format (APP_SECRET used directly): base64(iv.'::'.$encryptedSecret)
-     */
-    private function decryptTOTPSecret(string $encryptedSecret, string $encryptionKey): string
-    {
-        $cipherMethod = 'aes-256-cbc';
-
-        try {
-            $encryptedSecret = (string) $encryptedSecret;
-            if ('' === $encryptedSecret) {
-                return '';
-            }
-
-            // v2 format (preferred): v2:<base64(iv + ciphertext_raw)>
-            if (str_starts_with($encryptedSecret, self::MFA_SECRET_V2_PREFIX)) {
-                $payload = base64_decode(substr($encryptedSecret, \strlen(self::MFA_SECRET_V2_PREFIX)), true);
-                if (false === $payload) {
-                    return '';
-                }
-
-                $ivLen = openssl_cipher_iv_length($cipherMethod);
-                if (\strlen($payload) <= $ivLen) {
-                    return '';
-                }
-
-                $iv = substr($payload, 0, $ivLen);
-                $ciphertextRaw = substr($payload, $ivLen);
-
-                $derivedKey = $this->deriveMfaKey($encryptionKey);
-                if ('' === $derivedKey) {
-                    return '';
-                }
-
-                $pt = openssl_decrypt($ciphertextRaw, $cipherMethod, $derivedKey, OPENSSL_RAW_DATA, $iv);
-
-                return false === $pt ? '' : (string) $pt;
-            }
-
-            // Legacy format: base64(iv.'::'.$encryptedSecret)
-            $decoded = base64_decode($encryptedSecret, true);
-            if (false === $decoded) {
-                return '';
-            }
-
-            [$iv, $encryptedData] = explode('::', $decoded, 2) + ['', ''];
-
-            return (string) (openssl_decrypt((string) $encryptedData, $cipherMethod, $encryptionKey, 0, (string) $iv) ?: '');
-        } catch (Exception $e) {
-            error_log('Exception caught during decryption: '.$e->getMessage());
-
-            return '';
-        }
+        return $this->twoFactorCredentials->verify($user, $totpCode, $this->twoFactorPolicy->enabled());
     }
 
     private function mustRenewPasswordAtFirstLogin(User $user): bool
@@ -607,113 +631,6 @@ class SecurityController extends AbstractController
         $diffDays = (new DateTimeImmutable())->diff($lastUpdate)->days;
 
         return $diffDays > $days;
-    }
-
-    private function calculateRedirectUrl(
-        User $user,
-        CourseRepository $courseRepo,
-    ): ?string {
-        if ('true' !== $this->settingsManager->getSetting('workflows.go_to_course_after_login')) {
-            return null;
-        }
-
-        $personalCourseList = $courseRepo->getPersonalSessionCourses(
-            $user,
-            $this->accessUrlHelper->getCurrent(),
-            $this->isAllowedToEditHelper->canCreateCourse()
-        );
-
-        $mySessionList = [];
-        $countOfCoursesNoSessions = 0;
-
-        foreach ($personalCourseList as $course) {
-            if (!empty($course['sid'])) {
-                $mySessionList[$course['sid']] = true;
-            } else {
-                $countOfCoursesNoSessions++;
-            }
-        }
-
-        $countOfSessions = \count($mySessionList);
-
-        if (1 === $countOfSessions && 0 === $countOfCoursesNoSessions) {
-            $key = array_keys($personalCourseList);
-
-            return $this->router->generate(
-                'chamilo_core_course_home',
-                [
-                    'cid' => $personalCourseList[$key[0]]['cid'],
-                    'sid' => $personalCourseList[$key[0]]['sid'] ?? 0,
-                ]
-            );
-        }
-
-        if (0 === $countOfSessions && 1 === $countOfCoursesNoSessions) {
-            $key = array_keys($personalCourseList);
-
-            return $this->router->generate(
-                'chamilo_core_course_home',
-                [
-                    'cid' => $personalCourseList[$key[0]]['cid'],
-                    'sid' => 0,
-                ]
-            );
-        }
-
-        return null;
-    }
-
-    private function getRedirectAfterLoginPath(User $user): string
-    {
-        $setting = $this->settingsManager->getSetting('registration.redirect_after_login');
-
-        if (!\is_string($setting) || '' === trim($setting)) {
-            return '/home';
-        }
-
-        $map = json_decode($setting, true);
-        if (!\is_array($map)) {
-            return '/home';
-        }
-
-        $roles = $user->getRoles();
-
-        $profile = null;
-        if (\in_array('ROLE_ADMIN', $roles, true)) {
-            $profile = 'ADMIN';
-        } elseif (\in_array('ROLE_SESSION_MANAGER', $roles, true)) {
-            $profile = 'SESSIONADMIN';
-        } elseif (\in_array('ROLE_TEACHER', $roles, true)) {
-            $profile = 'COURSEMANAGER';
-        } elseif (\in_array('ROLE_STUDENT_BOSS', $roles, true)) {
-            $profile = 'STUDENT_BOSS';
-        } elseif (\in_array('ROLE_HR', $roles, true) || \in_array('ROLE_DRH', $roles, true)) {
-            $profile = 'HRM';
-        } elseif (\in_array('ROLE_INVITEE', $roles, true)) {
-            $profile = 'INVITEE';
-        } elseif (\in_array('ROLE_STUDENT', $roles, true)) {
-            $profile = 'STUDENT';
-        }
-
-        $value = 'HRM' === $profile
-            ? (string) ($map['HRM'] ?? $map['DRH'] ?? '')
-            : ($profile && \array_key_exists($profile, $map) ? (string) $map[$profile] : '');
-        if ('' === trim($value)) {
-            return '/home';
-        }
-
-        // Normalize a relative path
-        $value = ltrim($value, '/');
-
-        // Keep backward compatibility with old known values
-        if ('index.php' === $value || 'user_portal.php' === $value) {
-            return '/home';
-        }
-        if ('main/auth/courses.php' === $value) {
-            return '/courses';
-        }
-
-        return '/'.$value;
     }
 
     private function getSessionLifetime(Request $request): int

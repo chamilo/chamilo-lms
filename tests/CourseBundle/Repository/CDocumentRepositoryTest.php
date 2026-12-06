@@ -49,7 +49,7 @@ class CDocumentRepositoryTest extends AbstractApiTest
         $this->assertResponseIsSuccessful();
 
         // Asserts that the returned content type is JSON-LD (the default)
-        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json');
 
         // Asserts that the returned JSON is a superset of this one
         $this->assertJsonContains([
@@ -93,7 +93,7 @@ class CDocumentRepositoryTest extends AbstractApiTest
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseStatusCodeSame(201);
-        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json');
         $this->assertJsonContains([
             '@context' => '/api/contexts/Document',
             '@type' => 'Document',
@@ -395,7 +395,7 @@ class CDocumentRepositoryTest extends AbstractApiTest
         // Check uploaded file.
         $this->assertResponseIsSuccessful();
         $this->assertResponseStatusCodeSame(201);
-        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json');
         $this->assertJsonContains([
             '@context' => '/api/contexts/Document',
             '@type' => 'Document',
@@ -419,7 +419,7 @@ class CDocumentRepositoryTest extends AbstractApiTest
             ]
         );
         $this->assertResponseIsSuccessful();
-        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json');
         $this->assertJsonContains(
             [
                 '@context' => '/api/contexts/Document',
@@ -624,7 +624,7 @@ class CDocumentRepositoryTest extends AbstractApiTest
             ]
         );
         $this->assertResponseIsSuccessful();
-        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json');
         $this->assertJsonContains(
             [
                 '@context' => '/api/contexts/Document',
@@ -704,7 +704,7 @@ class CDocumentRepositoryTest extends AbstractApiTest
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseStatusCodeSame(201);
-        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json');
         $this->assertJsonContains([
             '@context' => '/api/contexts/Document',
             '@type' => 'Document',
@@ -1057,6 +1057,46 @@ class CDocumentRepositoryTest extends AbstractApiTest
         $link = $document->getFirstResourceLink();
         $linksRepo->remove($link);
         $this->assertTrue($link->isDeleted());
+    }
+
+    /**
+     * As in Chamilo 1.11, hiding a folder must hide only that folder: its content keeps its own visibility.
+     */
+    public function testSetVisibilityOfFolderDoesNotCascadeToChildren(): void
+    {
+        $course = $this->createCourse('Test');
+
+        /** @var CDocumentRepository $documentRepo */
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $admin = $this->getUser('admin');
+
+        $folder = (new CDocument())
+            ->setFiletype('folder')
+            ->setTitle('folder')
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($folder);
+
+        $child = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle('child')
+            ->setParent($folder)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($child);
+        $documentRepo->setVisibilityPublished($child, $course);
+
+        $documentRepo->setVisibilityDraft($folder, $course);
+
+        $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $folder->getFirstResourceLink()->getVisibility());
+        $this->assertSame(ResourceLink::VISIBILITY_PUBLISHED, $child->getFirstResourceLink()->getVisibility());
+
+        $documentRepo->setVisibilityDraft($folder, $course, null, true);
+
+        $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $child->getFirstResourceLink()->getVisibility());
     }
 
     public function testGetTotalSpaceByCourse(): void

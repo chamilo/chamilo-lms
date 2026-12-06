@@ -52,7 +52,7 @@ class ColorTheme
     #[ORM\Column]
     private array $variables = [];
 
-    #[Gedmo\Slug(fields: ['title'])]
+    #[Gedmo\Slug(fields: ['title'], updatable: false)]
     #[ORM\Column(length: 255)]
     private ?string $slug = null;
 
@@ -74,7 +74,7 @@ class ColorTheme
 
     public function getTitle(): ?string
     {
-        return $this->title;
+        return $this->title ?? null;
     }
 
     public function setTitle(string $title): static

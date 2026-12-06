@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -57,7 +58,7 @@ final class ForumThreadGradingProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
     {
-        $request = $this->getCurrentRequest();
+        $request = $this->getCurrentRequest($this->requestStack);
         $operationName = (string) $operation->getName();
 
         return match ($operationName) {
@@ -246,6 +247,13 @@ final class ForumThreadGradingProcessor implements ProcessorInterface
             return false;
         }
 
+        if ($forum->isQuestionAnswer() && (
+            null === $thread->getResourceNode()
+            || !$this->security->isGranted('VIEW', $thread->getResourceNode())
+            || !ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $qualifyUser)
+        )) {
+            return false;
+        }
         if (!$this->isStudentSubscribed($targetUser, $course, $session)
             || !$this->isStudentSubscribed($qualifyUser, $course, $session)
         ) {
@@ -387,15 +395,5 @@ final class ForumThreadGradingProcessor implements ProcessorInterface
         }
 
         return $score;
-    }
-
-    private function getCurrentRequest(): Request
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
-
-        return $request;
     }
 }

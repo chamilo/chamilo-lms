@@ -20,7 +20,10 @@ use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\SafeHttpClientHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesEntrypoints;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathAssignmentResolver;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathFinalItemManager;
 use Chamilo\CoreBundle\Service\LearningPath\ScormRuntimeManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -102,6 +105,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         private CLpItemRepository $lpItemRepository,
         private CidReqHelper $cidReqHelper,
         private StudentViewHelper $studentViewHelper,
+        private LearningPathAssignmentResolver $assignmentResolver,
     ) {}
 
     /**
@@ -233,6 +237,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             $bypassPrerequisites,
         );
         $currentItem = $itemsById[$currentItemId] ?? null;
+        $currentRuntimeType = '';
         if ($currentItem instanceof CLpItem) {
             $currentRuntimeType = $this->resolveRuntimeItemType($currentItem, $course, $session, $group);
             if ($currentRuntimeType !== strtolower(trim($currentItem->getItemType()))) {
@@ -348,6 +353,17 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
                     $canManage,
                 )
                 : '';
+        $currentView = $itemViews[$currentItemId] ?? null;
+        if (!$canEdit
+            && CLp::LP_TYPE === $runtime->lpType
+            && 'video' === $currentRuntimeType
+            && '' !== $runtime->contentUrl
+            && $currentView instanceof CLpItemView
+            && null !== ($position = $currentView->getVideoResumePosition())
+        ) {
+            $runtime->videoResumeItemViewId = (int) $currentView->getIid();
+            $runtime->videoResumePosition = $position;
+        }
         if ($currentItem instanceof CLpItem
             && 'link' === strtolower(trim($currentItem->getItemType()))
             && '' !== $runtime->contentUrl
@@ -845,6 +861,30 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             return '';
         }
 
+        if ('hotpotatoes' === $type) {
+            $document = $this->findContextResource(CDocument::class, $resourceId, $course, $session, $group);
+            if (!$document instanceof CDocument
+                || !HotPotatoesArchiveService::isHotPotatoesDocument($document)
+            ) {
+                return '';
+            }
+            $entrypoint = trim($item->getRef());
+            if ('' !== $entrypoint) {
+                if (!\in_array($entrypoint, HotPotatoesEntrypoints::forDocument($document), true)) {
+                    return '';
+                }
+                $params['entrypoint'] = $entrypoint;
+            }
+            $params['origin'] = 'learnpath';
+            $params['lp_node'] = $request->query->getInt('node');
+            unset($params['type']);
+
+            return $this->appendQuery(
+                '/resources/exercise/'.$courseNodeId.'/hotpotatoes/'.$resourceId,
+                $params,
+            );
+        }
+
         if (\in_array($type, ['document', 'video', 'readout_text'], true)) {
             $document = $this->findContextResource(CDocument::class, $resourceId, $course, $session, $group);
             if (!$document instanceof CDocument) {
@@ -925,8 +965,9 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             $params['learnpath_item_view_id'] = (int) ($itemView?->getIid() ?? 0);
             unset($params['type']);
 
+            // The overview, like the legacy start page, lists the learner's attempts and links to their results.
             return $this->appendQuery(
-                '/resources/exercise/'.$courseNodeId.'/'.$resourceId.'/player',
+                '/resources/exercise/'.$courseNodeId.'/'.$resourceId.'/overview',
                 $params,
             );
         }
@@ -951,13 +992,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         }
 
         if (\in_array($type, ['student_publication', 'assignments'], true)) {
-            $assignment = $this->findContextResource(
-                CStudentPublication::class,
-                $resourceId,
-                $course,
-                $session,
-                $group,
-            );
+            $assignment = $this->assignmentResolver->resolve($item, $course, $session, $group, $canManage);
             if (!$assignment instanceof CStudentPublication) {
                 return '';
             }
@@ -967,7 +1002,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
                 return '';
             }
 
-            return $this->appendQuery('/resources/assignment/'.$assignmentNodeId.'/submission/'.$resourceId, $params);
+            return $this->appendQuery('/resources/assignment/'.$assignmentNodeId.'/submission/'.$assignment->getIid(), $params);
         }
 
         if ('forum' === $type) {
@@ -1494,7 +1529,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             return '';
         }
 
-        $resourceFile = $resourceNode->getResourceFiles()->first();
+        $resourceFile = $resourceNode->getFirstResourceFile();
         if (false === $resourceFile) {
             return '';
         }

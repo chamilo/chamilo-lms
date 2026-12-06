@@ -8,6 +8,8 @@ import { useCidReqStore } from "../store/cidReq"
 import { useSecurityStore } from "../store/securityStore"
 import { useNotification } from "./notification"
 import baseService from "../services/baseService"
+import courseService from "../services/courseService"
+import { useWelfareAvailability } from "./useWelfareAvailability"
 
 const ROLE_MAP = {
   ROLE_ADMIN: "ADMIN",
@@ -275,6 +277,7 @@ export function useTopbarLoggedIn(props) {
   const notification = useNotification()
   const cidReqStore = useCidReqStore()
   const securityStore = useSecurityStore()
+  const { available: welfareAvailable } = useWelfareAvailability()
   const { isTeacher, isAdmin, isHRM } = storeToRefs(securityStore)
 
   const loginUrl = "/login"
@@ -285,9 +288,8 @@ export function useTopbarLoggedIn(props) {
     isSettingEnabled(platformConfigStore, "workflows.allow_users_to_create_courses"),
   )
 
-  const canCreateCourseFromTopbar = computed(
-    () => isAdmin.value || (isTeacher.value && allowUsersToCreateCourses.value),
-  )
+  const serverAllowsCourseCreation = ref(false)
+  const canCreateCourseFromTopbar = computed(() => isAdmin.value || serverAllowsCourseCreation.value)
 
   const hideLogoutButton = computed(() => isSettingEnabled(platformConfigStore, "display.hide_logout_button"))
 
@@ -415,6 +417,7 @@ export function useTopbarLoggedIn(props) {
   const certificatesSearchAllowed = computed(() =>
     isSettingEnabled(platformConfigStore, "certificate.allow_certificates_search"),
   )
+  const transcriptEnabled = computed(() => isSettingEnabled(platformConfigStore, "certificate.transcript_enabled"))
 
   const skillsManagementAllowed = computed(() =>
     isSettingEnabled(platformConfigStore, "skill.allow_hr_skills_management"),
@@ -528,10 +531,24 @@ export function useTopbarLoggedIn(props) {
       })
     }
 
+    if (!isAnonymous.value && welfareAvailable.value) {
+      items[0].items.push({
+        label: t("My confidential reports"),
+        route: { name: "WelfareList", query: { view: "mine" } },
+      })
+    }
+
     if (isTopbarEnabled("topbar_my_certificates")) {
       items[0].items.push({
         label: t("My certificates"),
         url: "/my-certificates",
+      })
+    }
+
+    if (!isAnonymous.value && transcriptEnabled.value) {
+      items[0].items.push({
+        label: t("My transcript"),
+        url: "/transcript",
       })
     }
 
@@ -598,6 +615,15 @@ export function useTopbarLoggedIn(props) {
 
   onMounted(async () => {
     fetchJustificationMenu()
+
+    if (!isAnonymous.value && !isAdmin.value) {
+      try {
+        const capability = await courseService.getCreateCourseCapability()
+        serverAllowsCourseCreation.value = capability?.canCreate === true
+      } catch (error) {
+        console.warn("Unable to verify course creation permission.", error)
+      }
+    }
 
     if (!isAnonymous.value && externalLogoutPluginEnabled.value) {
       externalLogoutBehaviour.value = await fetchExternalLogoutBehaviour()

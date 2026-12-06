@@ -3,6 +3,13 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Service\Exercise\Qti2ExactCombinationWriter;
+use Chamilo\CoreBundle\Service\Exercise\Qti2MatchingTypeMarker;
+use Chamilo\CoreBundle\Service\Exercise\Qti2TrueFalseItem;
+use Chamilo\CoreBundle\Service\Exercise\Qti2UniqueAnswerUnknownMarker;
+use Chamilo\CoreBundle\Service\Exercise\Qti2OrderingItem;
+use Chamilo\CourseBundle\Entity\CQuizAnswer;
+use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
 use Chamilo\CoreBundle\Service\Exercise\QtiImportHtmlSanitizer;
 use PhpZip\ZipFile;
 
@@ -192,18 +199,44 @@ function import_exercise($file)
                     continue;
                 }
 
-                if (!in_array($question_array['type'], [UNIQUE_ANSWER, MULTIPLE_ANSWER, FREE_ANSWER, FIB, MATCHING], true)) {
+                if (!in_array($question_array['type'], [UNIQUE_ANSWER, UNIQUE_ANSWER_NO_OPTION, MULTIPLE_ANSWER, MULTIPLE_ANSWER_COMBINATION, FREE_ANSWER, FIB, MATCHING, MATCHING_DRAGGABLE, DRAGGABLE, MULTIPLE_ANSWER_DROPDOWN, MULTIPLE_ANSWER_TRUE_FALSE, MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE, MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY], true)) {
+                    continue;
+                }
+
+                if (DRAGGABLE === $question_array['type'] && !is_array($question_array['ordered_items'] ?? null)) {
+                    Display::addFlash(Display::return_message('QTI import: a sequence ordering question with invalid positions was skipped.', 'warning'));
+
                     continue;
                 }
 
                 $matchingRows = [];
-                if (MATCHING == $question_array['type']) {
+                if (in_array($question_array['type'], [MATCHING, MATCHING_DRAGGABLE], true)) {
                     $matchingRows = buildMatchingAnswerRows($question_array);
                     if (empty($matchingRows)) {
                         Display::addFlash(Display::return_message('QTI import: a matching question without associations was skipped.', 'warning'));
 
                         continue;
                     }
+                }
+
+                if (null !== ($question_array['true_false_type'] ?? null)
+                    && (!in_array($question_array['type'], [MULTIPLE_ANSWER_TRUE_FALSE, MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE, MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY], true)
+                        || !is_array($question_array['true_false_items'] ?? null))) {
+                    Display::addFlash(Display::return_message('QTI import: an invalid True/False question was skipped.', 'warning'));
+
+                    continue;
+                }
+                if (!empty($question_array['multiple_dropdown']) && MULTIPLE_ANSWER_DROPDOWN !== $question_array['type']) {
+                    Display::addFlash(Display::return_message('QTI import: an invalid multiple-answer dropdown was skipped.', 'warning'));
+
+                    continue;
+                }
+                if (!empty($question_array['unique_unknown'])
+                    && (UNIQUE_ANSWER_NO_OPTION !== $question_array['type']
+                        || !Qti2UniqueAnswerUnknownMarker::hasValidUnknownChoice($question_array))) {
+                    Display::addFlash(Display::return_message('QTI import: a single-choice question with an invalid fixed unknown answer was skipped.', 'warning'));
+
+                    continue;
                 }
 
                 // Create question
@@ -258,6 +291,74 @@ function import_exercise($file)
                     continue;
                 }
 
+                if (in_array($question->type, [MULTIPLE_ANSWER_TRUE_FALSE, MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE, MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY], true)) {
+                    $data = $question_array['true_false_items'];
+                    $em = Database::getManager();
+                    $questionEntity = $em->getRepository(\Chamilo\CourseBundle\Entity\CQuizQuestion::class)->find($last_question_id);
+                    if (null === $questionEntity) {
+                        Display::addFlash(Display::return_message('QTI import: the True/False question could not be loaded.', 'error'));
+
+                        continue;
+                    }
+                    $optionIds = [];
+                    $optionTitles = MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY === $question->type
+                        ? [1 => 'True', 2 => 'False', 3 => '50%', 4 => '60%', 5 => '70%', 6 => '80%', 7 => '90%', 8 => '100%']
+                        : [1 => 'True', 2 => 'False', 3 => "Don't know"];
+                    foreach ($optionTitles as $position => $title) {
+                        $option = new CQuizQuestionOption();
+                        $option->setQuestion($questionEntity)->setTitle($title)->setPosition($position);
+                        $em->persist($option);
+                        $optionIds[$position] = $option;
+                    }
+                    $em->flush();
+                    $combination = MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE === $question->type;
+                    $weight = $combination ? $data['score'] : $data['scores'][0] * count($data['items']);
+                    $questionEntity->setPonderation($weight);
+                    if (!$combination) {
+                        $questionEntity->setExtra(implode(':', array_map('strval', $data['scores'])));
+                    }
+                    foreach ($data['items'] as $index => $item) {
+                        $answerEntity = new CQuizAnswer();
+                        $answerEntity->setQuestion($questionEntity)
+                            ->setAnswer($item['answer'])->setCorrect((int) $optionIds[$item['choice']]->getIid())
+                            ->setComment('')->setPonderation($combination && 0 === $index ? $data['score'] : 0.0)
+                            ->setPosition($index + 1);
+                        $em->persist($answerEntity);
+                    }
+                    $em->flush();
+
+                    continue;
+                }
+
+                // Preserve position-based scoring without Answer::save() rewriting targets as option iids.
+                if (DRAGGABLE === $question->type) {
+                    $ordering = $question_array['ordered_items'];
+                    $question->extra = $ordering['orientation'];
+                    $weight = array_sum(array_column($ordering['items'], 'weight'));
+                    $question->updateWeighting($weight);
+                    $question->save($exercise);
+                    $em = Database::getManager();
+                    $questionEntity = $em->getRepository(\Chamilo\CourseBundle\Entity\CQuizQuestion::class)->find($last_question_id);
+                    if (null === $questionEntity) {
+                        Display::addFlash(Display::return_message('QTI import: failed to load the sequence ordering question.', 'error'));
+                        continue;
+                    }
+                    $count = count($ordering['items']);
+                    for ($i = 1; $i <= $count; ++$i) {
+                        $answerEntity = new CQuizAnswer();
+                        $answerEntity->setQuestion($questionEntity)->setAnswer((string) $i)->setCorrect(0)->setComment('')->setPonderation(0.0)->setPosition($i);
+                        $em->persist($answerEntity);
+                    }
+                    foreach ($ordering['items'] as $index => $item) {
+                        $answerEntity = new CQuizAnswer();
+                        $answerEntity->setQuestion($questionEntity)->setAnswer($item['answer'])->setCorrect($item['target'])->setComment('')->setPonderation($item['weight'])->setPosition($count + $index + 1);
+                        $em->persist($answerEntity);
+                    }
+                    $em->flush();
+
+                    continue;
+                }
+
                 // Special handling for Fill in Blanks (FIB): it stores a single answer row.
                 if (FIB == $question->type) {
                     [$fibAnswerString, $fibTotalWeight] = buildFibAnswerString($question_array);
@@ -299,7 +400,7 @@ function import_exercise($file)
                 // Normalize positions 1..N
                 $pos = 1;
 
-                if (MATCHING == $question->type) {
+                if (in_array($question->type, [MATCHING, MATCHING_DRAGGABLE], true)) {
                     // Options first (correct = 0), then the items whose "correct" is the position of their option.
                     // Answer::save() turns that position into the option iid.
                     foreach ($matchingRows as $row) {
@@ -325,10 +426,21 @@ function import_exercise($file)
                         if (isset($question_array['weighting']) && is_array($question_array['weighting']) && isset($question_array['weighting'][$key])) {
                             $weight = (float) $question_array['weighting'][$key];
                         }
+                        if (MULTIPLE_ANSWER_COMBINATION == $question->type) {
+                            // Exact combination: the whole score is stored on the first answer.
+                            $weight = 1 === $pos ? (float) ($question_array['combination_score'] ?? 0) : 0.0;
+                        }
 
                         $answer->new_answer[$pos] = $answerValue;
                         $answer->new_comment[$pos] = (string) $answerFeedback; // never null
-                        $answer->new_position[$pos] = $pos;
+                        $unknown = UNIQUE_ANSWER_NO_OPTION === $question->type
+                            && Qti2UniqueAnswerUnknownMarker::UNKNOWN_IDENTIFIER === (string) $key;
+                        if ($unknown) {
+                            $answer->new_answer[$pos] = QtiImportHtmlSanitizer::sanitize($answerValue);
+                            $isCorrect = false;
+                            $weight = 0.0;
+                        }
+                        $answer->new_position[$pos] = $unknown ? Qti2UniqueAnswerUnknownMarker::UNKNOWN_POSITION : $pos;
                         $answer->new_correct[$pos] = $isCorrect ? 1 : 0; // never null
                         $answer->new_weighting[$pos] = $weight;
 
@@ -344,6 +456,9 @@ function import_exercise($file)
 
                 if (FREE_ANSWER == $question->type) {
                     $totalCorrectWeight = isset($question_array['weighting'][0]) ? (float) $question_array['weighting'][0] : 0.0;
+                }
+                if (MULTIPLE_ANSWER_COMBINATION == $question->type) {
+                    $totalCorrectWeight = (float) ($question_array['combination_score'] ?? 0);
                 }
 
                 $question->updateWeighting($totalCorrectWeight);
@@ -466,6 +581,7 @@ function parseQti2($xmlData)
         'textEntryInteraction',
         'feedbackInline',
         'matchInteraction',
+        'orderInteraction',
         'extendedTextInteraction',
         'itemBody',
         'br',
@@ -482,6 +598,7 @@ function parseQti2($xmlData)
         switch ($node->nodeName) {
             case 'assessmentItem':
                 $currentQuestionIdent = $node->getAttribute('identifier');
+                $currentMatchSet = null;
 
                 $exerciseInfo['question'][$currentQuestionIdent] = [
                     'answer' => [],
@@ -489,6 +606,10 @@ function parseQti2($xmlData)
                     'title' => $node->getAttribute('title'),
                     'category' => $node->getAttribute('category'),
                     'type' => '',
+                    'matching_draggable' => Qti2MatchingTypeMarker::isDraggable($node->getAttribute('label')),
+                    'unique_unknown' => Qti2UniqueAnswerUnknownMarker::isMarked($node->getAttribute('label')),
+                    'multiple_dropdown' => 'chamilo:multiple-answer-dropdown' === $node->getAttribute('label'),
+                    'true_false_type' => Qti2TrueFalseItem::type($node->getAttribute('label')),
                     'subtype' => null,
                     'tempdir' => $questionTempDir,
                     'description' => null,
@@ -506,6 +627,10 @@ function parseQti2($xmlData)
 
                 break;
             case 'responseDeclaration':
+                if (MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY === ($exerciseInfo['question'][$currentQuestionIdent]['true_false_type'] ?? null)
+                    && str_ends_with($node->getAttribute('identifier'), Qti2TrueFalseItem::CERTAINTY_SUFFIX)) {
+                    break;
+                }
                 $currentAnswerId = $node->getAttribute('identifier');
                 $cardinalityAttr = $node->getAttribute('cardinality');
                 $cardinality = $cardinalityAttr;
@@ -519,10 +644,14 @@ function parseQti2($xmlData)
                 }
 
                 if ('multiple' === $cardinalityAttr) {
-                    $exerciseInfo['question'][$currentQuestionIdent]['type'] = MCMA;
+                    $exerciseInfo['question'][$currentQuestionIdent]['type'] = !empty($exerciseInfo['question'][$currentQuestionIdent]['multiple_dropdown'])
+                        ? MULTIPLE_ANSWER_DROPDOWN
+                        : MCMA;
                     $cardinality = 'multiple';
                 } elseif ('single' === $cardinalityAttr) {
-                    $exerciseInfo['question'][$currentQuestionIdent]['type'] = MCUA;
+                    $exerciseInfo['question'][$currentQuestionIdent]['type'] = !empty($exerciseInfo['question'][$currentQuestionIdent]['unique_unknown'])
+                        ? UNIQUE_ANSWER_NO_OPTION
+                        : MCUA;
                     $cardinality = 'single';
                 }
                 break;
@@ -566,9 +695,26 @@ function parseQti2($xmlData)
                 $exerciseInfo['question'][$currentQuestionIdent]['response_text'] = $currentQuestionItemBody;
 
                 break;
+            case 'orderInteraction':
+                $exerciseInfo['question'][$currentQuestionIdent]['type'] = DRAGGABLE;
+                $exerciseInfo['question'][$currentQuestionIdent]['ordered_items'] = Qti2OrderingItem::read($node);
+
+                break;
             case 'matchInteraction':
-                // QTI does not tell Matching and Matching draggable apart, so both are imported as Matching.
-                $exerciseInfo['question'][$currentQuestionIdent]['type'] = MATCHING;
+                if (MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY === ($exerciseInfo['question'][$currentQuestionIdent]['true_false_type'] ?? null)
+                    && str_ends_with($node->getAttribute('responseIdentifier'), Qti2TrueFalseItem::CERTAINTY_SUFFIX)) {
+                    break;
+                }
+                $markedType = $exerciseInfo['question'][$currentQuestionIdent]['true_false_type'] ?? null;
+                if (null !== $markedType) {
+                    $exerciseInfo['question'][$currentQuestionIdent]['type'] = $markedType;
+                    $exerciseInfo['question'][$currentQuestionIdent]['true_false_items'] = Qti2TrueFalseItem::read($node, $markedType);
+                } else {
+                    $exerciseInfo['question'][$currentQuestionIdent]['type'] =
+                        !empty($exerciseInfo['question'][$currentQuestionIdent]['matching_draggable'])
+                            ? MATCHING_DRAGGABLE
+                            : MATCHING;
+                }
 
                 break;
             case 'extendedTextInteraction':
@@ -733,6 +879,19 @@ function parseQti2($xmlData)
                 break;
             case 'img':
                 $exerciseInfo['question'][$currentQuestionIdent]['attached_file_url'] = $node->getAttribute('src');
+
+                break;
+            case 'responseProcessing':
+                // A multiple response scored all or nothing on its correct response is an Exact combination.
+                if (isset($exerciseInfo['question'][$currentQuestionIdent])
+                    && MCMA === ($exerciseInfo['question'][$currentQuestionIdent]['type'] ?? null)
+                ) {
+                    $combinationScore = Qti2ExactCombinationWriter::readScore($node);
+                    if (null !== $combinationScore) {
+                        $exerciseInfo['question'][$currentQuestionIdent]['type'] = MULTIPLE_ANSWER_COMBINATION;
+                        $exerciseInfo['question'][$currentQuestionIdent]['combination_score'] = $combinationScore;
+                    }
+                }
 
                 break;
             case 'order':

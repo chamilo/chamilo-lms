@@ -9,7 +9,9 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\AiProvider\AiProviderFactory;
 use Chamilo\CoreBundle\AiProvider\AiTaskGraderService;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
@@ -17,21 +19,24 @@ use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
+use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionCoachAccess;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
+use Chamilo\CourseBundle\Entity\CStudentPublicationRelUser;
 use Chamilo\CourseBundle\Repository\CStudentPublicationCorrectionRepository;
 use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
 use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use DateTime;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
 use Mpdf\Mpdf;
 use Mpdf\MpdfException;
@@ -47,6 +52,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -146,7 +152,8 @@ class StudentPublicationController extends AbstractController
 
             if (
                 !$assignment instanceof CStudentPublication
-                || null === $assignment->getFirstResourceLinkFromCourseSession($course, $session)
+                || 'folder' !== $assignment->getFiletype()
+                || !$submissionAccess->hasExactCourseSessionLink($assignment, $course, $session)
             ) {
                 throw new NotFoundHttpException('Assignment not found in the current course context.');
             }
@@ -155,6 +162,8 @@ class StudentPublicationController extends AbstractController
                 throw $exception;
             }
         }
+
+        $this->assertPublicationContext($assignment);
 
         $data = json_decode($serializer->serialize(
             $assignment,
@@ -177,7 +186,8 @@ class StudentPublicationController extends AbstractController
         SerializerInterface $serializer,
         CStudentPublicationRepository $repo,
         Security $security,
-        MobileAssignmentSubmissionAccess $submissionAccess
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        AssignmentSubmissionLimit $submissionLimit,
     ): JsonResponse {
         /** @var User $user */
         $user = $security->getUser();
@@ -190,12 +200,13 @@ class StudentPublicationController extends AbstractController
         }
         $assignment = $repo->find($assignmentId);
 
-        if (!$assignment instanceof CStudentPublication) {
+        if (!$assignment instanceof CStudentPublication || 'folder' !== $assignment->getFiletype()) {
             return new JsonResponse(['error' => 'Assignment not found.'], Response::HTTP_NOT_FOUND);
         }
 
+        $this->assertPublicationContext($assignment);
         $resourceNode = $assignment->getResourceNode();
-        $contextLink = $resourceNode?->getResourceLinkByContext($course, $session, $group);
+        $contextLink = $this->findAssignmentContextLink($assignment, $course, $session, $group);
 
         if (
             null === $contextLink
@@ -211,11 +222,7 @@ class StudentPublicationController extends AbstractController
             // Shared group assignments intentionally keep one course/session link.
             // The selected category, together with the validated gid context,
             // grants the group access without duplicating the assignment row.
-            $contextLink = $resourceNode?->getResourceLinkByContext($course, $session);
-        }
-
-        if (null === $contextLink && null !== $session && null === $group) {
-            $contextLink = $resourceNode?->getResourceLinkByContext($course);
+            $contextLink = $this->findAssignmentContextLink($assignment, $course, $session, null);
         }
 
         if (null === $contextLink) {
@@ -286,6 +293,32 @@ class StudentPublicationController extends AbstractController
         return new JsonResponse([
             'hydra:member' => $data,
             'hydra:totalItems' => $total,
+            'submissionCount' => $submissionLimit->count($assignment, (int) $user->getId()),
+        ]);
+    }
+
+    #[Route('/{assignmentId}/submissions/teacher/groups', name: 'chamilo_core_assignment_teacher_submission_groups', methods: ['GET'])]
+    public function getAssignmentSubmissionGroupsForTeacher(
+        int $assignmentId,
+        Request $request,
+        CStudentPublicationRepository $repo,
+    ): JsonResponse {
+        $assignment = $repo->find($assignmentId);
+        if (!$assignment instanceof CStudentPublication || 'folder' !== $assignment->getFiletype()) {
+            return new JsonResponse(['error' => 'Assignment not found.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $this->assertPublicationContext($assignment);
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
+
+        $page = max(1, $request->query->getInt('page', 1));
+        $itemsPerPage = min(100, max(1, $request->query->getInt('itemsPerPage', 20)));
+        $order = $request->query->all('order');
+        [$groups, $total] = $repo->findSubmissionGroupsByAssignment($assignmentId, $page, $itemsPerPage, $order);
+
+        return new JsonResponse([
+            'hydra:member' => $groups,
+            'hydra:totalItems' => $total,
         ]);
     }
 
@@ -301,18 +334,34 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['error' => 'Assignment not found.'], 404);
         }
         // Teacher-only listing: must be allowed to edit the assignment's course resource.
+        $this->assertPublicationContext($assignment);
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         $page = (int) $request->query->get('page', '1');
         $itemsPerPage = (int) $request->query->get('itemsPerPage', '10');
         $order = $request->query->all('order');
 
+        // Optional filter is only used after the existing teacher EDIT check.
+        $userId = $request->query->getInt('userId', 0);
         [$submissions, $total] = $repo->findAllSubmissionsByAssignment(
             $assignmentId,
             $page,
             $itemsPerPage,
-            $order
+            $order,
+            $userId > 0 ? $userId : null,
         );
+
+        $currentUser = $this->getUser();
+        foreach ($submissions as $submission) {
+            if ($submission instanceof CStudentPublication
+                && StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments(
+                    $submission,
+                    $currentUser instanceof User ? $currentUser : null
+                )
+            ) {
+                $submission->exposeTeacherOnlyComments();
+            }
+        }
 
         $data = json_decode($serializer->serialize(
             $submissions,
@@ -324,6 +373,177 @@ class StudentPublicationController extends AbstractController
             'hydra:member' => $data,
             'hydra:totalItems' => $total,
         ]);
+    }
+
+    #[Route('/{assignmentId}/submissions/{submissionId}/visibility', name: 'chamilo_core_assignment_submission_visibility', methods: ['PATCH'])]
+    public function updateSubmissionVisibility(
+        int $assignmentId,
+        int $submissionId,
+        Request $request,
+        CStudentPublicationRepository $repo,
+        EntityManagerInterface $entityManager,
+    ): JsonResponse {
+        $assignment = $repo->find($assignmentId);
+        $submission = $repo->find($submissionId);
+        $parent = $submission instanceof CStudentPublication ? $submission->getPublicationParent() : null;
+
+        if (!$assignment instanceof CStudentPublication || 'folder' !== $assignment->getFiletype()
+            || !$submission instanceof CStudentPublication || 'file' !== $submission->getFiletype()
+            || !$parent instanceof CStudentPublication || $parent->getIid() !== $assignment->getIid()
+        ) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+
+        $course = $this->cidReqHelper->getCourseEntity();
+        $session = $this->cidReqHelper->getSessionEntity();
+        $assignmentNode = $assignment->getResourceNode();
+        $submissionNode = $submission->getResourceNode();
+
+        if (null === $assignmentNode || null === $submissionNode
+            || null === $assignmentNode->getResourceLinkByContext($course, $session)
+        ) {
+            throw $this->createNotFoundException('Assignment not found in the current course context.');
+        }
+
+        // Permissions are checked on both resources, not on an arbitrary ResourceLink ID.
+        $this->denyAccessUnlessGranted('EDIT', $assignmentNode);
+        $this->denyAccessUnlessGranted('EDIT', $submissionNode);
+
+        $data = json_decode($request->getContent(), true);
+        $visibility = \is_array($data) ? ($data['visibility'] ?? null) : null;
+        $resourceLinkId = \is_array($data) ? ($data['resourceLinkId'] ?? null) : null;
+
+        if (!\is_int($visibility) || !\in_array($visibility, [ResourceLink::VISIBILITY_DRAFT, ResourceLink::VISIBILITY_PUBLISHED], true)
+            || !\is_int($resourceLinkId) || $resourceLinkId <= 0
+        ) {
+            throw new BadRequestHttpException('Invalid submission visibility request.');
+        }
+
+        $link = $entityManager->getRepository(ResourceLink::class)->find($resourceLinkId);
+
+        if (!$link instanceof ResourceLink
+            || $link->getResourceNode()->getId() !== $submissionNode->getId()
+            || $link->getCourse()?->getId() !== $course->getId()
+            || (int) ($link->getSession()?->getId() ?? 0) !== (int) ($session?->getId() ?? 0)
+        ) {
+            throw $this->createNotFoundException('Submission resource link not found in the current course context.');
+        }
+
+        $groupId = (int) ($this->cidReqHelper->getGroupEntity()?->getIid() ?? 0);
+        if (null !== $link->getGroup() && (int) $link->getGroup()->getIid() !== $groupId) {
+            throw $this->createNotFoundException('Submission resource link not found in the current group context.');
+        }
+
+        if (!\in_array($link->getVisibility(), [ResourceLink::VISIBILITY_DRAFT, ResourceLink::VISIBILITY_PUBLISHED], true)) {
+            throw new BadRequestHttpException('This submission visibility cannot be changed.');
+        }
+
+        $link->setVisibility($visibility);
+        $entityManager->flush();
+
+        return new JsonResponse(['visibility' => $link->getVisibility()]);
+    }
+
+    #[Route('/submissions/{id}/html-preview', name: 'chamilo_core_assignment_submission_html_preview', methods: ['GET'])]
+    public function previewHtmlSubmission(
+        int $id,
+        CStudentPublicationRepository $repo,
+        ResourceNodeRepository $resourceNodeRepository,
+        AssignmentHtmlSubmission $htmlSubmission,
+        EntityManagerInterface $entityManager,
+    ): JsonResponse {
+        $submission = $repo->find($id);
+        $assignment = $submission instanceof CStudentPublication ? $submission->getPublicationParent() : null;
+
+        if (!$submission instanceof CStudentPublication || !$assignment instanceof CStudentPublication
+            || 'file' !== $submission->getFiletype() || 'folder' !== $assignment->getFiletype()
+        ) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+
+        $assignmentNode = $assignment->getResourceNode();
+        $submissionNode = $submission->getResourceNode();
+        if (null === $assignmentNode || null === $submissionNode) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+
+        $this->assertSubmissionContext($submission);
+        $this->denyAccessUnlessGranted('VIEW', $submissionNode);
+
+        if (!$this->isGranted('EDIT', $assignmentNode)) {
+            // Learners may preview only their own submission, never a classmate's work.
+            $this->denyAccessUnlessGranted('VIEW', $assignmentNode);
+            $user = $this->getUser();
+            if (!$user instanceof User || $submission->getUser()->getId() !== $user->getId()) {
+                throw new AccessDeniedHttpException('You can only preview your own assignment submission.');
+            }
+
+            // Resolve the managed request context rather than comparing detached session entities.
+            $course = $this->cidReqHelper->requireDoctrineCourseEntity();
+            $session = $this->cidReqHelper->getDoctrineSessionEntity();
+            $group = $this->cidReqHelper->getDoctrineGroupEntity();
+
+            // Match the same persisted resource-link context used by assignment listing.
+            // An owned node's VIEW permission alone is not enough to authorize a foreign cid.
+            $linkRepository = $entityManager->getRepository(ResourceLink::class);
+            $submissionLink = $linkRepository->findOneBy([
+                'resourceNode' => $submissionNode,
+                'course' => $course,
+                'session' => $session,
+                'group' => $group,
+            ]);
+            if (null === $submissionLink) {
+                throw $this->createNotFoundException('Assignment submission not found in the current course context.');
+            }
+
+            // The parent assignment must match the requested session; a shared
+            // group assignment may still use a course/session-wide resource link.
+            $assignmentInContext = false;
+            foreach ($linkRepository->findBy([
+                'resourceNode' => $assignmentNode,
+                'course' => $course,
+            ]) as $link) {
+                if (($link->getSession()?->getId() !== $session?->getId() || null !== $link->getDeletedAt())
+                    || (null !== $link->getGroup() && $link->getGroup()->getIid() !== $group?->getIid())
+                ) {
+                    continue;
+                }
+
+                $assignmentInContext = true;
+
+                break;
+            }
+
+            if (!$assignmentInContext) {
+                throw $this->createNotFoundException('Assignment not found in the current course context.');
+            }
+        }
+
+        $resourceFile = $submission->getResourceNode()?->getFirstResourceFile();
+        if (null === $resourceFile || 1 !== preg_match('/\.html?$/i', (string) $resourceFile->getOriginalName())) {
+            throw $this->createNotFoundException('The submission does not contain an HTML file.');
+        }
+
+        if ((int) $resourceFile->getSize() > 512000) {
+            throw new BadRequestHttpException('Submission HTML is too large to preview.');
+        }
+
+        try {
+            $path = $resourceNodeRepository->getFilename($resourceFile);
+            $content = $resourceNodeRepository->getFileSystem()->read($path);
+        } catch (Throwable) {
+            throw $this->createNotFoundException('Submission HTML could not be read.');
+        }
+
+        if (\strlen($content) > 512000) {
+            throw new BadRequestHttpException('Submission HTML is too large to preview.');
+        }
+
+        $response = new JsonResponse(['html' => $htmlSubmission->sanitizeFragment($content)]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
     }
 
     #[Route('/submissions/{id}/download', name: 'chamilo_core_assignment_submission_download', methods: ['GET'])]
@@ -339,6 +559,7 @@ class StudentPublicationController extends AbstractController
             throw $this->createNotFoundException('Submission not found.');
         }
 
+        $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('VIEW', $submission->getResourceNode());
 
         $resourceNode = $submission->getResourceNode();
@@ -395,6 +616,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['error' => 'Submission not found.'], 404);
         }
 
+        $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('DELETE', $submission->getResourceNode());
 
         $resourceNode = $submission->getResourceNode();
@@ -422,6 +644,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['error' => 'Submission not found.'], 404);
         }
 
+        $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
 
         $data = json_decode($request->getContent(), true);
@@ -464,11 +687,12 @@ class StudentPublicationController extends AbstractController
         int $id,
         Request $request,
         EntityManagerInterface $em,
-        CStudentPublicationRepository $repo
+        CStudentPublicationRepository $repo,
+        MobileAssignmentSubmissionAccess $submissionAccess,
     ): JsonResponse {
         $submission = $repo->find($id);
 
-        if (!$submission) {
+        if (!$submission instanceof CStudentPublication || 'file' !== $submission->getFiletype()) {
             return new JsonResponse(['error' => 'Submission not found.'], 404);
         }
 
@@ -483,11 +707,27 @@ class StudentPublicationController extends AbstractController
 
         $newParent = $repo->find($newAssignmentId);
 
-        if (!$newParent) {
+        if (!$newParent instanceof CStudentPublication || 'folder' !== $newParent->getFiletype()) {
             return new JsonResponse(['error' => 'Target assignment not found.'], 404);
         }
 
+        $this->denyAccessUnlessGranted('EDIT', $newParent->getResourceNode());
+
+        $course = $this->cidReqHelper->getCourseEntity();
+        $session = $this->cidReqHelper->getSessionEntity();
+        $oldParent = $submission->getPublicationParent();
+        if (null === $course || !$oldParent instanceof CStudentPublication
+            || !$submissionAccess->hasExactCourseSessionLink($submission, $course, $session)
+            || !$submissionAccess->hasExactCourseSessionLink($oldParent, $course, $session)
+            || !$submissionAccess->hasExactCourseSessionLink($newParent, $course, $session)
+            || $oldParent->getGroupCategoryWorkId() !== $newParent->getGroupCategoryWorkId()
+            || $oldParent->getPostGroupId() !== $newParent->getPostGroupId()
+        ) {
+            throw new AccessDeniedHttpException('The source and target assignments must belong to the same course, session and group context.');
+        }
+
         $submission->setPublicationParent($newParent);
+        $submission->getResourceNode()->setParent($newParent->getResourceNode());
 
         $em->flush();
 
@@ -497,89 +737,205 @@ class StudentPublicationController extends AbstractController
     #[Route('/{assignmentId}/unsubmitted-users', name: 'chamilo_core_assignment_unsubmitted_users', methods: ['GET'])]
     public function getUnsubmittedUsers(
         int $assignmentId,
-        SerializerInterface $serializer,
         CStudentPublicationRepository $repo,
-        CourseRelUserRepository $courseRelUserRepo
+        CourseRelUserRepository $courseRelUserRepo,
+        EntityManagerInterface $em
     ): JsonResponse {
         $assignment = $repo->find($assignmentId);
-        if (!$assignment) {
+        if (!$assignment instanceof CStudentPublication || 'folder' !== $assignment->getFiletype()) {
             return new JsonResponse(['error' => 'Assignment not found.'], 404);
         }
-        // Teacher-only: must be allowed to edit the assignment's course resource.
+
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
-
-        $course = $this->cidReqHelper->getCourseEntity();
-        $session = $this->cidReqHelper->getSessionEntity();
-
-        $students = $session
-            ? $session->getSessionRelCourseRelUsersByStatus($course, Session::STUDENT)
-            : $courseRelUserRepo->findBy([
-                'course' => $course,
-                'status' => CourseRelUser::STUDENT,
-            ]);
-
-        $studentsArray = $students instanceof Collection
-            ? $students->toArray()
-            : $students;
-
-        $submittedUserIds = $repo->findUserIdsWithSubmissions($assignmentId);
-
-        $unsubmitted = array_filter(
-            $studentsArray,
-            fn ($rel) => !\in_array($rel->getUser()->getId(), $submittedUserIds, true)
-        );
-
-        $data = array_values(array_map(fn ($rel) => $rel->getUser(), $unsubmitted));
+        $users = $this->findUnsubmittedReminderRecipients($assignment, $repo, $courseRelUserRepo, $em);
 
         return $this->json([
-            'hydra:member' => $data,
-            'hydra:totalItems' => \count($data),
+            'hydra:member' => array_values($users),
+            'hydra:totalItems' => \count($users),
         ], 200, [], ['groups' => ['user:read']]);
     }
 
     #[Route('/{assignmentId}/unsubmitted-users/email', name: 'chamilo_core_assignment_unsubmitted_users_email', methods: ['POST'])]
     public function emailUnsubmittedUsers(
         int $assignmentId,
+        Request $request,
         CStudentPublicationRepository $repo,
+        CourseRelUserRepository $courseRelUserRepo,
+        EntityManagerInterface $em,
         MessageHelper $messageHelper,
         Security $security
     ): JsonResponse {
         $assignment = $repo->find($assignmentId);
-        if (!$assignment) {
+        if (!$assignment instanceof CStudentPublication || 'folder' !== $assignment->getFiletype()) {
             return new JsonResponse(['error' => 'Assignment not found.'], 404);
         }
-        // Teacher-only: only a teacher of the assignment's course may message students.
+
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
-        $course = $this->cidReqHelper->getCourseEntity();
-        $session = $this->cidReqHelper->getSessionEntity();
+        // A missing userIds property retains the existing "send to all" behavior.
+        // An explicitly empty or invalid selection must never fall back to everyone.
+        $payload = '' === trim($request->getContent()) ? [] : $request->toArray();
+        $selectedIds = null;
+        if (\array_key_exists('userIds', $payload)) {
+            $rawIds = $payload['userIds'];
+            if (!\is_array($rawIds) || [] === $rawIds || !array_is_list($rawIds)) {
+                throw new BadRequestHttpException('Select at least one valid student.');
+            }
 
-        /** @var User $user */
-        $user = $security->getUser();
-        $senderId = $user?->getId();
+            foreach ($rawIds as $id) {
+                if (!\is_int($id) || $id <= 0) {
+                    throw new BadRequestHttpException('Student IDs must be positive integers.');
+                }
+            }
+            $selectedIds = array_values(array_unique($rawIds));
+        }
 
-        $students = $session
-            ? $session->getSessionRelCourseRelUsersByStatus($course, Session::STUDENT)
-            : $course->getStudentSubscriptions();
+        $users = $this->findUnsubmittedReminderRecipients($assignment, $repo, $courseRelUserRepo, $em);
+        if (null !== $selectedIds) {
+            // Resolve IDs against current eligible recipients; never trust the Vue selection.
+            if (array_diff($selectedIds, array_keys($users))) {
+                throw new BadRequestHttpException('Some selected students are no longer eligible for this reminder.');
+            }
+            $users = array_intersect_key($users, array_fill_keys($selectedIds, true));
+        }
 
-        $submittedUserIds = $repo->findUserIdsWithSubmissions($assignmentId);
-
-        $unsubmitted = array_filter(
-            $students->toArray(),
-            fn ($rel) => !\in_array($rel->getUser()->getId(), $submittedUserIds, true)
-        );
-
-        foreach ($unsubmitted as $rel) {
-            $user = $rel->getUser();
-            $messageHelper->sendMessageSimple(
+        /** @var User $sender */
+        $sender = $security->getUser();
+        $sent = 0;
+        foreach ($users as $user) {
+            if (null !== $messageHelper->sendMessageSimple(
                 $user->getId(),
                 'You have not submitted your assignment',
                 'Please submit your assignment as soon as possible.',
-                $senderId
-            );
+                (int) $sender->getId()
+            )) {
+                ++$sent;
+            }
         }
 
-        return new JsonResponse(['success' => true, 'sent' => \count($unsubmitted)]);
+        return new JsonResponse(['success' => true, 'sent' => $sent]);
+    }
+
+    /**
+     * Recalculate eligible recipients on every request to exclude new submissions,
+     * unsubscribed learners, students outside a group, and users not assigned the task.
+     *
+     * @return array<int, User> Indexed by user ID
+     */
+    private function findUnsubmittedReminderRecipients(
+        CStudentPublication $assignment,
+        CStudentPublicationRepository $repo,
+        CourseRelUserRepository $courseRelUserRepo,
+        EntityManagerInterface $em
+    ): array {
+        $course = $this->cidReqHelper->getCourseEntity();
+        $session = $this->cidReqHelper->getSessionEntity();
+        $groupId = (int) ($this->cidReqHelper->getGroupId() ?? 0);
+        $group = $groupId > 0 ? $this->cidReqHelper->getGroupEntity() : null;
+
+        if (null === $course || ($session && !$session->hasCourse($course))) {
+            throw new NotFoundHttpException('Assignment not found in this course context.');
+        }
+        if ($groupId > 0 && (!$group instanceof CGroup || (int) $group->getIid() !== $groupId)) {
+            throw new NotFoundHttpException('Group not found in this course context.');
+        }
+
+        $linked = false;
+        foreach ($assignment->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ((int) ($link->getCourse()?->getId() ?? 0) !== (int) $course->getId()) {
+                continue;
+            }
+            if ($link->getSession()?->getId() !== $session?->getId() || null !== $link->getDeletedAt()) {
+                continue;
+            }
+            if ($link->getGroup() && (!$group || $link->getGroup()->getIid() !== $groupId)) {
+                continue;
+            }
+            if (0 !== $assignment->getGroupCategoryWorkId() && $group && !$this->assignmentGroupCategoryResolver->assignmentAppliesToGroup(
+                $assignment->getGroupCategoryWorkId(),
+                $group,
+                $course,
+                $session,
+            )) {
+                continue;
+            }
+            $linked = true;
+
+            break;
+        }
+        if (!$linked) {
+            throw new NotFoundHttpException('Assignment not found in this course context.');
+        }
+
+        $students = $session
+            ? $session->getSessionRelCourseRelUsersByStatus($course, Session::STUDENT)
+            : $courseRelUserRepo->findBy(['course' => $course, 'status' => CourseRelUser::STUDENT]);
+
+        $assigned = $em->getRepository(CStudentPublicationRelUser::class)->findBy(['publication' => $assignment]);
+        $assignedIds = [];
+        foreach ($assigned as $relation) {
+            $assignedIds[$relation->getUser()->getId()] = true;
+        }
+        $submittedIds = array_fill_keys(array_map('intval', $repo->findUserIdsWithSubmissions((int) $assignment->getIid())), true);
+
+        // Shared group assignments must only remind members of matching groups,
+        // including when the teacher opens the assignment without a gid parameter.
+        $groupMemberIds = null;
+        if (0 !== $assignment->getGroupCategoryWorkId()) {
+            $groupMemberIds = [];
+            $courseGroups = $em->getRepository(CGroup::class)
+                ->getResourcesByCourse($course, $session, displayOnlyPublished: false)
+                ->getQuery()
+                ->getResult()
+            ;
+            foreach ($courseGroups as $courseGroup) {
+                if (!$courseGroup instanceof CGroup || ($group && $group->getIid() !== $courseGroup->getIid())) {
+                    continue;
+                }
+                if (!$this->assignmentGroupCategoryResolver->assignmentAppliesToGroup(
+                    $assignment->getGroupCategoryWorkId(),
+                    $courseGroup,
+                    $course,
+                    $session,
+                )) {
+                    continue;
+                }
+                foreach ($courseGroup->getMembers() as $membership) {
+                    $groupMemberIds[$membership->getUser()->getId()] = true;
+                }
+            }
+        }
+
+        $eligible = [];
+        foreach ($students as $subscription) {
+            $user = $subscription->getUser();
+            $id = $user->getId();
+            if (isset($submittedIds[$id]) || ([] !== $assignedIds && !isset($assignedIds[$id]))) {
+                continue;
+            }
+            if (($group && !$group->hasMember($user)) || (null !== $groupMemberIds && !isset($groupMemberIds[$id]))) {
+                continue;
+            }
+            $eligible[$id] = $user;
+        }
+
+        return $eligible;
+    }
+
+    #[Route('/{id}/export/pdf/options', name: 'chamilo_core_assignment_export_pdf_options', methods: ['GET'])]
+    public function exportPdfOptions(
+        int $id,
+        CStudentPublicationRepository $repo
+    ): JsonResponse {
+        [, $submissions] = $this->assignmentSubmissionsForTeacherExport($id, $repo);
+        $user = $this->getUser();
+
+        return new JsonResponse([
+            'hasTeacherOnlyComments' => StudentPublicationCommentVisibilityHelper::exportContainsVisibleTeacherOnlyComment(
+                $submissions,
+                $user instanceof User ? $user : null
+            ),
+        ]);
     }
 
     #[Route('/{id}/export/pdf', name: 'chamilo_core_assignment_export_pdf', methods: ['GET'])]
@@ -591,26 +947,30 @@ class StudentPublicationController extends AbstractController
         $course = $this->cidReqHelper->getCourseEntity();
         $session = $this->cidReqHelper->getSessionEntity();
 
-        $assignment = $repo->find($id);
+        [$assignment, $submissions] = $this->assignmentSubmissionsForTeacherExport($id, $repo);
+        $user = $this->getUser();
+        $includeTeacherOnlyComments = $request->query->getBoolean('includeTeacherOnlyComments');
 
-        if (!$assignment) {
-            throw $this->createNotFoundException('Assignment not found');
+        $rows = [];
+        foreach ($submissions as $submission) {
+            if (!$submission instanceof CStudentPublication) {
+                continue;
+            }
+            $rows[] = [
+                'submission' => $submission,
+                'comments' => StudentPublicationCommentVisibilityHelper::commentsForPdfExport(
+                    $submission,
+                    $user instanceof User ? $user : null,
+                    $includeTeacherOnlyComments
+                ),
+            ];
         }
-
-        // Teacher-only export: must be allowed to edit the assignment's course resource.
-        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
-
-        [$submissions] = $repo->findAllSubmissionsByAssignment(
-            assignmentId: $assignment->getIid(),
-            page: 1,
-            itemsPerPage: 10000
-        );
 
         $html = $this->renderView('@ChamiloCore/Work/pdf_export.html.twig', [
             'assignment' => $assignment,
             'course' => $course,
             'session' => $session,
-            'submissions' => $submissions,
+            'submissions' => $rows,
         ]);
 
         try {
@@ -620,7 +980,7 @@ class StudentPublicationController extends AbstractController
             $mpdf->WriteHTML($html);
 
             return new Response(
-                $mpdf->Output('', Destination::INLINE),
+                $mpdf->Output('', Destination::STRING_RETURN),
                 200,
                 ['Content-Type' => 'application/pdf']
             );
@@ -640,6 +1000,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['error' => 'Assignment not found.'], 404);
         }
         // Destructive teacher-only op: must be allowed to edit the assignment's course resource.
+        $this->assertPublicationContext($assignment);
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         $submissions = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000)[0];
@@ -684,6 +1045,7 @@ class StudentPublicationController extends AbstractController
         $addFullname = 'true' === $settingsManager->getSetting('work.add_fullname_in_file_download');
         // Teacher-only: downloading every student's submission requires edit rights on
         // the assignment's course resource.
+        $this->assertPublicationContext($assignment);
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         [$submissions] = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000);
@@ -742,6 +1104,7 @@ class StudentPublicationController extends AbstractController
         }
         // Teacher-only: uploading corrections mutates grading state (qualification,
         // accepted, dateOfQualification) for the whole class. Authorize before any work.
+        $this->assertPublicationContext($assignment);
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         $file = $request->files->get('file');
@@ -935,6 +1298,7 @@ class StudentPublicationController extends AbstractController
         }
 
         // Only editors should request the prompt (same rule as grading).
+        $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
@@ -963,6 +1327,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Submission not found.'], 404);
         }
 
+        $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
@@ -1057,6 +1422,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Submission not found.'], 404);
         }
 
+        $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
@@ -1135,7 +1501,6 @@ class StudentPublicationController extends AbstractController
         $assignment = $this->studentPublicationRepo->find($assignmentId);
         if (!$assignment instanceof CStudentPublication
             || 'folder' !== $assignment->getFiletype()
-            || null !== $assignment->getPublicationParent()
         ) {
             throw $this->createNotFoundException('Assignment not found.');
         }
@@ -1159,6 +1524,56 @@ class StudentPublicationController extends AbstractController
         }
 
         throw $this->createAccessDeniedException();
+    }
+
+    private function findAssignmentContextLink(CStudentPublication $publication, Course $course, ?Session $session, ?CGroup $group): ?ResourceLink
+    {
+        foreach ($publication->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ($link->getCourse()?->getId() === $course->getId()
+                && $link->getSession()?->getId() === $session?->getId()
+                && $link->getGroup()?->getIid() === $group?->getIid()
+                && null === $link->getDeletedAt()
+            ) {
+                return $link;
+            }
+        }
+
+        return null;
+    }
+
+    private function assertPublicationContext(CStudentPublication $publication): void
+    {
+        $course = $this->cidReqHelper->getDoctrineCourseEntity();
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $group = $this->cidReqHelper->getDoctrineGroupEntity();
+        if (null !== $session && (null === $course || !$session->hasCourse($course))) {
+            throw $this->createNotFoundException('Assignment not found in the current course context.');
+        }
+
+        foreach ($publication->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if (null === $link->getCourse() || null !== $link->getDeletedAt()
+                || (null !== $course && $link->getCourse()->getId() !== $course->getId())
+                || $link->getSession()?->getId() !== $session?->getId()
+                || (null !== $group && null !== $link->getGroup() && $link->getGroup()->getIid() !== $group->getIid())
+            ) {
+                continue;
+            }
+            if (null !== $course || null === $publication->getPublicationParent() || 'file' === $publication->getFiletype()) {
+                return;
+            }
+        }
+
+        throw $this->createNotFoundException('Assignment not found in the current course context.');
+    }
+
+    private function assertSubmissionContext(CStudentPublication $submission): void
+    {
+        $parent = $submission->getPublicationParent();
+        if ('file' !== $submission->getFiletype() || !$parent instanceof CStudentPublication || 'folder' !== $parent->getFiletype()) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+        $this->assertPublicationContext($parent);
+        $this->assertPublicationContext($submission);
     }
 
     /**
@@ -1358,5 +1773,36 @@ class StudentPublicationController extends AbstractController
         }
 
         return $n;
+    }
+
+    /**
+     * @return array{0: CStudentPublication, 1: list<CStudentPublication>}
+     */
+    private function assignmentSubmissionsForTeacherExport(int $id, CStudentPublicationRepository $repo): array
+    {
+        $assignment = $repo->find($id);
+
+        if (!$assignment instanceof CStudentPublication) {
+            throw $this->createNotFoundException('Assignment not found');
+        }
+
+        // Teacher-only export: must be allowed to edit the assignment's course resource.
+        $this->assertPublicationContext($assignment);
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
+
+        [$submissions] = $repo->findAllSubmissionsByAssignment(
+            assignmentId: $assignment->getIid(),
+            page: 1,
+            itemsPerPage: 10000
+        );
+
+        $list = [];
+        foreach ($submissions as $submission) {
+            if ($submission instanceof CStudentPublication) {
+                $list[] = $submission;
+            }
+        }
+
+        return [$assignment, $list];
     }
 }

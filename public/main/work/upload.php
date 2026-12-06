@@ -50,6 +50,23 @@ if ($onlyOnePublication) {
     }
 }
 
+// Batch-enabled assignments use the modern upload form, not the deprecated simple-upload tab.
+$publication = \Chamilo\CoreBundle\Framework\Container::getStudentPublicationRepository()->find($work_id);
+if ('GET' === $_SERVER['REQUEST_METHOD'] && $publication?->getAssignment()?->getAllowMultipleFiles()) {
+    $courseNode = api_get_course_entity($course_id)?->getResourceNode()?->getId();
+    if ($courseNode) {
+        $query = http_build_query([
+            'cid' => $course_id,
+            'sid' => $session_id,
+            'gid' => $group_id,
+            'allowText' => in_array($publication->getAllowTextAssignment(), [0, 1], true) ? 1 : 0,
+            'allowFile' => in_array($publication->getAllowTextAssignment(), [0, 2], true) ? 1 : 0,
+        ]);
+        header('Location: '.api_get_path(WEB_PATH).'resources/assignment/'.(int) $courseNode.'/'.(int) $work_id.'/submit?'.$query);
+        exit;
+    }
+}
+
 $homework = get_work_assignment_by_id($workInfo['iid']);
 $validationStatus = getWorkDateValidationStatus($homework);
 

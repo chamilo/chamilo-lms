@@ -8,10 +8,13 @@ namespace Chamilo\CoreBundle\ApiResource\Exercise;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Parameter;
+use ApiPlatform\OpenApi\Model\RequestBody;
+use ArrayObject;
 use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeCorrectionProcessor;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -20,6 +23,19 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new Post(
             uriTemplate: '/exercise/runtime/{exerciseId}/attempt/{attemptId}/correction',
+            uriVariables: [
+                'exerciseId' => new Link(
+                    identifiers: ['exerciseId'],
+                    compositeIdentifier: false,
+                    schema: ['type' => 'integer'],
+                ),
+                'attemptId' => new Link(
+                    identifiers: ['attemptId'],
+                    compositeIdentifier: false,
+                    schema: ['type' => 'integer'],
+                ),
+            ],
+            read: false,
             requirements: [
                 'exerciseId' => '\d+',
                 'attemptId' => '\d+',
@@ -33,6 +49,104 @@ use Symfony\Component\Serializer\Attribute\Groups;
             ),
             security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
             name: 'post_exercise_runtime_correction',
+            processor: ExerciseRuntimeCorrectionProcessor::class,
+            parameters: [
+                'cid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Course identifier',
+                    required: true,
+                ),
+                'sid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Session identifier',
+                ),
+            ],
+        ),
+        new Post(
+            uriTemplate: '/exercise/runtime/{exerciseId}/attempt/{attemptId}/correction-audio',
+            uriVariables: [
+                'exerciseId' => new Link(
+                    identifiers: ['exerciseId'],
+                    compositeIdentifier: false,
+                    schema: ['type' => 'integer'],
+                ),
+                'attemptId' => new Link(
+                    identifiers: ['attemptId'],
+                    compositeIdentifier: false,
+                    schema: ['type' => 'integer'],
+                ),
+            ],
+            read: false,
+            requirements: [
+                'exerciseId' => '\d+',
+                'attemptId' => '\d+',
+            ],
+            openapi: new Operation(
+                summary: 'Record the teacher audio comment of a manual Vue exercise runtime answer',
+                parameters: [
+                    new Parameter(name: 'exerciseId', in: 'path', required: true, schema: ['type' => 'integer']),
+                    new Parameter(name: 'attemptId', in: 'path', required: true, schema: ['type' => 'integer']),
+                ],
+                requestBody: new RequestBody(
+                    content: new ArrayObject([
+                        'multipart/form-data' => [
+                            'schema' => [
+                                'type' => 'object',
+                                'required' => ['questionId', 'audio'],
+                                'properties' => [
+                                    'questionId' => ['type' => 'integer'],
+                                    'audio' => ['type' => 'string', 'format' => 'binary'],
+                                ],
+                            ],
+                        ],
+                    ]),
+                ),
+            ),
+            security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
+            deserialize: false,
+            name: 'post_exercise_runtime_correction_audio',
+            processor: ExerciseRuntimeCorrectionProcessor::class,
+            parameters: [
+                'cid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Course identifier',
+                    required: true,
+                ),
+                'sid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Session identifier',
+                ),
+            ],
+        ),
+        new Post(
+            uriTemplate: '/exercise/runtime/{exerciseId}/attempt/{attemptId}/question-score',
+            uriVariables: [
+                'exerciseId' => new Link(
+                    identifiers: ['exerciseId'],
+                    compositeIdentifier: false,
+                    schema: ['type' => 'integer'],
+                ),
+                'attemptId' => new Link(
+                    identifiers: ['attemptId'],
+                    compositeIdentifier: false,
+                    schema: ['type' => 'integer'],
+                ),
+            ],
+            read: false,
+            requirements: [
+                'exerciseId' => '\d+',
+                'attemptId' => '\d+',
+            ],
+            openapi: new Operation(
+                summary: 'Save the score of one manually graded answer without validating the review',
+                description: 'Used by the grade-by-question screen. Only the marks of the answer and the attempt total change: the teacher comment is kept, the question stays pending review and no notification is sent.',
+                parameters: [
+                    new Parameter(name: 'exerciseId', in: 'path', required: true, schema: ['type' => 'integer']),
+                    new Parameter(name: 'attemptId', in: 'path', required: true, schema: ['type' => 'integer']),
+                ],
+            ),
+            security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
+            name: 'post_exercise_runtime_question_score',
             processor: ExerciseRuntimeCorrectionProcessor::class,
             parameters: [
                 'cid' => new QueryParameter(
@@ -105,6 +219,12 @@ final class ExerciseRuntimeCorrection
      */
     #[Groups(['exercise_runtime_correction:read'])]
     public array $questionsToCheck = [];
+
+    /**
+     * True when the attempt total is shown before every manually graded answer has been reviewed.
+     */
+    #[Groups(['exercise_runtime_correction:read'])]
+    public bool $scoreIsPartial = false;
 
     public function getExerciseId(): ?int
     {

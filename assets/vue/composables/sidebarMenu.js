@@ -5,13 +5,15 @@ import { usePlatformConfig } from "../store/platformConfig"
 import { useEnrolledStore } from "../store/enrolledStore"
 import { useRoute } from "vue-router"
 import { useSocialMenuItems } from "./useSocialMenuItems"
+import { useWelfareAvailability } from "./useWelfareAvailability"
 
 const ROLE_MAP = {
   ROLE_ADMIN: "ADMIN",
   ROLE_SESSION_MANAGER: "SESSIONADMIN",
   ROLE_TEACHER: "COURSEMANAGER",
   ROLE_STUDENT_BOSS: "STUDENT_BOSS",
-  ROLE_DRH: "DRH",
+  ROLE_HR: "HRM",
+  ROLE_DRH: "HRM",
   ROLE_INVITEE: "INVITEE",
   ROLE_STUDENT: "STUDENT",
 }
@@ -32,6 +34,8 @@ const KNOWN_MENU_TABS = [
   "search",
   "question_manager",
   "extra_menu_from_webservice",
+  "pending_assignments",
+  "pending_corrections",
 ]
 
 // Topbar keys (new + legacy alias)
@@ -186,7 +190,10 @@ function resolveDisplayTabsConfig(platformConfigStore, securityStore) {
   const roles = securityStore.user?.roles || []
   for (const role of roles) {
     const mappedRole = ROLE_MAP[role] || role
-    const roleValue = perRole?.[mappedRole]
+    let roleValue = perRole?.[mappedRole]
+    if (mappedRole === "HRM") {
+      roleValue = perRole?.HRM ?? perRole?.DRH
+    }
     if (!roleValue) continue
 
     // Backward compatible:
@@ -210,6 +217,7 @@ export function useSidebarMenu() {
   const platformConfigStore = usePlatformConfig()
   const enrolledStore = useEnrolledStore()
   const { items: socialItems } = useSocialMenuItems()
+  const { available: welfareAvailable, canInvestigate: welfareCanInvestigate } = useWelfareAvailability()
 
   const allowSocialTool = computed(() => platformConfigStore.getSetting("social.allow_social_tool") !== "false")
   const allowSearchFeature = computed(() => platformConfigStore.getSetting("search.search_enabled") === "true")
@@ -231,6 +239,8 @@ export function useSidebarMenu() {
   const extraMenuFromWebserviceItems = ref([])
   const extraMenuFromWebserviceTitle = ref(t("Extra menu"))
   const extraMenuFromWebserviceLoaded = ref(false)
+  const pluginMenuItems = ref([])
+  const pluginMenuItemsLoaded = ref(false)
 
   const showBuyCoursesMenuItem = computed(() => {
     if (!securityStore.isAuthenticated) {
@@ -357,6 +367,58 @@ export function useSidebarMenu() {
     }
   }
 
+  // Entries added by plugins through the chamilo.event.sidebar_menu_build event. The server already
+  // validated them (SidebarMenuBuildEvent): label, url (a path or an http(s) URL), icon, one level of items.
+  const toPluginMenuItem = (item, key, defaultIcon) => {
+    const menuItem = {
+      key,
+      label: item.label,
+      icon: `mdi ${item.icon || defaultIcon}`,
+    }
+
+    if (item.url) {
+      menuItem.url = item.url
+    }
+
+    if (Array.isArray(item.items) && item.items.length > 0) {
+      menuItem.items = item.items.map((child, index) => ({
+        ...toPluginMenuItem(child, `${key}-${index}`, "mdi-menu-right"),
+        class: "pl-4",
+      }))
+    }
+
+    return menuItem
+  }
+
+  async function loadPluginMenuItems() {
+    if (pluginMenuItemsLoaded.value || !securityStore.isAuthenticated) {
+      return
+    }
+
+    pluginMenuItemsLoaded.value = true
+
+    try {
+      const response = await fetch("/sidebar-menu/plugin-items", {
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      })
+
+      if (!response.ok) {
+        return
+      }
+
+      const data = await response.json()
+
+      pluginMenuItems.value = Array.isArray(data.items)
+        ? data.items.map((item, index) => toPluginMenuItem(item, `plugin-${index}`, "mdi-puzzle-outline"))
+        : []
+    } catch {
+      pluginMenuItems.value = []
+    }
+  }
+
   const allowStudentCatalogue = computed(() => {
     if (isAnonymous) {
       return platformConfigStore.getSetting("catalog.course_catalog_published") !== "false"
@@ -409,6 +471,28 @@ export function useSidebarMenu() {
     return items.filter(Boolean)
   })
 
+  // Reports across all the courses a user corrects. Off by default: each one has its own key in
+  // display.show_tabs, and the role check matches what the report's endpoint accepts.
+  const pendingItems = computed(() => {
+    const items = []
+
+    if (isMenuTabEnabled("pending_assignments") && securityStore.isGranted("ROLE_TEACHER")) {
+      items.push({
+        label: t("Pending assignments"),
+        route: { name: "AssignmentPendingList" },
+      })
+    }
+
+    if (isMenuTabEnabled("pending_corrections") && isPrivilegedUser) {
+      items.push({
+        label: t("Pending corrections"),
+        route: { name: "ExercisePendingAttempts", query: { status: 6 } },
+      })
+    }
+
+    return items
+  })
+
   const menuItemMyCourse = computed(() => {
     const items = []
 
@@ -422,6 +506,7 @@ export function useSidebarMenu() {
           label: t("My sessions"),
           route: { name: "MySessions" },
         },
+        ...pendingItems.value,
       ]
 
       if (!enrolledStore.isInitialized) {
@@ -452,6 +537,8 @@ export function useSidebarMenu() {
         })
       }
 
+      courseItems.push(...pendingItems.value)
+
       if (courseItems.length > 0) {
         items.push({
           icon: "mdi mdi-book-open-page-variant",
@@ -469,6 +556,13 @@ export function useSidebarMenu() {
 
   const menuItemsAfterMyCourse = computed(() => {
     const items = []
+    if (securityStore.isAuthenticated && welfareAvailable.value && welfareCanInvestigate.value) {
+      items.push({
+        icon: "mdi mdi-shield-key-outline",
+        label: t("Confidential investigations"),
+        route: { name: "WelfareList", query: { view: "investigations" } },
+      })
+    }
 
     if (allowStudentCatalogue.value && isMenuTabEnabled("catalogue")) {
       if (showCatalogue === 0 || showCatalogue === 2) {
@@ -520,6 +614,10 @@ export function useSidebarMenu() {
         items: extraMenuFromWebserviceItems.value,
         expanded: isActive({ items: extraMenuFromWebserviceItems.value }),
       })
+    }
+
+    for (const pluginItem of pluginMenuItems.value) {
+      items.push(pluginItem.items ? { ...pluginItem, expanded: isActive(pluginItem) } : pluginItem)
     }
 
     items.push(createMenuItem("my_agenda", "mdi-calendar-text", "Agenda", "CCalendarEventList"))
@@ -752,8 +850,8 @@ export function useSidebarMenu() {
   })
 
   async function initialize() {
-    await enrolledStore.initialize()
-    await loadExtraMenuFromWebserviceItems()
+    // In parallel: the plugin entries must not wait for the enrollment check, which can be slow.
+    await Promise.all([enrolledStore.initialize(), loadExtraMenuFromWebserviceItems(), loadPluginMenuItems()])
   }
 
   return {

@@ -4,14 +4,14 @@
       v-if="showPendingAssignmentsLink"
       :label="t('Pending assignments')"
       icon="assignment"
-      to-url="/main/work/pending.php"
+      :route="{ name: 'AssignmentPendingList' }"
       type="primary"
     />
     <BaseButton
       v-if="showPendingExerciseAttemptsLink"
-      :label="t('Pending tests')"
-      icon="quiz"
-      :route="{ name: 'ExercisePendingAttempts' }"
+      :label="t('Pending corrections')"
+      icon="bell"
+      :route="{ name: 'ExercisePendingAttempts', query: { status: 6 } }"
       type="primary"
     />
   </SectionHeader>

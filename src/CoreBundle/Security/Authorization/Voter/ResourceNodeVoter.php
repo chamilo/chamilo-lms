@@ -15,8 +15,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
+use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
+use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
+use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -32,7 +37,6 @@ use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use ChamiloSession;
-use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -71,6 +75,10 @@ class ResourceNodeVoter extends Voter
         private readonly CourseFromRequestHelper $courseFromRequest,
         private readonly CLpItemRepository $lpItemRepository,
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
+        private readonly CourseStudentAccessChecker $studentAccessChecker,
+        private readonly ResourceAccessResolver $resourceAccessResolver,
+        private readonly ForumReplyVisibility $forumReplyVisibility,
+        private readonly CourseToolAccessPolicy $toolAccessPolicy,
     ) {}
 
     public static function getReaderMask(): int
@@ -116,8 +124,30 @@ class ResourceNodeVoter extends Voter
         $resourceNode = $subject;
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
-        // Illustrations are always visible, nothing to check.
-        if ('illustrations' === $resourceTypeName) {
+        $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
+
+        if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
+        // Do not let the generic resource routes expose answers hidden by the forum setting.
+        // Run before the public-file shortcuts, and keep every existing ACL check afterwards.
+        if (\in_array($attribute, [self::VIEW, self::EXPORT], true)
+            && !$isAdmin
+            && !$this->forumReplyVisibility->canReadNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)
+        ) {
+            return false;
+        }
+
+        if (\in_array($attribute, [self::EDIT, self::DELETE, self::CREATE], true)
+            && !$isAdmin
+            && !$this->forumReplyVisibility->canMutateQuestionAnswerNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)
+        ) {
+            return false;
+        }
+
+        // Illustrations are always visible, nothing to check. Changing them follows the rules below.
+        if (self::VIEW === $attribute && 'illustrations' === $resourceTypeName) {
             return true;
         }
 
@@ -127,8 +157,20 @@ class ResourceNodeVoter extends Voter
         }
 
         // Checking admin role.
-        if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
+        if ($isAdmin) {
             return true;
+        }
+
+        if ($token->getUser() instanceof User
+            && $this->isSuspendedCourseResource($resourceNode, $token->getUser())
+        ) {
+            return false;
+        }
+
+        // A teacher-only comment (and its attached file) is out of reach of everyone but the
+        // teachers, tutors and coaches of its submission, whatever the links below would grant.
+        if ('student_publications_comments' === $resourceTypeName && !$this->canSeeStudentPublicationComment($resourceNode, $token)) {
+            return false;
         }
 
         if (self::VIEW === $attribute && $this->canViewOwnStudentPublicationRelatedResource($resourceNode, $token)) {
@@ -212,7 +254,7 @@ class ResourceNodeVoter extends Voter
 
             if (
                 $publication instanceof CStudentPublication
-                && null === $publication->getPublicationParent()
+                && 'folder' === $publication->getFiletype()
                 && 0 !== $publication->getGroupCategoryWorkId()
             ) {
                 return $this->canViewSharedGroupAssignment($publication, $user);
@@ -242,12 +284,17 @@ class ResourceNodeVoter extends Voter
             // the submission belongs to. Neither is good enough to hand over somebody
             // else's work, so membership of the submission's own course is required.
             if (self::VIEW === $attribute) {
-                return $this->belongsToResourceCourse($resourceNode, $user);
+                $submission = $this->findStudentSubmission($resourceNode, $resourceTypeTitle);
+                if (null !== $submission) {
+                    return $this->canViewOthersSubmission($submission, $user);
+                }
+
+                return $this->resourceAccessResolver->belongsToResourceCourse($resourceNode, $user);
             }
 
             // Everything else changes the submission, which its author (cleared above) and
             // the teachers of its course may do — never a fellow student of that course.
-            return $this->teachesResourceCourse($resourceNode, $user);
+            return $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user);
         }
 
         // A document attached to an assignment is readable by whoever can view that assignment.
@@ -324,9 +371,7 @@ class ResourceNodeVoter extends Voter
             if (0 === $groupId && $firstLink->getGroup() instanceof CGroup) {
                 $groupId = (int) $firstLink->getGroup()->getIid();
             }
-            if ($firstLink->getCourse() instanceof Course
-                && $firstLink->getCourse()->isPublic()
-            ) {
+            if (self::VIEW === $attribute && $this->resourceAccessResolver->isOpenToVisitors($firstLink)) {
                 return true;
             }
         }
@@ -335,6 +380,11 @@ class ResourceNodeVoter extends Voter
         $link = null;
 
         foreach ($links as $link) {
+            // A link to a class only records a subscription: it never grants access by itself.
+            if (null !== $link->getUserGroup()) {
+                continue;
+            }
+
             // Check if resource was sent to the current user.
             $linkUser = $link->getUser();
             if ($linkUser instanceof UserInterface
@@ -503,7 +553,7 @@ class ResourceNodeVoter extends Voter
 
         if (empty($rights)
             && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
-            && $this->mayUseDefaultReadFallback($link, $resourceNode, $user)
+            && $this->resourceAccessResolver->mayReadPublishedLink($link, $user instanceof User ? $user : null)
         ) {
             // Give just read access.
             $resourceRight = (new ResourceRight())
@@ -749,37 +799,34 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
-     * VISIBILITY_PUBLISHED means published inside its own course, never portal-wide: the course's
-     * own visibility answers that. The course id reaching this point falls back to the resource's
-     * first link, so the link-matching loop also matches a request carrying no context, and the
-     * context roles describe the course of the request rather than the one the link belongs to.
-     * A course link therefore needs an open course or a real subscription to it.
+     * Avoid public-resource fallbacks bypassing a direct-course suspension.
+     * A resource shared with another accessible course or a valid session stays available.
      */
-    private function mayUseDefaultReadFallback(
-        ResourceLink $link,
-        ResourceNode $resourceNode,
-        ?UserInterface $user
-    ): bool {
-        $linkCourse = $link->getCourse();
-        if (!$linkCourse instanceof Course) {
-            return true;
+    private function isSuspendedCourseResource(ResourceNode $resourceNode, User $user): bool
+    {
+        if (!$this->studentAccessChecker->isEnabled()) {
+            return false;
         }
 
-        if ($linkCourse->isPublic()) {
-            return true;
+        $foundCourseLink = false;
+        $sessionId = $this->requestStack->getCurrentRequest()?->query->getInt('sid', 0) ?? 0;
+        $session = $sessionId > 0
+            ? $this->entityManager->getRepository(Session::class)->find($sessionId)
+            : null;
+
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            $course = $link->getCourse();
+            if (!$course instanceof Course) {
+                return false;
+            }
+
+            $foundCourseLink = true;
+            if (!$this->studentAccessChecker->isDisabled($user, $course, $session)) {
+                return false;
+            }
         }
 
-        // An OPEN_PLATFORM course opens its contents to every registered user, unless the
-        // administrator requires a subscription first. CourseVoter reads the same pair.
-        if (Course::OPEN_PLATFORM === $linkCourse->getVisibility()
-            && !$this->isTruthySettingValue(
-                $this->settingsManager->getSetting('course.block_registered_users_access_to_open_course_contents', true)
-            )
-        ) {
-            return true;
-        }
-
-        return $user instanceof User && $this->belongsToResourceCourse($resourceNode, $user);
+        return $foundCourseLink;
     }
 
     /**
@@ -795,11 +842,11 @@ class ResourceNodeVoter extends Voter
 
         // Course/session teachers keep managing the single shared assignment from
         // the normal Assignment tool (gid=0).
-        if ($this->teachesResourceCourse($resourceNode, $user)) {
+        if ($this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)) {
             return true;
         }
 
-        if (!$this->belongsToResourceCourse($resourceNode, $user)) {
+        if (!$this->resourceAccessResolver->belongsToResourceCourse($resourceNode, $user)) {
             return false;
         }
 
@@ -856,89 +903,70 @@ class ResourceNodeVoter extends Voter
         return false;
     }
 
-    private function belongsToResourceCourse(ResourceNode $resourceNode, User $user): bool
+    private function canSeeStudentPublicationComment(ResourceNode $resourceNode, TokenInterface $token): bool
     {
-        foreach ($resourceNode->getResourceLinks() as $link) {
-            // Corrections and feedback are linked to the student they were sent to.
-            $linkUser = $link->getUser();
-            if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
-                return true;
-            }
+        $comment = $this->entityManager
+            ->getRepository(CStudentPublicationComment::class)
+            ->findOneBy(['resourceNode' => $resourceNode])
+        ;
 
-            $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
-                continue;
-            }
-
-            $linkSession = $link->getSession();
-            if ($linkSession instanceof Session) {
-                if ($linkSession->hasUserAsGeneralCoach($user)
-                    || $linkSession->hasCourseCoachInCourse($user, $linkCourse)
-                    || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT)
-                ) {
-                    return true;
-                }
-
-                continue;
-            }
-
-            if ($linkCourse->hasUserAsTeacher($user)
-                || $linkCourse->hasSubscriptionByUser($user)
-                || $this->isSubscribedToCourseThroughSession($user, $linkCourse)
-            ) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Base-course content is shared with every session of the course, so a user enrolled in the
-     * course only through a session (student or course coach, or general coach of a session
-     * holding it) takes part in it too — the same terms CourseAccessResolver grants the session
-     * context roles on.
-     */
-    private function isSubscribedToCourseThroughSession(User $user, Course $course): bool
-    {
-        $criteria = Criteria::create()->where(Criteria::expr()->eq('course', $course));
-        if ($user->getSessionRelCourseRelUsers()->matching($criteria)->count() > 0) {
+        if (!$comment instanceof CStudentPublicationComment || !$comment->isTeacherOnly()) {
             return true;
         }
 
-        foreach ($user->getSessionsAsGeneralCoach() as $session) {
-            if ($session->hasCourse($course)) {
-                return true;
-            }
-        }
+        $user = $token->getUser();
 
-        return false;
+        return StudentPublicationCommentVisibilityHelper::canSeeComment($comment, $user instanceof User ? $user : null);
     }
 
     /**
-     * The teaching half of belongsToResourceCourse(): the course the resource belongs to, not the
-     * one the request carries, and without the student terms that method also accepts.
+     * The learner submission a student publication node, its correction or its comment belongs
+     * to; null for an assignment.
      */
-    private function teachesResourceCourse(ResourceNode $resourceNode, User $user): bool
+    private function findStudentSubmission(ResourceNode $resourceNode, string $resourceTypeTitle): ?CStudentPublication
     {
-        foreach ($resourceNode->getResourceLinks() as $link) {
-            $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
-                continue;
-            }
+        $publicationRepo = $this->entityManager->getRepository(CStudentPublication::class);
+        $publication = match ($resourceTypeTitle) {
+            'student_publications' => $publicationRepo->findOneBy(['resourceNode' => $resourceNode]),
+            'student_publications_corrections' => null !== $resourceNode->getParent()
+                ? $publicationRepo->findOneBy(['resourceNode' => $resourceNode->getParent()])
+                : null,
+            'student_publications_comments' => $this->entityManager
+                ->getRepository(CStudentPublicationComment::class)
+                ->findOneBy(['resourceNode' => $resourceNode])
+                ?->getPublication(),
+            default => null,
+        };
 
-            $linkSession = $link->getSession();
-            if ($linkSession instanceof Session) {
-                if ($linkSession->hasUserAsGeneralCoach($user)
-                    || $linkSession->hasCourseCoachInCourse($user, $linkCourse)
-                ) {
-                    return true;
-                }
+        if ($publication instanceof CStudentPublication && 'file' === $publication->getFiletype()) {
+            return $publication;
+        }
 
-                continue;
-            }
+        return null;
+    }
 
-            if ($linkCourse->hasUserAsTeacher($user)) {
+    /**
+     * Someone else's submission is for the people who correct it. Another learner only reads it
+     * when its course shows new submissions to everybody (show_score 0) and it was accepted and
+     * published, as getFile() in work.lib.php does.
+     */
+    private function canViewOthersSubmission(CStudentPublication $submission, User $user): bool
+    {
+        if (StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user)) {
+            return true;
+        }
+
+        if (true !== $submission->getAccepted()) {
+            return false;
+        }
+
+        foreach ($submission->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            $course = $link->getCourse();
+            if ($course instanceof Course
+                && 0 === (int) $course->getShowScore()
+                && $link->isPublished()
+                && $this->resourceAccessResolver->belongsToLink($link, $user)
+            ) {
                 return true;
             }
         }

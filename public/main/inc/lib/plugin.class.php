@@ -1,9 +1,11 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CTool;
 use Doctrine\ORM\Exception\NotSupported;
 use Doctrine\ORM\Exception\ORMException;
@@ -566,15 +568,7 @@ class Plugin
         if (!empty($this->course_settings)) {
             foreach ($this->course_settings as $setting) {
                 $variable = $setting['name'];
-                $value = '';
-                if (isset($setting['init_value'])) {
-                    $value = $setting['init_value'];
-                }
-
-                $pluginGlobalValue = api_get_plugin_setting($plugin_name, $variable);
-                if (null !== $pluginGlobalValue) {
-                    $value = 1;
-                }
+                $value = $this->getInitialCourseSettingValue($setting);
 
                 $type = 'textfield';
                 if (isset($setting['type'])) {
@@ -583,15 +577,19 @@ class Plugin
 
                 if (isset($setting['group'])) {
                     $group = $setting['group'];
-                    $sql = "SELECT value
-                            FROM $t_course
-                            WHERE
-                                c_id = $courseId AND
-                                variable = '".Database::escape_string($group)."' AND
-                                subkey = '".Database::escape_string($variable)."'
-                            ";
-                    $result = Database::query($sql);
-                    if (!Database::num_rows($result)) {
+                    $exists = Container::getEntityManager()->createQueryBuilder()
+                        ->select('COUNT(cs.iid)')
+                        ->from(CCourseSetting::class, 'cs')
+                        ->where('cs.cId = :courseId')
+                        ->andWhere('cs.variable = :variable')
+                        ->andWhere('cs.subkey = :subkey')
+                        ->setParameter('courseId', $courseId)
+                        ->setParameter('variable', (string) $group)
+                        ->setParameter('subkey', (string) $variable)
+                        ->getQuery()
+                        ->getSingleScalarResult()
+                    ;
+                    if (!$exists) {
                         $params = [
                             'c_id' => $courseId,
                             'variable' => $group,
@@ -604,10 +602,17 @@ class Plugin
                         Database::insert($t_course, $params);
                     }
                 } else {
-                    $sql = "SELECT value FROM $t_course
-                            WHERE c_id = $courseId AND variable = '$variable' ";
-                    $result = Database::query($sql);
-                    if (!Database::num_rows($result)) {
+                    $exists = Container::getEntityManager()->createQueryBuilder()
+                        ->select('COUNT(cs.iid)')
+                        ->from(CCourseSetting::class, 'cs')
+                        ->where('cs.cId = :courseId')
+                        ->andWhere('cs.variable = :variable')
+                        ->setParameter('courseId', $courseId)
+                        ->setParameter('variable', (string) $variable)
+                        ->getQuery()
+                        ->getSingleScalarResult()
+                    ;
+                    if (!$exists) {
                         $params = [
                             'c_id' => $courseId,
                             'variable' => $variable,
@@ -633,6 +638,17 @@ class Plugin
     }
 
     /**
+     * Resolve the initial value of a course field. Plugins can override the legacy default policy.
+     */
+    protected function getInitialCourseSettingValue(array $setting): mixed
+    {
+        $value = $setting['init_value'] ?? '';
+        $pluginGlobalValue = api_get_plugin_setting($this->get_name(), $setting['name']);
+
+        return null !== $pluginGlobalValue ? 1 : $value;
+    }
+
+    /**
      * Delete the fields added to the course settings page and the link to the
      * tool on the course's homepage.
      *
@@ -649,33 +665,38 @@ class Plugin
         }
         $pluginName = $this->get_name();
 
-        $t_course = Database::get_course_table(TABLE_COURSE_SETTING);
-        $t_tool = Database::get_course_table(TABLE_TOOL_LIST);
+        $em = Container::getEntityManager();
 
         if (!empty($this->course_settings)) {
             foreach ($this->course_settings as $setting) {
-                $variable = Database::escape_string($setting['name']);
+                $variable = $setting['name'];
                 if (!empty($setting['group'])) {
-                    $variable = Database::escape_string($setting['group']);
+                    $variable = $setting['group'];
                 }
                 if (empty($variable)) {
                     continue;
                 }
-                $sql = "DELETE FROM $t_course
-                        WHERE c_id = $courseId AND variable = '$variable'";
-                Database::query($sql);
+                $em->createQueryBuilder()
+                    ->delete(CCourseSetting::class, 'cs')
+                    ->where('cs.cId = :courseId')
+                    ->andWhere('cs.variable = :variable')
+                    ->setParameter('courseId', $courseId)
+                    ->setParameter('variable', (string) $variable)
+                    ->getQuery()
+                    ->execute()
+                ;
             }
         }
 
-        $pluginName = Database::escape_string($pluginName);
-        $sql = "DELETE FROM $t_tool
-                WHERE c_id = $courseId AND
-                (
-                  title = '$pluginName' OR
-                  title = '$pluginName:student' OR
-                  title = '$pluginName:teacher'
-                )";
-        Database::query($sql);
+        $em->createQueryBuilder()
+            ->delete(CTool::class, 't')
+            ->where('IDENTITY(t.course) = :courseId')
+            ->andWhere('t.title IN (:titles)')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('titles', [$pluginName, $pluginName.':student', $pluginName.':teacher'])
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -687,17 +708,9 @@ class Plugin
     {
         $accessUrlId = api_get_current_access_url_id();
 
-        $tableCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tableRel    = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-
-        $sql = "SELECT c.id
-            FROM $tableCourse c
-            INNER JOIN $tableRel r ON r.c_id = c.id
-            WHERE r.access_url_id = ".(int)$accessUrlId."
-            ORDER BY c.id";
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $this->install_course_fields((int)$row['id'], $add_tool_link);
+        $courseIds = $this->getCourseIdsOfAccessUrl((int) $accessUrlId);
+        foreach ($courseIds as $courseId) {
+            $this->install_course_fields($courseId, $add_tool_link);
         }
     }
 
@@ -708,19 +721,30 @@ class Plugin
     {
         $accessUrlId = api_get_current_access_url_id();
 
-        $tableCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tableRel    = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $courseIds = $this->getCourseIdsOfAccessUrl((int) $accessUrlId);
 
-        $sql = "SELECT c.id
-            FROM $tableCourse c
-            INNER JOIN $tableRel r ON r.c_id = c.id
-            WHERE r.access_url_id = ".(int)$accessUrlId."
-            ORDER BY c.id";
-
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $this->uninstall_course_fields((int)$row['id']);
+        foreach ($courseIds as $courseId) {
+            $this->uninstall_course_fields($courseId);
         }
+    }
+
+    /**
+     * @return int[] Ids of the courses of an access URL, ascending
+     */
+    private function getCourseIdsOfAccessUrl(int $accessUrlId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('c.id AS id')
+            ->from(AccessUrlRelCourse::class, 'r')
+            ->innerJoin('r.course', 'c')
+            ->where('IDENTITY(r.url) = :accessUrlId')
+            ->orderBy('c.id', 'ASC')
+            ->setParameter('accessUrlId', $accessUrlId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(static fn (array $row): int => (int) $row['id'], $rows);
     }
 
     /**
@@ -1040,6 +1064,30 @@ class Plugin
         }
 
         return $cTool;
+    }
+
+    /**
+     * Export policy for stored plugin configuration fields.
+     * Only public boolean fields and explicitly public values are exported.
+     * Unclassified values remain confidential by default.
+     *
+     * @return array<string, bool> True means confidential.
+     */
+    public function getConfigurationExportPolicy(): array
+    {
+        $policy = [];
+
+        foreach ($this->fields as $name => $definition) {
+            $type = is_array($definition) ? ($definition['type'] ?? '') : $definition;
+            if (is_array($definition) && array_key_exists('confidential', $definition)) {
+                $policy[$name] = true === $definition['confidential'];
+                continue;
+            }
+
+            $policy[$name] = !in_array($type, ['boolean', 'checkbox'], true);
+        }
+
+        return $policy;
     }
 
     public function getFieldNames(): array

@@ -15,7 +15,7 @@
         <BaseButton
           :label="t('Advanced search')"
           icon="filter"
-          type="black"
+          type="tertiary-alternative"
           @click="showAdvancedSearch = !showAdvancedSearch"
         />
 
@@ -61,16 +61,20 @@
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      <CatalogueCourseCard
+      <div
         v-for="course in visibleCoursesBase"
         :key="course.id"
-        :card-extra-fields="cardExtraFields"
-        :course="course"
-        :current-user-id="currentUserId"
-        :show-title="showCourseTitle"
-        @rate="onRatingChange"
-        @subscribed="onUserSubscribed"
-      />
+        class="min-w-0"
+      >
+        <CatalogueCourseCard
+          :card-extra-fields="cardExtraFields"
+          :course="course"
+          :current-user-id="currentUserId"
+          :show-title="showCourseTitle"
+          @rate="onRatingChange"
+          @subscribed="onUserSubscribed"
+        />
+      </div>
     </div>
 
     <div ref="sentinel">
@@ -489,8 +493,8 @@ const visibleCoursesBase = computed(() => {
     const order = sortOpt.order
 
     list = list.slice().sort((a, b) => {
-      let valA = null
-      let valB = null
+      let valA
+      let valB
 
       if (sortOpt.type === "standard") {
         if (field.startsWith("point_info/")) {

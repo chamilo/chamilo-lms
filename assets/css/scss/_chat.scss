@@ -53,6 +53,7 @@
   .chd-py-8 { padding:8px 0; }
   .chd-py-16 { padding:16px 0; }
   .chd-chat { @apply flex; flex-direction:column; min-width:0; min-height:0; }
+  .chd-back { display: none; }
   .chd-chat__head { padding:8px; border-bottom:1px solid #eee; flex-shrink:0; @apply bg-white; position:relative; }
  .chd-peer { @apply flex items-center; gap:.5rem;
     &__meta { min-width:0; }
@@ -268,7 +269,30 @@
 }
 
 @media (max-width: 720px) {
-  .chd .chd-dock { width: 100%; inset-inline: 0; bottom: 0; border-radius: 10px; }
-  .chd .chd-body { grid-template-columns: 1fr; }
-  .chd .chd-sidebar { display: none; }
+  .chd.chd--open .chd-fab { display: none; }
+  .chd .chd-dock {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    inset-inline: 0;
+    bottom: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+  .chd .chd-body { grid-template-columns: minmax(0, 1fr); }
+  .chd .chd-body:not(.chd-body--conversation) .chd-chat { display: none; }
+  .chd .chd-body--conversation .chd-sidebar { display: none; }
+  .chd .chd-sidebar { border-inline-end: 0; }
+  .chd .chd-back { display: inline-flex; flex-shrink: 0; align-items: center; min-height: 44px; }
+  .chd .chd-composer__actions { flex-wrap: wrap; }
+  .chd .chd-hint { display: none; }
+  .chd .chd-input { font-size: 16px; max-height: 28dvh; }
+  .chd .chd-bubble { max-width: 90%; min-width: 0; overflow-wrap: anywhere; }
+  .chd .chd-bubble__content pre { max-width: 100%; overflow-x: auto; }
+  .chd .chd-bubble__content img { max-width: 100%; height: auto; }
 }

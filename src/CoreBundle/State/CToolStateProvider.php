@@ -15,6 +15,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
+use Chamilo\CoreBundle\Service\CourseToolCustomizationService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\AbstractPlugin;
 use Chamilo\CoreBundle\Tool\AbstractTool;
@@ -49,11 +51,14 @@ final class CToolStateProvider implements ProviderInterface
         private readonly ToolChain $toolChain,
         protected RequestStack $requestStack,
         private readonly PluginHelper $pluginHelper,
+        private readonly CourseToolCustomizationService $customization,
+        private readonly CourseToolAccessPolicy $toolAccessPolicy,
     ) {
         $this->transformer = new CourseToolDataTranformer(
             $this->requestStack,
             $this->entityManager,
-            $this->toolChain
+            $this->toolChain,
+            $this->customization,
         );
     }
 
@@ -134,7 +139,12 @@ final class CToolStateProvider implements ProviderInterface
             $resolvedName = $resolved['name'];
             $legacyPlugin = $resolved['plugin'] ?? null;
 
-            if ($toolModel instanceof AbstractPlugin && !$this->pluginHelper->isPluginEnabled($toolModel->getTitle())) {
+            if ('teams' === $resolvedName && !$this->pluginHelper->isPluginEnabled('Teams')) {
+                continue;
+            }
+
+            if ('forum' === $resolvedName && !$isPlatformAdmin
+                && !$this->toolAccessPolicy->canAccessForum((int) $course->getId(), $user instanceof User ? $user : null)) {
                 continue;
             }
 

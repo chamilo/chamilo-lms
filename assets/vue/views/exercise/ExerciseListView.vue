@@ -1,15 +1,13 @@
 <template>
   <section class="space-y-6">
     <SectionHeader :title="t('Tests')">
-      <div
-        v-if="canManage"
-        class="exercise-list-toolbar"
-      >
+      <div class="exercise-list-toolbar">
         <BaseButton
-          v-if="canCreate"
+          v-if="canManage && canCreate"
           :label="t('Create exercise')"
           :route="{ name: 'ExerciseCreate', params: route.params, query: getContextParams() }"
-          icon="plus"
+          icon="multiple-marked"
+          badge-icon="star"
           only-icon
           type="primary-text"
         />
@@ -54,10 +52,18 @@
           type="primary-text"
         />
         <BaseButton
+          :label="t('Hot Potatoes')"
+          :route="{ name: 'HotPotatoesList', params: route.params, query: getContextParams() }"
+          icon="file-upload"
+          only-icon
+          type="primary-text"
+        />
+        <BaseButton
           v-if="canManage"
           :label="t('Import Aiken quiz')"
           :route="{ name: 'ExerciseImportAiken', params: route.params, query: getContextParams() }"
           icon="file-text"
+          badge-icon="arrow-up"
           only-icon
           type="primary-text"
         />
@@ -86,6 +92,7 @@
           @click="confirmCleanAllResults"
         />
         <BaseButton
+          v-if="canManage"
           :label="isSearchVisible ? t('Hide search') : t('Search')"
           :icon="isSearchVisible ? 'close' : 'search'"
           only-icon
@@ -203,9 +210,9 @@
                   class="ch-tool-icon"
                   aria-hidden="true"
                 />
-                <router-link
+                <BaseAppLink
                   v-if="data.canOverview"
-                  class="font-semibold text-gray-90 hover:underline"
+                  class="table-link"
                   :to="{
                     name: 'ExerciseOverview',
                     params: { ...route.params, exerciseId: data.iid },
@@ -213,7 +220,7 @@
                   }"
                 >
                   {{ displayText(data.title, t("Untitled")) }}
-                </router-link>
+                </BaseAppLink>
                 <span
                   v-else
                   class="font-semibold text-gray-90"
@@ -392,6 +399,15 @@
                 @click="confirmCopyExercise(data)"
               />
               <BaseButton
+                v-if="data.canLinkQuestions"
+                :label="t('Create linked exercise')"
+                icon="link"
+                only-icon
+                size="small"
+                type="secondary-text"
+                @click="confirmCreateLinkedExercise(data)"
+              />
+              <BaseButton
                 v-if="data.canCleanResults"
                 :label="t('Clear all learners results for this exercise')"
                 :icon="safeIcon('clean-all', 'broom')"
@@ -411,7 +427,7 @@
                 :disabled="true"
                 only-icon
                 size="small"
-                type="plain"
+                type="tertiary-alternative"
               />
               <BaseButton
                 v-if="data.canToggleVisibility"
@@ -429,7 +445,7 @@
                 :disabled="true"
                 only-icon
                 size="small"
-                type="plain"
+                type="tertiary-alternative"
               />
               <BaseButton
                 v-if="data.canExport"
@@ -460,7 +476,7 @@
                 icon="delete"
                 only-icon
                 size="small"
-                type="plain"
+                type="tertiary-alternative"
               />
             </div>
           </template>
@@ -484,7 +500,7 @@
             :label="t('Deselect all')"
             icon="close"
             size="small"
-            type="plain"
+            type="tertiary-alternative"
             @click="deselectAllExercises"
           />
           <BaseSelect
@@ -873,6 +889,16 @@ function confirmCopyExercise(exercise) {
   })
 }
 
+function confirmCreateLinkedExercise(exercise) {
+  requireConfirmation({
+    title: t("Create linked exercise"),
+    message: t(
+      "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?",
+    ),
+    accept: () => runExerciseAction(exercise, "copy_linked"),
+  })
+}
+
 function confirmDeleteExercise(exercise) {
   requireConfirmation({
     title: t("Delete exercise"),
@@ -934,6 +960,10 @@ function studentStatusLabel(exercise) {
 
   if (!latestAttempt) {
     return t("Not attempted")
+  }
+
+  if (latestAttempt.scoreHidden) {
+    return t("Already attempted")
   }
 
   return `${t("Latest attempt")} : ${formatScore(latestAttempt.percentage)} % (${formatScore(latestAttempt.score)} / ${formatScore(latestAttempt.maxScore)})`

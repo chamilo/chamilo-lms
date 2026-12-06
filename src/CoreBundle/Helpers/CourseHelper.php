@@ -110,6 +110,7 @@ class CourseHelper
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly PluginHelper $pluginHelper,
+        private readonly PermissionHelper $permissionHelper,
     ) {}
 
     public function createCourse(array $params): ?Course
@@ -521,6 +522,7 @@ class CourseHelper
             ],
             'show_course_in_user_language' => ['default' => 2, 'category' => null],
             'email_to_teachers_on_new_work_feedback' => ['default' => 1, 'category' => null],
+            'introduction_position' => ['default' => 'above', 'category' => 'course_homepage'],
         ];
 
         foreach ($settings as $variable => $setting) {
@@ -1120,11 +1122,12 @@ class CourseHelper
 
     private function fixDepartmentUrl(string $url): string
     {
-        if (!empty($url) && !str_starts_with($url, 'http://') && !str_starts_with($url, 'https://')) {
+        $url = Course::normalizeDepartmentUrl($url);
+        if ('' !== $url && !preg_match('#^https?://#i', $url)) {
             return 'http://'.$url;
         }
 
-        return 'http://' === $url ? '' : $url;
+        return $url;
     }
 
     private function getFutureExpirationDate(): string
@@ -1758,9 +1761,13 @@ class CourseHelper
             error_log('[Xapian] purgeCourseIndex: failed for courseId='.$course->getId().': '.$e->getMessage());
         }
 
-        $this->entityManager->remove($course);
-        $this->entityManager->flush();
-        $this->entityManager->clear();
+        // The ORM clears the id of a removed entity: keep it for the steps below.
+        $courseId = (int) $course->getId();
+        $courseCode = $course->getCode();
+
+        // Removes everything that depends on the course, but keeps the course row (marked as
+        // deleted) so that its id is never reused.
+        $this->courseRepository->deleteCourse($course);
 
         // Delete documents that were exclusively used by this course,
         // if the administrator explicitly requested it.
@@ -1770,16 +1777,16 @@ class CourseHelper
 
         // Delete extra course fields
         $extraFieldValues = new ExtraFieldValue('course');
-        $extraFieldValues->deleteValuesByItem($course->getId());
+        $extraFieldValues->deleteValuesByItem($courseId);
 
         // Add event to system log
         Event::addEvent(
             LOG_COURSE_DELETE,
             LOG_COURSE_CODE,
-            $course->getCode(),
+            $courseCode,
             api_get_utc_datetime(),
             api_get_user_id(),
-            $course->getId()
+            $courseId
         );
 
         return true;
@@ -1883,6 +1890,37 @@ class CourseHelper
             return;
         }
 
+        // An active service extends benefits, not the right to create a course.
+        $currentActor = $this->security->getUser();
+        if ($currentActor instanceof User
+            && !$this->security->isGranted('ROLE_ADMIN')
+            && 'true' === $this->settingsManager->getSetting('course.course_validation', true)
+        ) {
+            throw new RuntimeException($this->translator->trans('Course creation requires administrator approval. Submit a course request instead.'));
+        }
+        if ($currentActor instanceof User && !$this->hasCourseCreationRole($currentActor)) {
+            throw new RuntimeException($this->translator->trans('You do not have permission to create courses.'));
+        }
+
+        // A delegated role may create its own courses, not assign ownership to another user.
+        if ($currentActor instanceof User
+            && !$this->isCourseCreationAdmin($currentActor)
+            && !$this->isCourseCreationTeacher($currentActor)
+            && !empty($params['user_id'])
+            && (int) $params['user_id'] !== $currentActor->getId()
+        ) {
+            throw new RuntimeException($this->translator->trans('You cannot create courses for another user.'));
+        }
+
+        if (!$this->isCourseCreationAdmin($ownerUser)) {
+            if (!$this->hasCourseCreationRole($ownerUser)) {
+                throw new RuntimeException($this->translator->trans('You do not have permission to create courses.'));
+            }
+            if ('true' !== $this->settingsManager->getSetting('workflows.allow_users_to_create_courses', true)) {
+                throw new RuntimeException($this->translator->trans('Course creation by trainers is disabled on this platform.'));
+            }
+        }
+
         $buyCoursesServiceSaleId = isset($params['buycourses_service_sale_id']) ? (int) $params['buycourses_service_sale_id'] : 0;
         if ($buyCoursesServiceSaleId > 0) {
             $selectionStatus = $this->resolveBuyCoursesServiceSaleCourseCreationSelection(
@@ -1922,7 +1960,7 @@ class CourseHelper
             ];
         }
 
-        if (!$this->isCourseCreationTeacher($user)) {
+        if (!$this->hasCourseCreationRole($user)) {
             return [
                 'canCreate' => false,
                 'currentCount' => 0,
@@ -1945,7 +1983,19 @@ class CourseHelper
         }
 
         $effectiveLimit = $serviceLimit ?? $globalLimit;
+        // Service-linked courses use their purchased plan slots, not standard ones.
         $currentCount = $this->countTeacherCoursesForUser($user);
+        if ($this->isBuyCoursesPluginEnabled()) {
+            try {
+                $plugin = BuyCoursesPlugin::create();
+                $currentCount = $plugin->countStandardManagedCoursesByUser((int) $user->getId());
+            } catch (Throwable $exception) {
+                $this->debugLog('createCourse:standardCourseCountFallback', [
+                    'userId' => $user->getId(),
+                    'message' => $exception->getMessage(),
+                ]);
+            }
+        }
 
         $limitSource = 'unlimited';
         if (null !== $serviceLimit) {
@@ -1997,6 +2047,15 @@ class CourseHelper
     private function isCourseCreationTeacher(User $user): bool
     {
         return \in_array('ROLE_TEACHER', $user->getRoles(), true);
+    }
+
+    private function hasCourseCreationRole(User $user): bool
+    {
+        // Preserve the existing administrator and trainer behavior. Other roles
+        // require an explicit course:create grant in the permissions matrix.
+        return $this->isCourseCreationAdmin($user)
+            || $this->isCourseCreationTeacher($user)
+            || $this->permissionHelper->hasPermissionForUser('course:create', $user);
     }
 
     private function resolveBuyCoursesServiceSaleCourseCreationSelection(User $user, int $serviceSaleId): array

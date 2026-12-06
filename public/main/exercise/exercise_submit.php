@@ -63,18 +63,21 @@ $showGlossary = false;
 
 switch ($glossaryExtraTools) {
     case 'exercise':
+    case 'document_and_exercise':
         // Only show in standalone exercises, not when launched from LP
         $showGlossary = ('learnpath' !== $origin);
 
         break;
 
     case 'lp':
+    case 'document_and_lp':
         // Only show when the exercise is launched from a learning path
         $showGlossary = ('learnpath' === $origin);
 
         break;
 
     case 'exercise_and_lp':
+    case 'document_and_exercise_and_lp':
     case 'true':
         // Show in both standalone exercises and LP context
         $showGlossary = true;
@@ -229,6 +232,13 @@ if (api_is_allowed_to_edit(null, true)
     && isset($_GET['preview']) && 1 == $_GET['preview']
 ) {
     Session::erase('objExercise');
+}
+
+// The test must be one of the current course (and session): Exercise::read() does not scope by course and a test
+// kept in the PHP session may come from another course.
+if ($exerciseId > 0 && !ExerciseLib::exerciseBelongsToCourse($exerciseId, (int) $courseId, (int) $sessionId)) {
+    Exercise::cleanSessionVariables();
+    api_not_allowed(true);
 }
 
 // 1. Loading the $objExercise variable
@@ -2222,6 +2232,12 @@ foreach ($questionList as $questionId) {
             false,
             true
         );
+        if ($objExercise->showQuestionMaxScore && $q && !in_array((int) $q->type, [MEDIA_QUESTION, PAGE_BREAK], true)) {
+            echo Display::div(
+                get_lang('Maximum score').': '.(float) $q->selectWeighting(),
+                ['class' => 'question-max-score']
+            );
+        }
     } else {
         echo Display::return_message(get_lang('You already answered the question'));
     }

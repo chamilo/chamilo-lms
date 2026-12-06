@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\ApiResource\LearningPath\LearningPathRuntimeSyncInput;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** @implements ProcessorInterface<LearningPathRuntimeSyncInput, void> */
@@ -53,6 +55,16 @@ final readonly class LearningPathRuntimeSyncProcessor implements ProcessorInterf
             throw new BadRequestHttpException('Invalid learning path identifier.');
         }
 
+        $hasVideoBookmark = null !== $data->videoResumeItemViewId || null !== $data->videoResumePosition;
+        if ($hasVideoBookmark && (
+            $data->itemId <= 0
+            || null === $data->videoResumeItemViewId || $data->videoResumeItemViewId <= 0
+            || null === $data->videoResumePosition || $data->videoResumePosition < 0
+            || $data->videoResumePosition > 604800
+        )) {
+            throw new BadRequestHttpException('Invalid native video bookmark.');
+        }
+
         $runtime = $this->runtimeProvider->provide(
             $operation,
             ['lpId' => $lpId],
@@ -74,6 +86,10 @@ final readonly class LearningPathRuntimeSyncProcessor implements ProcessorInterf
             throw new AccessDeniedHttpException('Authentication is required.');
         }
 
+        if ($hasVideoBookmark && ($runtime->canEdit || CLp::LP_TYPE !== $runtime->lpType)) {
+            throw new AccessDeniedHttpException('Video bookmarks are not available for this item.');
+        }
+
         /** @var CLpView|null $view */
         $view = $this->entityManager->getRepository(CLpView::class)->findOneBy(
             [
@@ -89,7 +105,26 @@ final readonly class LearningPathRuntimeSyncProcessor implements ProcessorInterf
         );
 
         if (!$view instanceof CLpView) {
+            if ($hasVideoBookmark) {
+                throw new ConflictHttpException('The learning path attempt is no longer active.');
+            }
+
             return;
+        }
+
+        if ($hasVideoBookmark) {
+            if (0 === $runtime->videoResumeItemViewId) {
+                throw new AccessDeniedHttpException('Video bookmarks are not available for this item.');
+            }
+            $itemView = $this->progressManager->findLatestItemView($view, $data->itemId);
+            if ($data->itemId !== (int) $view->getLastItem()
+                || $data->videoResumeItemViewId !== $runtime->videoResumeItemViewId
+                || !$itemView instanceof CLpItemView
+                || $data->videoResumeItemViewId !== $itemView->getIid()
+            ) {
+                throw new ConflictHttpException('The video item attempt is no longer active.');
+            }
+            $itemView->setVideoResumePosition($data->videoResumePosition);
         }
 
         $activeItemId = $data->itemId > 0 ? $data->itemId : (int) $view->getLastItem();

@@ -3,6 +3,8 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
+use Doctrine\DBAL\Query\QueryBuilder;
 use ChamiloSession as Session;
 
 /**
@@ -98,27 +100,28 @@ class NotebookTeacher
             return [];
         }
 
-        // Database table definition
-        $tableNotebook = Database::get_main_table(NotebookTeacherPlugin::TABLE_NOTEBOOKTEACHER);
-        $courseId = api_get_course_int_id();
-
-        $sql = "SELECT
-                id AS notebook_id,
-                title AS note_title,
-                description AS note_comment,
-                session_id AS session_id,
-                student_id AS student_id
-               FROM $tableNotebook
-               WHERE
-                    c_id = $courseId AND
-                    id = '".(int) $notebookId."' AND
-                    user_id = '".api_get_user_id()."' ";
-        $result = Database::query($sql);
-        if (1 != Database::num_rows($result)) {
+        $rows = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select(
+                'id AS notebook_id',
+                'title AS note_title',
+                'description AS note_comment',
+                'session_id AS session_id',
+                'student_id AS student_id'
+            )
+            ->from(NotebookTeacherPlugin::TABLE_NOTEBOOKTEACHER)
+            ->where('c_id = :courseId')
+            ->andWhere('id = :id')
+            ->andWhere('user_id = :userId')
+            ->setParameter('courseId', api_get_course_int_id())
+            ->setParameter('id', (int) $notebookId)
+            ->setParameter('userId', (int) api_get_user_id())
+            ->executeQuery()
+            ->fetchAllAssociative();
+        if (1 != count($rows)) {
             return [];
         }
 
-        return Database::fetch_array($result);
+        return $rows[0];
     }
 
     /**
@@ -176,18 +179,17 @@ class NotebookTeacher
             return false;
         }
 
-        // Database table definition
-        $tableNotebook = Database::get_main_table(NotebookTeacherPlugin::TABLE_NOTEBOOKTEACHER);
-        $courseId = api_get_course_int_id();
+        $affected = Database::getManager()->getConnection()->createQueryBuilder()
+            ->delete(NotebookTeacherPlugin::TABLE_NOTEBOOKTEACHER)
+            ->where('c_id = :courseId')
+            ->andWhere('id = :id')
+            ->andWhere('user_id = :userId')
+            ->setParameter('courseId', api_get_course_int_id())
+            ->setParameter('id', (int) $notebookId)
+            ->setParameter('userId', (int) api_get_user_id())
+            ->executeStatement();
 
-        $sql = "DELETE FROM $tableNotebook
-                WHERE
-                    c_id = $courseId AND
-                    id = '".(int) $notebookId."' AND
-                    user_id = '".api_get_user_id()."'";
-        $result = Database::query($sql);
-
-        if (1 != Database::affected_rows($result)) {
+        if (1 != $affected) {
             return false;
         }
 
@@ -248,12 +250,7 @@ class NotebookTeacher
         }
 
         $view = Session::read('notebook_view');
-        $tableNotebook = Database::get_main_table(NotebookTeacherPlugin::TABLE_NOTEBOOKTEACHER);
-        $orderBy = " ORDER BY $view $sortDirection ";
-        $conditionSession = api_get_session_condition($sessionId);
-        $condExtra = 'update_date' === $view ? " AND update_date <> ''" : ' ';
-
-        $totalNotes = self::countNotes($tableNotebook, $courseId, $conditionSession, $condExtra, $studentId);
+        $totalNotes = self::countNotes($courseId, $sessionId, $view, $studentId);
         $selectedStudentLabel = $studentId > 0 && isset($students[$studentId])
             ? $students[$studentId]
             : $plugin->get_lang('AllStudent');
@@ -327,7 +324,7 @@ class NotebookTeacher
         $renderedNotes = 0;
         if ($studentId > 0) {
             $studentName = $students[$studentId] ?? get_lang('Learner');
-            $notes = self::fetchNotes($tableNotebook, $courseId, $conditionSession, " AND student_id = $studentId", $condExtra, $orderBy);
+            $notes = self::fetchNotes($courseId, $sessionId, $view, $sortDirection, $studentId);
             $renderedNotes += self::renderNotesGroup(
                 Security::remove_XSS($studentName),
                 $notes,
@@ -343,14 +340,7 @@ class NotebookTeacher
             foreach ($userList as $key => $userItem) {
                 $currentStudentId = (int) $key;
                 $studentName = api_get_person_name($userItem['firstname'], $userItem['lastname']);
-                $notes = self::fetchNotes(
-                    $tableNotebook,
-                    $courseId,
-                    $conditionSession,
-                    " AND student_id = $currentStudentId",
-                    $condExtra,
-                    $orderBy
-                );
+                $notes = self::fetchNotes($courseId, $sessionId, $view, $sortDirection, $currentStudentId);
 
                 if (!empty($notes)) {
                     $renderedNotes += self::renderNotesGroup(
@@ -363,14 +353,7 @@ class NotebookTeacher
                 }
             }
 
-            $notesWithoutStudent = self::fetchNotes(
-                $tableNotebook,
-                $courseId,
-                $conditionSession,
-                ' AND student_id = 0',
-                $condExtra,
-                $orderBy
-            );
+            $notesWithoutStudent = self::fetchNotes($courseId, $sessionId, $view, $sortDirection, 0);
 
             if (!empty($notesWithoutStudent)) {
                 $renderedNotes += self::renderNotesGroup(
@@ -391,38 +374,44 @@ class NotebookTeacher
         echo '</section>';
     }
 
-    private static function countNotes($tableNotebook, $courseId, $conditionSession, $condExtra, $studentId)
+    /**
+     * Notes of a course and session; $view is the sort column chosen by the user (creation_date, update_date or title).
+     */
+    private static function notesQueryBuilder(int $courseId, int $sessionId, string $view): QueryBuilder
     {
-        $conditionStudent = $studentId > 0 ? " AND student_id = $studentId" : '';
-        $sql = "SELECT COUNT(*) AS total
-                FROM $tableNotebook
-                WHERE c_id = $courseId
-                $conditionSession
-                $conditionStudent
-                $condExtra";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-
-        return isset($row['total']) ? (int) $row['total'] : 0;
-    }
-
-    private static function fetchNotes($tableNotebook, $courseId, $conditionSession, $conditionStudent, $condExtra, $orderBy)
-    {
-        $sql = "SELECT *
-                FROM $tableNotebook
-                WHERE c_id = $courseId
-                $conditionSession
-                $conditionStudent
-                $condExtra
-                $orderBy";
-        $result = Database::query($sql);
-        $notes = [];
-
-        while ($row = Database::fetch_array($result)) {
-            $notes[] = $row;
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->from(NotebookTeacherPlugin::TABLE_NOTEBOOKTEACHER)
+            ->where('c_id = :courseId')
+            ->setParameter('courseId', $courseId);
+        SessionConditionHelper::applyToDbal($qb, $sessionId);
+        if ('update_date' === $view) {
+            $qb->andWhere('update_date IS NOT NULL');
         }
 
-        return $notes;
+        return $qb;
+    }
+
+    private static function countNotes(int $courseId, int $sessionId, string $view, int $studentId): int
+    {
+        $qb = self::notesQueryBuilder($courseId, $sessionId, $view)->select('COUNT(*) AS total');
+        if ($studentId > 0) {
+            $qb->andWhere('student_id = :studentId')->setParameter('studentId', $studentId);
+        }
+
+        return (int) $qb->executeQuery()->fetchOne();
+    }
+
+    private static function fetchNotes(int $courseId, int $sessionId, string $view, string $sortDirection, int $studentId): array
+    {
+        // $view and $sortDirection come from allowlists in displayNotes(); the id keeps the order stable on ties.
+        return self::notesQueryBuilder($courseId, $sessionId, $view)
+            ->select('*')
+            ->andWhere('student_id = :studentId')
+            ->setParameter('studentId', $studentId)
+            ->orderBy($view, $sortDirection)
+            ->addOrderBy('id', 'ASC')
+            ->executeQuery()
+            ->fetchAllAssociative();
     }
 
     private static function renderStatCard($label, $value, $icon)

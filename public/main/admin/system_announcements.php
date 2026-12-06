@@ -32,6 +32,9 @@ $interbreadcrumb[] = [
     'url' => 'index.php',
     'name' => get_lang('Administration'),
 ];
+if (api_is_platform_admin()) {
+    $interbreadcrumb[] = ['url' => '/admin/platform', 'name' => get_lang('Platform management')];
+}
 
 $repo = Container::getSysAnnouncementRepository();
 
@@ -308,7 +311,6 @@ if ($action_todo) {
     $form->addCheckBox('send_mail', null, get_lang('Send mail'));
 
     if ('add' === $action) {
-        $form->addElement('checkbox', 'add_to_calendar', null, get_lang('Add to calendar'));
         $text = get_lang('Add news');
         $class = 'add';
         $form->addHidden('action', 'add');

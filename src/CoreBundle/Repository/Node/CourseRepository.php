@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
@@ -23,6 +24,8 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use RuntimeException;
+use Throwable;
 
 /**
  * Class CourseRepository.
@@ -33,27 +36,58 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CourseRepository extends ResourceRepository
 {
+    private const string DELETED_CODE_PREFIX = '_DELETED_';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Course::class);
     }
 
+    /**
+     * Deletes a course but keeps its row, so that its id is never given to another course and the
+     * logs that still point to it (track_e_default, ...) never attach to a new course. Only the id
+     * is reserved: the code is released so that a new course can use it again.
+     *
+     * The course goes through the normal ORM removal, so every cascade still runs exactly as for a
+     * hard delete: ORM cascades and entity listeners, and the database ON DELETE CASCADE / SET NULL
+     * of the tables that point to the course (subscriptions, URL links, resource node and content,
+     * gradebook, ...). In the same transaction, the row is then written back with the same id and
+     * title, a placeholder code, without resource node, and with deleted_at set. DeletedCourseFilter
+     * hides it from the ORM.
+     */
     public function deleteCourse(Course $course): void
     {
         $em = $this->getEntityManager();
+        $connection = $em->getConnection();
+        $courseId = (int) $course->getId();
 
-        // Deleting all nodes connected to the course:
-        // $node = $course->getResourceNode();
-        // $children = $node->getChildren();
-        // /* var ResourceNode $child
-        /*foreach ($children as $child) {
-            var_dump($child->getId().'-'.$child->getTitle().'<br />');
-            var_dump(get_class($child));
-            $em->remove($child);
-        }*/
+        $row = $connection->fetchAssociative('SELECT * FROM course WHERE id = ?', [$courseId]);
+        if (false === $row) {
+            throw new RuntimeException('Course '.$courseId.' not found.');
+        }
 
-        $em->remove($course);
-        $em->flush();
+        // The code column is unique and not nullable: a placeholder frees the real code. The leading
+        // underscore cannot come out of the code slug, so it never collides with a real course.
+        $row['code'] = self::DELETED_CODE_PREFIX.$courseId;
+        $row['visual_code'] = null;
+        $row['resource_node_id'] = null;
+        $row['deleted_at'] = gmdate('Y-m-d H:i:s');
+
+        $connection->beginTransaction();
+
+        try {
+            $em->remove($course);
+            $em->flush();
+            $connection->insert('course', $row);
+            $connection->commit();
+        } catch (Throwable $exception) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw $exception;
+        }
+
         $em->clear();
     }
 
@@ -126,6 +160,76 @@ class CourseRepository extends ResourceRepository
         $query = $qb->getQuery();
 
         return $query->getArrayResult();
+    }
+
+    /**
+     * Courses the user teaches and, when $includeSessionCoaching is true, the session courses they coach.
+     * A student subscription never counts.
+     *
+     * @return array<int, array{id: int, title: string}>
+     */
+    public function getCoursesManagedByUser(int $userId, int $accessUrlId, bool $includeSessionCoaching): array
+    {
+        $em = $this->getEntityManager();
+
+        $qb = $this->createQueryBuilder('c')
+            ->select('DISTINCT c.id, c.title')
+            ->innerJoin('c.urls', 'accessUrlRelCourse')
+            ->where('accessUrlRelCourse.url = :url')
+            ->orderBy('c.title')
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('user', $userId)
+            ->setParameter('teacher', CourseRelUser::TEACHER)
+        ;
+
+        $managed = $qb->expr()->orX(
+            $qb->expr()->in(
+                'c.id',
+                $em->createQueryBuilder()
+                    ->select('IDENTITY(cru.course)')
+                    ->from(CourseRelUser::class, 'cru')
+                    ->where('cru.user = :user')
+                    ->andWhere('cru.status = :teacher')
+                    ->getDQL()
+            )
+        );
+
+        if ($includeSessionCoaching) {
+            $managed->add(
+                $qb->expr()->in(
+                    'c.id',
+                    $em->createQueryBuilder()
+                        ->select('IDENTITY(srcru.course)')
+                        ->from(SessionRelCourseRelUser::class, 'srcru')
+                        ->where('srcru.user = :user')
+                        ->andWhere('srcru.status = :courseCoach')
+                        ->getDQL()
+                )
+            );
+            $managed->add(
+                $qb->expr()->in(
+                    'c.id',
+                    $em->createQueryBuilder()
+                        ->select('IDENTITY(src.course)')
+                        ->from(SessionRelCourse::class, 'src')
+                        ->innerJoin(SessionRelUser::class, 'sru', Join::ON, 'sru.session = src.session')
+                        ->where('sru.user = :user')
+                        ->andWhere('sru.relationType = :generalCoach')
+                        ->getDQL()
+                )
+            );
+            $qb
+                ->setParameter('courseCoach', Session::COURSE_COACH)
+                ->setParameter('generalCoach', Session::GENERAL_COACH)
+            ;
+        }
+
+        $qb->andWhere($managed);
+
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['id'], 'title' => (string) $row['title']],
+            $qb->getQuery()->getArrayResult()
+        );
     }
 
     /**
@@ -441,7 +545,9 @@ class CourseRepository extends ResourceRepository
     public function getCoursesByAccessUrl(AccessUrl $url): array
     {
         return $this->createQueryBuilder('c')
+            ->addSelect('cat')
             ->innerJoin('c.urls', 'u')
+            ->leftJoin('c.categories', 'cat')
             ->where('u.url = :url')
             ->setParameter('url', $url)
             ->orderBy('c.title', 'ASC')

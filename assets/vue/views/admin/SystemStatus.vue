@@ -1,91 +1,56 @@
 <template>
   <section class="space-y-6">
-    <div class="rounded-3xl border border-gray-20 bg-white p-6 shadow-sm">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-support-1 text-primary">
-          <i class="mdi mdi-heart-pulse text-2xl" />
-        </span>
-        <div>
-          <h1 class="text-2xl font-semibold tracking-tight text-gray-90">
-            {{ t("System status") }}
-          </h1>
-          <p class="mt-1 max-w-3xl text-body-2 text-gray-50">
-            {{ activeSectionInfo }}
-          </p>
-        </div>
-      </div>
-    </div>
+    <SectionHeader
+      :title="t('System status')"
+      icon="heart-pulse"
+    />
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-      <button
-        v-for="section in sections"
-        :key="section.key"
-        type="button"
-        class="group block rounded-2xl bg-white p-4 text-start shadow-sm transition hover:shadow-md"
-        :class="
-          section.key === currentSection
-            ? 'ring-2 ring-primary/80 bg-primary/5'
-            : 'ring-1 ring-gray-200 hover:ring-gray-300'
-        "
-        @click="selectSection(section.key)"
-      >
-        <div class="flex items-center gap-3">
-          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-10 group-hover:bg-gray-30">
-            <i
-              class="mdi text-2xl"
-              :class="[section.icon, section.key === currentSection ? 'text-primary' : 'text-gray-70']"
-            />
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h3
-                class="truncate text-sm font-semibold"
-                :class="section.key === currentSection ? 'text-primary' : 'text-gray-90'"
-              >
-                {{ t(section.label) }}
-              </h3>
-              <span
-                v-if="section.key === currentSection"
-                class="ms-auto rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
-              >
-                {{ t("Active") }}
-              </span>
-            </div>
-            <p class="mt-0.5 line-clamp-2 text-xs text-gray-50">
-              {{ t(section.info) }}
-            </p>
-          </div>
-        </div>
-      </button>
-    </div>
+    <BaseRouteTabs
+      :selected-tab="selectedTabIndex"
+      :tabs="sectionTabs"
+    />
 
-    <div
-      v-if="activeSectionInfo"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-800"
-    >
-      <div class="flex items-start gap-3">
-        <BaseIcon
-          icon="information"
-          size="small"
-        />
-        <p class="text-sm">
-          {{ activeSectionInfo }}
-        </p>
-      </div>
-    </div>
+    <p class="text-body-2 text-gray-50">
+      {{ activeSectionInfo }}
+    </p>
 
     <div
       v-if="isLoading"
-      class="rounded-2xl border border-gray-20 bg-white p-8 text-center text-gray-50 shadow-sm"
+      aria-busy="true"
+      class="space-y-6"
     >
-      {{ t("Loading") }}...
-    </div>
-
-    <div
-      v-else-if="errorMessage"
-      class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
-    >
-      {{ errorMessage }}
+      <Skeleton
+        v-if="sectionSkeleton.panel"
+        border-radius="0.5rem"
+        height="5rem"
+      />
+      <div>
+        <Skeleton height="2.5625rem" />
+        <div
+          v-for="row in sectionSkeleton.rows"
+          :key="`row-skeleton-${row}`"
+          :style="{ height: `${sectionSkeleton.rowHeight}px` }"
+          class="flex items-center border-b border-gray-25"
+        >
+          <div
+            v-for="(width, col) in sectionSkeleton.columns"
+            :key="`cell-skeleton-${row}-${col}`"
+            :style="{ width: `${width}%` }"
+            class="px-2"
+          >
+            <Skeleton
+              height="1rem"
+              width="70%"
+            />
+          </div>
+        </div>
+        <div class="flex h-16 items-center justify-center">
+          <Skeleton
+            height="2.5rem"
+            width="18.375rem"
+          />
+        </div>
+      </div>
     </div>
 
     <template v-else>
@@ -93,18 +58,18 @@
         v-if="currentSection === 'php'"
         class="space-y-4"
       >
-        <div class="rounded-2xl border border-gray-20 bg-white shadow-sm">
+        <div class="rounded-lg border border-gray-25 bg-white shadow-sm">
           <button
             type="button"
             name="php-cache-toggle"
-            class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-start transition hover:bg-support-2"
+            class="flex w-full items-center justify-between gap-3 rounded-lg px-5 py-4 text-start transition hover:bg-support-2"
             :aria-expanded="phpCacheExpanded ? 'true' : 'false'"
             aria-controls="php-cache-panel"
             @click="togglePhpCache"
           >
             <div class="flex min-w-0 items-center gap-3">
               <span
-                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-support-1 text-primary"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary"
               >
                 <i class="mdi mdi-memory text-xl" />
               </span>
@@ -130,7 +95,7 @@
           <div
             v-if="phpCacheExpanded"
             id="php-cache-panel"
-            class="space-y-4 border-t border-gray-20 px-5 pb-5 pt-4"
+            class="space-y-4 border-t border-gray-25 px-5 pb-5 pt-4"
           >
             <div class="flex flex-wrap items-center justify-end gap-3">
               <BaseCheckbox
@@ -148,17 +113,26 @@
             </div>
 
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div class="rounded-2xl border border-gray-20 bg-white p-5 shadow-sm">
+              <div class="rounded-lg border border-gray-25 bg-white p-5 shadow-sm">
                 <div class="mb-4 flex items-start justify-between gap-3">
                   <div class="flex items-center gap-3">
                     <span
-                      class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-support-1 text-primary"
+                      class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-support-1 text-primary"
                     >
                       <i class="mdi mdi-memory text-xl" />
                     </span>
                     <div>
                       <h3 class="text-body-1 font-semibold text-gray-90">OPcache</h3>
-                      <p class="text-caption text-gray-50">
+                      <Skeleton
+                        v-if="cacheLoading && !cacheData"
+                        class="mt-1"
+                        height="0.75rem"
+                        width="5rem"
+                      />
+                      <p
+                        v-else
+                        class="text-caption text-gray-50"
+                      >
                         {{ cacheStatusLabel(cacheData?.opcache) }}
                       </p>
                     </div>
@@ -175,9 +149,32 @@
                 </div>
                 <div
                   v-if="cacheLoading && !cacheData"
-                  class="text-caption text-gray-50"
+                  aria-busy="true"
                 >
-                  {{ t("Loading") }}...
+                  <div class="mb-4">
+                    <div class="mb-1 flex items-center justify-between">
+                      <Skeleton
+                        height="1rem"
+                        width="9rem"
+                      />
+                      <Skeleton
+                        height="1rem"
+                        width="8rem"
+                      />
+                    </div>
+                    <Skeleton
+                      border-radius="9999px"
+                      height="0.75rem"
+                    />
+                  </div>
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Skeleton
+                      v-for="i in 16"
+                      :key="`opcache-skeleton-${i}`"
+                      border-radius="0.5rem"
+                      height="3.875rem"
+                    />
+                  </div>
                 </div>
                 <template v-else-if="cacheData?.opcache?.enabled">
                   <div
@@ -185,7 +182,7 @@
                     class="mb-4"
                   >
                     <div class="mb-1 flex items-center justify-between gap-2 text-caption">
-                      <span class="font-semibold text-gray-70">
+                      <span class="font-semibold text-gray-90">
                         {{ t("Memory used") }}
                       </span>
                       <span class="font-mono text-gray-90">
@@ -196,7 +193,7 @@
                       </span>
                     </div>
                     <div
-                      class="h-3 w-full overflow-hidden rounded-full bg-gray-20"
+                      class="h-3 w-full overflow-hidden rounded-full bg-gray-25"
                       role="progressbar"
                       :aria-valuenow="opcacheMemoryBar.percent"
                       aria-valuemin="0"
@@ -223,7 +220,7 @@
                     <div
                       v-for="metric in opcacheMetrics"
                       :key="metric.label"
-                      class="rounded-xl border border-gray-20 bg-support-2 p-3"
+                      class="rounded-lg border border-gray-25 bg-support-2 p-3"
                     >
                       <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
                         {{ metric.label }}
@@ -246,17 +243,26 @@
                 </p>
               </div>
 
-              <div class="rounded-2xl border border-gray-20 bg-white p-5 shadow-sm">
+              <div class="rounded-lg border border-gray-25 bg-white p-5 shadow-sm">
                 <div class="mb-4 flex items-start justify-between gap-3">
                   <div class="flex items-center gap-3">
                     <span
-                      class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-support-1 text-primary"
+                      class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-support-1 text-primary"
                     >
                       <i class="mdi mdi-database-outline text-xl" />
                     </span>
                     <div>
                       <h3 class="text-body-1 font-semibold text-gray-90">APCu</h3>
-                      <p class="text-caption text-gray-50">
+                      <Skeleton
+                        v-if="cacheLoading && !cacheData"
+                        class="mt-1"
+                        height="0.75rem"
+                        width="5rem"
+                      />
+                      <p
+                        v-else
+                        class="text-caption text-gray-50"
+                      >
                         {{ cacheStatusLabel(cacheData?.apcu) }}
                       </p>
                     </div>
@@ -273,9 +279,32 @@
                 </div>
                 <div
                   v-if="cacheLoading && !cacheData"
-                  class="text-caption text-gray-50"
+                  aria-busy="true"
                 >
-                  {{ t("Loading") }}...
+                  <div class="mb-4">
+                    <div class="mb-1 flex items-center justify-between">
+                      <Skeleton
+                        height="1rem"
+                        width="9rem"
+                      />
+                      <Skeleton
+                        height="1rem"
+                        width="8rem"
+                      />
+                    </div>
+                    <Skeleton
+                      border-radius="9999px"
+                      height="0.75rem"
+                    />
+                  </div>
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Skeleton
+                      v-for="i in 12"
+                      :key="`apcu-skeleton-${i}`"
+                      border-radius="0.5rem"
+                      height="3.875rem"
+                    />
+                  </div>
                 </div>
                 <template v-else-if="cacheData?.apcu?.enabled">
                   <div
@@ -283,7 +312,7 @@
                     class="mb-4"
                   >
                     <div class="mb-1 flex items-center justify-between gap-2 text-caption">
-                      <span class="font-semibold text-gray-70">
+                      <span class="font-semibold text-gray-90">
                         {{ t("Memory used") }}
                       </span>
                       <span class="font-mono text-gray-90">
@@ -294,7 +323,7 @@
                       </span>
                     </div>
                     <div
-                      class="h-3 w-full overflow-hidden rounded-full bg-gray-20"
+                      class="h-3 w-full overflow-hidden rounded-full bg-gray-25"
                       role="progressbar"
                       :aria-valuenow="apcuMemoryBar.percent"
                       aria-valuemin="0"
@@ -321,7 +350,7 @@
                     <div
                       v-for="metric in apcuMetrics"
                       :key="metric.label"
-                      class="rounded-xl border border-gray-20 bg-support-2 p-3"
+                      class="rounded-lg border border-gray-25 bg-support-2 p-3"
                     >
                       <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
                         {{ metric.label }}
@@ -352,19 +381,19 @@
         v-if="currentSection === 'database'"
         class="space-y-4"
       >
-        <div class="rounded-2xl border border-gray-20 bg-white shadow-sm">
+        <div class="rounded-lg border border-gray-25 bg-white shadow-sm">
           <button
             id="database-load-toggle"
             type="button"
             name="database-load-toggle"
-            class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-start transition hover:bg-support-2"
+            class="flex w-full items-center justify-between gap-3 rounded-lg px-5 py-4 text-start transition hover:bg-support-2"
             :aria-expanded="dbExpanded ? 'true' : 'false'"
             aria-controls="database-load-panel"
             @click="toggleDbLoad"
           >
             <div class="flex min-w-0 items-center gap-3">
               <span
-                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-support-1 text-primary"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary"
               >
                 <i class="mdi mdi-chart-line text-xl" />
               </span>
@@ -390,7 +419,7 @@
           <div
             v-if="dbExpanded"
             id="database-load-panel"
-            class="space-y-4 border-t border-gray-20 px-5 pb-5 pt-4"
+            class="space-y-4 border-t border-gray-25 px-5 pb-5 pt-4"
           >
             <div class="flex flex-wrap items-center justify-end gap-3">
               <BaseCheckbox
@@ -418,9 +447,53 @@
 
             <div
               v-if="dbLoading && !dbData"
-              class="text-caption text-gray-50"
+              aria-busy="true"
+              class="space-y-4"
             >
-              {{ t("Loading") }}...
+              <div class="mb-2">
+                <div class="mb-1 flex items-center justify-between">
+                  <Skeleton
+                    height="1rem"
+                    width="9rem"
+                  />
+                  <Skeleton
+                    height="1rem"
+                    width="8rem"
+                  />
+                </div>
+                <Skeleton
+                  border-radius="9999px"
+                  height="0.75rem"
+                />
+              </div>
+              <div class="mb-2">
+                <div class="mb-1 flex items-center justify-between">
+                  <Skeleton
+                    height="1rem"
+                    width="9rem"
+                  />
+                  <Skeleton
+                    height="1rem"
+                    width="8rem"
+                  />
+                </div>
+                <Skeleton
+                  border-radius="9999px"
+                  height="0.75rem"
+                />
+              </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Skeleton
+                  v-for="i in 17"
+                  :key="`db-skeleton-${i}`"
+                  border-radius="0.5rem"
+                  height="3.875rem"
+                />
+              </div>
+              <Skeleton
+                border-radius="0.5rem"
+                height="3.75rem"
+              />
             </div>
             <template v-else-if="dbData?.server?.available">
               <div
@@ -428,7 +501,7 @@
                 class="mb-2"
               >
                 <div class="mb-1 flex items-center justify-between gap-2 text-caption">
-                  <span class="font-semibold text-gray-70">
+                  <span class="font-semibold text-gray-90">
                     {{ t("Threads connected") }}
                   </span>
                   <span class="font-mono text-gray-90">
@@ -439,7 +512,7 @@
                   </span>
                 </div>
                 <div
-                  class="h-3 w-full overflow-hidden rounded-full bg-gray-20"
+                  class="h-3 w-full overflow-hidden rounded-full bg-gray-25"
                   role="progressbar"
                   :aria-valuenow="dbConnectionBar.percent"
                   aria-valuemin="0"
@@ -458,7 +531,7 @@
                 class="mb-2"
               >
                 <div class="mb-1 flex items-center justify-between gap-2 text-caption">
-                  <span class="font-semibold text-gray-70">
+                  <span class="font-semibold text-gray-90">
                     {{ t("Temporary tables on disk") }}
                   </span>
                   <span class="font-mono text-gray-90">
@@ -469,7 +542,7 @@
                   </span>
                 </div>
                 <div
-                  class="h-3 w-full overflow-hidden rounded-full bg-gray-20"
+                  class="h-3 w-full overflow-hidden rounded-full bg-gray-25"
                   role="progressbar"
                   :aria-valuenow="dbTmpDiskBar.percent"
                   aria-valuemin="0"
@@ -490,7 +563,7 @@
                 <div
                   v-for="metric in dbMetrics"
                   :key="metric.label"
-                  class="rounded-xl border border-gray-20 bg-support-2 p-3"
+                  class="rounded-lg border border-gray-25 bg-support-2 p-3"
                 >
                   <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
                     {{ metric.label }}
@@ -509,7 +582,7 @@
 
               <div
                 v-if="dbData.server.queryCache?.available && dbQueryCacheMetrics.length"
-                class="rounded-2xl border border-gray-20 bg-white p-4 shadow-sm"
+                class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm"
               >
                 <h3 class="mb-3 text-body-1 font-semibold text-gray-90">
                   {{ t("Query cache") }}
@@ -518,7 +591,7 @@
                   <div
                     v-for="metric in dbQueryCacheMetrics"
                     :key="metric.label"
-                    class="rounded-xl border border-gray-20 bg-support-2 p-3"
+                    class="rounded-lg border border-gray-25 bg-support-2 p-3"
                   >
                     <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
                       {{ metric.label }}
@@ -528,20 +601,6 @@
                     </dd>
                   </div>
                 </dl>
-              </div>
-
-              <div
-                v-if="dbPrivilegeNote"
-                class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800"
-              >
-                <p class="font-semibold">{{ t("Privilege scope") }}: {{ dbPrivilegeNote.scopeLabel }}</p>
-                <p
-                  v-if="dbPrivilegeNote.unavailableList"
-                  class="mt-1 text-caption"
-                >
-                  {{ t("Not measurable with the current database user") }}:
-                  {{ dbPrivilegeNote.unavailableList }}
-                </p>
               </div>
             </template>
             <p
@@ -558,19 +617,19 @@
         v-if="currentSection === 'webserver'"
         class="space-y-4"
       >
-        <div class="rounded-2xl border border-gray-20 bg-white shadow-sm">
+        <div class="rounded-lg border border-gray-25 bg-white shadow-sm">
           <button
             id="webserver-load-toggle"
             type="button"
             name="webserver-load-toggle"
-            class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-start transition hover:bg-support-2"
+            class="flex w-full items-center justify-between gap-3 rounded-lg px-5 py-4 text-start transition hover:bg-support-2"
             :aria-expanded="wsExpanded ? 'true' : 'false'"
             aria-controls="webserver-load-panel"
             @click="toggleWsLoad"
           >
             <div class="flex min-w-0 items-center gap-3">
               <span
-                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-support-1 text-primary"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary"
               >
                 <i class="mdi mdi-chart-timeline-variant text-xl" />
               </span>
@@ -596,7 +655,7 @@
           <div
             v-if="wsExpanded"
             id="webserver-load-panel"
-            class="space-y-4 border-t border-gray-20 px-5 pb-5 pt-4"
+            class="space-y-4 border-t border-gray-25 px-5 pb-5 pt-4"
           >
             <div class="flex flex-wrap items-center justify-end gap-3">
               <BaseCheckbox
@@ -628,7 +687,11 @@
               />
             </div>
 
-            <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+            <Message
+              :closable="false"
+              icon="mdi mdi-information"
+              severity="info"
+            >
               <p class="font-semibold">
                 {{ t("Requires a local web server status module") }}
               </p>
@@ -660,13 +723,41 @@
                 <span class="font-semibold">{{ t("Detected") }}:</span>
                 {{ wsData?.software || wsDetectedLabel }}
               </p>
-            </div>
+            </Message>
 
             <div
               v-if="wsLoading && !wsData"
-              class="text-caption text-gray-50"
+              aria-busy="true"
+              class="space-y-4"
             >
-              {{ t("Loading") }}...
+              <div class="mb-2">
+                <div class="mb-1 flex items-center justify-between">
+                  <Skeleton
+                    height="1rem"
+                    width="9rem"
+                  />
+                  <Skeleton
+                    height="1rem"
+                    width="8rem"
+                  />
+                </div>
+                <Skeleton
+                  border-radius="9999px"
+                  height="0.75rem"
+                />
+              </div>
+              <Skeleton
+                height="1rem"
+                width="16rem"
+              />
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Skeleton
+                  v-for="i in 21"
+                  :key="`ws-skeleton-${i}`"
+                  border-radius="0.5rem"
+                  height="3.875rem"
+                />
+              </div>
             </div>
             <template v-else-if="wsData?.status?.available">
               <div
@@ -674,7 +765,7 @@
                 class="mb-2"
               >
                 <div class="mb-1 flex items-center justify-between gap-2 text-caption">
-                  <span class="font-semibold text-gray-70">
+                  <span class="font-semibold text-gray-90">
                     {{ wsBusyBar.label }}
                   </span>
                   <span class="font-mono text-gray-90">
@@ -685,7 +776,7 @@
                   </span>
                 </div>
                 <div
-                  class="h-3 w-full overflow-hidden rounded-full bg-gray-20"
+                  class="h-3 w-full overflow-hidden rounded-full bg-gray-25"
                   role="progressbar"
                   :aria-valuenow="wsBusyBar.percent"
                   aria-valuemin="0"
@@ -714,7 +805,7 @@
                 <div
                   v-for="metric in wsMetrics"
                   :key="metric.label"
-                  class="rounded-xl border border-gray-20 bg-support-2 p-3"
+                  class="rounded-lg border border-gray-25 bg-support-2 p-3"
                 >
                   <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
                     {{ metric.label }}
@@ -759,15 +850,15 @@
         />
         <Column :header="t('Setting')">
           <template #body="{ data }">
-            <a
+            <BaseAppLink
               v-if="data.url"
-              :href="data.url"
+              :url="data.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-primary hover:underline"
+              class="table-link"
             >
               {{ data.title }}
-            </a>
+            </BaseAppLink>
             <span v-else>{{ data.title }}</span>
           </template>
         </Column>
@@ -869,25 +960,61 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import { useRoute, useRouter } from "vue-router"
+import { useRoute } from "vue-router"
+import Message from "primevue/message"
+import Skeleton from "primevue/skeleton"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseRouteTabs from "../../components/basecomponents/BaseRouteTabs.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import baseService from "../../services/baseService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
 const route = useRoute()
-const router = useRouter()
 const { showErrorNotification } = useNotification()
 
-const sections = ref([])
-const currentSection = ref("chamilo")
+/**
+ * Loading layout of each section, measured on the loaded page at 1440px: column widths (% of the table),
+ * rows on the first page and their average height (px). Keeps the skeleton in the shape of what replaces it.
+ */
+const SECTION_SKELETONS = {
+  chamilo: { panel: false, columns: [7, 7, 25, 7, 9, 45], rows: 7, rowHeight: 48 },
+  php: { panel: true, columns: [7, 9, 16, 7, 9, 52], rows: 20, rowHeight: 52.4 },
+  database: { panel: true, columns: [12, 14, 20, 16, 15, 23], rows: 4, rowHeight: 45 },
+  webserver: { panel: true, columns: [7, 7, 26, 27, 9, 24], rows: 9, rowHeight: 60.4 },
+  paths: { panel: false, columns: [65, 35], rows: 20, rowHeight: 34 },
+  courses_space: { panel: false, columns: [4, 14, 27, 29, 6, 20], rows: 2, rowHeight: 49 },
+}
+
+/**
+ * The fixed sections of the page, so the tabs and the description render before the data does. The server accepts
+ * the same keys (SystemStatusController::SECTIONS) and falls back to "chamilo" for any other.
+ */
+const SECTIONS = [
+  { key: "chamilo", label: "Chamilo", info: "State of Chamilo requirements", icon: "mdi-cog-outline" },
+  { key: "php", label: "PHP", info: "State of PHP settings on the server", icon: "mdi-language-php" },
+  { key: "database", label: "Database", info: "Database server configuration and metadata", icon: "mdi-database" },
+  { key: "webserver", label: "Web server", info: "Information about your webserver configuration", icon: "mdi-server" },
+  {
+    key: "paths",
+    label: "Paths",
+    info: "api_get_path() constants resolved on this portal",
+    icon: "mdi-folder-outline",
+  },
+  {
+    key: "courses_space",
+    label: "Courses space",
+    info: "Disk usage per course vs disk quota",
+    icon: "mdi-folder-cog-outline",
+  },
+]
+
 const rowType = ref("generic")
 const rows = ref([])
 const isLoading = ref(true)
-const errorMessage = ref("")
 
 const cacheData = ref(null)
 const cacheFetchedAt = ref(null)
@@ -915,11 +1042,27 @@ const wsAutoRefresh = ref(false)
 const wsExpanded = ref(false)
 let wsRefreshTimer = null
 
-const activeSectionInfo = computed(() => {
-  const match = sections.value.find((s) => s.key === currentSection.value)
+/** Section in the URL, with the same "chamilo" fallback the server applies to an unknown key. */
+const currentSection = computed(() => {
+  const key = route.query.section
 
-  return match?.info ? t(match.info) : ""
+  return SECTIONS.some((s) => s.key === key) ? key : "chamilo"
 })
+
+/** One route tab per section; the section lives in the query, so tabs keep the URL shareable. */
+const sectionTabs = computed(() =>
+  SECTIONS.map((section) => ({
+    title: t(section.label),
+    icon: section.icon,
+    to: { name: "AdminSystemStatus", query: { section: section.key } },
+  })),
+)
+
+const selectedTabIndex = computed(() => SECTIONS.findIndex((s) => s.key === currentSection.value))
+
+const sectionSkeleton = computed(() => SECTION_SKELETONS[currentSection.value])
+
+const activeSectionInfo = computed(() => t(SECTIONS[selectedTabIndex.value].info))
 
 const opcacheMemoryBar = computed(() => {
   const o = cacheData.value?.opcache
@@ -1390,32 +1533,6 @@ const dbQueryCacheMetrics = computed(() => {
   ]
 })
 
-const dbPrivilegeNote = computed(() => {
-  const p = dbData.value?.privileges
-  if (!p) {
-    return null
-  }
-
-  let scopeLabel = t("Unknown")
-  if (false !== p.resolved) {
-    scopeLabel = p.hasGlobalPrivileges ? t("Global") : t("Database")
-  }
-
-  const unavailableList = (p.unavailable || [])
-    .map((item) => {
-      const capability = item?.capability
-      if (!capability) {
-        return null
-      }
-      // Technical identifiers: t() returns the key when no translation exists.
-      return t(capability)
-    })
-    .filter(Boolean)
-    .join(", ")
-
-  return { scopeLabel, unavailableList }
-})
-
 function statusIconClass(status) {
   switch (status) {
     case "ok":
@@ -1431,10 +1548,7 @@ function statusIconClass(status) {
 }
 
 function cacheStatusLabel(block) {
-  if (!block) {
-    return t("Loading") + "..."
-  }
-  if (!block.available) {
+  if (!block?.available) {
     return t("Not available")
   }
 
@@ -1604,14 +1718,6 @@ function formatMillis(seconds) {
   return `${(Number(seconds) * 1000).toFixed(1)} ms`
 }
 
-function selectSection(key) {
-  if (key === currentSection.value) {
-    return
-  }
-
-  router.push({ name: "AdminSystemStatus", query: { section: key } })
-}
-
 function stopCacheAutoRefresh() {
   if (cacheRefreshTimer !== null) {
     clearInterval(cacheRefreshTimer)
@@ -1697,7 +1803,6 @@ async function loadDbData({ silent = false } = {}) {
         data?.server && typeof data.server === "object"
           ? data.server
           : { available: false, reason: "status_unavailable" },
-      privileges: data?.privileges && typeof data.privileges === "object" ? data.privileges : null,
     }
     if (dbData.value?.server?.available && safe.server?.available) {
       dbPrevSample.value = dbData.value
@@ -1711,7 +1816,6 @@ async function loadDbData({ silent = false } = {}) {
     dbData.value = {
       fetchedAt: new Date().toISOString(),
       server: { available: false, reason: "status_unavailable" },
-      privileges: null,
     }
     if (!silent) {
       showErrorNotification(e)
@@ -1801,7 +1905,6 @@ async function toggleWsLoad() {
 
 async function loadSection(sectionKey) {
   isLoading.value = true
-  errorMessage.value = ""
   stopCacheAutoRefresh()
   stopDbAutoRefresh()
   stopWsAutoRefresh()
@@ -1821,8 +1924,6 @@ async function loadSection(sectionKey) {
       section: sectionKey || "chamilo",
     })
 
-    sections.value = data.sections || []
-    currentSection.value = data.currentSection || "chamilo"
     rowType.value = data.rowType || "generic"
     rows.value = data.rows || []
 
@@ -1841,7 +1942,6 @@ async function loadSection(sectionKey) {
       wsPrevSample.value = null
     }
   } catch (e) {
-    errorMessage.value = t("An unexpected error occurred.")
     showErrorNotification(e)
   } finally {
     isLoading.value = false

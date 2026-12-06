@@ -1268,6 +1268,9 @@ msgstr "Exercise end button"
 msgid "Hide question title"
 msgstr "Hide question title"
 
+msgid "Hide question type"
+msgstr "Hide question type"
+
 msgid "Question selection type"
 msgstr "Question selection type"
 
@@ -1387,6 +1390,9 @@ msgstr "Month view"
 
 msgid "Weekly"
 msgstr "Weekly"
+
+msgid "At once"
+msgstr "At once"
 
 msgid "Daily"
 msgstr "Daily"
@@ -3679,6 +3685,9 @@ msgstr "Uncompress zip"
 
 msgid "Export as SCORM"
 msgstr "Export as SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Export as SCORM (offline)"
 
 msgid "All day"
 msgstr "All day"
@@ -14381,6 +14390,9 @@ msgstr "Your server must provide the following libraries to enable all features 
 msgid "PHP version"
 msgstr "PHP version"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (how PHP is run by the web server)"
+
 msgid "Support"
 msgstr "Support"
 
@@ -20596,6 +20608,9 @@ msgstr "Check your e-mail and follow the instructions."
 
 msgid "Link expired, please try again."
 msgstr "Link expired, please try again."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "This link has expired. Please use the link in the most recent notification email."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instructions for the password change procedure"
@@ -30122,6 +30137,12 @@ msgstr "Send access details to user by email"
 msgid "Course sent to"
 msgstr "Course sent to"
 
+msgid "Resend invitation"
+msgstr "Resend invitation"
+
+msgid "Invitation resent to"
+msgstr "Invitation resent to"
+
 msgid "An error occurred while sending the course."
 msgstr "An error occurred while sending the course."
 
@@ -39121,12 +39142,6 @@ msgstr "Threads connected"
 msgid "Temporary tables on disk"
 msgstr "Temporary tables on disk"
 
-msgid "Privilege scope"
-msgstr "Privilege scope"
-
-msgid "Not measurable with the current database user"
-msgstr "Not measurable with the current database user"
-
 msgid "Uptime"
 msgstr "Uptime"
 
@@ -41563,8 +41578,29 @@ msgstr "User extra field key to use when searching and naming sessions from /adm
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON configuration for search prefilter fields."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
+msgid "Fill in the migration history"
+msgstr "Fill in the migration history"
+
+msgid "Fill in the history"
+msgstr "Fill in the history"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Your database structure already includes the changes of %s migrations."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "The changes of %s newer migrations are not applied yet."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "After this action, the update applies only the %s pending migrations."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "After this action, your platform is up to date, and future updates work normally."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrations recorded. Your platform can now be updated normally."
@@ -41572,11 +41608,23 @@ msgstr "%s migrations recorded. Your platform can now be updated normally."
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrations recorded, and %s are still pending. Run the update to execute them."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "No migration history: click to fix (or updates might break)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migration history is empty: fill in the missing records"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migration history is inconsistent: %s. Review it before you run the update"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrations older than the last executed one are not recorded"
+
+msgid "%s records match no migration of this version"
+msgstr "%s records match no migration of this version"
 
 msgid "Migration history is recorded"
 msgstr "Migration history is recorded"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrations pending: execute them from the command line"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s is present in the project root: delete it to close the upgrade endpoints"
@@ -41950,6 +41998,2703 @@ msgstr "No payments yet"
 
 msgid "Cancel service"
 msgstr "Cancel service"
+
+msgid "Official transcript"
+msgstr "Official transcript"
+
+msgid "Unofficial transcript"
+msgstr "Unofficial transcript"
+
+msgid "Student name"
+msgstr "Student name"
+
+msgid "Student number"
+msgstr "Student number"
+
+msgid "Program title"
+msgstr "Program title"
+
+msgid "Required hours"
+msgstr "Required hours"
+
+msgid "Completion date"
+msgstr "Completion date"
+
+msgid "Hours completed"
+msgstr "Hours completed"
+
+msgid "Final grade"
+msgstr "Final grade"
+
+msgid "Grade"
+msgstr "Grade"
+
+msgid "No completed course yet."
+msgstr "No completed course yet."
+
+msgid "Grading scale"
+msgstr "Grading scale"
+
+msgid "Signature of school official"
+msgstr "Signature of school official"
+
+msgid "School official"
+msgstr "School official"
+
+msgid "Official's title"
+msgstr "Official's title"
+
+msgid "Verify this transcript at"
+msgstr "Verify this transcript at"
+
+msgid "Verification code"
+msgstr "Verification code"
+
+msgid "This unofficial transcript is not signed. Ask an administrator for an official transcript."
+msgstr "This unofficial transcript is not signed. Ask an administrator for an official transcript."
+
+msgid "Transcript verification"
+msgstr "Transcript verification"
+
+msgid "Check that this official transcript was issued and signed by the institution, has not been altered and is not revoked."
+msgstr "Check that this official transcript was issued and signed by the institution, has not been altered and is not revoked."
+
+msgid "Valid"
+msgstr "Valid"
+
+msgid "Invalid signature"
+msgstr "Invalid signature"
+
+msgid "Transcript not found"
+msgstr "Transcript not found"
+
+msgid "The signature of the institution is valid and this transcript has not been revoked."
+msgstr "The signature of the institution is valid and this transcript has not been revoked."
+
+msgid "This transcript cannot be verified as valid. Its details are not displayed."
+msgstr "This transcript cannot be verified as valid. Its details are not displayed."
+
+msgid "Transcript details"
+msgstr "Transcript details"
+
+msgid "Institution"
+msgstr "Institution"
+
+msgid "Issued on"
+msgstr "Issued on"
+
+msgid "Download verification JSON"
+msgstr "Download verification JSON"
+
+msgid "Transcript"
+msgstr "Transcript"
+
+msgid "My confidential reports"
+msgstr "My confidential reports"
+
+msgid "My transcript"
+msgstr "My transcript"
+
+msgid "Confidential investigations"
+msgstr "Confidential investigations"
+
+msgid "Floor plan"
+msgstr "Floor plan"
+
+msgid "Click a highlighted room to select it"
+msgstr "Click a highlighted room to select it"
+
+msgid "Select room"
+msgstr "Select room"
+
+msgid "Room on floor plan"
+msgstr "Room on floor plan"
+
+msgid "Select a branch first"
+msgstr "Select a branch first"
+
+msgid "The branch has no attached floor plan"
+msgstr "The branch has no attached floor plan"
+
+msgid "Use the polygon tool to outline the room; use Edit to move corners"
+msgstr "Use the polygon tool to outline the room; use Edit to move corners"
+
+msgid "Save room area"
+msgstr "Save room area"
+
+msgid "Clear room area"
+msgstr "Clear room area"
+
+msgid "Save the room form to persist the area"
+msgstr "Save the room form to persist the area"
+
+msgid "Floor plan unavailable"
+msgstr "Floor plan unavailable"
+
+msgid "Room map points must be within the floor plan"
+msgstr "Room map points must be within the floor plan"
+
+msgid "Are you sure you want to clear the room area?"
+msgstr "Are you sure you want to clear the room area?"
+
+msgid "View room on floor plan"
+msgstr "View room on floor plan"
+
+msgid "No floor plan available"
+msgstr "No floor plan available"
+
+msgid "This is an assignment by groups"
+msgstr "This is an assignment by groups"
+
+msgid "Upload a PNG, JPEG or safe static SVG floor plan, or select an existing image from Documents."
+msgstr "Upload a PNG, JPEG or safe static SVG floor plan, or select an existing image from Documents."
+
+msgid "Upload floor plan"
+msgstr "Upload floor plan"
+
+msgid "PNG, JPEG or static SVG, maximum 10 MB"
+msgstr "PNG, JPEG or static SVG, maximum 10 MB"
+
+msgid "Search images by name"
+msgstr "Search images by name"
+
+msgid "Image name"
+msgstr "Image name"
+
+msgid "Select an image"
+msgstr "Select an image"
+
+msgid "Change floor plan"
+msgstr "Change floor plan"
+
+msgid "Attach floor plan"
+msgstr "Attach floor plan"
+
+msgid "No matching images found in Documents."
+msgstr "No matching images found in Documents."
+
+msgid "Current floor plan"
+msgstr "Current floor plan"
+
+msgid "Floor plan changes are saved automatically."
+msgstr "Floor plan changes are saved automatically."
+
+msgid "Remove floor plan"
+msgstr "Remove floor plan"
+
+msgid "Cannot load images"
+msgstr "Cannot load images"
+
+msgid "Floor plan saved"
+msgstr "Floor plan saved"
+
+msgid "Cannot attach floor plan"
+msgstr "Cannot attach floor plan"
+
+msgid "Only PNG/JPEG and safe static SVG images up to 10MB are supported."
+msgstr "Only PNG/JPEG and safe static SVG images up to 10MB are supported."
+
+msgid "Cannot upload floor plan"
+msgstr "Cannot upload floor plan"
+
+msgid "Are you sure you want to remove the floor plan?"
+msgstr "Are you sure you want to remove the floor plan?"
+
+msgid "Floor plan removed"
+msgstr "Floor plan removed"
+
+msgid "Cannot remove floor plan"
+msgstr "Cannot remove floor plan"
+
+msgid "Support bot"
+msgstr "Support bot"
+
+msgid "Connected"
+msgstr "Connected"
+
+msgid "Not connected"
+msgstr "Not connected"
+
+msgid "View ticket"
+msgstr "View ticket"
+
+msgid "Start a new conversation"
+msgstr "Start a new conversation"
+
+msgid "Video call"
+msgstr "Video call"
+
+msgid "Incoming video call"
+msgstr "Incoming video call"
+
+msgid "Decline"
+msgstr "Decline"
+
+msgid "Mute microphone"
+msgstr "Mute microphone"
+
+msgid "Unmute microphone"
+msgstr "Unmute microphone"
+
+msgid "Turn camera off"
+msgstr "Turn camera off"
+
+msgid "Turn camera on"
+msgstr "Turn camera on"
+
+msgid "Hang up"
+msgstr "Hang up"
+
+msgid "Calling..."
+msgstr "Calling..."
+
+msgid "Connecting..."
+msgstr "Connecting..."
+
+msgid "Your contact is busy."
+msgstr "Your contact is busy."
+
+msgid "Your contact did not answer the call."
+msgstr "Your contact did not answer the call."
+
+msgid "Your contact could not access the camera or microphone."
+msgstr "Your contact could not access the camera or microphone."
+
+msgid "Your contact could not prepare the video call."
+msgstr "Your contact could not prepare the video call."
+
+msgid "Your contact refused the call."
+msgstr "Your contact refused the call."
+
+msgid "The call timed out."
+msgstr "The call timed out."
+
+msgid "Your contact cancelled the call."
+msgstr "Your contact cancelled the call."
+
+msgid "The video connection was lost."
+msgstr "The video connection was lost."
+
+msgid "Your contact could not establish the video connection."
+msgstr "Your contact could not establish the video connection."
+
+msgid "Your contact could not complete the video call setup."
+msgstr "Your contact could not complete the video call setup."
+
+msgid "Your contact hung up."
+msgstr "Your contact hung up."
+
+msgid "Video call could not be started"
+msgstr "Video call could not be started"
+
+msgid "Camera or microphone permission was denied."
+msgstr "Camera or microphone permission was denied."
+
+msgid "No camera or microphone was found."
+msgstr "No camera or microphone was found."
+
+msgid "Camera or microphone is already in use or unavailable."
+msgstr "Camera or microphone is already in use or unavailable."
+
+msgid "The camera or microphone does not support the required settings."
+msgstr "The camera or microphone does not support the required settings."
+
+msgid "Camera or microphone access could not be obtained."
+msgstr "Camera or microphone access could not be obtained."
+
+msgid "The video call could not be prepared."
+msgstr "The video call could not be prepared."
+
+msgid "The video call request could not be sent."
+msgstr "The video call request could not be sent."
+
+msgid "The incoming video call could not be processed."
+msgstr "The incoming video call could not be processed."
+
+msgid "The video call answer could not be prepared."
+msgstr "The video call answer could not be prepared."
+
+msgid "The video call answer could not be sent."
+msgstr "The video call answer could not be sent."
+
+msgid "The video call answer could not be processed."
+msgstr "The video call answer could not be processed."
+
+msgid "The video connection failed"
+msgstr "The video connection failed"
+
+msgid "The video connection could not be established."
+msgstr "The video connection could not be established."
+
+msgid "No answer was received."
+msgstr "No answer was received."
+
+msgid "You refused the call."
+msgstr "You refused the call."
+
+msgid "You cancelled the call."
+msgstr "You cancelled the call."
+
+msgid "You hung up."
+msgstr "You hung up."
+
+msgid "You missed the call."
+msgstr "You missed the call."
+
+msgid "Support bot is currently unavailable."
+msgstr "Support bot is currently unavailable."
+
+msgid "A support ticket has been created."
+msgstr "A support ticket has been created."
+
+msgid "Conversation ended."
+msgstr "Conversation ended."
+
+msgid "The support bot could not continue this conversation. Please try again."
+msgstr "The support bot could not continue this conversation. Please try again."
+
+msgid "Add your first term glossary to this course"
+msgstr "Add your first term glossary to this course"
+
+msgid "Are you sure you want to delete this survey template?"
+msgstr "Are you sure you want to delete this survey template?"
+
+msgid "The survey template has been deleted."
+msgstr "The survey template has been deleted."
+
+msgid "Please select a course."
+msgstr "Please select a course."
+
+msgid "Please select a session for this course."
+msgstr "Please select a session for this course."
+
+msgid "The survey has been created from the template."
+msgstr "The survey has been created from the template."
+
+msgid "Survey templates"
+msgstr "Survey templates"
+
+msgid "Create reusable survey templates for teachers and assign them directly to a course or session."
+msgstr "Create reusable survey templates for teachers and assign them directly to a course or session."
+
+msgid "Subtitle"
+msgstr "Subtitle"
+
+msgid "Assign to course"
+msgstr "Assign to course"
+
+msgid "Assign template to course"
+msgstr "Assign template to course"
+
+msgid "Leave the session empty to create the survey directly in the course."
+msgstr "Leave the session empty to create the survey directly in the course."
+
+msgid "This course is available through a session on this portal, so a session is required."
+msgstr "This course is available through a session on this portal, so a session is required."
+
+msgid "Survey template questions"
+msgstr "Survey template questions"
+
+msgid "Back to survey templates"
+msgstr "Back to survey templates"
+
+msgid "Could not load survey template"
+msgstr "Could not load survey template"
+
+msgid "Could not load survey template questions"
+msgstr "Could not load survey template questions"
+
+msgid "Could not save survey template question"
+msgstr "Could not save survey template question"
+
+msgid "Could not delete survey template question"
+msgstr "Could not delete survey template question"
+
+msgid "Could not move survey template question"
+msgstr "Could not move survey template question"
+
+msgid "Could not copy survey template question"
+msgstr "Could not copy survey template question"
+
+msgid "The survey template has been saved."
+msgstr "The survey template has been saved."
+
+msgid "Edit survey template"
+msgstr "Edit survey template"
+
+msgid "Create survey template"
+msgstr "Create survey template"
+
+msgid "The survey template title is required."
+msgstr "The survey template title is required."
+
+msgid "Visible as template"
+msgstr "Visible as template"
+
+msgid "Create satisfaction survey"
+msgstr "Create satisfaction survey"
+
+msgid "Training satisfaction survey"
+msgstr "Training satisfaction survey"
+
+msgid "Could not create satisfaction survey"
+msgstr "Could not create satisfaction survey"
+
+msgid "Use template"
+msgstr "Use template"
+
+msgid "Create this survey from a reusable template prepared by an administrator."
+msgstr "Create this survey from a reusable template prepared by an administrator."
+
+msgid "Results hidden from teacher/tutor"
+msgstr "Results hidden from teacher/tutor"
+
+msgid "Teachers and tutors can still see response counts and send reminders, but cannot open or export the survey results."
+msgstr "Teachers and tutors can still see response counts and send reminders, but cannot open or export the survey results."
+
+msgid "Template applied. Review the survey settings and save to create it."
+msgstr "Template applied. Review the survey settings and save to create it."
+
+msgid "Survey results are hidden from teachers and tutors."
+msgstr "Survey results are hidden from teachers and tutors."
+
+msgid "You can still use the invitations page to see response counts and send reminders."
+msgstr "You can still use the invitations page to see response counts and send reminders."
+
+msgid "Payment method"
+msgstr "Payment method"
+
+msgid "Preview mode"
+msgstr "Preview mode"
+
+msgid "Progress and score are not saved in preview mode."
+msgstr "Progress and score are not saved in preview mode."
+
+msgid "This link cannot be displayed inside the learning path."
+msgstr "This link cannot be displayed inside the learning path."
+
+msgid "Open it in a new tab to view the page."
+msgstr "Open it in a new tab to view the page."
+
+msgid "Report a problem with this question"
+msgstr "Report a problem with this question"
+
+msgid "Your report was sent to the teacher."
+msgstr "Your report was sent to the teacher."
+
+msgid "Describe the error or problem you found. Your report will be sent to the teacher."
+msgstr "Describe the error or problem you found. Your report will be sent to the teacher."
+
+msgid "A comment is required."
+msgstr "A comment is required."
+
+msgid "Could not send the report."
+msgstr "Could not send the report."
+
+msgid "Learner reports"
+msgstr "Learner reports"
+
+msgid "No learner reports have been submitted for this question."
+msgstr "No learner reports have been submitted for this question."
+
+msgid "View attempt"
+msgstr "View attempt"
+
+msgid "Could not load learner reports."
+msgstr "Could not load learner reports."
+
+msgid "Allow learners to report issues in questions"
+msgstr "Allow learners to report issues in questions"
+
+msgid "Skill acquired"
+msgstr "Skill acquired"
+
+msgid "AI Toolbox"
+msgstr "AI Toolbox"
+
+msgid "Generate interactive educational applications with AI and track learner progress with SCORM."
+msgstr "Generate interactive educational applications with AI and track learner progress with SCORM."
+
+msgid "No published applications are available yet."
+msgstr "No published applications are available yet."
+
+msgid "Interactive applications"
+msgstr "Interactive applications"
+
+msgid "Generate, improve, publish and review versions from one place."
+msgstr "Generate, improve, publish and review versions from one place."
+
+msgid "Open an application to continue from your latest progress."
+msgstr "Open an application to continue from your latest progress."
+
+msgid "Interactive learning application"
+msgstr "Interactive learning application"
+
+msgid "Create an interactive learning app"
+msgstr "Create an interactive learning app"
+
+msgid "Describe the activity. Chamilo will generate a versioned SCORM application with progress and score tracking."
+msgstr "Describe the activity. Chamilo will generate a versioned SCORM application with progress and score tracking."
+
+msgid "Idea"
+msgstr "Idea"
+
+msgid "Application"
+msgstr "Application"
+
+msgid "What should the application do?"
+msgstr "What should the application do?"
+
+msgid "How it works"
+msgstr "How it works"
+
+msgid "AI generation"
+msgstr "AI generation"
+
+msgid "The app is generated from your instructions and stored as version 1."
+msgstr "The app is generated from your instructions and stored as version 1."
+
+msgid "Learner progress, score and resume data are reported to Chamilo."
+msgstr "Learner progress, score and resume data are reported to Chamilo."
+
+msgid "Future improvements create new versions without deleting previous ones."
+msgstr "Future improvements create new versions without deleting previous ones."
+
+msgid "Include the learning objective, rules, levels, scoring and what should happen when the learner finishes."
+msgstr "Include the learning objective, rules, levels, scoring and what should happen when the learner finishes."
+
+msgid "You are not allowed to create content in this context."
+msgstr "You are not allowed to create content in this context."
+
+msgid "The application was generated successfully."
+msgstr "The application was generated successfully."
+
+msgid "Open in student view"
+msgstr "Open in student view"
+
+msgid "Generate the application to enable preview and publishing."
+msgstr "Generate the application to enable preview and publishing."
+
+msgid "Improve with AI"
+msgstr "Improve with AI"
+
+msgid "Describe the change. A new version will be created and previous versions will remain available."
+msgstr "Describe the change. A new version will be created and previous versions will remain available."
+
+msgid "Describe the complete interactive activity you want to generate."
+msgstr "Describe the complete interactive activity you want to generate."
+
+msgid "What should be improved?"
+msgstr "What should be improved?"
+
+msgid "Generate new version"
+msgstr "Generate new version"
+
+msgid "Version history"
+msgstr "Version history"
+
+msgid "Preview, download or restore any generated version."
+msgstr "Preview, download or restore any generated version."
+
+msgid "A new version was generated."
+msgstr "A new version was generated."
+
+msgid "Version restored"
+msgstr "Version restored"
+
+msgid "The support bot tree has been published."
+msgstr "The support bot tree has been published."
+
+msgid "The support bot tree has been archived."
+msgstr "The support bot tree has been archived."
+
+msgid "The support bot tree has been duplicated."
+msgstr "The support bot tree has been duplicated."
+
+msgid "The support bot tree has been deleted."
+msgstr "The support bot tree has been deleted."
+
+msgid "Are you sure you want to delete this support bot tree?"
+msgstr "Are you sure you want to delete this support bot tree?"
+
+msgid "The support bot tree has been imported."
+msgstr "The support bot tree has been imported."
+
+msgid "Create support bot tree"
+msgstr "Create support bot tree"
+
+msgid "Build a fixed decision tree that guides users through support questions and can escalate to Tickets."
+msgstr "Build a fixed decision tree that guides users through support questions and can escalate to Tickets."
+
+msgid "Portal scope"
+msgstr "Portal scope"
+
+msgid "Duplicate"
+msgstr "Duplicate"
+
+msgid "Archive"
+msgstr "Archive"
+
+msgid "View conversations"
+msgstr "View conversations"
+
+msgid "Import support bot tree"
+msgstr "Import support bot tree"
+
+msgid "Import a JSON export or a CSV decision tree. The imported tree is always created as a new draft."
+msgstr "Import a JSON export or a CSV decision tree. The imported tree is always created as a new draft."
+
+msgid "Resolved"
+msgstr "Resolved"
+
+msgid "Escalated"
+msgstr "Escalated"
+
+msgid "Abandoned"
+msgstr "Abandoned"
+
+msgid "Support bot conversations"
+msgstr "Support bot conversations"
+
+msgid "Outcome"
+msgstr "Outcome"
+
+msgid "Started at"
+msgstr "Started at"
+
+msgid "Ended at"
+msgstr "Ended at"
+
+msgid "View conversation"
+msgstr "View conversation"
+
+msgid "Go to node"
+msgstr "Go to node"
+
+msgid "Create support ticket"
+msgstr "Create support ticket"
+
+msgid "End conversation"
+msgstr "End conversation"
+
+msgid "Node"
+msgstr "Node"
+
+msgid "A support bot tree requires at least one node."
+msgstr "A support bot tree requires at least one node."
+
+msgid "Are you sure you want to delete this node? Links to it will be cleared."
+msgstr "Are you sure you want to delete this node? Links to it will be cleared."
+
+msgid "Every support bot node requires at least one option."
+msgstr "Every support bot node requires at least one option."
+
+msgid "The support bot tree title is required."
+msgstr "The support bot tree title is required."
+
+msgid "A support bot entry node is required."
+msgstr "A support bot entry node is required."
+
+msgid "Every support bot node requires content."
+msgstr "Every support bot node requires content."
+
+msgid "Every support bot option requires a label."
+msgstr "Every support bot option requires a label."
+
+msgid "Select a target node for every go-to option."
+msgstr "Select a target node for every go-to option."
+
+msgid "Enter a relative URL for every link option."
+msgstr "Enter a relative URL for every link option."
+
+msgid "Select a ticket category for every escalation option."
+msgstr "Select a ticket category for every escalation option."
+
+msgid "The support bot tree has been saved."
+msgstr "The support bot tree has been saved."
+
+msgid "Edit support bot tree"
+msgstr "Edit support bot tree"
+
+msgid "Published and archived support bot versions are read-only. Duplicate this tree from the list to edit a new draft version."
+msgstr "Published and archived support bot versions are read-only. Duplicate this tree from the list to edit a new draft version."
+
+msgid "Default ticket project"
+msgstr "Default ticket project"
+
+msgid "Decision tree rules"
+msgstr "Decision tree rules"
+
+msgid "Every node must contain at least one option."
+msgstr "Every node must contain at least one option."
+
+msgid "A final node must end the conversation or create a support ticket."
+msgstr "A final node must end the conversation or create a support ticket."
+
+msgid "Go-to links must not create cycles in v1."
+msgstr "Go-to links must not create cycles in v1."
+
+msgid "External URLs are not allowed in v1; link actions must use a relative Chamilo path."
+msgstr "External URLs are not allowed in v1; link actions must use a relative Chamilo path."
+
+msgid "Nodes"
+msgstr "Nodes"
+
+msgid "Add node"
+msgstr "Add node"
+
+msgid "Entry node"
+msgstr "Entry node"
+
+msgid "Set as entry node"
+msgstr "Set as entry node"
+
+msgid "Target node"
+msgstr "Target node"
+
+msgid "Use a relative Chamilo path, for example /tickets."
+msgstr "Use a relative Chamilo path, for example /tickets."
+
+msgid "Ticket category"
+msgstr "Ticket category"
+
+msgid "Select a default ticket project first."
+msgstr "Select a default ticket project first."
+
+msgid "Closing message"
+msgstr "Closing message"
+
+msgid "Select a node to edit it."
+msgstr "Select a node to edit it."
+
+msgid "Support bot conversation"
+msgstr "Support bot conversation"
+
+msgid "Transcript of %s"
+msgstr "Transcript of %s"
+
+msgid "Download unofficial transcript"
+msgstr "Download unofficial transcript"
+
+msgid "Issue official transcript"
+msgstr "Issue official transcript"
+
+msgid "Official transcripts"
+msgstr "Official transcripts"
+
+msgid "No official transcript has been issued yet."
+msgstr "No official transcript has been issued yet."
+
+msgid "Issued by"
+msgstr "Issued by"
+
+msgid "Verify"
+msgstr "Verify"
+
+msgid "Signature of official transcripts"
+msgstr "Signature of official transcripts"
+
+msgid "This image is printed on the official transcripts of this portal, above the signatory name and title set in the certificate settings."
+msgstr "This image is printed on the official transcripts of this portal, above the signatory name and title set in the certificate settings."
+
+msgid "Issue a signed official transcript with the courses and grades listed on this page? It can be verified online until it is revoked."
+msgstr "Issue a signed official transcript with the courses and grades listed on this page? It can be verified online until it is revoked."
+
+msgid "Official transcript issued"
+msgstr "Official transcript issued"
+
+msgid "Revoke this official transcript? Its verification page will then show it as revoked."
+msgstr "Revoke this official transcript? Its verification page will then show it as revoked."
+
+msgid "Official transcript revoked"
+msgstr "Official transcript revoked"
+
+msgid "Select a PNG or JPEG image first."
+msgstr "Select a PNG or JPEG image first."
+
+msgid "Signed credential"
+msgstr "Signed credential"
+
+msgid "Issue signed credential"
+msgstr "Issue signed credential"
+
+msgid "Verify credential"
+msgstr "Verify credential"
+
+msgid "Anchor on Sepolia testnet"
+msgstr "Anchor on Sepolia testnet"
+
+msgid "Confirm existing Sepolia transaction"
+msgstr "Confirm existing Sepolia transaction"
+
+msgid "Revoke signed credential"
+msgstr "Revoke signed credential"
+
+msgid "Delete certificate"
+msgstr "Delete certificate"
+
+msgid "Confirm an existing Sepolia transaction"
+msgstr "Confirm an existing Sepolia transaction"
+
+msgid "Sepolia transaction hash"
+msgstr "Sepolia transaction hash"
+
+msgid "Verify transaction"
+msgstr "Verify transaction"
+
+msgid "Anchored"
+msgstr "Anchored"
+
+msgid "Issued"
+msgstr "Issued"
+
+msgid "Not issued"
+msgstr "Not issued"
+
+msgid "Consent required"
+msgstr "Consent required"
+
+msgid "Sepolia transaction confirmed and verified"
+msgstr "Sepolia transaction confirmed and verified"
+
+msgid "The Sepolia testnet wallet will ask you to sign a transaction. Only the certificate fingerprint will be anchored. Proceed?"
+msgstr "The Sepolia testnet wallet will ask you to sign a transaction. Only the certificate fingerprint will be anchored. Proceed?"
+
+msgid "Revoke this signed credential? Any blockchain transaction remains permanent, but the verification page will report revocation."
+msgstr "Revoke this signed credential? Any blockchain transaction remains permanent, but the verification page will report revocation."
+
+msgid "Issue a signed certificate credential for this learner? This makes the approved personal details verifiable with a private link."
+msgstr "Issue a signed certificate credential for this learner? This makes the approved personal details verifiable with a private link."
+
+msgid "An EVM-compatible browser wallet is required for Sepolia."
+msgstr "An EVM-compatible browser wallet is required for Sepolia."
+
+msgid "Select Sepolia testnet (chain ID 11155111) in your wallet."
+msgstr "Select Sepolia testnet (chain ID 11155111) in your wallet."
+
+msgid "Invalid wallet address or certificate fingerprint."
+msgstr "Invalid wallet address or certificate fingerprint."
+
+msgid "Transaction pending"
+msgstr "Transaction pending"
+
+msgid "Use Confirm existing Sepolia transaction later."
+msgstr "Use Confirm existing Sepolia transaction later."
+
+msgid "Signed credential issued"
+msgstr "Signed credential issued"
+
+msgid "Credential revoked"
+msgstr "Credential revoked"
+
+msgid "Transaction hash"
+msgstr "Transaction hash"
+
+msgid "Publication consent allows an administrator to issue a signed certificate credential and optionally anchor its SHA-256 fingerprint on the Sepolia testnet. No name or personal data is sent on-chain. You can withdraw consent at any time."
+msgstr "Publication consent allows an administrator to issue a signed certificate credential and optionally anchor its SHA-256 fingerprint on the Sepolia testnet. No name or personal data is sent on-chain. You can withdraw consent at any time."
+
+msgid "Publication consent"
+msgstr "Publication consent"
+
+msgid "Not approved"
+msgstr "Not approved"
+
+msgid "Withdraw consent"
+msgstr "Withdraw consent"
+
+msgid "Approve publication"
+msgstr "Approve publication"
+
+msgid "I authorize a signed, publicly verifiable credential showing my name, course, score and issue date. An administrator may also publish only its SHA-256 fingerprint on the Sepolia testnet. The fingerprint is permanent, even if I withdraw later. Continue?"
+msgstr "I authorize a signed, publicly verifiable credential showing my name, course, score and issue date. An administrator may also publish only its SHA-256 fingerprint on the Sepolia testnet. The fingerprint is permanent, even if I withdraw later. Continue?"
+
+msgid "Withdraw the publication approval for this certificate?"
+msgstr "Withdraw the publication approval for this certificate?"
+
+msgid "Publication approval recorded"
+msgstr "Publication approval recorded"
+
+msgid "Publication approval withdrawn"
+msgstr "Publication approval withdrawn"
+
+msgid "Read more"
+msgstr "Read more"
+
+msgid "Participation: %s of %s posts"
+msgstr "Participation: %s of %s posts"
+
+msgid "Post your contribution to see the replies of the other participants."
+msgstr "Post your contribution to see the replies of the other participants."
+
+msgid "Only authorized investigators can review eligible reports. Reporter identities stay confidential by default."
+msgstr "Only authorized investigators can review eligible reports. Reporter identities stay confidential by default."
+
+msgid "New confidential report"
+msgstr "New confidential report"
+
+msgid "Reported user"
+msgstr "Reported user"
+
+msgid "There are eligible confidential reports awaiting review."
+msgstr "There are eligible confidential reports awaiting review."
+
+msgid "Eligible investigations"
+msgstr "Eligible investigations"
+
+msgid "A case appears here only after at least %s different users report the same person."
+msgstr "A case appears here only after at least %s different users report the same person."
+
+msgid "Distinct reporters"
+msgstr "Distinct reporters"
+
+msgid "Reports for selected user"
+msgstr "Reports for selected user"
+
+msgid "Confidential reporting is currently unavailable."
+msgstr "Confidential reporting is currently unavailable."
+
+msgid "The investigation could not be loaded."
+msgstr "The investigation could not be loaded."
+
+msgid "Your identity is protected from investigators by default, but avoid including identifying details in the report text or attachments. This is not an emergency service."
+msgstr "Your identity is protected from investigators by default, but avoid including identifying details in the report text or attachments. This is not an emergency service."
+
+msgid "Find the user involved"
+msgstr "Find the user involved"
+
+msgid "Name or username"
+msgstr "Name or username"
+
+msgid "Describe the situation"
+msgstr "Describe the situation"
+
+msgid "Evidence (optional)"
+msgstr "Evidence (optional)"
+
+msgid "Up to three files, maximum 8 MiB each. Images, audio or short videos."
+msgstr "Up to three files, maximum 8 MiB each. Images, audio or short videos."
+
+msgid "I agree that authorized investigators may see my name and email for this specific report. I can withdraw this permission later."
+msgstr "I agree that authorized investigators may see my name and email for this specific report. I can withdraw this permission later."
+
+msgid "Send confidential report"
+msgstr "Send confidential report"
+
+msgid "Could not search users"
+msgstr "Could not search users"
+
+msgid "Up to three files, maximum 8 MiB each."
+msgstr "Up to three files, maximum 8 MiB each."
+
+msgid "The confidential report could not be saved."
+msgstr "The confidential report could not be saved."
+
+msgid "Confidential report"
+msgstr "Confidential report"
+
+msgid "Confidential conversation"
+msgstr "Confidential conversation"
+
+msgid "Investigators can communicate through this conversation without seeing the reporter's identity unless contact sharing is enabled."
+msgstr "Investigators can communicate through this conversation without seeing the reporter's identity unless contact sharing is enabled."
+
+msgid "Reporter"
+msgstr "Reporter"
+
+msgid "Investigator"
+msgstr "Investigator"
+
+msgid "Additional evidence (optional)"
+msgstr "Additional evidence (optional)"
+
+msgid "Up to three files, maximum 8 MiB each; ten files per report."
+msgstr "Up to three files, maximum 8 MiB each; ten files per report."
+
+msgid "Contact shared voluntarily"
+msgstr "Contact shared voluntarily"
+
+msgid "Allow investigators to see my name and email for this report"
+msgstr "Allow investigators to see my name and email for this report"
+
+msgid "This confidential report is not available."
+msgstr "This confidential report is not available."
+
+msgid "Your message could not be saved."
+msgstr "Your message could not be saved."
+
+msgid "Contact sharing could not be updated."
+msgstr "Contact sharing could not be updated."
+
+msgid "Evidence could not be downloaded."
+msgstr "Evidence could not be downloaded."
+
+msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
+
+msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
+
+msgid "Hide IP address from reports"
+msgstr "Hide IP address from reports"
+
+msgid "Course settings policies"
+msgstr "Course settings policies"
+
+msgid "Academic transcripts"
+msgstr "Academic transcripts"
+
+msgid "Transcript program title"
+msgstr "Transcript program title"
+
+msgid "Transcript course code"
+msgstr "Transcript course code"
+
+msgid "Transcript course hours field"
+msgstr "Transcript course hours field"
+
+msgid "Transcript completed hours are the required hours"
+msgstr "Transcript completed hours are the required hours"
+
+msgid "Transcript student number field"
+msgstr "Transcript student number field"
+
+msgid "Transcript address fields"
+msgstr "Transcript address fields"
+
+msgid "Transcript grading scale"
+msgstr "Transcript grading scale"
+
+msgid "Transcript GPA note"
+msgstr "Transcript GPA note"
+
+msgid "Transcript signatory name"
+msgstr "Transcript signatory name"
+
+msgid "Transcript signatory title"
+msgstr "Transcript signatory title"
+
+msgid "Enable signed certificates and optional Sepolia testnet anchoring"
+msgstr "Enable signed certificates and optional Sepolia testnet anchoring"
+
+msgid "Show thread replies only after participating"
+msgstr "Show thread replies only after participating"
+
+msgid "Show the forum category description in threads"
+msgstr "Show the forum category description in threads"
+
+msgid "Forum participation settings can be changed by course"
+msgstr "Forum participation settings can be changed by course"
+
+msgid "Maximum posts shown in a forum thread"
+msgstr "Maximum posts shown in a forum thread"
+
+msgid "Posts required to complete a forum thread"
+msgstr "Posts required to complete a forum thread"
+
+msgid "Track e-mail openings"
+msgstr "Track e-mail openings"
+
+msgid "Allow e-mail replies to messages"
+msgstr "Allow e-mail replies to messages"
+
+msgid "Inbound e-mail address"
+msgstr "Inbound e-mail address"
+
+msgid "Inbound mailbox DSN"
+msgstr "Inbound mailbox DSN"
+
+msgid "Remember me duration (days)"
+msgstr "Remember me duration (days)"
+
+msgid "Enable OAuth Dynamic Client Registration beyond MCP"
+msgstr "Enable OAuth Dynamic Client Registration beyond MCP"
+
+msgid "Enable confidential welfare reporting"
+msgstr "Enable confidential welfare reporting"
+
+msgid "Minimum distinct reporters for an investigation"
+msgstr "Minimum distinct reporters for an investigation"
+
+msgid "Allow confidential evidence attachments"
+msgstr "Allow confidential evidence attachments"
+
+msgid "Show confidential investigation notifications"
+msgstr "Show confidential investigation notifications"
+
+msgid "Enable support chatbot"
+msgstr "Enable support chatbot"
+
+msgid "Select where glossary terms are highlighted automatically: documents, exercises and learning paths."
+msgstr "Select where glossary terms are highlighted automatically: documents, exercises and learning paths."
+
+msgid "Hide IP addresses in visual reporting and reporting exports. IP addresses remain stored and accessible through authorized personal-data procedures."
+msgstr "Hide IP addresses in visual reporting and reporting exports. IP addresses remain stored and accessible through authorized personal-data procedures."
+
+msgid "Platform defaults and course edit permissions; managed in Course settings."
+msgstr "Platform defaults and course edit permissions; managed in Course settings."
+
+msgid "Let users download an unofficial transcript of the courses they completed, and let administrators, session administrators and HR managers issue signed official transcripts for the users they manage. The signature image is uploaded from the transcript page of a user."
+msgstr "Let users download an unofficial transcript of the courses they completed, and let administrators, session administrators and HR managers issue signed official transcripts for the users they manage. The signature image is uploaded from the transcript page of a user."
+
+msgid "Program title printed on every transcript, for example the name of the diploma prepared on this platform."
+msgstr "Program title printed on every transcript, for example the name of the diploma prepared on this platform."
+
+msgid "Which course field fills the course code column of transcripts: the course code or the department name."
+msgstr "Which course field fills the course code column of transcripts: the course code or the department name."
+
+msgid "Variable of the course extra field holding the number of hours of a course. Leave empty to use the duration of the course."
+msgstr "Variable of the course extra field holding the number of hours of a course. Leave empty to use the duration of the course."
+
+msgid "Print the required hours of a course as the hours completed by the learner. When disabled, the hours completed are the time the learner spent in the course."
+msgstr "Print the required hours of a course as the hours completed by the learner. When disabled, the hours completed are the time the learner spent in the course."
+
+msgid "Variable of the user extra field holding the student number printed on transcripts. Leave empty to print none."
+msgstr "Variable of the user extra field holding the student number printed on transcripts. Leave empty to print none."
+
+msgid "Comma-separated variables of user extra fields printed after the address of the user on transcripts, for example the city, state and zip code."
+msgstr "Comma-separated variables of user extra fields printed after the address of the user on transcripts, for example the city, state and zip code."
+
+msgid "JSON list of the grade letters, from the highest minimum score down: each item has the minimum score in percent (min), the letter and the grade points used to compute the GPA."
+msgstr "JSON list of the grade letters, from the highest minimum score down: each item has the minimum score in percent (min), the letter and the grade points used to compute the GPA."
+
+msgid "Explanation of how the GPA is computed, printed under the GPA on transcripts."
+msgstr "Explanation of how the GPA is computed, printed under the GPA on transcripts."
+
+msgid "Name of the school official who signs the official transcripts."
+msgstr "Name of the school official who signs the official transcripts."
+
+msgid "Title of the school official who signs the official transcripts."
+msgstr "Title of the school official who signs the official transcripts."
+
+msgid "Requires explicit owner consent and manual administrator actions. Only SHA-256 fingerprints are sent on-chain."
+msgstr "Requires explicit owner consent and manual administrator actions. Only SHA-256 fingerprints are sent on-chain."
+
+msgid "Learners only see the first post of a forum thread until they have posted in it themselves. Administrators, teachers, coaches and group tutors always see every post."
+msgstr "Learners only see the first post of a forum thread until they have posted in it themselves. Administrators, teachers, coaches and group tutors always see every post."
+
+msgid "Display the title and a shortened description of the forum category at the top of each thread, with a link to read the full description."
+msgstr "Display the title and a shortened description of the forum category at the top of each thread, with a link to read the full description."
+
+msgid "When enabled, teachers can choose in the Forum section of the course settings whether their course hides thread replies until the learner posts, shows the category description in threads and how many posts the participation progress bar expects, instead of following the platform settings."
+msgstr "When enabled, teachers can choose in the Forum section of the course settings whether their course hides thread replies until the learner posts, shows the category description in threads and how many posts the participation progress bar expects, instead of following the platform settings."
+
+msgid "Show only this number of posts of each forum thread to every user who is not a platform administrator, teachers included, and to everyone inside a learning path. In the threaded and nested views, the limit applies to the replies of each post. The posts are kept in the order of the view: the first ones, or the latest ones inside a learning path, where the latest posts come first. Set to 0 to show every post."
+msgstr "Show only this number of posts of each forum thread to every user who is not a platform administrator, teachers included, and to everyone inside a learning path. In the threaded and nested views, the limit applies to the replies of each post. The posts are kept in the order of the view: the first ones, or the latest ones inside a learning path, where the latest posts come first. Set to 0 to show every post."
+
+msgid "Show learners a progress bar in each forum thread, which reaches 100% once they have posted this number of messages in it. Posts waiting for moderation are counted. Set to 0 to hide the progress bar."
+msgstr "Show learners a progress bar in each forum thread, which reaches 100% once they have posted this number of messages in it. Posts waiting for moderation are counted. Set to 0 to hide the progress bar."
+
+msgid "Adds a small tracking image to message notification e-mails and records when it is requested. This only indicates that the e-mail may have been opened; it does not prove it was read."
+msgstr "Adds a small tracking image to message notification e-mails and records when it is requested. This only indicates that the e-mail may have been opened; it does not prove it was read."
+
+msgid "Allow recipients of direct message notifications to reply by e-mail. Incoming messages must be routed to the Chamilo inbound-mail command by the mail infrastructure."
+msgstr "Allow recipients of direct message notifications to reply by e-mail. Incoming messages must be routed to the Chamilo inbound-mail command by the mail infrastructure."
+
+msgid "Base address used for reply routing, for example replies@example.com. Chamilo adds a unique recipient token using plus addressing."
+msgstr "Base address used for reply routing, for example replies@example.com. Chamilo adds a unique recipient token using plus addressing."
+
+msgid "Mailbox connection used to collect inbound replies, for example imaps://user:password@imap.example.com:993/INBOX. URL-encode reserved characters in credentials."
+msgstr "Mailbox connection used to collect inbound replies, for example imaps://user:password@imap.example.com:993/INBOX. URL-encode reserved characters in credentials."
+
+msgid "Number of days to keep a user signed in when Remember me is selected. Set to 0 to disable. Requires HTTPS. Allowed range: 0 to 90. The normal session timeout is configured separately in PHP/Symfony."
+msgstr "Number of days to keep a user signed in when Remember me is selected. Set to 0 to disable. Requires HTTPS. Allowed range: 0 to 90. The normal session timeout is configured separately in PHP/Symfony."
+
+msgid "Allows Dynamic Client Registration to request any scope registered by a Chamilo OAuth resource server. When disabled, self-registration remains limited to MCP. Resource access is always restricted separately by each client's allowed resource list."
+msgstr "Allows Dynamic Client Registration to request any scope registered by a Chamilo OAuth resource server. When disabled, self-registration remains limited to MCP. Resource access is always restricted separately by each client's allowed resource list."
+
+msgid "Enable confidential incident reports. The module requires a protected encryption key and investigator permission."
+msgstr "Enable confidential incident reports. The module requires a protected encryption key and investigator permission."
+
+msgid "Between 2 and 10 different reporters must report the same user before the case becomes visible to investigators."
+msgstr "Between 2 and 10 different reporters must report the same user before the case becomes visible to investigators."
+
+msgid "Allow images, audio and short video evidence. Existing attachments remain readable when disabled."
+msgstr "Allow images, audio and short video evidence. Existing attachments remain readable when disabled."
+
+msgid "Display an internal indication of eligible investigations. Does not send emails or external notifications."
+msgstr "Display an internal indication of eligible investigations. Does not send emails or external notifications."
+
+msgid "Show a decision-tree chatbot in the chat panel that can guide users to "
+msgstr "Show a decision-tree chatbot in the chat panel that can guide users to "
+
+msgid "Allows teachers to create and version AI-assisted educational applications inside courses."
+msgstr "Allows teachers to create and version AI-assisted educational applications inside courses."
+
+msgid "Department name"
+msgstr "Department name"
+
+msgid "Documents and exercise"
+msgstr "Documents and exercise"
+
+msgid "Documents and learning path"
+msgstr "Documents and learning path"
+
+msgid "Documents, exercise and learning path"
+msgstr "Documents, exercise and learning path"
+
+msgid "session"
+msgstr "session"
+
+msgid "course"
+msgstr "course"
+
+msgid "You have been enrolled in %s"
+msgstr "You have been enrolled in %s"
+
+msgid "Delete CMS pages"
+msgstr "Delete CMS pages"
+
+msgid "The following page will be deleted:"
+msgstr "The following page will be deleted:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Pages in different languages are not automatically linked. Select only related pages."
+
+msgid "Select additional pages from other languages"
+msgstr "Select additional pages from other languages"
+
+msgid "No other language pages were found in this category."
+msgstr "No other language pages were found in this category."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Other language pages could not be loaded. You can still delete only the current page."
+
+msgid "Selected pages to delete:"
+msgstr "Selected pages to delete:"
+
+msgid "Delete selected pages"
+msgstr "Delete selected pages"
+
+msgid "The following pages will be deleted:"
+msgstr "The following pages will be deleted:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "A maximum of 100 pages can be deleted at once."
+
+msgid "Chart color palette"
+msgstr "Chart color palette"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Upload a .color file to customize chart colors in the current visual theme."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+
+msgid "Custom chart palette"
+msgstr "Custom chart palette"
+
+msgid "Default chart palette"
+msgstr "Default chart palette"
+
+msgid "Upload chart palette"
+msgstr "Upload chart palette"
+
+msgid "Restore default palette"
+msgstr "Restore default palette"
+
+msgid "Remove chart palette"
+msgstr "Remove chart palette"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Restore the default chart palette for this theme?"
+
+msgid "Chart palette uploaded"
+msgstr "Chart palette uploaded"
+
+msgid "Default chart palette restored"
+msgstr "Default chart palette restored"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Select a .color file smaller than 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+
+msgid "Color theme (preview)"
+msgstr "Color theme (preview)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "The themes storage is not writable. Check its file permissions before saving."
+
+msgid "The recording will be saved with the correction."
+msgstr "The recording will be saved with the correction."
+
+msgid "Create linked exercise"
+msgstr "Create linked exercise"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+
+msgid "Linked exercise created"
+msgstr "Linked exercise created"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "My Files: total storage quota per user (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: total storage quota per user (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: total storage quota per course (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+
+msgid "Show maximum score per question during the test"
+msgstr "Show maximum score per question during the test"
+
+msgid "Expired certificates"
+msgstr "Expired certificates"
+
+msgid "Disable account"
+msgstr "Disable account"
+
+msgid "Disable selected accounts"
+msgstr "Disable selected accounts"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Are you sure you want to disable the selected accounts?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Disabled users cannot sign in until an administrator reactivates their account."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG only (maximum 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Example Linux command (review before running): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Temporary update permissions"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Restore permissions after the update"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Database migrations can modify the database. Select them only after confirming backups and permissions."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "These commands can modify the cache or the database. Confirm backups before continuing."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "I understand that database migrations can modify the database."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "The import finished, but some content could not be restored: %s"
+
+msgid "Number of users by language"
+msgstr "Number of users by language"
+
+msgid "All languages"
+msgstr "All languages"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Select a ZIP file smaller than 10 MB."
+
+msgid "Color theme imported"
+msgstr "Color theme imported"
+
+msgid "Theme renamed"
+msgstr "Theme renamed"
+
+msgid "Delete color theme"
+msgstr "Delete color theme"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Delete this theme permanently? This is only possible when it is not in use."
+
+msgid "Theme deleted"
+msgstr "Theme deleted"
+
+msgid "Import color theme ZIP"
+msgstr "Import color theme ZIP"
+
+msgid "New theme name"
+msgstr "New theme name"
+
+msgid "Import theme ZIP"
+msgstr "Import theme ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Export theme ZIP"
+
+msgid "Rename theme"
+msgstr "Rename theme"
+
+msgid "Delete theme"
+msgstr "Delete theme"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certificates whose validity period has ended."
+
+msgid "External ID"
+msgstr "External ID"
+
+msgid "Generate TXT"
+msgstr "Generate TXT"
+
+msgid "Generate XLSX"
+msgstr "Generate XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Allow inviting non-friends to social groups"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Some of the selected users cannot be invited and were skipped"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Your first message in this thread must contain at least %d words (currently %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Your next messages in this thread must contain at least %d words (currently %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Share of the thread's posts"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI course analyzer is disabled for this course."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-assisted skills mapping"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Add selected skills to referential and Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analyzing course, please wait…"
+
+msgid "Back to AI course analyzer"
+msgstr "Back to AI course analyzer"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+
+msgid "Criteria"
+msgstr "Criteria"
+
+msgid "Existing skill"
+msgstr "Existing skill"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Match course content with existing skills or propose new skills for administrator approval."
+
+msgid "New skill"
+msgstr "New skill"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Only a platform administrator can create new skills."
+
+msgid "Parent skill"
+msgstr "Parent skill"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+
+msgid "Review suggested skills"
+msgstr "Review suggested skills"
+
+msgid "Suggest skills for this course"
+msgstr "Suggest skills for this course"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Invalid JSON syntax"
+
+msgid "Conversations"
+msgstr "Conversations"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+
+msgid "Download JSON example"
+msgstr "Download JSON example"
+
+msgid "Download CSV example"
+msgstr "Download CSV example"
+
+msgid "Page backgrounds"
+msgstr "Page backgrounds"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+
+msgid "Uploaded image"
+msgstr "Uploaded image"
+
+msgid "Image of the theme"
+msgstr "Image of the theme"
+
+msgid "Restore the image of the theme"
+msgstr "Restore the image of the theme"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Select a PNG, JPEG or WebP image smaller than 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Delete the uploaded image and restore the image of the theme?"
+
+msgid "Theme image restored"
+msgstr "Theme image restored"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Login page (visitors who are not signed in)"
+
+msgid "Interface of signed-in users"
+msgstr "Interface of signed-in users"
+
+msgid "Too many results. Please refine your search."
+msgstr "Too many results. Please refine your search."
+
+msgid "Password fortress: visual preview"
+msgstr "Password fortress: visual preview"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Try an example password to explore the visual indicator. Do not enter a real password here."
+
+msgid "Example password"
+msgstr "Example password"
+
+msgid "Show or hide example password"
+msgstr "Show or hide example password"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Illustration only. The configured password policy is enforced by the existing form validation."
+
+msgid "Unprotected"
+msgstr "Unprotected"
+
+msgid "Fence"
+msgstr "Fence"
+
+msgid "Palisade"
+msgstr "Palisade"
+
+msgid "Stone walls"
+msgstr "Stone walls"
+
+msgid "Castle"
+msgstr "Castle"
+
+msgid "Fortified castle"
+msgstr "Fortified castle"
+
+msgid "Visual guide only"
+msgstr "Visual guide only"
+
+msgid "Treasure stolen"
+msgstr "Treasure stolen"
+
+msgid "Attack blocked"
+msgstr "Attack blocked"
+
+msgid "Automation"
+msgstr "Automation"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Configure actions to run when the course opens or closes."
+
+msgid "Course opens now"
+msgstr "Course opens now"
+
+msgid "Course ends now"
+msgstr "Course ends now"
+
+msgid "Add action"
+msgstr "Add action"
+
+msgid "Configured actions"
+msgstr "Configured actions"
+
+msgid "No actions configured"
+msgstr "No actions configured"
+
+msgid "Make content visible"
+msgstr "Make content visible"
+
+msgid "Make content invisible"
+msgstr "Make content invisible"
+
+msgid "Send survey invitation"
+msgstr "Send survey invitation"
+
+msgid "Send certificates to students"
+msgstr "Send certificates to students"
+
+msgid "Change course visibility"
+msgstr "Change course visibility"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Execute the configured course actions now? Completed actions will not run again."
+
+msgid "Unable to load automation"
+msgstr "Unable to load automation"
+
+msgid "Automation action failed"
+msgstr "Automation action failed"
+
+msgid "pending"
+msgstr "pending"
+
+msgid "running"
+msgstr "running"
+
+msgid "success"
+msgstr "success"
+
+msgid "This action is already configured."
+msgstr "This action is already configured."
+
+msgid "Personality survey"
+msgstr "Personality survey"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Personality surveys use preference categories and do not generate grades."
+
+msgid "Personality categories"
+msgstr "Personality categories"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Define preference categories before adding personality questions. Each answer option must belong to a category."
+
+msgid "Personality category"
+msgstr "Personality category"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+
+msgid "Every personality option must have a valid category."
+msgstr "Every personality option must have a valid category."
+
+msgid "Could not add category"
+msgstr "Could not add category"
+
+msgid "Category choice"
+msgstr "Category choice"
+
+msgid "Most / least agreement"
+msgstr "Most / least agreement"
+
+msgid "Agreement scale"
+msgstr "Agreement scale"
+
+msgid "Preference ranking"
+msgstr "Preference ranking"
+
+msgid "Survey type"
+msgstr "Survey type"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Preference scores are descriptive, not grades or a clinical assessment."
+
+msgid "Preference score"
+msgstr "Preference score"
+
+msgid "Your personality profile"
+msgstr "Your personality profile"
+
+msgid "Personality profile — all learners"
+msgstr "Personality profile — all learners"
+
+msgid "Most like me"
+msgstr "Most like me"
+
+msgid "Least like me"
+msgstr "Least like me"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Use the arrows to rank these options from most to least preferred."
+
+msgid "Select rating"
+msgstr "Select rating"
+
+msgid "Download configuration for debugging"
+msgstr "Download configuration for debugging"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "The download excludes confidential values. Review the file before sharing it."
+
+msgid "The selected file is empty."
+msgstr "The selected file is empty."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP uploads are unavailable on this server."
+
+msgid "The selected ZIP file is invalid."
+msgstr "The selected ZIP file is invalid."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "The selected ZIP file contains no non-empty files."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Teachers can use JavaScript in WYSIWYG editors"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+
+msgid "Already attempted"
+msgstr "Already attempted"
+
+msgid "Show learners the time spent in the course"
+msgstr "Show learners the time spent in the course"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Time spent clock can be changed by course"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+
+msgid "Access conditions before a test"
+msgstr "Access conditions before a test"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "You do not meet the conditions to start this test yet."
+
+msgid "Access conditions"
+msgstr "Access conditions"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "The learner can only start the test once these conditions are met. Teachers are not concerned."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Time spent in the course, as the course reports count it. 0 sets no minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimum time in the course before starting the test (in minutes)"
+
+msgid "Profile field required before starting the test"
+msgstr "Profile field required before starting the test"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "The learner can choose not to fill in this field"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+
+msgid "Question asked before filling in the field"
+msgstr "Question asked before filling in the field"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "You must spend {0} more in this course before starting this test."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Time spent in the course: {0} of {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Your {0} is required to start this test."
+
+msgid "Digits only"
+msgstr "Digits only"
+
+msgid "Please enter at least 3 digits."
+msgstr "Please enter at least 3 digits."
+
+msgid "The value could not be saved."
+msgstr "The value could not be saved."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Access conditions in JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+
+msgid "Edit the JSON"
+msgstr "Edit the JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "The JSON of the access conditions must be a JSON object."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+
+msgid "User authentication method not allowed"
+msgstr "User authentication method not allowed"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Two-factor authentication is required for this account."
+
+msgid "Migration completed with warnings"
+msgstr "Migration completed with warnings"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Recoverable data issues recorded:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Review affected content before use. The full report is available on the server at:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Download the migration report (global administrator login required)"
+
+msgid "Assign scores"
+msgstr "Assign scores"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Assign these scores to the selected questions?"
+
+msgid "Below-full-score attempts"
+msgstr "Below-full-score attempts"
+
+msgid "Edit classification"
+msgstr "Edit classification"
+
+msgid "Full-score attempts"
+msgstr "Full-score attempts"
+
+msgid "Occurrences"
+msgstr "Occurrences"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Only unused single-answer questions owned by this context can receive bulk scores."
+
+msgid "Question classification updated"
+msgstr "Question classification updated"
+
+msgid "Question scores updated"
+msgstr "Question scores updated"
+
+msgid "Questions in test"
+msgstr "Questions in test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+
+msgid "Antivirus scan report"
+msgstr "Antivirus scan report"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Enable antivirus upload scanning"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+
+msgid "Infected"
+msgstr "Infected"
+
+msgid "Scan error"
+msgstr "Scan error"
+
+msgid "Threat"
+msgstr "Threat"
+
+msgid "Size (bytes)"
+msgstr "Size (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Export includes up to 10000 matching scans. Dates are in UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "File upload rejected by antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "File upload rejected: antivirus scan could not be completed."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "File upload rejected: antivirus audit is unavailable."
+
+msgid "Session ID"
+msgstr "Session ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Each row represents a scan, not necessarily a separate upload."
+
+msgid "Total scans"
+msgstr "Total scans"
+
+msgid "No threat detected"
+msgstr "No threat detected"
+
+msgid "HTTP upload"
+msgstr "HTTP upload"
+
+msgid "Resource storage"
+msgstr "Resource storage"
+
+msgid "Asset storage"
+msgstr "Asset storage"
+
+msgid "ZIP entry"
+msgstr "ZIP entry"
+
+msgid "SCORM package"
+msgstr "SCORM package"
+
+msgid "SCORM entry"
+msgstr "SCORM entry"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+
+msgid "List by documents"
+msgstr "List by documents"
+
+msgid "List by users"
+msgstr "List by users"
+
+msgid "%s Completed"
+msgstr "%s Completed"
+
+msgid "Received invitations"
+msgstr "Received invitations"
+
+msgid "Quick test: %s"
+msgstr "Quick test: %s"
+
+msgid "Quick test: Document"
+msgstr "Quick test: Document"
+
+msgid "Invitation history"
+msgstr "Invitation history"
+
+msgid "No invitation history found"
+msgstr "No invitation history found"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+
+msgid "Additional email addresses"
+msgstr "Additional email addresses"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automatically invite newly enrolled learners"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Subscription column in the learner sessions report"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sessions progress summary in the learner report"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+
+msgid "Show the theoretical time of courses"
+msgstr "Show the theoretical time of courses"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+
+msgid "Theoretical time"
+msgstr "Theoretical time"
+
+msgid "Synthesis"
+msgstr "Synthesis"
+
+msgid "Average progress in sessions"
+msgstr "Average progress in sessions"
+
+msgid "Time spent in courses last week"
+msgstr "Time spent in courses last week"
+
+msgid "Session progress"
+msgstr "Session progress"
+
+msgid "Weekly time spent summary"
+msgstr "Weekly time spent summary"
+
+msgid "Time report"
+msgstr "Time report"
+
+msgid "Starting access date"
+msgstr "Starting access date"
+
+msgid "Ending access date"
+msgstr "Ending access date"
+
+msgid "Email preview"
+msgstr "Email preview"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "This preview uses your own recipient details. Remote images and links are disabled."
+
+msgid "The email preview is unavailable."
+msgstr "The email preview is unavailable."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Complete all learning paths before notifying the teacher."
+
+msgid "No teacher is available to receive the notification."
+msgstr "No teacher is available to receive the notification."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Enroll the new user as a learner (optional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+
+msgid "Enrollment-relative announcement"
+msgstr "Enrollment-relative announcement"
+
+msgid "Enrollment-relative announcements"
+msgstr "Enrollment-relative announcements"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Add enrollment-relative announcement"
+
+msgid "Days after enrollment"
+msgstr "Days after enrollment"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Enter a valid subject, message and number of days within the session duration."
+
+msgid "Needs review"
+msgstr "Needs review"
+
+msgid "Delete announcement and delivery history"
+msgstr "Delete announcement and delivery history"
+
+msgid "Based on learner enrollment"
+msgstr "Based on learner enrollment"
+
+msgid "Browser local time"
+msgstr "Browser local time"
+
+msgid "Fixed-date announcements processed"
+msgstr "Fixed-date announcements processed"
+
+msgid "Invalid dispatch date."
+msgstr "Invalid dispatch date."
+
+msgid "Reference date"
+msgstr "Reference date"
+
+msgid "Remove attachment"
+msgstr "Remove attachment"
+
+msgid "Schedule type"
+msgstr "Schedule type"
+
+msgid "Send pending announcements"
+msgstr "Send pending announcements"
+
+msgid "Send pending announcements for this session?"
+msgstr "Send pending announcements for this session?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Some announcement deliveries need review."
+
+msgid "Allow multiple files per submission"
+msgstr "Allow multiple files per submission"
+
+msgid "Maximum number of submissions"
+msgstr "Maximum number of submissions"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 means unlimited. The platform single-submission setting takes precedence."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Submissions used: {0} of {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "You have reached the maximum number of submissions."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+
+msgid "The file upload failed."
+msgstr "The file upload failed."
+
+msgid "File type not allowed."
+msgstr "File type not allowed."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Multiple files are not enabled for this assignment."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Select between 2 and 10 files for one submission."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP uploads are not allowed by the campus upload policy."
+
+msgid "The submission archive could not be created."
+msgstr "The submission archive could not be created."
+
+msgid "Enable training follow-up emails"
+msgstr "Enable training follow-up emails"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+
+msgid "Training follow-up interval (days)"
+msgstr "Training follow-up interval (days)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Training follow-up recipients"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+
+msgid "Training follow-up email subject"
+msgstr "Training follow-up email subject"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Reusable plain-text email subject. Supports the same placeholders as the email body."
+
+msgid "Training follow-up email template"
+msgstr "Training follow-up email template"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certificate not issued"
+
+msgid "Either condition"
+msgstr "Either condition"
+
+msgid "Question and answer forum"
+msgstr "Question and answer forum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Other replies unlock 30 minutes after your first answer."
+
+msgid "Available at"
+msgstr "Available at"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Answer the question first. Other replies unlock after 30 minutes."
+
+msgid "The question and answer editing window has ended."
+msgstr "The question and answer editing window has ended."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+
+msgid "Generate audio narration for each page"
+msgstr "Generate audio narration for each page"
+
+msgid "Audio provider"
+msgstr "Audio provider"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Select an audio provider and a maximum of five pages."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-generated narration"
+
+msgid "Select words"
+msgstr "Select words"
+
+msgid "Not marked"
+msgstr "Not marked"
+
+msgid "Word groups"
+msgstr "Word groups"
+
+msgid "Text to classify"
+msgstr "Text to classify"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Choose a group, then select words. Select a marked word again to clear it."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Enter one group per line and a plain text passage. Changing either clears the word selections."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+
+msgid "Identify and classify words in a text."
+msgstr "Identify and classify words in a text."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Edit this word selection question using the modern exercise editor."
+
+msgid "Insert GeoGebra"
+msgstr "Insert GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra material URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Enter a valid GeoGebra material URL."
+
+msgid "Scratch example project"
+msgstr "Scratch example project"
+
+msgid "Scratch project"
+msgstr "Scratch project"
+
+msgid "Preview Scratch project"
+msgstr "Preview Scratch project"
+
+msgid "Open in Scratch"
+msgstr "Open in Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Share your project on Scratch and paste its public project URL as your answer."
+
+msgid "Alternative formats"
+msgstr "Alternative formats"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Upload another version of this media file. The original file will be kept."
+
+msgid "Format label"
+msgstr "Format label"
+
+msgid "Upload format"
+msgstr "Upload format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Remove the alternative formats before replacing the original file."
+
+msgid "Require password change after administrator reset"
+msgstr "Require password change after administrator reset"
+
+msgid "Temporary password validity (hours)"
+msgstr "Temporary password validity (hours)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "This temporary password has expired. Contact an administrator or request a password reset."
+
+msgid "Password change required."
+msgstr "Password change required."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Choose a password different from your temporary password."
+
+msgid "Change your temporary password before continuing."
+msgstr "Change your temporary password before continuing."
+
+msgid "Require 2FA for these roles"
+msgstr "Require 2FA for these roles"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Invalid JSON for required 2FA roles."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Required 2FA configuration must contain roles and only supported keys."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Invalid required 2FA roles or option types."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Invalid or duplicate required 2FA role."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Invalid required 2FA exemption."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Enable 2FA must be turned on to require it for roles."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Your role requires two-factor authentication."
+
+msgid "Regenerate recovery codes"
+msgstr "Regenerate recovery codes"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Too many authentication attempts. Try again later."
+
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Save these recovery codes in a safe place. Each code can be used only once."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Your role requires two-factor authentication. Set it up to continue."
+
+msgid "QR code for your authenticator app"
+msgstr "QR code for your authenticator app"
+
+msgid "Manual setup key"
+msgstr "Manual setup key"
+
+msgid "Set up two-factor authentication before"
+msgstr "Set up two-factor authentication before"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Regenerating recovery codes invalidates all previous recovery codes."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Enter an authentication code or a recovery code."
+
+msgid "Authentication code"
+msgstr "Authentication code"
+
+msgid "Remind me later"
+msgstr "Remind me later"
+
+msgid "Reset 2FA"
+msgstr "Reset 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Two-factor authentication has been reset."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+
+msgid "Require re-enrolment"
+msgstr "Require re-enrolment"
+
+msgid "Authentication code or recovery code"
+msgstr "Authentication code or recovery code"
+
+msgid "Set up two-factor authentication"
+msgstr "Set up two-factor authentication"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Users matching the new role policy will be asked to set up two-factor authentication."
+
+msgid "Course tool access rules"
+msgstr "Course tool access rules"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+
+msgid "Invalid course tool access rules."
+msgstr "Invalid course tool access rules."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Use an existing course and a private administrator-managed tool access field of the correct type."
+
+msgid "You are not allowed to access this course tool."
+msgstr "You are not allowed to access this course tool."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Allow learners to request aggregate study advice when explicitly enabled in their course."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Allow learners to request their own Student Success analysis"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+
+msgid "Always"
+msgstr "Always"
+
+msgid "Analyse my progress"
+msgstr "Analyse my progress"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analysis content is retained for %s days when scheduled cleanup is enabled."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analysis content is retained until you delete it."
+
+msgid "Automatic"
+msgstr "Automatic"
+
+msgid "Calendar day, week or month."
+msgstr "Calendar day, week or month."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Completed analyses per learner and course context per quota period. Zero means unlimited."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Days to retain analysis content. Zero means keep until deleted."
+
+msgid "Delete all my analyses"
+msgstr "Delete all my analyses"
+
+msgid "Enable learner self-service analysis"
+msgstr "Enable learner self-service analysis"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Enable the course analyser before learner self-service analysis."
+
+msgid "Estimated requests"
+msgstr "Estimated requests"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+
+msgid "High priority"
+msgstr "High priority"
+
+msgid "I understand"
+msgstr "I understand"
+
+msgid "Learner analysis age threshold"
+msgstr "Learner analysis age threshold"
+
+msgid "Learner analysis audience"
+msgstr "Learner analysis audience"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Learner analysis cooldown minutes"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Learner analysis monthly token budget"
+
+msgid "Learner analysis quota period"
+msgstr "Learner analysis quota period"
+
+msgid "Learner analysis retention days"
+msgstr "Learner analysis retention days"
+
+msgid "Learner analysis usage"
+msgstr "Learner analysis usage"
+
+msgid "Learner-requested analyses"
+msgstr "Learner-requested analyses"
+
+msgid "Looking at your results…"
+msgstr "Looking at your results…"
+
+msgid "Low priority"
+msgstr "Low priority"
+
+msgid "Maximum learner analyses"
+msgstr "Maximum learner analyses"
+
+msgid "Medium priority"
+msgstr "Medium priority"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimum elapsed minutes between completed analyses."
+
+msgid "My learning coach"
+msgstr "My learning coach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Personal analyses are not enabled in this course."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Personal analyses are paused while you are taking a test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Please accept the current privacy notice first."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Prepare this course for learner analyses"
+
+msgid "Privacy notice"
+msgstr "Privacy notice"
+
+msgid "Quota period ends: %s"
+msgstr "Quota period ends: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Request personal study advice based on a sample of your learning activity."
+
+msgid "Share learner analyses with teachers"
+msgstr "Share learner analyses with teachers"
+
+msgid "Study tips"
+msgstr "Study tips"
+
+msgid "Summary"
+msgstr "Summary"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "The analysis could not be completed. Please try again later."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "The analysis is not available right now. Please try again later or ask your teacher."
+
+msgid "This course is prepared for learner analyses."
+msgstr "This course is prepared for learner analyses."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Too many results. Select a shorter date range."
+
+msgid "Topics to reinforce"
+msgstr "Topics to reinforce"
+
+msgid "Try again from %s"
+msgstr "Try again from %s"
+
+msgid "Unlimited analyses"
+msgstr "Unlimited analyses"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Use a young learner prompt automatically, always or never."
+
+msgid "What you're doing well"
+msgstr "What you're doing well"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+
+msgid "You have used all your analyses for this period."
+msgstr "You have used all your analyses for this period."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "You just received an analysis. Try the suggested next steps before requesting another."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Young learner age threshold, between 1 and 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Your analyses are not shared with teachers through course reporting."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Your analysis is already being prepared…"
+
+msgid "Your next steps"
+msgstr "Your next steps"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Your teacher has not prepared this course for personal analyses yet."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Your teachers may see analyses created after you accept this notice."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyses remaining out of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Deleting messages: %s of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Messages deleted: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
 
 msgid "A valid start and end date are required."
 msgstr "A valid start and end date are required."

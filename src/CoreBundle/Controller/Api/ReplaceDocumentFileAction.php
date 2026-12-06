@@ -50,6 +50,10 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
             throw new BadRequestHttpException('ResourceNode not found.');
         }
 
+        if ($resourceNode->hasDocumentAlternativeFormats()) {
+            throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+        }
+
         $resourceFile = $resourceNode->getFirstResourceFile();
         if (!$resourceFile) {
             throw new BadRequestHttpException('No file found in the resource node.');

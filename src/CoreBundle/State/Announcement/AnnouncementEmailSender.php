@@ -67,10 +67,11 @@ final readonly class AnnouncementEmailSender
         bool $storeInternalMessages = true,
     ): array {
         $attachments = $this->buildAttachments($announcement);
-        $subject = $course->getTitle().' - '.$announcement->getTitle();
+        $subject = $this->buildSubject($announcement, $course);
         $replyTo = $this->buildReplyTo($sender);
         $successfulPrimaryIds = [];
         $intendedPrimaryIds = [];
+        $intendedHrmIds = [];
         $failedRecipients = [];
         $internalMessageKeys = [];
         $internalMessageCreatedCount = 0;
@@ -83,6 +84,9 @@ final readonly class AnnouncementEmailSender
                 }
 
                 $recipientId = (int) $recipient->getId();
+                if (isset($intendedPrimaryIds[$recipientId])) {
+                    continue;
+                }
                 $intendedPrimaryIds[$recipientId] = true;
                 $message = $this->buildMessage($announcement, $course, $session, $group, $sender, $recipient);
                 $delivery = $this->deliverMessage(
@@ -118,11 +122,17 @@ final readonly class AnnouncementEmailSender
                 $failedRecipients[] = $this->formatRecipient($recipient);
             }
 
-            foreach ($hrmCopies as $hrmId => $copy) {
+            foreach ($hrmCopies as $copy) {
                 $hrmUser = $copy['user'];
-                if (isset($intendedPrimaryIds[$hrmId])) {
+                if (!$hrmUser instanceof User || null === $hrmUser->getId()) {
                     continue;
                 }
+
+                $hrmId = (int) $hrmUser->getId();
+                if (isset($intendedPrimaryIds[$hrmId]) || isset($intendedHrmIds[$hrmId])) {
+                    continue;
+                }
+                $intendedHrmIds[$hrmId] = true;
 
                 $message = $this->buildHrmMessage(
                     $announcement,
@@ -171,7 +181,7 @@ final readonly class AnnouncementEmailSender
         $senderId = null !== $sender->getId() ? (int) $sender->getId() : 0;
 
         if ($sendCopyToSelf && $senderId > 0) {
-            if (isset($intendedPrimaryIds[$senderId])) {
+            if (isset($intendedPrimaryIds[$senderId]) || isset($intendedHrmIds[$senderId])) {
                 $copySent = isset($successfulPrimaryIds[$senderId]);
             } else {
                 $message = $this->buildMessage($announcement, $course, $session, $group, $sender, $sender);
@@ -273,6 +283,7 @@ final readonly class AnnouncementEmailSender
                 null,
                 $replyTo,
                 $attachments,
+                massMailing: true,
             );
         } catch (Throwable $throwable) {
             $emailSent = false;
@@ -403,6 +414,41 @@ final readonly class AnnouncementEmailSender
         ];
     }
 
+    /**
+     * Preview a standard message using the sender as the sample recipient.
+     * A saved announcement may supply existing attachment links, but is never modified.
+     *
+     * @return array{subject: string, recipient: string, html: string}|null
+     */
+    public function preview(
+        CAnnouncement $draft,
+        Course $course,
+        ?Session $session,
+        ?CGroup $group,
+        User $sender,
+        ?CAnnouncement $attachmentSource = null,
+    ): ?array {
+        try {
+            $body = $this->buildMessage($draft, $course, $session, $group, $sender, $sender, $attachmentSource);
+
+            return [
+                'subject' => $this->buildSubject($draft, $course),
+                'recipient' => $this->getRecipientName($sender),
+                'html' => $this->mailHelper->renderPreview($body),
+            ];
+        } catch (Throwable $exception) {
+            // A template failure must not prevent saving an announcement without email delivery.
+            $this->logger->warning('Announcement email preview could not be rendered.', ['exception' => $exception]);
+
+            return null;
+        }
+    }
+
+    private function buildSubject(CAnnouncement $announcement, Course $course): string
+    {
+        return $course->getTitle().' - '.$announcement->getTitle();
+    }
+
     private function buildMessage(
         CAnnouncement $announcement,
         Course $course,
@@ -410,11 +456,12 @@ final readonly class AnnouncementEmailSender
         ?CGroup $group,
         User $sender,
         User $recipient,
+        ?CAnnouncement $attachmentSource = null,
     ): string {
         $content = $this->buildPersonalizedContent($announcement, $course, $session, $group, $recipient);
 
         return '<div>'.$content.'</div>'
-            .$this->buildAttachmentLinks($announcement, $course, $session, $group)
+            .$this->buildAttachmentLinks($attachmentSource ?? $announcement, $course, $session, $group)
             .$this->buildFooter($course, $sender);
     }
 

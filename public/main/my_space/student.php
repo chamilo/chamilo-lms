@@ -275,7 +275,7 @@ $actionsLeft .= Display::url(
         32,
         get_lang('View my progress')
     ),
-    $webCodePath.'auth/my_progress.php'
+    '/reporting/my-progress'
 );
 
 // 1) Main MySpace navigation with "Learners" as the current section.
@@ -310,24 +310,13 @@ if (api_is_student_boss()) {
 
     $actionsLeft .= Display::url(
         Display::getMdiIcon(
-            'calendar-clock',
-            'ch-tool-icon',
-            null,
-            32,
-            get_lang('My students schedule')
-        ),
-        $webCodePath.'my_space/calendar_plan.php'
-    );
-
-    $actionsLeft .= Display::url(
-        Display::getMdiIcon(
             'certificate',
             'ch-tool-icon',
             null,
             32,
             get_lang('See list of learner certificates')
         ),
-        api_get_path(WEB_PATH).'reporting/certificates'
+        '/reporting/certificates'
     );
 }
 

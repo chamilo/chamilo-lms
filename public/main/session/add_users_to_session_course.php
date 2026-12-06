@@ -39,6 +39,18 @@ if (!$session || empty($courseInfo)) {
     api_not_allowed(true);
 }
 
+// The course id comes from the URL: it must be a course of this session, or users would be registered
+// in a session-course relation that does not exist.
+$sessionHasCourse = false;
+foreach ($session->getCourses() as $sessionRelCourse) {
+    if ((int) $sessionRelCourse->getCourse()->getId() === $courseId) {
+        $sessionHasCourse = true;
+    }
+}
+if (!$sessionHasCourse) {
+    api_not_allowed(true);
+}
+
 /*
  * XAJAX requests must be processed before the normal page protection flow.
  * The search_users() callback performs its own session permission check.
@@ -64,8 +76,8 @@ $tableRelSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_
 // setting the name of the tool
 $tool_name = get_lang('Subscribe users to this session');
 $add_type = 'unique';
-if (isset($_REQUEST['add_type']) && '' != $_REQUEST['add_type']) {
-    $add_type = Security::remove_XSS($_REQUEST['add_type']);
+if (isset($_REQUEST['add_type']) && 'multiple' === $_REQUEST['add_type']) {
+    $add_type = 'multiple';
 }
 
 $page = isset($_GET['page']) ? Security::remove_XSS($_GET['page']) : null;
@@ -303,8 +315,9 @@ function search_users($needle, $type)
                             $officialCode.$user['lastname'].' '.$user['firstname'].' ('.$user['username'].')';
                     }
 
-                    $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session(\''.$user['id']
-                        .'\',\''.$person_name.' '.'\')">'.$person_name.' </a><br />';
+                    $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session(\''.(int) $user['id']
+                        .'\','.htmlspecialchars(json_encode($person_name.' '), ENT_QUOTES, 'UTF-8').')">'
+                        .htmlspecialchars($person_name, ENT_QUOTES, 'UTF-8').' </a><br />';
                 } else {
                     $return .= '...<br />';
                 }
@@ -323,7 +336,7 @@ function search_users($needle, $type)
                     $officialCode = !empty($user['official_code']) ? $user['official_code'].' - ' : '? - ';
                     $person_name = $officialCode.$user['lastname'].' '.$user['firstname'].' ('.$user['username'].')';
                 }
-                $return .= '<option value="'.$user['id'].'">'.$person_name.' </option>';
+                $return .= '<option value="'.$user['id'].'">'.htmlspecialchars($person_name, ENT_QUOTES, 'UTF-8').' </option>';
             }
             $return .= '</select>';
             $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
@@ -860,7 +873,7 @@ echo Display::page_header($tool_name.' ('.$session_info['name'].') - '.$courseIn
                                         : '? - ';
                                     $personName = $officialCode.$enreg['ln'].' '.$enreg['fn'].' ('.$enreg['un'].')';
                                 }
-                                echo $personName; ?>
+                                echo htmlspecialchars($personName, ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                             <?php
                         } ?>
@@ -938,7 +951,7 @@ echo Display::page_header($tool_name.' ('.$session_info['name'].') - '.$courseIn
                             $personName =
                                 $officialCode.$enreg['lastname'].' '.$enreg['firstname'].' ('.$enreg['username'].')';
                         }
-                        echo $personName; ?>
+                        echo htmlspecialchars($personName, ENT_QUOTES, 'UTF-8'); ?>
                     </option>
                     <?php
                 }

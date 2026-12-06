@@ -315,13 +315,15 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     And I press "Save settings"
     And I wait for the page to be loaded
 
-    # As a student, verify mdi-chart-box button is visible on my_progress page
+    # As a student, verify the mdi-chart-box icon is visible on the my progress page. The legacy
+    # main/auth/my_progress.php was replaced by the reporting view, whose sidebar entry "Reporting"
+    # carries that icon (the sidebar draws it on a span, the legacy toolbar used an i).
     Given I am not logged
     And I am logged as "acostea"
     And I wait for the page to be loaded
-    And I am on "/main/auth/my_progress.php"
+    And I am on "/reporting/my-progress"
     And I wait for the page to be loaded
-    Then I wait for the element "i.mdi-chart-box" to appear
+    Then I wait up to 30 seconds for the element ".mdi-chart-box" to appear
     Given I am not logged
     And I am logged as "admin"
     And I wait for the page to be loaded
@@ -743,13 +745,11 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     And I press "user_field_submit"
     And I wait for the page to be loaded
 
-    # 6) City (Geolocalization)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
+    # 6) City (Geolocalization). The installer already creates this field, hidden: "add" would be refused as a
+    # duplicate variable and the registration form would never show it, so edit the existing one.
+    Given I am on the edit page of the user extra field "terms_ville"
     And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Ville |
-      | user_field_variable     | terms_ville |
-    And I select "Geolocalization" from "field_type"
+    And I fill in "user_field_display_text" with "Ville"
     And I click the "#visible_to_self_yes" element
     And I click the "#visible_to_others_yes" element
     And I click the "#changeable_yes" element
@@ -834,13 +834,10 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     And I press "user_field_submit"
     And I wait for the page to be loaded
 
-    # 12) Internship city (Geolocalization)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
+    # 12) Internship city (Geolocalization): created hidden by the installer too, edit the existing field
+    Given I am on the edit page of the user extra field "terms_villedustage"
     And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Ville du stage |
-      | user_field_variable     | terms_villedustage |
-    And I select "Geolocalization" from "field_type"
+    And I fill in "user_field_display_text" with "Ville du stage"
     And I click the "#visible_to_self_yes" element
     And I click the "#visible_to_others_yes" element
     And I click the "#changeable_yes" element

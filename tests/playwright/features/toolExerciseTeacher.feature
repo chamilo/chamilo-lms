@@ -279,6 +279,35 @@ Feature: Exercise tool
     Then I should see "0 questions"
     And I should not see an error
 
+  Scenario: Configure maximum question score visibility for learners
+    Given I am a teacher
+    And I wait for the page to be loaded
+    And I am on course "EXTEACH" homepage
+    And I wait for the page to be loaded
+    And I follow "Tests"
+    And I wait for the page content to settle
+    And I click the "[title='Configure']" icon in the row for "Exercise 1"
+    And I wait for the page content to settle
+    # The setting sits in the collapsed "Advanced settings" panel.
+    And I press "Advanced settings"
+    Then the checkbox "showQuestionMaxScore" should be checked
+    When I uncheck "Show maximum score per question during the test"
+    And I press "Proceed to questions"
+    And I wait for the page content to settle
+    And I am on course "EXTEACH" homepage
+    And I wait for the page to be loaded
+    And I follow "Tests"
+    And I wait for the page content to settle
+    And I click the "[title='Configure']" icon in the row for "Exercise 1"
+    And I wait for the page content to settle
+    # The setting sits in the collapsed "Advanced settings" panel.
+    And I press "Advanced settings"
+    Then the checkbox "showQuestionMaxScore" should not be checked
+    When I check "Show maximum score per question during the test"
+    And I press "Proceed to questions"
+    And I wait for the page content to settle
+    And I should not see an error
+
   Scenario: Add question "Multiple choice" to exercise created "Exercise 1"
     Given I am a teacher
     And I wait for the page to be loaded
@@ -608,6 +637,7 @@ Feature: Exercise tool
     And I wait for the page content to settle
     # Question 1 - Multiple choice
     Then I should see "Multiple choice"
+    And I should see "Maximum score: 10"
     And I start monitoring exercise answer history
     And I check the "Answer true" radio button
     And I press "Next question" until "Multiple answers" appears
@@ -655,6 +685,19 @@ Feature: Exercise tool
     And I wait for the page content to settle
     Then I should see "Exercise completed"
     And I should see "85 / 105"
+
+  # GH2872 - the course teacher must be allowed to inspect archived attempts.
+  Scenario: GH2872 course teacher can open the exercise recycle bin
+    Given I am a teacher
+    And I am on course "EXTEACH" homepage
+    And I wait for the page to be loaded
+    And I follow the course tool "Tests"
+    And I wait for the page content to settle
+    And I click the "[title='Results']" icon in the row for "Exercise 1"
+    And I wait up to 30 seconds for the element "button[title='Recycle bin']" to appear
+    When I open the "exercise" recycle bin and verify its successful API response
+    Then I should see "Deleted exercise attempts can be restored with their saved answers."
+    And I should not see an error
 
   Scenario: Teacher checks exercise results
     Given I am a teacher

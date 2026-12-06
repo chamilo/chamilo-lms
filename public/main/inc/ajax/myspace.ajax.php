@@ -9,12 +9,46 @@ require_once __DIR__.'/../global.inc.php';
 
 $action = $_GET['a'];
 
-// Access restrictions.
+// Access restrictions. A general coach may only track the session they coach
+// (issue #4981). When a session id is in the request, that id is the only
+// grant: coaching the same student in another session must not open this one.
+// Actions without a session id (e.g. lp_global_report) use the student-scoped
+// Tracking::is_allowed_to_coach_student() check.
+$sessionIdForAuth = (int) ($_REQUEST['session_id'] ?? $_REQUEST['id_session'] ?? 0);
+$studentIdForAuth = (int) ($_REQUEST['student'] ?? $_REQUEST['user_id'] ?? 0);
+$currentUserId = api_get_user_id();
+
 $is_allowedToTrack = api_is_platform_admin(true, true) ||
     api_is_allowed_to_create_course() || api_is_course_tutor();
 
 if (!$is_allowedToTrack) {
+    if ($sessionIdForAuth > 0) {
+        $is_allowedToTrack = SessionManager::sessionHasGeneralCoach($sessionIdForAuth, $currentUserId);
+        if ($is_allowedToTrack && $studentIdForAuth > 0) {
+            $is_allowedToTrack = Tracking::is_allowed_to_coach_student($currentUserId, $studentIdForAuth);
+        }
+    } elseif ($studentIdForAuth > 0) {
+        $is_allowedToTrack = Tracking::is_allowed_to_coach_student($currentUserId, $studentIdForAuth);
+    }
+}
+
+if (!$is_allowedToTrack) {
     exit;
+}
+
+// The access details of a course are only for its teachers and for the coaches
+// of the requested session.
+if (in_array($action, ['access_detail', 'access_detail_by_date'], true) && !api_is_platform_admin(true, true)) {
+    $courseInfoForAuth = api_get_course_info($_REQUEST['course'] ?? '');
+    $courseIdForAuth = (int) ($courseInfoForAuth['real_id'] ?? 0);
+    $sessionIdOfAction = (int) ($_REQUEST['session_id'] ?? 0);
+
+    if (!CourseManager::isCourseTeacher($currentUserId, $courseIdForAuth)
+        && !api_is_course_session_coach($currentUserId, $courseIdForAuth, $sessionIdOfAction)
+        && !SessionManager::sessionHasGeneralCoach($sessionIdOfAction, $currentUserId)
+    ) {
+        exit;
+    }
 }
 
 switch ($action) {
@@ -154,7 +188,7 @@ switch ($action) {
                 $item = [
                     api_get_local_time($data['login']),
                     api_time_to_hms(api_strtotime($data['logout']) - api_strtotime($data['login'])),
-                    $data['user_ip'],
+                    'true' === api_get_setting('tracking.hide_ip_address') ? '' : ($data['user_ip'] ?? ''),
                 ];
                 $tableData[] = $item;
             }
@@ -169,7 +203,7 @@ switch ($action) {
             );
             $table->set_header(1, get_lang('Login date'), false);
             $table->set_header(2, get_lang('Duration'), false);
-            $table->set_header(3, get_lang('IP'), false);
+            $table->set_header(3, 'true' === api_get_setting('tracking.hide_ip_address') ? '' : get_lang('IP'), false);
             $result['result'] = $table->return_table();
 
             if ($export) {

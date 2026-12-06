@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Repository;
 
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ResourceInterface;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
@@ -20,10 +22,13 @@ use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationRelUser;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use LogicException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class CStudentPublicationRepository extends ResourceRepository
 {
@@ -32,14 +37,88 @@ final class CStudentPublicationRepository extends ResourceRepository
         parent::__construct($registry, CStudentPublication::class);
     }
 
+    /**
+     * Lock the folder before checking its dependent session copies. The caller
+     * must keep the transaction open until the removal or soft deletion finishes.
+     * Locking scalar reads avoid stale entities and transaction snapshots.
+     */
+    public function lockFolderForDeletion(int $publicationId): bool
+    {
+        if (!$this->getEntityManager()->getConnection()->isTransactionActive()) {
+            throw new LogicException('Assignment deletion requires an active transaction.');
+        }
+
+        $folder = $this->createQueryBuilder('folder')
+            ->select('folder.iid')
+            ->where('folder.iid = :id')
+            ->andWhere("folder.filetype = 'folder'")
+            ->setParameter('id', $publicationId)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult()
+        ;
+        if (null === $folder) {
+            return false;
+        }
+
+        $copy = $this->createQueryBuilder('copy')
+            ->select('copy.iid')
+            ->where('copy.publicationParent = :id')
+            ->andWhere("copy.filetype = 'folder'")
+            ->setParameter('id', $publicationId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult()
+        ;
+
+        return null === $copy;
+    }
+
+    public function delete(ResourceInterface $resource): void
+    {
+        if (!$resource instanceof CStudentPublication || 'folder' !== $resource->getFiletype()) {
+            parent::delete($resource);
+
+            return;
+        }
+
+        $this->getEntityManager()->getConnection()->transactional(function () use ($resource): void {
+            $this->assertFolderCanBeDeleted($resource);
+            parent::delete($resource);
+        });
+    }
+
+    public function hardDelete(AbstractResource $resource): void
+    {
+        if (!$resource instanceof CStudentPublication || 'folder' !== $resource->getFiletype()) {
+            parent::hardDelete($resource);
+
+            return;
+        }
+
+        $this->getEntityManager()->getConnection()->transactional(function () use ($resource): void {
+            $this->assertFolderCanBeDeleted($resource);
+            parent::hardDelete($resource);
+        });
+    }
+
+    private function assertFolderCanBeDeleted(CStudentPublication $resource): void
+    {
+        if (!$this->lockFolderForDeletion((int) $resource->getIid())) {
+            throw new ConflictHttpException('This assignment has session copies or no longer exists.');
+        }
+    }
+
     public function findAllByCourse(
         Course $course,
         ?Session $session = null,
         ?string $title = null,
         ?int $active = null,
-        ?string $fileType = null
+        ?string $fileType = null,
+        ?bool $withBaseContentOverride = null
     ): QueryBuilder {
-        $qb = $this->getResourcesByCourse($course, $session);
+        $qb = $this->getResourcesByCourse($course, $session, withBaseContentOverride: $withBaseContentOverride);
 
         $this->addTitleQueryBuilder($title, $qb);
         $this->addActiveQueryBuilder($active, $qb);
@@ -60,8 +139,16 @@ final class CStudentPublicationRepository extends ResourceRepository
         $this->addNotDeletedPublicationQueryBuilder($qb);
         $qb
             ->andWhere('resource.publicationParent =:publicationParent')
+            ->andWhere("resource.filetype = 'file'")
             ->setParameter('publicationParent', $publication)
         ;
+
+        if (null !== $user) {
+            $qb
+                ->andWhere('node.creator = :submitter')
+                ->setParameter('submitter', (int) $user->getId())
+            ;
+        }
 
         return $qb;
     }
@@ -89,8 +176,10 @@ final class CStudentPublicationRepository extends ResourceRepository
         ?Session $session = null,
         ?CGroup $group = null
     ): int {
-        $qb = $this->getResourcesByCourseLinkedToUser($user, $course, $session);
-        $qb->andWhere('resource.publicationParent IS NOT NULL');
+        $qb = $this->getResourcesByCourseCreatedByUser($user, $course, $session);
+        $qb->andWhere('resource.publicationParent IS NOT NULL')
+            ->andWhere("resource.filetype = 'file'")
+        ;
 
         return $this->getCount($qb);
     }
@@ -109,8 +198,11 @@ final class CStudentPublicationRepository extends ResourceRepository
      */
     public function findWorksByTeacher(User $user, Course $course, ?Session $session = null): array
     {
-        $qb = $this->getResourcesByCourseLinkedToUser($user, $course, $session);
-        $qb->andWhere('resource.publicationParent IS NOT NULL');
+        // The works the teacher created (as 1.11 did with work.user_id), not those of the learners linked to the course.
+        $qb = $this->getResourcesByCourseCreatedByUser($user, $course, $session);
+        $qb->andWhere('resource.publicationParent IS NOT NULL')
+            ->andWhere("resource.filetype = 'file'")
+        ;
 
         return $qb
             ->orderBy('resource.sentDate', Criteria::ASC)
@@ -158,17 +250,17 @@ final class CStudentPublicationRepository extends ResourceRepository
 
         $qb = $this->createQueryBuilder('resource')
             ->select('resource')
-            ->addSelect('(SELECT COUNT(comment.iid) FROM '.CStudentPublicationComment::class.' comment WHERE comment.publication = resource) AS commentsCount')
-            ->addSelect('(SELECT COUNT(c1.iid) FROM '.CStudentPublication::class.' c1 WHERE c1.publicationParent = resource AND c1.extensions IS NOT NULL AND c1.extensions <> \'\') AS correctionsCount')
-            ->addSelect('(SELECT MAX(c2.sentDate) FROM '.CStudentPublication::class.' c2 WHERE c2.publicationParent = resource) AS lastUpload')
+            ->addSelect('(SELECT COUNT(comment.iid) FROM '.CStudentPublicationComment::class.' comment WHERE comment.publication = resource AND comment.teacherOnly = false) AS commentsCount')
+            ->addSelect('(SELECT COUNT(c1.iid) FROM '.CStudentPublication::class.' c1 WHERE c1.publicationParent = resource AND c1.filetype = \'file\' AND c1.extensions IS NOT NULL AND c1.extensions <> \'\') AS correctionsCount')
+            ->addSelect('(SELECT MAX(c2.sentDate) FROM '.CStudentPublication::class.' c2 WHERE c2.publicationParent = resource AND c2.filetype = \'file\') AS lastUpload')
             ->join('resource.resourceNode', 'rn')
             ->join('rn.resourceLinks', 'rl')
             ->leftJoin(CStudentPublicationRelUser::class, 'rel', Join::ON, 'rel.publication = resource AND rel.user = :userId')
-            ->where('resource.publicationParent IS NULL')
+            ->where('resource.filetype = :filetype')
             ->andWhere('resource.active IN (0, 1)')
-            ->andWhere('resource.filetype = :filetype')
             ->setParameter('filetype', 'folder')
             ->andWhere('rl.visibility = 2')
+            ->andWhere('rl.deletedAt IS NULL')
             ->andWhere('rl.course = :course')
             ->setParameter('course', $course)
             ->setParameter('userId', $userId)
@@ -281,7 +373,6 @@ final class CStudentPublicationRepository extends ResourceRepository
             ->andWhere($session ? 'rl.session = :session' : 'rl.session IS NULL')
             ->andWhere('sp.active IN (0, 1)')
             ->andWhere('sp.filetype = :filetype')
-            ->andWhere('sp.publicationParent IS NULL')
             ->setParameter('course', $course)
             ->setParameter('filetype', 'folder')
         ;
@@ -325,6 +416,7 @@ final class CStudentPublicationRepository extends ResourceRepository
                 ->from(CStudentPublication::class, 'sp')
                 ->where('sp.user = :user')
                 ->andWhere('sp.publicationParent IN (:workIds)')
+                ->andWhere("sp.filetype = 'file'")
                 ->andWhere('sp.active IN (0, 1)')
                 ->setParameter('user', $user)
                 ->setParameter('workIds', $workIds)
@@ -417,7 +509,8 @@ final class CStudentPublicationRepository extends ResourceRepository
         int $assignmentId,
         int $page,
         int $itemsPerPage,
-        array $order = []
+        array $order = [],
+        ?int $userId = null,
     ): array {
         $qb = $this->createQueryBuilder('submission')
             ->leftJoin('submission.user', 'user')
@@ -430,16 +523,31 @@ final class CStudentPublicationRepository extends ResourceRepository
             ->setParameter('filetype', 'file')
         ;
 
+        if (null !== $userId) {
+            $qb->andWhere('user.id = :userId')
+                ->setParameter('userId', $userId)
+            ;
+        }
+
+        $allowedOrderFields = [
+            'user.fullName' => ['user.lastname', 'user.firstname'],
+            'title' => ['submission.title'],
+            'sentDate' => ['submission.sentDate'],
+            'qualification' => ['submission.qualification'],
+        ];
         foreach ($order as $field => $direction) {
-            if ('user.fullName' === $field) {
-                $qb->addOrderBy('user.lastname', $direction);
-                $qb->addOrderBy('user.firstname', $direction);
-            } elseif (str_starts_with($field, 'user.')) {
-                $qb->addOrderBy($field, $direction);
-            } else {
-                $qb->addOrderBy('submission.'.$field, $direction);
+            if (!isset($allowedOrderFields[$field])) {
+                continue;
+            }
+
+            $sortDirection = 'asc' === strtolower((string) $direction) ? 'ASC' : 'DESC';
+            foreach ($allowedOrderFields[$field] as $column) {
+                $qb->addOrderBy($column, $sortDirection);
             }
         }
+
+        // Keep row positions stable when several submissions share the same sort value.
+        $qb->addOrderBy('submission.iid', 'ASC');
 
         $qb->setFirstResult(($page - 1) * $itemsPerPage)
             ->setMaxResults($itemsPerPage)
@@ -453,12 +561,78 @@ final class CStudentPublicationRepository extends ResourceRepository
         ];
     }
 
+    /**
+     * Paginate distinct submitters instead of individual files. The underlying
+     * teacher submission query remains available for each student's details.
+     *
+     * @return array{0: array<int, array<string, mixed>>, 1: int}
+     */
+    public function findSubmissionGroupsByAssignment(
+        int $assignmentId,
+        int $page,
+        int $itemsPerPage,
+        array $order = [],
+    ): array {
+        $qb = $this->createQueryBuilder('submission')
+            ->join('submission.user', 'user')
+            ->where('submission.publicationParent = :assignmentId')
+            ->andWhere('submission.filetype = :filetype')
+            ->setParameter('assignmentId', $assignmentId)
+            ->setParameter('filetype', 'file')
+        ;
+
+        $total = (int) (clone $qb)
+            ->select('COUNT(DISTINCT user.id)')
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        $qb->select('user.id AS userId', 'user.firstname AS firstname', 'user.lastname AS lastname')
+            ->addSelect('COUNT(submission.iid) AS submissionCount')
+            ->groupBy('user.id')
+            ->addGroupBy('user.firstname')
+            ->addGroupBy('user.lastname')
+        ;
+
+        $allowedOrderFields = [
+            'user.fullName' => ['user.lastname', 'user.firstname'],
+            'submissionCount' => ['submissionCount'],
+        ];
+        $sortField = array_key_first($order);
+        $validField = isset($allowedOrderFields[$sortField]);
+        $sortColumns = $validField ? $allowedOrderFields[$sortField] : $allowedOrderFields['user.fullName'];
+        $requestedDirection = $validField && \is_string($order[$sortField]) ? strtolower($order[$sortField]) : 'asc';
+        $sortDirection = 'desc' === $requestedDirection ? 'DESC' : 'ASC';
+        foreach ($sortColumns as $column) {
+            $qb->addOrderBy($column, $sortDirection);
+        }
+
+        $rows = $qb
+            ->addOrderBy('user.id', 'ASC')
+            ->setFirstResult(($page - 1) * $itemsPerPage)
+            ->setMaxResults($itemsPerPage)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return [
+            array_map(static fn (array $row): array => [
+                'userId' => (int) $row['userId'],
+                'firstname' => (string) $row['firstname'],
+                'lastname' => (string) $row['lastname'],
+                'submissionCount' => (int) $row['submissionCount'],
+            ], $rows),
+            $total,
+        ];
+    }
+
     public function findUserIdsWithSubmissions(int $assignmentId): array
     {
         $qb = $this->createQueryBuilder('sp')
             ->select('DISTINCT u.id')
             ->join('sp.user', 'u')
             ->where('sp.publicationParent = :assignmentId')
+            ->andWhere("sp.filetype = 'file'")
             ->andWhere('sp.active IN (0,1)')
             ->setParameter('assignmentId', $assignmentId)
         ;

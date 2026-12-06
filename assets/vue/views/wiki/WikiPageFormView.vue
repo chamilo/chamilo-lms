@@ -422,7 +422,7 @@
         <BaseButton
           icon="back"
           :label="t('Cancel')"
-          type="plain"
+          type="tertiary-alternative"
           @click="cancelForm"
         />
         <BaseButton

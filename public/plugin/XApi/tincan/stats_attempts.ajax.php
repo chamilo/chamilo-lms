@@ -36,7 +36,7 @@ $toolLaunch = $em->find(
 
 $student = api_get_user_entity($request->request->getInt('student'));
 
-if (!$toolLaunch || !$student) {
+if (!$toolLaunch || !$student || !XApiPlugin::matchesCurrentContext($toolLaunch)) {
     echo Display::return_message(
         get_lang('You are not allowed to see this page. Either your connection has expired or you are trying to access a page for which you do not have the sufficient privileges.'),
         'error'
@@ -116,7 +116,8 @@ foreach ($stateDocument as $attemptId => $attempt) {
             'default',
             [
                 'class' => 'btn_xapi_attempt_detail',
-                'data-attempt' => (string) $attemptId,
+                // The attempt key comes from the learner's state document.
+                'data-attempt' => htmlspecialchars((string) $attemptId, ENT_QUOTES),
                 'data-tool' => $toolLaunch->getId(),
                 'style' => 'margin-bottom: 20px; margin-inline-start: 180px;',
                 'role' => 'button',

@@ -87,11 +87,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectRepository;
 use DocumentManager;
 use FilesystemIterator;
-use learnpath;
 use PhpZip\ZipFile;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionMethod;
+use RuntimeException;
 use SplFileInfo;
 use stdClass;
 use SurveyManager;
@@ -130,15 +130,25 @@ class CourseRestorer
 
     /**
      * The course-object.
+     *
+     * @var object
      */
     public $course;
+
+    /** @var array<string, mixed>|null */
     public $destination_course_info;
 
     /**
      * What to do with files with same name (FILE_SKIP, FILE_RENAME, FILE_OVERWRITE).
+     *
+     * @var int
      */
     public $file_option;
+
+    /** @var bool */
     public $set_tools_invisible_by_default;
+
+    /** @var array */
     public $skip_content;
 
     // Track if documents were already restored during this restore run.
@@ -151,6 +161,8 @@ class CourseRestorer
 
     /**
      * Restore order (keep existing order; docs first).
+     *
+     * @var string[]
      */
     public $tools_to_restore = [
         'documents',
@@ -180,24 +192,33 @@ class CourseRestorer
 
     /**
      * Setting per tool.
+     *
+     * @var array<string, mixed>
      */
     public $tool_copy_settings = [];
 
     /**
      * If true adds the text "copy" in the title of an item (only for LPs right now).
+     *
+     * @var bool
      */
     public $add_text_in_items = false;
 
+    /** @var int|null */
     public $destination_course_id;
     public bool $copySessionContent = false;
 
     /**
      * Optional course origin id (legacy).
+     *
+     * @var int|string|null
      */
     private $course_origin_id;
 
     /**
      * First teacher (owner) used for forums/posts.
+     *
+     * @var int
      */
     private $first_teacher_id = 0;
 
@@ -207,6 +228,14 @@ class CourseRestorer
      * @var array<string,array>
      */
     private array $resources_all_snapshot = [];
+
+    /**
+     * Tools whose restore threw: restore() carries on with the next tool, so the caller must tell
+     * the user that this content is missing.
+     *
+     * @var string[]
+     */
+    private array $failedTools = [];
 
     /**
      * @param Course $course
@@ -388,12 +417,19 @@ class CourseRestorer
 
                 $this->{$fn}(...$callArgs);
             } catch (Throwable $e) {
-                $this->dlog('Tool restore failed with exception', [
+                // Logged even without debug: the restore carries on with the next tool and the import
+                // still reports success, so this line is the only trace of the content that was lost.
+                error_log('COURSE_RESTORE: Tool restore failed with exception '.json_encode([
                     'tool' => $tool,
                     'method' => $fn,
                     'error' => $e->getMessage(),
-                ]);
+                    'at' => $e->getFile().':'.$e->getLine(),
+                ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+                $this->failedTools[] = $tool;
                 $this->resetDoctrineIfClosed();
+                if ('learnpath_category' === $tool && $this->course->has_resources(RESOURCE_LEARNPATH_CATEGORY)) {
+                    throw $e;
+                }
             }
 
             $this->dlog('Finished tool restore', ['tool' => $tool, 'method' => $fn]);
@@ -1330,9 +1366,10 @@ class CourseRestorer
             $resolveItemVisibility,
             &$docResources
         ): void {
-            // Documents created from the learning path editor are stored with the 'html'
-            // filetype, not DOCUMENT ('file'); skipping them left the copied LP items empty.
-            if (!\in_array($item->file_type, [DOCUMENT, 'html'], true)) {
+            // Chamilo ZIP exports use 'document' for regular files, while the
+            // resource model uses DOCUMENT ('file') or 'html'. Accept both formats.
+            $fileType = 'document' === $item->file_type ? DOCUMENT : $item->file_type;
+            if (!\in_array($fileType, [DOCUMENT, 'html'], true)) {
                 return;
             }
 
@@ -1460,7 +1497,7 @@ class CourseRestorer
             $entity = DocumentManager::addDocument(
                 ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
                 $rel,
-                $item->file_type,
+                'document' === $item->file_type && $isHtml ? 'html' : $fileType,
                 (int) ($item->size ?? 0),
                 $finalTitle,
                 $item->comment ?? '',
@@ -2052,6 +2089,7 @@ class CourseRestorer
                     $existingForum->setForumComment($forumComment);
                     $existingForum->setAllowAnonymous((int) ($p['allow_anonymous'] ?? 0));
                     $existingForum->setAllowEdit((int) ($p['allow_edit'] ?? 0));
+                    $existingForum->setQuestionAnswer((bool) ($p['question_answer'] ?? $existingForum->isQuestionAnswer()));
                     $existingForum->setApprovalDirectPost((string) ($p['approval_direct_post'] ?? '0'));
                     $existingForum->setAllowAttachments((int) ($p['allow_attachments'] ?? 1));
                     $existingForum->setAllowNewThreads((int) ($p['allow_new_threads'] ?? 1));
@@ -2095,6 +2133,7 @@ class CourseRestorer
             $forum->setForumCategory($dstCategory);
             $forum->setAllowAnonymous((int) ($p['allow_anonymous'] ?? 0));
             $forum->setAllowEdit((int) ($p['allow_edit'] ?? 0));
+            $forum->setQuestionAnswer((bool) ($p['question_answer'] ?? false));
             $forum->setApprovalDirectPost((string) ($p['approval_direct_post'] ?? '0'));
             $forum->setAllowAttachments((int) ($p['allow_attachments'] ?? 1));
             $forum->setAllowNewThreads((int) ($p['allow_new_threads'] ?? 1));
@@ -3707,6 +3746,26 @@ class CourseRestorer
             return;
         }
 
+        // The backup's optional order describes relative presentation order.
+        // Create links in that order, allowing the existing Sortable listener to append them.
+        // Keep the original iteration order of legacy backups and existing destination links.
+        $positions = [];
+        foreach ($items as $id => $item) {
+            $position = filter_var(\is_object($item) ? ($item->display_order ?? null) : null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0],
+            ]);
+            if (false === $position) {
+                $positions = [];
+
+                break;
+            }
+            $positions[$id] = $position;
+        }
+        if ([] !== $positions) {
+            asort($positions, SORT_NUMERIC);
+            $items = array_replace($positions, $items);
+        }
+
         // Preload existing by type in SAME scope (session vs base)
         $existingByType = [];
         $existingCustomByTitle = [];
@@ -4541,6 +4600,7 @@ class CourseRestorer
                 ->setSaveCorrectAnswers(isset($quiz->save_correct_answers) ? (int) $quiz->save_correct_answers : 0)
                 ->setPropagateNeg((int) ($quiz->propagate_neg ?? 0))
                 ->setHideQuestionTitle((bool) ($quiz->hide_question_title ?? false))
+                ->setHideQuestionType((bool) ($quiz->hide_question_type ?? false))
                 ->setHideQuestionNumber((int) ($quiz->hide_question_number ?? 0))
                 ->setPreventBackwards((int) ($quiz->prevent_backwards ?? 0))
                 ->setShowPreviousButton((bool) ($quiz->show_previous_button ?? true))
@@ -5437,59 +5497,65 @@ class CourseRestorer
 
     public function restore_learnpath_category(int $sessionId = 0, bool $baseContent = false): void
     {
-        $reuseExisting = false;
-        if (isset($this->tool_copy_settings['learnpath_category']['reuse_existing'])
-            && true === $this->tool_copy_settings['learnpath_category']['reuse_existing']) {
-            $reuseExisting = true;
-        }
-
         if (!$this->course->has_resources(RESOURCE_LEARNPATH_CATEGORY)) {
             return;
         }
 
-        $tblLpCategory = Database::get_course_table(TABLE_LP_CATEGORY);
-        $resources = $this->course->resources;
+        $course = api_get_course_entity((int) $this->destination_course_id);
+        if (!$course instanceof CourseEntity) {
+            throw new RuntimeException('Destination course not found while restoring learning path categories.');
+        }
 
-        foreach ($resources[RESOURCE_LEARNPATH_CATEGORY] as $id => $item) {
-            // Support both: $item->object (entity) or plain exported payload fields.
-            $title = '';
+        $session = $sessionId > 0 ? api_get_session_entity($sessionId) : null;
+        $repository = Container::getLpCategoryRepository();
+        $reuseExisting = true === ($this->tool_copy_settings['learnpath_category']['reuse_existing'] ?? false);
 
-            if (isset($item->object) && $item->object instanceof CLpCategory) {
-                $title = trim((string) $item->object->getTitle());
-            } else {
-                $title = trim((string) ($item->title ?? $item->name ?? ''));
+        foreach ($this->course->resources[RESOURCE_LEARNPATH_CATEGORY] as $id => $item) {
+            if (!\is_object($item)) {
+                continue;
             }
 
+            $title = isset($item->object) && $item->object instanceof CLpCategory
+                ? $item->object->getTitle()
+                : ($item->title ?? $item->name ?? $item->obj->title ?? $item->obj->name ?? '');
+            $title = trim((string) $title);
             if ('' === $title) {
                 continue;
             }
 
-            $categoryId = 0;
+            $category = null;
+            if ($reuseExisting) {
+                $courseNodeId = $course->getResourceNode()?->getId();
+                foreach ($repository->findBy(['title' => $title]) as $candidate) {
+                    if (!$candidate instanceof CLpCategory) {
+                        continue;
+                    }
 
-            $existing = Database::select(
-                'iid',
-                $tblLpCategory,
-                [
-                    'WHERE' => [
-                        'c_id = ? AND name = ?' => [$this->destination_course_id, $title],
-                    ],
-                ],
-                'first'
-            );
+                    $node = $candidate->getResourceNode();
+                    if (null === $node || $node->getParent()?->getId() !== $courseNodeId) {
+                        continue;
+                    }
 
-            if ($reuseExisting && !empty($existing) && !empty($existing['iid'])) {
-                $categoryId = (int) $existing['iid'];
-            } else {
-                $values = [
-                    'c_id' => $this->destination_course_id,
-                    'name' => $title,
-                ];
-                $categoryId = (int) learnpath::createCategory($values);
+                    foreach ($node->getResourceLinks() as $link) {
+                        if ($link->getCourse() === $course
+                            && $link->getSession() === $session
+                            && null === $link->getGroup()) {
+                            $category = $candidate;
+
+                            break 2;
+                        }
+                    }
+                }
             }
 
-            if ($categoryId > 0) {
-                $this->course->resources[RESOURCE_LEARNPATH_CATEGORY][$id]->destination_id = $categoryId;
+            if (null === $category) {
+                $category = (new CLpCategory())->setTitle($title);
+                $category->setParent($course);
+                $category->addCourseLink($course, $session);
+                $repository->create($category);
             }
+
+            $item->destination_id = (int) $category->getIid();
         }
     }
 
@@ -6378,7 +6444,8 @@ class CourseRestorer
 
             // Optional: set category if categories were restored and repo exists
             if ($lpCatRepo && method_exists($lp, 'setCategory')) {
-                $srcCatId = (int) ($lpWrap->category_id ?? 0);
+                $srcCatId = (int) ($lpWrap->category_id ?? $lpWrap->categoryId
+                    ?? $lpWrap->obj->category_id ?? $lpWrap->obj->categoryId ?? 0);
                 if ($srcCatId > 0) {
                     $dstCatId = $getDst(RESOURCE_LEARNPATH_CATEGORY, $srcCatId);
                     if ($dstCatId > 0) {
@@ -6420,9 +6487,28 @@ class CourseRestorer
                 }
             }
 
+            // The level-based logic hangs each item under the last one created a level above, so it
+            // only rebuilds the tree when items come depth-first. The Chamilo sidecar of a Moodle
+            // export lists them by display_order, which is not depth-first: items landed under the
+            // wrong chapter, in the wrong order. Whenever parent_item_id links the items, use it.
+            $sourceItemIds = [];
+            foreach ($items as $it) {
+                if ((int) ($it['id'] ?? 0) > 0) {
+                    $sourceItemIds[(int) $it['id']] = true;
+                }
+            }
+            $hasParentLinks = false;
+            foreach ($items as $it) {
+                if (isset($sourceItemIds[(int) ($it['parent_item_id'] ?? 0)])) {
+                    $hasParentLinks = true;
+
+                    break;
+                }
+            }
+
             $createdCount = 0;
 
-            if ($hasLevel) {
+            if ($hasLevel && !$hasParentLinks) {
                 // ---- Old logic (level-based), kept for backward compatibility ----
                 $parents = [0 => $root];
                 $order = 0;
@@ -6572,7 +6658,9 @@ class CourseRestorer
                             $em
                         );
 
-                        $order = isset($it['display_order']) ? (int) $it['display_order'] : (++$fallbackOrder);
+                        // Numbered in reading order: the source display_order only orders siblings, its
+                        // values can be global and in any order across the tree.
+                        $order = ++$fallbackOrder;
 
                         $item = (new CLpItem())
                             ->setLp($lp)
@@ -6673,7 +6761,7 @@ class CourseRestorer
      * prevents one restore path from persisting stale prerequisite references.
      *
      * @param array<int, array<string, mixed>> $sourceItemsById
-     * @param array<int, CLpItem>               $createdMap
+     * @param array<int, CLpItem>              $createdMap
      */
     private function remapLearningPathPrerequisites(array $sourceItemsById, array $createdMap): void
     {
@@ -8434,6 +8522,8 @@ class CourseRestorer
 
                 $extensions = isset($p['extensions']) ? trim((string) $p['extensions']) : '';
                 $extensions = '' !== $extensions ? $extensions : null;
+                $allowMultipleFiles = filter_var($p['allow_multiple_files'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $maxSubmissions = max(0, min(1000, (int) ($p['max_submissions'] ?? 0)));
 
                 $groupCategoryWorkId = 0;
                 $postGroupId = 0;
@@ -8521,6 +8611,8 @@ class CourseRestorer
                     $assignment = (new CStudentPublicationAssignment())
                         ->setPublication($pub)
                         ->setEnableQualification($enableQualification || $qualification > 0.0)
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
                         ->setExpiresOn($expiresOn)
                         ->setEndsOn($endsOn)
                     ;
@@ -8596,6 +8688,12 @@ class CourseRestorer
                     ->setPostGroupId($postGroupId)
                 ;
 
+                if (null !== $existing->getAssignment()) {
+                    $existing->getAssignment()
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
+                    ;
+                }
                 $em->persist($existing);
                 $em->flush();
 
@@ -9498,12 +9596,14 @@ class CourseRestorer
                     $rel = $resolvedRel;
                 }
 
-                $depAbs = rtrim($srcRoot, '/').'/'.$rel;
-                if (!is_file($depAbs) || !is_readable($depAbs)) {
+                // Security: the asset path comes from the (untrusted) HTML of the backup and may
+                // still carry traversal. Confine the source file to the extracted backup, so a
+                // crafted reference cannot publish a file of the server as a course document.
+                $depAbs = $this->resolveFileInsideBackup(rtrim($srcRoot, '/').'/'.$rel);
+                if (null === $depAbs) {
                     $misses++;
                     $DBG('html.rewrite.fallback.missing', [
                         'rel' => $rel,
-                        'abs' => $depAbs,
                         'fullUrl' => $fullUrl,
                     ]);
 
@@ -9629,6 +9729,14 @@ class CourseRestorer
     public function setDebug(?bool $on = true): void
     {
         $this->debug = (bool) $on;
+    }
+
+    /**
+     * @return string[] the tools (as in $tools_to_restore) whose restore failed during restore()
+     */
+    public function getFailedTools(): array
+    {
+        return $this->failedTools;
     }
 
     /**

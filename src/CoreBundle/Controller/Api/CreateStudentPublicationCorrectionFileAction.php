@@ -63,13 +63,14 @@ class CreateStudentPublicationCorrectionFileAction extends BaseResourceFileActio
             $em,
             $cidReqHelper,
             $fileExistsOption,
-            $translator
+            $translator,
+            // The correction is reached through its submission; the body must not bind it elsewhere.
+            resourceLinkListOverride: []
         );
 
         $correction->setTitle($result['title']);
 
-        $submission->setDescription('Correction uploaded');
-        $submission->setQualification(0);
+        // A correction attachment must not overwrite the student's submitted HTML or score.
         $submission->setDateOfQualification(new DateTime());
         $submission->setAccepted(true);
 

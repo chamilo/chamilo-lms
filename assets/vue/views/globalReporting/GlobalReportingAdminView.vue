@@ -9,16 +9,14 @@
     </Message>
 
     <GlobalReportingToolbar
+      :title="t('Admin view')"
+      icon="admin-settings"
       :show-print="true"
       :show-csv="hasCurrentReport && report.total > 0 && report.meta.canExportCsv"
       :csv-loading="exportFormat === 'csv'"
       @print="printReport"
       @export-csv="downloadExport('csv')"
     />
-
-    <header class="border-b border-gray-25 pb-3">
-      <h1 class="text-2xl font-semibold text-gray-90">{{ t("Admin view") }}</h1>
-    </header>
 
     <section class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm md:p-5">
       <h2 class="mb-4 text-lg font-semibold text-gray-90">{{ t("Available reports") }}</h2>
@@ -212,7 +210,7 @@
             v-if="report.meta.supportsReset !== false"
             :label="t('Reset')"
             icon="refresh"
-            type="plain"
+            type="tertiary-alternative"
             @click="resetFilters"
           />
           <BaseButton
@@ -711,13 +709,13 @@
                 type="primary-alternative"
                 :route="learnerDetailRoute(data)"
               />
-              <a
+              <BaseAppLink
                 v-else-if="column.type === 'link' && data[column.urlKey]"
-                :href="data[column.urlKey]"
-                class="text-primary hover:underline"
+                :url="data[column.urlKey]"
+                class="table-link"
               >
                 {{ formatValue(data[column.key], column.type) }}
-              </a>
+              </BaseAppLink>
               <span
                 v-else-if="column.type === 'date-status'"
                 :class="dateStatusClass(data[column.key])"
@@ -809,6 +807,7 @@ const routeNameBySection = {
   "admin-users": "GlobalReportingAdminUsers",
   "admin-sessions": "GlobalReportingAdminSessions",
   "admin-courses": "GlobalReportingAdminCourses",
+  "expired-certificates": "GlobalReportingExpiredCertificates",
   "learning-results": "GlobalReportingLearningResults",
   "session-results": "GlobalReportingSessionResults",
   "access-overview": "GlobalReportingAccessOverview",

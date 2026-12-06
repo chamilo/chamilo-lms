@@ -16,8 +16,12 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\ExerciseScoreVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\FinalExamAccessHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
@@ -65,7 +69,11 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private UserHelper $userHelper,
         private ExerciseLearnpathVisibilityHelper $exerciseLearnpathVisibilityHelper,
+        private ExerciseScoreVisibilityHelper $exerciseScoreVisibilityHelper,
+        private SessionVisibilityHelper $sessionVisibilityHelper,
         private CQuizRepository $quizRepository,
+        private ReportIpVisibility $reportIpVisibility,
+        private FinalExamAccessHelper $finalExamAccessHelper,
     ) {}
 
     /**
@@ -123,7 +131,14 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
 
         $availabilityStatus = $this->getAvailabilityStatus($quiz->getStartTime(), $quiz->getEndTime());
         $canOpen = $canManage || ($effectiveVisible && 'open' === $availabilityStatus);
-        $canStart = $canOpen && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage);
+        // A finished session left in read only mode lets learners see their tests, not take them
+        $sessionReadOnly = !$canManage
+            && null !== $session
+            && Session::READ_ONLY === $this->sessionVisibilityHelper->getSessionVisibility($session, $user);
+        $finalExamAccess = $canManage ? null : $this->finalExamAccessHelper->evaluate($quiz, $user, $course, $session);
+        $finalExamAccessAllowed = null === $finalExamAccess || $finalExamAccess['allowed'];
+        $canStart = $canOpen && !$sessionReadOnly && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage)
+            && $finalExamAccessAllowed;
 
         $overview = new ExerciseOverview();
         $overview->exerciseId = (int) $quiz->getIid();
@@ -154,12 +169,27 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         $overview->availabilityStatus = $availabilityStatus;
         $overview->currentUserAttempts = $currentUserAttempts;
         $overview->showAttemptsTable = !$hideAttemptsTable && [] !== $currentUserAttempts;
-        $overview->showScoreColumn = $this->shouldShowScoreColumn($quiz, $currentUserAttemptCount);
+        $overview->showScoreColumn = $this->exerciseScoreVisibilityHelper->isScoreVisible($quiz, $currentUserAttemptCount);
         $overview->showDetailsColumn = $this->shouldShowDetailsColumn($quiz, $currentUserAttemptCount);
         $overview->attemptLimitReached = $attemptLimitReached;
-        $overview->startButtonLabel = $currentUserAttemptCount > 0 || $hasIncompleteAttempt ? 'Proceed with the test' : 'Start test';
+        // As in 1.11, only an unfinished attempt is proceeded with; after finished ones, a new one starts
+        $overview->startButtonLabel = $hasIncompleteAttempt ? 'Proceed with the test' : 'Start test';
         $overview->browserCheckEnabled = $this->isSettingEnabled('exercise.quiz_check_button_enable');
-        $overview->notice = $this->getOverviewNotice($currentUserAttemptCount, $newAttemptsDisabled, $hasIncompleteAttempt, $canManage);
+        $overview->notice = $sessionReadOnly
+            ? 'The session is read only'
+            : $this->getOverviewNotice($currentUserAttemptCount, $newAttemptsDisabled, $hasIncompleteAttempt, $canManage);
+        if (null !== $finalExamAccess && !$finalExamAccessAllowed) {
+            $overview->accessConditions = [
+                'timeRequirementMet' => $finalExamAccess['time_requirement_met'],
+                'requiredMinutes' => $finalExamAccess['required_minutes'],
+                'spentMinutes' => $finalExamAccess['spent_minutes'],
+                'remainingMinutes' => $finalExamAccess['remaining_minutes'],
+                'userIdentifierPresent' => $finalExamAccess['user_identifier_present'],
+                'userIdentifierLabel' => $finalExamAccess['user_identifier_label'],
+                'allowUserIdentifierOptOut' => $finalExamAccess['allow_user_identifier_opt_out'],
+                'userIdentifierOptOutPrompt' => $finalExamAccess['user_identifier_opt_out_prompt'],
+            ];
+        }
 
         return $overview;
     }
@@ -339,7 +369,7 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
                 'attemptId' => (int) $attempt->getExeId(),
                 'number' => $total - $index,
                 'startDate' => $this->formatDate($attempt->getStartDate()),
-                'userIp' => $attempt->getUserIp(),
+                'userIp' => $this->reportIpVisibility->isExerciseHidden() ? '' : $attempt->getUserIp(),
                 'score' => round($attempt->getScore(), 2),
                 'maxScore' => round($maxScore, 2),
                 'percentage' => $maxScore > 0 ? round(($attempt->getScore() / $maxScore) * 100, 2) : 0.0,
@@ -385,37 +415,6 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         return $currentUserAttemptCount > 0 ? 'You have tried to resolve this exercise earlier' : '';
     }
 
-    private function shouldShowScoreColumn(CQuiz $quiz, int $attemptCount): bool
-    {
-        $resultMode = (int) $quiz->getResultsDisabled();
-        if (self::RESULT_DISABLE_NO_SCORE_AND_EXPECTED_ANSWERS === $resultMode) {
-            return false;
-        }
-
-        if (
-            self::RESULT_DISABLE_DONT_SHOW_SCORE_ONLY_IF_USER_FINISHES_ATTEMPTS_SHOW_ALWAYS_FEEDBACK === $resultMode
-            && !$this->canShowLastAttemptAnswers($quiz, $attemptCount)
-        ) {
-            return false;
-        }
-
-        return \in_array(
-            $resultMode,
-            [
-                self::RESULT_DISABLE_SHOW_SCORE_AND_EXPECTED_ANSWERS,
-                self::RESULT_DISABLE_SHOW_SCORE_AND_EXPECTED_ANSWERS_AND_RANKING,
-                self::RESULT_DISABLE_SHOW_SCORE_ONLY,
-                self::RESULT_DISABLE_SHOW_FINAL_SCORE_ONLY_WITH_CATEGORIES,
-                self::RESULT_DISABLE_SHOW_SCORE_ATTEMPT_SHOW_ANSWERS_LAST_ATTEMPT,
-                self::RESULT_DISABLE_SHOW_SCORE_ATTEMPT_SHOW_ANSWERS_LAST_ATTEMPT_NO_FEEDBACK,
-                self::RESULT_DISABLE_DONT_SHOW_SCORE_ONLY_IF_USER_FINISHES_ATTEMPTS_SHOW_ALWAYS_FEEDBACK,
-                self::RESULT_DISABLE_RANKING,
-                self::RESULT_DISABLE_SHOW_ONLY_IN_CORRECT_ANSWER,
-            ],
-            true
-        );
-    }
-
     private function shouldShowDetailsColumn(CQuiz $quiz, int $attemptCount): bool
     {
         $resultMode = (int) $quiz->getResultsDisabled();
@@ -432,7 +431,7 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         }
 
         if (self::RESULT_DISABLE_DONT_SHOW_SCORE_ONLY_IF_USER_FINISHES_ATTEMPTS_SHOW_ALWAYS_FEEDBACK === $resultMode) {
-            return $this->canShowLastAttemptAnswers($quiz, $attemptCount);
+            return $this->exerciseScoreVisibilityHelper->canShowLastAttemptAnswers($quiz, $attemptCount);
         }
 
         return \in_array(
@@ -446,13 +445,6 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
             ],
             true
         );
-    }
-
-    private function canShowLastAttemptAnswers(CQuiz $quiz, int $attemptCount): bool
-    {
-        $maxAttempt = (int) $quiz->getMaxAttempt();
-
-        return $maxAttempt <= 0 || $attemptCount >= $maxAttempt;
     }
 
     private function getAvailabilityStatus(?DateTimeInterface $startTime, ?DateTimeInterface $endTime): string

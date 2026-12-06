@@ -26,6 +26,11 @@ async function sendCourseNotification(sessionId, studentId) {
   return await api.post(`/sessions/${sessionId}/send-course-notification`, payload)
 }
 
+// Restarts the learner's existing session of this course: it opens now, for one week.
+async function resendInvitation(sessionId, userId, courseId) {
+  return await api.post(`/admin/sessionadmin/sessions/${sessionId}/resend-invitation`, { userId, courseId })
+}
+
 export default {
   /**
    * @param {string} iri
@@ -66,4 +71,5 @@ export default {
   },
   createWithCoursesAndUsers,
   sendCourseNotification,
+  resendInvitation,
 }

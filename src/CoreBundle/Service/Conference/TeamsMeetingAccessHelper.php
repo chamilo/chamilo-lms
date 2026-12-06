@@ -16,8 +16,10 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
 use Chamilo\CourseBundle\Entity\CGroup;
+use ChamiloSession;
 use DateTimeImmutable;
 use DateTimeZone;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -280,13 +282,26 @@ final readonly class TeamsMeetingAccessHelper
             return;
         }
 
+        if ($this->courseAccessResolver->requiresRegistrationPassword($course, $user, $session)
+            && !(bool) ChamiloSession::read('course_password_'.$course->getId(), false)
+        ) {
+            throw new AccessDeniedHttpException('The course registration password is required.');
+        }
+
+        if ($session instanceof Session) {
+            $session->setCurrentCourse($course);
+            if (!$this->security->isGranted(SessionVoter::VIEW, $session)) {
+                throw new AccessDeniedHttpException('You are not allowed to join this Teams meeting in the session context.');
+            }
+        }
+
         $courseRoles = $this->courseAccessResolver->resolveCourseRoles($user, $course, $session);
         if ([] === $courseRoles) {
             throw new AccessDeniedHttpException('You are not allowed to join this Teams meeting in the course context.');
         }
 
         if ($group instanceof CGroup) {
-            $groupRoles = $this->courseAccessResolver->resolveGroupRoles($user, $course, $group);
+            $groupRoles = $this->courseAccessResolver->resolveGroupRoles($user, $course, $group, $session);
             if ([] === $groupRoles) {
                 throw new AccessDeniedHttpException('You are not allowed to join this Teams meeting in the group context.');
             }

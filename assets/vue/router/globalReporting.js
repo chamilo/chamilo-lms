@@ -70,7 +70,8 @@ export default {
       path: "sessions",
       name: "GlobalReportingSessions",
       meta: { breadcrumb: "Course sessions" },
-      ...sectionView("sessions", "Course sessions"),
+      // Same title as the server sends (GlobalReportingSectionQueryService::getSessions()).
+      ...sectionView("sessions", "Your sessions"),
     },
     {
       path: "admin",
@@ -125,6 +126,17 @@ export default {
       name: "GlobalReportingCertificates",
       meta: { breadcrumb: "See list of learner certificates" },
       component: () => import("../views/globalReporting/GlobalReportingCertificatesView.vue"),
+    },
+    {
+      path: "admin/expired-certificates",
+      name: "GlobalReportingExpiredCertificates",
+      meta: {
+        requiresAdmin: true,
+        breadcrumb: "Expired certificates",
+        breadcrumbParents: [{ label: "Administration", route: { name: "AdminIndex" } }],
+      },
+      component: () => import("../views/globalReporting/GlobalReportingCertificatesView.vue"),
+      props: { section: "expired-certificates" },
     },
     {
       path: "company",

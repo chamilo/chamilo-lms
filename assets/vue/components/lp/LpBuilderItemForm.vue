@@ -327,6 +327,7 @@ async function generateQuickTest() {
       :editor-id="contentEditorId"
       v-model="form.content"
       :editor-config="contentEditorConfig"
+      :allow-geogebra="item.itemType === 'document'"
       :title="t('Content')"
     />
 

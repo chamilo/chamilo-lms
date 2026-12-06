@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SettingsManagerHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateInterval;
 use DatePeriod;
@@ -42,6 +43,7 @@ final readonly class AdminStatisticsUserSystemQueryService
 {
     private const SUPPORTED_REPORTS = [
         'users',
+        'usersbylanguage',
         'recentlogins',
         'logins',
         'pictures',
@@ -58,6 +60,8 @@ final readonly class AdminStatisticsUserSystemQueryService
     private const USER_STATUS_STUDENT_BOSS = 17;
     private const SESSION_DURATION_OPTIONS = [0, 5, 15, 30, 60];
     private const ONLINE_INTERVALS = [3, 5, 30, 120];
+    // Logins of the current URL; those recorded before access_url_id existed are NULL and still count.
+    private const LOGIN_URL_CONDITION = '(l.access_url_id = :urlId OR l.access_url_id IS NULL)';
     private const QUARTERLY_SECTIONS = [
         'users',
         'courses',
@@ -76,6 +80,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         private LanguageRepository $languageRepository,
         private Security $security,
         private TranslatorInterface $translator,
+        private SessionTimeLimit $sessionTimeLimit,
     ) {}
 
     public function supports(string $report): bool
@@ -96,6 +101,7 @@ final readonly class AdminStatisticsUserSystemQueryService
 
         return match ($report) {
             'users' => $this->getUsersReport(),
+            'usersbylanguage' => $this->getUsersByLanguageReport(),
             'recentlogins' => $this->getRecentLoginsReport($parameters),
             'logins' => $this->getLoginsReport($parameters),
             'pictures' => $this->getPicturesReport(),
@@ -188,6 +194,49 @@ final readonly class AdminStatisticsUserSystemQueryService
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function getUsersByLanguageReport(): array
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('user.locale AS locale', 'COUNT(DISTINCT user.id) AS total')
+            ->from(User::class, 'user')
+            ->andWhere('user.active <> :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED, Types::INTEGER)
+            ->groupBy('user.locale')
+            ->orderBy('COUNT(DISTINCT user.id)', 'DESC')
+        ;
+        $this->applyUserAccessUrlScope($queryBuilder, 'user', 'userLanguagePortal');
+
+        $totals = [];
+        foreach ($queryBuilder->getQuery()->getArrayResult() as $row) {
+            $locale = trim((string) ($row['locale'] ?? ''));
+            $totals[$locale] = (int) $row['total'];
+        }
+
+        $namesByIsocode = $this->languageRepository->findNamesByIsocodes(array_keys($totals));
+        $values = [];
+        foreach ($totals as $locale => $total) {
+            $name = $namesByIsocode[$locale] ?? null;
+            $label = '' === $locale
+                ? $this->trans('Unknown')
+                : (null !== $name && '' !== $name ? \sprintf('%s (%s)', $name, $locale) : $locale);
+            $values[$label] = $total;
+        }
+
+        return [
+            'title' => $this->trans('Number of users by language'),
+            'description' => '',
+            'chart' => $this->buildChart('pie', $values, $this->trans('Users per language')),
+            'stats' => $this->buildStats($values),
+            'meta' => [
+                'statsTitle' => $this->trans('Number of users by language'),
+                'showStatsPercentage' => false,
+            ],
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $parameters
      *
      * @return array<string, mixed>
@@ -264,6 +313,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         if ($this->accessUrlHelper->isMultiple() && null !== $urlId) {
             $join = ' INNER JOIN access_url_rel_user aur ON aur.user_id = l.login_user_id ';
             $where[] = 'aur.access_url_id = :urlId';
+            $where[] = self::LOGIN_URL_CONDITION;
             $params['urlId'] = $urlId;
             $types['urlId'] = Types::INTEGER;
         }
@@ -407,7 +457,7 @@ final readonly class AdminStatisticsUserSystemQueryService
 
         $connection = $this->entityManager->getConnection();
         $sql = 'SELECT u.id, u.firstname, u.lastname, u.username, '
-            .'SUM(TIMESTAMPDIFF(SECOND, l.login_date, l.logout_date)) AS time_count '
+            .'SUM('.$this->sessionTimeLimit->sql('l.login_date', 'l.logout_date').') AS time_count '
             .'FROM user u INNER JOIN track_e_login l ON u.id = l.login_user_id ';
         $params = [
             'softDeleted' => User::SOFT_DELETED,
@@ -420,7 +470,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         }
         $sql .= 'WHERE u.active <> :softDeleted AND l.login_date BETWEEN :start AND :end ';
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
-            $sql .= 'AND aur.access_url_id = :urlId ';
+            $sql .= 'AND aur.access_url_id = :urlId AND '.self::LOGIN_URL_CONDITION.' ';
             $params['urlId'] = $this->getCurrentAccessUrlId();
             $types['urlId'] = Types::INTEGER;
         }
@@ -761,18 +811,25 @@ final readonly class AdminStatisticsUserSystemQueryService
         }
 
         $connection = $this->entityManager->getConnection();
+        $params = [
+            'start' => $start->format('Y-m-d').' 00:00:00',
+            'end' => $end->format('Y-m-d').' 23:59:59',
+            'events' => ['user_subscribed', 'user_unsubscribed', 'session_delete_user'],
+        ];
+        $types = ['start' => Types::STRING, 'end' => Types::STRING, 'events' => ArrayParameterType::STRING];
+        $urlScope = '';
+        $urlId = $this->getCurrentAccessUrlId();
+        if ($this->accessUrlHelper->isMultiple() && null !== $urlId) {
+            // An event belongs to the URL of its course or of its session; one with neither cannot be attributed.
+            $urlScope = 'AND (EXISTS (SELECT 1 FROM access_url_rel_course aurc WHERE aurc.c_id = track_e_default.c_id AND aurc.access_url_id = :urlId) '
+                .'OR EXISTS (SELECT 1 FROM access_url_rel_session aurs WHERE aurs.session_id = track_e_default.session_id AND aurs.access_url_id = :urlId)) ';
+            $params['urlId'] = $urlId;
+            $types['urlId'] = Types::INTEGER;
+        }
         $sql = 'SELECT DATE(default_date) AS event_date, default_event_type, COUNT(default_id) AS total '
             .'FROM track_e_default WHERE default_date BETWEEN :start AND :end '
-            .'AND default_event_type IN (:events) GROUP BY DATE(default_date), default_event_type ORDER BY DATE(default_date)';
-        $rows = $connection->executeQuery(
-            $sql,
-            [
-                'start' => $start->format('Y-m-d').' 00:00:00',
-                'end' => $end->format('Y-m-d').' 23:59:59',
-                'events' => ['user_subscribed', 'user_unsubscribed', 'session_user_deleted'],
-            ],
-            ['start' => Types::STRING, 'end' => Types::STRING, 'events' => ArrayParameterType::STRING]
-        )->fetchAllAssociative();
+            .'AND default_event_type IN (:events) '.$urlScope.'GROUP BY DATE(default_date), default_event_type ORDER BY DATE(default_date)';
+        $rows = $connection->executeQuery($sql, $params, $types)->fetchAllAssociative();
         foreach ($rows as $row) {
             $date = (string) $row['event_date'];
             if (!isset($dates[$date])) {
@@ -1278,7 +1335,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         $connection = $this->entityManager->getConnection();
         $field = $distinct ? 'COUNT(DISTINCT l.login_user_id)' : 'COUNT(l.login_id)';
         $sql = "SELECT {$field} AS total, DATE(l.login_date) AS login_day FROM track_e_login l ";
-        $params = ['start' => $start->format('Y-m-d h:i:s'), 'duration' => $sessionDuration * 60];
+        $params = ['start' => $start->format('Y-m-d H:i:s'), 'duration' => $sessionDuration * 60];
         $types = ['start' => Types::STRING, 'duration' => Types::INTEGER];
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
             $sql .= 'INNER JOIN access_url_rel_user aur ON aur.user_id = l.login_user_id ';
@@ -1290,7 +1347,7 @@ final readonly class AdminStatisticsUserSystemQueryService
             $sql .= 'AND TIMESTAMPDIFF(SECOND, l.login_date, l.logout_date) > :duration ';
         }
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
-            $sql .= 'AND aur.access_url_id = :urlId ';
+            $sql .= 'AND aur.access_url_id = :urlId AND '.self::LOGIN_URL_CONDITION.' ';
             $params['urlId'] = $this->getCurrentAccessUrlId();
             $types['urlId'] = Types::INTEGER;
         }
@@ -1361,6 +1418,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         }
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
             $where[] = 'aur.access_url_id = :urlId';
+            $where[] = self::LOGIN_URL_CONDITION;
             $params['urlId'] = $this->getCurrentAccessUrlId();
             $types['urlId'] = Types::INTEGER;
         }
@@ -1391,6 +1449,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         }
         if ($this->accessUrlHelper->isMultiple() && null !== $urlId) {
             $where[] = 'aur.access_url_id = :urlId';
+            $where[] = self::LOGIN_URL_CONDITION;
             $params['urlId'] = $urlId;
             $types['urlId'] = Types::INTEGER;
         }
@@ -1435,6 +1494,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         }
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
             $where[] = 'aur.access_url_id = :urlId';
+            $where[] = self::LOGIN_URL_CONDITION;
             $params['urlId'] = $this->getCurrentAccessUrlId();
             $types['urlId'] = Types::INTEGER;
         }
@@ -1866,14 +1926,19 @@ final readonly class AdminStatisticsUserSystemQueryService
     private function queryNewUserRegistrations(DateTimeImmutable $start, DateTimeImmutable $end): array
     {
         $connection = $this->entityManager->getConnection();
+        $scoped = $this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId();
+        $params = ['start' => $start->format('Y-m-d').' 00:00:00', 'end' => $end->format('Y-m-d').' 23:59:59'];
+        $types = ['start' => Types::STRING, 'end' => Types::STRING];
+        if ($scoped) {
+            $params['urlId'] = $this->getCurrentAccessUrlId();
+            $types['urlId'] = Types::INTEGER;
+        }
         $rows = $connection->executeQuery(
-            "SELECT DATE_FORMAT(created_at, '%Y-%m-%d') reg_date, COUNT(*) total FROM user "
-            .'WHERE created_at BETWEEN :start AND :end GROUP BY reg_date',
-            [
-                'start' => $start->format('Y-m-d'),
-                'end' => $end->format('Y-m-d'),
-            ],
-            ['start' => Types::STRING, 'end' => Types::STRING]
+            "SELECT DATE_FORMAT(u.created_at, '%Y-%m-%d') reg_date, COUNT(*) total FROM user u "
+            .($scoped ? 'INNER JOIN access_url_rel_user aur ON aur.user_id = u.id AND aur.access_url_id = :urlId ' : '')
+            .'WHERE u.created_at BETWEEN :start AND :end GROUP BY reg_date',
+            $params,
+            $types
         )->fetchAllAssociative();
 
         $values = [];
@@ -1915,12 +1980,20 @@ final readonly class AdminStatisticsUserSystemQueryService
     private function queryRegistrationsByCreator(DateTimeImmutable $start, DateTimeImmutable $end): array
     {
         $connection = $this->entityManager->getConnection();
+        $scoped = $this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId();
+        $params = ['start' => $start->format('Y-m-d').' 00:00:00', 'end' => $end->format('Y-m-d').' 23:59:59'];
+        $types = ['start' => Types::STRING, 'end' => Types::STRING];
+        if ($scoped) {
+            $params['urlId'] = $this->getCurrentAccessUrlId();
+            $types['urlId'] = Types::INTEGER;
+        }
         $rows = $connection->executeQuery(
             'SELECT u.creator_id, COUNT(u.id) total, c.firstname, c.lastname FROM user u '
+            .($scoped ? 'INNER JOIN access_url_rel_user aur ON aur.user_id = u.id AND aur.access_url_id = :urlId ' : '')
             .'LEFT JOIN user c ON u.creator_id = c.id WHERE u.created_at BETWEEN :start AND :end '
             .'AND u.creator_id IS NOT NULL GROUP BY u.creator_id, c.firstname, c.lastname',
-            ['start' => $start->format('Y-m-d'), 'end' => $end->format('Y-m-d')],
-            ['start' => Types::STRING, 'end' => Types::STRING]
+            $params,
+            $types
         )->fetchAllAssociative();
         $values = [];
         foreach ($rows as $row) {
@@ -2050,7 +2123,8 @@ final readonly class AdminStatisticsUserSystemQueryService
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
             $sql = 'SELECT COUNT(DISTINCT u.id) FROM user u INNER JOIN track_e_login l ON u.id = l.login_user_id '
                 .'INNER JOIN access_url_rel_user aur ON u.id = aur.user_id '
-                .'WHERE u.active <> :softDeleted AND l.login_date BETWEEN :start AND :end AND aur.access_url_id = :urlId';
+                .'WHERE u.active <> :softDeleted AND l.login_date BETWEEN :start AND :end AND aur.access_url_id = :urlId AND '
+                .self::LOGIN_URL_CONDITION;
             $params['urlId'] = $this->getCurrentAccessUrlId();
             $types['urlId'] = Types::INTEGER;
         }
@@ -2094,7 +2168,7 @@ final readonly class AdminStatisticsUserSystemQueryService
     private function getTrainingHours(string $start, string $end): int
     {
         $connection = $this->entityManager->getConnection();
-        $sql = 'SELECT TIMESTAMPDIFF(HOUR, a.login_course_date, a.logout_course_date) diff FROM track_e_course_access a ';
+        $sql = 'SELECT TIMESTAMPDIFF(SECOND, a.login_course_date, a.logout_course_date) diff FROM track_e_course_access a ';
         $params = ['start' => $start, 'end' => $end];
         $types = ['start' => Types::STRING, 'end' => Types::STRING];
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
@@ -2106,12 +2180,13 @@ final readonly class AdminStatisticsUserSystemQueryService
             $params['urlId'] = $this->getCurrentAccessUrlId();
             $types['urlId'] = Types::INTEGER;
         }
-        $total = 0;
-        foreach ($connection->executeQuery($sql, $params, $types)->fetchFirstColumn() as $hours) {
-            $total += min(6, max(0, (int) $hours));
+        $totalSeconds = 0;
+        $maxSeconds = $this->sessionTimeLimit->getMaximumSeconds();
+        foreach ($connection->executeQuery($sql, $params, $types)->fetchFirstColumn() as $seconds) {
+            $totalSeconds += SessionTimeLimit::clampSeconds((int) $seconds, $maxSeconds);
         }
 
-        return $total;
+        return intdiv($totalSeconds, 3600);
     }
 
     private function countCertificatesUntil(string $dateUntil): int
@@ -2142,7 +2217,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         }
         $sql .= 'WHERE l.login_date >= :start AND l.logout_date <= :end ';
         if ($this->accessUrlHelper->isMultiple() && null !== $this->getCurrentAccessUrlId()) {
-            $sql .= 'AND aur.access_url_id = :urlId';
+            $sql .= 'AND aur.access_url_id = :urlId AND '.self::LOGIN_URL_CONDITION;
             $params['urlId'] = $this->getCurrentAccessUrlId();
             $types['urlId'] = Types::INTEGER;
         }

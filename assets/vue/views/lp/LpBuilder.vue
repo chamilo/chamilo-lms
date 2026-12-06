@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -34,6 +35,8 @@ const loading = ref(true)
 const saving = ref(false)
 const savingOrder = ref(false)
 const addingResourceKey = ref("")
+const selectedExerciseIds = ref([])
+const exerciseAddProgress = ref(null)
 const builder = ref(null)
 const tree = ref([])
 const selectedId = ref(0)
@@ -45,6 +48,7 @@ const floatingDropTargetStyle = ref({})
 const supportedToolKeys = new Set([
   "documents",
   "tests",
+  "hotpotatoes",
   "links",
   "assignments",
   "forums",
@@ -72,6 +76,13 @@ const context = computed(() => ({
 
 const canManage = computed(() => Boolean(builder.value?.canManageStructure))
 const resources = computed(() => builder.value?.resources || {})
+const addableExercises = computed(() => (resources.value.tests?.items || []).filter((resource) => resource.canAdd))
+const selectedExercises = computed(() =>
+  addableExercises.value.filter((resource) => selectedExerciseIds.value.includes(Number(resource.id))),
+)
+const allExercisesSelected = computed(
+  () => addableExercises.value.length > 0 && selectedExercises.value.length === addableExercises.value.length,
+)
 const selectedItem = computed(() => findItem(tree.value, selectedId.value))
 const selectedSectionTarget = computed(() => findItem(tree.value, selectedSectionTargetId.value))
 const selectedSectionId = computed(() => {
@@ -124,6 +135,7 @@ const titleEditorConfig = {
 const tools = computed(() => [
   { key: "documents", label: t("Documents"), icon: "folder-open" },
   { key: "tests", label: t("Tests"), icon: "multiple-marked" },
+  { key: "hotpotatoes", label: t("Hot Potatoes"), icon: "import" },
   { key: "links", label: t("Links"), icon: "link" },
   { key: "assignments", label: t("Assignments"), icon: "inbox" },
   { key: "forums", label: t("Forums"), icon: "comment" },
@@ -187,6 +199,8 @@ onMounted(async () => {
     const requestedPanel = String(route.query.panel || "")
     if ("edit" === requestedPanel) {
       panelMode.value = "edit"
+    } else if ("prerequisite" === requestedPanel && !requestedItem.isSection) {
+      panelMode.value = "prerequisite"
     } else if ("audio" === requestedPanel && !requestedItem.isSection && !requestedItem.isFinal) {
       panelMode.value = "audio"
     }
@@ -316,6 +330,8 @@ async function loadBuilder(showLoading = true) {
       activeTool.value = "documents"
     }
     tree.value = cloneItems(builder.value.items || [])
+    const availableExerciseIds = new Set(addableExercises.value.map((resource) => Number(resource.id)))
+    selectedExerciseIds.value = selectedExerciseIds.value.filter((id) => availableExerciseIds.has(id))
     if (selectedId.value && !findItem(tree.value, selectedId.value)) {
       selectedId.value = 0
     }
@@ -475,6 +491,10 @@ async function createSection() {
 }
 
 function confirmDeleteItem(id) {
+  if (addingResourceKey.value) {
+    return
+  }
+
   const item = findItem(tree.value, id)
   if (!item) {
     return
@@ -499,20 +519,25 @@ function confirmDeleteItem(id) {
 }
 
 async function addResource(resource, parentId = selectedSectionId.value, exportAllowed = false) {
-  if (!resource?.canAdd || !canManage.value) {
+  if (!resource?.canAdd || !canManage.value || addingResourceKey.value || savingOrder.value) {
     return
   }
 
   const key = `${resource.resourceType}-${resource.id}`
+  exerciseAddProgress.value = null
   addingResourceKey.value = key
   try {
     const created = await lpService.addBuilderResource(lpId.value, context.value, {
       resourceType: resource.resourceType,
       resourceId: Number(resource.id),
+      ...(resource.resourceType === "hotpotatoes" ? { entrypoint: resource.entrypoint } : {}),
       parentId: parentId || null,
       exportAllowed: Boolean(exportAllowed),
     })
     selectedId.value = Number(created.id || 0)
+    if (resource.resourceType === "quiz") {
+      selectedExerciseIds.value = selectedExerciseIds.value.filter((id) => id !== Number(resource.id))
+    }
     showSuccessNotification(t("Added"))
     await loadBuilder(false)
   } catch (error) {
@@ -522,27 +547,29 @@ async function addResource(resource, parentId = selectedSectionId.value, exportA
   }
 }
 
-async function addResources(resourceItems, parentId = selectedSectionId.value, exportAllowed = false) {
+async function addResources(resourceItems, parentId = selectedSectionId.value, exportAllowed = false, onAdded = null) {
   const validResources = (resourceItems || []).filter((resource) => resource?.canAdd)
-  if (validResources.length === 0 || !canManage.value) {
+  if (validResources.length === 0 || !canManage.value || addingResourceKey.value || savingOrder.value) {
     return false
   }
 
   addingResourceKey.value = "upload"
-  let addedCount = 0
+  const targetLpId = lpId.value
+  const targetContext = { ...context.value }
 
   try {
     let lastCreatedId = 0
 
     for (const resource of validResources) {
-      const created = await lpService.addBuilderResource(lpId.value, context.value, {
+      const created = await lpService.addBuilderResource(targetLpId, targetContext, {
         resourceType: resource.resourceType,
         resourceId: Number(resource.id),
+        ...(resource.resourceType === "hotpotatoes" ? { entrypoint: resource.entrypoint } : {}),
         parentId: parentId || null,
         exportAllowed: Boolean(exportAllowed),
       })
       lastCreatedId = Number(created.id || lastCreatedId)
-      addedCount += 1
+      onAdded?.()
     }
 
     selectedId.value = lastCreatedId
@@ -551,9 +578,8 @@ async function addResources(resourceItems, parentId = selectedSectionId.value, e
 
     return true
   } catch (error) {
-    if (addedCount > 0) {
-      await loadBuilder(false)
-    }
+    // A request may have reached the server even if its response was lost.
+    await loadBuilder(false)
     showErrorNotification(error)
 
     return false
@@ -597,7 +623,7 @@ function handleResourceDrop({ resource, parentId }) {
 }
 
 async function onStructureChanged() {
-  if (!canManage.value || savingOrder.value) {
+  if (!canManage.value || savingOrder.value || addingResourceKey.value) {
     return
   }
 
@@ -671,7 +697,7 @@ function openCreateAssignment() {
 }
 
 function selectTool(toolKey) {
-  if (!supportedToolKeys.has(toolKey)) {
+  if (addingResourceKey.value || !supportedToolKeys.has(toolKey)) {
     return
   }
 
@@ -679,6 +705,10 @@ function selectTool(toolKey) {
     selectedSectionTargetId.value = Number(selectedItem.value.id)
   }
   selectedId.value = 0
+  if (toolKey !== activeTool.value) {
+    selectedExerciseIds.value = []
+    exerciseAddProgress.value = null
+  }
   activeTool.value = toolKey
   panelMode.value = ""
   if ("documents" === toolKey) {
@@ -707,6 +737,26 @@ function resetBuilderSelection() {
 function selectDocumentAction(action) {
   panelMode.value = ""
   activeDocumentAction.value = action
+}
+
+function selectAllExercises(checked) {
+  selectedExerciseIds.value = checked ? addableExercises.value.map((resource) => Number(resource.id)) : []
+}
+
+async function addSelectedExercises() {
+  if (!canManage.value || addingResourceKey.value || savingOrder.value || !selectedExercises.value.length) {
+    return
+  }
+
+  // Preserve the displayed resource order and the selected section throughout the operation.
+  const items = [...selectedExercises.value]
+  const parentId = selectedSectionId.value
+  exerciseAddProgress.value = { added: 0, total: items.length }
+  await addResources(items, parentId, false, () => {
+    exerciseAddProgress.value.added += 1
+  })
+  // Do not retry a failed request automatically: inspect the refreshed tree first.
+  selectedExerciseIds.value = []
 }
 
 async function handleInlineDocumentCreated({ resource, parentId, exportAllowed }) {
@@ -742,7 +792,7 @@ function goBack() {
         :label="t('Back')"
         icon="back"
         only-icon
-        type="primary-text"
+        type="tertiary-alternative-text"
         @click="goBack"
       />
       <BaseButton
@@ -812,7 +862,7 @@ function goBack() {
             <div class="p-3">
               <LpBuilderTree
                 v-model:items="tree"
-                :can-manage="canManage && !savingOrder"
+                :can-manage="canManage && !savingOrder && !addingResourceKey"
                 :parent-id="0"
                 :selected-id="selectedId"
                 @delete="confirmDeleteItem"
@@ -839,6 +889,7 @@ function goBack() {
             <BaseButton
               v-for="tool in tools"
               :key="tool.key"
+              :disabled="Boolean(addingResourceKey)"
               :label="tool.label"
               :icon="tool.icon"
               class="lp-builder-tool-button !h-20 !w-20"
@@ -860,7 +911,7 @@ function goBack() {
               </div>
 
               <div
-                v-if="selectedItem && canManage"
+                v-if="selectedItem && canManage && !addingResourceKey"
                 class="flex items-center gap-1"
               >
                 <BaseButton
@@ -960,12 +1011,20 @@ function goBack() {
               <div class="flex flex-wrap gap-2 border-b border-gray-20 pb-3">
                 <BaseButton
                   :label="t('Files')"
-                  :type="activeDocumentAction === 'list' && activeDocumentTab === 'files' ? 'primary' : 'plain'"
+                  :type="
+                    activeDocumentAction === 'list' && activeDocumentTab === 'files'
+                      ? 'primary'
+                      : 'tertiary-alternative'
+                  "
                   @click="selectDocumentList('files')"
                 />
                 <BaseButton
                   :label="t('Videos')"
-                  :type="activeDocumentAction === 'list' && activeDocumentTab === 'videos' ? 'primary' : 'plain'"
+                  :type="
+                    activeDocumentAction === 'list' && activeDocumentTab === 'videos'
+                      ? 'primary'
+                      : 'tertiary-alternative'
+                  "
                   @click="selectDocumentList('videos')"
                 />
                 <BaseButton
@@ -1025,17 +1084,66 @@ function goBack() {
             </template>
 
             <template v-else-if="activeTool === 'tests'">
-              <div class="flex justify-end">
+              <div class="flex flex-wrap items-center justify-end gap-2">
                 <BaseButton
+                  :disabled="!canManage || Boolean(addingResourceKey)"
                   :label="t('New test')"
                   icon="multiple-marked"
                   type="success"
                   @click="openRoute('ExerciseCreate', {}, { lpTool: 'tests' })"
                 />
               </div>
+              <div
+                v-if="canManage && addableExercises.length"
+                class="flex flex-wrap items-center gap-2"
+              >
+                <BaseCheckbox
+                  id="lp-builder-select-all-exercises"
+                  :model-value="allExercisesSelected"
+                  :disabled="Boolean(addingResourceKey) || savingOrder"
+                  :indeterminate="selectedExercises.length > 0 && !allExercisesSelected"
+                  :label="t('Select all')"
+                  name="selectAllExercises"
+                  @update:model-value="selectAllExercises"
+                />
+                <BaseButton
+                  :disabled="selectedExercises.length === 0 || Boolean(addingResourceKey) || savingOrder"
+                  :is-loading="Boolean(addingResourceKey) && exerciseAddProgress !== null"
+                  :label="t('Add')"
+                  icon="plus"
+                  type="primary"
+                  @click="addSelectedExercises"
+                />
+                <span class="text-sm text-gray-600">{{ t("Selected") }}: {{ selectedExercises.length }}</span>
+              </div>
+              <p
+                v-if="exerciseAddProgress"
+                aria-live="polite"
+                class="text-sm text-gray-600"
+              >
+                {{ t("Added") }}: {{ exerciseAddProgress.added }} / {{ exerciseAddProgress.total }}
+              </p>
+              <LpBuilderResourceList
+                v-model:selected-ids="selectedExerciseIds"
+                :can-manage="canManage && !addingResourceKey && !savingOrder"
+                :items="resources.tests?.items || []"
+                :selectable="canManage"
+                @add="addResource"
+              />
+            </template>
+
+            <template v-else-if="activeTool === 'hotpotatoes'">
+              <div class="flex justify-end">
+                <BaseButton
+                  :label="t('Import Hot Potatoes')"
+                  icon="import"
+                  type="success"
+                  @click="openRoute('HotPotatoesList', {}, { lpTool: 'hotpotatoes' })"
+                />
+              </div>
               <LpBuilderResourceList
                 :can-manage="canManage"
-                :items="resources.tests?.items || []"
+                :items="resources.hotpotatoes?.items || []"
                 @add="addResource"
               />
             </template>

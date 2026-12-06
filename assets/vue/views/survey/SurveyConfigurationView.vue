@@ -26,7 +26,7 @@
             :label="t('Back to survey list')"
             :route="buildListRoute()"
             icon="back"
-            type="black"
+            type="tertiary-alternative"
           />
           <BaseButton
             v-if="isEditMode"
@@ -50,16 +50,6 @@
     </div>
 
     <div
-      v-if="successMessage"
-      ref="successAlertRef"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-700"
-      role="status"
-      tabindex="-1"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
     >
@@ -79,7 +69,7 @@
       @submit.prevent="submitForm"
     >
       <div
-        v-if="!isEditMode && templateOptions.length > 0"
+        v-if="!isEditMode && form.surveyType !== 1 && templateOptions.length > 0"
         class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
       >
         <div class="mb-5 flex items-center gap-3">
@@ -199,6 +189,19 @@
           <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey behavior") }}</h2>
         </div>
 
+        <BaseSelect
+          v-if="!isEditMode && options.surveyTypes?.length > 1"
+          id="survey_type"
+          v-model="form.surveyType"
+          :label="t('Survey type')"
+          :options="surveyTypeOptions"
+          name="survey_type"
+          class="mb-5 max-w-md"
+        />
+        <p v-if="form.surveyType === 1" class="mb-5 text-sm text-gray-600">
+          {{ t("Personality surveys use preference categories and do not generate grades.") }}
+        </p>
+
         <div class="grid gap-4 md:grid-cols-2">
           <BaseCheckbox
             id="anonymous"
@@ -316,7 +319,7 @@
           />
 
           <div
-            v-if="gradebookCategoryOptions.length > 0"
+            v-if="form.surveyType !== 1 && gradebookCategoryOptions.length > 0"
             class="rounded-xl border border-gray-20 bg-white p-4 md:col-span-2"
           >
             <div class="mb-4 flex items-center gap-3">
@@ -417,7 +420,7 @@
           v-if="isLearningPathContext"
           :label="t('Cancel')"
           icon="close"
-          type="black"
+          type="tertiary-alternative"
           @click="goToLearningPathAddItem"
         />
         <BaseButton
@@ -425,7 +428,7 @@
           :label="t('Cancel')"
           :route="buildListRoute()"
           icon="close"
-          type="black"
+          type="tertiary-alternative"
         />
         <BaseButton
           :is-loading="isSaving"
@@ -456,8 +459,10 @@ import ResourceLanguageSelector from "../../components/resources/ResourceLanguag
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import surveyService from "../../services/surveyService"
 import surveyTemplateService from "../../services/surveyTemplateService"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -466,9 +471,7 @@ const isLoading = ref(false)
 const isSaving = ref(false)
 const formSubmitted = ref(false)
 const errorMessage = ref("")
-const successMessage = ref("")
 const errorAlertRef = ref(null)
-const successAlertRef = ref(null)
 const firstInvalidFieldId = ref("")
 const questionUrl = ref("")
 const settings = ref({})
@@ -492,6 +495,7 @@ const isGradebookCategoryInvalid = computed(
 )
 
 const visibleResultOptions = computed(() => translateOptions(options.value.visibleResults || []))
+const surveyTypeOptions = computed(() => translateOptions(options.value.surveyTypes || []))
 const languageOptions = computed(() => translateOptions(options.value.languages || []))
 const parentSurveyOptions = computed(() => normalizeOptions(options.value.parentSurveys || []))
 const gradebookCategoryOptions = computed(() => normalizeOptions(options.value.gradebookCategories || []))
@@ -796,7 +800,6 @@ async function applySelectedTemplate() {
   }
 
   errorMessage.value = ""
-  successMessage.value = ""
   isApplyingTemplate.value = true
 
   try {
@@ -813,8 +816,7 @@ async function applySelectedTemplate() {
       displayQuestionNumber: false !== template.displayQuestionNumber,
       duration: Number(template.duration || 0) > 0 ? Number(template.duration) : null,
     }
-    successMessage.value = t("Template applied. Review the survey settings and save to create it.")
-    await scrollToFeedback("success")
+    showSuccessNotification(t("Template applied. Review the survey settings and save to create it."))
   } catch (error) {
     console.error("Error loading survey template", error)
     errorMessage.value = getApiErrorMessage(error, t("Could not load survey template"))
@@ -877,6 +879,7 @@ function buildPayload() {
   const payload = {
     ...form.value,
     duration: durationValue.value > 0 ? durationValue.value : null,
+    gradebookEnabled: form.value.surveyType === 1 ? false : form.value.gradebookEnabled,
     availableFrom: toPayloadDate(form.value.availableFrom),
     availableUntil: toPayloadDate(form.value.availableUntil),
   }
@@ -890,17 +893,17 @@ function buildPayload() {
     delete payload.resultsHiddenFromTeacher
   }
 
-  if (!isEditMode.value && Number(selectedTemplateId.value || 0) > 0) {
+  if (!isEditMode.value && form.value.surveyType !== 1 && Number(selectedTemplateId.value || 0) > 0) {
     payload.templateId = Number(selectedTemplateId.value)
   }
 
   return payload
 }
 
-async function scrollToFeedback(target = "error") {
+async function scrollToFeedback() {
   await nextTick()
 
-  const alert = "success" === target ? successAlertRef.value : errorAlertRef.value
+  const alert = errorAlertRef.value
   if (alert?.scrollIntoView) {
     alert.scrollIntoView({ behavior: "smooth", block: "center" })
     alert.focus?.({ preventScroll: true })
@@ -920,7 +923,6 @@ async function focusFirstInvalidField() {
 async function submitForm() {
   formSubmitted.value = true
   errorMessage.value = ""
-  successMessage.value = ""
 
   if (!validateForm()) {
     await scrollToFeedback()
@@ -965,8 +967,7 @@ async function submitForm() {
       return
     }
 
-    successMessage.value = t("The survey has been saved successfully")
-    await scrollToFeedback("success")
+    showSuccessNotification(t("The survey has been saved successfully"))
   } catch (error) {
     console.error("Error saving survey configuration", error)
     errorMessage.value = getApiErrorMessage(error, t("Could not save survey configuration"))

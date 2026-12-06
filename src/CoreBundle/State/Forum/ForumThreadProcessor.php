@@ -13,9 +13,11 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumAttachment;
@@ -67,12 +69,15 @@ final class ForumThreadProcessor implements ProcessorInterface
         private readonly GradebookLinkManager $gradebookLinkManager,
         private readonly MessageHelper $messageHelper,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
     {
-        $request = $this->getCurrentRequest();
+        $request = $this->getCurrentRequest($this->requestStack);
         $operationName = (string) $operation->getName();
+        $this->assertGroupForumAccess($this->security, $this->cidReqHelper->getDoctrineGroupEntity());
 
         return match ($operationName) {
             'create_forum_thread' => $this->createThread($request),
@@ -109,10 +114,8 @@ final class ForumThreadProcessor implements ProcessorInterface
 
         $title = $this->getRequiredText($data, 'title', 250);
         $text = $this->getRequiredHtmlText($data, 'text');
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
         $this->assertSessionBelongsToCourse($session, $course);
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
         $this->assertResourceNodeInForumContext(
             $forum->getResourceNode(),
             $course,
@@ -186,7 +189,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
         }
 
         $this->registerForumEventLog('new-thread', 'thread', (string) $thread->getIid());
@@ -429,9 +432,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         $this->assertEditableForumResource($sourceForum->getResourceNode(), $this->security);
         $this->assertEditableForumResource($targetForum->getResourceNode(), $this->security);
 
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
         $this->assertForumBelongsToCurrentContext($targetForum, $course, $session, $group);
         $this->assertSessionBelongsToCourse($session, $course);
         $this->assertForumThreadNotLockedByGradebook($this->gradebookLinkManager, $course, $session, $data);
@@ -727,7 +728,7 @@ final class ForumThreadProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('The forum is locked.');
         }
 
-        if (1 !== (int) $forum->getAllowNewThreads()) {
+        if ($forum->isQuestionAnswer() || 1 !== (int) $forum->getAllowNewThreads()) {
             throw new AccessDeniedHttpException('New threads are not allowed in this forum.');
         }
     }
@@ -836,15 +837,5 @@ final class ForumThreadProcessor implements ProcessorInterface
         if (null === $resourceNode || !$this->security->isGranted('EDIT', $resourceNode)) {
             throw new AccessDeniedHttpException(\sprintf('You are not allowed to %s this forum resource.', $action));
         }
-    }
-
-    private function getCurrentRequest(): Request
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
-
-        return $request;
     }
 }

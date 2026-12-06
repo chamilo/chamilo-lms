@@ -9,7 +9,7 @@
         icon="back"
         only-icon
         size="small"
-        type="plain"
+        type="tertiary-alternative"
       />
     </BaseToolbar>
 
@@ -96,7 +96,7 @@
             :label="t('Cancel')"
             icon="back"
             :route="{ name: 'ForumPostList', params: { node: parentId, forumId, threadId }, query: route.query }"
-            type="plain"
+            type="tertiary-alternative"
           />
           <BaseButton
             :disabled="isSubmitting || !canSubmitReply"
@@ -598,7 +598,9 @@ async function submitReply() {
     })
   } catch (error) {
     console.error("Error replying to forum thread:", error)
-    notifications.showErrorNotification(t("Could not add reply"))
+    // A refused reply comes with its reason, e.g. the minimum number of words not reached
+    const reason = 400 === error?.response?.status ? error.response.data?.error : ""
+    notifications.showErrorNotification(reason || t("Could not add reply"))
     await loadInitialData()
   } finally {
     isSubmitting.value = false

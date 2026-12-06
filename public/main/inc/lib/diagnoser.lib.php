@@ -314,6 +314,17 @@ class Diagnoser
     }
 
     /**
+     * Whether a php.ini size value ("2G", "512M", "1048576", "-1") is at least $minMegabytes MB.
+     * -1 and 0 mean "unlimited" for the directives checked here.
+     */
+    private function iniSizeAtLeast(string $value, int $minMegabytes): bool
+    {
+        $bytes = api_get_bytes_memory_limit(trim($value));
+
+        return $bytes <= 0 || $bytes >= $minMegabytes * 1024 * 1024;
+    }
+
+    /**
      * Chamilo requirements snapshot.
      *
      * @return array<int,array>
@@ -323,7 +334,6 @@ class Diagnoser
         $array = [];
         $writable_folders = [
             api_get_path(SYS_ARCHIVE_PATH),
-            api_get_path(SYMFONY_SYS_PATH).'var/upload/users/',
         ];
         foreach ($writable_folders as $folder) {
             $writable = is_writable($folder);
@@ -387,7 +397,7 @@ class Diagnoser
             null,
             $executedMigrations > 0
                 ? $executedMigrations.' migrations executed'
-                : 'No migration history. Record it once with doctrine:migrations:sync-metadata-storage, then doctrine:migrations:version --add --all, or no future update will run.'
+                : 'Migration history not recorded yet. Record it once from the Health check block of the administration page, or no future update will run.'
         );
 
         $access_url_id = api_get_current_access_url_id();
@@ -476,6 +486,26 @@ class Diagnoser
             '>= '.REQUIRED_PHP_VERSION,
             null,
             get_lang('PHP version')
+        );
+
+        $sapiNames = [
+            'fpm-fcgi' => 'PHP-FPM',
+            'apache2handler' => 'Apache module (mod_php)',
+            'frankenphp' => 'FrankenPHP',
+            'cgi-fcgi' => 'FastCGI',
+            'litespeed' => 'LiteSpeed (LSAPI)',
+            'cli-server' => 'PHP built-in web server',
+            'cli' => 'Command line',
+        ];
+        $array[] = $this->build_setting(
+            self::STATUS_INFORMATION,
+            '[PHP]',
+            'php_sapi_name()',
+            'https://php.net/manual/en/function.php-sapi-name.php',
+            isset($sapiNames[\PHP_SAPI]) ? \PHP_SAPI.' ('.$sapiNames[\PHP_SAPI].')' : \PHP_SAPI,
+            '',
+            null,
+            get_lang('PHP server API (how PHP is run by the web server)')
         );
 
         $setting = ini_get('output_buffering');
@@ -638,7 +668,7 @@ class Diagnoser
         $setting = ini_get('memory_limit');
         $req_setting = '>= '.REQUIRED_MIN_MEMORY_LIMIT.'M';
         $status = self::STATUS_ERROR;
-        if ((float) $setting >= REQUIRED_MIN_MEMORY_LIMIT) {
+        if ($this->iniSizeAtLeast((string) $setting, (int) REQUIRED_MIN_MEMORY_LIMIT)) {
             $status = self::STATUS_OK;
         }
         $array[] = $this->build_setting(
@@ -655,7 +685,7 @@ class Diagnoser
         $setting = ini_get('post_max_size');
         $req_setting = '>= '.REQUIRED_MIN_POST_MAX_SIZE.'M';
         $status = self::STATUS_ERROR;
-        if ((float) $setting >= REQUIRED_MIN_POST_MAX_SIZE) {
+        if ($this->iniSizeAtLeast((string) $setting, (int) REQUIRED_MIN_POST_MAX_SIZE)) {
             $status = self::STATUS_OK;
         }
         $array[] = $this->build_setting(
@@ -672,7 +702,7 @@ class Diagnoser
         $setting = ini_get('upload_max_filesize');
         $req_setting = '>= '.REQUIRED_MIN_UPLOAD_MAX_FILESIZE.'M';
         $status = self::STATUS_ERROR;
-        if ((float) $setting >= REQUIRED_MIN_UPLOAD_MAX_FILESIZE) {
+        if ($this->iniSizeAtLeast((string) $setting, (int) REQUIRED_MIN_UPLOAD_MAX_FILESIZE)) {
             $status = self::STATUS_OK;
         }
         $array[] = $this->build_setting(
@@ -1013,6 +1043,7 @@ class Diagnoser
             INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
             INNER JOIN resource_file rf ON rf.resource_node_id = rn.id
         ) u ON u.course_id = c.id
+        WHERE c.deleted_at IS NULL
         GROUP BY c.id, c.code, c.disk_quota, c.last_visit
         ORDER BY c.last_visit DESC, c.code ASC
         LIMIT 1000
@@ -1200,7 +1231,7 @@ class Diagnoser
         $em = Database::getManager();
         $conn = $em->getConnection();
 
-        $sql = 'SELECT COUNT(*) AS cnt FROM course';
+        $sql = 'SELECT COUNT(*) AS cnt FROM course WHERE deleted_at IS NULL';
 
         return (int) $conn->executeQuery($sql)->fetchOne();
     }

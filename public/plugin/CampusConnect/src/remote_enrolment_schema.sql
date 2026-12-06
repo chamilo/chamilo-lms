@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS plugin_campusconnect_remote_enrolment (
+    assignment_id INT NOT NULL,
+    access_url_id INT NOT NULL,
+    student_id INT NOT NULL,
+    ecs_scope CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    owner_pid BIGINT NOT NULL,
+    catalogue_id VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    cms_id VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    lecture_id VARCHAR(255) NOT NULL,
+    sender_mid BIGINT NOT NULL,
+    receiver_mid BIGINT NOT NULL,
+    community_id BIGINT NOT NULL,
+    person_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    membership_id VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+    state VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    updated_at DATETIME NOT NULL,
+    PRIMARY KEY (assignment_id),
+    UNIQUE KEY uniq_cc_remote_person (person_id),
+    INDEX idx_cc_remote_portal_state (access_url_id, state)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

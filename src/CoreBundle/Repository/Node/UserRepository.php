@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Repository\Node;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Message;
@@ -30,6 +31,7 @@ use Datetime;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
@@ -359,6 +361,10 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ['table' => 'ticket_message', 'field' => 'sys_lastedit_user_id', 'action' => 'update'],
             ['table' => 'ticket_message_attachments', 'field' => 'sys_insert_user_id', 'action' => 'update'],
             ['table' => 'ticket_message_attachments', 'field' => 'sys_lastedit_user_id', 'action' => 'update'],
+            // Plain on-demand SQL, run only when a user is permanently deleted: no ORM association on User.
+            ['table' => 'ticket_ticket', 'field' => 'assigned_last_user', 'action' => 'update'],
+            ['table' => 'ticket_ticket', 'field' => 'sys_insert_user_id', 'action' => 'update'],
+            ['table' => 'ticket_ticket', 'field' => 'sys_lastedit_user_id', 'action' => 'update'],
             ['table' => 'ticket_priority', 'field' => 'sys_insert_user_id', 'action' => 'update'],
             ['table' => 'ticket_priority', 'field' => 'sys_lastedit_user_id', 'action' => 'update'],
             ['table' => 'ticket_project', 'field' => 'sys_insert_user_id', 'action' => 'update'],
@@ -381,6 +387,11 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ['table' => 'usergroup_rel_user', 'field' => 'user_id', 'action' => 'update'],
             ['table' => 'user_rel_tag', 'field' => 'user_id', 'action' => 'delete'],
             ['table' => 'user_rel_user', 'field' => 'user_id', 'action' => 'delete'],
+            ['table' => 'notification_event_rel_user', 'field' => 'user_id', 'action' => 'delete'],
+            ['table' => 'reset_password_request', 'field' => 'user_id', 'action' => 'delete'],
+            ['table' => 'user_career', 'field' => 'user_id', 'action' => 'delete'],
+            ['table' => 'xapi_internal_log', 'field' => 'user_id', 'action' => 'update'],
+            ['table' => 'support_bot_tree', 'field' => 'created_by_id', 'action' => 'update'],
         ];
     }
 
@@ -406,12 +417,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->from(CStudentPublication::class, 'publication')
             ->innerJoin('publication.resourceNode', 'resourceNode')
             ->where('IDENTITY(publication.user) = :userId')
-            ->andWhere(
-                $qb->expr()->orX(
-                    'publication.publicationParent IS NOT NULL',
-                    'publication.filetype = :filetype'
-                )
-            )
+            ->andWhere('publication.filetype = :filetype')
             ->setParameter('userId', $userId, Types::INTEGER)
             ->setParameter('filetype', 'file')
             ->getQuery()
@@ -492,22 +498,24 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             $currentDate
         );
 
+        // Attachments first: once the sender is NULLed the messages of this user can no longer be told apart
+        // from the ones that never had a sender.
+        $connection->executeStatement(
+            'DELETE ma
+         FROM message_attachment ma
+         INNER JOIN message m ON ma.message_id = m.id
+         WHERE m.user_sender_id = :userId',
+            [
+                'userId' => $user->getId(),
+            ]
+        );
+
         $connection->executeStatement(
             'UPDATE message m
          SET m.content = :content, m.user_sender_id = NULL
          WHERE m.user_sender_id = :userId',
             [
                 'content' => $updatedContent,
-                'userId' => $user->getId(),
-            ]
-        );
-
-        $connection->executeStatement(
-            'DELETE ma
-         FROM message_attachment ma
-         INNER JOIN message m ON ma.message_id = m.id
-         WHERE m.user_sender_id IS NULL',
-            [
                 'userId' => $user->getId(),
             ]
         );
@@ -646,7 +654,8 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         array $roleList,
         string $keyword,
         int $accessUrlId = 0,
-        bool $useCache = false
+        bool $useCache = false,
+        ?int $limit = null
     ) {
         $qb = $this->createQueryBuilder('u');
 
@@ -654,6 +663,11 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
         $this->addRoleListQueryBuilder($roleList, $qb);
         $this->addSearchByKeywordQueryBuilder($keyword, $qb);
+
+        // Autocomplete callers only need the first matches: do not hydrate every matching user.
+        if (null !== $limit && $limit > 0) {
+            $qb->setMaxResults($limit);
+        }
 
         if ($useCache) {
             return $this->queryCacheHelper->run(
@@ -663,6 +677,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
                     'roles' => $roleList,
                     'keyword' => $keyword,
                     'accessUrlId' => $accessUrlId,
+                    'limit' => $limit,
                 ]
             );
         }
@@ -818,6 +833,110 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $this->addRoleListQueryBuilder(['ROLE_TEACHER'], $qb);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Condition matching the users that an unprivileged user may see: themselves, users related
+     * through UserRelUser, students of the courses they teach and of the session courses they coach.
+     * The parameters are set on the given QueryBuilder.
+     */
+    public function getRelatedUsersCondition(QueryBuilder $qb, string $alias, int $currentUserId): Orx
+    {
+        $qb
+            ->setParameter('currentUser', $currentUserId)
+            ->setParameter('deletedRel', [UserRelUser::USER_RELATION_TYPE_DELETED])
+            ->setParameter('teacherStatus', CourseRelUser::TEACHER)
+            ->setParameter('courseCoachStatus', Session::COURSE_COACH)
+        ;
+
+        return $qb->expr()->orX(
+            // The user themselves.
+            "$alias = :currentUser",
+            // Relationships the current user initiated.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru1
+                 WHERE uru1.user = :currentUser
+                   AND uru1.friend = $alias
+                   AND uru1.relationType NOT IN (:deletedRel)"
+            ),
+            // Relationships where the current user is the target.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru2
+                 WHERE uru2.friend = :currentUser
+                   AND uru2.user = $alias
+                   AND uru2.relationType NOT IN (:deletedRel)"
+            ),
+            // Students of courses where the current user is a teacher.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_t
+                 WHERE cru_t.user = :currentUser
+                   AND cru_t.status = :teacherStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class." cru_s
+                       WHERE cru_s.user = $alias
+                         AND cru_s.course = cru_t.course
+                   )"
+            ),
+            // Students of session-courses where the current user is a course coach.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_c
+                 WHERE srcru_c.user = :currentUser
+                   AND srcru_c.status = :courseCoachStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class." srcru_s
+                       WHERE srcru_s.user = $alias
+                         AND srcru_s.session = srcru_c.session
+                         AND srcru_s.course = srcru_c.course
+                   )"
+            ),
+        );
+    }
+
+    /**
+     * Whether an unprivileged user may see the given user: the users of getRelatedUsersCondition(),
+     * plus the teachers of their courses and the course coaches of their session courses.
+     */
+    public function isRelatedUser(int $currentUserId, int $userId): bool
+    {
+        $qb = $this->createQueryBuilder('u');
+
+        $condition = $this->getRelatedUsersCondition($qb, 'u', $currentUserId);
+        // Teachers of the courses the current user is subscribed to.
+        $condition->add(
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_m
+                 WHERE cru_m.user = :currentUser
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class.' cru_tt
+                       WHERE cru_tt.user = u
+                         AND cru_tt.course = cru_m.course
+                         AND cru_tt.status = :teacherStatus
+                   )'
+            )
+        );
+        // Course coaches of the session courses the current user is subscribed to.
+        $condition->add(
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_m
+                 WHERE srcru_m.user = :currentUser
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_cc
+                       WHERE srcru_cc.user = u
+                         AND srcru_cc.session = srcru_m.session
+                         AND srcru_cc.course = srcru_m.course
+                         AND srcru_cc.status = :courseCoachStatus
+                   )'
+            )
+        );
+
+        $qb
+            ->select('COUNT(u.id)')
+            ->andWhere('u.id = :userId')
+            ->andWhere($condition)
+            ->setParameter('userId', $userId)
+        ;
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 
     /**
@@ -1025,16 +1144,16 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     private function addOnlyMyFriendsQueryBuilder(int $userId, ?QueryBuilder $qb = null): QueryBuilder
     {
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
+        // u is the friend side of a confirmed relation owned by $userId (user_rel_user.user_id = $userId).
         $qb
-            ->leftJoin('u.friends', 'relations')
-            ->andWhere(
-                $qb->expr()->notIn(
-                    'relations.relationType',
-                    [UserRelUser::USER_RELATION_TYPE_DELETED, UserRelUser::USER_RELATION_TYPE_HRM]
-                )
-            )
-            ->andWhere('relations.user = :user AND relations.friend <> :user')
+            ->innerJoin('u.friendsWithMe', 'relations')
+            ->andWhere('relations.user = :user AND u.id <> :user')
+            ->andWhere('relations.relationType IN (:friendRelationTypes)')
             ->setParameter('user', $userId, Types::INTEGER)
+            ->setParameter(
+                'friendRelationTypes',
+                [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND]
+            )
         ;
 
         return $qb;
@@ -1570,5 +1689,195 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             'username' => 'admin',
             'email' => 'admin@example.com',
         ];
+    }
+
+    /**
+     * Builds a SQL-level filter for users available to subscribe.
+     * Pagination, sorting, keyword search and membership exclusion all happen in the database
+     * so large portals (5k+ users) do not load every row into PHP memory.
+     */
+    public function createAvailableForCourseSubscriptionQueryBuilder(
+        Course $course,
+        ?Session $session,
+        int $type,
+        string $keyword,
+        int $extraFieldId,
+        string $extraFieldValue,
+        ?AccessUrl $accessUrl,
+        bool $profilingEnabled,
+    ): QueryBuilder {
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.active != :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED, Types::INTEGER)
+        ;
+
+        // Role checks always use the persisted roles JSON, never user.status.
+        $this->applyPersistedPlatformRoleFilter($qb);
+
+        if (null !== $accessUrl) {
+            $qb->innerJoin('u.portals', 'p')
+                ->andWhere('p.url = :currentUrlId')
+                ->setParameter('currentUrlId', (int) $accessUrl->getId(), Types::INTEGER)
+            ;
+        }
+
+        $courseId = (int) $course->getId();
+        if ($session instanceof Session) {
+            $qb->andWhere('NOT EXISTS (
+                SELECT 1
+                FROM '.SessionRelCourseRelUser::class.' scru
+                WHERE scru.user = u
+                  AND scru.course = :courseId
+                  AND scru.session = :sessionId
+            )')
+                ->setParameter('courseId', $courseId, Types::INTEGER)
+                ->setParameter('sessionId', (int) $session->getId(), Types::INTEGER)
+            ;
+        } else {
+            $qb->andWhere('NOT EXISTS (
+                SELECT 1
+                FROM '.CourseRelUser::class.' cru
+                WHERE cru.user = u
+                  AND cru.course = :courseId
+            )')
+                ->setParameter('courseId', $courseId, Types::INTEGER)
+            ;
+        }
+
+        if (CourseRelUser::TEACHER === $type) {
+            $this->applyTeacherRoleFilter($qb);
+        }
+
+        if (CourseRelUser::STUDENT === $type || $session instanceof Session) {
+            $qb->andWhere('u.officialCode IS NULL OR UPPER(u.officialCode) != :adminCode')
+                ->setParameter('adminCode', 'ADMIN', Types::STRING)
+            ;
+        }
+
+        $this->applyAvailableKeywordFilter($qb, $keyword, $profilingEnabled);
+        $this->applyAvailableExtraFieldFilter($qb, $extraFieldId, $extraFieldValue, $profilingEnabled);
+
+        return $qb;
+    }
+
+    /**
+     * Keep only users that have a real platform role in the roles column.
+     * System accounts (anonymous / fallback) typically have an empty roles array or ROLE_ANONYMOUS.
+     */
+    private function applyPersistedPlatformRoleFilter(QueryBuilder $qb): void
+    {
+        $qb->andWhere('u.roles NOT LIKE :roleAnonymous')
+            ->andWhere(
+                $qb->expr()->orX(
+                    'u.roles LIKE :roleStudent',
+                    'u.roles LIKE :roleTeacher',
+                    'u.roles LIKE :roleAdmin',
+                    'u.roles LIKE :roleGlobalAdmin',
+                    'u.roles LIKE :roleSessionManager',
+                    'u.roles LIKE :roleHr',
+                    'u.roles LIKE :roleStudentBoss',
+                    'u.roles LIKE :roleInvitee',
+                    'u.roles LIKE :roleQuestionManager',
+                )
+            )
+            ->setParameter('roleAnonymous', '%"ROLE_ANONYMOUS"%', Types::STRING)
+            ->setParameter('roleStudent', '%"ROLE_STUDENT"%', Types::STRING)
+            ->setParameter('roleTeacher', '%"ROLE_TEACHER"%', Types::STRING)
+            ->setParameter('roleAdmin', '%"ROLE_ADMIN"%', Types::STRING)
+            ->setParameter('roleGlobalAdmin', '%"ROLE_GLOBAL_ADMIN"%', Types::STRING)
+            ->setParameter('roleSessionManager', '%"ROLE_SESSION_MANAGER"%', Types::STRING)
+            ->setParameter('roleHr', '%"ROLE_HR"%', Types::STRING)
+            ->setParameter('roleStudentBoss', '%"ROLE_STUDENT_BOSS"%', Types::STRING)
+            ->setParameter('roleInvitee', '%"ROLE_INVITEE"%', Types::STRING)
+            ->setParameter('roleQuestionManager', '%"ROLE_QUESTION_MANAGER"%', Types::STRING)
+        ;
+    }
+
+    private function applyTeacherRoleFilter(QueryBuilder $qb): void
+    {
+        $qb->andWhere(
+            $qb->expr()->orX(
+                'u.roles LIKE :roleTeacher',
+                'u.roles LIKE :roleAdmin',
+                'u.roles LIKE :roleGlobalAdmin',
+                'u.roles LIKE :roleSessionManager',
+            )
+        )
+            ->setParameter('roleTeacher', '%"ROLE_TEACHER"%', Types::STRING)
+            ->setParameter('roleAdmin', '%"ROLE_ADMIN"%', Types::STRING)
+            ->setParameter('roleGlobalAdmin', '%"ROLE_GLOBAL_ADMIN"%', Types::STRING)
+            ->setParameter('roleSessionManager', '%"ROLE_SESSION_MANAGER"%', Types::STRING)
+        ;
+    }
+
+    private function applyAvailableKeywordFilter(QueryBuilder $qb, string $keyword, bool $profilingEnabled): void
+    {
+        if ('' === $keyword) {
+            return;
+        }
+
+        $terms = array_values(array_filter(array_map('trim', preg_split('/\s+/', $keyword) ?: [])));
+        if ([] === $terms) {
+            return;
+        }
+
+        $nameMatchParts = [];
+        foreach ($terms as $index => $term) {
+            $param = 'kw'.$index;
+            $nameMatchParts[] = '(
+                u.firstname LIKE :'.$param.' OR
+                u.lastname LIKE :'.$param.' OR
+                u.username LIKE :'.$param.' OR
+                u.email LIKE :'.$param.' OR
+                u.officialCode LIKE :'.$param.'
+            )';
+            $qb->setParameter($param, '%'.$term.'%', Types::STRING);
+        }
+
+        $nameMatch = implode(' AND ', $nameMatchParts);
+        if (!$profilingEnabled) {
+            $qb->andWhere($nameMatch);
+
+            return;
+        }
+
+        $qb->andWhere('('.$nameMatch.' OR EXISTS (
+            SELECT 1
+            FROM '.ExtraFieldValues::class.' efv_kw
+            JOIN efv_kw.field ef_kw
+            WHERE efv_kw.itemId = u.id
+              AND ef_kw.itemType = :userItemType
+              AND ef_kw.filter = true
+              AND efv_kw.fieldValue LIKE :kwFull
+        ))')
+            ->setParameter('userItemType', ExtraField::USER_FIELD_TYPE, Types::INTEGER)
+            ->setParameter('kwFull', '%'.$keyword.'%', Types::STRING)
+        ;
+    }
+
+    private function applyAvailableExtraFieldFilter(
+        QueryBuilder $qb,
+        int $extraFieldId,
+        string $extraFieldValue,
+        bool $profilingEnabled,
+    ): void {
+        if (!$profilingEnabled || $extraFieldId <= 0 || '' === $extraFieldValue) {
+            return;
+        }
+
+        $qb->andWhere('EXISTS (
+            SELECT 1
+            FROM '.ExtraFieldValues::class.' efv_filter
+            JOIN efv_filter.field ef_filter
+            WHERE efv_filter.itemId = u.id
+              AND ef_filter.id = :extraFieldId
+              AND ef_filter.itemType = :filterItemType
+              AND ef_filter.filter = true
+              AND efv_filter.fieldValue = :extraFieldValue
+        )')
+            ->setParameter('extraFieldId', $extraFieldId)
+            ->setParameter('filterItemType', ExtraField::USER_FIELD_TYPE)
+            ->setParameter('extraFieldValue', $extraFieldValue, Types::STRING)
+        ;
     }
 }

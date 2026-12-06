@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\User;
@@ -146,6 +147,73 @@ readonly class LearningPathCollectionProvider implements ProviderInterface
         }
 
         return $learningPaths;
+    }
+
+    /**
+     * Completion is evaluated against the full learner scope, not the filtered UI list.
+     * In particular, a hidden blocked prerequisite must not allow premature notification.
+     *
+     * @return array<int, CLp>
+     */
+    public function getForCompletion(Course $course, ?Session $session, User $user): array
+    {
+        $learningPaths = $this->learningPathRepository
+            ->findAllByCourse($course, $session, onlyPublished: false)
+            ->getQuery()
+            ->getResult()
+        ;
+
+        return array_values(array_filter(
+            $learningPaths,
+            function (CLp $learningPath) use ($course, $session, $user): bool {
+                $link = $this->getCompletionResourceLink($learningPath->getResourceNode(), $course, $session);
+                if ('toolbox' === strtolower(trim((string) $learningPath->getContentMaker()))
+                    || !$link instanceof ResourceLink
+                    || ResourceLink::VISIBILITY_PUBLISHED !== $link->getVisibility()
+                    || !$this->advancedAccessHelper->isAllowed($course, $learningPath, $session, $user)
+                ) {
+                    return false;
+                }
+
+                $category = $learningPath->getCategory();
+                if (null !== $category) {
+                    $categoryLink = $this->getCompletionResourceLink($category->getResourceNode(), $course, $session);
+                    if (!$categoryLink instanceof ResourceLink || ResourceLink::VISIBILITY_PUBLISHED !== $categoryLink->getVisibility()) {
+                        return false;
+                    }
+                }
+
+                return $this->isCurrentlyAvailable($learningPath)
+                    || ($learningPath->getDisplayNotAllowedLp() && $this->isTruthySetting(
+                        $this->settingsManager->getSetting('lp.lp_start_and_end_date_visible_in_student_view', true),
+                    ));
+            },
+        ));
+    }
+
+    private function getCompletionResourceLink(?ResourceNode $node, Course $course, ?Session $session): ?ResourceLink
+    {
+        $base = null;
+        foreach ($node?->getResourceLinks() ?? [] as $link) {
+            if ($link->getCourse()?->getId() !== $course->getId()
+                || null !== $link->getDeletedAt()
+                || null !== $link->getGroup()
+                || null !== $link->getUserGroup()
+                || null !== $link->getUser()
+                || $link->getResourceTypeGroup() !== $node->getResourceType()->getId()
+            ) {
+                continue;
+            }
+
+            if ($link->getSession()?->getId() === $session?->getId()) {
+                return $link;
+            }
+            if (null === $link->getSession()) {
+                $base = $link;
+            }
+        }
+
+        return $base;
     }
 
     /**

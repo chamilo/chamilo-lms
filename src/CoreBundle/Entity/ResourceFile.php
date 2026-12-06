@@ -145,8 +145,8 @@ class ResourceFile implements Stringable
     #[ORM\Column(type: 'simple_array', nullable: true)]
     protected ?array $dimensions;
     #[Groups(['resource_file:read', 'resource_node:read', 'document:read', 'message:read', 'personal_file:read'])]
-    #[ORM\Column(type: 'integer')]
-    protected ?int $size = 0;
+    #[ORM\Column(type: 'bigint')]
+    protected ?string $size = '0';
 
     /**
      * Optional language for the file variant.
@@ -169,7 +169,7 @@ class ResourceFile implements Stringable
     protected ?string $crop = null;
 
     /**
-     * @var string[]
+     * @var array<string, mixed>|null
      */
     #[ORM\Column(type: 'json', nullable: true)]
     protected ?array $metadata = [];
@@ -201,7 +201,7 @@ class ResourceFile implements Stringable
 
     public function __construct()
     {
-        $this->size = 0;
+        $this->size = '0';
         $this->metadata = [];
         $this->dimensions = [];
     }
@@ -310,12 +310,12 @@ class ResourceFile implements Stringable
 
     public function getSize(): ?int
     {
-        return $this->size;
+        return null === $this->size ? null : (int) $this->size;
     }
 
     public function setSize(?int $size): self
     {
-        $this->size = $size;
+        $this->size = null === $size ? null : (string) $size;
 
         return $this;
     }
@@ -359,7 +359,32 @@ class ResourceFile implements Stringable
 
     public function getMetadata(): array
     {
-        return $this->metadata;
+        return $this->metadata ?? [];
+    }
+
+    #[Groups(['document:read'])]
+    public function isDocumentAlternativeFormat(): bool
+    {
+        return null !== $this->getDocumentFormatSourceId();
+    }
+
+    public function getDocumentFormatSourceId(): ?int
+    {
+        $id = $this->metadata['chamilo_document_format']['source_id'] ?? null;
+
+        return \is_int($id) && $id > 0 ? $id : null;
+    }
+
+    public function getDocumentFormatLabel(): string
+    {
+        return (string) ($this->metadata['chamilo_document_format']['label'] ?? '');
+    }
+
+    public function markAsDocumentAlternativeFormat(int $sourceId, string $label): self
+    {
+        $this->metadata['chamilo_document_format'] = ['source_id' => $sourceId, 'label' => $label];
+
+        return $this;
     }
 
     public function setMetadata(array $metadata): self

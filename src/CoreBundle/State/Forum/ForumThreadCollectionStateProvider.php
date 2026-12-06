@@ -13,12 +13,14 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
-use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
 use Chamilo\CourseBundle\Entity\CForumNotification;
@@ -43,6 +45,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
     use ForumCourseSettingHelperTrait;
     use ForumGradebookGuardTrait;
     use ForumStateHelperTrait;
+    use ForumThreadParticipationHelperTrait;
 
     /**
      * @var array<int, string>
@@ -54,12 +57,13 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly CForumRepository $forumRepository,
         private readonly Security $security,
-        private readonly SettingsManager $settingsManager,
         private readonly GradebookLinkManager $gradebookLinkManager,
         private readonly IllustrationRepository $illustrationRepository,
         private readonly CourseAccessResolver $courseAccessResolver,
         private readonly CidReqHelper $cidReqHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
     ) {}
 
     /**
@@ -99,9 +103,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
     {
         $this->assertForumMemberAccess($this->security, 'You are not allowed to access this forum.');
 
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
         $forum = $this->forumRepository->find($forumId);
         if (!$forum instanceof CForum) {
             throw new NotFoundHttpException('Forum not found.');
@@ -120,6 +122,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         $showPosterAvatar = $this->arePosterImagesAllowed($course);
         $user = $this->getCurrentUser();
         $canSubscribe = !$this->areForumPostNotificationsHidden($course);
+        $repliesHidden = $this->areThreadRepliesHiddenUntilParticipation($this->participationSettings, $this->security, $course);
         $threadQueryBuilder = $this->entityManager->createQueryBuilder()
             ->select('t')
             ->from(CForumThread::class, 't')
@@ -156,6 +159,10 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
                 $course,
                 $session,
                 $group,
+                $forum->isQuestionAnswer()
+                    ? !$showHidden && !$this->isTeacher($this->security) && !$this->security->isGranted('ROLE_CURRENT_COURSE_GROUP_TEACHER')
+                        && !ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)
+                    : $repliesHidden && 0 === $this->countUserPostsInThread($this->entityManager, $thread, $user),
             );
         }
 
@@ -211,9 +218,10 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         Course $course,
         ?Session $session,
         ?CGroup $group,
+        bool $hideLastPostContent,
     ): array {
         $canMutate = $canManage && !$lockedByGradebook;
-        $lastPost = $thread->getThreadLastPost();
+        $lastPost = $hideLastPostContent && $thread->getForum()?->isQuestionAnswer() ? null : $thread->getThreadLastPost();
         $lastPostUser = $lastPost instanceof CForumPost ? $lastPost->getUser() : null;
         $poster = $thread->getUser();
         $posterRole = $this->getPosterRole($poster, $course, $session, $group);
@@ -243,7 +251,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             'threadTitleQualify' => $thread->getThreadTitleQualify(),
             'threadQualifyMax' => $thread->getThreadQualifyMax(),
             'threadWeight' => $thread->getThreadWeight(),
-            'threadPeerQualify' => $thread->isThreadPeerQualify(),
+            'threadPeerQualify' => $thread->isThreadPeerQualify() && (!$thread->getForum()?->isQuestionAnswer() || !$hideLastPostContent),
             'gradebookEnabled' => $thread->getThreadQualifyMax() > 0,
             'lockedByGradebook' => $lockedByGradebook,
             'gradebookLockedMessage' => $lockedByGradebook ? $this->getForumThreadGradebookLockedMessage() : '',
@@ -255,8 +263,8 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             'posterRoleLabel' => $this->getPosterRoleLabel($posterRole),
             'posterIsTeacher' => 'teacher' === $posterRole,
             'lastPostId' => $lastPost instanceof CForumPost ? $lastPost->getIid() : null,
-            'lastPostTitle' => $lastPost instanceof CForumPost ? $lastPost->getTitle() : '',
-            'lastPostText' => $lastPost instanceof CForumPost ? $lastPost->getPostText() : '',
+            'lastPostTitle' => $lastPost instanceof CForumPost && !$hideLastPostContent ? $lastPost->getTitle() : '',
+            'lastPostText' => $lastPost instanceof CForumPost && !$hideLastPostContent ? $lastPost->getPostText() : '',
             'lastPostDate' => $this->formatDate($lastPostDate),
             'lastPostCreatedAt' => $this->formatDate($lastPostDate),
             'lastPostDateIso' => $this->formatDateIso($lastPostDate),

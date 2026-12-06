@@ -4,7 +4,9 @@
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CourseBundle\Entity\CAttendance;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -345,21 +347,14 @@ abstract class AbstractLink implements GradebookItem
         $category_id = null,
         $visible = null
     ) {
-        $tbl_grade_links = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $sql = 'SELECT * FROM '.$tbl_grade_links;
-        $paramcount = 0;
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK));
         if (isset($id)) {
-            $sql .= ' WHERE id = '.intval($id);
-            $paramcount++;
+            $qb->andWhere('id = :id')->setParameter('id', (int) $id);
         }
         if (isset($type)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' type = '.intval($type);
-            $paramcount++;
+            $qb->andWhere('type = :type')->setParameter('type', (int) $type);
         }
         if (isset($ref_id)) {
             if (isset($type)) {
@@ -370,51 +365,23 @@ abstract class AbstractLink implements GradebookItem
                 $ref_id = (int) $resourceNode->getId();
             }
 
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' ref_id = '.intval($ref_id);
-            $paramcount++;
+            $qb->andWhere('ref_id = :ref_id')->setParameter('ref_id', (int) $ref_id);
         }
         if (isset($user_id)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' user_id = '.intval($user_id);
-            $paramcount++;
+            // The user_id column is gone: the user now selects the links of the courses taught or coached.
+            GradebookUtils::applyTaughtCourses($qb, (int) $user_id);
         }
         if (!empty($courseId)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' c_id = '.intval($courseId);
-            $paramcount++;
+            $qb->andWhere('c_id = :course_id')->setParameter('course_id', (int) $courseId);
         }
         if (isset($category_id)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' category_id = '.intval($category_id);
-            $paramcount++;
+            $qb->andWhere('category_id = :category_id')->setParameter('category_id', (int) $category_id);
         }
         if (isset($visible)) {
-            if (0 != $paramcount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' visible = '.intval($visible);
+            $qb->andWhere('visible = :visible')->setParameter('visible', (int) $visible);
         }
 
-        $result = Database::query($sql);
+        $result = $qb->executeQuery();
         $links = self::create_objects_from_sql_result($result);
 
         $em = Database::getManager();
@@ -446,18 +413,22 @@ abstract class AbstractLink implements GradebookItem
             }
 
             $resourceNodeId = (int) $resourceNode->getId();
-            $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-            $sql = "SELECT count(*) count FROM $table
-                    WHERE
-                        ref_id = ".$resourceNodeId." AND
-                        category_id =  ".$this->category->get_id()." AND
-                        c_id = '".$this->course_id."' AND
-                        type =  ".$this->type." ";
+            $existingLinks = Database::getManager()->createQueryBuilder()
+                ->select('COUNT(l.id)')
+                ->from(GradebookLink::class, 'l')
+                ->where('IDENTITY(l.resourceNode) = :resourceNodeId')
+                ->andWhere('IDENTITY(l.category) = :categoryId')
+                ->andWhere('IDENTITY(l.course) = :courseId')
+                ->andWhere('l.type = :type')
+                ->setParameter('resourceNodeId', $resourceNodeId)
+                ->setParameter('categoryId', (int) $this->category->get_id())
+                ->setParameter('courseId', (int) $this->course_id)
+                ->setParameter('type', (int) $this->type)
+                ->getQuery()
+                ->getSingleScalarResult()
+            ;
 
-            $result = Database::query($sql);
-            $row = Database::fetch_assoc($result);
-
-            if (0 == $row['count']) {
+            if (0 == $existingLinks) {
                 $em = Database::getManager();
                 $category = null;
                 if (!empty($this->get_category_id())) {
@@ -580,10 +551,13 @@ abstract class AbstractLink implements GradebookItem
     public function delete()
     {
         $this->delete_linked_data();
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $sql = 'DELETE FROM '.$table.'
-                WHERE id = '.intval($this->id);
-        Database::query($sql);
+        Database::getManager()->createQueryBuilder()
+            ->delete(GradebookLink::class, 'l')
+            ->where('l.id = :id')
+            ->setParameter('id', (int) $this->id)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -716,10 +690,15 @@ abstract class AbstractLink implements GradebookItem
      * */
     public function lock($locked)
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $sql = "UPDATE $table SET locked = '".intval($locked)."'
-                WHERE id='".$this->id."'";
-        Database::query($sql);
+        Database::getManager()->createQueryBuilder()
+            ->update(GradebookLink::class, 'l')
+            ->set('l.locked', ':locked')
+            ->where('l.id = :id')
+            ->setParameter('locked', (int) $locked)
+            ->setParameter('id', (int) $this->id)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -823,27 +802,24 @@ abstract class AbstractLink implements GradebookItem
         }
         $resourceNodeId = (int) $resourceNode->getId();
 
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $tableCategory = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
-        $sessionId = (int) $sessionId;
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('DISTINCT l.*')
+            ->from(Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK), 'l')
+            ->innerJoin(
+                'l',
+                Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY),
+                'c',
+                'c.c_id = l.c_id AND c.id = l.category_id'
+            )
+            ->where('ref_id = :ref_id')
+            ->andWhere('type = :type')
+            ->andWhere('l.c_id = :course_id')
+            ->setParameter('ref_id', $resourceNodeId)
+            ->setParameter('type', $linkType)
+            ->setParameter('course_id', $courseId);
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId, false, 'c.session_id');
 
-        $sessionCondition = api_get_session_condition($sessionId, true, false, 'c.session_id');
-
-        $sql = "SELECT DISTINCT l.*
-                FROM $table l INNER JOIN $tableCategory c
-                ON (c.c_id = l.c_id AND c.id = l.category_id)
-                WHERE
-                    ref_id = $resourceNodeId AND
-                    type = $linkType AND
-                    l.c_id = $courseId
-                    $sessionCondition ";
-
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            return Database::store_result($result);
-        }
-
-        return [];
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     public static function getResourceNodeIdForLegacyRef(int $type, int $refId): int
@@ -861,7 +837,9 @@ abstract class AbstractLink implements GradebookItem
     private static function getResourceClassForType(int $type): ?string
     {
         return match ($type) {
-            LINK_EXERCISE, LINK_HOTPOTATOES => CQuiz::class,
+            LINK_EXERCISE => CQuiz::class,
+            // A Hot Potatoes activity is a document resource (a ZIP), not a quiz.
+            LINK_HOTPOTATOES => CDocument::class,
             LINK_STUDENTPUBLICATION => CStudentPublication::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,

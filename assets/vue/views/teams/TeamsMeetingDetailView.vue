@@ -98,7 +98,6 @@
             {{ formatMeetingDate(meeting.endAt) }}
           </div>
         </div>
-
       </div>
 
       <div
@@ -142,9 +141,7 @@ const courseContext = computed(() => ({
   gid: Number(route.query.gid ?? 0),
 }))
 const itemParams = computed(() => (isCourseScope.value ? courseContext.value : {}))
-const canExportCalendar = computed(() =>
-  ["upcoming", "in_progress"].includes(meeting.value?.status),
-)
+const canExportCalendar = computed(() => ["upcoming", "in_progress"].includes(meeting.value?.status))
 
 const listRoute = computed(() => {
   if (isCourseScope.value) {
@@ -271,5 +268,4 @@ function statusClass(status) {
 
   return `${base} ${classes[status] || "bg-gray-100 text-gray-700"}`
 }
-
 </script>

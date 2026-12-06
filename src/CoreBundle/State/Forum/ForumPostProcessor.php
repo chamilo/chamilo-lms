@@ -13,11 +13,14 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumAttachment;
@@ -42,7 +45,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const ENT_HTML5;
+use const ENT_QUOTES;
 use const FILTER_VALIDATE_BOOLEAN;
 use const JSON_THROW_ON_ERROR;
 
@@ -75,12 +81,16 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly CidReqHelper $cidReqHelper,
         private readonly GradebookLinkManager $gradebookLinkManager,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
     {
-        $request = $this->getCurrentRequest();
+        $request = $this->getCurrentRequest($this->requestStack);
         $operationName = (string) $operation->getName();
+        $this->assertGroupForumAccess($this->security, $this->cidReqHelper->getDoctrineGroupEntity());
 
         return match ($operationName) {
             'create_forum_reply' => $this->createReply($request),
@@ -118,8 +128,6 @@ final class ForumPostProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('You are not allowed to access this thread.');
         }
 
-        $parentPost = $this->findParentPost($data, $forum, $thread);
-
         $uploadedFiles = $this->getUploadedFiles($request);
         $this->assertAttachmentsAllowed($forum, $uploadedFiles);
 
@@ -128,10 +136,8 @@ final class ForumPostProcessor implements ProcessorInterface
 
         $title = $this->getRequiredText($data, 'title', 250);
         $text = $this->getRequiredHtmlText($data, 'text');
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
         $this->assertSessionBelongsToCourse($session, $course);
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
         $this->assertResourceNodeInForumContext(
             $forum->getResourceNode(),
             $course,
@@ -149,6 +155,9 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         $this->assertReplyWordMinimum($text, $forum, $thread, $user);
+
+        // After the word count, so that a learner gets told what their reply misses first
+        $parentPost = $this->findParentPost($data, $forum, $thread);
 
         $now = new DateTime('now', new DateTimeZone('UTC'));
         $visible = !$this->requiresModeration($forum, $isTeacher);
@@ -191,7 +200,7 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
         }
 
         $this->registerForumEventLog('reply-thread', 'post', (string) $post->getIid());
@@ -237,12 +246,24 @@ final class ForumPostProcessor implements ProcessorInterface
             $user
         );
 
-        $minimum = $previousPosts >= 1
-            ? $subsequentMinimum
-            : $firstMinimum;
+        $isFirstPost = 0 === $previousPosts;
+        $minimum = $isFirstPost ? $firstMinimum : $subsequentMinimum;
 
-        if ($minimum > 0 && str_word_count($text) < $minimum) {
-            throw new BadRequestHttpException(\sprintf('%d word minimum requirement not met', $minimum));
+        if (0 === $minimum) {
+            return;
+        }
+
+        // Count the words the user wrote, not the HTML tags and attributes around them, and keep
+        // accented letters inside their word
+        $plainText = html_entity_decode(strip_tags(str_replace('<', ' <', $text)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $wordCount = (int) preg_match_all("/[\\p{L}\\p{N}]+(?:['’-][\\p{L}\\p{N}]+)*/u", $plainText);
+
+        if ($wordCount < $minimum) {
+            $message = $isFirstPost
+                ? 'Your first message in this thread must contain at least %d words (currently %d).'
+                : 'Your next messages in this thread must contain at least %d words (currently %d).';
+
+            throw new BadRequestHttpException(\sprintf($this->translator->trans($message), $minimum, $wordCount));
         }
     }
 
@@ -440,7 +461,7 @@ final class ForumPostProcessor implements ProcessorInterface
 
         $author = $data->getUser();
         if (!$wasVisible && $author instanceof User) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
         }
 
         $this->registerForumEventLog('approve-post', 'post', (string) $data->getIid());
@@ -595,10 +616,9 @@ final class ForumPostProcessor implements ProcessorInterface
         $this->assertEditableForumResource($sourceThread->getResourceNode(), $this->security);
         $this->assertEditableForumResource($sourceForum->getResourceNode(), $this->security);
 
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
+
         $this->assertSessionBelongsToCourse($session, $course);
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
         $this->assertResourceNodeInForumContext(
             $sourceForum->getResourceNode(),
             $course,
@@ -972,6 +992,13 @@ final class ForumPostProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('You are not allowed to edit this forum post.');
         }
 
+        if ($forum->isQuestionAnswer()) {
+            $this->assertForumOpenForParticipation($forum);
+            if (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
+                throw new AccessDeniedHttpException('The question and answer editing window has ended.');
+            }
+        }
+
         if (1 !== (int) ($forum->getAllowEdit() ?? 0)) {
             throw new AccessDeniedHttpException('Editing posts is not allowed in this forum.');
         }
@@ -991,6 +1018,10 @@ final class ForumPostProcessor implements ProcessorInterface
         $user = $this->security->getUser();
         if (!$user instanceof User || $post->getUser()->getId() !== $user->getId()) {
             throw new AccessDeniedHttpException('You are not allowed to delete this forum post.');
+        }
+
+        if ($forum->isQuestionAnswer()) {
+            throw new AccessDeniedHttpException('Only teachers can delete posts in a question and answer forum.');
         }
 
         if ($this->isFirstPost($post, $thread)) {
@@ -1231,15 +1262,5 @@ final class ForumPostProcessor implements ProcessorInterface
             array_map('intval', $userIds),
             static fn (int $userId): bool => $userId > 0,
         )));
-    }
-
-    private function getCurrentRequest(): Request
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
-
-        return $request;
     }
 }

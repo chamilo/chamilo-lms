@@ -11,25 +11,41 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\SearchEngineField;
 use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Entity\SettingsValueTemplate;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\PermissionHelper;
 use Chamilo\CoreBundle\Search\Xapian\SearchIndexPathResolver;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorAudit;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorForceConfig;
+use Chamilo\CoreBundle\Service\ConfigurationDumpExporter;
+use Chamilo\CoreBundle\Service\Security\UserAtRestEncryptionPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use Collator;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints\Json;
 use Symfony\Component\Validator\Exception\ValidatorException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const DIRECTORY_SEPARATOR;
+use const JSON_PRETTY_PRINT;
+use const JSON_THROW_ON_ERROR;
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
 use const SORT_REGULAR;
 
 #[Route('/admin')]
@@ -40,13 +56,57 @@ class SettingsController extends BaseController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
-        private readonly SearchIndexPathResolver $searchIndexPathResolver
+        private readonly SearchIndexPathResolver $searchIndexPathResolver,
+        #[Autowire(service: 'chamilo.admin_index_blocks')]
+        private readonly CacheItemPoolInterface $adminIndexBlocksCache,
     ) {}
 
     #[Route('/settings', name: 'admin_settings')]
     public function index(): Response
     {
         return $this->redirectToRoute('chamilo_platform_settings', ['namespace' => 'platform']);
+    }
+
+    /**
+     * Export a sanitized configuration report for the current access URL.
+     */
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/settings/export', name: 'admin_configuration_dump', methods: ['GET'])]
+    public function exportConfigurationDump(
+        Request $request,
+        AccessUrlHelper $accessUrlHelper,
+        ConfigurationDumpExporter $exporter,
+    ): Response {
+        $url = $accessUrlHelper->getCurrent();
+        if (!$url instanceof AccessUrl) {
+            return new Response('Access URL could not be resolved.', Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        // The helper falls back to the main URL on an unknown host. For an
+        // administrative export, such a fallback must never reveal main-URL data.
+        if ($accessUrlHelper->isMultiple()
+            && rtrim((string) $url->getUrl(), '/').'/' !== rtrim($request->getSchemeAndHttpHost(), '/').'/'
+        ) {
+            return new Response('Access URL does not match the request host.', Response::HTTP_FORBIDDEN);
+        }
+
+        $json = json_encode(
+            $exporter->export($url),
+            JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+        );
+
+        $response = new Response($json);
+        $response->headers->set('Content-Type', 'application/json; charset=UTF-8');
+        $response->headers->set('Content-Disposition', $response->headers->makeDisposition(
+            ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+            'chamilo-configuration-dump.json',
+        ));
+        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+
+        return $response;
     }
 
     /**
@@ -201,6 +261,7 @@ class SettingsController extends BaseController
         $formList = [];
         $templateMap = [];
         $templateMapByCategory = [];
+        $jsonFieldsByCategory = [];
         $settings = [];
 
         $keyword = trim((string) $request->query->get('keyword', ''));
@@ -252,6 +313,7 @@ class SettingsController extends BaseController
                 'search_form' => $searchForm->createView(),
                 'template_map' => $templateMap,
                 'template_map_by_category' => $templateMapByCategory,
+                'json_fields_by_category' => $jsonFieldsByCategory,
                 'ordered_namespaces' => $ordered,
                 'namespace_labels' => $labelMap,
                 'changeable_map' => $changeableMap,
@@ -316,6 +378,10 @@ class SettingsController extends BaseController
                 );
 
                 $form->setData($settings);
+                $jsonFieldsByCategory[$category] = $this->getJsonTextareaFields(
+                    $form,
+                    $templateMapByCategory[$category] ?? []
+                );
                 $formList[$category] = $form->createView();
             }
         }
@@ -328,6 +394,7 @@ class SettingsController extends BaseController
             'search_form' => $searchForm->createView(),
             'template_map' => $templateMap,
             'template_map_by_category' => $templateMapByCategory,
+            'json_fields_by_category' => $jsonFieldsByCategory,
             'ordered_namespaces' => $ordered,
             'namespace_labels' => $labelMap,
             'changeable_map' => $changeableMap,
@@ -343,7 +410,7 @@ class SettingsController extends BaseController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/settings/{namespace}', name: 'chamilo_platform_settings')]
-    public function updateSetting(Request $request, AccessUrlHelper $accessUrlHelper, string $namespace): Response
+    public function updateSetting(Request $request, AccessUrlHelper $accessUrlHelper, string $namespace, UserAtRestEncryptionPolicy $encryptionPolicy, PermissionHelper $permissionHelper, TwoFactorAudit $twoFactorAudit): Response
     {
         $manager = $this->getSettingsManager();
         $url = $accessUrlHelper->getCurrent();
@@ -419,7 +486,47 @@ class SettingsController extends BaseController
             $messageType = 'success';
 
             try {
+                $oldTwoFactorRoles = null;
+                if ('security' === $namespace) {
+                    $oldTwoFactorRoles = (string) $manager->getSetting('security.2fa_force_roles', true);
+                    $raw = $form->has('2fa_force_roles') ? (string) $form->get('2fa_force_roles')->getData() : (string) $manager->getSetting('security.2fa_force_roles', true);
+                    $enabled = $form->has('2fa_enable') ? $form->get('2fa_enable')->getData() : $manager->getSetting('security.2fa_enable', true);
+
+                    try {
+                        $config = TwoFactorForceConfig::parse($raw, $permissionHelper->getUserRoles());
+                    } catch (InvalidArgumentException $exception) {
+                        throw new ValidatorException($exception->getMessage());
+                    }
+                    if ([] !== $config['roles'] && !\in_array($enabled, ['true', true, 1, '1'], true)) {
+                        throw new ValidatorException('Enable 2FA must be turned on to require it for roles.');
+                    }
+                }
+                if ('security' === $namespace && 1 === $currentUrlId) {
+                    $selected = $form->getData()->get('encrypted_user_fields');
+                    $previous = $manager->getSetting('security.encrypted_user_fields', true);
+                    $previousFields = \is_array($previous) ? $previous : (
+                        \is_string($previous) ? UserAtRestEncryptionPolicy::parseFields($previous) : []
+                    );
+                    $added = array_diff(\is_array($selected) ? $selected : [], $previousFields);
+                    if ([] !== $added) {
+                        try {
+                            $encryptionPolicy->assertFieldsReady($added);
+                        } catch (Throwable) {
+                            throw new ValidatorException('Encryption configuration is not ready. Check the private key and required database migration.');
+                        }
+                    }
+                }
+
                 $manager->save($form->getData());
+                if (null !== $oldTwoFactorRoles && $oldTwoFactorRoles !== $raw && $this->getUser() instanceof User) {
+                    $actor = (int) $this->getUser()->getId();
+                    $twoFactorAudit->record('setting_2fa_force_roles_changed', $actor, $actor, ['old' => $oldTwoFactorRoles, 'new' => $config]);
+                    if (!$this->getUser()->getMfaEnabled() && [] !== $config['roles']) {
+                        $this->addFlash('warning', $this->trans('Users matching the new role policy will be asked to set up two-factor authentication.'));
+                    }
+                }
+                // Many /admin blocks depend on settings; don't serve them stale for up to 120 s.
+                $this->adminIndexBlocksCache->clear();
                 $message = $this->trans('The settings have been stored');
             } catch (ValidatorException $validatorException) {
                 $message = $this->trans($validatorException->getMessage());
@@ -460,6 +567,8 @@ class SettingsController extends BaseController
             }
         }
 
+        $jsonFields = $this->getJsonTextareaFields($form, $templateMap);
+
         $platform = [
             'server_type' => (string) $manager->getSetting('platform.server_type', true),
         ];
@@ -471,6 +580,7 @@ class SettingsController extends BaseController
             'keyword' => $keyword,
             'search_form' => $this->getSearchForm()->createView(),
             'template_map' => $templateMap,
+            'json_fields' => $jsonFields,
             'ordered_namespaces' => $ordered,
             'namespace_labels' => $labelMap,
             'platform' => $platform,
@@ -819,5 +929,34 @@ class SettingsController extends BaseController
     private function getUnsupportedSettings(): array
     {
         return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getJsonTextareaFields(FormInterface $form, array $templateMap): array
+    {
+        $fields = [];
+
+        foreach ($form->all() as $name => $field) {
+            if (!$field->getConfig()->getType()->getInnerType() instanceof TextareaType) {
+                continue;
+            }
+
+            $constraints = $field->getConfig()->getOption('constraints', []);
+            foreach ($constraints as $constraint) {
+                if ($constraint instanceof Json) {
+                    $fields[] = $name;
+
+                    continue 2;
+                }
+            }
+
+            if (isset($templateMap[$name])) {
+                $fields[] = $name;
+            }
+        }
+
+        return $fields;
     }
 }

@@ -6,6 +6,7 @@
  * @deprecated This file is very likely completely deprecated
  */
 
+use Chamilo\CoreBundle\Framework\Container;
 use ChamiloSession as Session;
 
 /**
@@ -29,11 +30,18 @@ $_SESSION['this_section'] = $this_section;
 // Access restrictions.
 api_protect_admin_script();
 
+// Keep existing search-settings bookmarks working through the current settings page.
+if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? '') && 'Search' === ($_GET['category'] ?? '')) {
+    header('Location: '.Container::getRouter()->generate('chamilo_platform_settings', ['namespace' => 'search']));
+    exit;
+}
+
 // Database table definitions.
 $table_settings_current = Database::get_main_table(TABLE_MAIN_SETTINGS);
 
 // Setting breadcrumbs.
 $interbreadcrumb[] = ['url' => api_get_path(WEB_PATH).'admin', 'name' => get_lang('Administration')];
+$interbreadcrumb[] = ['url' => '/admin/platform', 'name' => get_lang('Platform management')];
 
 // Setting the name of the tool.
 $tool_name = get_lang('Configuration settings');

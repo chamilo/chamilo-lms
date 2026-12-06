@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
+use CpChart\Data;
+use InvalidArgumentException;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\MimeTypeDetection\ExtensionMimeTypeDetector;
@@ -17,6 +19,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 use const DIRECTORY_SEPARATOR;
+use const JSON_PRETTY_PRINT;
+use const JSON_THROW_ON_ERROR;
+use const JSON_UNESCAPED_SLASHES;
 
 final class ThemeHelper
 {
@@ -25,6 +30,20 @@ final class ThemeHelper
      * Kept for backward compatibility.
      */
     public const string DEFAULT_THEME = 'chamilo';
+
+    /**
+     * Where a file the visual theme does not have (favicon, application icons, logo...) is taken
+     * from, in this order. A theme created on the colors page only has its palette and the logos
+     * uploaded there. chamilo3 holds the current Chamilo logo, favicon and icons; DEFAULT_THEME
+     * keeps the previous ones, and stays last for the files only it has.
+     */
+    public const array ASSET_FALLBACK_THEMES = ['chamilo3', self::DEFAULT_THEME];
+
+    /**
+     * The decorative images at the bottom of some pages. Each theme ships one per slot, as
+     * images/bg-<slot>.png, which the administrator can replace or remove.
+     */
+    public const array PAGE_BACKGROUND_SLOTS = ['landscape', 'cityscape', 'fieldscape', 'seascape'];
 
     /**
      * Fallback palette (rgba) if no palette file is available in the theme FS.
@@ -48,6 +67,11 @@ final class ThemeHelper
         'rgba(241,148,138,0.9)',
         'rgba(127,140,141,0.9)',
     ];
+
+    /**
+     * The choices of the administrator for the page backgrounds, inside the theme directory.
+     */
+    private const string PAGE_BACKGROUNDS_FILE = 'page-backgrounds.json';
 
     public function __construct(
         private readonly AccessUrlHelper $accessUrlHelper,
@@ -126,18 +150,15 @@ final class ThemeHelper
 
     /**
      * Decide the theme in which the requested asset actually exists.
-     * This prevents 404 when the file is only present in DEFAULT_THEME.
+     * This prevents 404 when the file is only present in a theme of ASSET_FALLBACK_THEMES.
      */
     private function resolveAssetTheme(string $path): ?string
     {
-        $visual = $this->getVisualTheme();
-
         try {
-            if ($this->filesystem->fileExists($visual.DIRECTORY_SEPARATOR.$path)) {
-                return $visual;
-            }
-            if ($this->filesystem->fileExists(self::DEFAULT_THEME.DIRECTORY_SEPARATOR.$path)) {
-                return self::DEFAULT_THEME;
+            foreach (array_unique([$this->getVisualTheme(), ...self::ASSET_FALLBACK_THEMES]) as $theme) {
+                if ($this->filesystem->fileExists($theme.DIRECTORY_SEPARATOR.$path)) {
+                    return $theme;
+                }
             }
         } catch (FilesystemException) {
             return null;
@@ -148,7 +169,7 @@ final class ThemeHelper
 
     /**
      * Resolves a themed file location checking the selected theme first,
-     * then falling back to DEFAULT_THEME as a last resort.
+     * then the themes of ASSET_FALLBACK_THEMES.
      */
     public function getFileLocation(string $path): ?string
     {
@@ -249,7 +270,7 @@ final class ThemeHelper
 
     /**
      * Return the preferred logo URL for current theme (header/email),
-     * falling back to DEFAULT_THEME if needed.
+     * falling back to the themes of ASSET_FALLBACK_THEMES if needed.
      *
      * For emails: try PNG candidates first, then SVG candidates, all within the
      * active theme before falling back to the default Chamilo theme. This prevents
@@ -286,7 +307,7 @@ final class ThemeHelper
                 }
             }
 
-            // 2) Nothing in the active theme — fall back to the default theme (PNG only).
+            // 2) Nothing in the active theme — fall back to the themes of ASSET_FALLBACK_THEMES (PNG only).
             foreach (['images/email-logo.png', 'images/header-logo.png'] as $relPath) {
                 $url = $this->getThemeAssetUrl($relPath, $absoluteUrl);
                 if ('' !== $url) {
@@ -311,6 +332,93 @@ final class ThemeHelper
     }
 
     /**
+     * What the administrator chose for each page background of a theme: an uploaded image ("file",
+     * with a "version" that makes browsers load it again) and whether the image is removed
+     * ("hidden"). A slot without a choice shows the image the theme ships.
+     *
+     * @return array<string, array{file?: string, version?: int, hidden?: bool}>
+     */
+    public function getPageBackgroundChoices(string $theme): array
+    {
+        try {
+            $path = $theme.DIRECTORY_SEPARATOR.self::PAGE_BACKGROUNDS_FILE;
+            $choices = $this->filesystem->fileExists($path) ? json_decode($this->filesystem->read($path), true) : [];
+        } catch (FilesystemException) {
+            return [];
+        }
+
+        $valid = [];
+        foreach (\is_array($choices) ? $choices : [] as $slot => $choice) {
+            if (!\in_array($slot, self::PAGE_BACKGROUND_SLOTS, true) || !\is_array($choice)) {
+                continue;
+            }
+
+            $file = $choice['file'] ?? null;
+            // Only the images the upload writes, never another file of the theme
+            if (\is_string($file) && 1 === preg_match('#^images/bg-'.$slot.'-custom\.(png|jpg|webp)$#D', $file)) {
+                $valid[$slot]['file'] = $file;
+                $valid[$slot]['version'] = (int) ($choice['version'] ?? 0);
+            }
+            if (true === ($choice['hidden'] ?? false)) {
+                $valid[$slot]['hidden'] = true;
+            }
+        }
+
+        return $valid;
+    }
+
+    /**
+     * @param array<string, array{file?: string, version?: int, hidden?: bool}> $choices
+     *
+     * @throws FilesystemException
+     */
+    public function savePageBackgroundChoices(string $theme, array $choices): void
+    {
+        $path = $theme.DIRECTORY_SEPARATOR.self::PAGE_BACKGROUNDS_FILE;
+        $choices = array_filter($choices);
+
+        if ([] === $choices) {
+            if ($this->filesystem->fileExists($path)) {
+                $this->filesystem->delete($path);
+            }
+
+            return;
+        }
+
+        $this->filesystem->write($path, json_encode($choices, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * The URL of the image at the bottom of the pages of each slot, or null when the administrator
+     * removed it. Without an uploaded image, the theme asset route serves the image of the theme,
+     * or the one of the default theme. With $includeHidden, the removed images keep their URL, for
+     * the administrator to see what showing them again would restore.
+     *
+     * @return array<string, string|null>
+     */
+    public function getPageBackgroundUrls(?string $theme = null, bool $includeHidden = false): array
+    {
+        $theme ??= $this->getVisualTheme();
+        $choices = $this->getPageBackgroundChoices($theme);
+
+        $urls = [];
+        foreach (self::PAGE_BACKGROUND_SLOTS as $slot) {
+            $choice = $choices[$slot] ?? [];
+            $url = $this->router->generate('theme_asset', [
+                'name' => $theme,
+                'path' => $choice['file'] ?? 'images/bg-'.$slot.'.png',
+            ]);
+            // The theme assets are cached for a day: a new version is a new URL
+            if (isset($choice['file'])) {
+                $url .= '?v='.$choice['version'];
+            }
+            $urls[$slot] = $includeHidden || empty($choice['hidden']) ? $url : null;
+        }
+
+        return $urls;
+    }
+
+    /**
      * Default palette file path (inside the theme FS):
      * - palettes/pchart/default.color
      *
@@ -329,58 +437,57 @@ final class ThemeHelper
             return $this->fillUpPalette(self::FALLBACK_RGBA, $fillUpTo);
         }
 
-        $lines = preg_split("/\r\n|\n|\r/", $raw) ?: [];
-        $palette = [];
-
-        foreach ($lines as $line) {
-            $line = trim((string) $line);
-            if ('' === $line) {
-                continue;
-            }
-
-            $components = preg_split('/\s*,\s*/', $line);
-            if (!\is_array($components) || \count($components) < 3) {
-                continue;
-            }
-
-            $r = (int) ($components[0] ?? 0);
-            $g = (int) ($components[1] ?? 0);
-            $b = (int) ($components[2] ?? 0);
-
-            // Alpha is optional in some palettes; default to 1.0
-            $aRaw = $components[3] ?? '1';
-            $a = is_numeric($aRaw) ? (float) $aRaw : 1.0;
-
-            // optional conversion: 0..100 -> 0..1 (1 decimal)
-            if ($decimalOpacity && $a > 1.0) {
-                $a = round($a / 100.0, 1);
-            }
-
-            // When wrapping as rgba(), enforce CSS alpha normalization
-            if ($wrapInRGBA) {
-                if ($a > 1.0) {
-                    // C1 alpha is frequently 0..100
-                    $a = round($a / 100.0, 2);
-                }
-                $a = max(0.0, min(1.0, $a));
-
-                $palette[] = \sprintf(
-                    'rgba(%d,%d,%d,%s)',
-                    $r,
-                    $g,
-                    $b,
-                    rtrim(rtrim((string) $a, '0'), '.')
-                );
-            } else {
-                $palette[] = \sprintf('%d,%d,%d,%s', $r, $g, $b, (string) $a);
-            }
-        }
-
-        if (empty($palette)) {
+        try {
+            $colors = PaletteFile::parse($raw);
+        } catch (InvalidArgumentException) {
             return $this->fillUpPalette(self::FALLBACK_RGBA, $fillUpTo);
         }
 
+        $palette = [];
+        foreach ($colors as [$r, $g, $b, $alpha]) {
+            if ($wrapInRGBA) {
+                // CSS rgba expects alpha between 0 and 1, unlike pChart's 0..100.
+                $opacity = $decimalOpacity ? round($alpha / 100, 1) : round($alpha / 100, 2);
+                $palette[] = \sprintf('rgba(%d,%d,%d,%s)', $r, $g, $b, (string) $opacity);
+            } else {
+                $opacity = $decimalOpacity ? (string) round($alpha / 100, 1) : (string) $alpha;
+                $palette[] = \sprintf('%d,%d,%d,%s', $r, $g, $b, $opacity);
+            }
+        }
+
         return $this->fillUpPalette($palette, $fillUpTo);
+    }
+
+    /**
+     * Use a themed palette with pChart even when themes live in remote storage.
+     * Returns false if there is no valid override, allowing existing charts
+     * to retain their bundled pChart palette as before.
+     */
+    public function applyPchartPalette(Data $data): bool
+    {
+        $raw = $this->getAssetContents('palettes/pchart/default.color');
+        if ('' === trim($raw)) {
+            return false;
+        }
+
+        try {
+            $colors = PaletteFile::parse($raw);
+        } catch (InvalidArgumentException) {
+            return false;
+        }
+
+        $series = array_keys((array) ($data->getData()['Series'] ?? []));
+        foreach ($series as $index => $name) {
+            [$r, $g, $b, $alpha] = $colors[$index % \count($colors)];
+            $data->setPalette((string) $name, [
+                'R' => $r,
+                'G' => $g,
+                'B' => $b,
+                'Alpha' => $alpha,
+            ]);
+        }
+
+        return true;
     }
 
     /**

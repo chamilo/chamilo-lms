@@ -411,6 +411,37 @@ abstract class AbstractResource implements ResourceInterface
         return $this;
     }
 
+    /**
+     * Links the resource to a class (usergroup) in a course (and optionally session) context.
+     */
+    public function addUserGroupLink(Course $course, Usergroup $userGroup, ?Session $session = null): static
+    {
+        $resourceLink = (new ResourceLink())
+            ->setCourse($course)
+            ->setSession($session)
+            ->setUserGroup($userGroup)
+            ->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
+        ;
+
+        if ($this->hasResourceNode()) {
+            $resourceNode = $this->getResourceNode();
+            $exists = $resourceNode->getResourceLinks()->exists(
+                static fn ($key, ResourceLink $element): bool => $element->getUserGroup()?->getId() === $userGroup->getId()
+                    && $element->getCourse()?->getId() === $course->getId()
+                    && $element->getSession()?->getId() === $session?->getId()
+            );
+
+            if ($exists) {
+                return $this;
+            }
+            $resourceNode->addResourceLink($resourceLink);
+        } else {
+            $this->addLink($resourceLink);
+        }
+
+        return $this;
+    }
+
     public function getResourceLinkArray(): array
     {
         return $this->resourceLinkList;

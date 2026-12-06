@@ -137,6 +137,7 @@ final class ForcedLoginRedirectHelperTest extends TestCase
     {
         return [
             'provider start' => ['/connect/keycloak'],
+            'short URL' => ['/s/0123456789abcdef0123456789abcdef'],
             'provider check' => ['/connect/keycloak/check'],
             'logout' => ['/logout'],
             'api' => ['/api/users'],

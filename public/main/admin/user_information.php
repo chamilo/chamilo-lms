@@ -62,6 +62,20 @@ $actions = [
     ),
 ];
 
+if (api_is_platform_admin() && 'true' === api_get_setting('certificate.transcript_enabled')) {
+    $actions[] = Display::url(
+        Display::getMdiIcon(
+            ObjectIcon::CERTIFICATE,
+            'ch-tool-icon',
+            null,
+            ICON_SIZE_MEDIUM,
+            get_lang('Transcript')
+        ),
+        api_get_path(WEB_PATH).'transcript?'.http_build_query(['userId' => $userId]),
+        ['title' => get_lang('Transcript')]
+    );
+}
+
 if (api_can_login_as($userId)) {
     // Using get_token() is safe here because it generates the token if missing.
     $secToken = Security::get_token();
@@ -265,29 +279,6 @@ foreach ($data as $label => $item) {
     $table->setCellContents($row, 0, $label.$item);
     $csvContent[] = [$label, strip_tags($item)];
     $row++;
-}
-
-/**
- * Show social activity.
- */
-if (false) {
-    $data = [];
-    $messagesSent = '';
-    // Calculate values
-    if ('true' === api_get_setting('allow_message_tool')) {
-        $messagesSent = SocialManager::getCountMessagesSent($userId);
-        $data[] = [get_lang('Number of messages sent'), $messagesSent];
-        $messagesReceived = SocialManager::getCountMessagesReceived($userId);
-        $data[] = [get_lang('Number of messages received'), $messagesReceived];
-    }
-    $wallMessagesPosted = SocialManager::getCountWallPostedMessages($userId);
-    $data[] = [get_lang('Wall messages posted by him/herself'), $wallMessagesPosted];
-
-    $params['social'] = [
-        'messages_posted' => $wallMessagesPosted,
-        'messages_sent' => $messagesSent,
-        'messages_received' => $messagesReceived,
-    ];
 }
 
 /**

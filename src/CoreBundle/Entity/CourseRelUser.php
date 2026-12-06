@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\State\CourseRelUserCollectionStateProvider;
 use Chamilo\CoreBundle\State\CourseRelUserStateProcessor;
 use Chamilo\CoreBundle\State\UserCourseSubscriptionsStateProvider;
 use Chamilo\CoreBundle\Traits\UserTrait;
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -100,6 +101,9 @@ class CourseRelUser implements Stringable
     #[ORM\GeneratedValue]
     protected ?int $id = null;
 
+    #[ORM\Column(name: 'subscription_date', type: 'datetime_immutable', nullable: true, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    protected ?DateTimeImmutable $subscriptionDate = null;
+
     #[Groups([
         'course:read',
         'user:read',
@@ -124,6 +128,10 @@ class CourseRelUser implements Stringable
     #[Groups(['course_rel_user:read'])]
     #[ORM\Column(name: 'status', type: 'integer')]
     protected int $status;
+
+    #[Groups(['course_rel_user:read'])]
+    #[ORM\Column(name: 'visibility', type: 'integer', options: ['default' => 1])]
+    protected int $visibility = 1;
 
     #[ORM\Column(name: 'is_tutor', type: 'boolean', nullable: true, unique: false)]
     protected ?bool $tutor;
@@ -184,11 +192,13 @@ class CourseRelUser implements Stringable
 
     public function __construct()
     {
+        $this->subscriptionDate = new DateTimeImmutable();
         $this->progress = 0;
         $this->userCourseCat = 0;
         $this->sort = 0;
         $this->tutor = false;
         $this->status = self::STUDENT;
+        $this->visibility = 1;
         $this->relationType = 0;
     }
 
@@ -214,6 +224,18 @@ class CourseRelUser implements Stringable
         return $this->id;
     }
 
+    public function getSubscriptionDate(): ?DateTimeImmutable
+    {
+        return $this->subscriptionDate;
+    }
+
+    public function setSubscriptionDate(?DateTimeImmutable $subscriptionDate): self
+    {
+        $this->subscriptionDate = $subscriptionDate;
+
+        return $this;
+    }
+
     public function getRelationType(): int
     {
         return $this->relationType;
@@ -234,6 +256,18 @@ class CourseRelUser implements Stringable
     public function setStatus(int $status): self
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getVisibility(): int
+    {
+        return $this->visibility;
+    }
+
+    public function setVisibility(int $visibility): self
+    {
+        $this->visibility = $visibility;
 
         return $this;
     }

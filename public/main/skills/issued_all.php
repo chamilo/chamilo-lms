@@ -69,6 +69,8 @@ $currentUser = api_get_user_entity();
 
 $allowDownloadExport = false;
 $allowComment = false;
+$showAssignmentAction = api_is_platform_admin(false, true)
+    || (api_is_student_boss() && UserManager::userIsBossOfStudent($currentUserId, $userId));
 if (null !== $currentUser) {
     $allowDownloadExport = $currentUser->getId() === $user->getId() || api_is_platform_admin();
     $allowComment = SkillModel::userCanAddFeedbackToUser($currentUser, $user);
@@ -127,7 +129,7 @@ foreach ($userSkills as $index => $skillRelUser) {
     if ($skillRelUser->getAcquiredLevel()) {
         $levelEntity = $skillLevelRepo->find($skillRelUser->getAcquiredLevel()->getId());
         if ($levelEntity) {
-            $currentSkillLevel = get_lang($levelEntity->getTitle());
+            $currentSkillLevel = $levelEntity->getTitle();
         }
     }
     $argumentationAuthor = api_get_user_info($skillRelUser->getArgumentationAuthorId());
@@ -211,7 +213,7 @@ foreach ($userSkills as $index => $skillRelUser) {
         ]);
 
         foreach ($levels as $level) {
-            $profileLevels[$level->getPosition()][$level->getId()] = get_lang($level->getTitle());
+            $profileLevels[$level->getPosition()][$level->getId()] = $level->getTitle();
         }
 
         ksort($profileLevels); // Sort the array by Position.
@@ -288,6 +290,7 @@ foreach ($userSkills as $index => $skillRelUser) {
     }
 
     $allUserBadges[$index]['issue_info'] = $skillRelUserInfo;
+    $allUserBadges[$index]['can_remove'] = $showAssignmentAction && $skillRelUser->isManualAssignment();
     $allUserBadges[$index]['allow_comment'] = $allowComment;
     $allUserBadges[$index]['allow_download_export'] = $allowDownloadExport;
     $allUserBadges[$index]['comment_form'] = $form->returnForm();
@@ -299,6 +302,10 @@ $template = new Template(get_lang('Issued badge information'));
 $template->assign('user_badges', $allUserBadges);
 $template->assign('show_level', ('false' === api_get_setting('skill.hide_skill_levels')));
 $template->assign('origin_url', $originUrl);
+$template->assign('remove_url', '/api/skill-assignment/'.$userId);
+$template->assign('remove_skill_id', $skillId);
+// After a removal the skill is no longer shown here, so go back to where the user came from.
+$template->assign('after_remove_url', $originUrl ?: '/reporting/learners/'.$userId);
 
 $content = $template->fetch($template->get_template('skill/issued_all.html.twig'));
 $template->assign('header', get_lang('Issued badge information'));

@@ -135,6 +135,14 @@ const getActionToken = async (params = {}) => {
   return await baseService.get("/api/learning_paths/action-token", cleanParams(params))
 }
 
+/** Loads the learner's completion notification state. */
+const getCompletionNotification = async (params = {}) =>
+  await baseService.get("/api/learning_paths/completion-notification", cleanParams(params))
+
+/** Notifies the current course teachers or session course coaches. */
+const sendCompletionNotification = async (params = {}) =>
+  await baseService.post("/api/learning_paths/completion-notification", {}, {}, { params: cleanParams(params) })
+
 /** Toggles LP visibility in the current course/session/group context. */
 const toggleVisibility = async (lpId, params, payload) => {
   return await baseService.patch(`/api/learning_paths/${lpId}/toggle-visibility`, payload, {
@@ -382,6 +390,19 @@ const resetReporting = async (lpId, params, payload) =>
     },
   )
 
+/** Loads recoverable learning path reporting resets for the current course context. */
+const getTrackingRecycleBin = async (lpId, params = {}) =>
+  await baseService.get(`/api/learning_paths/${lpId}/reporting/recycle-bin`, cleanParams(params))
+
+/** Restores an archived learner's learning path progress. */
+const restoreTrackingRecycleBin = async (lpId, archiveId, params = {}) =>
+  await baseService.post(
+    `/api/learning_paths/${lpId}/reporting/recycle-bin/${archiveId}/restore`,
+    {},
+    {},
+    { params: cleanParams(params) },
+  )
+
 /** Recalculates quiz attempts linked to one learner in the learning path. */
 const recalculateReporting = async (lpId, params, payload) =>
   await baseService.post(
@@ -523,6 +544,8 @@ export default {
   generateAiLearningHelper,
   saveAiLearningPath,
   getActionToken,
+  getCompletionNotification,
+  sendCompletionNotification,
   toggleVisibility,
   toggleCategoryVisibility,
   manageLearningPath,
@@ -552,6 +575,8 @@ export default {
   saveCategorySubscriptions,
   getReporting,
   resetReporting,
+  getTrackingRecycleBin,
+  restoreTrackingRecycleBin,
   recalculateReporting,
   buildReportingPdfUrl,
   getContentPdfItems,

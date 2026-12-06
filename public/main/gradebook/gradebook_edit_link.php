@@ -18,12 +18,26 @@ $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
 $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 $em = Database::getManager();
 
+GradebookUtils::protectElementInCurrentCourse('LINK', $linkId);
 $linkarray = LinkFactory :: load($linkId);
 if (empty($linkarray)) {
     api_not_allowed(true);
 }
 /** @var AbstractLink $link */
 $link = $linkarray[0];
+// The link has to belong to the course of the request.
+if (!api_is_platform_admin() && (int) $link->getCourseId() !== (int) $course_id) {
+    api_not_allowed(true);
+}
+// A link created for another session of the course cannot be edited from this one. The session of a
+// link is the one of its category (the value the link object carries comes from the request).
+if (!api_is_platform_admin()) {
+    $linkCategory = Category::load((int) $link->get_category_id());
+    $linkSessionId = !empty($linkCategory[0]) ? (int) $linkCategory[0]->get_session_id() : 0;
+    if ($linkSessionId > 0 && $linkSessionId !== (int) api_get_session_id()) {
+        api_not_allowed(true);
+    }
+}
 if ($link->is_locked() && !api_is_platform_admin()) {
     api_not_allowed();
 }
@@ -56,6 +70,8 @@ $form = new LinkAddEditForm(
 );
 if ($form->validate()) {
     $values = $form->exportValues();
+    // The target category is posted back by the form: it must belong to the current course.
+    GradebookUtils::protectElementInCurrentCourse('CATE', $values['select_gradebook'] ?? 0);
     $parent_cat = Category::load($values['select_gradebook']);
 
     if (!empty($values['select_gradebook'])) {

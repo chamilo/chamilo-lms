@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Service\Message\MessageEmailOpenTrackingService;
 use ChamiloSession as Session;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class MessageManager
@@ -49,12 +50,13 @@ class MessageManager
                         Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete message')).'</a>';
                 }
 
-                $content = '<div class="custom-message">' . $message->getContent().'<br />'.$date.'<br />'.
+                // Same filter as the API (MessageNormalizer): readers include student bosses and HR managers.
+                $content = '<div class="custom-message">'.Security::remove_XSS($message->getContent(), STUDENT).'<br />'.$date.'<br />'.
                     get_lang('Author').': '.$sender->getUsername().
                     '<br /></div>';
 
                 $html .= Display::panelCollapse(
-                    $localTime.' '.UserManager::formatUserFullName($sender).' '.$message->getTitle().$deleteLink,
+                    $localTime.' '.UserManager::formatUserFullName($sender).' '.htmlspecialchars($message->getTitle(), ENT_QUOTES).$deleteLink,
                     $content,
                     $tag,
                     null,
@@ -78,24 +80,80 @@ class MessageManager
      */
     public static function messageWasAlreadySent($senderId, $receiverId, $subject, $message)
     {
-        $tblMessage = Database::get_main_table(TABLE_MESSAGE);
-        $senderId = (int) $senderId;
-        $receiverId = (int) $receiverId;
-        $subject = Database::escape_string($subject);
-        $message = Database::escape_string($message);
+        $entityManager = Container::getEntityManager();
+        $query = $entityManager->createQueryBuilder()
+            ->select('m.id')
+            ->from(Message::class, 'm')
+            ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'mru.message = m')
+            ->where('m.sender = :senderId')
+            ->andWhere('mru.receiver = :receiverId')
+            ->andWhere('m.title = :subject')
+            ->andWhere('m.content = :message')
+            ->andWhere('m.msgType = :msgType')
+            ->setParameter('senderId', (int) $senderId)
+            ->setParameter('receiverId', (int) $receiverId)
+            ->setParameter('subject', (string) $subject)
+            ->setParameter('message', (string) $message)
+            ->setParameter('msgType', Message::MESSAGE_TYPE_INBOX)
+            ->getQuery()
+        ;
 
-        $sql = "SELECT m.id FROM $tblMessage m
-                INNER JOIN message_rel_user mru on m.id = mru.message_id
-                WHERE
-                    m.user_sender_id = $senderId AND
-                    mru.user_id = $receiverId AND
-                    m.title = '$subject' AND
-                    m.content = '$message' AND
-                    m.msg_type = ".Message::MESSAGE_TYPE_INBOX."
-                ";
-        $result = Database::query($sql);
+        // The raw query read message_rel_user as is, so a recipient who deleted the message (soft delete) still
+        // counted as "already sent": keep that by switching the soft-delete filter off for this query only.
+        $filters = $entityManager->getFilters();
+        $filterWasEnabled = $filters->isEnabled('softdeleteable');
+        if ($filterWasEnabled) {
+            $filters->disable('softdeleteable');
+        }
 
-        return Database::num_rows($result) > 0;
+        try {
+            $rows = $query->getArrayResult();
+        } finally {
+            if ($filterWasEnabled) {
+                $filters->enable('softdeleteable');
+            }
+        }
+
+        return count($rows) > 0;
+    }
+
+    /**
+     * Every column of the message table, aliased to the snake_case keys the legacy callers read, in the types the raw
+     * row had (integers, NULL parent/group, dates as 'Y-m-d H:i:s' strings, mail_answer as 0/1).
+     */
+    private static function messageRowsQueryBuilder(): QueryBuilder
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'm.id AS id',
+                'IDENTITY(m.sender) AS user_sender_id',
+                'IDENTITY(m.group) AS group_id',
+                'IDENTITY(m.parent) AS parent_id',
+                'm.msgType AS msg_type',
+                'm.status AS status',
+                'm.sendDate AS send_date',
+                'm.title AS title',
+                'm.content AS content',
+                'm.mailAnswer AS mail_answer',
+                'm.mailInboundId AS mail_inbound_id',
+                'm.updateDate AS update_date',
+                'm.votes AS votes'
+            )
+            ->from(Message::class, 'm')
+        ;
+    }
+
+    private static function toLegacyMessageRow(array $row): array
+    {
+        foreach (['id', 'user_sender_id', 'group_id', 'parent_id'] as $key) {
+            $row[$key] = null === $row[$key] ? null : (int) $row[$key];
+        }
+        foreach (['send_date', 'update_date'] as $key) {
+            $row[$key] = $row[$key] instanceof DateTimeInterface ? $row[$key]->format('Y-m-d H:i:s') : $row[$key];
+        }
+        $row['mail_answer'] = (int) $row['mail_answer'];
+
+        return $row;
     }
 
     /**
@@ -135,7 +193,8 @@ class MessageManager
         $forceTitleWhenSendingEmail = false,
         $msgType = null,
         $baseUrl = null,
-        $sendEmailNotification = true
+        $sendEmailNotification = true,
+        bool $massMailing = false
     ) {
         $group_id = (int) $group_id;
         $receiverUserId = (int) $receiverUserId;
@@ -401,7 +460,8 @@ class MessageManager
                             $sender_info,
                             $attachmentAddedByMail,
                             $forceTitleWhenSendingEmail,
-                            $baseUrl
+                            $baseUrl,
+                            $massMailing ? ['massMailing' => true] : []
                         );
                     } finally {
                         $trackingService?->clearPreparedPixel();
@@ -441,7 +501,8 @@ class MessageManager
                         $groupPayload,
                         $attachmentAddedByMail,
                         $forceTitleWhenSendingEmail,
-                        $baseUrl
+                        $baseUrl,
+                        $massMailing ? ['massMailing' => true] : []
                     );
                 }
             }
@@ -487,7 +548,8 @@ class MessageManager
         $directMessage = false,
         $uploadFiles = true,
         $attachmentList = [],
-        $sendEmailNotification = true
+        $sendEmailNotification = true,
+        bool $massMailing = false
     ) {
         $files = $_FILES ? $_FILES : [];
         if (false === $uploadFiles) {
@@ -514,7 +576,8 @@ class MessageManager
             false,
             null,
             null,
-            $sendEmailNotification
+            $sendEmailNotification,
+            $massMailing
         );
 
         if ($sendCopyToDrhUsers) {
@@ -533,7 +596,8 @@ class MessageManager
                         $message,
                         $sender_id,
                         false,
-                        $directMessage
+                        $directMessage,
+                        massMailing: $massMailing
                     );
                 }
             }
@@ -640,18 +704,19 @@ class MessageManager
             return false;
         }
 
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = "SELECT * FROM $table
-                WHERE
-                    group_id= $group_id AND
-                    msg_type = ".Message::MESSAGE_TYPE_GROUP."
-                ORDER BY id";
-        $rs = Database::query($sql);
+        $rows = self::messageRowsQueryBuilder()
+            ->where('m.group = :groupId')
+            ->andWhere('m.msgType = :msgType')
+            ->orderBy('m.id', 'ASC')
+            ->setParameter('groupId', $group_id)
+            ->setParameter('msgType', Message::MESSAGE_TYPE_GROUP)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
         $data = [];
-        if (Database::num_rows($rs) > 0) {
-            while ($row = Database::fetch_assoc($rs)) {
-                $data[] = $row;
-            }
+        foreach ($rows as $row) {
+            $data[] = self::toLegacyMessageRow($row);
         }
 
         return $data;
@@ -673,72 +738,23 @@ class MessageManager
             return false;
         }
 
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = "SELECT * FROM $table
-                WHERE
-                    group_id = $group_id AND
-                    msg_type = '".Message::MESSAGE_TYPE_GROUP."'
-                ORDER BY id ";
+        $rows = self::messageRowsQueryBuilder()
+            ->where('m.group = :groupId')
+            ->andWhere('m.msgType = :msgType')
+            ->orderBy('m.id', 'ASC')
+            ->setParameter('groupId', $group_id)
+            ->setParameter('msgType', Message::MESSAGE_TYPE_GROUP)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        $rs = Database::query($sql);
         $data = [];
         $parents = [];
-        if (Database::num_rows($rs) > 0) {
-            while ($row = Database::fetch_assoc($rs)) {
-                if ($message_id == $row['parent_id'] || in_array($row['parent_id'], $parents)) {
-                    $parents[] = $row['id'];
-                    $data[] = $row;
-                }
-            }
-        }
-
-        return $data;
-    }
-
-    /**
-     * Get messages by parent id optionally with limit.
-     *
-     * @param  int        parent id
-     * @param  int        group id (optional)
-     * @param  int        offset (optional)
-     * @param  int        limit (optional)
-     *
-     * @return array
-     */
-    public static function getMessagesByParent($parentId, $groupId = 0, $offset = 0, $limit = 0)
-    {
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $parentId = (int) $parentId;
-
-        if (empty($parentId)) {
-            return [];
-        }
-
-        $condition_group_id = '';
-        if (!empty($groupId)) {
-            $groupId = (int) $groupId;
-            $condition_group_id = " AND group_id = '$groupId' ";
-        }
-
-        $condition_limit = '';
-        if ($offset && $limit) {
-            $offset = (int) $offset;
-            $limit = (int) $limit;
-            $offset = ($offset - 1) * $limit;
-            $condition_limit = " LIMIT $offset,$limit ";
-        }
-
-        $sql = "SELECT * FROM $table
-                WHERE
-                    parent_id='$parentId' AND
-                    msg_type = '".Message::MESSAGE_TYPE_GROUP."'
-                    $condition_group_id
-                ORDER BY send_date DESC $condition_limit ";
-        $rs = Database::query($sql);
-        $data = [];
-        if (Database::num_rows($rs) > 0) {
-            while ($row = Database::fetch_array($rs)) {
-                $data[$row['id']] = $row;
+        foreach ($rows as $row) {
+            $row = self::toLegacyMessageRow($row);
+            if ($message_id == $row['parent_id'] || in_array($row['parent_id'], $parents)) {
+                $parents[] = $row['id'];
+                $data[] = $row;
             }
         }
 
@@ -883,19 +899,18 @@ class MessageManager
      */
     public static function get_message_by_id($messageId)
     {
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $messageId = (int) $messageId;
-        $sql = "SELECT * FROM $table
-                WHERE
-                    id = '$messageId' AND
-                    msg_type <> 3";
+        // The raw version echoed its SQL text here (debug leftover); there is no SQL text to echo any more.
+        $rows = self::messageRowsQueryBuilder()
+            ->where('m.id = :messageId')
+            ->andWhere('m.msgType <> 3')
+            ->setParameter('messageId', (int) $messageId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        echo $sql;
-
-        $res = Database::query($sql);
         $item = [];
-        if (Database::num_rows($res) > 0) {
-            $item = Database::fetch_assoc($res);
+        if (count($rows) > 0) {
+            $item = self::toLegacyMessageRow($rows[0]);
         }
 
         return $item;
@@ -1620,16 +1635,17 @@ class MessageManager
      */
     public static function getUsersThatHadConversationWithUser($userId)
     {
-        $messagesTable = Database::get_main_table(TABLE_MESSAGE);
-        $userId = (int) $userId;
-
-        $sql = "SELECT DISTINCT
-                    user_sender_id
-                FROM $messagesTable
-                WHERE
-                    user_receiver_id = ".$userId;
-        $result = Database::query($sql);
-        $users = Database::store_result($result);
+        // Everyone who sent a message that reached this user (recipients live in message_rel_user, the old
+        // message.user_receiver_id column is gone).
+        $users = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(m.sender) AS user_sender_id')
+            ->from(MessageRelUser::class, 'mru')
+            ->innerJoin('mru.message', 'm')
+            ->where('mru.receiver = :userId')
+            ->setParameter('userId', (int) $userId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $userList = [];
         foreach ($users as $userData) {
             $userId = $userData['user_sender_id'];
@@ -1653,7 +1669,6 @@ class MessageManager
      */
     public static function getAllMessagesBetweenStudents($userId, $otherUserId)
     {
-        $messagesTable = Database::get_main_table(TABLE_MESSAGE);
         $userId = (int) $userId;
         $otherUserId = (int) $otherUserId;
 
@@ -1661,18 +1676,23 @@ class MessageManager
             return [];
         }
 
-        $sql = "SELECT DISTINCT *
-                FROM $messagesTable
-                WHERE
-                    (user_receiver_id = $userId AND user_sender_id = $otherUserId) OR
-                    (user_receiver_id = $otherUserId AND user_sender_id = $userId)
-                ORDER BY send_date DESC
-            ";
-        $result = Database::query($sql);
-        $messages = Database::store_result($result);
+        // Messages in both directions (recipients live in message_rel_user, the old message.user_receiver_id column is
+        // gone), newest first.
+        $rows = self::messageRowsQueryBuilder()
+            ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'mru.message = m')
+            ->where('(IDENTITY(m.sender) = :otherUserId AND mru.receiver = :userId) OR (IDENTITY(m.sender) = :userId AND mru.receiver = :otherUserId)')
+            ->distinct()
+            ->orderBy('m.sendDate', 'DESC')
+            ->addOrderBy('m.id', 'DESC')
+            ->setParameter('userId', $userId)
+            ->setParameter('otherUserId', $otherUserId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
         $list = [];
-        foreach ($messages as $message) {
-            $list[] = $message;
+        foreach ($rows as $row) {
+            $list[] = self::toLegacyMessageRow($row);
         }
 
         return $list;
@@ -1817,19 +1837,4 @@ class MessageManager
         return $btnLike.PHP_EOL.$btnDislike;
     }
 
-    /**
-     * Reports whether the given user is sender or receiver of the given message
-     */
-    public static function isUserOwner(int $userId, int $messageId): bool
-    {
-        $table = Database::get_main_table(TABLE_MESSAGE);
-        $sql = "SELECT id FROM $table
-          WHERE id = $messageId
-            AND (user_receiver_id = $userId OR user_sender_id = $userId)";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) === 1) {
-            return true;
-        }
-        return false;
-    }
 }

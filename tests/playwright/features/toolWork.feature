@@ -163,6 +163,16 @@ Feature: Work tool
     Then I should see "Assignment updated"
     Then I should see "Work 1 Test Edited"
 
+  # The student below must belong to TEMP. Nothing in this file used to subscribe her: it only passed when another
+  # file (toolGroup, studentView...) had already done it. Idempotent, like toolGroup's own subscription step:
+  # "Register" is not shown when she is already subscribed, and she is left subscribed for the other files.
+  Scenario: Subscribe acostea to TEMP so she can send work
+    Given I am a platform administrator
+    And I am on "/main/user/subscribe_user.php?keyword=acostea&type=5&cid=3"
+    And wait for the page to be loaded
+    Then I follow "Register" if it is visible
+    And wait very long for the page to be loaded
+
   Scenario: Send work as student
     Given I am not logged
     Given I am a student
@@ -177,7 +187,7 @@ Feature: Work tool
     Then I press "Upload file"
     And wait for the page to be loaded
     Then I attach the file "/public/favicon.ico" to the upload dropzone
-    And I press "Upload file"
+    And I press "Submit"
     And wait for the page to be loaded when ready
     Then I should see "File uploaded successfully"
 
@@ -191,6 +201,8 @@ Feature: Work tool
     And I follow "Work 1 Test Edited"
     And wait for the page to be loaded when ready
     Then I should see "Work description"
+    And the assignment list should contain 1 distinct submitters
+    And I press "View"
     And I should see "favicon"
 
   Scenario: Edit maximum score
@@ -217,7 +229,8 @@ Feature: Work tool
     And wait for the page to be loaded when ready
     And I follow "Work 1 Test Edited"
     And wait for the page to be loaded when ready
-    Then I should see "favicon"
+    Then I press "View"
+    And I should see "favicon"
     Then I press "Correct and grade"
     And wait for the page to be loaded when ready
     When I fill in the following:
@@ -247,7 +260,66 @@ Feature: Work tool
     And I follow "Work 1 Test Edited"
     And wait for the page to be loaded when ready
     Then I should see "Work 1 Test Edited"
+    And I press "View"
     And I should see "10.0 / 20.0"
+
+  Scenario: Submission sorting survives reloading and reopening a student's files
+    Given I am a platform administrator
+    And I am on course "TEMP" homepage
+    And I wait for the page to be loaded
+    And I follow "Assignments"
+    And wait for the page to be loaded when ready
+    And I follow "Work 1 Test Edited"
+    And wait for the page to be loaded when ready
+    When I sort the assignment submitters by number submitted descending
+    Then the assignment submitters should keep that sort after reloading
+    When I press "View"
+    And I sort the selected student's submissions by title descending
+    And I press "Close"
+    And I press "View"
+    Then the selected student's submissions should retain title descending
+
+  # "List by documents" shows every submission of the assignment at once, latest first, as 1.11 did, next to the
+  # default list with one row per learner. The choice is kept in sessionStorage for the browser session, which is
+  # what the reload below checks: the page comes back on the documents list, offering "List by users".
+  Scenario: Admin lists every submission of Work 1 by document
+    Given I am a platform administrator
+    And I am on course "TEMP" homepage
+    And I wait for the page to be loaded
+    And I follow "Assignments"
+    And wait for the page to be loaded when ready
+    And I follow "Work 1 Test Edited"
+    And wait for the page to be loaded when ready
+    When I press "List by documents"
+    Then I should see "favicon"
+    And I should see "Costea"
+    And I should see "10.0 / 20.0"
+    When I reload the current page
+    And wait for the page to be loaded when ready
+    Then I should see "List by users"
+    And I should see "favicon"
+    When I press "List by users"
+    Then the assignment list should contain 1 distinct submitters
+
+  # Only the documents list has row checkboxes. Selecting a submission enables "Delete selected", which asks for a
+  # PrimeVue confirmation ("Yes"/"No") before deleting each selected submission. This removes the only submission of
+  # Work 1, just before the assignment itself is deleted below.
+  Scenario: Admin deletes the selected submissions of Work 1 from the documents list
+    Given I am a platform administrator
+    And I am on course "TEMP" homepage
+    And I wait for the page to be loaded
+    And I follow "Assignments"
+    And wait for the page to be loaded when ready
+    And I follow "Work 1 Test Edited"
+    And wait for the page to be loaded when ready
+    When I press "List by documents"
+    And I should see "favicon"
+    And I click the "input.p-checkbox-input" icon in the row for "favicon"
+    And I press "Delete selected"
+    And I press "Yes"
+    And wait for the page to be loaded when ready
+    Then I should not see "favicon"
+    And I should not see an error
 
   Scenario: Admin deletes Work 1 from assignments list
     Given I am a platform administrator

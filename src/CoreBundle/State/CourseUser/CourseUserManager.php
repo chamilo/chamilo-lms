@@ -18,11 +18,12 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
-use Doctrine\DBAL\Types\Types;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
 use ExtraField;
 use ExtraFieldOption;
 use GroupManager;
@@ -45,6 +46,8 @@ final readonly class CourseUserManager
         private IllustrationRepository $illustrationRepository,
         private AccessUrlHelper $accessUrlHelper,
         private CourseHelper $courseHelper,
+        private UserRepository $userRepository,
+        private CourseStudentAccessChecker $studentAccessChecker,
     ) {}
 
     /**
@@ -95,6 +98,10 @@ final readonly class CourseUserManager
 
         $user = $this->security->getUser();
         if (!$user instanceof User) {
+            return false;
+        }
+
+        if ($this->studentAccessChecker->isDisabled($user, $course, $session)) {
             return false;
         }
 
@@ -180,7 +187,9 @@ final readonly class CourseUserManager
 
     public function canSelfUnsubscribe(Course $course, ?Session $session): bool
     {
-        return null === $session && $course->getUnsubscribe();
+        return null === $session
+            && $course->getUnsubscribe()
+            && $this->isEnabled($this->settingsManager->getSetting('course.enable_unsubscribe_button_on_my_course_page', true));
     }
 
     public function canSetTutor(Course $course, ?Session $session): bool
@@ -284,6 +293,9 @@ final readonly class CourseUserManager
         $keyword = trim((string) $request->query->get('search', ''));
         $canManage = $this->canManage($course, $session);
         $extraFields = $canManage ? $this->getFilteredExtraFields() : [];
+        $subscriptionDates = $canManage && [] !== $users
+            ? $this->getSubscriptionDates($course, $session, $status)
+            : [];
 
         $rows = [];
         foreach ($users as $userId => $userData) {
@@ -293,6 +305,7 @@ final readonly class CourseUserManager
             }
 
             $userData['user_id'] = $userId;
+            $userData['subscription_date'] = $subscriptionDates[$userId] ?? null;
             $userData['full_name'] = trim(
                 ((string) ($userData['firstname'] ?? '')).' '.((string) ($userData['lastname'] ?? ''))
             );
@@ -303,6 +316,27 @@ final readonly class CourseUserManager
         $totalItems = \count($rows);
         $pageRows = $this->paginate($rows, $request);
         $items = $this->normalizeMembers($course, $session, $type, $pageRows, $extraFields);
+        $canChangeCourseAccess = null === $session
+            && self::TYPE_STUDENT === $type
+            && $canManage
+            && $this->studentAccessChecker->isEnabled();
+        if ($canChangeCourseAccess && [] !== $items) {
+            $pageIds = array_column($items, 'id');
+            $subscriptions = $this->entityManager->getRepository(CourseRelUser::class)->findBy([
+                'course' => $course,
+                'user' => $pageIds,
+                'status' => CourseRelUser::STUDENT,
+            ]);
+            $accessByUser = [];
+            foreach ($subscriptions as $subscription) {
+                $accessByUser[(int) $subscription->getUser()->getId()] = 1 === $subscription->getVisibility();
+            }
+            foreach ($items as &$item) {
+                $item['courseAccessEnabled'] = $accessByUser[(int) $item['id']] ?? true;
+                $item['canChangeCourseAccess'] = isset($accessByUser[(int) $item['id']]);
+            }
+            unset($item);
+        }
         $currentUser = $this->security->getUser();
         $currentUserId = $currentUser instanceof User ? (int) $currentUser->getId() : 0;
         $limitState = self::TYPE_STUDENT === $type
@@ -320,6 +354,7 @@ final readonly class CourseUserManager
             'canUnsubscribe' => $this->canUnsubscribe($course, $session),
             'canImport' => $canManage && $this->canUnsubscribe($course, $session),
             'canSetTutor' => $this->canSetTutor($course, $session),
+            'canChangeCourseAccess' => $canChangeCourseAccess,
             'canSelfUnsubscribe' => $this->canSelfUnsubscribe($course, $session),
             'currentUserId' => $currentUserId,
             'extraFields' => array_map(
@@ -369,13 +404,15 @@ final readonly class CourseUserManager
         $itemsPerPage = min(100, max(5, $request->query->getInt('itemsPerPage', 20)));
         $showEmail = $this->isEnabled($this->settingsManager->getSetting('show_email_addresses', true));
 
-        $qb = $this->createAvailableUsersQueryBuilder(
+        $qb = $this->userRepository->createAvailableForCourseSubscriptionQueryBuilder(
             $course,
             $session,
             $type,
             $keyword,
             $extraFieldId,
             $extraFieldValue,
+            $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrent() : null,
+            $this->isEnabled($this->settingsManager->getSetting('course.profiling_filter_adding_users', true)),
         );
 
         $totalItems = (int) (clone $qb)
@@ -446,194 +483,6 @@ final readonly class CourseUserManager
             'warning' => $limitState['warning'],
             'showUpgradeCta' => $limitState['showUpgradeCta'],
         ];
-    }
-
-    /**
-     * Builds a SQL-level filter for users available to subscribe.
-     * Pagination, sorting, keyword search and membership exclusion all happen in the database
-     * so large portals (5k+ users) do not load every row into PHP memory.
-     */
-    private function createAvailableUsersQueryBuilder(
-        Course $course,
-        ?Session $session,
-        int $type,
-        string $keyword,
-        int $extraFieldId,
-        string $extraFieldValue,
-    ): QueryBuilder {
-        $qb = $this->entityManager->createQueryBuilder()
-            ->from(User::class, 'u')
-            ->andWhere('u.active != :softDeleted')
-            ->setParameter('softDeleted', User::SOFT_DELETED, Types::INTEGER)
-        ;
-
-        // Role checks always use the persisted roles JSON, never user.status.
-        $this->applyPersistedPlatformRoleFilter($qb);
-
-        if ($this->accessUrlHelper->isMultiple()) {
-            $currentUrl = $this->accessUrlHelper->getCurrent();
-            if (null !== $currentUrl) {
-                $qb->innerJoin('u.portals', 'p')
-                    ->andWhere('p.url = :currentUrlId')
-                    ->setParameter('currentUrlId', (int) $currentUrl->getId(), Types::INTEGER)
-                ;
-            }
-        }
-
-        $courseId = (int) $course->getId();
-        if ($session instanceof Session) {
-            $qb->andWhere('NOT EXISTS (
-                SELECT 1
-                FROM '.SessionRelCourseRelUser::class.' scru
-                WHERE scru.user = u
-                  AND scru.course = :courseId
-                  AND scru.session = :sessionId
-            )')
-                ->setParameter('courseId', $courseId, Types::INTEGER)
-                ->setParameter('sessionId', (int) $session->getId(), Types::INTEGER)
-            ;
-        } else {
-            $qb->andWhere('NOT EXISTS (
-                SELECT 1
-                FROM '.CourseRelUser::class.' cru
-                WHERE cru.user = u
-                  AND cru.course = :courseId
-            )')
-                ->setParameter('courseId', $courseId, Types::INTEGER)
-            ;
-        }
-
-        if (self::TYPE_TEACHER === $type) {
-            $this->applyTeacherRoleFilter($qb);
-        }
-
-        if (self::TYPE_STUDENT === $type || $session instanceof Session) {
-            $qb->andWhere('u.officialCode IS NULL OR UPPER(u.officialCode) != :adminCode')
-                ->setParameter('adminCode', 'ADMIN', Types::STRING)
-            ;
-        }
-
-        $this->applyAvailableKeywordFilter($qb, $keyword);
-        $this->applyAvailableExtraFieldFilter($qb, $extraFieldId, $extraFieldValue);
-
-        return $qb;
-    }
-
-    /**
-     * Keep only users that have a real platform role in the roles column.
-     * System accounts (anonymous / fallback) typically have an empty roles array or ROLE_ANONYMOUS.
-     */
-    private function applyPersistedPlatformRoleFilter(QueryBuilder $qb): void
-    {
-        $qb->andWhere('u.roles NOT LIKE :roleAnonymous')
-            ->andWhere(
-                $qb->expr()->orX(
-                    'u.roles LIKE :roleStudent',
-                    'u.roles LIKE :roleTeacher',
-                    'u.roles LIKE :roleAdmin',
-                    'u.roles LIKE :roleGlobalAdmin',
-                    'u.roles LIKE :roleSessionManager',
-                    'u.roles LIKE :roleHr',
-                    'u.roles LIKE :roleStudentBoss',
-                    'u.roles LIKE :roleInvitee',
-                    'u.roles LIKE :roleQuestionManager',
-                )
-            )
-            ->setParameter('roleAnonymous', '%"ROLE_ANONYMOUS"%', Types::STRING)
-            ->setParameter('roleStudent', '%"ROLE_STUDENT"%', Types::STRING)
-            ->setParameter('roleTeacher', '%"ROLE_TEACHER"%', Types::STRING)
-            ->setParameter('roleAdmin', '%"ROLE_ADMIN"%', Types::STRING)
-            ->setParameter('roleGlobalAdmin', '%"ROLE_GLOBAL_ADMIN"%', Types::STRING)
-            ->setParameter('roleSessionManager', '%"ROLE_SESSION_MANAGER"%', Types::STRING)
-            ->setParameter('roleHr', '%"ROLE_HR"%', Types::STRING)
-            ->setParameter('roleStudentBoss', '%"ROLE_STUDENT_BOSS"%', Types::STRING)
-            ->setParameter('roleInvitee', '%"ROLE_INVITEE"%', Types::STRING)
-            ->setParameter('roleQuestionManager', '%"ROLE_QUESTION_MANAGER"%', Types::STRING)
-        ;
-    }
-
-    private function applyTeacherRoleFilter(QueryBuilder $qb): void
-    {
-        $qb->andWhere(
-            $qb->expr()->orX(
-                'u.roles LIKE :roleTeacher',
-                'u.roles LIKE :roleAdmin',
-                'u.roles LIKE :roleGlobalAdmin',
-                'u.roles LIKE :roleSessionManager',
-            )
-        )
-            ->setParameter('roleTeacher', '%"ROLE_TEACHER"%', Types::STRING)
-            ->setParameter('roleAdmin', '%"ROLE_ADMIN"%', Types::STRING)
-            ->setParameter('roleGlobalAdmin', '%"ROLE_GLOBAL_ADMIN"%', Types::STRING)
-            ->setParameter('roleSessionManager', '%"ROLE_SESSION_MANAGER"%', Types::STRING)
-        ;
-    }
-
-    private function applyAvailableKeywordFilter(QueryBuilder $qb, string $keyword): void
-    {
-        if ('' === $keyword) {
-            return;
-        }
-
-        $terms = array_values(array_filter(array_map('trim', preg_split('/\s+/', $keyword) ?: [])));
-        if ([] === $terms) {
-            return;
-        }
-
-        $nameMatchParts = [];
-        foreach ($terms as $index => $term) {
-            $param = 'kw'.$index;
-            $nameMatchParts[] = '(
-                u.firstname LIKE :'.$param.' OR
-                u.lastname LIKE :'.$param.' OR
-                u.username LIKE :'.$param.' OR
-                u.email LIKE :'.$param.' OR
-                u.officialCode LIKE :'.$param.'
-            )';
-            $qb->setParameter($param, '%'.$term.'%', Types::STRING);
-        }
-
-        $nameMatch = implode(' AND ', $nameMatchParts);
-        $profilingEnabled = $this->isEnabled(
-            $this->settingsManager->getSetting('course.profiling_filter_adding_users', true),
-        );
-
-        if (!$profilingEnabled) {
-            $qb->andWhere($nameMatch);
-
-            return;
-        }
-
-        $qb->andWhere('('.$nameMatch.' OR EXISTS (
-            SELECT 1
-            FROM '.ExtraFieldValues::class.' efv_kw
-            JOIN efv_kw.field ef_kw
-            WHERE efv_kw.itemId = u.id
-              AND ef_kw.itemType = :userItemType
-              AND ef_kw.filter = true
-              AND efv_kw.fieldValue LIKE :kwFull
-        ))')
-            ->setParameter('userItemType', ExtraFieldEntity::USER_FIELD_TYPE, Types::INTEGER)
-            ->setParameter('kwFull', '%'.$keyword.'%', Types::STRING)
-        ;
-    }
-
-    private function applyAvailableExtraFieldFilter(QueryBuilder $qb, int $extraFieldId, string $extraFieldValue): void
-    {
-        if ($extraFieldId <= 0 || '' === $extraFieldValue) {
-            return;
-        }
-
-        $qb->andWhere('EXISTS (
-            SELECT 1
-            FROM '.ExtraFieldValues::class.' efv_filter
-            WHERE efv_filter.itemId = u.id
-              AND IDENTITY(efv_filter.field) = :extraFieldId
-              AND efv_filter.fieldValue = :extraFieldValue
-        )')
-            ->setParameter('extraFieldId', $extraFieldId, Types::INTEGER)
-            ->setParameter('extraFieldValue', $extraFieldValue, Types::STRING)
-        ;
     }
 
     /**
@@ -912,6 +761,7 @@ final readonly class CourseUserManager
             'lastname' => (string) $user->getLastname(),
             'fullName' => trim($user->getFullName()),
             'username' => $user->getUsername(),
+            'subscriptionDate' => $canManage ? ($userData['subscription_date'] ?? null) : null,
             'email' => $canManage ? $user->getEmail() : '',
             'phone' => $canManage ? (string) $user->getPhone() : '',
             'legalAgreement' => $canManage && 1 === (int) ($userData['legal_agreement'] ?? 0),
@@ -940,6 +790,56 @@ final readonly class CourseUserManager
     }
 
     /**
+     * Fetches the enrollment date for the specific course/session and membership role.
+     * Existing subscriptions without a known date remain null.
+     *
+     * @return array<int, string>
+     */
+    private function getSubscriptionDates(Course $course, ?Session $session, int $status): array
+    {
+        $relationClass = $session instanceof Session
+            ? SessionRelCourseRelUser::class
+            : CourseRelUser::class;
+
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('IDENTITY(relation.user) AS userId', 'relation.subscriptionDate AS subscriptionDate')
+            ->from($relationClass, 'relation')
+            ->where('relation.course = :course')
+            ->andWhere('relation.status = :status')
+            ->setParameter('course', $course->getId())
+            ->setParameter('status', $status)
+        ;
+
+        if ($session instanceof Session) {
+            $qb->andWhere('relation.session = :session')->setParameter('session', $session->getId());
+        } else {
+            // Match the legacy member list: HR-management relations are not course members.
+            $qb->andWhere('relation.relationType <> :hrRelationType')
+                ->setParameter('hrRelationType', COURSE_RELATION_TYPE_RRHH)
+            ;
+        }
+
+        $dates = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $value = $row['subscriptionDate'] ?? null;
+            $date = $value instanceof DateTimeInterface
+                ? $value->format('Y-m-d H:i:s')
+                : (\is_string($value) ? $value : null);
+
+            if (null === $date || '' === $date) {
+                continue;
+            }
+
+            $userId = (int) $row['userId'];
+            if (!isset($dates[$userId]) || $date < $dates[$userId]) {
+                $dates[$userId] = $date;
+            }
+        }
+
+        return $dates;
+    }
+
+    /**
      * Sorts the raw (pre-hydration) rows returned by CourseManager::get_user_list_from_course_code(),
      * so pagination can slice down to one page before the per-user enrichment queries run.
      *
@@ -953,12 +853,33 @@ final readonly class CourseUserManager
         $rawField = match ($field) {
             'officialCode' => 'official_code',
             'fullName' => 'full_name',
+            'subscriptionDate' => 'subscription_date',
             'firstname', 'lastname', 'username', 'email' => $field,
             default => 'lastname',
         };
         $direction = 'desc' === strtolower((string) $request->query->get('order', 'asc')) ? -1 : 1;
 
         usort($rows, static function (array $left, array $right) use ($rawField, $direction): int {
+            if ('subscription_date' === $rawField) {
+                $leftDate = $left[$rawField] ?? null;
+                $rightDate = $right[$rawField] ?? null;
+
+                // Unknown historical dates are always last, regardless of direction.
+                if (null === $leftDate || null === $rightDate) {
+                    if (null === $leftDate && null === $rightDate) {
+                        return (int) $left['user_id'] <=> (int) $right['user_id'];
+                    }
+
+                    return null === $leftDate ? 1 : -1;
+                }
+
+                $comparison = strcmp((string) $leftDate, (string) $rightDate);
+
+                return 0 !== $comparison
+                    ? $direction * $comparison
+                    : ((int) $left['user_id'] <=> (int) $right['user_id']);
+            }
+
             return $direction * strcasecmp((string) ($left[$rawField] ?? ''), (string) ($right[$rawField] ?? ''));
         });
 

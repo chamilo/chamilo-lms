@@ -44,6 +44,31 @@ export default {
     return await baseService.post(`/global-reporting/student-bosses/${bossId}/learners`, { learnerId })
   },
 
+  async sendLearnerMessage(userId, subject, content) {
+    return await baseService.post(`/global-reporting/learners/${userId}/messages`, { subject, content })
+  },
+
+  async deleteLearnerMessage(userId, messageId) {
+    return await baseService.delete(`/global-reporting/learners/${userId}/messages/${messageId}`)
+  },
+
+  /**
+   * Subscribes a learner to, or unsubscribes them from, courses of one of their sessions.
+   *
+   * @param {number} userId
+   * @param {number} sessionId
+   * @param {number[]} courseIds
+   * @param {"subscribe"|"unsubscribe"} action
+   * @returns {Promise<{updated: number}>}
+   */
+  async updateLearnerSessionCourses(userId, sessionId, courseIds, action) {
+    return await baseService.post(`/global-reporting/learners/${userId}/session-courses`, {
+      sessionId,
+      courseIds,
+      action,
+    })
+  },
+
   async downloadSection(section, format, params = {}) {
     return await baseService.getRaw(`/api/global-reporting/export/${section}.${format}`, {
       params: cleanParams(params),

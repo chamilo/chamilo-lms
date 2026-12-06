@@ -188,7 +188,7 @@ olms.lesson_location = '<?php echo $oItem->get_lesson_location(); ?>';
 olms.total_time = '<?php echo $oItem->get_scorm_time('js'); ?>';
 olms.mastery_score = '<?php echo $oItem->get_mastery_score(); ?>';
 olms.launch_data = '<?php echo $oItem->get_launch_data(); ?>';
-olms.max_time_allowed = '<?php echo $oItem->get_max_time_allowed(); ?>';
+olms.max_time_allowed = <?php echo json_encode((string) $oItem->get_max_time_allowed(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 olms.interactions = new Array(<?php echo $oItem->get_interactions_js_array(); ?>);
 olms.item_objectives = new Array();
 olms.info_lms_item = new Array();
@@ -429,21 +429,15 @@ function LMSInitialize() {
         <?php
         $glossaryExtraTools = api_get_setting('show_glossary_in_extra_tools');
         $fixLinkSetting = api_get_configuration_value('lp_fix_embed_content');
-        $showGlossary = in_array($glossaryExtraTools, ['true', 'lp', 'exercise_and_lp']);
+        $showGlossary = in_array(
+            $glossaryExtraTools,
+            ['true', 'lp', 'exercise_and_lp', 'document_and_lp', 'document_and_exercise_and_lp'],
+            true
+        );
         if ($showGlossary) {
-            if ('ismanual' === api_get_setting('show_glossary_in_documents')) {
-                ?>
-                if (olms.lms_item_type == 'sco') {
-                    attach_glossary_into_scorm('automatic');
-                } else {
-                    attach_glossary_into_scorm('manual');
-                }
-                <?php
-            } elseif ('isautomatic' === api_get_setting('show_glossary_in_documents')) {
-                ?>
-                attach_glossary_into_scorm('automatic');
-            <?php
-            }
+            ?>
+            attach_glossary_into_scorm('automatic');
+        <?php
         }
         if ($fixLinkSetting) {
             ?>
@@ -2002,57 +1996,6 @@ var checkCurrentItemPosition = function(lpItemId) {
         }
     });
 }
-
-/**
- * Get a forum info when the learning path item has a associated forum
- */
-var loadForumThread = function(lpId, lpItemId) {
-    var loadForum = $.getJSON(
-        '<?php echo api_get_path(WEB_AJAX_PATH); ?>lp.ajax.php' + courseUrl, {
-            a: 'get_forum_thread',
-            lp: lpId,
-            lp_item: lpItemId
-        }
-    );
-
-    $.when(loadForum).done(function(forumThreadData) {
-        var tabForumLink = $('.lp-view-tabs a[href="#lp-view-forum"]'),
-            tabForum = tabForumLink.parent();
-            $("#navTabs").show();
-            $("#tab-iframe").removeClass("tab-none-forum");
-            $("#btn-menu-float").removeClass("none-forum");
-
-        if (forumThreadData.error) {
-            tabForumLink.removeAttr('data-toggle');
-            tabForum.addClass('disabled');
-            $("#navTabs").hide();
-            $("#tab-iframe").addClass("tab-none-forum");
-            $("#btn-menu-float").addClass("none-forum");
-            $('#lp-view-forum').html('');
-
-            return;
-        }
-
-        tabForumLink.attr('data-toggle', 'tab');
-        tabForum.removeClass('disabled');
-
-        var forumIframe = $('<iframe>').attr({
-            width:'100%',
-            frameborder:'0',
-            scrolling:'yes',
-            tabindex:'0',
-            id:'chamilo-disqus',
-            src: '<?php echo api_get_path(WEB_PATH).'resources/forum/'.(int) api_get_course_entity()?->getResourceNode()?->getId(); ?>/forum/'
-                + parseInt(forumThreadData.forumId, 10) + '/thread/' + parseInt(forumThreadData.threadId, 10)
-                + '?<?php echo api_get_cidreq(); ?>&' + $.param({
-                    origin: 'learnpath',
-                    embedded: 1
-                })
-        });
-
-        $('#lp-view-forum').html(forumIframe);
-    });
-};
 
 /**
  * Save a specific item (with its interactions, if any) into the LMS through

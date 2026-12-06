@@ -427,7 +427,6 @@ $strings['Invoicing'] = 'Facturación';
 $strings['Teachers'] = 'Docentes';
 $strings['TermsAndConditions'] = 'Términos y condiciones';
 
-
 $strings['GrantedBenefits'] = 'Beneficios otorgados';
 $strings['BenefitMaxCoursesTitle'] = 'Número de cursos con estos beneficios';
 $strings['BenefitMaxCoursesDescription'] = 'Número de cursos que pueden usar estos beneficios mientras el servicio esté vigente.';
@@ -516,6 +515,8 @@ $strings['ServiceSalesTableIntro'] = 'Revise las ventas devueltas por los filtro
 $strings['NoServiceSalesFound'] = 'No se encontraron ventas de servicios para los filtros seleccionados.';
 $strings['LastPayment'] = 'Último pago';
 $strings['TotalCollected'] = 'Total cobrado';
+$strings['PaymentHistory'] = 'Historial de pagos';
+$strings['InitialPayment'] = 'Pago inicial';
 $strings['NoDetailsAvailable'] = 'No hay detalles disponibles.';
 $strings['SubscriptionSalesReportIntroFull'] = 'Revise las ventas de suscripciones, filtre el informe por estado, usuario, fecha o email, y gestione los pedidos de suscripción pendientes.';
 $strings['SubscriptionSalesTableIntro'] = 'Revise las ventas devueltas por el filtro actual y procese los pedidos de suscripción pendientes.';
@@ -736,7 +737,6 @@ $strings['SubscriptionPeriodsRequired'] = 'Debes añadir al menos un período de
 $strings['FrequencyNotRemoved'] = 'No se pudo eliminar el período de suscripción.';
 $strings['CourseSessionBlock'] = 'Cursos/Sesiones';
 
-
 // Service upgrade.
 $strings['Upsale'] = 'Venta adicional';
 $strings['UpsaleHelp'] = 'Selecciona el servicio desde el cual se puede subir a este servicio. Deja Ninguno para una compra normal.';
@@ -759,6 +759,7 @@ $strings['UpsaleRecurringDurationMustMatch'] = 'Los servicios renovables de orig
 $strings['UpsaleTargetDurationMustNotBeShorter'] = 'La duración del servicio mejorado debe ser igual o mayor que la duración del servicio de origen.';
 $strings['UpsaleCycleNotAllowed'] = 'Esta relación de upsale crearía un ciclo entre servicios.';
 $strings['UpgradePriceMustBePositive'] = 'El precio calculado para mejorar el plan debe ser mayor que cero.';
+$strings['PayPalUpgradeRequiresSameBillingSchedule'] = 'Esta suscripción de PayPal solo puede mejorarse a un servicio con el mismo intervalo de cobro y moneda.';
 $strings['UpgradeMustUseExistingPaymentGateway'] = 'Esta mejora debe usar la pasarela de pago de la suscripción recurrente actual.';
 $strings['UpgradeSourceNoLongerAvailable'] = 'El servicio actual ya no está disponible para esta mejora. Recarga el catálogo e inténtalo de nuevo.';
 $strings['UpgradeRecurringTransitionFailed'] = 'No se pudo trasladar la suscripción recurrente al servicio mejorado. No se aplicó ningún cambio local.';
@@ -839,3 +840,49 @@ $strings['BtcPayApiKeySaved'] = 'Clave API guardada';
 $strings['BtcPayApiKeyNotSaved'] = 'Clave API no guardada';
 $strings['BtcPayWebhookSecretSaved'] = 'Secreto del webhook guardado';
 $strings['BtcPayWebhookSecretNotSaved'] = 'Secreto del webhook no guardado';
+$strings['PublicPlansManageTitle'] = 'Tarjetas de planes públicos';
+$strings['PublicPlansManageIntro'] = 'Configura el plan gratuito y las tarjetas promocionales externas que aparecen en BuyCourses. Estas tarjetas no inician pagos.';
+$strings['PublicPlansShowFree'] = 'Mostrar plan gratuito';
+$strings['PublicPlansFreeHelp'] = 'Los límites estándar provienen de la configuración de la plataforma. Puedes personalizar el título, la descripción y las características.';
+$strings['PublicPlansPromotional'] = 'Planes promocionales externos';
+$strings['PublicPlansPromotionalHelp'] = 'Activa una tarjeta solo después de establecer un destino HTTPS válido. Estos planes no generan pedidos ni suscripciones.';
+$strings['PublicPlansEnabled'] = 'Visible';
+$strings['PublicPlansPosition'] = 'Orden de visualización';
+$strings['PublicPlansDescription'] = 'Descripción';
+$strings['PublicPlansFeatures'] = 'Características incluidas';
+$strings['PublicPlansFeaturesHelp'] = 'Escribe una característica por línea. Deja los campos vacíos para utilizar el texto predeterminado cuando exista.';
+$strings['PublicPlansButton'] = 'Texto del botón';
+$strings['PublicPlansExternalUrl'] = 'URL de destino (HTTPS)';
+$strings['PublicPlansImageUrl'] = 'URL de imagen (HTTPS, opcional)';
+$strings['PublicPlansAdd'] = 'Agregar tarjeta promocional';
+$strings['PublicPlansRemove'] = 'Eliminar tarjeta';
+$strings['PublicPlansSave'] = 'Guardar planes públicos';
+$strings['PublicPlansSaved'] = 'Planes públicos guardados correctamente.';
+$strings['PublicPlansPreview'] = 'Vista previa del catálogo público';
+$strings['PublicPlansBack'] = 'Volver a BuyCourses';
+$strings['PublicPlanInvalidToken'] = 'Tu sesión expiró. Recarga la página e inténtalo nuevamente.';
+$strings['PublicPlanInvalidUrl'] = 'La tarjeta %d necesita una URL HTTPS válida.';
+$strings['PublicPlanInvalidImageUrl'] = 'La tarjeta %d tiene una URL de imagen no válida (solo HTTPS).';
+$strings['PublicPlanMissingTitle'] = 'La tarjeta %d necesita un título en al menos un idioma.';
+$strings['PublicPlanSaveFailed'] = 'No se pudieron guardar los planes públicos. Revisa los logs del servidor.';
+$strings['PublicFreePlanTitle'] = 'Plan gratuito';
+$strings['PublicFreePlanDescription'] = 'Comienza con las funcionalidades estándar de creación de cursos de Chamilo.';
+$strings['PublicFreePlanRegister'] = 'Regístrate para comenzar';
+$strings['PublicFreePlanCreateCourse'] = 'Crear un curso';
+$strings['PublicFreePlanPrice'] = 'Gratis';
+$strings['PublicExternalPlanButton'] = 'Más información';
+$strings['PublicPlansHostingLimit'] = 'Límite de usuarios';
+$strings['PublicPlansDocumentQuota'] = 'Cuota de documentos';
+$strings['PublicExternalPlanPrice'] = 'Solicitar información';
+
+$strings['PublicPlansLanguage'] = 'Idioma del contenido';
+$strings['PublicPlansAllLanguagesSaved'] = 'Todas las versiones de idioma se guardan juntas.';
+$strings['PublicPlansPreviewMode'] = 'Vista previa del catálogo público (administración)';
+$strings['PublicFreePlanEligibility'] = 'La creación de cursos depende de los permisos de tu cuenta y de los límites de la plataforma.';
+$strings['PublicPlansCard'] = 'Tarjeta';
+
+$strings['PublicFreePlanTeachersOnly'] = 'Solo los docentes y administradores pueden crear cursos. Esta oferta no concede permisos adicionales.';
+$strings['PublicFreePlanLimitReached'] = 'Has alcanzado el límite de cursos estándar. Selecciona un servicio contratado válido para crear otro curso.';
+$strings['PublicFreePlanUnavailable'] = 'No se pudo verificar la disponibilidad de creación de cursos. Inténtalo más tarde.';
+
+$strings['MessageSelectionInvalid'] = 'La selección ya no es válida. Selecciona hasta 100 ventas de compradores activos de este portal e inténtalo de nuevo.';

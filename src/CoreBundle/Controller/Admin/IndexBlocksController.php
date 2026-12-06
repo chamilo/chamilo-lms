@@ -77,8 +77,8 @@ class IndexBlocksController extends BaseController
         // the goal here — the same admin reloading/navigating back to this page
         // repeatedly. Locale stays in the key too, since a viewer switching their own
         // UI language mid-session would otherwise see their own stale-language cache
-        // for up to 120 s. TTL-only expiry (no active invalidation): a settings/plugin
-        // change made elsewhere can take up to 120 s to appear here.
+        // for up to 120 s. Saving settings clears this cache (SettingsController); other
+        // changes made elsewhere (e.g. plugins) can take up to 120 s to appear here.
         $accessUrlId = $this->accessUrlHelper->getCurrent()?->getId() ?? 0;
         $userId = $this->userHelper->getCurrent()?->getId() ?? 0;
         $cacheKey = \sprintf(
@@ -230,6 +230,11 @@ class IndexBlocksController extends BaseController
     private function getItemsSecurity(): array
     {
         return [
+            [
+                'class' => 'item-security-antivirus',
+                'route' => ['name' => 'AdminAntivirusScans'],
+                'label' => $this->translator->trans('Antivirus scan report'),
+            ],
             [
                 'class' => 'item-security-activities-audit',
                 'url' => '/main/admin/activities_audit.php',
@@ -526,7 +531,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-global-agenda',
-            'route' => ['name' => 'CCalendarEventList', 'query' => ['type' => 'global']],
+            'route' => ['name' => 'CCalendarEventList', 'query' => ['type' => 'global', 'admin_origin' => 'platform']],
             'label' => $this->translator->trans('Global agenda'),
         ];
         // Disabled until it is reemplemented to work with Chamilo 2
@@ -539,7 +544,7 @@ class IndexBlocksController extends BaseController
         */
         $items[] = [
             'class' => 'item-pages-list',
-            'route' => ['name' => 'PageList'],
+            'route' => ['name' => 'PageList', 'query' => ['admin_origin' => 'platform']],
             'label' => $this->translator->trans('Pages'),
         ];
         /*
@@ -805,7 +810,7 @@ class IndexBlocksController extends BaseController
         ];
 
         /*$items[] = [
-            'url' => '/main/admin/skill_badge.php',
+            'url' => '/main/skills/skill_badge.php',
             'label' => $this->translator->trans('Badges'),
         ];*/
 
@@ -1147,7 +1152,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-health-check-install-folder '.($installExists ? 'text-warning' : 'text-success'),
-            'url' => $securityGuideUrl,
+            'url' => $securityGuideUrl.'#install-folder',
             'label' => $this->translator->trans($installExists ? 'Install folder is still present' : 'Install folder is not present'),
         ];
 
@@ -1170,19 +1175,65 @@ class IndexBlocksController extends BaseController
         // An empty migration history blocks every future update. While it is empty the
         // item carries an action and records the history in place; once recorded there is
         // nothing left to do, so it stays as plain text with no destination.
+        // A warning, not an error: installs made with 3.0.0 have an empty history and a
+        // correct schema, so only the bookkeeping is missing.
         $historyIsEmpty = $this->migrationHistoryRecorder->isEmpty();
 
-        $migrationHistoryItem = [
-            'class' => 'item-health-check-migration-history '.($historyIsEmpty ? 'text-error' : 'text-success'),
-            'label' => $this->translator->trans(
-                $historyIsEmpty
-                    ? 'No migration history: click to fix (or updates might break)'
-                    : 'Migration history is recorded'
-            ),
-        ];
-
         if ($historyIsEmpty) {
-            $migrationHistoryItem['action'] = 'record-migration-history';
+            // The counts let the confirmation dialog report what the click will do.
+            $migrationHistoryItem = [
+                'class' => 'item-health-check-migration-history text-warning',
+                'label' => $this->translator->trans('Migration history is empty: fill in the missing records'),
+                'action' => 'record-migration-history',
+                'recordable' => $this->migrationHistoryRecorder->countRecordable(),
+                'pendingAfterRecording' => $this->migrationHistoryRecorder->countPendingAfterRecording(),
+            ];
+        } else {
+            $history = $this->migrationHistoryRecorder->inspectHistory();
+
+            if ($history['gaps'] > 0 || $history['unavailable'] > 0) {
+                // Running the update here may replay migrations already applied, so the
+                // item asks for a review instead of pointing at the update.
+                $problems = [];
+
+                if ($history['gaps'] > 0) {
+                    $problems[] = \sprintf(
+                        $this->translator->trans('%s migrations older than the last executed one are not recorded'),
+                        $history['gaps']
+                    );
+                }
+
+                if ($history['unavailable'] > 0) {
+                    $problems[] = \sprintf(
+                        $this->translator->trans('%s records match no migration of this version'),
+                        $history['unavailable']
+                    );
+                }
+
+                $migrationHistoryItem = [
+                    'class' => 'item-health-check-migration-history text-error',
+                    'url' => '/documentation/installation_guide.html#cli-upgrade-inconsistent-history',
+                    'label' => \sprintf(
+                        $this->translator->trans('Migration history is inconsistent: %s. Review it before you run the update'),
+                        implode('; ', $problems)
+                    ),
+                ];
+            } elseif ($history['pending'] > 0) {
+                // Files replaced without running the update: the update executes them.
+                $migrationHistoryItem = [
+                    'class' => 'item-health-check-migration-history text-warning',
+                    'url' => '/documentation/installation_guide.html#cli-upgrade-pending-migrations',
+                    'label' => \sprintf(
+                        $this->translator->trans('%s migrations pending: execute them from the command line'),
+                        $history['pending']
+                    ),
+                ];
+            } else {
+                $migrationHistoryItem = [
+                    'class' => 'item-health-check-migration-history text-success',
+                    'label' => $this->translator->trans('Migration history is recorded'),
+                ];
+            }
         }
 
         $items[] = $migrationHistoryItem;

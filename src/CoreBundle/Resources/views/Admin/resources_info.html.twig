@@ -77,3 +77,9 @@
         {% endif %}
     </div>
 {% endblock %}
+
+{% set legacy_breadcrumb = [
+    { name: 'Administration'|trans, url: '/admin' },
+    { name: 'System'|trans, url: '/admin/system' },
+    { name: 'Resources by type'|trans },
+]|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP')) %}

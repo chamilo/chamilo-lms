@@ -7,6 +7,8 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import ColorThemePreview from "../../components/admin/ColorThemePreview.vue"
 import ColorThemeForm from "../../components/admin/ColorThemeForm.vue"
 import BrandingSection from "../../components/admin/BrandingSection.vue"
+import ChartPaletteSection from "../../components/admin/ChartPaletteSection.vue"
+import PageBackgroundSection from "../../components/admin/PageBackgroundSection.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 
@@ -47,7 +49,7 @@ function goBranding() {
         <span
           class="inline-flex items-center rounded-full bg-gray-50 border border-gray-200 text-gray-700 px-2.5 py-1 text-xs"
         >
-          {{ t("Color theme") }}:
+          {{ t("Color theme (preview)") }}:
           <strong class="ms-1">{{ selectedColorThemeTitle || "—" }}</strong>
         </span>
         <span
@@ -70,6 +72,10 @@ function goBranding() {
       </div>
     </div>
 
+    <p class="text-sm opacity-70 mb-3">
+      {{ t("Chart palettes and logos belong to the active visual theme, not the previewed color theme.") }}
+    </p>
+
     <div
       id="colors"
       class="admin-colors__container"
@@ -82,6 +88,14 @@ function goBranding() {
         <BaseDivider layout="vertical" />
         <ColorThemePreview />
       </div>
+    </div>
+
+    <div class="mt-10">
+      <SectionHeader
+        :title="t('Chart color palette')"
+        size="6"
+      />
+      <ChartPaletteSection :slug="effectiveSlug" />
     </div>
 
     <div
@@ -99,6 +113,17 @@ function goBranding() {
         {{ t("Switch the active theme if you want to upload logos for a different one.") }}
       </p>
       <BrandingSection :slug="effectiveSlug" />
+    </div>
+
+    <div
+      id="page-backgrounds"
+      class="mt-10"
+    >
+      <SectionHeader
+        :title="t('Page backgrounds')"
+        size="6"
+      />
+      <PageBackgroundSection :slug="effectiveSlug" />
       <div class="mt-4 text-end">
         <a
           class="text-sm underline opacity-70 hover:opacity-100"

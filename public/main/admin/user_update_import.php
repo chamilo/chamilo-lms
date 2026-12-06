@@ -108,6 +108,12 @@ function updateUsers(
             }
 
             $user_id = $userInfo['user_id'];
+
+            // Skip accounts the current user is not allowed to edit (e.g. a global admin).
+            if (!api_global_admin_can_edit_admin($user_id, null, true)) {
+                continue;
+            }
+
             $firstName = isset($user['FirstName']) ? $user['FirstName'] : $userInfo['firstname'];
             $lastName = isset($user['LastName']) ? $user['LastName'] : $userInfo['lastname'];
             $userName = isset($user['NewUserName']) ? $user['NewUserName'] : $userInfo['username'];
@@ -166,7 +172,8 @@ function updateUsers(
                 $language,
                 '',
                 $sendEmail,
-                $changePassMethod
+                $changePassMethod,
+                applyTemporaryPasswordPolicy: true
             );
 
             if (!empty($user['Courses']) && !is_array($user['Courses'])) {
@@ -273,6 +280,7 @@ if (isset($extAuthSource) && is_array($extAuthSource)) {
 
 $tool_name = get_lang('Update user list from XML/CSV');
 $interbreadcrumb[] = ["url" => 'index.php', "name" => get_lang('Administration')];
+$interbreadcrumb[] = ['url' => '/admin/users', 'name' => get_lang('User management')];
 
 set_time_limit(0);
 $extra_fields = UserManager::get_extra_fields();

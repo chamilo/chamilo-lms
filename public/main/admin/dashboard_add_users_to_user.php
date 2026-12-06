@@ -71,6 +71,7 @@ function search_users($needle, $type = 'multiple')
     $xajax_response = new xajaxResponse();
     $return = '';
     if (!empty($needle) && !empty($type)) {
+        $searchTerm = $needle.'%';
         $assigned_users_to_hrm = [];
 
         switch ($userStatus) {
@@ -105,7 +106,7 @@ function search_users($needle, $type = 'multiple')
                     FROM $tbl_user user
                     LEFT JOIN $tbl_access_url_rel_user au ON (au.user_id = user.id)
                     WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE '$needle%' AND
+                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE :needle AND
                         status NOT IN(".DRH.', '.SESSIONADMIN.', '.STUDENT_BOSS.") AND
                         user.id NOT IN ($user_anonymous, $current_user_id, $user_id)
                         $without_assigned_users AND
@@ -116,14 +117,14 @@ function search_users($needle, $type = 'multiple')
             $sql = "SELECT id as user_id, username, lastname, firstname
                     FROM $tbl_user user
                     WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE '$needle%' AND
+                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE :needle AND
                         status NOT IN(".DRH.', '.SESSIONADMIN.', '.STUDENT_BOSS.") AND
                         id NOT IN ($user_anonymous, $current_user_id, $user_id)
                     $without_assigned_users
                     $order_clause
             ";
         }
-        $rs = Database::query($sql);
+        $rs = Database::getConnection()->executeQuery($sql, ['needle' => $searchTerm]);
         $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
 
         if ('single' == $type) {
@@ -136,9 +137,9 @@ function search_users($needle, $type = 'multiple')
                     WHERE user.active <> '.USER_SOFT_DELETED.' AND
                         access_url_id = '.$access_url_id.'  AND
                         (
-                            username LIKE "'.$needle.'%" OR
-                            firstname LIKE "'.$needle.'%" OR
-                            lastname LIKE "'.$needle.'%"
+                            username LIKE :usernameNeedle OR
+                            firstname LIKE :firstnameNeedle OR
+                            lastname LIKE :lastnameNeedle
                         ) AND ';
 
             switch ($userStatus) {
@@ -154,7 +155,14 @@ function search_users($needle, $type = 'multiple')
 
             $sql .= " $order_clause LIMIT 11";
 
-            $rs = Database::query($sql);
+            $rs = Database::getConnection()->executeQuery(
+                $sql,
+                [
+                    'usernameNeedle' => $searchTerm,
+                    'firstnameNeedle' => $searchTerm,
+                    'lastnameNeedle' => $searchTerm,
+                ]
+            );
             $i = 0;
             while ($user = Database :: fetch_array($rs)) {
                 $i++;

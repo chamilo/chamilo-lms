@@ -89,6 +89,11 @@
     </div>
 
     <template v-if="!reportAccessDenied">
+      <PersonalityProfileChart
+        v-if="report.personalityProfile?.length"
+        :profile="report.personalityProfile"
+        :title="t('Personality profile — all learners')"
+      />
       <div class="grid gap-4 md:grid-cols-4">
         <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
           <p class="text-sm text-gray-500">{{ t("Invited") }}</p>
@@ -114,7 +119,7 @@
             v-for="item in reportTypes"
             :key="item.key"
             :label="t(item.label)"
-            :type="activeReport === item.key ? 'primary' : 'plain'"
+            :type="activeReport === item.key ? 'primary' : 'tertiary-alternative'"
             @click="activeReport = item.key"
           />
         </div>
@@ -236,6 +241,7 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
+import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -319,6 +325,13 @@ const QuestionReportList = defineComponent({
                   { class: "text-xs text-gray-500" },
                   `${question.typeLabel} · ${question.totalAnswers} ${t("answers")}`,
                 ),
+                question.type === "score" && question.scoreAverage != null
+                  ? h(
+                      "p",
+                      { class: "mt-1 text-sm font-semibold text-primary" },
+                      `${t("Average score")}: ${Number(question.scoreAverage).toFixed(2)} / ${question.scoreMax}`,
+                    )
+                  : null,
               ]),
             ]),
             renderQuestionBody(question),
@@ -335,7 +348,17 @@ function renderQuestionBody(question) {
       { class: "space-y-3" },
       question.scoreRows.map((row) =>
         h("div", { class: "rounded-lg border border-gray-20 p-3" }, [
-          h("div", { class: "mb-2 font-semibold" }, displayText(row.optionLabel)),
+          h("div", { class: "mb-2 flex flex-wrap items-center justify-between gap-2" }, [
+            h("span", { class: "font-semibold" }, displayText(row.optionLabel)),
+            row.averageScore != null
+              ? h(
+                  "span",
+                  { class: "text-sm font-semibold text-primary" },
+                  `${t("Average score")}: ${Number(row.averageScore).toFixed(2)} / ${question.scoreMax}` +
+                    ` (${row.responseCount} ${t("answers")})`,
+                )
+              : null,
+          ]),
           h(
             "div",
             { class: "grid gap-2 md:grid-cols-5" },

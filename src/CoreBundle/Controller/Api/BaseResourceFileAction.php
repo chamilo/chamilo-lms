@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Mcp\Dto\ResourceFileInput;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
+use Chamilo\CoreBundle\Security\Upload\AntivirusGuard;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -34,6 +35,7 @@ use DOMDocument;
 use DOMElement;
 use Exception;
 use InvalidArgumentException;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -256,6 +258,25 @@ class BaseResourceFileAction
     }
 
     /**
+     * The parent for a new node: the body's one, checked against the current course, or else the
+     * course node. Always giving one keeps ResourceListener from falling back to an unchecked
+     * parentResourceNodeId from the query. Null only without a course context.
+     */
+    protected function resolveParentNodeInCurrentCourse(
+        CidReqHelper $cidReqHelper,
+        mixed $parentResourceNodeId,
+        EntityManagerInterface $em
+    ): ?int {
+        if (!empty($parentResourceNodeId)) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
+
+            return (int) $parentResourceNodeId;
+        }
+
+        return $cidReqHelper->getCourseEntity()?->getResourceNode()?->getId();
+    }
+
+    /**
      * A resource referenced by id from the body (e.g. a link category) must already live in
      * the current course, otherwise a teacher could attach their content to another course's.
      */
@@ -270,6 +291,68 @@ class BaseResourceFileAction
         }
 
         throw new AccessDeniedHttpException('The resource does not belong to the current course.');
+    }
+
+    /**
+     * Resource links from the body may only bind the resource to the course, session and group
+     * that gated the request.
+     *
+     * @param array<int, mixed> $links
+     */
+    protected function assertResourceLinksInCurrentContext(array $links, CidReqHelper $cidReqHelper): void
+    {
+        $courseId = (int) $cidReqHelper->getCourseEntity()?->getId();
+        $sessionId = (int) $cidReqHelper->getSessionEntity()?->getId();
+        $groupId = (int) $cidReqHelper->getGroupEntity()?->getIid();
+
+        foreach ($links as $link) {
+            if (!\is_array($link)
+                || 0 === $courseId
+                || $courseId !== (int) ($link['cid'] ?? 0)
+                || $sessionId !== (int) ($link['sid'] ?? 0)
+                || $groupId !== (int) ($link['gid'] ?? 0)
+                || !empty($link['uid'])
+                || !empty($link['ugid'])
+            ) {
+                throw new AccessDeniedHttpException('The resource link is outside the current course context.');
+            }
+        }
+    }
+
+    /**
+     * A personal file is only ever shared with other users, never published into a course.
+     *
+     * @param array<int, mixed> $links
+     */
+    protected function assertResourceLinksAreUserShares(array $links): void
+    {
+        foreach ($links as $link) {
+            if (!\is_array($link)
+                || empty($link['uid'])
+                || !empty($link['cid'])
+                || !empty($link['sid'])
+                || !empty($link['gid'])
+                || !empty($link['ugid'])
+            ) {
+                throw new AccessDeniedHttpException('A personal file can only be shared with users.');
+            }
+        }
+    }
+
+    /**
+     * A move keeps the node inside the course or user tree it already belongs to.
+     */
+    protected function assertParentNodeIsInSameTree(ResourceNode $resourceNode, ResourceNode $newParent): void
+    {
+        $root = $resourceNode->getParent();
+        while (null !== $root && !\in_array($root->getResourceType()->getTitle(), ['courses', 'users'], true)) {
+            $root = $root->getParent();
+        }
+
+        // Materialized paths end each segment with "-<id>/", so the prefix cannot match another tree.
+        if (null === $root || !str_starts_with((string) $newParent->getPath(), (string) $root->getPath())) {
+            throw new AccessDeniedHttpException('The parent resource node is outside the resource tree.');
+        }
     }
 
     /**
@@ -553,6 +636,9 @@ class BaseResourceFileAction
                                 // Quota check with delta: new - old
                                 $oldBytes = 0;
                                 $existingNode = $existingDocument->getResourceNode();
+                                if ($existingNode?->hasDocumentAlternativeFormats()) {
+                                    throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                                }
                                 $existingFile = $existingNode?->getFirstResourceFile();
                                 if ($existingFile instanceof ResourceFile) {
                                     $oldBytes = (int) ($existingFile->getSize() ?? 0);
@@ -780,10 +866,19 @@ class BaseResourceFileAction
     /**
      * @template TResource of object
      *
-     * @param ResourceRepository<TResource> $repo
+     * @param ResourceRepository<TResource>                    $repo
+     * @param callable(array<int, array<string, mixed>>): void $assertLinksAllowed throws when the caller may not add or change these links
+     * @param (callable(): void)|null                          $assertMoveAllowed  throws when the caller may not move the resource
      */
-    protected function handleUpdateRequest(AbstractResource $resource, ResourceRepository $repo, Request $request, EntityManager $em): AbstractResource
-    {
+    protected function handleUpdateRequest(
+        AbstractResource $resource,
+        ResourceRepository $repo,
+        Request $request,
+        EntityManager $em,
+        callable $assertLinksAllowed,
+        bool $keepParentInTree = true,
+        ?callable $assertMoveAllowed = null,
+    ): AbstractResource {
         $contentData = $request->getContent();
         $resourceLinkList = [];
         $parentResourceNodeId = 0;
@@ -867,13 +962,28 @@ class BaseResourceFileAction
                     )->first();
 
                     if ($candidate instanceof ResourceLink) {
-                        $link = $candidate;
-                        $link->setVisibility((int) $linkArray['visibility']);
-                        unset($resourceLinkList[$key]);
+                        $visibility = (int) ($linkArray['visibility'] ?? $candidate->getVisibility());
 
-                        $em->persist($link);
+                        // The form sends back every link it loaded, so only a real change needs to be authorized.
+                        if ($visibility !== $candidate->getVisibility()) {
+                            $assertLinksAllowed([$this->describeResourceLink($candidate)]);
+
+                            $link = $candidate;
+                            $link->setVisibility($visibility);
+
+                            $em->persist($link);
+                        }
                     }
+
+                    // An id that is not one of this node's links never becomes a new link.
+                    unset($resourceLinkList[$key]);
                 }
+            }
+            unset($linkArray);
+
+            $resourceLinkList = array_values($resourceLinkList);
+            if (!empty($resourceLinkList)) {
+                $assertLinksAllowed($resourceLinkList);
             }
 
             $resource->setResourceLinkArray($resourceLinkList);
@@ -886,9 +996,16 @@ class BaseResourceFileAction
         }
 
         if ($parentResourceNodeId > 0) {
+            if (null !== $assertMoveAllowed) {
+                $assertMoveAllowed();
+            }
+
             $parentResourceNode = $em->getRepository(ResourceNode::class)->find($parentResourceNodeId);
 
             if ($parentResourceNode instanceof ResourceNode) {
+                if ($keepParentInTree) {
+                    $this->assertParentNodeIsInSameTree($resourceNode, $parentResourceNode);
+                }
                 $resourceNode->setParent($parentResourceNode);
             }
 
@@ -1596,6 +1713,21 @@ class BaseResourceFileAction
 
         $zip->close();
 
+        try {
+            $guard = Container::$container->get(AntivirusGuard::class);
+            if ($guard->isEnabled()) {
+                foreach ($extractedPaths as $extractedPath) {
+                    if (is_file($extractedPath)) {
+                        $guard->assertPath($extractedPath, basename($extractedPath), 'document-zip');
+                    }
+                }
+            }
+        } catch (Throwable $exception) {
+            (new Filesystem())->remove($extractPath);
+
+            throw $exception;
+        }
+
         $folderStructure = $this->buildFolderStructure($extractedPaths, $extractPath);
 
         return [
@@ -1893,5 +2025,22 @@ class BaseResourceFileAction
         @fclose($stream);
 
         return is_file($targetPath);
+    }
+
+    /**
+     * Describes an existing link with the keys of a link sent in a request body, so the same
+     * checks decide whether the caller may change it.
+     *
+     * @return array<string, int|null>
+     */
+    private function describeResourceLink(ResourceLink $link): array
+    {
+        return [
+            'cid' => $link->getCourse()?->getId(),
+            'sid' => $link->getSession()?->getId(),
+            'gid' => $link->getGroup()?->getIid(),
+            'uid' => $link->getUser()?->getId(),
+            'ugid' => $link->getUserGroup()?->getId(),
+        ];
     }
 }

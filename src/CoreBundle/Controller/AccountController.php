@@ -14,8 +14,16 @@ use Chamilo\CoreBundle\Form\ProfileType;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Security\TwoFactor\TotpSecretCipher;
+use Chamilo\CoreBundle\Security\TwoFactor\TotpVerifier;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorAudit;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
+use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
+use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\Builder\Builder;
@@ -23,6 +31,7 @@ use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
 use Endroid\QrCode\Writer\PngWriter;
 use OTPHP\TOTP;
+use Psr\Clock\ClockInterface;
 use Security;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -35,8 +44,6 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use const OPENSSL_RAW_DATA;
-
 /**
  * @author Julio Montoya <gugli100@gmail.com>
  */
@@ -45,15 +52,11 @@ class AccountController extends BaseController
 {
     use ControllerTrait;
 
-    /**
-     * Prefix used to identify HKDF-based encryption format for MFA secrets.
-     * Legacy secrets have no prefix and remain readable for backward compatibility.
-     */
-    private const string MFA_SECRET_V2_PREFIX = 'v2:';
-
     public function __construct(
         private readonly UserHelper $userHelper,
-        private readonly TranslatorInterface $translator
+        private readonly TranslatorInterface $translator,
+        private readonly ClockInterface $clock,
+        private readonly TotpSecretCipher $totpSecretCipher,
     ) {}
 
     #[IsGranted('ROLE_USER')]
@@ -62,7 +65,8 @@ class AccountController extends BaseController
         Request $request,
         UserRepository $userRepository,
         IllustrationRepository $illustrationRepo,
-        SettingsManager $settingsManager
+        SettingsManager $settingsManager,
+        ProfileNotificationPreferences $notificationPreferences,
     ): Response {
         $user = $this->userHelper->getCurrent();
 
@@ -93,6 +97,7 @@ class AccountController extends BaseController
             $showTermsIfProfileCompleted = 'true' === $settingsManager->getSetting('profile.show_terms_if_profile_completed');
             $user->setProfileCompleted($showTermsIfProfileCompleted);
 
+            $notificationPreferences->applySubmittedValues($form, $user);
             $userRepository->updateUser($user);
             $this->addFlash('success', $this->trans('Updated'));
             $url = $this->generateUrl('chamilo_core_account_home');
@@ -122,6 +127,10 @@ class AccountController extends BaseController
         SettingsManager $settingsManager,
         UserPasswordHasherInterface $passwordHasher,
         EntityManagerInterface $entityManager,
+        TwoFactorPolicy $twoFactorPolicy,
+        TwoFactorCredentials $twoFactorCredentials,
+        TotpVerifier $totpVerifier,
+        TwoFactorAudit $twoFactorAudit,
     ): Response {
         $user = $this->getUser();
 
@@ -137,7 +146,14 @@ class AccountController extends BaseController
         $isFirstLogin = $this->isFirstLoginPasswordChange($user, $settingsManager);
         $passwordRenewalRequest = $this->getPasswordRenewalRequest($user, $entityManager);
         $isPasswordRenewalRequested = $passwordRenewalRequest instanceof ExtraFieldValues;
-        $isForcedPasswordChange = $isRotation || $isFirstLogin || $isPasswordRenewalRequested;
+        $isTemporaryPassword = $user->mustChangePassword();
+        if (TemporaryPasswordPolicy::expiredAt($user, $this->clock->now())) {
+            return $this->redirectToRoute('logout');
+        }
+        $isForcedPasswordChange = $isRotation || $isFirstLogin || $isPasswordRenewalRequested || $isTemporaryPassword;
+        $mfaRequired = $twoFactorPolicy->required($user);
+
+        $session = $request->getSession();
 
         $form = $this->createForm(ChangePasswordType::class, [
             'enable2FA' => $user->getMfaEnabled(),
@@ -145,12 +161,13 @@ class AccountController extends BaseController
             'user' => $user,
             'portal_name' => $settingsManager->getSetting('platform.institution'),
             'password_hasher' => $passwordHasher,
-            'enable_2fa_field' => $twoFaEnabledGlobally && !$isForcedPasswordChange,
+            'enable_2fa_field' => $twoFaEnabledGlobally && !$isForcedPasswordChange && !$mfaRequired,
             'global_2fa_enabled' => $twoFaEnabledGlobally,
+            // The code typed to enable 2FA must match the secret shown in the QR code.
+            'pending_mfa_secret' => $session->get('temporary_mfa_secret'),
         ]);
         $form->handleRequest($request);
 
-        $session = $request->getSession();
         $qrCodeBase64 = null;
         $showQRCode = false;
 
@@ -159,15 +176,15 @@ class AccountController extends BaseController
             && $form->isSubmitted()
             && $form->has('enable2FA')
             && $form->get('enable2FA')->getData()
-            && !$user->getMfaSecret()
+            && !$user->getMfaEnabled()
         ) {
             if (!$session->has('temporary_mfa_secret')) {
-                $totp = TOTP::create();
+                $totp = TOTP::create(clock: $this->clock);
                 $session->set('temporary_mfa_secret', $totp->getSecret());
             }
 
             $secret = (string) $session->get('temporary_mfa_secret');
-            $totp = TOTP::create($secret);
+            $totp = TOTP::create($secret, clock: $this->clock);
             $portalName = $settingsManager->getSetting('platform.institution');
             $totp->setLabel($portalName.' - '.$user->getEmail());
 
@@ -199,68 +216,93 @@ class AccountController extends BaseController
                         ? (bool) $form->get('enable2FA')->getData()
                         : false;
 
-                    // Optional hardening: require current password to toggle 2FA as well.
-                    $twoFaToggleRequested = $twoFaEnabledGlobally && !$isForcedPasswordChange
-                        && (($enable2FA && !$user->getMfaEnabled()) || (!$enable2FA && $user->getMfaEnabled()));
+                    // The current password authorizes a change; it does not request a new password.
+                    $passwordChangeRequested = $isForcedPasswordChange || '' !== $newPassword || '' !== $confirmPassword;
+                    $twoFaToggleRequested = $twoFaEnabledGlobally && !$isForcedPasswordChange && !$mfaRequired && $form->has('enable2FA')
+                        && $enable2FA !== $user->getMfaEnabled();
 
-                    if ($twoFaToggleRequested && !$userRepository->isPasswordValid($user, $currentPassword)) {
+                    // Validate both operations before changing or persisting either one.
+                    if (($passwordChangeRequested || $twoFaToggleRequested) && !$userRepository->isPasswordValid($user, $currentPassword)) {
                         $form->get('currentPassword')->addError(new FormError(
                             $this->translator->trans('The current password is incorrect')
                         ));
-                    } else {
-                        // 2FA activation
-                        if ($twoFaEnabledGlobally && $enable2FA && !$user->getMfaSecret()) {
-                            $secret = (string) $session->get('temporary_mfa_secret', '');
-                            if ('' !== $secret) {
-                                $encryptedSecret = $this->encryptTOTPSecret($secret, $_ENV['APP_SECRET']);
-                                $user->setMfaSecret($encryptedSecret);
-                                $user->setMfaEnabled(true);
-                                $user->setMfaService('TOTP');
-                                $userRepository->updateUser($user);
-                                $session->remove('temporary_mfa_secret');
+                    } elseif ('' === $newPassword && ($passwordChangeRequested || (!$twoFaToggleRequested && '' !== $currentPassword))) {
+                        $form->get('newPassword')->addError(new FormError(
+                            $this->translator->trans('Enter your new password here.')
+                        ));
+                    } elseif ($passwordChangeRequested && $newPassword !== $confirmPassword) {
+                        $form->get('confirmPassword')->addError(new FormError(
+                            $this->translator->trans('Passwords do not match')
+                        ));
+                    }
 
-                                $this->addFlash('success', $this->translator->trans('2FA activated successfully.'));
+                    if ($isTemporaryPassword && $passwordChangeRequested && '' !== $newPassword
+                        && $passwordHasher->isPasswordValid($user, $newPassword)) {
+                        $form->get('newPassword')->addError(new FormError(
+                            $this->translator->trans('Choose a password different from your temporary password.')
+                        ));
+                    }
 
-                                return $this->redirectToRoute('chamilo_core_account_home');
+                    $encryptedSecret = null;
+                    if ($form->isValid() && $twoFaToggleRequested && $enable2FA) {
+                        $secret = (string) $session->get('temporary_mfa_secret', '');
+                        $encryptedSecret = $this->totpSecretCipher->encrypt($secret);
+                        if ('' === $encryptedSecret) {
+                            $form->get('confirm2FACode')->addError(new FormError(
+                                $this->translator->trans('Invalid 2FA configuration.')
+                            ));
+                        }
+                    }
+
+                    $activationStep = null;
+                    if ($form->isValid() && $twoFaToggleRequested) {
+                        $code = (string) $form->get('confirm2FACode')->getData();
+                        if ($enable2FA) {
+                            $activationStep = $totpVerifier->matchingStep((string) $session->get('temporary_mfa_secret'), $code);
+                            if (null === $activationStep) {
+                                $form->get('confirm2FACode')->addError(new FormError($this->translator->trans('The 2FA code is invalid or expired.')));
+                            }
+                        } elseif (!$twoFactorCredentials->verify($user, $code, false)) {
+                            $form->get('confirm2FACode')->addError(new FormError($this->translator->trans('The 2FA code is invalid or expired.')));
+                        }
+                    }
+                    if ($form->isValid() && ($passwordChangeRequested || $twoFaToggleRequested)) {
+                        if ($twoFaToggleRequested) {
+                            $user->setMfaEnabled($enable2FA);
+                            $user->setMfaSecret($enable2FA ? $encryptedSecret : null);
+                            $user->setMfaService($enable2FA ? 'TOTP' : null);
+                            $user->setMfaBackupCodes(null);
+                            $user->setMfaLastUsed($enable2FA && null !== $activationStep ? new DateTime('@'.$activationStep) : null);
+                        }
+
+                        if ($passwordChangeRequested) {
+                            $user->setPlainPassword($newPassword);
+                            $user->setPasswordUpdatedAt(new DateTimeImmutable());
+                            $user->clearTemporaryPassword();
+
+                            if ($isFirstLogin || $isPasswordRenewalRequested || $isTemporaryPassword) {
+                                $user->setPasswordRequestedAt(null);
+                            }
+
+                            if ($passwordRenewalRequest instanceof ExtraFieldValues) {
+                                $entityManager->remove($passwordRenewalRequest);
                             }
                         }
 
-                        // 2FA deactivation
-                        if ($twoFaEnabledGlobally && !$isForcedPasswordChange && !$enable2FA && $user->getMfaEnabled()) {
-                            $user->setMfaEnabled(false);
-                            $user->setMfaSecret(null);
-                            $userRepository->updateUser($user);
-                            $this->addFlash('success', $this->translator->trans('2FA disabled successfully.'));
+                        $userRepository->updateUser($user);
+
+                        if ($twoFaToggleRequested) {
+                            $twoFactorAudit->record($enable2FA ? 'user_2fa_enabled' : 'user_2fa_disabled', (int) $user->getId());
+                            $session->remove('temporary_mfa_secret');
+                            $this->addFlash('success', $this->translator->trans(
+                                $enable2FA ? '2FA activated successfully.' : '2FA disabled successfully.'
+                            ));
+                        }
+                        if ($passwordChangeRequested) {
+                            $this->addFlash('success', $this->translator->trans('Password updated successfully'));
                         }
 
-                        // Password change flow
-                        if ('' !== $newPassword || '' !== $confirmPassword || '' !== $currentPassword) {
-                            if (!$userRepository->isPasswordValid($user, $currentPassword)) {
-                                $form->get('currentPassword')->addError(new FormError(
-                                    $this->translator->trans('The current password is incorrect')
-                                ));
-                            } elseif ($newPassword !== $confirmPassword) {
-                                $form->get('confirmPassword')->addError(new FormError(
-                                    $this->translator->trans('Passwords do not match')
-                                ));
-                            } else {
-                                $user->setPlainPassword($newPassword);
-                                $user->setPasswordUpdatedAt(new DateTimeImmutable());
-
-                                if ($isFirstLogin || $isPasswordRenewalRequested) {
-                                    $user->setPasswordRequestedAt(null);
-                                }
-
-                                if ($passwordRenewalRequest instanceof ExtraFieldValues) {
-                                    $entityManager->remove($passwordRenewalRequest);
-                                }
-
-                                $userRepository->updateUser($user);
-                                $this->addFlash('success', $this->translator->trans('Password updated successfully'));
-
-                                return $this->redirectToRoute('chamilo_core_account_home');
-                            }
-                        }
+                        return $this->redirectToRoute('chamilo_core_account_home');
                     }
                 }
             }
@@ -268,12 +310,17 @@ class AccountController extends BaseController
 
         return $this->render('@ChamiloCore/Account/change_password.html.twig', [
             'form' => $form->createView(),
+            'mfa_required' => $mfaRequired,
+            'mfa_needs_setup' => $mfaRequired && !$user->getMfaEnabled(),
+            'mfa_recovery_available' => $twoFaEnabledGlobally && $user->getMfaEnabled() && !$isForcedPasswordChange,
             'qrCode' => $qrCodeBase64,
             'user' => $user,
             'showQRCode' => $showQRCode,
             'is_first_login' => $isFirstLogin,
+            'is_temporary_password' => $isTemporaryPassword,
             'is_forced_password_change' => $isForcedPasswordChange,
             'password_check_enabled' => 'true' === $settingsManager->getSetting('security.check_password', true),
+            'password_castle_enabled' => 'true' === $settingsManager->getSetting('security.allow_strength_pass_checker', true),
             'password_requirements' => Security::getPasswordRequirements()['min'],
         ]);
     }
@@ -308,110 +355,6 @@ class AccountController extends BaseController
         }
 
         return $value;
-    }
-
-    /**
-     * Derive a dedicated 32-byte encryption key for MFA secrets via HKDF.
-     * This avoids using APP_SECRET directly as an OpenSSL key.
-     */
-    private function deriveMfaKey(string $baseKey): string
-    {
-        $baseKey = (string) $baseKey;
-        if ('' === $baseKey) {
-            return '';
-        }
-
-        // 32 bytes for AES-256 key length.
-        return hash_hkdf('sha256', $baseKey, 32, 'chamilo:mfa:totp-secret:v1');
-    }
-
-    /**
-     * Encrypts the TOTP secret using AES-256-CBC encryption.
-     *
-     * New format:
-     * - v2:<base64(iv + ciphertext_raw)>
-     *
-     * Legacy format remains readable for backward compatibility:
-     * - base64(iv.'::'.ciphertext_base64)
-     */
-    private function encryptTOTPSecret(string $secret, string $encryptionKey): string
-    {
-        $cipherMethod = 'aes-256-cbc';
-
-        // Use HKDF-derived key (dedicated key separation).
-        $derivedKey = $this->deriveMfaKey($encryptionKey);
-        if ('' === $derivedKey) {
-            return '';
-        }
-
-        $ivLen = openssl_cipher_iv_length($cipherMethod);
-        $iv = openssl_random_pseudo_bytes($ivLen);
-
-        // Store raw ciphertext so we control encoding and versioning.
-        $ciphertextRaw = openssl_encrypt($secret, $cipherMethod, $derivedKey, OPENSSL_RAW_DATA, $iv);
-        if (false === $ciphertextRaw) {
-            return '';
-        }
-
-        return self::MFA_SECRET_V2_PREFIX.base64_encode($iv.$ciphertextRaw);
-    }
-
-    /**
-     * Decrypts the TOTP secret using AES-256-CBC decryption.
-     *
-     * Supports:
-     * - v2 format (HKDF-derived key)
-     * - legacy format (APP_SECRET used directly), for existing users
-     */
-    private function decryptTOTPSecret(string $encryptedSecret, string $encryptionKey): string
-    {
-        $cipherMethod = 'aes-256-cbc';
-        $encryptedSecret = (string) $encryptedSecret;
-
-        if ('' === $encryptedSecret) {
-            return '';
-        }
-
-        // v2 format (preferred): v2:<base64(iv + ciphertext_raw)>
-        if (str_starts_with($encryptedSecret, self::MFA_SECRET_V2_PREFIX)) {
-            $payload = base64_decode(substr($encryptedSecret, \strlen(self::MFA_SECRET_V2_PREFIX)), true);
-            if (false === $payload) {
-                return '';
-            }
-
-            $ivLen = openssl_cipher_iv_length($cipherMethod);
-            if (\strlen($payload) <= $ivLen) {
-                return '';
-            }
-
-            $iv = substr($payload, 0, $ivLen);
-            $ciphertextRaw = substr($payload, $ivLen);
-
-            $derivedKey = $this->deriveMfaKey($encryptionKey);
-            if ('' === $derivedKey) {
-                return '';
-            }
-
-            $pt = openssl_decrypt($ciphertextRaw, $cipherMethod, $derivedKey, OPENSSL_RAW_DATA, $iv);
-
-            return false === $pt ? '' : (string) $pt;
-        }
-
-        // Legacy format: base64(iv.'::'.ciphertext_base64)
-        $decoded = base64_decode($encryptedSecret, true);
-        if (false === $decoded) {
-            return '';
-        }
-
-        // Keep legacy parsing unchanged.
-        [$iv, $encryptedData] = explode('::', $decoded, 2) + ['', ''];
-        if ('' === (string) $iv || '' === (string) $encryptedData) {
-            return '';
-        }
-
-        $pt = openssl_decrypt((string) $encryptedData, $cipherMethod, $encryptionKey, 0, (string) $iv);
-
-        return false === $pt ? '' : (string) $pt;
     }
 
     /**

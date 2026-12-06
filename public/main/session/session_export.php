@@ -32,6 +32,8 @@ $archivePath = api_get_path(SYS_ARCHIVE_PATH);
 $archiveURL = api_get_path(WEB_CODE_PATH).'course_info/download.php?archive_path=&archive=';
 
 $tool_name = get_lang('Export sessions list');
+$interbreadcrumb[] = ['url' => '/admin', 'name' => get_lang('Administration')];
+$interbreadcrumb[] = ['url' => '/admin/sessions', 'name' => get_lang('Sessions management')];
 $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Session list')];
 set_time_limit(0);
 if (isset($_POST['formSent'])) {
@@ -138,6 +140,10 @@ if (isset($_POST['formSent'])) {
         }
 
         while ($row = Database::fetch_array($result)) {
+            // api_protect_admin_script(true) lets every session admin in: export only the sessions he manages.
+            if (!SessionManager::canManageSessionId((int) $row['id'])) {
+                continue;
+            }
             $row['title'] = str_replace(';', ',', $row['title']);
             $row['username'] = str_replace(';', ',', $row['username']);
             $row['access_start_date'] = str_replace(';', ',', $row['access_start_date']);

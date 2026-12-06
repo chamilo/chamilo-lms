@@ -34,7 +34,7 @@ if (api_is_student_boss() && !empty($filter_user)) {
         api_not_allowed(true);
     }
 } else {
-    api_protect_course_script(true, false, true);
+    api_protect_course_script(true, false, TOOL_QUIZ);
 }
 
 $limitTeacherAccess = ('true' === api_get_setting('exercise.limit_exercise_teacher_access'));
@@ -70,6 +70,15 @@ $idMultiple = $_REQUEST['id'] ?? null;
 if (empty($exercise_id)) {
     api_not_allowed(true);
 }
+
+// Exercise::read() does not scope by course: the test must be one of the current course (and session).
+if (!ExerciseLib::exerciseBelongsToCourse($exercise_id, (int) $course_id, (int) $sessionId)) {
+    api_not_allowed(true);
+}
+
+// State-changing links of this page carry this token (own namespace, so other pages' tokens are not rotated).
+$exerciseToken = Security::get_existing_token('exercise');
+$exerciseTokenIsValid = Security::check_token('request', null, 'exercise');
 
 $blockPage = true;
 if (empty($sessionId)) {
@@ -113,8 +122,15 @@ if (!empty($_GET['path'])) {
 
 switch ($action) {
     case 'delete_multiple':
-        $exeIds = explode(',', $idMultiple);
+        if (!$exerciseTokenIsValid) {
+            api_not_allowed(true);
+        }
+        $exeIds = explode(',', (string) $idMultiple);
         foreach ($exeIds as $exeId) {
+            // Only attempts of this test, in the current course and session.
+            if (!ExerciseLib::attemptBelongsToCourse((int) $exeId, (int) $course_id, (int) $sessionId, (int) $exercise_id)) {
+                continue;
+            }
             ExerciseLib::deleteExerciseAttempt((int) $exeId);
         }
         echo 1;
@@ -140,11 +156,17 @@ switch ($action) {
         exit;
     case 'send_email':
         $attemptId = (int) $_GET['attemptId'];
+        if (!$exerciseTokenIsValid || !ExerciseLib::attemptBelongsToCourse($attemptId, (int) $course_id, (int) $sessionId, (int) $exercise_id)) {
+            api_not_allowed(true);
+        }
         ExerciseLib::sendExerciseResultByEmail($attemptId);
         Display::addFlash(Display::return_message(get_lang('Email content logged to error_log')));
         header('Location: '.api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id);
         exit;
     case 'send_all_emails':
+        if (!$exerciseTokenIsValid) {
+            api_not_allowed(true);
+        }
         $sessionId = api_get_session_id();
         $courseId = api_get_course_int_id();
         $attempts = ExerciseLib::getReviewedAttemptsInfo($exercise_id, $sessionId);
@@ -226,8 +248,12 @@ if (isset($_REQUEST['comments']) &&
     $id = (int) $_GET['exeid'];
     $track_exercise_info = ExerciseLib::get_exercise_track_exercise_info($id);
 
-    if (empty($track_exercise_info)) {
-        api_not_allowed();
+    // The attempt must belong to the current course, or a teacher of any course could regrade any attempt.
+    if (empty($track_exercise_info)
+        || !ExerciseLib::attemptBelongsToCourse($id, (int) $course_id, (int) $sessionId, (int) $exercise_id)
+        || !$exerciseTokenIsValid
+    ) {
+        api_not_allowed(true);
     }
 
     $em = Database::getManager();
@@ -501,7 +527,7 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
 
         $actions .= Display::url(
             Display::getMdiIcon(ActionIcon::SEND_ALL_EMAILS, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Send all results/corrections by email')),
-            api_get_self().'?'.api_get_cidreq().'&action=send_all_emails&exerciseId='.$exercise_id
+            api_get_self().'?'.api_get_cidreq().'&action=send_all_emails&exerciseId='.$exercise_id.'&exercise_sec_token='.$exerciseToken
         );
 
         // clean result before a selected date icon
@@ -557,6 +583,12 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
     !empty($_GET['did']) && false == $locked
 ) {
     $exe_id = (int) $_GET['did'];
+    if (!$exerciseTokenIsValid) {
+        api_not_allowed(true);
+    }
+    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, (int) $sessionId, (int) $exercise_id)) {
+        api_not_allowed(true);
+    }
     if (!empty($exe_id)) {
         ExerciseLib::deleteExerciseAttempt($exe_id);
         header('Location: exercise_report.php?'.api_get_cidreq().'&exerciseId='.$exercise_id);
@@ -593,8 +625,11 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
 ) {
     // Close the user attempt otherwise left pending
     $exe_id = (int) $_GET['id'];
+    if (!$exerciseTokenIsValid) {
+        api_not_allowed(true);
+    }
     $sql = "UPDATE $TBL_TRACK_EXERCISES SET status = ''
-            WHERE exe_id = $exe_id AND status = 'incomplete'";
+            WHERE exe_id = $exe_id AND status = 'incomplete' AND c_id = ".(int) $course_id;
     Database::query($sql);
 }
 
@@ -721,6 +756,11 @@ if (!empty($group_parameters)) {
 $officialCodeInList = api_get_setting('show_official_code_exercise_result_list');
 
 if ($is_allowedToEdit || $is_tutor) {
+    // The IP column is left out of the model, and of the data (model.ajax.php), when the platform hides IP addresses:
+    // its name must be left out of the header too, or the grid has more names than columns and jqGrid does not build.
+    $hideIp = 'true' === api_get_setting('tracking.hide_ip_address')
+        || 'true' === api_get_setting('exercise.exercise_hide_ip');
+
     // The order is important you need to check the the $column variable in the model.ajax.php file
     $columns = [
         get_lang('First name'),
@@ -731,7 +771,7 @@ if ($is_allowedToEdit || $is_tutor) {
         get_lang('Start Date'),
         get_lang('End Date'),
         get_lang('Score'),
-        get_lang('IP'),
+        ...($hideIp ? [] : [get_lang('IP')]),
         get_lang('Status'),
         get_lang('Learning path'),
         get_lang('Detail'),
@@ -779,7 +819,8 @@ if ($is_allowedToEdit || $is_tutor) {
         ['name' => 'start_date', 'index' => 'start_date', 'width' => '150', 'align' => 'left', 'search' => 'true'],
         ['name' => 'exe_date', 'index' => 'exe_date', 'width' => '150', 'align' => 'left', 'search' => 'true'],
         ['name' => 'score', 'index' => 'score', 'width' => '120', 'align' => 'center', 'search' => 'true'],
-        ['name' => 'ip', 'index' => 'user_ip', 'width' => '120', 'align' => 'center', 'search' => 'true'],
+        ...($hideIp
+            ? [] : [['name' => 'ip', 'index' => 'user_ip', 'width' => '120', 'align' => 'center', 'search' => 'true']]),
         [
             'name' => 'status',
             'index' => 'revised',
@@ -820,7 +861,7 @@ if ($is_allowedToEdit || $is_tutor) {
     }';
 }
 
-$deleteUrl = api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id.'&action=delete_multiple';
+$deleteUrl = api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id.'&action=delete_multiple&exercise_sec_token='.$exerciseToken;
 $extra_params['autowidth'] = 'true';
 $extra_params['multiselect'] = true;
 $extra_params['height'] = 'auto';

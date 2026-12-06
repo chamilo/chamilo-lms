@@ -19,10 +19,10 @@ use DateTimeImmutable;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\Query;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class GradebookCertificateRepository extends ResourceRepository
 {
@@ -304,45 +304,6 @@ class GradebookCertificateRepository extends ResourceRepository
     }
 
     /**
-     * LEGACY (kept for backward-compatibility):
-     * Creates a PersonalFile under the user's personal files (old behavior).
-     *
-     * @deprecated prefer upsertCertificateResource()
-     */
-    public function generateCertificatePersonalFile(int $userId, string $fileName, string $certificateContent): ?PersonalFile
-    {
-        $em = $this->getEntityManager();
-        $userEntity = $em->getRepository(User::class)->find($userId);
-
-        $existingFile = $em->getRepository(PersonalFile::class)->findOneBy(['title' => $fileName]);
-
-        if (!$existingFile) {
-            $tempFilePath = tempnam(sys_get_temp_dir(), 'cert');
-            file_put_contents($tempFilePath, $certificateContent);
-
-            $mimeType = mime_content_type($tempFilePath);
-            $uploadedFile = new UploadedFile($tempFilePath, $fileName, $mimeType, null, true);
-
-            $personalFile = new PersonalFile();
-            $personalFile->setTitle($fileName);
-            $personalFile->setCreator($userEntity);
-            $personalFile->setParentResourceNode($userEntity->getResourceNode()->getId());
-            $personalFile->setResourceName($fileName);
-            $personalFile->setUploadFile($uploadedFile);
-            $personalFile->addUserLink($userEntity);
-
-            $em->persist($personalFile);
-            $em->flush();
-
-            @unlink($tempFilePath);
-
-            return $personalFile;
-        }
-
-        return $existingFile;
-    }
-
-    /**
      * Backward-compatible alias.
      * Some legacy code calls deleteCertificateResource(userId, catId).
      */
@@ -397,12 +358,17 @@ class GradebookCertificateRepository extends ResourceRepository
         int $offset = 0,
         int $limit = 50
     ): array {
+        // A course can be shared between access URLs: only list the certificates of the users
+        // registered on this URL, not those of the other URLs' users.
         return $this->createQueryBuilder('gc')
             ->join('gc.category', 'cat')
             ->join('cat.course', 'course')
             ->join('course.urls', 'curl')
             ->join('curl.url', 'url')
+            ->join('gc.user', 'certificateUser')
+            ->join('certificateUser.portals', 'userUrl')
             ->where('url.id = :urlId')
+            ->andWhere('userUrl.url = :urlId')
             ->setParameter('urlId', $urlId)
             ->orderBy('gc.createdAt', 'DESC')
             ->setFirstResult($offset)
@@ -449,12 +415,15 @@ class GradebookCertificateRepository extends ResourceRepository
         $qb->select('sru', 'u', 's', 'src', 'c')
             ->from(SessionRelUser::class, 'sru')
             ->join('sru.user', 'u')
+            // Like the completed list, only the users registered on this URL.
+            ->join('u.portals', 'userUrl')
             ->join('sru.session', 's')
             ->join('s.courses', 'src')
             ->join('src.course', 'c')
             ->join('c.urls', 'curl')
             ->join('curl.url', 'url')
             ->where('url.id = :urlId')
+            ->andWhere('userUrl.url = :urlId')
             ->andWhere('s.accessStartDate <= :today')
             ->andWhere('s.accessEndDate   IS NULL OR s.accessEndDate > :today')
             ->andWhere(
@@ -494,7 +463,11 @@ class GradebookCertificateRepository extends ResourceRepository
             ->join('srcu.course', 'c')
             ->join('c.urls', 'curl')
             ->join('curl.url', 'url')
+            // Like the completed list, only the users registered on this URL.
+            ->join('srcu.user', 'u')
+            ->join('u.portals', 'userUrl')
             ->where('url.id = :urlId')
+            ->andWhere('userUrl.url = :urlId')
             ->andWhere('s.accessEndDate IS NOT NULL')
             ->andWhere('s.accessEndDate < :today')
             ->andWhere(
@@ -519,5 +492,89 @@ class GradebookCertificateRepository extends ResourceRepository
         ;
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Users of an access URL who hold a certificate and match the given names.
+     *
+     * @return list<User>
+     */
+    public function findCertificateHolders(
+        int $urlId,
+        string $firstname,
+        string $lastname,
+        bool $includeUnpublished,
+        int $limit
+    ): array {
+        $qb = $this->createCertificateHoldersQueryBuilder($urlId, $includeUnpublished)
+            ->orderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.firstname', 'ASC')
+            ->setMaxResults($limit)
+        ;
+
+        if ('' !== $firstname) {
+            $qb
+                ->andWhere('LOWER(u.firstname) LIKE :firstname')
+                ->setParameter('firstname', '%'.mb_strtolower($firstname).'%')
+            ;
+        }
+
+        if ('' !== $lastname) {
+            $qb
+                ->andWhere('LOWER(u.lastname) LIKE :lastname')
+                ->setParameter('lastname', '%'.mb_strtolower($lastname).'%')
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * The user, only when they belong to the access URL and hold a certificate.
+     */
+    public function findCertificateHolder(int $userId, int $urlId, bool $includeUnpublished): ?User
+    {
+        return $this->createCertificateHoldersQueryBuilder($urlId, $includeUnpublished)
+            ->andWhere('u.id = :userId')
+            ->setParameter('userId', $userId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
+
+    /**
+     * A holder has a certificate in a root category that generates certificates.
+     * Users without one are left out, so that a search cannot enumerate the user directory.
+     */
+    private function createCertificateHoldersQueryBuilder(int $urlId, bool $includeUnpublished): QueryBuilder
+    {
+        $em = $this->getEntityManager();
+
+        $certificates = $em->createQueryBuilder()
+            ->select('gc.id')
+            ->from(GradebookCertificate::class, 'gc')
+            ->join('gc.category', 'cat')
+            ->where('gc.user = u')
+            ->andWhere('cat.parent IS NULL')
+            ->andWhere('cat.generateCertificates = true')
+        ;
+        if (!$includeUnpublished) {
+            $certificates->andWhere('gc.publish = true');
+        }
+
+        $qb = $em->createQueryBuilder();
+
+        return $qb
+            ->select('DISTINCT u')
+            ->from(User::class, 'u')
+            ->join('u.portals', 'portal')
+            ->join('portal.url', 'url')
+            ->where('url.id = :urlId')
+            ->andWhere('u.active != :softDeleted')
+            ->andWhere($qb->expr()->exists($certificates->getDQL()))
+            ->setParameter('urlId', $urlId)
+            ->setParameter('softDeleted', User::SOFT_DELETED)
+        ;
     }
 }

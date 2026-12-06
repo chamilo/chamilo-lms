@@ -1,18 +1,25 @@
 <template>
   <form>
-    <BaseInputText
-      id="event-title"
-      v-model="item.title"
-      :error-text="v$.item.title.$errors.map((error) => error.$message).join('<br>')"
-      :is-invalid="v$.item.title.$invalid"
-      :label="t('Title')"
-    />
+    <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
+      <BaseInputText
+        id="event-title"
+        v-model="item.title"
+        :error-text="v$.item.title.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.title.$error"
+        :label="t('Title')"
+      />
+
+      <BaseColorPicker
+        v-model="eventColor"
+        :label="t('Color')"
+      />
+    </div>
 
     <div class="grid gap-4 md:grid-cols-2">
       <BaseCalendar
         id="calendar-start-date"
         v-model="item.startDate"
-        :is-invalid="v$.item.startDate.$invalid"
+        :is-invalid="v$.item.startDate.$error"
         :label="t('Start date')"
         show-time
       />
@@ -20,7 +27,7 @@
       <BaseCalendar
         id="calendar-end-date"
         v-model="item.endDate"
-        :is-invalid="v$.item.endDate.$invalid"
+        :is-invalid="v$.item.endDate.$error"
         :label="t('End date')"
         show-time
       />
@@ -29,8 +36,68 @@
     <BaseTinyEditor
       v-model="item.content"
       :required="false"
+      :title="t('Description')"
       editor-id="calendar-event-content"
     />
+
+    <BaseTextArea
+      v-if="showComment"
+      id="calendar-event-comment"
+      v-model="item.comment"
+      :label="t('Comment')"
+      name="comment"
+    />
+
+    <Fieldset
+      v-if="showAttachments"
+      :legend="t('Attachments')"
+      class="mb-6"
+    >
+      <ul
+        v-if="item.attachments?.length"
+        class="mb-3 space-y-1 text-body-2"
+      >
+        <li
+          v-for="attachment in item.attachments"
+          :key="attachment.id"
+          class="flex items-center gap-2"
+        >
+          <BaseIcon
+            icon="attachment"
+            size="small"
+          />
+          <span class="break-all">{{ attachment.filename }}</span>
+          <BaseButton
+            :label="t('Delete attachment')"
+            icon="delete"
+            only-icon
+            size="small"
+            type="danger-text"
+            @click="confirmDeleteAttachment(attachment)"
+          />
+        </li>
+      </ul>
+
+      <BaseFileUploadMultiple
+        v-model="item.attachmentFiles"
+        :label="t('Add attachment')"
+        name="attachments"
+        type="success"
+      />
+
+      <!-- BaseTextArea gives its classes to the textarea, which would move it away from its label. -->
+      <div
+        v-if="item.attachmentFiles?.length"
+        class="mt-4"
+      >
+        <BaseTextArea
+          id="calendar-event-file-comment"
+          v-model="item.fileComment"
+          :label="t('File comment')"
+          name="file_comment"
+        />
+      </div>
+    </Fieldset>
 
     <BaseAdvancedSettingsButton v-if="showResourceLanguageAdvancedSettings" v-model="showAdvancedSettings">
       <ResourceLanguageSelector
@@ -38,21 +105,6 @@
         v-model="item.language"
       />
     </BaseAdvancedSettingsButton>
-
-    <div class="m-4 flex flex-col gap-2">
-      <label
-        for="color-picker"
-        class="font-semibold text-sm"
-      >
-        {{ t("Color") }}
-      </label>
-      <input
-        id="color-picker"
-        v-model="item.color"
-        class="w-14 h-10 cursor-pointer border rounded"
-        type="color"
-      />
-    </div>
 
     <BaseSelect
       v-if="showRoomField && roomOptions.length > 0"
@@ -65,6 +117,8 @@
       :option-value="'id'"
       name="room"
     />
+
+    <RoomFloorPlanPicker v-if="showRoomField" v-model="item.room" :rooms="roomOptions" />
 
     <BaseSelect
       v-if="showCareerPromotionFields && normalizedCareerOptions.length > 0"
@@ -90,6 +144,51 @@
       name="promotion"
     />
 
+    <CalendarCourseRecipients
+      v-if="showCourseRecipients"
+      v-model="item"
+    />
+
+    <template v-if="showRepeat">
+      <BaseCheckbox
+        id="calendar-event-repeat"
+        v-model="item.repeat"
+        :label="t('Repeat event')"
+        name="repeat"
+      />
+
+      <div
+        v-if="item.repeat"
+        class="grid gap-4 md:grid-cols-2"
+      >
+        <BaseSelect
+          id="calendar-event-repeat-type"
+          v-model="item.repeatType"
+          :is-invalid="v$.item.repeatType.$error"
+          :label="t('Repeat type')"
+          :options="repeatTypeOptions"
+          name="repeat_type"
+          option-label="label"
+          option-value="value"
+        />
+
+        <BaseCalendar
+          id="calendar-event-repeat-end-date"
+          v-model="item.repeatEndDate"
+          :is-invalid="v$.item.repeatEndDate.$error"
+          :label="t('Repeat end date')"
+        />
+      </div>
+    </template>
+
+    <BaseCheckbox
+      v-if="showAddAnnouncement"
+      id="calendar-event-add-announcement"
+      v-model="item.addAnnouncement"
+      :label="`${t('Add an announcement')} (${t('Send mail')})`"
+      name="add_announcement"
+    />
+
     <CalendarInvitations v-model="item" />
 
     <CalendarRemindersEditor
@@ -105,19 +204,31 @@
 import { computed, ref, watch, onMounted } from "vue"
 import { useRoute } from "vue-router"
 import { useVuelidate } from "@vuelidate/core"
-import { required } from "@vuelidate/validators"
+import { required, requiredIf } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseCalendar from "../basecomponents/BaseCalendar.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseFileUploadMultiple from "../basecomponents/BaseFileUploadMultiple.vue"
+import BaseIcon from "../basecomponents/BaseIcon.vue"
+import BaseTextArea from "../basecomponents/BaseTextArea.vue"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
+import BaseColorPicker from "../basecomponents/BaseColorPicker.vue"
+import Fieldset from "primevue/fieldset"
+import Color from "colorjs.io"
+import { useConfirmation } from "../../composables/useConfirmation"
 import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
+import CalendarCourseRecipients from "./CalendarCourseRecipients.vue"
 import CalendarInvitations from "./CalendarInvitations.vue"
 import CalendarRemindersEditor from "./CalendarRemindersEditor.vue"
 import ResourceLanguageSelector from "../resources/ResourceLanguageSelector.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import roomService from "../../services/roomService"
+import RoomFloorPlanPicker from "../room/RoomFloorPlanPicker.vue"
 import baseService from "../../services/baseService"
+import { useSecurityStore } from "../../store/securityStore"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -184,6 +295,56 @@ const showRoomField = computed(() => {
   return contextType !== "personal"
 })
 
+const securityStore = useSecurityStore()
+
+// Teachers send a course event to selected users and groups; inside a group it belongs to that group.
+const showCourseRecipients = computed(() => {
+  const contextType = getContextTypeFromRoute()
+
+  return ["course", "session"].includes(contextType) && !Number(route.query.gid ?? 0) && securityStore.isCurrentTeacher
+})
+
+// As in the legacy agenda, only course events have a comment.
+const showComment = computed(() => Number(route.query.cid ?? 0) > 0)
+
+// As in the legacy agenda, a new course event can be repeated until a given day.
+const showRepeat = computed(() => !item.value?.["@id"] && Number(route.query.cid ?? 0) > 0)
+
+const repeatTypeOptions = computed(() => [
+  { label: t("Daily"), value: "daily" },
+  { label: t("Weekly"), value: "weekly" },
+  { label: t("Monthly, by date"), value: "monthlyByDate" },
+  { label: t("Yearly"), value: "yearly" },
+])
+
+// As in the legacy agenda, teachers can also publish a new course event as an announcement.
+const showAddAnnouncement = computed(
+  () => !item.value?.["@id"] && Number(route.query.cid ?? 0) > 0 && securityStore.isCurrentTeacher,
+)
+
+// As in the legacy agenda, only course events have attachments.
+const showAttachments = computed(() => Number(route.query.cid ?? 0) > 0)
+
+const { requireConfirmation } = useConfirmation()
+
+/**
+ * Deletes a file attached to the event being edited.
+ *
+ * @param {{id: number, filename: string}} attachment
+ */
+function confirmDeleteAttachment(attachment) {
+  const eventId = String(item.value["@id"] ?? "").match(/\d+$/)?.[0]
+
+  requireConfirmation({
+    message: t("Are you sure you want to delete this item?"),
+    async accept() {
+      await baseService.delete(`/api/calendar-events/${eventId}/attachments/${attachment.id}`)
+
+      item.value.attachments = item.value.attachments.filter(({ id }) => id !== attachment.id)
+    },
+  })
+}
+
 const showCareerPromotionFields = computed(() => {
   return props.isGlobal && props.allowCareerPromotionFields
 })
@@ -229,10 +390,30 @@ const rules = computed(() => ({
     color: {
       required,
     },
+    repeatType: {
+      required: requiredIf(() => showRepeat.value && item.value?.repeat),
+    },
+    repeatEndDate: {
+      required: requiredIf(() => showRepeat.value && item.value?.repeat),
+    },
   },
 }))
 
 const v$ = useVuelidate(rules, { item })
+
+// The event keeps its color as a hex string; BaseColorPicker works with a Color object.
+const eventColor = computed({
+  get: () => {
+    try {
+      return new Color(item.value?.color || "#4682B4")
+    } catch {
+      return new Color("#4682B4")
+    }
+  },
+  set: (color) => {
+    item.value.color = color.to("srgb").toString({ format: "hex", collapse: false })
+  },
+})
 
 defineExpose({
   v$,
@@ -439,7 +620,7 @@ onMounted(async () => {
           const branch = r.branch
           const branchTitle = branch && typeof branch === "object" ? branch.title : null
           const label = branchTitle ? `${branchTitle} - ${r.title}` : r.title
-          return { name: label, id: r["@id"] }
+          return { name: label, id: r["@id"], branch: r.branch, roomMap: r.roomMap }
         })
       }
     } catch (e) {
@@ -452,6 +633,14 @@ watch(
   () => item.value,
   () => {
     ensureValidColor()
+
+    if (showRepeat.value && undefined === item.value.repeat) {
+      item.value.repeat = false
+    }
+
+    if (showAttachments.value && !Array.isArray(item.value.attachmentFiles)) {
+      item.value.attachmentFiles = []
+    }
   },
   { immediate: true },
 )

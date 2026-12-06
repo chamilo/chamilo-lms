@@ -130,6 +130,22 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
                 }
             }
 
+            if ('folder' === $publication->getFiletype()) {
+                if (\array_key_exists('allowMultipleFiles', $payload)) {
+                    if (!\is_bool($payload['allowMultipleFiles'])) {
+                        throw new BadRequestHttpException('Invalid multiple file setting.');
+                    }
+                    $assignment->setAllowMultipleFiles($payload['allowMultipleFiles']);
+                }
+                if (\array_key_exists('maxSubmissions', $payload)) {
+                    $limit = $payload['maxSubmissions'];
+                    if (!\is_int($limit) || $limit < 0 || $limit > 1000) {
+                        throw new BadRequestHttpException('The submission limit must be between 0 and 1000.');
+                    }
+                    $assignment->setMaxSubmissions($limit);
+                }
+            }
+
             $this->applyGroupAssignmentConfig($publication, $course, $session, $requestGroup, $payload);
             $this->applyResourceLanguage($publication, $payload);
 

@@ -190,8 +190,6 @@ define('TABLE_LP_ITEM_VIEW', 'lp_item_view');
 define('TABLE_LP_IV_INTERACTION', 'lp_iv_interaction'); // IV = Item View
 define('TABLE_LP_IV_OBJECTIVE', 'lp_iv_objective'); // IV = Item View
 define('TABLE_LP_CATEGORY', 'lp_category');
-define('TABLE_LP_REL_USERGROUP', 'lp_rel_usergroup');
-define('TABLE_LP_CATEGORY_REL_USERGROUP', 'lp_category_rel_usergroup');
 
 // Course settings table
 define('TABLE_COURSE_SETTING', 'course_setting');
@@ -291,7 +289,7 @@ define('TABLE_TICKET_TICKET', 'ticket_ticket');
 define('TABLE_TICKET_CATEGORY_REL_USER', 'ticket_category_rel_user');
 define('TABLE_TICKET_MESSAGE_ATTACHMENTS', 'ticket_message_attachments');
 
-define('TABLE_BRANCH', 'branch_sync');
+define('TABLE_BRANCH', 'branch');
 define('TABLE_BRANCH_TRANSACTION', 'branch_transaction');
 define('TABLE_BRANCH_TRANSACTION_STATUS', 'branch_transaction_status');
 

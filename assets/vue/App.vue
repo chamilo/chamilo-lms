@@ -25,6 +25,9 @@
 
     <!-- Do not show docked chat in embedded contexts (iframes/pickers/dialogs) -->
     <DockedChat v-if="showGlobalChat" />
+
+    <!-- Also in the learning path player; not in embedded contexts, which would duplicate it -->
+    <CourseTimeSpentClock v-if="showTimeSpentClock" />
   </component>
 
   <!-- Toasts -->
@@ -94,6 +97,7 @@ import { setLocale } from "./i18n"
 import { useUxStore } from "./store/uxStore"
 import PluginRegion from "./components/layout/PluginRegion.vue"
 import { useCidReqStore } from "./store/cidReq"
+import { getLpExerciseFrameContext } from "./utils/lpExerciseEmbedding"
 
 const cidReqStore = useCidReqStore()
 const uxStore = useUxStore()
@@ -462,7 +466,20 @@ onMounted(async () => {
     configurable: true,
   })
 
-  await securityStore.checkSession()
+  const isLpRuntimeBoot = /^\/resources\/lp\/\d+\/\d+\/runtime$/.test(window.location.pathname)
+  if (isLpRuntimeBoot || getLpExerciseFrameContext(window.location.href, window)) {
+    // The protected LP and exercise routes perform their own server session check.
+    // Wait for the guard rather than checking again without the course context.
+    await router.isReady().catch(() => undefined)
+    if (
+      router.currentRoute.value.name !== "LpRuntime" &&
+      !getLpExerciseFrameContext(router.currentRoute.value.fullPath, window)
+    ) {
+      await securityStore.checkSession()
+    }
+  } else {
+    await securityStore.checkSession()
+  }
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
@@ -477,6 +494,7 @@ onMounted(async () => {
 })
 
 const DockedChat = defineAsyncComponent(() => import("./components/chat/DockedChat.vue"))
+const CourseTimeSpentClock = defineAsyncComponent(() => import("./components/course/CourseTimeSpentClock.vue"))
 const allowGlobalChat = computed(() => {
   if (platformConfigurationStore.isLoading) {
     return false
@@ -489,6 +507,8 @@ const showGlobalChat = computed(() => {
   // Do not render global chat when the app is embedded (iframe/dialog/picker).
   return securityStore.isAuthenticated && allowGlobalChat.value && !isEmbeddedContext.value && !hideGlobalUi.value
 })
+
+const showTimeSpentClock = computed(() => securityStore.isAuthenticated && !isEmbeddedContext.value)
 
 /**
  * Whether a denied request was for the page being displayed, as opposed to a

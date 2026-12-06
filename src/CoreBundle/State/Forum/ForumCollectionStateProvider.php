@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
@@ -46,6 +47,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
         private readonly SettingsManager $settingsManager,
         private readonly CidReqHelper $cidReqHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
     ) {}
 
     /**
@@ -84,9 +86,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
     {
         $this->assertForumMemberAccess($this->security, 'You are not allowed to access forums.');
 
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
         $parentNode = $this->getParentNode($this->entityManager, $request);
         $showHidden = $this->isAllowedToEditHelper->check(coach: true);
         $user = $this->getCurrentUser();
@@ -342,6 +342,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
             'approvalDirectPost' => $forum->getApprovalDirectPost(),
             'allowAttachments' => $forum->getAllowAttachments(),
             'allowNewThreads' => $forum->getAllowNewThreads(),
+            'questionAnswer' => $forum->isQuestionAnswer(),
             'defaultView' => $forum->getDefaultView(),
             'startTime' => $this->formatDate($forum->getStartTime()),
             'endTime' => $this->formatDate($forum->getEndTime()),

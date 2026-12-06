@@ -40,13 +40,39 @@ switch ($action) {
         $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
-        $user_info = api_get_user_info($_REQUEST['user_id']);
+        $userId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
+        $user_info = api_get_user_info($userId);
         $isAnonymous = api_is_anonymous();
+        $currentUserId = api_get_user_id();
         // Close the session as we don't need it any further
         session_write_close();
 
-        if ($isAnonymous && $courseId) {
-            if ('false' === api_get_setting('catalog.course_catalog_published')) {
+        if (empty($user_info)) {
+            break;
+        }
+
+        // Unprivileged users may only see the users related to them, as in GET /api/users
+        if (!$isAnonymous) {
+            $authorizationChecker = Container::getAuthorizationChecker();
+            $isPrivileged = $authorizationChecker->isGranted('ROLE_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_SUPER_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_GLOBAL_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_TEACHER')
+                || $authorizationChecker->isGranted('ROLE_SESSION_MANAGER');
+            $allowSendToAll = 'true' === api_get_setting('message.allow_send_message_to_all_platform_users')
+                && 1 === (int) $user_info['active'];
+
+            if (!$isPrivileged
+                && !$allowSendToAll
+                && !Container::getUserRepository()->isRelatedUser($currentUserId, $userId)
+            ) {
+                break;
+            }
+        }
+
+        // Anonymous visitors may only see the teachers (or session coaches) of a course published in the catalog
+        if ($isAnonymous) {
+            if (empty($courseId) || 'false' === api_get_setting('catalog.course_catalog_published')) {
                 break;
             }
 
@@ -55,11 +81,24 @@ switch ($action) {
             if (in_array($courseId, $coursesNotInCatalog)) {
                 break;
             }
+
+            $isCourseTeacher = CourseManager::isCourseTeacher($userId, $courseId);
+
+            if (!$isCourseTeacher && $sessionId) {
+                $coachIds = array_column(CourseManager::get_coachs_from_course($sessionId, $courseId), 'user_id');
+                $isCourseTeacher = in_array($userId, array_map('intval', $coachIds), true);
+            }
+
+            if (!$isCourseTeacher) {
+                break;
+            }
         }
+        $completeName = api_htmlentities((string) $user_info['complete_name'], ENT_QUOTES);
+
         echo '<div class="row">';
         echo '<div class="col-sm-5">';
         echo '<div class="thumbnail">';
-        echo Display::img($user_info['avatar'], $user_info['complete_name']);
+        echo Display::img($user_info['avatar'], $completeName);
         echo '</div>';
         echo '</div>';
 
@@ -69,11 +108,11 @@ switch ($action) {
             $user_info['mail'] = ' ';
         }
 
-        $userData = '<h3>'.$user_info['complete_name'].'</h3>'
+        $userData = '<h3>'.$completeName.'</h3>'
             .PHP_EOL
-            .$user_info['mail']
+            .api_htmlentities((string) $user_info['mail'], ENT_QUOTES)
             .PHP_EOL
-            .$user_info['official_code'];
+            .api_htmlentities((string) $user_info['official_code'], ENT_QUOTES);
 
         if ($isAnonymous) {
             if (COURSEMANAGER === (int) $user_info['status']) {
@@ -306,7 +345,9 @@ switch ($action) {
         $users = Container::getUserRepository()->findByRoleList(
             $roleList,
             $_REQUEST['q'],
-            $urlId
+            $urlId,
+            false,
+            100
         );
 
         if (!$users) {
@@ -342,7 +383,9 @@ switch ($action) {
         $users = Container::getUserRepository()->findByRoleList(
             $roleList,
             $_REQUEST['q'],
-            $urlId
+            $urlId,
+            false,
+            100
         );
 
         if (!$users) {

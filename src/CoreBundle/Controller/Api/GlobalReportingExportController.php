@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContextResolver;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingSectionQueryService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -55,8 +56,12 @@ final readonly class GlobalReportingExportController
             $exportData = $this->createAdminCourseExportData($data);
         } elseif ('admin-users' === $section) {
             $exportData = $this->createAdminUserExportData($data);
+        } elseif ('learner-detail' === $section && '1' === (string) $request->query->get('timeReport', '')) {
+            $exportData = ['columns' => $data['columns'], 'items' => $data['items']];
         } elseif ('learner-detail' === $section && (int) $request->query->get('courseId', '0') > 0) {
             $exportData = $this->createLearnerCourseExportData($data);
+        } elseif ('learner-detail' === $section) {
+            $exportData = $this->createLearnerExportData($data);
         } else {
             $columns = array_values(array_filter(
                 $data['columns'],
@@ -182,6 +187,35 @@ final readonly class GlobalReportingExportController
     }
 
     /**
+     * Each subscription's courses followed by its total row, as the legacy learner page exported them.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>}
+     */
+    private function createLearnerExportData(array $data): array
+    {
+        $items = \is_array($data['items'] ?? null) ? $data['items'] : [];
+        $rows = [];
+        foreach ($data['meta']['subscriptions'] ?? [] as $subscription) {
+            foreach ($items as $item) {
+                if ((int) $item['sessionId'] === (int) $subscription['sessionId']) {
+                    $rows[] = $item;
+                }
+            }
+            $rows[] = ['sessionTitle' => 'Total'] + $subscription['totals'];
+        }
+
+        return [
+            'columns' => array_values(array_filter(
+                $data['columns'],
+                static fn (array $column): bool => 'course-reporting-detail' !== ($column['type'] ?? ''),
+            )),
+            'items' => $rows,
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $data
      *
      * @return array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>}
@@ -280,7 +314,7 @@ final readonly class GlobalReportingExportController
 
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, CsvFormulaEscaper::escapeRow(array_map(
-                static fn (array $column): string => (string) ($column['label'] ?? $column['key'] ?? ''),
+                $this->columnHeader(...),
                 $data['columns'],
             )));
 
@@ -309,7 +343,7 @@ final readonly class GlobalReportingExportController
         $sheet = $spreadsheet->getActiveSheet();
         $columnIndex = 1;
         foreach ($data['columns'] as $column) {
-            $sheet->setCellValue([$columnIndex, 1], (string) ($column['label'] ?? $column['key'] ?? ''));
+            $sheet->setCellValue([$columnIndex, 1], $this->columnHeader($column));
             ++$columnIndex;
         }
 
@@ -356,7 +390,7 @@ final readonly class GlobalReportingExportController
             $type = (string) ($column['type'] ?? '');
             $value = $this->formatValue($item[$key] ?? '', $type);
             if (!\is_int($value) && !\is_float($value)) {
-                $value = $this->neutralizeSpreadsheetFormula((string) $value);
+                $value = SpreadsheetFormulaEscaper::escapeCell((string) $value);
             }
             $row[] = $value;
         }
@@ -395,12 +429,14 @@ final readonly class GlobalReportingExportController
         return strip_tags((string) $value);
     }
 
-    private function neutralizeSpreadsheetFormula(string $value): string
+    /**
+     * @param array<string, mixed> $column
+     */
+    private function columnHeader(array $column): string
     {
-        if ('' !== $value && \in_array($value[0], ['=', '+', '-', '@'], true)) {
-            return "'".$value;
-        }
+        $label = (string) ($column['label'] ?? $column['key'] ?? '');
+        $prefix = (string) ($column['prefix'] ?? '');
 
-        return $value;
+        return '' === $prefix ? $label : $prefix.' ('.$label.')';
     }
 }

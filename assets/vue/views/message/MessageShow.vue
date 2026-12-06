@@ -16,7 +16,7 @@
         :label="t('Back')"
         icon="back"
         only-icon
-        type="black"
+        type="tertiary-alternative-text"
         @click="goBackToList"
       />
 
@@ -25,7 +25,7 @@
         :label="t('Reply to this message')"
         icon="reply"
         only-icon
-        type="black"
+        type="tertiary-alternative"
         @click="reply"
       />
 
@@ -34,7 +34,7 @@
         :label="t('Reply to all')"
         icon="reply-all"
         only-icon
-        type="black"
+        type="tertiary-alternative"
         @click="replyAll"
       />
 
@@ -42,7 +42,7 @@
         :label="t('Add to calendar')"
         icon="calendar-plus"
         only-icon
-        type="black"
+        type="tertiary-alternative"
         @click="createEvent"
       />
 
@@ -50,7 +50,7 @@
         :label="t('Delete')"
         icon="delete"
         only-icon
-        type="black"
+        type="tertiary-alternative"
         @click="confirmDelete"
       />
     </SectionHeader>
@@ -114,6 +114,7 @@
     <p v-text="abbreviatedDatetime(item.sendDate)" />
 
     <div
+      ref="messageBody"
       class="tiny-content"
       dir="auto"
       v-html="sanitizeHtml(item.content)"
@@ -142,7 +143,7 @@
               :label="attachment.resourceNode.firstResourceFile.originalName"
               :to-url="attachment.downloadUrl"
               icon="attachment"
-              type="black"
+              type="tertiary-alternative"
             />
           </li>
         </ul>
@@ -155,7 +156,7 @@
 <script setup>
 import { useStore } from "vuex"
 import Loading from "../../components/Loading.vue"
-import { computed, ref } from "vue"
+import { computed, nextTick, ref, watch } from "vue"
 import isEmpty from "lodash/isEmpty"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -176,6 +177,7 @@ import { useNotification } from "../../composables/notification"
 import { useMessageReceiverFormatter } from "../../composables/message/messageFormatter"
 import { MESSAGE_TYPE_INBOX } from "../../constants/entity/message"
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
+import { renderMessageFunctionGraphs } from "../../utils/messageFunctionGraph"
 
 const { requireConfirmation } = useConfirmation()
 const { t } = useI18n()
@@ -199,6 +201,15 @@ if (isEmpty(id)) {
 const isLoading = computed(() => store.state.message.isLoading)
 
 const item = ref(null)
+
+const messageBody = ref(null)
+watch(
+  () => item.value?.content,
+  async () => {
+    await nextTick()
+    renderMessageFunctionGraphs(messageBody.value)
+  },
+)
 const myReceiver = ref(null)
 const notification = useNotification()
 
@@ -254,12 +265,10 @@ function findMyReceiver(message, receiverType) {
   })
 }
 
-async function deleteMessage(message) {
+async function deleteMessage() {
   try {
-    const myReceiver = findMyReceiver(message)
-
-    if (myReceiver) {
-      await store.dispatch("messagereluser/del", myReceiver)
+    if (myReceiver.value) {
+      await store.dispatch("messagereluser/del", myReceiver.value)
 
       notification.showSuccessNotification(t("Message deleted"))
     }
@@ -275,7 +284,7 @@ function confirmDelete() {
   requireConfirmation({
     message: t(`Are you sure you want to delete {0}?`, [item.value.title]),
     accept: async () => {
-      await deleteMessage(item.value)
+      await deleteMessage()
     },
   })
 }

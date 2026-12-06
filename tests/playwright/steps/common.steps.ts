@@ -1,6 +1,7 @@
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
-import { expect, Page, Response, test } from "@playwright/test"
+import { expect, Page, Response, Route, test } from "@playwright/test"
 import { createBdd, DataTable } from "playwright-bdd"
 
 const { Given, When, Then, BeforeAll, AfterAll, Before } = createBdd()
@@ -665,7 +666,9 @@ async function loginAs(page: Page, username: string, password: string = username
 }
 
 Given("I am a platform administrator", async ({ page }) => {
-  await loginAs(page, "admin")
+  const username = process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin"
+  const password = process.env.PLAYWRIGHT_ADMIN_PASSWORD || username
+  await loginAs(page, username, password)
 })
 
 Given("I am a teacher", async ({ page }) => {
@@ -1520,6 +1523,22 @@ Then("I fill in the active tinymce editor with {string}", async ({ page }, value
   }, value)
 })
 
+// Reads back what a page pre-filled in its only open editor (e.g. the exercise correction
+// page's notification message), as text so the assertion does not depend on the markup.
+Then("the active tinymce editor should contain {string}", async ({ page }, value: string) => {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const editor = (window as any).tinymce?.activeEditor
+
+          return editor ? String(editor.getContent({ format: "text" })) : ""
+        }),
+      { timeout: TINYMCE_MOUNT_TIMEOUT },
+    )
+    .toContain(value)
+})
+
 // Mink's "I check ..." checks a checkbox, same id -> name -> label resolution.
 Then("I check {string}", async ({ page }, field: string) => {
   await (await resolveField(page, field)).check()
@@ -1965,10 +1984,32 @@ function registerSettingsGuard(tag: string, pages: { path: string; field: string
         // its page is exactly the one we want to skip-and-warn rather than
         // retry four more times.
         await page.goto(path, { timeout: 10_000, waitUntil: "domcontentloaded" })
-        await page.locator(`#${field}`).selectOption(
-          values.map((value) => ({ value })),
-          { timeout: 5_000 },
-        )
+        const select = page.locator(`#${field}`)
+        if ("@settings-fontResize" === tag) {
+          await select.evaluate(
+            (element, restoredValues) => {
+              if (!(element instanceof HTMLSelectElement)) {
+                throw new Error("Expected a native settings select element.")
+              }
+              if (
+                1 !== restoredValues.length ||
+                !Array.from(element.options).some((option) => option.value === restoredValues[0])
+              ) {
+                throw new Error("The original accessibility setting is no longer available.")
+              }
+              element.value = restoredValues[0]
+              element.dispatchEvent(new Event("input", { bubbles: true }))
+              element.dispatchEvent(new Event("change", { bubbles: true }))
+            },
+            values,
+            { timeout: 5_000 },
+          )
+        } else {
+          await select.selectOption(
+            values.map((value) => ({ value })),
+            { timeout: 5_000 },
+          )
+        }
         // "Save settings" (not "Save"): matches the literal button text on
         // every /admin/settings/* page confirmed live (both the
         // search_settings?keyword=... pages and category pages like
@@ -2004,6 +2045,14 @@ function registerSettingsGuard(tag: string, pages: { path: string; field: string
   })
 }
 
+// Preserve the existing platform value after accessibility font-resize tests.
+registerSettingsGuard("@settings-fontResize", [
+  {
+    path: "/admin/settings/search_settings?keyword=accessibility_font_resize",
+    field: "form_accessibility_font_resize",
+  },
+])
+
 registerSettingsGuard("@settings", [
   { path: "/admin/settings/search_settings?keyword=changeable_options", field: "form_changeable_options" },
   { path: "/admin/settings/search_settings?keyword=allow_registration", field: "form_allow_registration" },
@@ -2023,6 +2072,13 @@ registerSettingsGuard("@settings-createUser", [
 // toggle this between No and Yes to test the settings-toggle UI itself
 // (the setting has no actual effect on session display in the current Vue
 // frontend — see that file's own header comment).
+registerSettingsGuard("@settings-relativeSessionAnnouncement", [
+  {
+    path: "/admin/settings/search_settings?keyword=allow_scheduled_announcements",
+    field: "form_allow_scheduled_announcements",
+  },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
@@ -2062,6 +2118,22 @@ registerSettingsGuard("@settings-toolGlossary", [
 registerSettingsGuard("@settings-translateHtml", [
   { path: "/admin/settings/editor", field: "form_translate_html" },
   { path: "/admin/settings/language", field: "form_platform_language" },
+])
+
+// toolExerciseResultsPageConfiguration.feature turns this off then on, to check that the
+// test form only shows the results page options when they can be saved.
+registerSettingsGuard("@settings-exerciseResultsPage", [
+  { path: "/admin/settings/exercise", field: "form_allow_quiz_results_page_config" },
+])
+
+// GeoGebra uses both existing HTML authoring switches. Restore them after its tests.
+registerSettingsGuard("@settings-geogebra", [
+  { path: "/admin/settings/editor", field: "form_enabled_insertHtml" },
+  { path: "/admin/settings/editor", field: "form_enable_iframe_inclusion" },
+])
+
+registerSettingsGuard("@settings-finalExamAccessRule", [
+  { path: "/admin/settings/exercise", field: "form_allow_final_exam_access_rule" },
 ])
 
 // Same snapshot-before/restore-after intent as registerSettingsGuard() above,
@@ -2259,8 +2331,11 @@ async function loginAsAdminOnFreshPage(browser: import("@playwright/test").Brows
   await page.goto("/login")
   // ":visible" — see loginAs()'s own comment: some installs render a hidden
   // duplicate login form (portal-style homepage) sharing the same ids.
-  await page.locator("#login:visible").fill("admin", { timeout: 10_000 })
-  await page.locator("#password:visible").fill("admin", { timeout: 10_000 })
+  const username = process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin"
+  const password = process.env.PLAYWRIGHT_ADMIN_PASSWORD || username
+
+  await page.locator("#login:visible").fill(username, { timeout: 10_000 })
+  await page.locator("#password:visible").fill(password, { timeout: 10_000 })
   const signIn = page.locator("form.login-section__form button[type='submit']:visible")
   if (await signIn.isVisible().catch(() => false)) {
     await signIn.click({ timeout: 15_000 }).catch(() => {})
@@ -2942,6 +3017,22 @@ Then("I click the {string} icon in the row for {string}", async ({ page }, selec
   await page.locator("tr", { hasText: rowText }).locator(selector).first().click()
 })
 
+// Not ported — new, for toolExerciseAccessConditions.feature: a new test is visible or hidden
+// depending on the platform's default visibility on creation, so "make it visible" only clicks
+// Activate when the test is hidden.
+Then(
+  "I click the {string} icon in the row for {string} if it is visible",
+  async ({ page }, selector: string, rowText: string) => {
+    const icon = page
+      .locator("tr")
+      .filter({ has: page.getByText(rowText, { exact: true }) })
+      .locator(selector)
+    if (await isSoonVisible(icon, 5000)) {
+      await icon.first().click()
+    }
+  },
+)
+
 // Not ported — new, for toolExerciseQti2Import.feature (#1377): checks that a value sits on the
 // same <tr> as a label, e.g. that the imported matching item "France" is associated with "Paris"
 // in the question preview table. A page-wide "I should see" can't tell that apart from the list
@@ -2949,6 +3040,54 @@ Then("I click the {string} icon in the row for {string}", async ({ page }, selec
 Then("the row for {string} should contain {string}", async ({ page }, rowText: string, expected: string) => {
   const row = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) })
   await expect(row.first()).toContainText(expected)
+})
+
+// Not ported — new, for toolExerciseListExamMode.feature: checks that a value is absent from the
+// row of one item while other rows of the same page may legitimately show it (the exercise list
+// shows "Latest attempt : 100 %" for a normal test next to the exam mode test that must not).
+// The row must be visible first, or a missing row would make the check pass for nothing.
+Then("the row for {string} should not contain {string}", async ({ page }, rowText: string, unexpected: string) => {
+  const row = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) })
+  await expect(row.first()).toBeVisible()
+  await expect(row.first()).not.toContainText(unexpected)
+})
+
+// Not ported — new, for toolExerciseHideQuestionType.feature: the exercise player and the result page
+// write "Question 1 · Unique answer" above each question, and the middle dot separates the number from
+// the question type in every language. The label of the type itself depends on the learner's language
+// (acostea is fr_69 on some dev instances, so "Unique answer" reads "Question à réponse unique"), so
+// the dot is what tells whether the type is shown. The label must be visible first, or a missing
+// question would make the negative check pass for nothing.
+async function exerciseQuestionLabel(page: Page, position: number) {
+  const label = page.locator(".exercise-question-label").nth(position - 1)
+  await expect(label).toBeVisible({ timeout: 30000 })
+
+  return label
+}
+
+Then("the label of question {int} should show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).toContainText("·")
+})
+
+Then("the label of question {int} should not show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
+})
+
+// Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
+// enough, the server must refuse the attempt too, or the learner reaches the test by opening the
+// /player URL. Called from an exercise overview page (/resources/exercise/{node}/{id}/overview?cid=..),
+// it asks the runtime API to start an attempt in that same context, with the browser's session. The
+// Origin header is what CsrfProtectionListener checks on a POST.
+Then("starting the exercise of this page should be refused with {string}", async ({ page }, message: string) => {
+  const url = new URL(page.url())
+  const match = url.pathname.match(/\/resources\/exercise\/\d+\/(\d+)\/overview/)
+  expect(match, `not an exercise overview page: ${url.pathname}`).toBeTruthy()
+  const response = await page.request.post(`/api/exercise/runtime/${match![1]}/attempt${url.search}`, {
+    data: {},
+    headers: { Accept: "application/json", Origin: url.origin },
+  })
+  expect(response.status()).toBe(403)
+  expect(await response.text()).toContain(message)
 })
 
 // Not ported — new, for toolExerciseQti2Import.feature (#1377): saves the file behind a link
@@ -3237,6 +3376,13 @@ Then("I delete the learning path I just created", async ({ page }) => {
 // same either way.
 Then("I delete the document {string} if present", async ({ page }, rowText: string) => {
   const row = page.locator("tr", { hasText: rowText })
+  // The Documents table is filled by an async request that lands after "the page is loaded": a bare count() right away
+  // read zero rows, skipped the delete and left the document behind on every run. Give the row a bounded time to
+  // show up before deciding it is absent (an absent row then costs this wait, nothing more).
+  await row
+    .first()
+    .waitFor({ state: "visible", timeout: 10_000 })
+    .catch(() => {})
   if ((await row.count()) === 0) {
     return
   }
@@ -3525,55 +3671,50 @@ Given("I have a friend named {string}", async ({ page }, friendUsername: string)
   if (!adminId) {
     throw new Error("Could not resolve the admin user's id")
   }
-  await page.goto(
-    `/main/inc/ajax/message.ajax.php?a=send_invitation&user_id=${encodeURIComponent(friendId)}&content=${encodeURIComponent("Add me")}`,
-  )
-  // An explicit /logout before switching to friendUsername is needed for the
-  // same reason noted above — this page already carries the admin cookie
-  // from the Gherkin's preceding "Given I am a platform administrator".
+  // SocialController::user() only accepts "add_friend" for an invitation that is pending, and only lets
+  // the invitee accept it. The invitation itself has to come from the friend: an admin or teacher inviting
+  // a student is refused unless social.social_make_teachers_friend_all is on. So the friend invites admin
+  // and admin accepts. In-page fetch (not page.request.post): CsrfProtectionListener needs the
+  // Origin/Referer/Sec-Fetch-Site of a same-origin browser request.
+  const userAction = (targetUserId: number, action: string) =>
+    page.evaluate(
+      async ({ targetUserId, action }) => {
+        const response = await fetch("/social-network/user-action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            targetUserId,
+            action,
+            subject: "Add me",
+            content: "Add me",
+            is_my_friend: true,
+          }),
+        })
+        return { status: response.status, body: await response.text() }
+      },
+      { targetUserId, action },
+    )
+  const assertSuccess = (result: { status: number; body: string }, action: string) => {
+    if (result.status >= 400 || !result.body.includes("success")) {
+      throw new Error(`${action} failed with ${result.status}: ${result.body}`)
+    }
+  }
+
+  // An explicit /logout before switching user is needed: this page already carries the admin cookie.
   await page.goto("/logout")
   await loginAs(page, friendUsername)
-  // Ported from FeatureContext, this originally called
-  // social.ajax.php?a=add_friend — but that action doesn't exist in
-  // social.ajax.php at all (confirmed via a full-repo grep: no case handles
-  // it, nothing else in the codebase calls it either — it silently falls
-  // through to social.ajax.php's own `default:` case and no-ops, always
-  // returning 200 without ever creating a friend relation). The real,
-  // currently-working implementation is SocialController::user()'s
-  // 'add_friend' case (the same modern /social-network/user-action endpoint
-  // the Vue "Add friend" UI itself posts to) — uses page.request.post() (not
-  // page.goto(), since this needs a JSON body) so friendUsername's own
-  // session cookie is used, matching "the target user's own session
-  // accepts it".
-  //
-  // Real CI failure (socialGroup.feature "Invite a friend to group"): the
-  // first version of this post used Playwright's default form encoding
-  // (`data: { ... }` without a JSON Content-Type). SocialController::user()
-  // reads json_decode($request->getContent()), so the body never parsed,
-  // add_friend never ran, and group_invitation.php rendered "You already
-  // invite all your contacts" with an empty dual-list (admin had leftover
-  // non-friend relations from other fixtures, but fbaggins was not among
-  // them). The Vue UI itself sends application/json; match that, and fail
-  // loud if the endpoint doesn't accept the friendship.
-  // Use in-page fetch (not page.request.post): CsrfProtectionListener
-  // requires Origin/Referer/Sec-Fetch-Site from a same-origin browser
-  // request. Playwright's APIRequestContext does not send those, so the
-  // first version of this post returned 200/4xx without creating the
-  // user_rel_user row — group_invitation.php then showed "You already
-  // invite all your contacts" with an empty dual-list.
-  const addFriendResult = await page.evaluate(async (targetUserId: number) => {
-    const response = await fetch("/social-network/user-action", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ targetUserId, action: "add_friend", is_my_friend: true }),
-    })
-    return { status: response.status, body: await response.text() }
-  }, Number(adminId))
-  if (addFriendResult.status >= 400 || !addFriendResult.body.includes("success")) {
-    throw new Error(`add_friend failed with ${addFriendResult.status}: ${addFriendResult.body}`)
+  const invitation = await userAction(Number(adminId), "send_invitation")
+  // The suite does not delete the friendship afterwards, so on a database that already ran this step the
+  // two are friends (or invited) already: nothing is left to do, and that is what the step promises.
+  const alreadyRelated = invitation.body.includes("already exists")
+  if (!alreadyRelated) {
+    assertSuccess(invitation, "send_invitation")
   }
   await page.goto("/logout")
   await loginAs(page, "admin")
+  if (!alreadyRelated) {
+    assertSuccess(await userAction(Number(friendId), "add_friend"), "add_friend")
+  }
 })
 
 // Not ported — new, for specialCase2TutorWorkflow.feature's "assign a learner
@@ -3656,16 +3797,86 @@ When(
 // ATTENDANCE_ID.
 let lastResolvedUserId: string | null = null
 
-When("I resolve the user id for {string}", async ({ page }, username: string) => {
+// find_users only returns every user to an administrator (or when the platform allows sending messages to all users):
+// anyone else finds their friends only. A tutor looking up a learner would therefore find nobody, so an id resolved once
+// (while an administrator is logged in) is remembered by username and reused by every later lookup of that username.
+// Playwright starts a new worker process after a failed test, which loses module state: the ids are therefore also
+// persisted in a small JSON file, used only as a fallback when find_users returns nothing.
+const resolvedUserIdsFile = path.join(os.tmpdir(), "chamilo-playwright-resolved-user-ids.json")
+const resolvedUserIds = new Map<string, string>()
+
+function readPersistedUserIds(): Record<string, string> {
+  try {
+    return JSON.parse(fs.readFileSync(resolvedUserIdsFile, "utf8"))
+  } catch {
+    return {}
+  }
+}
+
+function persistUserId(username: string, id: string): void {
+  try {
+    fs.writeFileSync(resolvedUserIdsFile, JSON.stringify({ ...readPersistedUserIds(), [username]: id }))
+  } catch {
+    // best effort: the in-memory cache still works
+  }
+}
+
+async function findUserIdByUsername(page: Page, username: string): Promise<string> {
+  const cached = resolvedUserIds.get(username)
+  if (cached) {
+    return cached
+  }
   const response = await page.request.get(
     `/main/inc/ajax/message.ajax.php?a=find_users&q=${encodeURIComponent(username)}&page_limit=10`,
   )
   const { items } = await response.json()
   const id = items?.[0]?.id
   if (!id) {
-    throw new Error(`find_users returned no match for username "${username}"`)
+    const persisted = readPersistedUserIds()[username]
+    if (persisted) {
+      resolvedUserIds.set(username, persisted)
+
+      return persisted
+    }
+    throw new Error(
+      `find_users returned no match for username "${username}" (it only lists friends to a non-administrator: ` +
+        "resolve the id while an administrator is logged in)",
+    )
   }
-  lastResolvedUserId = String(id)
+  resolvedUserIds.set(username, String(id))
+  persistUserId(username, String(id))
+
+  return String(id)
+}
+
+When(
+  "I open compose with repeated recipients {string} and {string}",
+  async ({ page }, first: string, second: string) => {
+    const firstId = await findUserIdByUsername(page, first)
+    const secondId = await findUserIdByUsername(page, second)
+    const names = await page.evaluate(
+      async (ids) => {
+        return Promise.all(
+          ids.map(async (id) => {
+            const response = await fetch(`/api/users/${id}`, { headers: { Accept: "application/ld+json" } })
+            if (!response.ok) throw new Error(`Unable to load user ${id}`)
+            const user = await response.json()
+            return user.fullName || user.username
+          }),
+        )
+      },
+      [firstId, secondId],
+    )
+    await gotoReliably(page, `/resources/messages/new?send_to_users=${firstId},${secondId},${firstId}`)
+    const recipients = page.locator(".field").filter({ has: page.locator("#to") })
+    for (const name of names) {
+      await expect(recipients.getByText(name, { exact: true })).toHaveCount(1)
+    }
+  },
+)
+
+When("I resolve the user id for {string}", async ({ page }, username: string) => {
+  lastResolvedUserId = await findUserIdByUsername(page, username)
 })
 
 Given("I am on {string} with the resolved user id", async ({ page }, pathTemplate: string) => {
@@ -3717,14 +3928,7 @@ When("I trigger the download at {string} with the resolved user id", async ({ pa
 When(
   "I subscribe the learner {string} to the first {int} available sessions",
   async ({ page }, learnerUsername: string, count: number) => {
-    const searchResponse = await page.request.get(
-      `/main/inc/ajax/message.ajax.php?a=find_users&q=${encodeURIComponent(learnerUsername)}&page_limit=10`,
-    )
-    const { items } = await searchResponse.json()
-    const learnerId = items?.[0]?.id
-    if (!learnerId) {
-      throw new Error(`find_users returned no match for username "${learnerUsername}"`)
-    }
+    const learnerId = await findUserIdByUsername(page, learnerUsername)
     await gotoReliably(page, `/main/search/load_search.php?user_id=${learnerId}&save=&_qf__load=`)
     await page.waitForLoadState("networkidle")
     const hrefs = await page.evaluate(() =>
@@ -4078,6 +4282,19 @@ Then("the response status code should be {int}", async ({}, statusCode: number) 
   expect(lastNavigationResponse.status()).toBe(statusCode)
 })
 
+// Not ported — new, for admin/antivirusScans.feature. In production the ExceptionListener turns a denied BROWSER
+// navigation (Accept: text/html) into a redirect to the home page, so "I am on ..." followed by "the response status
+// code should be 403" reads the 200 of that page. A data endpoint is called by the SPA with a JSON Accept header, and
+// that is the request that must be refused with the real 403: this step sends exactly that, with the session cookies of
+// the logged-in user.
+Then(
+  "a JSON request to {string} should be answered with status {int}",
+  async ({ page }, url: string, statusCode: number) => {
+    const response = await page.request.get(url, { headers: { Accept: "application/json" }, maxRedirects: 0 })
+    expect(response.status(), `GET ${url}`).toBe(statusCode)
+  },
+)
+
 // Ported from FeatureContext::focus() (Mink's findField() id -> name -> label
 // cascade, then .focus()). toolAgenda.feature needs this before filling
 // "date_range": DateRangePicker.php binds a jQuery daterangepicker widget to
@@ -4223,6 +4440,24 @@ Then("the field {string} should have value {string}", async ({ page }, field: st
   await expect(await resolveField(page, field)).toHaveValue(value)
 })
 
+// Not ported — new, for toolExerciseAccessConditions.feature: the JSON of the access
+// conditions is multi-line and pretty-printed, so only a part of it is asserted.
+Then("the field {string} should contain {string}", async ({ page }, field: string, value: string) => {
+  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  await expect(await resolveField(page, field)).toHaveValue(new RegExp(escaped))
+})
+
+// Not ported — new, for toolExerciseAccessConditions.feature: a field frozen while another
+// one is edited. Covers both disabled and read-only fields.
+Then(/^the field "([^"]*)" should( not)? be editable$/, async ({ page }, field: string, negated?: string) => {
+  const locator = await resolveField(page, field)
+  if (negated) {
+    await expect(locator).not.toBeEditable()
+  } else {
+    await expect(locator).toBeEditable()
+  }
+})
+
 // Not ported — new, companion to "I check the ... radio button with ...
 // value" above, for the same reason as the step just above: confirming a
 // radio-group save actually persisted, since this tool's own settings
@@ -4288,6 +4523,45 @@ When("I select the dropdown option {string} in {string}", async ({ page }, optio
   await overlay.waitFor({ state: "visible" })
   await overlay.getByText(optionText, { exact: true }).click()
 })
+
+// Not ported — new, for calendarCourseRecipients.feature. Variants of the two steps above
+// for options whose full label depends on the install (a user's "Firstname Lastname
+// (username)"), so they match a fragment such as "(admin)". The multiselect one closes the
+// overlay by clicking the dialog title instead of pressing Escape: the calendar form is a
+// PrimeVue Dialog, and Escape closes the whole dialog (confirmed live), not only the overlay.
+When(
+  "I press the multiselect option containing {string} in {string} inside the dialog",
+  async ({ page }, optionText: string, fieldId: string) => {
+    const trigger = page
+      .locator(`#${fieldId}`)
+      .locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' p-multiselect ')][1]")
+    // PrimeVue does not open the overlay while the options are loading.
+    await expect(trigger.locator("[data-pc-section='loadingicon']")).toHaveCount(0, { timeout: 30_000 })
+    await trigger.scrollIntoViewIfNeeded()
+    await trigger.click()
+    const overlay = page.locator(".p-multiselect-overlay")
+    await overlay.waitFor({ state: "visible" })
+    await overlay.getByRole("option").filter({ hasText: optionText }).first().click()
+    await page.locator(".p-dialog-title:visible").first().click()
+    await overlay.waitFor({ state: "hidden" })
+  },
+)
+
+When(
+  "I select the dropdown option containing {string} in {string}",
+  async ({ page }, optionText: string, fieldId: string) => {
+    const field = page.locator(`#${fieldId}`)
+    const trigger = field.locator(
+      "xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' p-select ')][1]",
+    )
+    await expect(trigger.locator("[data-pc-section='loadingicon']")).toHaveCount(0, { timeout: 30_000 })
+    await trigger.scrollIntoViewIfNeeded()
+    await trigger.click()
+    const overlay = page.locator(".p-select-overlay")
+    await overlay.waitFor({ state: "visible" })
+    await overlay.getByRole("option").filter({ hasText: optionText }).first().click()
+  },
+)
 
 // Not ported — new, for toolExerciseAdmin.feature. ExerciseQuestionSelectorView.vue's
 // question-type picker (the icon grid on the "Add a question" page) renders each type as
@@ -4554,8 +4828,22 @@ When("I add LP item {string} from the resource panel", async ({ page }, itemName
 // type name — confirmed live both in English ("Tests") and French ("Exercices") courses.
 // Needed before "I add LP item ... from the resource panel" for any item that isn't a
 // plain document (the panel defaults to the Documents type on first load).
+// Scoped to the builder's own tool buttons (LpBuilder.vue, `.lp-builder-tool-button`): the
+// course tool bar above it holds a "Tests" icon with the same title, which a page-wide
+// `[title="Tests"]` clicked instead, leaving the builder for the course's test list.
 When("I switch the LP resource panel to {string}", async ({ page }, resourceType: string) => {
-  await page.locator(`[title="${resourceType}"]`).click()
+  await page.locator(`.lp-builder-tool-button[title="${resourceType}"]`).click()
+})
+
+// Not ported — new, for lpQuizAttemptHistory.feature. The learning path runtime shows the
+// current item in an iframe (LpRuntime.vue, `iframe.lp-runtime-iframe`). Loading that
+// iframe's URL as the page itself keeps every learning path parameter it carries
+// (learnpath_id, learnpath_item_id, ...), so the item behaves exactly as inside the
+// runtime, while every existing page-level step works on it.
+When("I open the current learning path item in the page", async ({ page }) => {
+  const frame = page.locator("iframe.lp-runtime-iframe")
+  await expect(frame).toHaveAttribute("src", /.+/, { timeout: 30_000 })
+  await gotoReliably(page, String(await frame.getAttribute("src")))
 })
 
 // Not ported — new, for specialCase1Sessions.feature's "final" document prerequisite
@@ -4603,6 +4891,56 @@ Given(
   },
 )
 
+// New, for calendarEventLink.feature: opens the course agenda the way a
+// learning path item of type calendar_event does (learnpath.class.php,
+// buildVueCalendarEventLearningPathUrl): on the day of the event, in the day
+// view, with the event shown. The event id is only known through the API.
+Given(
+  "I open the event {string} from a link to the agenda of course {string}",
+  async ({ page }, title: string, courseCode: string) => {
+    const courseId = getResolvedCourseId(courseCode)
+    const response = await page.request.get(`/api/c_calendar_events?cid=${courseId}&sid=0&gid=0`, {
+      headers: { Accept: "application/json" },
+    })
+    const event = (await response.json()).find((item: { title: string }) => title === item.title)
+    if (!event) {
+      throw new Error(`The agenda of course ${courseCode} has no event "${title}".`)
+    }
+    const eventId = String(event.id).replace(/^calendar_event_/, "")
+    const date = String(event.startDate).slice(0, 10)
+    await gotoReliably(
+      page,
+      `/resources/ccalendarevent?cid=${courseId}&sid=0&gid=0&date=${date}&view=timeGridDay&event=${eventId}`,
+    )
+  },
+)
+
+// New, for calendarEventRepeat.feature: types a date relative to today into a
+// BaseCalendar date field (mm/dd/yyyy, the format of the English interface),
+// then closes its overlay by clicking the dialog title, as Escape would close
+// the dialog itself.
+When(
+  "I fill in the date field {string} with the date {int} days from today",
+  async ({ page }, id: string, days: number) => {
+    const date = new Date()
+    date.setDate(date.getDate() + days)
+    const pad = (value: number) => String(value).padStart(2, "0")
+    await page.locator(`#${id}`).fill(`${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()}`)
+    await page.locator(".p-dialog-title").first().click()
+  },
+)
+
+// New, for calendarEventRepeat.feature.
+Then("I should see {int} elements {string}", async ({ page }, count: number, selector: string) => {
+  await expect(page.locator(selector)).toHaveCount(count, { timeout: 60000 })
+})
+
+// New, for calendarEventRepeat.feature: the browser and the platform can be
+// on different days near midnight, so the exact number of events can vary.
+Then("I should see at least {int} elements {string}", async ({ page }, count: number, selector: string) => {
+  await expect.poll(() => page.locator(selector).count(), { timeout: 60000 }).toBeGreaterThanOrEqual(count)
+})
+
 // New, for gradebookExcelExport.feature: export buttons are BaseButton links
 // whose label is only exposed as their title (icon-only), and the browser
 // downloads the file instead of navigating to it.
@@ -4642,4 +4980,681 @@ When("I go to the legacy results page of the current test", async ({ page }) => 
   }
   const sid = url.searchParams.get("sid") || "0"
   await gotoReliably(page, `/main/exercise/exercise_report.php?cid=${cid}&sid=${sid}&exerciseId=${match[1]}`)
+})
+
+// Use the configured administrator for issue #8954 only. Do not replace the
+// shared `I am a platform administrator` step: other suites depend on admin/admin.
+// Never store local credentials in source or in a .feature file.
+Given("I am an administrator for issue 8954", async ({ page }) => {
+  const username = process.env.ISSUE8954_ADMIN_USER?.trim() || "admin"
+  const password = process.env.ISSUE8954_ADMIN_PASSWORD ?? (username === "admin" ? "admin" : "")
+  if (!password) {
+    throw new Error("Set ISSUE8954_ADMIN_PASSWORD for the selected issue #8954 administrator")
+  }
+  await loginAs(page, username, password)
+})
+
+// Issue #8954: floor-plan access checks and isolated API CRUD regression tests.
+// These scenarios target the dedicated Playwright test database only. Never run
+// the mutating scenario against a real or shared Chamilo installation.
+// A specific branch can be supplied for read-only tests on an existing installation.
+// This also keeps negative authorization tests independent of GET /api/branches,
+// which a teacher or student may legitimately be unable to list.
+async function floorPlanTestBranchId(page: Page): Promise<number> {
+  const configuredId = process.env.ISSUE8954_BRANCH_ID?.trim()
+  if (configuredId) {
+    const id = Number(configuredId)
+    if (!Number.isSafeInteger(id) || id < 1) {
+      throw new Error("ISSUE8954_BRANCH_ID must be a positive integer")
+    }
+    return id
+  }
+
+  // Same-origin fetch uses the browser's trusted HTTPS connection. Node's
+  // APIRequestContext rejects development certificates even when Chromium can
+  // navigate the very same site successfully.
+  const { status, data } = await page.evaluate(async () => {
+    const response = await fetch("/api/branches?itemsPerPage=1", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { Accept: "application/ld+json" },
+    })
+    return { status: response.status, data: response.ok ? await response.json() : null }
+  })
+  expect(status, "The current user must be able to list branches, or ISSUE8954_BRANCH_ID must be set").toBe(200)
+  const items = Array.isArray(data) ? data : (data?.member ?? data?.["hydra:member"] ?? [])
+  expect(items.length, "The Playwright installer must seed one branch").toBeGreaterThan(0)
+  const entry = items[0]
+  const id = Number(
+    entry.id ??
+      String(entry["@id"] ?? "")
+        .split("/")
+        .pop(),
+  )
+  expect(Number.isSafeInteger(id) && id > 0, "Invalid seeded branch ID").toBeTruthy()
+  return id
+}
+
+Then("the floor-plan API {string} returns HTTP {int}", async ({ page }, path: string, expectedStatus: number) => {
+  const id = await floorPlanTestBranchId(page)
+  const url = path.replace("{branchId}", String(id))
+  // A browser-origin request carries the same-origin context expected by
+  // Chamilo's central CSRF listener; credentials are the logged-in test role.
+  const status = await page.evaluate(async (target) => {
+    const response = await fetch(target, { credentials: "same-origin", cache: "no-store" })
+    return response.status
+  }, url)
+  expect(status, `GET ${url} must return HTTP ${expectedStatus}`).toBe(expectedStatus)
+})
+
+Then("the floor-plan upload without a file returns HTTP {int}", async ({ page }, expectedStatus: number) => {
+  const id = await floorPlanTestBranchId(page)
+  const url = `/api/branches/${id}/floor-plan/upload`
+  const status = await page.evaluate(async (target) => {
+    const response = await fetch(target, { method: "POST", credentials: "same-origin", body: new FormData() })
+    return response.status
+  }, url)
+  expect(status, `POST ${url} without a file`).toBe(expectedStatus)
+})
+
+When("I open the floor-plan editor of a branch in this portal", async ({ page }) => {
+  const id = await floorPlanTestBranchId(page)
+  await gotoReliably(page, `/resources/branches/edit?id=${encodeURIComponent(`/api/branches/${id}`)}`)
+  await expect(page.locator('input[name="branch_floor_plan_upload"]')).toBeVisible()
+  await expect(page.locator('input[name="floor_plan_search"]')).toBeVisible()
+})
+
+When("I exercise temporary branch and room polygon CRUD", async ({ page }) => {
+  // Only disposable resources are touched. finally cleans up on failures, too.
+  // No fixture reset/migration is involved; do not run against shared databases.
+  const result = await page.evaluate(async () => {
+    type Payload = Record<string, unknown>
+    let branchId: number | null = null
+    let roomId: number | null = null
+    const problems: string[] = []
+    const request = async (path: string, method: string, body?: Payload) => {
+      const response = await fetch(path, {
+        method,
+        credentials: "same-origin",
+        headers: body
+          ? { "Content-Type": "application/ld+json", Accept: "application/ld+json" }
+          : { Accept: "application/ld+json" },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      const raw = await response.text()
+      let data: Payload = {}
+      try {
+        data = JSON.parse(raw) as Payload
+      } catch {
+        /* a 204 has no body */
+      }
+      return { status: response.status, data, detail: raw.slice(0, 400) }
+    }
+    const entityId = (obj: Payload): number =>
+      Number(
+        obj.id ??
+          String(obj["@id"] ?? "")
+            .split("/")
+            .pop(),
+      )
+    const check = (ok: boolean, message: string): void => {
+      if (!ok) throw new Error(message)
+    }
+    const original = {
+      type: "polygon",
+      points: [
+        [0.12, 0.18],
+        [0.78, 0.2],
+        [0.66, 0.72],
+      ],
+    }
+    const updated = {
+      type: "polygon",
+      points: [
+        [0.14, 0.19],
+        [0.8, 0.22],
+        [0.65, 0.7],
+      ],
+    }
+    const title = `Issue8954 PW ${Date.now()}`
+    try {
+      const branch = await request("/api/branches", "POST", {
+        title,
+        description: "Temporary floor plan regression branch",
+      })
+      check(branch.status === 201, `Branch POST: ${branch.status} ${branch.detail}`)
+      branchId = entityId(branch.data)
+      check(Number.isInteger(branchId) && branchId > 0, "Branch response had no ID")
+      const room = await request("/api/rooms", "POST", {
+        title: `${title} room`,
+        branch: `/api/branches/${branchId}`,
+        floorNumber: 1,
+        capacity: 8,
+        roomMap: original,
+      })
+      check(room.status === 201, `Room POST: ${room.status} ${room.detail}`)
+      roomId = entityId(room.data)
+      check(Number.isInteger(roomId) && roomId > 0, "Room response had no ID")
+      const read = await request(`/api/rooms/${roomId}`, "GET")
+      check(read.status === 200, `Room GET: ${read.status} ${read.detail}`)
+      check(JSON.stringify(read.data.roomMap) === JSON.stringify(original), "Created polygon was not saved")
+      const edit = await request(`/api/rooms/${roomId}`, "PUT", {
+        title: `${title} room edited`,
+        description: "",
+        branch: `/api/branches/${branchId}`,
+        floorNumber: 1,
+        capacity: 8,
+        roomMap: updated,
+      })
+      check(edit.status === 200, `Room PUT: ${edit.status} ${edit.detail}`)
+      const reread = await request(`/api/rooms/${roomId}`, "GET")
+      check(
+        reread.status === 200 && JSON.stringify(reread.data.roomMap) === JSON.stringify(updated),
+        "Updated polygon was not persisted",
+      )
+      const invalid = await request(`/api/rooms/${roomId}`, "PUT", {
+        title: `${title} invalid`,
+        branch: `/api/branches/${branchId}`,
+        roomMap: {
+          type: "polygon",
+          points: [
+            [0, 0],
+            [5, 0],
+            [0, 1],
+          ],
+        },
+      })
+      check(invalid.status === 422, `Out-of-bounds polygon should be rejected with 422; got ${invalid.status}`)
+      const unchanged = await request(`/api/rooms/${roomId}`, "GET")
+      check(
+        unchanged.status === 200 && JSON.stringify(unchanged.data.roomMap) === JSON.stringify(updated),
+        "Invalid update changed the stored polygon",
+      )
+      const clear = await request(`/api/rooms/${roomId}`, "PUT", {
+        title: `${title} room edited`,
+        description: "",
+        branch: `/api/branches/${branchId}`,
+        roomMap: null,
+      })
+      check(clear.status === 200, `Clear polygon PUT: ${clear.status} ${clear.detail}`)
+      const cleared = await request(`/api/rooms/${roomId}`, "GET")
+      // API Platform omits null properties from the JSON-LD output, so a cleared polygon is absent, not null.
+      check(cleared.status === 200 && (cleared.data.roomMap ?? null) === null, "Cleared polygon remains stored")
+    } catch (error) {
+      problems.push(String(error))
+    } finally {
+      if (roomId !== null) {
+        const deleted = await request(`/api/rooms/${roomId}`, "DELETE")
+        if (deleted.status !== 204) problems.push(`Room cleanup: HTTP ${deleted.status} ${deleted.detail}`)
+        else {
+          const gone = await request(`/api/rooms/${roomId}`, "GET")
+          if (gone.status !== 404) problems.push(`Deleted room still reachable: HTTP ${gone.status}`)
+        }
+      }
+      if (branchId !== null) {
+        const deleted = await request(`/api/branches/${branchId}`, "DELETE")
+        if (deleted.status !== 204) problems.push(`Branch cleanup: HTTP ${deleted.status} ${deleted.detail}`)
+      }
+    }
+    return { problems }
+  })
+  expect(result.problems, result.problems.join("\n")).toEqual([])
+})
+
+// GH #8083: exercise the actual Vue selection and POST payload without sending
+// real messages or changing course data. The pre-seeded TEMP course is used only
+// to resolve the existing Assignments tool shell route.
+const gh8083Reminders = new WeakMap<Page, unknown[]>()
+
+Given("I open the GH8083 assignment reminder page with mock recipients", async ({ page }) => {
+  const assignmentId = 9988083
+  const recipients = [
+    { id: 80831, firstname: "One", lastname: "Student", email: "one@example.invalid" },
+    { id: 80832, firstname: "Two", lastname: "Student", email: "two@example.invalid" },
+    { id: 80833, firstname: "Three", lastname: "Student", email: "three@example.invalid" },
+  ]
+
+  gh8083Reminders.set(page, [])
+  const unsubmittedPath = `/assignments/${assignmentId}/unsubmitted-users`
+  const reminderPath = `${unsubmittedPath}/email`
+
+  const recordReminder = async (route: Route) => {
+    if (route.request().method() !== "POST" || new URL(route.request().url()).pathname !== reminderPath) {
+      await route.fallback()
+      return
+    }
+    gh8083Reminders.get(page)?.push(route.request().postDataJSON())
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, sent: 2 }),
+    })
+  }
+
+  // Intercept GET through the browser context because Chamilo's service
+  // worker may own the list request. Keep POST protected here as a fallback.
+  await page.context().route(`**${unsubmittedPath}*`, async (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (route.request().method() === "POST" && path === reminderPath) {
+      await recordReminder(route)
+      return
+    }
+    if (route.request().method() !== "GET" || path !== unsubmittedPath) {
+      await route.fallback()
+      return
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ "hydra:member": recipients, "hydra:totalItems": recipients.length }),
+    })
+  })
+
+  // Axios sends reminders from the page. Page routing takes precedence over
+  // context routing; either interception path fulfills without real mail.
+  await page.route(`**${reminderPath}*`, recordReminder)
+  await page.route(`**/api/c_student_publications/${assignmentId}*`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ id: assignmentId, title: "Reminder test assignment" }),
+    }),
+  )
+
+  await page
+    .locator("a.course-tool__title")
+    .filter({ hasText: /^\s*Assignments\s*$/ })
+    .first()
+    .click()
+  await expect(page).toHaveURL(/\/resources\/assignment\/\d+/)
+  const url = new URL(page.url())
+  url.pathname = `${url.pathname.replace(/\/$/, "")}/${assignmentId}/missing`
+  await gotoReliably(page, url.pathname + url.search)
+  await expect(page.getByText("Reminder test assignment")).toBeVisible({ timeout: 8_000 })
+})
+
+Then("the GH8083 selected-reminder button is disabled", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Remind all selected users" })).toBeDisabled()
+})
+
+When("I select GH8083 reminder recipients {string} and {string}", async ({ page }, first: string, second: string) => {
+  for (const name of [first, second]) {
+    const email = `${name.split(" ").pop()?.toLowerCase()}@example.invalid`
+    await page.getByRole("row").filter({ hasText: email }).locator('input[type="checkbox"]').check({ force: true })
+  }
+})
+
+When("I confirm the GH8083 selected reminder", async ({ page }) => {
+  await page.getByRole("button", { name: "Remind all selected users" }).click()
+  await page.locator(".p-confirmdialog").getByRole("button", { name: "Yes" }).click()
+})
+
+When("I send the GH8083 reminder to all", async ({ page }) => {
+  await page.getByRole("button", { name: "Send email to all" }).click()
+})
+
+Then("the GH8083 reminder request contains only student IDs {string}", async ({ page }, ids: string) => {
+  await expect.poll(() => gh8083Reminders.get(page)?.length).toBe(1)
+  const requests = gh8083Reminders.get(page) as Array<{ userIds?: number[] }>
+  expect(requests[0].userIds).toEqual(ids.split(",").map(Number))
+})
+
+Then("the GH8083 reminder request contains no user IDs", async ({ page }) => {
+  await expect.poll(() => gh8083Reminders.get(page)?.length).toBe(1)
+  const requests = gh8083Reminders.get(page) as Array<{ userIds?: number[] }>
+  expect(requests[0]).toEqual({})
+})
+
+// GH1712: Check the Vue controls against the authorised form data without changing the course.
+Then("the GH1712 announcement controls should match the available recipients", async ({ page }) => {
+  const cid = new URL(page.url()).searchParams.get("cid")
+  if (!cid) {
+    throw new Error("The announcement form has no course context")
+  }
+
+  const response = await page.request.get(`/api/announcement/form?cid=${encodeURIComponent(cid)}`)
+  expect(response.ok(), "Announcement form data must be available to the course editor").toBe(true)
+  const form = await response.json()
+  const hasGroups = Array.isArray(form.recipientOptions) && form.recipientOptions.some((item) => item.type === "group")
+
+  await expect(page.locator("#announcement_recipients")).toHaveCount(1)
+  await expect(page.locator("#announcement_groups")).toHaveCount(hasGroups ? 1 : 0)
+  await expect(page.locator("#announcement_class")).toHaveCount(form.classes?.length ? 1 : 0)
+  await expect(page.locator("#announcement_send_to_users_in_sessions")).toHaveCount(
+    form.sendToSessionsAvailable ? 1 : 0,
+  )
+})
+
+// Not ported — new, for admin/userRemoteService.feature. A learner must be refused a page that only the
+// administration screen links to (the iframe page of a service reserved to teachers), and its id comes
+// from the row the scenario just created: remember the href as the administrator sees it, then open it
+// as another user. The value survives across scenarios because the suite runs one file at a time.
+let rememberedLinkHref: string | null = null
+
+When("I remember the link {string} in the row for {string}", async ({ page }, selector: string, rowText: string) => {
+  const row = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) })
+  const href = await row.locator(selector).first().getAttribute("href")
+  expect(href, `The row for "${rowText}" must have a link matching ${selector}`).toBeTruthy()
+  rememberedLinkHref = href
+})
+
+Given("I am on the remembered link", async ({ page }) => {
+  if (!rememberedLinkHref) {
+    throw new Error('No link remembered — run "I remember the link ... in the row for ..." first.')
+  }
+  await gotoReliably(page, rememberedLinkHref)
+})
+
+// Not ported — new, for skill.feature. Skill ids are never stable (the platform ships a Root skill,
+// other features create skills, earlier runs leave theirs behind), so the scenarios address a skill
+// by title: this remembers the id of the NEWEST skill with exactly that title (the one the running
+// feature just created) and "I am on ... with the remembered skill id" substitutes it for SKILL_ID.
+let lastRememberedSkillId: string | null = null
+const rememberedSkillIds: Record<string, string> = {}
+
+When("I remember the id of the skill {string}", async ({ page }, title: string) => {
+  const response = await page.request.get(`/api/skills?title=${encodeURIComponent(title)}&itemsPerPage=100`, {
+    headers: { Accept: "application/ld+json" },
+  })
+  expect(response.ok(), `GET /api/skills?title=${title} must succeed`).toBe(true)
+  const body = await response.json()
+  const members = (body["hydra:member"] ?? body.member ?? []) as Array<{ id: number; title: string }>
+  const ids = members.filter((skill) => skill.title === title).map((skill) => Number(skill.id))
+  if (!ids.length) {
+    throw new Error(`No skill titled "${title}" found`)
+  }
+  lastRememberedSkillId = String(Math.max(...ids))
+  rememberedSkillIds[title] = lastRememberedSkillId
+})
+
+Given("I am on {string} with the remembered skill id", async ({ page }, pathTemplate: string) => {
+  if (!lastRememberedSkillId) {
+    throw new Error('No skill id remembered — run "I remember the id of the skill ..." first.')
+  }
+  await gotoReliably(page, pathTemplate.replace("SKILL_ID", lastRememberedSkillId))
+})
+
+// Not ported — new, for skill.feature. The wheel's segments carry data-skill-id, which is how a
+// scenario addresses ITS OWN skill (remembered by its original title, before a rename) instead of a
+// title other features may share ("skill1 Edited" vs the learner report's tree skills).
+// A segment that is its parent's only child is a full ring, so the middle of its bounding box lies
+// on the wheel's centre (the "go back" circle) and a pointer click lands on that circle instead;
+// the segment is a role="button" that also reacts to Enter, which is how a keyboard user activates it.
+function skillsWheelNode(page: Page, title: string) {
+  const id = rememberedSkillIds[title]
+  if (!id) {
+    throw new Error(`No skill id remembered for "${title}" — run "I remember the id of the skill ..." first.`)
+  }
+
+  return page.locator(`[data-skill-interaction-layer] [role="button"][data-skill-id="${id}"]`).first()
+}
+
+Then("I should see the skills wheel node of the skill {string}", async ({ page }, title: string) => {
+  await expect(skillsWheelNode(page, title)).toBeVisible()
+})
+
+When("I activate the skills wheel node of the skill {string}", async ({ page }, title: string) => {
+  const node = skillsWheelNode(page, title)
+  await node.focus()
+  await page.keyboard.press("Enter")
+})
+
+// The completion-notification API's real authorization, progress and message persistence are
+// covered by LearningPathCompletionNotificationTest. Isolate its response here to cover the Vue
+// button without modifying a platform setting or sending real e-mails from a browser test.
+Given("the learning path completion notification state is {string}", async ({ page }, state: string) => {
+  if (!["hidden", "incomplete", "complete", "rejected"].includes(state)) {
+    throw new Error(`Unknown learning path notification state: ${state}`)
+  }
+  await page.route("**/api/learning_paths/completion-notification*", async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ json: { visible: state !== "hidden", canSend: ["complete", "rejected"].includes(state) } })
+      return
+    }
+    if (route.request().method() === "POST") {
+      if (state === "rejected") {
+        // A rejected request must show the domain message even without a JSON error detail.
+        await route.fulfill({ status: 422, contentType: "text/html", body: "Unprocessable Entity" })
+      } else {
+        await route.fulfill({ status: 204 })
+      }
+      return
+    }
+    await route.continue()
+  })
+})
+
+Then("the learning path completion notification button is {string}", async ({ page }, state: string) => {
+  const button = page.getByRole("button", { name: "I have finished the lessons, notify the teacher" })
+  if (state === "hidden") {
+    await expect(button).toHaveCount(0)
+  } else if (state === "disabled" || state === "enabled") {
+    await expect(button).toBeVisible()
+    const headerButton = page.locator(".section-header__actions").getByRole("button", {
+      name: "I have finished the lessons, notify the teacher",
+    })
+    await expect(headerButton).toBeVisible()
+    if (state === "disabled") {
+      await expect(headerButton).toBeDisabled()
+    } else {
+      await expect(headerButton).toBeEnabled()
+    }
+  } else {
+    throw new Error(`Unknown learning path notification button state: ${state}`)
+  }
+})
+
+// The native video bookmark API is covered with real persistence in LearningPathVideoResumeTest.
+// Mock only the runtime transport here so browser tests create no shared course or tracking data.
+const videoResumeState = new WeakMap<Page, { position: number; active: number; writes: number }>()
+
+Given("I open a native video learning path in {string} mode", async ({ page }, mode: string) => {
+  if (!["embedded", "impress"].includes(mode)) {
+    throw new Error(`Unsupported display mode: ${mode}`)
+  }
+  await gotoReliably(page, "/main/course_home/redirect.php?cidReq=TEMP")
+  const courseId = /\/course\/(\d+)\/home/.exec(new URL(page.url()).pathname)?.[1]
+  expect(courseId).toBeTruthy()
+  await page
+    .locator("a.course-tool__title")
+    .filter({ hasText: /^\s*Learning paths\s*$/ })
+    .first()
+    .click()
+  await page.waitForURL(/\/resources\/lp\/\d+/)
+  const nodeId = /\/resources\/lp\/(\d+)/.exec(new URL(page.url()).pathname)?.[1]
+  expect(nodeId).toBeTruthy()
+  const lpId = 999999991
+  const mediaUrl = "/__playwright__/lp-video-resume.webm"
+  const state = { position: 35, active: 101, writes: 0 }
+  videoResumeState.set(page, state)
+  const media = fs.readFileSync(path.join(repoRoot, "tests/playwright/fixtures/lp-video-resume.webm"))
+  await page.route(`**${mediaUrl}`, async (route) => {
+    const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers()["range"] ?? "")
+    const start = range ? Number(range[1]) : 0
+    const end = range && range[2] ? Math.min(Number(range[2]), media.length - 1) : media.length - 1
+    if (start > end) {
+      await route.fulfill({ status: 416, headers: { "content-range": `bytes */${media.length}` } })
+      return
+    }
+    await route.fulfill({
+      status: range ? 206 : 200,
+      contentType: "video/webm",
+      headers: {
+        "accept-ranges": "bytes",
+        "content-length": String(end - start + 1),
+        ...(range ? { "content-range": `bytes ${start}-${end}/${media.length}` } : {}),
+      },
+      body: media.subarray(start, end + 1),
+    })
+  })
+  await page.route("**/__playwright__/lp-video-resume-document", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>QA document</h1>" }),
+  )
+  await page.route(`**/api/learning_paths/${lpId}/runtime**`, async (route) => {
+    const request = route.request()
+    const pathname = new URL(request.url()).pathname
+    if (request.method() === "POST") {
+      const data = request.postDataJSON()
+      if (pathname.endsWith("/item")) {
+        state.active = Number(data.itemId)
+      } else if (pathname.endsWith("/sync") && data.videoResumeItemViewId === 201 && state.active === 101) {
+        state.position = Number(data.videoResumePosition)
+        state.writes += 1
+      }
+      await route.fulfill({ status: 204 })
+      return
+    }
+    const active = Number(new URL(request.url()).searchParams.get("itemId")) || state.active
+    await route.fulfill({
+      json: {
+        lpId,
+        title: "Video resume QA",
+        lpType: 1,
+        runtimeSupported: true,
+        canEdit: false,
+        canManage: false,
+        displayMode: mode,
+        currentAttempt: 1,
+        currentItemId: active,
+        currentItemAttempt: 1,
+        previousItemId: active === 102 ? 101 : 0,
+        nextItemId: active === 101 ? 102 : 0,
+        videoResumeItemViewId: active === 101 ? 201 : 0,
+        videoResumePosition: active === 101 ? state.position : 0,
+        contentUrl: active === 101 ? mediaUrl : "/__playwright__/lp-video-resume-document",
+        items: [
+          { id: 101, title: "QA video", itemType: "video", available: true, isSection: false },
+          { id: 102, title: "QA document", itemType: "document", available: true, isSection: false },
+        ],
+      },
+    })
+  })
+  await gotoReliably(page, `/resources/lp/${nodeId}/${lpId}/runtime?cid=${courseId}&sid=0&gid=0`)
+})
+
+Then("the native video should resume at {int} seconds", async ({ page }, position: number) => {
+  const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
+  await expect(video).toBeVisible()
+  await expect
+    .poll(async () =>
+      video.evaluate((element) => {
+        const media = element as HTMLVideoElement
+        return media.readyState >= 1 ? Math.round(media.currentTime) : -1
+      }),
+    )
+    .toBe(position)
+})
+
+When("I seek the native video to {int} seconds", async ({ page }, position: number) => {
+  const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
+  const state = videoResumeState.get(page)!
+  const previousWrites = state.writes
+  await video.evaluate((element, seconds) => {
+    ;(element as HTMLVideoElement).currentTime = seconds
+  }, position)
+  await expect.poll(() => state.writes).toBeGreaterThan(previousWrites)
+  await expect.poll(() => state.position).toBe(position)
+})
+
+When("I reload the native video learning path", async ({ page }) => {
+  await page.reload()
+})
+
+When("I navigate {string} in the video learning path", async ({ page }, direction: string) => {
+  const selector =
+    direction === "next"
+      ? "#lp-runtime-navigation-next, .lp-impress-edge--next"
+      : "#lp-runtime-navigation-previous, .lp-impress-edge--previous"
+  await page.locator(selector).click()
+  if (direction === "next") {
+    await expect(page.locator("iframe[title='QA document']")).toBeVisible()
+  } else {
+    await expect(page.locator("video.lp-runtime-video, video.lp-impress-frame")).toBeVisible()
+  }
+})
+
+// Scratch previews are opt-in and the external project host is not a CI dependency.
+// Override only these two client configuration values for this browser, not the database.
+Given("Scratch previews in this browser have HTML {string} and iframe {string}", async ({ page }, html: string, iframe: string) => {
+  await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
+    const response = await route.fetch()
+    if (!response.ok()) {
+      await route.fulfill({ response })
+      return
+    }
+    const data = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...data,
+        settings: {
+          ...data.settings,
+          "editor.enabled_insertHtml": html,
+          "editor.enable_iframe_inclusion": iframe,
+        },
+      },
+    })
+  })
+  await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
+    await route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+    })
+  })
+})
+
+Then("the Scratch {string} preview should open project {string}", async ({ page }, kind: string, id: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  const frame = preview.locator("iframe")
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toHaveAttribute(
+    "href",
+    `https://scratch.mit.edu/projects/${id}/`,
+  )
+  await expect(frame).toHaveCount(0)
+  await preview.getByRole("button", { name: "Preview Scratch project", exact: true }).click()
+  await expect(frame).toHaveAttribute("src", `https://scratch.mit.edu/projects/${id}/embed`)
+  await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin")
+  await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer")
+  const run = preview.frameLocator("iframe").getByRole("button", { name: "Run project" })
+  await run.click()
+  await expect(preview.frameLocator("iframe").getByRole("button", { name: "Project running" })).toBeVisible()
+  await preview.getByRole("button", { name: "Hide preview", exact: true }).click()
+  await expect(frame).toHaveCount(0)
+})
+
+Then("the Scratch {string} preview should be unavailable", async ({ page }, kind: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toBeVisible()
+  await expect(preview.getByRole("button", { name: "Preview Scratch project", exact: true })).toHaveCount(0)
+  await expect(preview.locator("iframe")).toHaveCount(0)
+})
+
+// Not ported — new, for pendingAssignments.feature. A feature that changes a platform setting to test it must
+// leave the setting as it found it, and that value differs from box to box (display.show_tabs is a JSON object
+// an administrator edits): remember the field's value before the change, put it back at the end.
+const rememberedFieldValues: Record<string, string> = {}
+
+When("I remember the value of the field {string}", async ({ page }, field: string) => {
+  rememberedFieldValues[field] = await (await resolveField(page, field)).inputValue()
+})
+
+When("I restore the remembered value of the field {string}", async ({ page }, field: string) => {
+  if (!(field in rememberedFieldValues)) {
+    throw new Error(`No value remembered for "${field}" — run "I remember the value of the field ..." first.`)
+  }
+  await fillReliably(await resolveField(page, field), rememberedFieldValues[field])
+})
+
+// Turns on main menu entries (comma-separated keys) in the "Main menu entries" JSON (display.show_tabs),
+// keeping every other entry as it is.
+When("I enable the menu entries {string} in the field {string}", async ({ page }, keys: string, field: string) => {
+  const locator = await resolveField(page, field)
+  const config = JSON.parse((await locator.inputValue()) || "{}")
+  config.menu = config.menu || {}
+  for (const key of keys.split(",").map((k) => k.trim())) {
+    config.menu[key] = true
+  }
+  await fillReliably(locator, JSON.stringify(config))
 })

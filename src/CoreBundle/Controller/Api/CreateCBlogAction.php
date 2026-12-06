@@ -60,8 +60,9 @@ class CreateCBlogAction extends BaseResourceFileAction
             ->setBlogSubtitle($subtitle)
         ;
 
-        if (!empty($parentResourceNodeId)) {
-            $blog->setParentResourceNode((int) $parentResourceNodeId);
+        $parentNodeId = $this->resolveParentNodeInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em);
+        if (null !== $parentNodeId) {
+            $blog->setParentResourceNode($parentNodeId);
         }
 
         if (!empty($resourceLinkList)) {

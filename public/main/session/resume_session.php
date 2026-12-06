@@ -46,6 +46,14 @@ $sessionCategory = $session->getCategory();
 $action = $_GET['action'] ?? null;
 $url_id = api_get_current_access_url_id();
 
+// Keep the token of the session: regenerating it on every request would invalidate the one of the page that
+// sent the request. Every action below changes data and is a GET link: legacy pages are not covered by
+// CsrfProtectionListener, so the links carry the token.
+$token = Security::get_existing_token();
+if (null !== $action && !Security::check_token('get')) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'move_up':
         SessionManager::moveUp($sessionId, $_GET['course_id']);
@@ -64,7 +72,11 @@ switch ($action) {
         break;
 
     case 'add_user_to_url':
-        $user_id = $_REQUEST['user_id'];
+        // Giving a user access to this URL is not a session management right (a session coach reaches this page).
+        if (!api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
+        $user_id = (int) ($_REQUEST['user_id'] ?? 0);
         $result = UrlManager::add_user_to_url($user_id, $url_id);
         $user_info = api_get_user_info($user_id);
         if ($result) {
@@ -164,6 +176,10 @@ $courseListToShow .= '<div class="overflow-x-auto">';
 $courseListToShow .= '<table id="session-list-course" class="min-w-full divide-y divide-gray-20 text-sm">';
 $courseListToShow .= '<thead class="bg-gray-10 text-start text-gray-70"><tr>';
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Course title').'</th>';
+$theoreticalTimeEnabled = 'true' === api_get_setting('tracking.display_theoretical_time');
+if ($theoreticalTimeEnabled) {
+    $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Theoretical time').'</th>';
+}
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Course tutor').'</th>';
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Room').'</th>';
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Users number').'</th>';
@@ -171,11 +187,12 @@ $courseListToShow .= '<th class="px-4 py-3 font-semibold text-end">'.get_lang('D
 $courseListToShow .= '</tr></thead><tbody class="divide-y divide-gray-20 bg-white">';
 
 if (0 === $session->getNbrCourses()) {
-    $courseListToShow .= '<tr><td colspan="5" class="px-4 py-10 text-center text-sm text-gray-50">'.get_lang('No course for this session').'</td></tr>';
+    $courseListToShow .= '<tr><td colspan="'.($theoreticalTimeEnabled ? 6 : 5).'" class="px-4 py-10 text-center text-sm text-gray-50">'.get_lang('No course for this session').'</td></tr>';
 } else {
     $count = 0;
     $courses = $session->getCourses();
     $allowSkills = 'true' === api_get_setting('skill.allow_skill_rel_items');
+    $totalTheoreticalTime = 0;
 
     /** @var SessionRelCourse $sessionRelCourse */
     foreach ($courses as $sessionRelCourse) {
@@ -228,7 +245,7 @@ if (0 === $session->getNbrCourses()) {
                     ICON_SIZE_SMALL,
                     get_lang('Move up')
                 ),
-                !$count ? '#' : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_up',
+                !$count ? '#' : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_up&sec_token='.$token,
                 ['class' => 'inline-flex items-center']
             );
             $courseActions .= Display::url(
@@ -241,7 +258,7 @@ if (0 === $session->getNbrCourses()) {
                 ),
                 $count + 1 == count($courses)
                     ? '#'
-                    : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_down',
+                    : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_down&sec_token='.$token,
                 ['class' => 'inline-flex items-center']
             );
         }
@@ -283,7 +300,7 @@ if (0 === $session->getNbrCourses()) {
         );
         $courseActions .= Display::url(
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, 22, get_lang('Delete')),
-            api_get_self()."?id_session=$sessionId&action=delete&idChecked[]=$courseCode",
+            api_get_self()."?id_session=$sessionId&action=delete&idChecked[]=".urlencode($courseCode)."&sec_token=$token",
             [
                 'class' => 'inline-flex items-center',
                 'onclick' => "javascript:if(!confirm('".get_lang('Please confirm your choice')."')) return false;",
@@ -296,12 +313,29 @@ if (0 === $session->getNbrCourses()) {
             $courseUrl,
             ['class' => 'hover:underline']
         ).'</td>';
+        if ($theoreticalTimeEnabled) {
+            // Minutes stored in the course extra field "theoretical_time".
+            $theoreticalTime = CourseManager::get_course_extra_field_value('theoretical_time', $courseCode);
+            $theoreticalMinutes = is_numeric($theoreticalTime) ? (int) $theoreticalTime : 0;
+            $totalTheoreticalTime += $theoreticalMinutes;
+            $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'
+                .sprintf('%02d:%02d', intdiv($theoreticalMinutes, 60), $theoreticalMinutes % 60).'</td>';
+        }
         $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.($namesOfTutors ? implode('<br>', $namesOfTutors) : get_lang('none')).'</td>';
         $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($roomLabel, ENT_QUOTES).'</td>';
         $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.$numberOfUsers.'</td>';
         $courseListToShow .= '<td class="px-4 py-3 align-middle"><div class="flex flex-wrap items-center justify-end gap-2">'.$courseActions.'</div></td>';
         $courseListToShow .= '</tr>';
         $count++;
+    }
+
+    if ($theoreticalTimeEnabled) {
+        $courseListToShow .= '<tr class="font-semibold">';
+        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'.get_lang('Total').'</td>';
+        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'
+            .sprintf('%02d:%02d', intdiv($totalTheoreticalTime, 60), $totalTheoreticalTime % 60).'</td>';
+        $courseListToShow .= '<td class="px-4 py-3">-</td><td class="px-4 py-3">-</td><td class="px-4 py-3">-</td><td class="px-4 py-3"></td>';
+        $courseListToShow .= '</tr>';
     }
 }
 
@@ -354,7 +388,7 @@ if (!empty($sessionRelUsers)) {
 
         $removeLink = Display::url(
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, 22, get_lang('Delete')),
-            api_get_self().'?id_session='.$sessionId.'&action=delete&user='.$userId,
+            api_get_self().'?id_session='.$sessionId.'&action=delete&user='.$userId.'&sec_token='.$token,
             ['onclick' => "javascript:if(!confirm('".get_lang('Please confirm your choice')."')) return false;"]
         );
 

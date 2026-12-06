@@ -11,6 +11,7 @@ use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\LearningPath\LearningPathRuntimeItemInput;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathAssignmentResolver;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathFinalItemManager;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -43,6 +44,7 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
         private CLpRepository $lpRepository,
         private CLpItemRepository $lpItemRepository,
         private CidReqHelper $cidReqHelper,
+        private LearningPathAssignmentResolver $assignmentResolver,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): void
@@ -89,6 +91,15 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
             throw new AccessDeniedHttpException('Authentication is required.');
         }
 
+        $this->assignmentResolver->prepare(
+            $item,
+            $course,
+            $session,
+            $this->getContextGroup($this->entityManager, $this->cidReqHelper, $course),
+            $user,
+            $runtime->canEdit,
+        );
+
         /** @var CLpView|null $view */
         $view = $this->entityManager->getRepository(CLpView::class)->findOneBy(
             [
@@ -128,6 +139,13 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
         }
 
         $itemView = $this->progressManager->findLatestItemView($view, $item);
+        // Normal navigation can create a new item attempt within the same LP attempt.
+        // Carry only the native video bookmark; a whole-LP restart creates fresh item views.
+        $videoPosition = $runtime->videoResumeItemViewId > 0
+            && $itemView instanceof CLpItemView
+            && $runtime->videoResumeItemViewId === $itemView->getIid()
+                ? $runtime->videoResumePosition
+                : null;
         $itemStatus = $itemView instanceof CLpItemView ? strtolower(trim($itemView->getStatus())) : '';
         if ($itemView instanceof CLpItemView
             && $data->allowNewAttempt
@@ -153,6 +171,9 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
                 $itemView->setMaxScore((string) $maxScore);
             }
 
+            if (null !== $videoPosition) {
+                $itemView->setVideoResumePosition($videoPosition);
+            }
             $this->entityManager->persist($itemView);
         } else {
             $itemView->setStartTime(time());

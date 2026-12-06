@@ -214,11 +214,13 @@ class ResourceNode implements Stringable
     /**
      * ResourceFile available file for this node.
      *
+     * Read-only over the API: a writable relation let anyone with EDIT on a node
+     * move another user's file into it.
+     *
      * @var Collection<int, ResourceFile>
      */
     #[Groups([
-        'resource_node:read', 'resource_node:write', 'document:read', 'document:write', 'message:read',
-        'personal_file:read',
+        'resource_node:read', 'document:read', 'message:read', 'personal_file:read',
     ])]
     #[ORM\OneToMany(
         mappedBy: 'resourceNode',
@@ -226,6 +228,7 @@ class ResourceNode implements Stringable
         cascade: ['persist', 'remove'],
         fetch: 'EXTRA_LAZY',
     )]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $resourceFiles;
 
     public function __construct()
@@ -446,6 +449,9 @@ class ResourceNode implements Stringable
         return $this->resourceLinks;
     }
 
+    /**
+     * @param Collection<int, ResourceLink> $resourceLinks
+     */
     public function setResourceLinks(Collection $resourceLinks): self
     {
         $this->resourceLinks = $resourceLinks;
@@ -480,6 +486,11 @@ class ResourceNode implements Stringable
         if ($usergroup) {
             $criteria->andWhere(
                 Criteria::expr()->eq('userGroup', $usergroup)
+            );
+        } else {
+            // Links to a class only record a subscription: they are never the link of a plain context.
+            $criteria->andWhere(
+                Criteria::expr()->isNull('userGroup')
             );
         }
 
@@ -557,7 +568,7 @@ class ResourceNode implements Stringable
 
     public function hasEditableTextContent(): bool
     {
-        if ($resourceFile = $this->resourceFiles->first()) {
+        if ($resourceFile = $this->getFirstResourceFile()) {
             $mimeType = $resourceFile->getMimeType();
 
             if (str_contains($mimeType, 'text')) {
@@ -587,7 +598,7 @@ class ResourceNode implements Stringable
 
     public function isResourceFileAnImage(): bool
     {
-        if ($resourceFile = $this->resourceFiles->first()) {
+        if ($resourceFile = $this->getFirstResourceFile()) {
             $mimeType = $resourceFile->getMimeType();
             if (str_contains($mimeType, 'image')) {
                 return true;
@@ -649,7 +660,7 @@ class ResourceNode implements Stringable
 
     public function isResourceFileAVideo(): bool
     {
-        if ($resourceFile = $this->resourceFiles->first()) {
+        if ($resourceFile = $this->getFirstResourceFile()) {
             $mimeType = $resourceFile->getMimeType();
             if (str_contains($mimeType, 'video')) {
                 return true;
@@ -765,6 +776,23 @@ class ResourceNode implements Stringable
     #[Groups(['resource_node:read', 'document:read', 'message:read', 'personal_file:read'])]
     public function getFirstResourceFile(): ?ResourceFile
     {
-        return $this->resourceFiles->first() ?: null;
+        foreach ($this->resourceFiles as $file) {
+            if (!$file->isDocumentAlternativeFormat()) {
+                return $file;
+            }
+        }
+
+        return null;
+    }
+
+    public function hasDocumentAlternativeFormats(): bool
+    {
+        foreach ($this->resourceFiles as $file) {
+            if ($file->isDocumentAlternativeFormat()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

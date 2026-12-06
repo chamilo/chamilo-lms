@@ -182,7 +182,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
         );
 
         $resourceFile = null;
-        if ($resourceFileId) {
+        if ($request->query->has('documentFormatId')) {
+            $resourceFile = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$resourceFile instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+        } elseif ($resourceFileId) {
             $resourceFile = $this->resourceFileRepository->find($resourceFileId);
 
             // The selected file must belong to the resource node in the path; otherwise the
@@ -192,6 +197,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
             ) {
                 throw new FileNotFoundException($this->trans('Resource file not found for the given resource node'));
             }
+        }
+
+        if ($resourceFile instanceof ResourceFile && $resourceFile->isDocumentAlternativeFormat()
+            && !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)
+        ) {
+            throw new NotFoundHttpException('Alternative format not available.');
         }
 
         $resourceFile ??= $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
@@ -318,6 +329,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $this->courseToolAccessTracker->trackFromResourceRequest($request);
 
         $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
+        if ($request->query->has('documentFormatId')) {
+            $format = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$format instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $format)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+            $resourceFile = $format;
+        }
 
         // If resource node has a file just download it. Don't download the children.
         if ($resourceFile) {
@@ -748,9 +766,23 @@ class ResourceController extends AbstractResourceController implements CourseCon
             true
         );
 
+        // The files a user attaches to an exercise answer are opened by the teachers who grade it.
+        // The node type is checked, not the type in the URL, because the node is found by its UUID only.
+        $isAttemptFile = 'attempt_file' === $resourceNode->getResourceType()?->getTitle();
+
+        // Same for the files learners submit to an assignment, or attach to its comments.
+        $isAssignmentFile = \in_array(
+            $resourceNode->getResourceType()?->getTitle(),
+            ['student_publications', 'student_publications_comments'],
+            true
+        );
+
         // Such files are always delivered as a neutral download, so the browser can never
         // execute them in the Chamilo origin, whatever the requested mode is.
-        $forceSocialHtmlDownload = $isSocialAttachment && str_contains($mimeType, 'html');
+        // XML counts too (an XHTML document runs script), except SVG, which is sanitized below.
+        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isAssignmentFile)
+            && (str_contains($mimeType, 'html')
+                || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceSocialHtmlDownload) {
             $mimeType = 'application/octet-stream';
         }
@@ -1259,23 +1291,24 @@ class ResourceController extends AbstractResourceController implements CourseCon
             || $request->query->has('learnpath_item_id')
             || ('learnpath' === $origin);
 
-        // Only inject for LP when the mode allows it
         if ($isLpContext) {
-            if (!\in_array($mode, ['true', 'lp', 'exercise_and_lp'], true)) {
+            if (!\in_array($mode, [
+                'true', 'lp', 'exercise_and_lp', 'document_and_lp', 'document_and_exercise_and_lp',
+            ], true)) {
                 return $content;
             }
-        } else {
-            // Do not inject in the standalone Documents tool (prevents unwanted highlights outside LP/exercises)
+        } elseif (!\in_array($mode, [
+            'document', 'document_and_exercise', 'document_and_lp', 'document_and_exercise_and_lp',
+        ], true)) {
             return $content;
         }
 
         $course = $this->getCourse();
         $session = $this->getSession();
 
-        $resourceNodeParentId = null;
-        if ($resourceNode && $resourceNode->getParent()) {
-            $resourceNodeParentId = $resourceNode->getParent()->getId();
-        }
+        // Glossary entries belong to the course, not to the document's folder.
+        $resourceNodeParentId = $course?->getResourceNode()?->getId()
+            ?? $resourceNode?->getParent()?->getId();
 
         $jsConfig = $this->renderView(
             '@ChamiloCore/Glossary/glossary_auto.html.twig',

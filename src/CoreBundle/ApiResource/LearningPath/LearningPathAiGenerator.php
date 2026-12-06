@@ -78,6 +78,21 @@ final class LearningPathAiGenerator
     public array $providers = [];
 
     /**
+     * @var array<int, array{label: string, value: string}>
+     */
+    #[Groups(['learning_path_ai_generator:read'])]
+    public array $audioProviders = [];
+
+    #[Groups(['learning_path_ai_generator:write'])]
+    public ?string $audioProvider = null;
+
+    #[Groups(['learning_path_ai_generator:read'])]
+    public int $audioGenerated = 0;
+
+    #[Groups(['learning_path_ai_generator:read'])]
+    public int $audioFailed = 0;
+
+    /**
      * @var array<string, mixed>
      */
     #[Groups(['learning_path_ai_generator:write'])]

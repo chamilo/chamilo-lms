@@ -68,11 +68,13 @@
           v-model="form.lastname"
           :placeholder="t('Last name')"
           class="w-full"
+          name="lastname"
         />
         <InputText
           v-model="form.firstname"
           :placeholder="t('First name')"
           class="w-full"
+          name="firstname"
         />
         <InputText
           v-if="extraFieldKey"
@@ -148,6 +150,14 @@
               </td>
               <td class="px-4 py-2 text-end">
                 <Button
+                  v-if="user.existingSessionId"
+                  icon="mdi mdi-send"
+                  size="small"
+                  :label="t('Resend invitation')"
+                  @click="resendInvitationTo(user)"
+                />
+                <Button
+                  v-else
                   icon="mdi mdi-send"
                   size="small"
                   :label="t('Send course invitation')"
@@ -353,6 +363,7 @@ async function searchStudent() {
   const filters = {
     lastname: form.value.lastname,
     firstname: form.value.firstname,
+    courseId,
     pagination: false,
   }
 
@@ -409,6 +420,18 @@ async function sendCourseTo(user) {
   }
 }
 
+async function resendInvitationTo(user) {
+  try {
+    await sessionService.resendInvitation(user.existingSessionId, user.id, courseId)
+    await sessionService.sendCourseNotification(user.existingSessionId, user.id)
+    await searchStudent()
+    showSuccessNotification(`${t("Invitation resent to")} ${user.email}`)
+  } catch (e) {
+    console.error(e)
+    showErrorNotification(t("An error occurred while sending the course"))
+  }
+}
+
 async function handleCreateUser() {
   if (createLoading.value) return
   createLoading.value = true
@@ -426,6 +449,7 @@ async function handleCreateUser() {
     lastname: createForm.value.lastname,
     password: pwd,
     sendEmail: createForm.value.sendEmail,
+    checkEmailDuplicates: true,
   }
 
   if (extraFieldKey && createForm.value[extraFieldKey]) {
@@ -452,8 +476,10 @@ async function handleCreateUser() {
   } catch (e) {
     console.error(e)
     const errorKey = e?.response?.data?.error ?? e?.response?.data?.detail ?? ""
-    if (errorKey === "username_already_exists" || errorKey === "email_already_exists") {
+    if (errorKey === "username_already_exists") {
       showErrorNotification(t("A user with this username already exists"))
+    } else if (errorKey === "email_already_exists") {
+      showErrorNotification(t("This email is already in use on the platform."))
     } else {
       showErrorNotification(t("Could not create user"))
     }

@@ -132,6 +132,22 @@
       />
 
       <BaseCheckbox
+        v-if="assignment.allowTextAssignment !== 1"
+        id="allow-multiple-files"
+        v-model="assignment.allowMultipleFiles"
+        :label="t('Allow multiple files per submission')"
+        name="allow_multiple_files"
+      />
+      <BaseInputNumber
+        id="max-submissions"
+        v-model="assignment.maxSubmissions"
+        :label="t('Maximum number of submissions')"
+        :help-text="t('0 means unlimited. The platform single-submission setting takes precedence.')"
+        :min="0"
+        :max="1000"
+      />
+
+      <BaseCheckbox
         id="require_extension"
         v-model="chkRequireExtension"
         :label="t('Require specific file format')"
@@ -242,6 +258,8 @@ const assignment = reactive({
   endsOn: new Date(),
   addToCalendar: false,
   allowTextAssignment: 2,
+  allowMultipleFiles: false,
+  maxSubmissions: 0,
   allowedExtensions: [],
   customExtensions: "",
   language: "",
@@ -251,7 +269,6 @@ const assignment = reactive({
 function extractResourceLanguage(resource) {
   return String(resource?.resourceNode?.language?.isocode || resource?.language || "").trim()
 }
-
 
 watchEffect(() => {
   const def = props.defaultAssignment
@@ -272,6 +289,8 @@ watchEffect(() => {
   }
 
   assignment.allowTextAssignment = def.allowTextAssignment
+  assignment.allowMultipleFiles = def.assignment?.allowMultipleFiles === true
+  assignment.maxSubmissions = Number(def.assignment?.maxSubmissions ?? 0)
   assignment.language = extractResourceLanguage(def)
 
   const groupCategoryWorkId = Number(def.groupCategoryWorkId || 0)
@@ -316,7 +335,6 @@ watchEffect(() => {
   }
 })
 
-
 function extractNumericId(raw) {
   if (raw === null || raw === undefined || raw === "") return 0
 
@@ -352,7 +370,9 @@ async function loadGroupAssignmentOptions() {
       options = [{ id: ALL_GROUPS_CATEGORY_ID, name: t("Groups") }]
     } else {
       options = categories
-        .filter((category) => Number(category?.id || 0) > 0 && Array.isArray(category?.groups) && category.groups.length > 0)
+        .filter(
+          (category) => Number(category?.id || 0) > 0 && Array.isArray(category?.groups) && category.groups.length > 0,
+        )
         .map((category) => ({
           id: Number(category.id),
           name: String(category?.title || `${t("Group category")} #${Number(category.id)}`),
@@ -483,6 +503,8 @@ async function onSubmit() {
     qualification: assignment.qualification,
     addToCalendar: assignment.addToCalendar,
     allowTextAssignment: assignment.allowTextAssignment,
+    allowMultipleFiles: assignment.allowTextAssignment !== 1 && assignment.allowMultipleFiles,
+    maxSubmissions: Number(assignment.maxSubmissions ?? 0),
     language: assignment.language || "",
   }
 

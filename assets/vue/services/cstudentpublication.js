@@ -24,6 +24,21 @@ async function updatePublication(idOrIri, payload) {
   return baseService.patch(`/api/c_student_publications/${id}`, payload, { params: buildCidParams() })
 }
 
+async function findBaseCourseAssignments() {
+  return baseService.get(`/assignments/base-course`, buildCidParams())
+}
+
+async function duplicateToSession(assignmentId) {
+  return baseService.post(`/assignments/${assignmentId}/duplicate-to-session`, {}, {}, { params: buildCidParams() })
+}
+
+/**
+ * Work submitted in every course the user corrects (no course context): the "Pending assignments" page.
+ */
+async function findPendingSubmissions(params = {}) {
+  return baseService.get(`/assignments/pending-data`, params)
+}
+
 async function findStudentAssignments() {
   return baseService.get(`/assignments/student`, buildCidParams())
 }
@@ -47,19 +62,33 @@ async function getAssignmentDetail({ assignmentId, page = 1, itemsPerPage = 10, 
   return baseService.get(`/assignments/${assignmentId}/submissions`, params)
 }
 
-async function getAssignmentDetailForTeacher({ assignmentId, page = 1, itemsPerPage = 10, order = {} }) {
+async function getAssignmentDetailForTeacher({ assignmentId, page = 1, itemsPerPage = 10, order = {}, userId = null }) {
   const params = {
     ...buildCidParams(),
     page,
     itemsPerPage,
+    ...(userId != null ? { userId } : {}),
     ...Object.fromEntries(Object.entries(order).map(([key, val]) => [`order[${key}]`, val])),
   }
 
   return baseService.get(`/assignments/${assignmentId}/submissions/teacher`, params)
 }
 
+async function getAssignmentSubmissionGroupsForTeacher({ assignmentId, page = 1, itemsPerPage = 20, order = {} }) {
+  return baseService.get(`/assignments/${assignmentId}/submissions/teacher/groups`, {
+    ...buildCidParams(),
+    page,
+    itemsPerPage,
+    ...Object.fromEntries(Object.entries(order).map(([key, value]) => [`order[${key}]`, value])),
+  })
+}
+
 async function uploadStudentAssignment(formData, queryParams) {
   return baseService.post(`/api/c_student_publications/upload?${queryParams}`, formData)
+}
+
+async function getSubmissionHtmlPreview(submissionId) {
+  return baseService.get(`/assignments/submissions/${submissionId}/html-preview`, buildCidParams())
 }
 
 async function getStudentProgress(queryParams = {}) {
@@ -70,6 +99,14 @@ async function deleteAssignmentSubmission(submissionId) {
   await baseService.delete(`/assignments/submissions/${submissionId}`, { params: buildCidParams() })
 }
 
+async function updateSubmissionVisibility(assignmentId, submissionId, resourceLinkId, visibility) {
+  return baseService.patch(
+    `/assignments/${assignmentId}/submissions/${submissionId}/visibility`,
+    { resourceLinkId, visibility },
+    { params: buildCidParams() },
+  )
+}
+
 async function updateSubmission(id, data) {
   await baseService.patch(`/assignments/submissions/${id}/edit`, data, {
     headers: { "Content-Type": "application/json" },
@@ -78,15 +115,12 @@ async function updateSubmission(id, data) {
 }
 
 async function uploadComment(submissionId, parentResourceNodeId, formData, sendMail = false) {
-  const params = {
-    submissionId,
-    parentResourceNodeId,
-    filetype: "file",
-    sendMail: sendMail ? "1" : "0",
-    ...buildCidParams(),
-  }
+  formData.set("submissionId", String(submissionId))
+  formData.set("parentResourceNodeId", String(parentResourceNodeId))
+  formData.set("filetype", "file")
+  formData.set("sendMail", sendMail ? "1" : "0")
 
-  return baseService.post(`/api/c_student_publication_comments/upload`, formData, {}, { params })
+  return baseService.post(`/api/c_student_publication_comments/upload`, formData, {}, { params: buildCidParams() })
 }
 
 async function loadComments(submissionId) {
@@ -124,10 +158,11 @@ async function getUnsubmittedUsers(assignmentId) {
   return items
 }
 
-async function sendEmailToUnsubmitted(assignmentId, queryParams = {}) {
+async function sendEmailToUnsubmitted(assignmentId, queryParams = {}, userIds = null) {
   const params = { ...buildCidParams(), ...queryParams }
+  const payload = userIds === null ? {} : { userIds }
 
-  return baseService.post(`/assignments/${assignmentId}/unsubmitted-users/email`, {}, {}, { params })
+  return baseService.post(`/assignments/${assignmentId}/unsubmitted-users/email`, payload, {}, { params })
 }
 
 async function deleteAllCorrections(assignmentId, cid, sid = 0) {
@@ -136,8 +171,17 @@ async function deleteAllCorrections(assignmentId, cid, sid = 0) {
   await baseService.delete(`/assignments/${assignmentId}/corrections/delete`, { params })
 }
 
-async function exportAssignmentPdf(assignmentId, cid, sid = 0, gid = 0) {
+async function getAssignmentPdfExportOptions(assignmentId, cid, sid = 0, gid = 0) {
   const params = { ...buildCidParams(), cid, ...(sid && { sid }), ...(gid && { gid }) }
+
+  return baseService.get(`/assignments/${assignmentId}/export/pdf/options`, params)
+}
+
+async function exportAssignmentPdf(assignmentId, cid, sid = 0, gid = 0, includeTeacherOnlyComments = false) {
+  const params = { ...buildCidParams(), cid, ...(sid && { sid }), ...(gid && { gid }) }
+  if (includeTeacherOnlyComments) {
+    params.includeTeacherOnlyComments = 1
+  }
 
   const response = await baseService.getRaw(`/assignments/${assignmentId}/export/pdf`, {
     params,
@@ -256,6 +300,11 @@ async function removeRelDocument(relId, params = {}) {
 
 /** Uploads a teacher correction file for a submission. */
 async function uploadCorrection(formData, { parentResourceNodeId, submissionId } = {}) {
+  // The correction action reads these values from the multipart request body.
+  formData.set("submissionId", String(submissionId))
+  formData.set("parentResourceNodeId", String(parentResourceNodeId))
+  formData.set("filetype", "file")
+
   return baseService.post(
     `/api/c_student_publication_corrections/upload`,
     formData,
@@ -267,13 +316,19 @@ async function uploadCorrection(formData, { parentResourceNodeId, submissionId }
 export default {
   ...makeService("c_student_publications"),
   findStudentAssignments,
+  findPendingSubmissions,
+  findBaseCourseAssignments,
+  duplicateToSession,
   getAssignmentMetadata,
   getAssignmentDetail,
   getAssignmentDetailForTeacher,
+  getAssignmentSubmissionGroupsForTeacher,
   uploadStudentAssignment,
+  getSubmissionHtmlPreview,
   getStudentProgress,
   deleteAssignmentSubmission,
   updateSubmission,
+  updateSubmissionVisibility,
   uploadComment,
   loadComments,
   deleteComment,
@@ -281,6 +336,7 @@ export default {
   getUnsubmittedUsers,
   sendEmailToUnsubmitted,
   deleteAllCorrections,
+  getAssignmentPdfExportOptions,
   exportAssignmentPdf,
   downloadAssignments,
   uploadCorrectionsPackage,

@@ -50,7 +50,6 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/exercise/hotspot_actionscript.as.php' => 4,
             'public/main/exercise/hotspot_actionscript_admin.as.php' => 5,
             'public/main/exercise/hotspot_answers.as.php' => 6,
-            'public/main/exercise/hotspot_save.inc.php' => 1,
             'public/main/exercise/live_stats.php' => 4,
             'public/main/exercise/overview.php' => 5,
             'public/main/exercise/question_pool.php' => 12,

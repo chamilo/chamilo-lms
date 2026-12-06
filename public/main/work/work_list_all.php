@@ -589,13 +589,7 @@ if ($allowAntiPlagiarism) {
 
     echo $html;
 
-    $compTable = Database::get_course_table(TABLE_PLAGIARISM);
-    $listCompilatioDocId = [];
-    $compilatioQuery = "SELECT * FROM $compTable WHERE c_id= $courseId";
-    $compilatioResult = Database::query($compilatioQuery);
-    while ($compilatioData = Database::fetch_array($compilatioResult)) {
-        array_push($listCompilatioDocId, $compilatioData['document_id']);
-    }
+    $listCompilatioDocId = Compilatio::getDocumentIdsOfCourse((int) $courseId);
     $javascriptWorkId = '';
     $sql = "SELECT * FROM $workTable WHERE c_id= $courseId AND parent_id= $workId AND active = 1";
     $res = Database::query($sql);

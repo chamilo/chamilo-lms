@@ -489,6 +489,24 @@ class Compilatio
     }
 
     /**
+     * Ids of the documents of a course that were sent to Compilatio (work/work_list_all.php).
+     *
+     * @return array<int, string>
+     */
+    public static function getDocumentIdsOfCourse(int $courseId): array
+    {
+        $compTable = Database::get_course_table(TABLE_PLAGIARISM);
+        $listCompilatioDocId = [];
+        $compilatioQuery = "SELECT * FROM $compTable WHERE c_id= $courseId";
+        $compilatioResult = Database::query($compilatioQuery);
+        while ($compilatioData = Database::fetch_array($compilatioResult)) {
+            array_push($listCompilatioDocId, $compilatioData['document_id']);
+        }
+
+        return $listCompilatioDocId;
+    }
+
+    /**
      * @param int $courseId
      * @param int $documentId
      * @param int $compilatioId

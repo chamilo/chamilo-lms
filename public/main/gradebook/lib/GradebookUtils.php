@@ -246,15 +246,16 @@ class GradebookUtils
      */
     public static function getLinkWeight(int $linkId): ?float
     {
-        $table_gradebook_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $sql = "SELECT weight FROM $table_gradebook_link WHERE id = $linkId";
-        $result = Database::query($sql);
-        $gradeBookData = Database::fetch_array($result);
-        if ($gradeBookData) {
-            return (float) $gradeBookData['weight'];
-        }
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.weight AS weight')
+            ->from(GradebookLink::class, 'l')
+            ->where('l.id = :linkId')
+            ->setParameter('linkId', $linkId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        return null;
+        return [] === $rows ? null : (float) $rows[0]['weight'];
     }
 
     /**

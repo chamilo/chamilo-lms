@@ -120,12 +120,12 @@ final class W2bUsernameAvailableRuleTest extends AbstractApiTest
     public function testQuotesWildcardsAndInjectionAreOnlyData(): void
     {
         $this->user("w2b_o'brien");
-        $this->user('w2b_back\\slash');
+        $this->user('w2b_back\slash');
 
         $this->assertFalse($this->validate("w2b_o'brien"));
-        $this->assertFalse($this->validate('w2b_back\\slash'));
+        $this->assertFalse($this->validate('w2b_back\slash'));
         $this->assertTrue($this->validate("x' OR '1'='1"));
-        $this->assertTrue($this->validate("w2b_free", "x' OR '1'='1"));
+        $this->assertTrue($this->validate('w2b_free', "x' OR '1'='1"));
         $this->assertTrue($this->validate("w2b_o'brien", "w2b_o'brien"));
     }
 

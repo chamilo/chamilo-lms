@@ -37,6 +37,7 @@ final class W2bBannerCustomTabsTest extends AbstractApiTest
         Container::setRequest($request);
         Database::setManager($this->getEntityManager());
         Database::setConnection($this->getEntityManager()->getConnection());
+
         require_once __DIR__.'/../../../public/main/inc/lib/banner.lib.php';
         $this->conn()->executeStatement("DELETE FROM settings WHERE variable = 'show_tabs' AND subkey LIKE 'custom%'");
     }

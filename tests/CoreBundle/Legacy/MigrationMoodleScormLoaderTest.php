@@ -17,6 +17,7 @@ use Chamilo\PluginBundle\MigrationMoodle\Transformer\Property\LoadedScormScoLook
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use DateTimeZone;
 use Exception;
 use ReflectionProperty;
 use Throwable;
@@ -157,7 +158,8 @@ final class MigrationMoodleScormLoaderTest extends AbstractApiTest
 
     private function data(string $contentHash, array $override = []): array
     {
-        $created = new DateTime('2020-01-02 03:04:05');
+        // In UTC, like the database: a date in another zone is converted when it is saved.
+        $created = new DateTime('2020-01-02 03:04:05', new DateTimeZone('UTC'));
 
         return $override + [
             'c_id' => $this->course->getId(),
@@ -167,7 +169,7 @@ final class MigrationMoodleScormLoaderTest extends AbstractApiTest
             'use_max_score' => 100,
             'hide_toc_frame' => 1,
             'created_on' => $created,
-            'modified_on' => new DateTime('2021-02-03 04:05:06'),
+            'modified_on' => new DateTime('2021-02-03 04:05:06', new DateTimeZone('UTC')),
             'publicated_on' => null,
             'contenthash' => $contentHash,
             'package_name' => $this->packageName,

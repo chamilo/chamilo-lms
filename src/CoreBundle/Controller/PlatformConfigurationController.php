@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Bbb;
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ForcedLoginRedirectHelper;
@@ -18,6 +19,8 @@ use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasConfiguration;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
+use Chamilo\CoreBundle\Service\Conference\TeamsPluginConfigurationInterface;
 use Chamilo\CoreBundle\Service\Mcp\McpAccessPolicy;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -36,6 +39,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Tour;
 
 #[Route('/platform-config')]
@@ -59,10 +63,17 @@ class PlatformConfigurationController extends AbstractController
         PluginHelper $pluginHelper,
         ForcedLoginRedirectHelper $forcedLoginRedirectHelper,
         TicketProjectHelper $ticketProjectHelper,
+        TeamsPluginConfigurationInterface $teamsPluginConfiguration,
         CasConfiguration $casConfiguration,
         Request $request,
+        TwoFactorPolicy $twoFactorPolicy,
+        TokenStorageInterface $tokens,
     ): Response {
         $requestSession = $request->getSession();
+        $currentUser = $this->userHelper->getCurrent();
+        $token = $tokens->getToken();
+        $temporaryPassword = true === $currentUser?->mustChangePassword();
+        $restrictedBootstrap = $temporaryPassword || ($currentUser instanceof User && null !== $token && $twoFactorPolicy->restricted($currentUser, $token));
 
         $enabledOAuthProviders = $authenticationConfigHelper->getEnabledOAuthProviders();
 
@@ -162,7 +173,8 @@ class PlatformConfigurationController extends AbstractController
         $configuration['plugins']['rss'] = $this->getRssFrontendConfig();
         $configuration['plugins']['dictionary'] = $this->getDictionaryFrontendConfig();
 
-        if ($this->isGranted('ROLE_USER')) {
+        // A restricted password-change session may only receive the public configuration.
+        if (!$restrictedBootstrap && $this->isGranted('ROLE_USER')) {
             $variables = [
                 'platform.site_name',
                 'platform.timezone',
@@ -228,6 +240,7 @@ class PlatformConfigurationController extends AbstractController
                 'lp.hide_scorm_export_link',
                 'ai_helpers.enable_ai_helpers',
                 'ai_helpers.course_analyser',
+                'ai_helpers.student_success_self_service',
                 'lp.hide_scorm_pdf_link',
                 'display.table_default_row',
                 'display.table_row_list',
@@ -288,6 +301,14 @@ class PlatformConfigurationController extends AbstractController
             // default project (1) by ticket.ticket_project_user_roles.
             $configuration['settings']['ticket.user_allowed_in_default_project'] = $ticketProjectHelper->userIsAllowInProject(1);
 
+            // Expose only feature availability. Microsoft credentials stay server-side.
+            $teamsEnabled = $teamsPluginConfiguration->isEnabled();
+            $configuration['plugins']['teams'] = [
+                'enabled' => $teamsEnabled,
+                'personalEnabled' => $teamsEnabled && $teamsPluginConfiguration->isPersonalConferenceEnabled(),
+                'globalEnabled' => $teamsEnabled && $teamsPluginConfiguration->isGlobalConferenceEnabled(),
+            ];
+
             $configuration['plugins']['bbb'] = [
                 'show_global_conference_link' => Bbb::showGlobalConferenceLink([
                     'username' => $user->getUserIdentifier(),
@@ -310,7 +331,12 @@ class PlatformConfigurationController extends AbstractController
             $configuration['settings']['security.allow_captcha'] = $settingsManager->getSetting('security.allow_captcha', true);
         }
 
-        return new JsonResponse($configuration);
+        $response = new JsonResponse($configuration);
+        if ($restrictedBootstrap) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
     }
 
     #[Route('/list/course_settings', name: 'course_settings_list', methods: ['GET'])]
@@ -356,6 +382,7 @@ class PlatformConfigurationController extends AbstractController
             'glossary_terms_generator',
             'video_generator',
             'course_analyser',
+            'student_success_self_service',
         ];
 
         $settingsByCategory = [

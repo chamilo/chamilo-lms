@@ -84,6 +84,17 @@
         }}
       </p>
 
+      <LearnerCoachEntry
+        v-if="
+          securityStore.isAuthenticated &&
+          isAiCourseAnalyzerEnabled &&
+          courseSettingsStore.isSettingEnabled('student_success_self_service', 'ai_helpers')
+        "
+        :course-id="Number(course.id)"
+        :session-id="Number(session?.id || 0)"
+        :student-view="platformConfigStore.isStudentViewActive"
+      />
+
       <CourseThematicProgress />
 
       <div
@@ -326,6 +337,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Sortable from "sortablejs"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
 import { useCidReqStore } from "../../store/cidReq"
+import { useSecurityStore } from "../../store/securityStore"
 import { storeToRefs } from "pinia"
 import courseService from "../../services/courseService"
 import baseService from "../../services/baseService"
@@ -342,11 +354,13 @@ import {
   resolveIntroductionLayout,
 } from "../../utils/introductionPosition"
 import CourseThematicProgress from "../../components/course/CourseThematicProgress.vue"
+import LearnerCoachEntry from "../../components/studentSuccess/LearnerCoachEntry.vue"
 import PluginRegion from "../../components/layout/PluginRegion.vue"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 
 const { t } = useI18n()
 const cidReqStore = useCidReqStore()
+const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const courseHomeToolsStore = useCourseHomeToolsStore()
 const { course, session } = storeToRefs(cidReqStore)

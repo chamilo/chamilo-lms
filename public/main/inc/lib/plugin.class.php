@@ -568,15 +568,7 @@ class Plugin
         if (!empty($this->course_settings)) {
             foreach ($this->course_settings as $setting) {
                 $variable = $setting['name'];
-                $value = '';
-                if (isset($setting['init_value'])) {
-                    $value = $setting['init_value'];
-                }
-
-                $pluginGlobalValue = api_get_plugin_setting($plugin_name, $variable);
-                if (null !== $pluginGlobalValue) {
-                    $value = 1;
-                }
+                $value = $this->getInitialCourseSettingValue($setting);
 
                 $type = 'textfield';
                 if (isset($setting['type'])) {
@@ -643,6 +635,17 @@ class Plugin
 
         // Add an icon in the table tool list
         $this->createLinkToCourseTool($plugin_name, $courseId);
+    }
+
+    /**
+     * Resolve the initial value of a course field. Plugins can override the legacy default policy.
+     */
+    protected function getInitialCourseSettingValue(array $setting): mixed
+    {
+        $value = $setting['init_value'] ?? '';
+        $pluginGlobalValue = api_get_plugin_setting($this->get_name(), $setting['name']);
+
+        return null !== $pluginGlobalValue ? 1 : $value;
     }
 
     /**

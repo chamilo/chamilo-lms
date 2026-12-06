@@ -164,5 +164,5 @@
     "uuid": ">=11.1.1"
   },
   "license": "GPL-3.0",
-  "packageManager": "yarn@4.17.1"
+  "packageManager": "yarn@4.19.0"
 }

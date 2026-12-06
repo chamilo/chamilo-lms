@@ -122,7 +122,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
         $resourceName = $resource->getResourceName();
 
         foreach ($resourceNode->getResourceFiles() as $resourceFile) {
-            if (null !== $resourceFile) {
+            if (null !== $resourceFile && !$resourceFile->isDocumentAlternativeFormat()) {
                 $originalName = $resourceFile->getOriginalName();
                 $originalExtension = pathinfo($originalName, PATHINFO_EXTENSION);
 

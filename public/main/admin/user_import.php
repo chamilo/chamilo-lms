@@ -258,7 +258,8 @@ function save_data($users, $sendMail = false)
                 null,
                 null,
                 null,
-                $redirection
+                $redirection,
+                true
             );
 
             if ($user_id) {

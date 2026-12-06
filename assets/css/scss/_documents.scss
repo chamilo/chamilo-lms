@@ -5,7 +5,7 @@
   }
 
   &__content-side {
-    @apply w-2/3 flex justify-center;
+    @apply w-2/3 min-w-0 flex justify-center;
 
     img {
       @apply block;
@@ -25,10 +25,21 @@
   }
 
   &__details-side {
-    @apply w-1/3;
+    @apply w-1/3 min-w-0;
 
     table {
       @apply mb-4;
+    }
+  }
+
+  @media (max-width: 767px) {
+    &__section {
+      @apply flex-col;
+    }
+
+    &__content-side,
+    &__details-side {
+      @apply w-full;
     }
   }
 }

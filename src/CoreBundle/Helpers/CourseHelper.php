@@ -1766,7 +1766,7 @@ class CourseHelper
         $courseCode = $course->getCode();
 
         // Removes everything that depends on the course, but keeps the course row (marked as
-        // deleted) so that its id and code are never reused.
+        // deleted) so that its id is never reused.
         $this->courseRepository->deleteCourse($course);
 
         // Delete documents that were exclusively used by this course,

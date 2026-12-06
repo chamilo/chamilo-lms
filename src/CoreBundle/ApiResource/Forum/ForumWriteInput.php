@@ -28,6 +28,8 @@ final class ForumWriteInput
 
     public ?bool $allowNewThreads = null;
 
+    public ?bool $questionAnswer = null;
+
     public ?string $defaultView = null;
 
     public ?bool $locked = null;

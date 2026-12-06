@@ -38,7 +38,7 @@ final class LegacyPageGuardsTripwireTest extends TestCase
     {
         $min = [
             'public/main/admin/languages.php' => 8,
-            'public/main/attendance/index.php' => 45,
+            'public/main/attendance/index.php' => 2,
             'public/main/dropbox/index.php' => 1,
             'public/main/exercise/admin.php' => 11,
             'public/main/exercise/category.php' => 9,
@@ -60,7 +60,6 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/exercise/stats.php' => 4,
             'public/main/exercise/tests_category.php' => 10,
             'public/main/lp/lp_stats.php' => 2,
-            'public/main/glossary/index.php' => 10,
             'public/main/gradebook/gradebook_add_cat.php' => 2,
             'public/main/gradebook/gradebook_add_eval.php' => 3,
             'public/main/gradebook/gradebook_add_link.php' => 4,

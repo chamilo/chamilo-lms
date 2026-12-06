@@ -832,6 +832,9 @@ class Cc13Export
             $bestSize = -1;
 
             foreach ($rn->getResourceFiles() as $idx => $file) {
+                if ($file->isDocumentAlternativeFormat()) {
+                    continue;
+                }
                 $abs = $this->absolutePathFromResourceFile($file, $log, $tag.'_iter_'.$idx);
                 if (!$abs) {
                     continue;

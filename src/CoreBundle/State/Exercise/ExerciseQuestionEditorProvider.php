@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -143,6 +144,13 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $response = $this->buildNewQuestionResponse($quiz, $type, $course, $session);
         if (!$this->shouldGenerateDefaultContent($request)) {
             $this->clearDefaultContent($response);
+        }
+
+        if ($request->query->getBoolean('selectWords')) {
+            if (SelectWordsQuestion::TYPE !== $type || $request->query->getBoolean('simpleTrueFalse')) {
+                throw new BadRequestHttpException('Select words requires the matching type.');
+            }
+            SelectWordsQuestion::initialize($response);
         }
 
         if ($request->query->getBoolean('simpleTrueFalse')) {
@@ -313,6 +321,7 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $this->addCalculatedData($response, $question);
         $this->addFillBlanksData($response, $question);
         $this->addMatchingData($response, $question);
+        SelectWordsQuestion::prepareResponse($response, $question);
         $this->addDraggableData($response, $question);
         $response->noNegativeScore = self::GLOBAL_MULTIPLE_ANSWER === $type && $this->hasNoNegativeScore($response->answers);
         $this->addSharedEditorData($response, $quiz, $question, $course, $session);
@@ -361,6 +370,7 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $this->addCalculatedData($response, $question);
         $this->addFillBlanksData($response, $question);
         $this->addMatchingData($response, $question);
+        SelectWordsQuestion::prepareResponse($response, $question);
         $this->addDraggableData($response, $question);
         $response->noNegativeScore = self::GLOBAL_MULTIPLE_ANSWER === $type && $this->hasNoNegativeScore($response->answers);
         $this->addGlobalSharedEditorData($response, $course, $session);

@@ -6,12 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Mcp;
 
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Service\Forum\RecentCourseForumActivityProvider;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
 use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use RuntimeException;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 
@@ -20,6 +22,8 @@ final readonly class FindRecentCourseForumActivityTool
     public function __construct(
         private McpTeacherCourseContext $courseContext,
         private RecentCourseForumActivityProvider $activityProvider,
+        private CourseToolAccessPolicy $toolAccessPolicy,
+        private Security $security,
     ) {}
 
     /**
@@ -36,6 +40,9 @@ final readonly class FindRecentCourseForumActivityTool
     ): array {
         try {
             $context = $this->courseContext->resolve($courseId);
+            if (!$this->security->isGranted('ROLE_ADMIN') && !$this->toolAccessPolicy->canAccessForum($courseId, $context['user'])) {
+                throw new AccessDeniedException('You are not allowed to access this course tool.');
+            }
 
             return $this->activityProvider->provide(
                 $context['course'],

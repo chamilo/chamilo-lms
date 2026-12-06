@@ -3127,6 +3127,7 @@ class CourseBuilder
                 'forum_category' => (int) ($f->getForumCategory()?->getIid() ?? 0),
                 'allow_anonymous' => (int) ($f->getAllowAnonymous() ?? 0),
                 'allow_edit' => (int) ($f->getAllowEdit() ?? 0),
+                'question_answer' => $f->isQuestionAnswer(),
                 'approval_direct_post' => (string) ($f->getApprovalDirectPost() ?? '0'),
                 'allow_attachments' => (int) ($f->getAllowAttachments() ?? 1),
                 'allow_new_threads' => (int) ($f->getAllowNewThreads() ?? 1),

@@ -178,6 +178,12 @@ export function useLogin() {
         return { success: true, redirect: target }
       }
 
+      if (responseData.requires2FAEnrolment && responseData.redirect) {
+        applyUserLocale(responseData)
+        window.location.href = normalizeRedirectUrl(responseData.redirect.toString()) || "/"
+        return { success: true }
+      }
+
       // External redirect param (apply locale before navigating)
       if (route.query.redirect) {
         applyUserLocale(responseData)

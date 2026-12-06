@@ -4,6 +4,12 @@
       <SectionHeader :title="t('Edit user information')" />
       <div class="flex gap-1">
         <BaseButton
+          v-if="data.twoFactorResetUrl"
+          :label="t('Reset 2FA')"
+          :to-url="data.twoFactorResetUrl"
+          type="primary-text"
+        />
+        <BaseButton
           :label="t('Information')"
           icon="information"
           only-icon
@@ -427,6 +433,7 @@ const { uppyLocale } = useUppyLocale()
 const userId = Number(route.params.userId)
 
 const data = ref({
+  twoFactorResetUrl: null,
   westernNameOrder: true,
   loginIsEmail: false,
   emailRequired: false,

@@ -4,7 +4,7 @@
       v-if="showPendingAssignmentsLink"
       :label="t('Pending assignments')"
       icon="assignment"
-      to-url="/main/work/pending.php"
+      :route="{ name: 'AssignmentPendingList' }"
       type="primary"
     />
     <BaseButton

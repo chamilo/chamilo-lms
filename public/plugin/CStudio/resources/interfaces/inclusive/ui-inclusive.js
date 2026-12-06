@@ -15,6 +15,10 @@ var termDys = "Dyslexia";
 var termContrast = "Constrast";
 var termNone = 'None';
 var termContrastStrong = 'High contrast';
+var termReading = 'Reading aids';
+var termReadingLines = 'Colored lines';
+var termReadingSpacing = 'Word spacing';
+var termReadingUnsupported = 'Colored lines are not supported by this browser.';
 
 function tradAllPanel() {
     
@@ -33,6 +37,10 @@ function tradAllPanel() {
         termContrast = "Constraste";
         termNone = 'Aucun';
         termContrastStrong = 'Contraste fort';
+        termReading = 'Aides à la lecture';
+        termReadingLines = 'Lignes colorées';
+        termReadingSpacing = 'Espacement des mots';
+        termReadingUnsupported = 'Les lignes colorées ne sont pas prises en charge par ce navigateur.';
     }
     
     if (projLang=='es') {
@@ -50,6 +58,10 @@ function tradAllPanel() {
         termContrast = "Constraste";
         termNone = 'Sin';
         termContrastStrong = 'Alto contraste';
+        termReading = 'Ayudas de lectura';
+        termReadingLines = 'Líneas de colores';
+        termReadingSpacing = 'Espaciado de palabras';
+        termReadingUnsupported = 'Este navegador no admite las líneas de colores.';
     }
 
 }
@@ -87,7 +99,7 @@ function addAccessPanel() {
         h += 'border-inline-start:solid 2px #21618C;';
         h += 'border-top:solid 2px #21618C;border-bottom:solid 2px #21618C;';
         h += 'border-start-start-radius:4px;border-end-start-radius:4px;';
-        h += 'z-index: 9999999;width:400px;top:70px;bottom:20px;inset-inline-end:-400px;" >';
+        h += 'z-index: 9999999;width:400px;max-width:100vw;top:70px;bottom:20px;inset-inline-end:-400px;overflow-y:auto;" >';
 
         h += '</div>';
         
@@ -184,9 +196,18 @@ function addParamsPanel(){
     h += 'Active Focus';
     h += '</a></div></div>';
 
+    h += '<p style="text-align:center;'+decTitle+'margin:0px;font-size:16px;" >';
+    h += termReading + '</p>';
+    h += '<div style="text-align:center;padding-bottom:20px;"><div class="btn-group">';
+    h += '<button type="button" id="cstudio-reading-lines" class="btn btn-default" aria-pressed="false">';
+    h += termReadingLines + '</button>';
+    h += '<button type="button" id="cstudio-reading-spacing" class="btn btn-default" aria-pressed="false">';
+    h += termReadingSpacing + '</button></div></div>';
+
     h += '</div>';
 
     $("#params_panel_inclusive").html(h);
+    cstudioReadingAids.init();
 
     $(".bloc_reset_font").click(function() {
         storageInclusiveSetParam('value_fontzoom',0);
@@ -393,7 +414,255 @@ function applyParamsZoomInclusive() {
         $(".bloc_focus_0").css("color","#626567");
     }
 
+    cstudioReadingAids.refresh();
 }
+
+// Keep the authored markup intact: highlight actual rendered text ranges rather
+// than wrapping words in spans or inserting line breaks into the lesson.
+var cstudioReadingAids = (function () {
+    const selector = '.teachdoctextContent';
+    const excluded = 'script, style, button, input, textarea, select, [contenteditable="true"], svg, [aria-hidden="true"]';
+    const panel = '#params_panel_inclusive, #access_panel_inclusive, #params_close, #focus_line_div, #focus_line_div_2';
+    const names = ['cstudio-reading-green', 'cstudio-reading-red', 'cstudio-reading-blue'];
+    const colors = ['#185c37', '#982828', '#184c8b'];
+    const backgrounds = ['#edf8f0', '#fff0f0', '#edf4ff'];
+    const supported = typeof CSS !== 'undefined' && !!CSS.highlights && typeof Highlight === 'function';
+    const observed = new Set();
+    let linesEnabled = false;
+    let spacingEnabled = false;
+    let timer;
+    let mutations;
+    let sizes;
+
+    function read(key) {
+        try {
+            return window.localStorage.getItem(key) === '1';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function save(key, value) {
+        try {
+            window.localStorage.setItem(key, value ? '1' : '0');
+        } catch (error) {
+            // Reading aids remain usable when storage is unavailable in a SCORM player.
+        }
+    }
+
+    function updateButton(id, enabled) {
+        const button = document.getElementById(id);
+        button.setAttribute('aria-pressed', String(enabled));
+        button.style.backgroundColor = enabled ? '#626567' : 'white';
+        button.style.color = enabled ? 'white' : '#626567';
+    }
+
+    function installStyles() {
+        if (document.getElementById('cstudio-reading-aids-style')) {
+            return;
+        }
+        const style = document.createElement('style');
+        style.id = 'cstudio-reading-aids-style';
+        style.textContent = 'html[data-cstudio-reading-spacing] ' + selector + ' { word-spacing: 0.25em !important; }';
+        if (supported) {
+            names.forEach(function (name, index) {
+                // Pair text and background colors to preserve contrast over authored backgrounds.
+                style.textContent += '::highlight(' + name + ') { color: ' + colors[index] + '; background-color: ' + backgrounds[index] + '; }';
+            });
+        }
+        document.head.appendChild(style);
+    }
+
+    function rects(range) {
+        return Array.from(range.getClientRects()).filter(function (rect) {
+            return rect.width > 0 && rect.height > 0;
+        });
+    }
+
+    function sameLine(line, rect) {
+        const center = rect.top + rect.height / 2;
+        return Math.abs(line.center - center) <= Math.min(line.height, rect.height) * 0.45;
+    }
+
+    function addRange(lines, range, rect) {
+        let line = lines.find(function (candidate) {
+            return sameLine(candidate, rect);
+        });
+        if (!line) {
+            line = {center: rect.top + rect.height / 2, height: rect.height, ranges: []};
+            lines.push(line);
+        }
+        line.ranges.push(range);
+    }
+
+    function collectLines(block) {
+        const lines = [];
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
+            acceptNode: function (node) {
+                const parent = node.parentElement;
+                if (!parent || parent.closest(excluded) || !node.data.trim() || getComputedStyle(parent).visibility !== 'visible') {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+            // Measure words first; only split into characters if a word wraps.
+            for (const match of node.data.matchAll(/\S+/gu)) {
+                const range = document.createRange();
+                range.setStart(node, match.index);
+                range.setEnd(node, match.index + match[0].length);
+                const fragments = rects(range);
+                if (!fragments.length) {
+                    continue;
+                }
+                const first = fragments[0];
+                const line = {center: first.top + first.height / 2, height: first.height};
+                if (fragments.every(function (rect) { return sameLine(line, rect); })) {
+                    addRange(lines, range, first);
+                    continue;
+                }
+                let offset = match.index;
+                for (const character of match[0]) {
+                    const part = document.createRange();
+                    part.setStart(node, offset);
+                    offset += character.length;
+                    part.setEnd(node, offset);
+                    const rect = rects(part)[0];
+                    if (rect) {
+                        addRange(lines, part, rect);
+                    }
+                }
+            }
+        }
+        return lines.sort(function (a, b) { return a.center - b.center; });
+    }
+
+    function clear() {
+        if (supported) {
+            names.forEach(function (name) { CSS.highlights.delete(name); });
+        }
+    }
+
+    function render() {
+        if (!linesEnabled) {
+            return;
+        }
+        const blocks = Array.from(document.querySelectorAll(selector)).filter(function (block) {
+            return !block.parentElement.closest(selector);
+        });
+        if (sizes) {
+            observed.forEach(function (block) {
+                if (!blocks.includes(block)) {
+                    sizes.unobserve(block);
+                    observed.delete(block);
+                }
+            });
+            blocks.forEach(function (block) {
+                if (!observed.has(block)) {
+                    sizes.observe(block);
+                    observed.add(block);
+                }
+            });
+        }
+        const highlights = names.map(function () { return new Highlight(); });
+        blocks.forEach(function (block) {
+            if (!block.getClientRects().length || block.closest(excluded)) {
+                return;
+            }
+            collectLines(block).forEach(function (line, index) {
+                line.ranges.forEach(function (range) { highlights[index % names.length].add(range); });
+            });
+        });
+        names.forEach(function (name, index) { CSS.highlights.set(name, highlights[index]); });
+    }
+
+    function refresh() {
+        if (!linesEnabled) {
+            return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(render, 60);
+    }
+
+    function setLines(enabled) {
+        linesEnabled = supported && enabled;
+        updateButton('cstudio-reading-lines', linesEnabled);
+        save('cstudioReadingLineColors', linesEnabled);
+        if (!linesEnabled) {
+            clearTimeout(timer);
+            if (mutations) {
+                mutations.disconnect();
+            }
+            if (sizes) {
+                sizes.disconnect();
+                observed.clear();
+            }
+            window.removeEventListener('resize', refresh);
+            if (document.fonts) {
+                document.fonts.removeEventListener('loadingdone', refresh);
+            }
+            clear();
+            return;
+        }
+        mutations = new MutationObserver(function (records) {
+            if (records.some(function (record) {
+                const element = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+                if (!element || element.closest(panel)) {
+                    return false;
+                }
+                if (element.closest(selector)) {
+                    return true;
+                }
+                if (record.type === 'attributes') {
+                    return !!element.querySelector(selector);
+                }
+                // Ignore unrelated player animations and counters, but detect replaced pages.
+                return Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(function (node) {
+                    return node.nodeType === Node.ELEMENT_NODE && (node.matches(selector) || node.querySelector(selector));
+                });
+            })) {
+                refresh();
+            }
+        });
+        mutations.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden']});
+        if (typeof ResizeObserver === 'function') {
+            sizes = new ResizeObserver(refresh);
+        }
+        window.addEventListener('resize', refresh);
+        if (document.fonts) {
+            document.fonts.ready.then(refresh);
+            document.fonts.addEventListener('loadingdone', refresh);
+        }
+        refresh();
+    }
+
+    function setSpacing(enabled) {
+        spacingEnabled = enabled;
+        document.documentElement.toggleAttribute('data-cstudio-reading-spacing', enabled);
+        updateButton('cstudio-reading-spacing', enabled);
+        save('cstudioReadingWordSpacing', enabled);
+        refresh();
+    }
+
+    function init() {
+        installStyles();
+        const lines = document.getElementById('cstudio-reading-lines');
+        const spacing = document.getElementById('cstudio-reading-spacing');
+        if (!supported) {
+            lines.disabled = true;
+            lines.title = termReadingUnsupported;
+            lines.setAttribute('aria-label', termReadingLines + '. ' + termReadingUnsupported);
+        }
+        lines.addEventListener('click', function () { setLines(!linesEnabled); });
+        spacing.addEventListener('click', function () { setSpacing(!spacingEnabled); });
+        setSpacing(read('cstudioReadingWordSpacing'));
+        setLines(read('cstudioReadingLineColors'));
+    }
+
+    return {init: init, refresh: refresh};
+})();
 
 setTimeout(function(){
     addAccessPanel();
@@ -436,14 +705,17 @@ function inclusiveHide(){
 }
 
 function storageInclusiveGetParam(name){
-    if (localStorage) {
-        var getvalue = parseInt(window.localStorage.getItem(name));
-        return getvalue;
+    try {
+        return parseInt(window.localStorage.getItem(name));
+    } catch (error) {
+        return NaN;
     }
 }
 
 function storageInclusiveSetParam(name,val){
-    if (localStorage) {
-       window.localStorage.setItem(name,val);
+    try {
+        window.localStorage.setItem(name,val);
+    } catch (error) {
+        // The SCORM player may block browser storage.
     }
 }

@@ -12,16 +12,14 @@
 
                 <div class="mb-4">
                     <label for="login-2fa-totp" class="block text-gray-700 text-sm font-bold mb-2">
-                        {{ "Enter your 2FA code"|trans }}
+                        {{ "Authentication code or recovery code"|trans }}
                     </label>
                     <input type="text"
                            id="login-2fa-totp"
                            name="totp"
                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                           inputmode="numeric"
                            autocomplete="one-time-code"
-                           pattern="[0-9]*"
-                           maxlength="10"
+                           maxlength="19"
                            required
                            autofocus>
                 </div>

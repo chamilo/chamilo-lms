@@ -247,6 +247,24 @@ final class ExerciseQuestionEditor
     public bool $simpleTrueFalse = false;
 
     #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]
+    public bool $selectWords = false;
+
+    #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]
+    public string $wordText = '';
+
+    /**
+     * @var list<string>
+     */
+    #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]
+    public array $wordGroups = [];
+
+    /**
+     * @var list<int>
+     */
+    #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]
+    public array $wordAssignments = [];
+
+    #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]
     public string $typeLabel = '';
 
     #[Groups(['exercise_question_editor:read', 'exercise_question_editor:write'])]

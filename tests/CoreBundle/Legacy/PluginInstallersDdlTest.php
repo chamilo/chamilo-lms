@@ -131,15 +131,6 @@ final class PluginInstallersDdlTest extends TestCase
         $this->assertSame([], $result['missing']);
     }
 
-    public function testPendingExercisesPageProbesColumnsByExactName(): void
-    {
-        $result = self::runDdlScenario('pending_column_probe');
-
-        $this->assertTrue($result['existing']);
-        $this->assertFalse($result['missing']);
-        $this->assertFalse($result['wildcard'], 'the LIKE pattern of SHOW COLUMNS is gone: "exe_dur%" is not a column');
-    }
-
     public function testLearningCalendarEventsScriptProbesTablesByExactName(): void
     {
         $result = self::runDdlScenario('learning_calendar_table_probe');

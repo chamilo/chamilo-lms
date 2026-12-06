@@ -46,7 +46,7 @@ final class UserMergeHelper
      * column that references user is neither moved by a rule nor listed here, so a new table forces a decision.
      *  - credentials and sessions (moving them would hand the identity of one person to another account):
      *    user_auth_source, oauth_*, reset_password_request, push_subscription, mobile_push_installation,
-     *    user_api_key;
+     *    user_api_key, user_two_factor_requirement;
      *  - private conversations, preferences and templates of the merged account: ai_tutor_conversation,
      *    support_bot_conversation, block, templates, extra_field_saved_search;
      *  - subscriptions to notification events: notification_event_rel_user.
@@ -62,6 +62,7 @@ final class UserMergeHelper
         'push_subscription.user_id',
         'mobile_push_installation.user_id',
         'user_api_key.user_id',
+        'user_two_factor_requirement.user_id',
         'ai_tutor_conversation.user_id',
         'support_bot_conversation.user_id',
         'block.user_id',
@@ -968,6 +969,7 @@ final class UserMergeHelper
             ['table' => 'ticket_ticket', 'field' => 'sys_insert_user_id'],
             ['table' => 'ticket_ticket', 'field' => 'sys_lastedit_user_id'],
             ['table' => 'ai_requests', 'field' => 'user_id'],
+            ['table' => 'student_success_learner_analysis', 'field' => 'user_id'],
             ['table' => 'welfare_report', 'field' => 'target_user_id'],
         ];
     }
@@ -1010,6 +1012,7 @@ final class UserMergeHelper
         return [
             ['table' => 'notification', 'field' => 'dest_user_id'],
             ['table' => 'message_tag', 'field' => 'user_id'],
+            ['table' => 'student_success_learner_notice', 'field' => 'user_id'],
         ];
     }
 

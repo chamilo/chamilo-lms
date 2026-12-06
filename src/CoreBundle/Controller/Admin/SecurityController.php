@@ -8,11 +8,14 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Controller\BaseController;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\FileIntegrityChecker;
 use Chamilo\CoreBundle\Helpers\IntrusionDetectionLogHelper;
 use Chamilo\CoreBundle\Helpers\WeakPasswordCheckerHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordAccountDisabler;
 use DateTimeImmutable;
 use RuntimeException;
@@ -53,6 +56,8 @@ final class SecurityController extends BaseController
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly TranslatorInterface $translator,
         private readonly FileIntegrityChecker $fileIntegrityChecker,
+        private readonly TemporaryPasswordPolicy $temporaryPasswordPolicy,
+        private readonly AccessUrlHelper $accessUrlHelper,
         #[Autowire(param: 'chamilo.ids.enabled')]
         private readonly bool $idsEnabled,
     ) {}
@@ -524,6 +529,10 @@ final class SecurityController extends BaseController
                 ->setPasswordUpdatedAt(new DateTimeImmutable())
             ;
 
+            $accessUrl = $this->accessUrlHelper->getCurrent();
+            if (null !== $accessUrl && \in_array(UserAuthSource::PLATFORM, $user->getAuthSourcesAuthentications($accessUrl), true)) {
+                $this->temporaryPasswordPolicy->issue($user);
+            }
             $this->userRepository->updateUser($user);
         } catch (Throwable) {
             return false;

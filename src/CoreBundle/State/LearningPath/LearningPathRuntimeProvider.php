@@ -1529,7 +1529,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             return '';
         }
 
-        $resourceFile = $resourceNode->getResourceFiles()->first();
+        $resourceFile = $resourceNode->getFirstResourceFile();
         if (false === $resourceFile) {
             return '';
         }

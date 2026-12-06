@@ -2126,6 +2126,12 @@ registerSettingsGuard("@settings-exerciseResultsPage", [
   { path: "/admin/settings/exercise", field: "form_allow_quiz_results_page_config" },
 ])
 
+// GeoGebra uses both existing HTML authoring switches. Restore them after its tests.
+registerSettingsGuard("@settings-geogebra", [
+  { path: "/admin/settings/editor", field: "form_enabled_insertHtml" },
+  { path: "/admin/settings/editor", field: "form_enable_iframe_inclusion" },
+])
+
 registerSettingsGuard("@settings-finalExamAccessRule", [
   { path: "/admin/settings/exercise", field: "form_allow_final_exam_access_rule" },
 ])
@@ -5565,4 +5571,90 @@ When("I navigate {string} in the video learning path", async ({ page }, directio
   } else {
     await expect(page.locator("video.lp-runtime-video, video.lp-impress-frame")).toBeVisible()
   }
+})
+
+// Scratch previews are opt-in and the external project host is not a CI dependency.
+// Override only these two client configuration values for this browser, not the database.
+Given("Scratch previews in this browser have HTML {string} and iframe {string}", async ({ page }, html: string, iframe: string) => {
+  await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
+    const response = await route.fetch()
+    if (!response.ok()) {
+      await route.fulfill({ response })
+      return
+    }
+    const data = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...data,
+        settings: {
+          ...data.settings,
+          "editor.enabled_insertHtml": html,
+          "editor.enable_iframe_inclusion": iframe,
+        },
+      },
+    })
+  })
+  await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
+    await route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+    })
+  })
+})
+
+Then("the Scratch {string} preview should open project {string}", async ({ page }, kind: string, id: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  const frame = preview.locator("iframe")
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toHaveAttribute(
+    "href",
+    `https://scratch.mit.edu/projects/${id}/`,
+  )
+  await expect(frame).toHaveCount(0)
+  await preview.getByRole("button", { name: "Preview Scratch project", exact: true }).click()
+  await expect(frame).toHaveAttribute("src", `https://scratch.mit.edu/projects/${id}/embed`)
+  await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin")
+  await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer")
+  const run = preview.frameLocator("iframe").getByRole("button", { name: "Run project" })
+  await run.click()
+  await expect(preview.frameLocator("iframe").getByRole("button", { name: "Project running" })).toBeVisible()
+  await preview.getByRole("button", { name: "Hide preview", exact: true }).click()
+  await expect(frame).toHaveCount(0)
+})
+
+Then("the Scratch {string} preview should be unavailable", async ({ page }, kind: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toBeVisible()
+  await expect(preview.getByRole("button", { name: "Preview Scratch project", exact: true })).toHaveCount(0)
+  await expect(preview.locator("iframe")).toHaveCount(0)
+})
+
+// Not ported — new, for pendingAssignments.feature. A feature that changes a platform setting to test it must
+// leave the setting as it found it, and that value differs from box to box (display.show_tabs is a JSON object
+// an administrator edits): remember the field's value before the change, put it back at the end.
+const rememberedFieldValues: Record<string, string> = {}
+
+When("I remember the value of the field {string}", async ({ page }, field: string) => {
+  rememberedFieldValues[field] = await (await resolveField(page, field)).inputValue()
+})
+
+When("I restore the remembered value of the field {string}", async ({ page }, field: string) => {
+  if (!(field in rememberedFieldValues)) {
+    throw new Error(`No value remembered for "${field}" — run "I remember the value of the field ..." first.`)
+  }
+  await fillReliably(await resolveField(page, field), rememberedFieldValues[field])
+})
+
+// Turns on main menu entries (comma-separated keys) in the "Main menu entries" JSON (display.show_tabs),
+// keeping every other entry as it is.
+When("I enable the menu entries {string} in the field {string}", async ({ page }, keys: string, field: string) => {
+  const locator = await resolveField(page, field)
+  const config = JSON.parse((await locator.inputValue()) || "{}")
+  config.menu = config.menu || {}
+  for (const key of keys.split(",").map((k) => k.trim())) {
+    config.menu[key] = true
+  }
+  await fillReliably(locator, JSON.stringify(config))
 })

@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -147,8 +148,13 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         $user = $this->getCurrentUser();
         $canSubscribe = !$this->areForumPostNotificationsHidden($course);
         $userPostCount = $this->countUserPostsInThread($this->entityManager, $thread, $user);
-        $repliesHidden = 0 === $userPostCount
-            && $this->areThreadRepliesHiddenUntilParticipation($this->participationSettings, $this->security, $course);
+        $questionAnswerLearner = $forum->isQuestionAnswer() && !$canManage
+            && !$this->isTeacher($this->security) && !$this->security->isGranted('ROLE_CURRENT_COURSE_GROUP_TEACHER');
+        $unlockAt = $questionAnswerLearner ? ForumQuestionAnswer::unlockAt($this->entityManager, $thread, $user) : null;
+        $questionAnswerHidden = $questionAnswerLearner && (null === $unlockAt || $unlockAt->getTimestamp() > time());
+        $repliesHidden = $forum->isQuestionAnswer()
+            ? $questionAnswerHidden
+            : 0 === $userPostCount && $this->areThreadRepliesHiddenUntilParticipation($this->participationSettings, $this->security, $course);
 
         // The thread comes from the URL and the rights below are computed for the course in the
         // request, so the thread has to belong to that course — otherwise managing one course
@@ -184,11 +190,12 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             $canManage,
             $latestFirst,
             'flat' !== $this->getViewType($request, $forum),
-            $this->getMaxShownPosts($isLearningPathContext),
+            $questionAnswerHidden ? 0 : $this->getMaxShownPosts($isLearningPathContext),
+            $questionAnswerHidden ? $user : null,
         );
         $orderedPostIds = $ordering['postIds'];
         // Until the user posts in the thread, only its opening post is returned.
-        if ($repliesHidden) {
+        if ($repliesHidden && !$forum->isQuestionAnswer()) {
             $orderedPostIds = null === $ordering['openingPostId'] ? [] : [$ordering['openingPostId']];
         }
 
@@ -235,6 +242,8 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
                     $group,
                 ),
                 'repliesHiddenUntilParticipation' => $repliesHidden,
+                'questionAnswer' => $forum->isQuestionAnswer(),
+                'questionAnswerUnlockAt' => $unlockAt?->format(DateTimeInterface::ATOM),
                 'participationProgress' => $this->getParticipationProgress($userPostCount, $course),
             ],
             'canReply' => $this->canReply($forum, $thread),
@@ -307,8 +316,17 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         bool $latestFirst,
         bool $asTree,
         int $maxShownPosts,
+        ?User $questionAnswerLearner = null,
     ): array {
-        $rows = $this->createPostsQueryBuilder($thread, $forum, $canManage)
+        $queryBuilder = $this->createPostsQueryBuilder($thread, $forum, $canManage);
+        if (null !== $questionAnswerLearner) {
+            $openingId = ForumQuestionAnswer::openingPostId($this->entityManager, $thread);
+            $queryBuilder->andWhere('(p.iid = :qa_opening OR p.user = :qa_learner)')
+                ->setParameter('qa_opening', $openingId ?? 0)
+                ->setParameter('qa_learner', $questionAnswerLearner->getId())
+            ;
+        }
+        $rows = $queryBuilder
             ->select('p.iid', 'IDENTITY(p.postParent) AS parentId')
             ->orderBy('p.postDate', 'ASC')
             ->addOrderBy('p.iid', 'ASC')
@@ -494,6 +512,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             'allowAttachments' => $forum->getAllowAttachments(),
             'allowEdit' => $forum->getAllowEdit(),
             'allowNewThreads' => $forum->getAllowNewThreads(),
+            'questionAnswer' => $forum->isQuestionAnswer(),
             'moderated' => $forum->isModerated(),
             'approvalDirectPost' => $forum->getApprovalDirectPost(),
             'defaultView' => $forum->getDefaultView() ?: 'flat',
@@ -592,6 +611,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
     ): array {
         $canEdit = !$lockedByGradebook && $this->canEditPost($post, $forum, $thread, $canManage);
         $canModerate = $canManage && !$lockedByGradebook;
+        $canDelete = $canEdit && (!$forum->isQuestionAnswer() || $canManage);
         $attachments = [];
 
         foreach ($post->getAttachments() as $attachment) {
@@ -644,7 +664,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             'posterRoleLabel' => $this->getPosterRoleLabel($posterRole),
             'posterIsTeacher' => 'teacher' === $posterRole,
             'canEdit' => $canEdit,
-            'canDelete' => $canEdit,
+            'canDelete' => $canDelete,
             'canApprove' => $canModerate && CForumPost::STATUS_VALIDATED !== $status,
             'canReject' => $canModerate && CForumPost::STATUS_REJECTED !== $status,
             'canToggleVisibility' => $canModerate,
@@ -855,6 +875,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         }
 
         return $this->isForumOpenForParticipation($forum)
+            && (!$forum->isQuestionAnswer() || null === $forum->getForumCategory() || 0 === $forum->getForumCategory()->getLocked())
             && 0 === $forum->getLocked()
             && 0 === $thread->getLocked();
     }
@@ -870,6 +891,11 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             return false;
         }
 
+        if ($forum->isQuestionAnswer()
+            && (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user) || !$this->isForumOpenForParticipation($forum))
+        ) {
+            return false;
+        }
         $category = $forum->getForumCategory();
 
         return 1 === (int) ($forum->getAllowEdit() ?? 0)

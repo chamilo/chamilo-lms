@@ -3,6 +3,8 @@ import courseService from "../services/courseService"
 import { ref } from "vue"
 import sessionService from "../services/sessionService"
 import { useCourseSettings } from "./courseSettingStore"
+import { courseContextKey, sameUserRoles } from "../utils/lpExerciseEmbedding"
+import { useSecurityStore } from "./securityStore"
 
 export const useCidReqStore = defineStore("cidReq", () => {
   /**
@@ -18,10 +20,22 @@ export const useCidReqStore = defineStore("cidReq", () => {
    */
   const group = ref(null)
   const isCourseLoaded = ref(true)
+  let loadedCourseContextKey = ""
+  let loadedCourseUser = null
+  let loadedSessionUser = null
 
   const courseSettingsStore = useCourseSettings()
+  const securityStore = useSecurityStore()
+
+  function getCurrentUserIdentity() {
+    const user = securityStore.user
+    return user?.id && Array.isArray(user.roles) ? { id: user.id, roles: [...user.roles] } : null
+  }
 
   const resetCid = () => {
+    loadedCourseContextKey = ""
+    loadedCourseUser = null
+    loadedSessionUser = null
     course.value = null
     session.value = null
     group.value = null
@@ -37,12 +51,20 @@ export const useCidReqStore = defineStore("cidReq", () => {
     }
 
     isCourseLoaded.value = false
+    loadedCourseContextKey = ""
+    loadedCourseUser = null
+    const loadingUser = getCurrentUserIdentity()
 
     const coursePromise = courseService.find(courseIri, { sid })
     const courseSettingsPromise = courseSettingsStore.loadCourseSettings(cId, sid)
 
     try {
-      await Promise.all([coursePromise, courseSettingsPromise]).then((responses) => (course.value = responses[0]))
+      const [loadedCourse] = await Promise.all([coursePromise, courseSettingsPromise])
+      course.value = loadedCourse
+      loadedCourseContextKey = courseContextKey(cId, sid)
+      if (sameUserRoles(loadingUser, securityStore.user)) {
+        loadedCourseUser = loadingUser
+      }
     } catch (error) {
       console.error(error)
     } finally {
@@ -59,8 +81,13 @@ export const useCidReqStore = defineStore("cidReq", () => {
       return
     }
 
+    loadedSessionUser = null
+    const loadingUser = getCurrentUserIdentity()
     try {
       session.value = await sessionService.find(sessionIri, useBasic)
+      if (sameUserRoles(loadingUser, securityStore.user)) {
+        loadedSessionUser = loadingUser
+      }
     } catch (error) {
       console.error(error)
     }
@@ -82,6 +109,53 @@ export const useCidReqStore = defineStore("cidReq", () => {
     return Promise.all([coursePromise, sessionPromise])
   }
 
+  function getLoadedLpExerciseContext(cid, sid) {
+    const key = courseContextKey(cid, sid)
+    const courseSettings = courseSettingsStore.getLoadedLpExerciseSettings(cid, sid)
+    if (
+      !isCourseLoaded.value ||
+      loadedCourseContextKey !== key ||
+      !sameUserRoles(loadedCourseUser, securityStore.user) ||
+      Number(course.value?.id) !== Number(cid) ||
+      course.value?.["@id"] !== `/api/courses/${cid}` ||
+      (sid > 0 && (
+        Number(session.value?.id) !== Number(sid) ||
+        session.value?.["@id"] !== `/api/sessions/${sid}` ||
+        !sameUserRoles(loadedSessionUser, securityStore.user)
+      )) ||
+      !courseSettings
+    ) {
+      return null
+    }
+
+    return { key, course: course.value, session: sid > 0 ? session.value : null, courseSettings }
+  }
+
+  function restoreLpExerciseContext(snapshot, cid, sid) {
+    const key = courseContextKey(cid, sid)
+    if (
+      !isCourseLoaded.value ||
+      course.value ||
+      snapshot?.key !== key ||
+      Number(snapshot.course?.id) !== Number(cid) ||
+      snapshot.course?.["@id"] !== `/api/courses/${cid}` ||
+      (sid > 0 && (
+        Number(snapshot.session?.id) !== Number(sid) ||
+        snapshot.session?.["@id"] !== `/api/sessions/${sid}`
+      )) ||
+      !courseSettingsStore.restoreLpExerciseSettings(snapshot.courseSettings, cid, sid)
+    ) {
+      return false
+    }
+
+    course.value = snapshot.course
+    session.value = sid > 0 ? snapshot.session : null
+    loadedCourseContextKey = key
+    loadedCourseUser = getCurrentUserIdentity()
+    loadedSessionUser = sid > 0 ? getCurrentUserIdentity() : null
+    return true
+  }
+
   return {
     course,
     session,
@@ -90,6 +164,8 @@ export const useCidReqStore = defineStore("cidReq", () => {
     resetCid,
     setCourseAndSessionById,
     refreshCourseById,
+    getLoadedLpExerciseContext,
+    restoreLpExerciseContext,
 
     isCourseLoaded,
   }

@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumAttachment;
 use Chamilo\CourseBundle\Entity\CForumPost;
@@ -80,6 +81,13 @@ final class ForumAttachmentProcessor implements ProcessorInterface
         $user = $this->security->getUser();
         if (!$user instanceof User || $post->getUser()->getId() !== $user->getId()) {
             throw new AccessDeniedHttpException('You are not allowed to delete this attachment.');
+        }
+
+        if ($forum->isQuestionAnswer()) {
+            $this->assertForumOpenForParticipation($forum);
+            if (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
+                throw new AccessDeniedHttpException('The question and answer editing window has ended.');
+            }
         }
 
         if (1 !== (int) ($forum->getAllowEdit() ?? 0)) {

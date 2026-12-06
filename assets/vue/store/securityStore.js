@@ -235,6 +235,8 @@ export const useSecurityStore = defineStore("security", () => {
       const response = await securityService.checkSession(context)
       if (response.isAuthenticated) {
         user.value = response.user
+
+        return response
       } else {
         user.value = null
       }

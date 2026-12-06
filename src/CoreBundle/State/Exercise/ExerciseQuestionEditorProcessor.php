@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -310,6 +311,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateGlobalQuestion(int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromCurrentContext($questionId, $course, $session);
+        $this->assertSelectWordsEditable($question, $data);
         $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields(null, $question, $data, (int) $question->getPosition());
         $this->replaceAnswers($question, $data);
@@ -322,6 +324,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateQuestion(CQuiz $quiz, int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromExercise($quiz, $questionId);
+        $this->assertSelectWordsEditable($question, $data);
         $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields($quiz, $question, $data, (int) $question->getPosition());
         $this->addOnlyofficeTemplateOnSave($quiz, $question, $data, $course);
@@ -334,6 +337,16 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->entityManager->persist($question);
 
         return $question;
+    }
+
+    private function assertSelectWordsEditable(CQuizQuestion $question, ExerciseQuestionEditor $data): void
+    {
+        if (SelectWordsQuestion::isMarked($question) !== $data->selectWords) {
+            throw new BadRequestHttpException('Duplicate the question to change its word selection format.');
+        }
+        if ($data->selectWords && $this->hasCalculatedAttempts($question)) {
+            throw new BadRequestHttpException('Duplicate this word selection question to edit it after learners have started an attempt.');
+        }
     }
 
     private function normalizeSimpleTrueFalse(ExerciseQuestionEditor $data, Course $course, ?CQuizQuestion $question = null): void
@@ -481,6 +494,12 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
 
         if (!$this->isVueSupportedQuestionType((int) $data->type)) {
             throw new BadRequestHttpException('This question type is still managed by the legacy exercise tool.');
+        }
+
+        if ($data->selectWords) {
+            SelectWordsQuestion::normalize($data);
+
+            return;
         }
 
         if ($data->simpleTrueFalse) {
@@ -1241,6 +1260,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
 
     private function calculateQuestionScore(ExerciseQuestionEditor $data): float
     {
+        if ($data->selectWords) {
+            return $data->score;
+        }
         $type = (int) $data->type;
         if ($this->isStructuralQuestionType($type)) {
             return 0.0;
@@ -1694,6 +1716,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
 
     private function buildQuestionExtra(int $type, ExerciseQuestionEditor $data, CQuizQuestion $question): ?string
     {
+        if ($data->selectWords) {
+            return SelectWordsQuestion::MARKER;
+        }
         if ($data->simpleTrueFalse) {
             return SimpleTrueFalseQuestion::MARKER;
         }
@@ -2944,6 +2969,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->addCalculatedData($response, $question);
         $this->addFillBlanksData($response, $question);
         $this->addMatchingData($response, $question);
+        SelectWordsQuestion::prepareResponse($response, $question);
         $this->addDraggableData($response, $question);
         $response->noNegativeScore = self::GLOBAL_MULTIPLE_ANSWER === (int) $question->getType() && $this->hasNoNegativeScore($response->answers);
         $response->questionCount = 0;
@@ -2986,6 +3012,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->addCalculatedData($response, $question);
         $this->addFillBlanksData($response, $question);
         $this->addMatchingData($response, $question);
+        SelectWordsQuestion::prepareResponse($response, $question);
         $this->addDraggableData($response, $question);
         $response->noNegativeScore = self::GLOBAL_MULTIPLE_ANSWER === (int) $question->getType() && $this->hasNoNegativeScore($response->answers);
         $summary = $this->getQuestionSummary($quiz);

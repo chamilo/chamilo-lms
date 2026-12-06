@@ -6,9 +6,9 @@
     >
       <BaseButton
         :label="t('Go back')"
+        name="attendance-back"
         icon="back"
-        only-icon
-        type="tertiary-alternative-text"
+        type="tertiary-alternative"
         @click="redirectToAttendanceList"
       />
       <template v-if="isTeacherUI">
@@ -19,21 +19,30 @@
           @click="redirectToCalendarList"
         />
         <BaseButton
+          :disabled="isLoading || isSaving || !!activeReportAction"
+          :is-loading="activeReportAction === 'pdf'"
           :label="t('Export to PDF')"
+          name="attendance-pdf"
           icon="file-pdf"
           only-icon
           type="primary"
           @click="exportToPdf"
         />
         <BaseButton
+          :disabled="isLoading || isSaving || !!activeReportAction"
+          :is-loading="activeReportAction === 'xls'"
           :label="t('Export to Excel')"
+          name="attendance-xls"
           icon="file-excel"
           only-icon
           type="primary"
           @click="exportToXls"
         />
         <BaseButton
+          :disabled="isLoading || isSaving || !!activeReportAction"
+          :is-loading="activeReportAction === 'qr'"
           :label="t('Generate QR code')"
+          name="attendance-qr"
           icon="qrcode"
           only-icon
           type="primary"
@@ -41,6 +50,22 @@
         />
       </template>
     </SectionHeader>
+
+    <p
+      v-if="activeReportAction"
+      aria-live="polite"
+      role="status"
+      class="text-body-2 text-gray-90"
+    >
+      {{ reportActionLabel }} — {{ t("Please wait, this could take a while...") }}
+    </p>
+    <p
+      v-else-if="isLoading"
+      role="status"
+      class="text-body-2 text-gray-90"
+    >
+      {{ t("Loading...") }}
+    </p>
 
     <div class="flex flex-wrap items-start justify-between gap-4">
       <Skeleton
@@ -550,12 +575,15 @@
           :label="t('Clear')"
           icon="clear-all"
           type="tertiary-alternative"
+          :disabled="isSavingSignature"
           @click="clearSignature"
         />
         <BaseButton
           :label="t('Save')"
           icon="save"
           type="success"
+          :disabled="isSavingSignature"
+          :is-loading="isSavingSignature"
           @click="saveSignature"
         />
       </template>
@@ -579,7 +607,7 @@
   </section>
 </template>
 <script setup>
-import { computed, nextTick, onMounted, ref } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import SignaturePad from "signature_pad"
@@ -707,6 +735,24 @@ const comments = ref({})
 const signatures = ref({})
 const showQrDialog = ref(false)
 const qrImageUrl = ref("")
+const activeReportAction = ref(null)
+const reportActionLabel = computed(() => {
+  switch (activeReportAction.value) {
+    case "pdf":
+      return t("Export to PDF")
+    case "xls":
+      return t("Export to Excel")
+    case "qr":
+      return t("Generate QR code")
+    default:
+      return ""
+  }
+})
+const isSavingSignature = ref(false)
+
+onBeforeUnmount(() => {
+  if (qrImageUrl.value) window.URL.revokeObjectURL(qrImageUrl.value)
+})
 
 const redirectToCalendarList = () => {
   if (!isTeacherUI.value) return
@@ -718,11 +764,19 @@ const redirectToCalendarList = () => {
 }
 
 const redirectToAttendanceList = () => {
-  router.push({
-    name: "AttendanceList",
-    params: { node: String(course.value?.resourceNode?.id) },
-    query: { sid, cid, gid },
-  })
+  const courseNode = Number(course.value?.resourceNode?.id)
+  if (courseNode > 0) {
+    router.push({
+      name: "AttendanceList",
+      params: { node: String(courseNode) },
+      query: { sid, cid, gid },
+    })
+    return
+  }
+  // A direct visit to a sheet can precede loading the course store.
+  // The existing attendance entry point resolves the actual course node.
+  const query = new URLSearchParams({ cid: String(cid), sid: String(sid || 0), gid: String(gid || 0) })
+  window.location.assign(`/main/attendance/index.php?${query}`)
 }
 
 const filteredAttendanceSheets = computed(() => {
@@ -1104,23 +1158,27 @@ const saveComment = () => {
 }
 
 const saveSignature = async () => {
-  if (!signaturePad.value) return
+  if (!signaturePad.value || isSavingSignature.value) return
   const key = `${dialogUserId.value}-${dialogDateId.value}`
-  signatures.value[key] = signaturePad.value.toDataURL()
+  const signature = signaturePad.value.toDataURL()
 
   if (isStudentUI.value) {
+    isSavingSignature.value = true
     try {
       await attendanceService.saveStudentSignature({
         calendarId: dialogDateId.value,
-        signature: signatures.value[key],
+        signature,
       })
+      showSuccessNotification(t("Saved"))
     } catch (error) {
       console.error("Error saving student signature:", error)
       showErrorNotification(t("Failed to save signature. Please try again."))
       return
+    } finally {
+      isSavingSignature.value = false
     }
   }
-
+  signatures.value[key] = signature
   closeSignatureDialog()
 }
 
@@ -1161,59 +1219,57 @@ const viewForTablet = (dateId) => {
   })
 }
 
-const exportToPdf = async () => {
-  if (!isTeacherUI.value) return
+const downloadReport = async (action, exportReport, extension, mimeType, errorMessage) => {
+  if (!isTeacherUI.value || isLoading.value || isSaving.value || activeReportAction.value) return
+  activeReportAction.value = action
   try {
-    const blob = await attendanceService.exportAttendanceToPdf(route.params.id, {
-      cid,
-      sid,
-      gid,
-    })
-    const url = window.URL.createObjectURL(new Blob([blob], { type: "application/pdf" }))
+    const blob = await exportReport(route.params.id, { cid, sid, gid })
+    const url = window.URL.createObjectURL(new Blob([blob], { type: mimeType }))
     const link = document.createElement("a")
     link.href = url
-    link.setAttribute("download", `attendance-${route.params.id}.pdf`)
+    link.setAttribute("download", `attendance-${route.params.id}.${extension}`)
     document.body.appendChild(link)
-    link.click()
+    try {
+      link.click()
+      showSuccessNotification(t("Download started"))
+    } finally {
+      link.remove()
+      // Allow the browser to start consuming the object URL before releasing it.
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+    }
   } catch (error) {
-    showErrorNotification(t("Error exporting to PDF"))
+    showErrorNotification(errorMessage)
     console.error(error)
+  } finally {
+    activeReportAction.value = null
   }
 }
 
-const exportToXls = async () => {
-  if (!isTeacherUI.value) return
-  try {
-    const blob = await attendanceService.exportAttendanceToXls(route.params.id, {
-      cid,
-      sid,
-      gid,
-    })
-    const url = window.URL.createObjectURL(new Blob([blob], { type: "application/vnd.ms-excel" }))
-    const link = document.createElement("a")
-    link.href = url
-    link.setAttribute("download", `attendance-${route.params.id}.xls`)
-    document.body.appendChild(link)
-    link.click()
-  } catch (error) {
-    showErrorNotification(t("Error exporting to Excel"))
-    console.error(error)
-  }
-}
+const exportToPdf = () =>
+  downloadReport("pdf", attendanceService.exportAttendanceToPdf, "pdf", "application/pdf", t("Error exporting to PDF"))
+
+const exportToXls = () =>
+  downloadReport(
+    "xls",
+    attendanceService.exportAttendanceToXls,
+    "xls",
+    "application/vnd.ms-excel",
+    t("Error exporting to Excel"),
+  )
+
 const generateQrCode = async () => {
-  if (!isTeacherUI.value) return
+  if (!isTeacherUI.value || isLoading.value || isSaving.value || activeReportAction.value) return
+  activeReportAction.value = "qr"
   try {
-    const response = await attendanceService.generateQrCode(route.params.id, {
-      cid,
-      sid,
-      gid,
-    })
-
+    const response = await attendanceService.generateQrCode(route.params.id, { cid, sid, gid })
+    if (qrImageUrl.value) window.URL.revokeObjectURL(qrImageUrl.value)
     qrImageUrl.value = window.URL.createObjectURL(new Blob([response], { type: "image/png" }))
     showQrDialog.value = true
   } catch (error) {
     showErrorNotification(t("Failed to generate QR code"))
     console.error(error)
+  } finally {
+    activeReportAction.value = null
   }
 }
 

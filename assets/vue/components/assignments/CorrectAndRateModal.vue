@@ -480,6 +480,11 @@ const props = defineProps({
     type: Object,
     default: () => ({ allowText: true }),
   },
+  // Outside the assignment pages (e.g. the pending assignments list) the route has no :node.
+  parentNodeId: {
+    type: Number,
+    default: null,
+  },
 })
 
 const emit = defineEmits(["update:modelValue", "commentSent"])
@@ -494,7 +499,8 @@ const selectedFile = ref(null)
 const qualification = ref(null)
 const submitting = ref(false)
 const route = useRoute()
-const parentResourceNodeId = parseInt(route.params.node ?? "0", 10)
+const routeParentNodeId = parseInt(route.params.node ?? "0", 10)
+const parentResourceNodeId = computed(() => props.parentNodeId ?? routeParentNodeId)
 const securityStore = useSecurityStore()
 const platform = usePlatformConfig()
 const isEditor = securityStore.isCourseAdmin || securityStore.isTeacher
@@ -963,7 +969,7 @@ async function submit() {
       formData.append("qualification", currentQ === null ? "" : String(currentQ))
       formData.append("ai_assisted_raw", aiAssistedRaw.value ? "1" : "0")
 
-      await cStudentPublicationService.uploadComment(props.item.iid, parentResourceNodeId, formData, false)
+      await cStudentPublicationService.uploadComment(props.item.iid, parentResourceNodeId.value, formData, false)
 
       notification.showSuccessNotification(t("Score updated successfully"))
       emit("commentSent")
@@ -1002,7 +1008,7 @@ async function submit() {
 
     await cStudentPublicationService.uploadComment(
       props.item.iid,
-      parentResourceNodeId,
+      parentResourceNodeId.value,
       formData,
       sendMail.value && !isTeacherOnly,
     )

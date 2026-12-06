@@ -466,6 +466,11 @@
                     dir="auto"
                     v-html="displayTranslatedHtml(question.description)"
                   />
+                  <ScratchProjectPreview
+                    v-if="question.answer.kind === 'free_answer' && !shouldAutoPrint()"
+                    :url="scratchExampleUrls[question.id]"
+                    example
+                  />
                 </div>
               </div>
 
@@ -1765,6 +1770,11 @@
                   <div class="whitespace-pre-wrap text-sm text-gray-800">
                     {{ question.answer.studentAnswer || t("No answer") }}
                   </div>
+                  <ScratchProjectPreview
+                    v-if="!shouldAutoPrint()"
+                    :url="question.answer.studentAnswer"
+                    class="mt-2"
+                  />
                 </div>
 
                 <div
@@ -2082,11 +2092,14 @@ import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import exerciseService from "../../services/exerciseService"
+import { markInlineTextImages } from "../../utils/inlineTextImages"
 import {
   isPendingCorrectionsOrigin,
   pendingCorrectionsReturnQuery,
 } from "../../utils/exercisePendingCorrectionNavigation"
 import ExerciseTeacherAudioRecorder from "./components/ExerciseTeacherAudioRecorder.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
@@ -2102,6 +2115,13 @@ const attempt = ref({})
 const visibility = ref({})
 const certificate = ref({})
 const questions = ref([])
+const scratchExampleUrls = computed(() =>
+  Object.fromEntries(
+    questions.value
+      .filter((question) => question.answer?.kind === "free_answer")
+      .map((question) => [question.id, findScratchExampleUrl(displayTranslatedHtml(question.description))]),
+  ),
+)
 const categoryScores = ref([])
 const ranking = ref([])
 const finalActions = ref({})
@@ -2375,6 +2395,7 @@ async function loadResult() {
     errorMessage.value = t("Could not load exercise result")
   } finally {
     isLoading.value = false
+    nextTick(() => markInlineTextImages(".exercise-result-html img"))
   }
 }
 
@@ -3182,6 +3203,12 @@ watch(
 .exercise-result-html :deep(img) {
   max-width: 100%;
   height: auto;
+}
+
+.exercise-result-html :deep(img[data-inline-text-image]) {
+  display: inline;
+  margin: 0;
+  vertical-align: middle;
 }
 
 .exercise-result-html :deep(.tiny-content) {

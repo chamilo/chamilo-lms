@@ -36,6 +36,8 @@ class DisplaySettingsSchema extends AbstractSettingsSchema
         'MenuSessionAdmin' => 'session_admin',
         'MenuSearch' => 'search',
         'MenuQuestionManager' => 'question_manager',
+        'MenuPendingAssignments' => 'pending_assignments',
+        'MenuPendingCorrections' => 'pending_corrections',
         'TopbarMyCertificates' => 'topbar_my_certificates',
         'TopbarMyCustomCertificate' => 'topbar_my_custom_certificate',
         'TopbarSkills' => 'topbar_skills',
@@ -161,8 +163,9 @@ class DisplaySettingsSchema extends AbstractSettingsSchema
                 continue;
             }
 
-            // Keep legacy default: videoconference + diagnostics disabled by default
-            $menu[$key] = !\in_array($key, ['videoconference', 'diagnostics', 'question_manager'], true);
+            // Keep legacy default: videoconference + diagnostics disabled by default. The pending
+            // assignments/corrections reports are opt-in too, as their "My courses" buttons are.
+            $menu[$key] = !\in_array($key, ['videoconference', 'diagnostics', 'question_manager', 'pending_assignments', 'pending_corrections'], true);
         }
 
         // Keep proposed behavior: "My custom certificate" is a separate toggle and is disabled by default.

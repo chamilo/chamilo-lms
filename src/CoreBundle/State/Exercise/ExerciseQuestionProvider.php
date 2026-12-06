@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -153,8 +154,8 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
                 'title' => $question->getQuestion(),
                 'description' => (string) $question->getDescription(),
                 'type' => $type,
-                'typeLabel' => SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::LABEL : $this->getQuestionTypeLabel($type),
-                'typeIcon' => SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::ICON : $this->getQuestionTypeIcon($type),
+                'typeLabel' => SelectWordsQuestion::isMarked($question) ? SelectWordsQuestion::LABEL : (SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::LABEL : $this->getQuestionTypeLabel($type)),
+                'typeIcon' => SelectWordsQuestion::isMarked($question) ? SelectWordsQuestion::ICON : (SimpleTrueFalseQuestion::isMarked($question) ? SimpleTrueFalseQuestion::ICON : $this->getQuestionTypeIcon($type)),
                 'score' => (float) $question->getPonderation(),
                 'position' => (int) $relation->getQuestionOrder(),
                 'mandatory' => 1 === (int) $question->getMandatory(),
@@ -674,6 +675,13 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
                 'migratedToVue' => $isVueEditor,
                 'editor' => $isVueEditor ? 'vue' : 'legacy',
             ];
+            if (SelectWordsQuestion::TYPE === $type) {
+                $types[] = array_replace($types[array_key_last($types)], [
+                    'label' => SelectWordsQuestion::LABEL,
+                    'icon' => SelectWordsQuestion::ICON,
+                    'selectWords' => true,
+                ]);
+            }
             if (1 === $type) {
                 $types[] = array_replace($types[array_key_last($types)], [
                     'label' => SimpleTrueFalseQuestion::LABEL,

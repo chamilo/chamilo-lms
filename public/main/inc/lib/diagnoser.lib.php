@@ -488,6 +488,26 @@ class Diagnoser
             get_lang('PHP version')
         );
 
+        $sapiNames = [
+            'fpm-fcgi' => 'PHP-FPM',
+            'apache2handler' => 'Apache module (mod_php)',
+            'frankenphp' => 'FrankenPHP',
+            'cgi-fcgi' => 'FastCGI',
+            'litespeed' => 'LiteSpeed (LSAPI)',
+            'cli-server' => 'PHP built-in web server',
+            'cli' => 'Command line',
+        ];
+        $array[] = $this->build_setting(
+            self::STATUS_INFORMATION,
+            '[PHP]',
+            'php_sapi_name()',
+            'https://php.net/manual/en/function.php-sapi-name.php',
+            isset($sapiNames[\PHP_SAPI]) ? \PHP_SAPI.' ('.$sapiNames[\PHP_SAPI].')' : \PHP_SAPI,
+            '',
+            null,
+            get_lang('PHP server API (how PHP is run by the web server)')
+        );
+
         $setting = ini_get('output_buffering');
         $req_setting = 1;
         $status = $setting >= $req_setting ? self::STATUS_OK : self::STATUS_ERROR;

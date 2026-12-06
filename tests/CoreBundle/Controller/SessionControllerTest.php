@@ -99,4 +99,28 @@ class SessionControllerTest extends AbstractApiTest
         $this->assertStringContainsString('sahtml-title', $content);
         $this->assertStringNotContainsString('onerror', $content);
     }
+
+    /**
+     * Session managers, not only administrators, set the session title and description, and the
+     * about page is public: the title must be escaped and the description filtered with the
+     * reader's profile, otherwise a stored event handler runs for every visitor, anonymous included.
+     */
+    public function testAboutFiltersTheSessionTitleAndDescriptionForAnonymousVisitors(): void
+    {
+        $session = $this->createSession('saxss-title <img src="x.png" alt="t" onerror="alert(1)">');
+        $session
+            ->setDescription('<p>saxss-description</p><img src="x.png" alt="d" onerror="alert(1)">')
+            ->setShowDescription(true)
+        ;
+        self::getContainer()->get(SessionRepository::class)->update($session);
+
+        $response = static::createClient()->request('GET', '/sessions/'.$session->getId().'/about');
+
+        $this->assertResponseStatusCodeSame(200);
+        $content = $response->getContent();
+        $this->assertStringContainsString('saxss-description', $content);
+        $this->assertStringContainsString('saxss-title &lt;img', $content);
+        $this->assertStringNotContainsString('<img src="x.png" alt="t"', $content);
+        $this->assertStringNotContainsString('onerror="', $content);
+    }
 }

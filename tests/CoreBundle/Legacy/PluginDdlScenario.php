@@ -1013,16 +1013,6 @@ switch ($scenario) {
 
         break;
 
-    case 'pending_column_probe':
-        $source = (string) file_get_contents(dirname(__DIR__, 3).'/public/main/exercise/pending.php');
-        preg_match('/function pending_exercise_table_has_column\(.*?\n}\n/s', $source, $function);
-        eval($function[0]);
-        $result['existing'] = pending_exercise_table_has_column('track_e_exercises', 'exe_duration');
-        $result['missing'] = pending_exercise_table_has_column('track_e_exercises', 'no_such_column_wave17');
-        $result['wildcard'] = pending_exercise_table_has_column('track_e_exercises', 'exe_dur%');
-
-        break;
-
     default:
         fwrite(\STDERR, "Unknown scenario $scenario\n");
 

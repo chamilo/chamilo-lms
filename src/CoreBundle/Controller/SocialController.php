@@ -28,6 +28,7 @@ use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEOnlineRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
 use Chamilo\CoreBundle\Service\Social\SocialMapService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -506,7 +507,8 @@ class SocialController extends AbstractController
         CForumThreadRepository $forumThreadRepository,
         CourseRepository $courseRepository,
         SettingsManager $settingsManager,
-        RequestStack $requestStack
+        RequestStack $requestStack,
+        CourseToolAccessPolicy $toolAccessPolicy
     ): JsonResponse {
         if ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN')) {
             throw $this->createAccessDeniedException();
@@ -523,6 +525,9 @@ class SocialController extends AbstractController
         $forumNodeId = $courseRepository->find($cid)?->getResourceNode()?->getId();
 
         if (!empty($cid) && null !== $forumNodeId) {
+            if (!$this->isGranted('ROLE_ADMIN') && !$toolAccessPolicy->canAccessForum($cid, $currentUser)) {
+                return $this->json(['items' => [], 'go_to' => '']);
+            }
             $courseQuery = http_build_query(['cid' => $cid, 'sid' => 0, 'gid' => 0]);
             $threads = $forumThreadRepository->getThreadsBySubscriptions($userId, $cid);
             foreach ($threads as $thread) {
@@ -581,7 +586,8 @@ class SocialController extends AbstractController
     public function getForumLink(
         SettingsManager $settingsManager,
         CourseRepository $courseRepository,
-        RequestStack $requestStack
+        RequestStack $requestStack,
+        CourseToolAccessPolicy $toolAccessPolicy
     ): JsonResponse {
         $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
         $cid = (int) $settingsManager->getSetting('forum.global_forums_course_id');
@@ -589,6 +595,10 @@ class SocialController extends AbstractController
         $goToLink = '';
         $forumNodeId = $courseRepository->find($cid)?->getResourceNode()?->getId();
         if (!empty($cid) && null !== $forumNodeId) {
+            $user = $this->getUser();
+            if (!$this->isGranted('ROLE_ADMIN') && !$toolAccessPolicy->canAccessForum($cid, $user instanceof User ? $user : null)) {
+                return $this->json(['go_to' => '']);
+            }
             $goToLink = $baseUrl.'/resources/forum/'.$forumNodeId.'/?'.http_build_query(
                 ['cid' => $cid, 'sid' => 0, 'gid' => 0]
             );

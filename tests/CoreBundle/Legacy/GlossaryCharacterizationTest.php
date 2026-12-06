@@ -21,13 +21,14 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Characterization tests for GlossaryManager (glossary.lib.php).
  *
- * The glossary tool itself is Vue + API Platform now. The legacy page public/main/glossary/index.php, its AJAX
- * helper and the library survive; the library reads and writes through the CGlossary repository (resource nodes
- * and links), only get_glossary_term_by_glossary_name() still carries raw SQL.
+ * The glossary tool itself is Vue + API Platform now. The legacy page public/main/glossary/index.php is gone;
+ * the AJAX helper and the library survive. The library reads and writes through the CGlossary
+ * repository (resource nodes and links), only get_glossary_term_by_glossary_name() still carries raw SQL.
  *
- * LIVE: get_glossary_terms, get_glossary_term_by_glossary_id, get_glossary_term_by_glossary_name, save_glossary,
- * update_glossary, glossary_exists, delete_glossary, display_glossary helpers (get_number_glossary_terms,
- * get_glossary_data), exportToFormat/movePdfToDocuments (output side effects, not covered).
+ * LIVE (glossary_ajax_request.php): get_glossary_terms, get_glossary_term_by_glossary_id,
+ * get_glossary_term_by_glossary_name.
+ * DEAD since index.php was removed, still covered: save_glossary, update_glossary, glossary_exists,
+ * delete_glossary, get_number_glossary_terms, get_glossary_data; exportToFormat/movePdfToDocuments not covered.
  *
  * Fixtures: resource_node + c_glossary + resource_link rows are raw INSERTs on course 1 (no repository creation,
  * which deadlocks under concurrent suites); titles start with "gl_". The user is anonymous (no token), so the

@@ -172,6 +172,18 @@ services:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\CheckPassportEvent
 
+    Chamilo\CoreBundle\EventListener\TemporaryPasswordAuthenticationListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkPassword, priority: -20 }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkNonInteractive, dispatcher: security.event_dispatcher.api, priority: -30 }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkNonInteractive, dispatcher: security.event_dispatcher.mcp, priority: -30 }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkNonInteractive, dispatcher: security.event_dispatcher.resource_view, priority: -30 }
+
+    Chamilo\CoreBundle\EventListener\RequiredTwoFactorAuthenticationListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkApiPassword, dispatcher: security.event_dispatcher.api, priority: -30 }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkLoginToken, dispatcher: security.event_dispatcher.main, priority: -30 }
+
     Chamilo\CoreBundle\EventListener\ApiPasswordLoginMfaListener:
         tags:
             - name: kernel.event_listener

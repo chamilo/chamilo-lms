@@ -12,6 +12,8 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
+use DateTime;
+use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use ReflectionMethod;
 use Statistics;
@@ -129,7 +131,10 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
 
     private function ago(string $interval, int $seconds = 0): string
     {
-        return gmdate('Y-m-d H:i:s', strtotime('-'.$interval) + $seconds);
+        // Counted in UTC like the report: in a local zone a span that crosses a DST change shifts by one hour.
+        $now = new DateTime('now', new DateTimeZone('UTC'));
+
+        return gmdate('Y-m-d H:i:s', $now->modify('-'.$interval)->getTimestamp() + $seconds);
     }
 
     /**

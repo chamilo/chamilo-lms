@@ -27,6 +27,7 @@ final readonly class AiFeatureAccessHelper
         'glossary_terms_generator',
         'video_generator',
         'course_analyser',
+        'student_success_self_service',
         'toolbox',
     ];
 

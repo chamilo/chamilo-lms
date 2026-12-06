@@ -182,7 +182,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
         );
 
         $resourceFile = null;
-        if ($resourceFileId) {
+        if ($request->query->has('documentFormatId')) {
+            $resourceFile = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$resourceFile instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+        } elseif ($resourceFileId) {
             $resourceFile = $this->resourceFileRepository->find($resourceFileId);
 
             // The selected file must belong to the resource node in the path; otherwise the
@@ -192,6 +197,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
             ) {
                 throw new FileNotFoundException($this->trans('Resource file not found for the given resource node'));
             }
+        }
+
+        if ($resourceFile instanceof ResourceFile && $resourceFile->isDocumentAlternativeFormat()
+            && !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)
+        ) {
+            throw new NotFoundHttpException('Alternative format not available.');
         }
 
         $resourceFile ??= $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
@@ -318,6 +329,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $this->courseToolAccessTracker->trackFromResourceRequest($request);
 
         $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
+        if ($request->query->has('documentFormatId')) {
+            $format = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$format instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $format)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+            $resourceFile = $format;
+        }
 
         // If resource node has a file just download it. Don't download the children.
         if ($resourceFile) {

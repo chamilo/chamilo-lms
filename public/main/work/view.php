@@ -133,7 +133,7 @@ if (!function_exists('work_view_get_back_url')) {
             $params['status'] = $pendingStatus;
         }
 
-        $url = api_get_path(WEB_CODE_PATH).'work/pending.php';
+        $url = api_get_path(WEB_PATH).'courses/assignments/pending';
 
         if (!empty($params)) {
             $url .= '?'.http_build_query($params);

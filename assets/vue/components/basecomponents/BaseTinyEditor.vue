@@ -41,6 +41,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from "vue"
 import TinyEditor from "../../components/Editor"
+import { buildGeoGebraEmbed, preserveGeoGebraIframeSandbox } from "../../utils/geogebraEmbed"
 import api from "../../config/api"
 import { useRoute, useRouter } from "vue-router"
 import { useCidReqStore } from "../../store/cidReq"
@@ -72,6 +73,7 @@ const props = defineProps({
   fullPage: { type: Boolean, default: true },
   // Keep translate_html enabled by default, but allow language-specific editors to opt out.
   enableTranslateHtml: { type: Boolean, default: true },
+  allowGeogebra: { type: Boolean, default: false },
 })
 
 /* Derived UI flags */
@@ -568,6 +570,62 @@ const editorFeatureFlags = computed(() => ({
   enabledSupportSvg: allowSvgInEditor.value,
 }))
 
+const showGeogebra = computed(
+  () =>
+    props.allowGeogebra &&
+    securityStore.isCurrentTeacher &&
+    editorFeatureFlags.value.enabledInsertHtml &&
+    editorFeatureFlags.value.enableIframeInclusion,
+)
+
+const GEOGEBRA_ICON = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path d="M4 18L9 7L20 15L4 18Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="4" cy="18" r="2" fill="#6366F1"/><circle cx="9" cy="7" r="2" fill="#6366F1"/>
+  <circle cx="20" cy="15" r="2" fill="#6366F1"/>
+</svg>`
+
+function registerGeogebraButton(editor) {
+  editor.ui.registry.addIcon("chamiloGeogebra", GEOGEBRA_ICON)
+  editor.ui.registry.addButton("chamiloGeogebra", {
+    icon: "chamiloGeogebra",
+    text: "GeoGebra",
+    tooltip: t("Insert GeoGebra"),
+    onAction: () => openGeogebraDialog(editor),
+  })
+}
+
+function openGeogebraDialog(editor) {
+  if (!showGeogebra.value) return
+
+  editor.focus()
+  const bookmark = editor.selection.getBookmark(2, true)
+  editor.windowManager.open({
+    title: t("Insert GeoGebra"),
+    body: {
+      type: "panel",
+      items: [{ type: "input", name: "url", label: t("GeoGebra material URL") }],
+    },
+    buttons: [
+      { type: "cancel", text: t("Cancel") },
+      { type: "submit", text: t("Insert GeoGebra"), primary: true },
+    ],
+    onSubmit(dialog) {
+      const html = buildGeoGebraEmbed(dialog.getData().url)
+      if (!html) {
+        editor.windowManager.alert(t("Enter a valid GeoGebra material URL."))
+        return
+      }
+
+      dialog.close()
+      editor.focus()
+      editor.selection.moveToBookmark(bookmark)
+      editor.undoManager.transact(() => editor.insertContent(html))
+      editor.fire("change")
+      modelValue.value = editor.getContent()
+    },
+  })
+}
+
 const translateHtmlEnabled = computed(() => {
   return props.enableTranslateHtml && toBool(platformConfigStore.getSetting("editor.translate_html"))
 })
@@ -827,6 +885,7 @@ const editorConfig = computed(() => {
       : {}),
     ...safeCallerConfig,
     chamiloEditorFeatures: editorFeatureFlags.value,
+    chamiloGeogebra: showGeogebra.value,
     file_picker_types: safeCallerConfig.file_picker_types || "file image media",
     ...(callerHasPicker
       ? {}
@@ -842,7 +901,20 @@ const editorConfig = computed(() => {
     local.plugins = mergeTinyPlugins(local.plugins, ["mathjax"])
   }
 
+  // TinyMCE 5 live previews omit sandbox. Keep the normal media placeholder
+  // and preserve the sandbox on the serialized iframe.
+  if (showGeogebra.value) {
+    local.media_live_embeds = false
+    local.extended_valid_elements = preserveGeoGebraIframeSandbox(local.extended_valid_elements)
+    const icon = encodeURIComponent(GEOGEBRA_ICON.replaceAll("currentColor", "#475569"))
+    local.content_style = `${local.content_style || ""} img[data-mce-object="iframe"][data-mce-p-src^="https://www.geogebra.org/material/iframe/id/"] { background-image: url("data:image/svg+xml,${icon}"); }`
+  }
+
   const built = builder ? builder(local) : local
+
+  if (showGeogebra.value) {
+    built.toolbar = appendToolbarItem(built.toolbar, "chamiloGeogebra")
+  }
 
   if (translateHtmlEnabled.value) {
     built.plugins = mergeTinyPlugins(built.plugins, ["translatehtml"])
@@ -879,6 +951,10 @@ const editorConfig = computed(() => {
   const prevSetup = built.setup
   built.setup = (editor) => {
     attachChamiloHooks(editor)
+
+    if (showGeogebra.value) {
+      registerGeogebraButton(editor)
+    }
 
     if (typeof prevSetup === "function") {
       prevSetup(editor)

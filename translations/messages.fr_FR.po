@@ -32004,6 +32004,12 @@ msgstr "Envoyer les détails d'accès à l'utilisateur par e-mail"
 msgid "Course sent to"
 msgstr "Cours envoyé à"
 
+msgid "Resend invitation"
+msgstr "Renvoyer l'invitation"
+
+msgid "Invitation resent to"
+msgstr "Invitation renvoyée à"
+
 msgid "An error occurred while sending the course."
 msgstr "Une erreur s'est produite lors de l'envoi du cours."
 

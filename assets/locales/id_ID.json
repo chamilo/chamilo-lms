@@ -4851,5 +4851,10 @@
     "Resume recording": "Lanjutkan rekaman",
     "Recording help": "Bantuan perekaman",
     "Add text": "Tambah teks",
-    "While recording, you can pause whenever you want. If you are not satisfied, register again. This will overwrite the previous version. Satisfied ? To send the recording to your teacher, click on \u201cStop recording\u201d then select \u201cEnd exercise\u201d. The teacher will be able to listen to your recording and give you feedback! All your transmitted recordings can be viewed on the exercise home page.": "Saat merekam, Anda dapat jeda kapan saja. Jika tidak puas, rekam ulang. Ini akan menimpa versi sebelumnya. Puas? Untuk mengirim rekaman ke guru, klik \u201cHentikan perekaman\u201d lalu pilih \u201cAkhiri latihan\u201d. Guru akan dapat mendengarkan rekaman Anda dan memberi umpan balik! Semua rekaman yang dikirim dapat dilihat di halaman utama latihan."
+    "While recording, you can pause whenever you want. If you are not satisfied, register again. This will overwrite the previous version. Satisfied ? To send the recording to your teacher, click on \u201cStop recording\u201d then select \u201cEnd exercise\u201d. The teacher will be able to listen to your recording and give you feedback! All your transmitted recordings can be viewed on the exercise home page.": "Saat merekam, Anda dapat jeda kapan saja. Jika tidak puas, rekam ulang. Ini akan menimpa versi sebelumnya. Puas? Untuk mengirim rekaman ke guru, klik \u201cHentikan perekaman\u201d lalu pilih \u201cAkhiri latihan\u201d. Guru akan dapat mendengarkan rekaman Anda dan memberi umpan balik! Semua rekaman yang dikirim dapat dilihat di halaman utama latihan.",
+    "You will find below all the work that have been submitted by students in one of your course (it could be in the base course or in a course in a session). You can filter the list selecting a specific course or a work status.": "Di bawah ini Anda akan menemukan semua pekerjaan yang telah dikirimkan oleh siswa di salah satu kursus Anda (bisa di kursus dasar atau di kursus dalam sesi). Anda dapat menyaring daftar dengan memilih kursus tertentu atau status pekerjaan.",
+    "Submission": "Pengiriman",
+    "Reviewed": "Ditinjau",
+    "Not reviewed": "Belum ditinjau",
+    "Correction": "Koreksi"
 }

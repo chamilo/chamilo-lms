@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCertificateManager;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseRuntimeResultEmailService;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -1010,7 +1011,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'title' => $question->getQuestion(),
             'description' => (string) $question->getDescription(),
             'type' => (int) $question->getType(),
-            'typeLabel' => $this->getQuestionTypeLabel((int) $question->getType()),
+            'typeLabel' => SelectWordsQuestion::isMarked($question) ? SelectWordsQuestion::LABEL : $this->getQuestionTypeLabel((int) $question->getType()),
             'position' => 0,
             'parentId' => (int) ($question->getParentMediaId() ?? 0),
             'parent' => $this->normalizeParentMediaQuestion($question),
@@ -1376,6 +1377,24 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
                 'answer' => $answer->getAnswer(),
                 'position' => (int) $answer->getPosition(),
             ];
+        }
+
+        if ($showExpectedAnswers && SelectWordsQuestion::isMarked($question)) {
+            $neutralId = 0;
+            foreach ($options as $option) {
+                if (1 === $option['position']) {
+                    $neutralId = $option['id'];
+
+                    break;
+                }
+            }
+            if ($neutralId > 0) {
+                foreach ($answers as $answer) {
+                    if ((int) $answer->getCorrect() > 0 && !isset($selected[(int) $answer->getIid()])) {
+                        $selected[(int) $answer->getIid()] = $neutralId;
+                    }
+                }
+            }
         }
 
         foreach ($answers as $answer) {

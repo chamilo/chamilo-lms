@@ -963,11 +963,7 @@ class scorm extends learnpath
         // write the zip file somewhere (might be too big to return)
 
         $_course = api_get_course_info();
-        $tbl_lp = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT * FROM $tbl_lp WHERE iid = $lp_id";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-        $LPname = $row['path'];
+        $LPname = $this->getLpPathFromDb($lp_id);
         $list = explode('/', $LPname);
         $LPnamesafe = $list[0];
         $zipfoldername = api_get_path(SYS_COURSE_PATH).$_course['directory'].'/temp/'.$LPnamesafe;
@@ -987,6 +983,23 @@ class scorm extends learnpath
         DocumentManager::file_send_for_download($zipfilename, true);
 
         return true;
+    }
+
+    /**
+     * Reads the path of a learning path from the database.
+     *
+     * @param int $lp_id Learning path ID
+     *
+     * @return string|null The path, or null when there is no such learning path
+     */
+    private function getLpPathFromDb($lp_id)
+    {
+        $tbl_lp = Database::get_course_table(TABLE_LP_MAIN);
+        $sql = "SELECT * FROM $tbl_lp WHERE iid = $lp_id";
+        $result = Database::query($sql);
+        $row = Database::fetch_array($result);
+
+        return $row['path'] ?? null;
     }
 
     /**

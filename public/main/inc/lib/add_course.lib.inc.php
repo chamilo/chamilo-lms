@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CToolIntro;
@@ -64,7 +65,6 @@ class AddCourse
         $add_unique_prefix = false,
         $use_code_indepedent_keys = true
     ) {
-        $course_table = Database::get_main_table(TABLE_MAIN_COURSE);
         $wanted_code = CourseManager::generate_course_code($wanted_code);
         $keys_course_code = $wanted_code;
         if (!$use_code_indepedent_keys) {
@@ -88,12 +88,16 @@ class AddCourse
             $keys_are_unique = true;
 
             // Check whether they are unique.
-            $query = "SELECT 1 FROM $course_table
-                      WHERE code='".$keys_course_id."'
-                      LIMIT 1";
-            $result = Database::query($query);
+            $taken = Database::getManager()->createQueryBuilder()
+                ->select('c.id')
+                ->from(Course::class, 'c')
+                ->where('c.code = :code')
+                ->setParameter('code', $keys_course_id)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getArrayResult();
 
-            if (Database::num_rows($result)) {
+            if (!empty($taken)) {
                 $keys_are_unique = false;
                 $try_new_fsc_id++;
                 $final_suffix['CourseId'] = substr(md5(uniqid(rand())), 0, 4);
@@ -285,8 +289,6 @@ class AddCourse
     private static function insertCourseSettings(Course $course): void
     {
 
-        $TABLESETTING = Database::get_course_table(TABLE_COURSE_SETTING);
-
         $settingsManager = Container::getCourseSettingsManager();
         $settingsManager->setCourse($course);
 
@@ -324,13 +326,19 @@ class AddCourse
             'introduction_position' => ['default' => 'above', 'category' => 'course_homepage'],
         ];
 
+        $em = Database::getManager();
         $counter = 1;
         foreach ($settings as $variable => $setting) {
             $title = $setting['title'] ?? '';
-            Database::query(
-                "INSERT INTO $TABLESETTING (c_id, title, variable, value, category)
-                      VALUES ({$course->getId()}, '".$title."', '".$variable."', '".$setting['default']."', '".$setting['category']."')"
+            $em->persist(
+                (new CCourseSetting())
+                    ->setCId((int) $course->getId())
+                    ->setTitle($title)
+                    ->setVariable($variable)
+                    ->setValue((string) $setting['default'])
+                    ->setCategory((string) $setting['category'])
             );
+            $em->flush();
             $counter++;
         }
 
@@ -1025,7 +1033,7 @@ class AddCourse
             return;
         }
 
-        $table = Database::get_course_table(TABLE_COURSE_SETTING);
+        $em = Database::getManager();
 
         foreach (self::PLATFORM_TO_COURSE_SETTING_DEFAULTS as $platformCategory => $cfg) {
             $enableKey = (string) ($cfg['enable'] ?? '');
@@ -1052,20 +1060,28 @@ class AddCourse
                     continue;
                 }
 
-                $varEsc = Database::escape_string($var);
-                $catEsc = Database::escape_string($courseCategory);
-
-                // Insert only if missing (portable SQL)
-                $sql = "
-                INSERT INTO $table (c_id, title, variable, value, category)
-                SELECT $courseId, '', '$varEsc', 'true', '$catEsc'
-                WHERE NOT EXISTS (
-                    SELECT 1 FROM $table
-                    WHERE c_id = $courseId AND variable = '$varEsc'
-                    LIMIT 1
-                )
-            ";
-                Database::query($sql);
+                // Insert only if missing
+                $exists = $em->createQueryBuilder()
+                    ->select('cs.iid')
+                    ->from(CCourseSetting::class, 'cs')
+                    ->where('cs.cId = :courseId')
+                    ->andWhere('cs.variable = :variable')
+                    ->setParameter('courseId', $courseId)
+                    ->setParameter('variable', $var)
+                    ->setMaxResults(1)
+                    ->getQuery()
+                    ->getArrayResult();
+                if (empty($exists)) {
+                    $em->persist(
+                        (new CCourseSetting())
+                            ->setCId($courseId)
+                            ->setTitle('')
+                            ->setVariable($var)
+                            ->setValue('true')
+                            ->setCategory($courseCategory)
+                    );
+                    $em->flush();
+                }
             }
         }
     }

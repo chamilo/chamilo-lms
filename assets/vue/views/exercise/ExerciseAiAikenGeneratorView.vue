@@ -190,6 +190,16 @@
           <p class="mt-1 text-sm text-gray-600">
             {{ t("Select one course document and generate questions based only on its contents.") }}
           </p>
+          <p
+            v-if="config.documentTextExtraction"
+            class="mt-1 text-sm text-gray-600"
+          >
+            {{
+              t(
+                "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account.",
+              )
+            }}
+          </p>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">

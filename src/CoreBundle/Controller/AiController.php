@@ -31,6 +31,8 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEAttemptRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use Chamilo\CoreBundle\Service\StudentSuccess\StudentSuccessAnalysisStorage;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGlossary;
@@ -102,6 +104,7 @@ class AiController extends AbstractController
         private readonly AiDisclosureHelper $aiDisclosureHelper,
         private readonly AiFeatureAccessHelper $aiFeatureAccessHelper,
         private readonly CCourseDescriptionRepository $courseDescriptionRepository,
+        private readonly PdfTextExtractor $pdfTextExtractor,
     ) {}
 
     #[Route('/text_providers', name: 'chamilo_core_ai_text_providers', methods: ['GET'])]
@@ -1563,14 +1566,22 @@ class AiController extends AbstractController
             ], 404);
         }
 
+        // The document must be linked to this course and, when it only exists inside a session, to the requested one.
         $belongsToCourse = false;
         foreach ($node->getResourceLinks() as $link) {
             $linkCourse = $link->getCourse();
-            if ($linkCourse && (int) $linkCourse->getId() === $cid) {
-                $belongsToCourse = true;
-
-                break;
+            if (!$linkCourse || (int) $linkCourse->getId() !== $cid) {
+                continue;
             }
+
+            $linkSession = $link->getSession();
+            if (null !== $linkSession && (int) $linkSession->getId() !== $sid) {
+                continue;
+            }
+
+            $belongsToCourse = true;
+
+            break;
         }
 
         if (!$belongsToCourse) {
@@ -1656,15 +1667,27 @@ class AiController extends AbstractController
             $questionType
         );
 
-        try {
-            if ($isTxt) {
-                $text = $this->normalizePlainText($binary);
+        // A PDF goes to a document_process provider when one is configured; otherwise its text is extracted
+        // here and sent to the text provider, like a TXT file.
+        $pdfAsText = $isPdf && !$this->hasDocumentProcessProvider($aiProvider);
 
+        try {
+            if ($isTxt || $pdfAsText) {
                 $maxChars = 20000;
                 $truncated = false;
-                if (mb_strlen($text) > $maxChars) {
-                    $text = mb_substr($text, 0, $maxChars);
-                    $truncated = true;
+
+                if ($pdfAsText) {
+                    try {
+                        ['text' => $text, 'truncated' => $truncated] = $this->pdfTextExtractor->extract($binary, $maxChars);
+                    } catch (PdfTextExtractionException $e) {
+                        return $this->buildPdfTextExtractionErrorResponse($e);
+                    }
+                } else {
+                    $text = $this->normalizePlainText($binary);
+                    if (mb_strlen($text) > $maxChars) {
+                        $text = mb_substr($text, 0, $maxChars);
+                        $truncated = true;
+                    }
                 }
 
                 $fullPrompt = $basePrompt
@@ -1684,7 +1707,7 @@ class AiController extends AbstractController
                 try {
                     $raw = (string) $provider->generateText($fullPrompt, [
                         'language' => $language,
-                        'tool' => 'exercise_aiken_from_document_txt',
+                        'tool' => $pdfAsText ? 'exercise_aiken_from_document_pdf_text' : 'exercise_aiken_from_document_txt',
                         'cid' => $cid,
                         'sid' => $sid,
                         'gid' => $gid,
@@ -3992,6 +4015,30 @@ class AiController extends AbstractController
     /**
      * Normalize plain text content (best-effort) into UTF-8.
      */
+    private function hasDocumentProcessProvider(?string $providerName): bool
+    {
+        $providers = $this->aiProviderFactory->getProvidersForType('document_process');
+
+        return null === $providerName ? [] !== $providers : \in_array($providerName, $providers, true);
+    }
+
+    private function buildPdfTextExtractionErrorResponse(PdfTextExtractionException $e): JsonResponse
+    {
+        [$status, $message] = match ($e->reason) {
+            PdfTextExtractionException::REASON_ENCRYPTED => [422, 'This PDF is encrypted or protected, so its text cannot be read. Use an unprotected copy.'],
+            PdfTextExtractionException::REASON_NO_TEXT => [422, 'No text could be found in this PDF. It may be a scan made of images; use a PDF that contains text.'],
+            PdfTextExtractionException::REASON_INVALID => [415, 'The file is not a valid PDF.'],
+            PdfTextExtractionException::REASON_UNAVAILABLE => [501, 'Reading the text of a PDF is not available on this server.'],
+            default => [422, 'The text of this PDF could not be read.'],
+        };
+
+        if ($this->debug) {
+            error_log('[AI][aiken_document] PDF text extraction failed: '.$e->getMessage());
+        }
+
+        return new JsonResponse(['success' => false, 'text' => $message], $status);
+    }
+
     private function normalizePlainText(string $binary): string
     {
         // If mbstring is missing, just return as-is.

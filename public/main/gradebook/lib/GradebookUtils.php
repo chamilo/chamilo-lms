@@ -246,13 +246,17 @@ class GradebookUtils
      */
     public static function resetForumThreadQualification(int $threadId): void
     {
-        $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-        $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                            thread_qualify_max = 0,
-                            thread_weight = 0,
-                            thread_title_qualify = ""
-                        WHERE iid = '.$threadId;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadQualifyMax', 0)
+            ->set('t.threadWeight', 0)
+            ->set('t.threadTitleQualify', ':title')
+            ->where('t.iid = :threadId')
+            ->setParameter('title', '')
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -260,12 +264,16 @@ class GradebookUtils
      */
     public static function resetAttendanceQualification(int $attendanceId): void
     {
-        $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
-        $sql = 'UPDATE '.$tbl_attendance.' SET
-                            attendance_weight = 0,
-                            attendance_qualify_title = ""
-                        WHERE iid = '.$attendanceId;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CAttendance::class, 'a')
+            ->set('a.attendanceWeight', 0)
+            ->set('a.attendanceQualifyTitle', ':title')
+            ->where('a.iid = :attendanceId')
+            ->setParameter('title', '')
+            ->setParameter('attendanceId', $attendanceId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

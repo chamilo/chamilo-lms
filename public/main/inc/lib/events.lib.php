@@ -856,6 +856,21 @@ class Event
     }
 
     /**
+     * Moves to a new date the answers of an attempt that have exactly the given (UTC) date, used when the
+     * time control of a test is resumed (exercise_submit.php).
+     */
+    public static function moveExerciseAttemptDate(int $exeId, string $fromTms, string $toTms): void
+    {
+        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
+        $sql = "UPDATE $table SET
+                      tms = '".$toTms."'
+                    WHERE
+                        exe_id = '".$exeId."' AND
+                        tms = '".$fromTms."' ";
+        Database::query($sql);
+    }
+
+    /**
      * Gets the last attempt of an exercise based in the exe_id.
      *
      * @param int $exeId

@@ -223,7 +223,6 @@ $logInfo = [
 Event::registerLog($logInfo);
 
 $error = '';
-$exercise_attempt_table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
 
 /*  Teacher takes an exam and want to see a preview,
     we delete the objExercise from the session in order to get the latest
@@ -778,12 +777,7 @@ if ($time_control) {
             // First we update the attempt to today
             /* How the expired time is changed into "track_e_exercises" table,
                then the last attempt for this student should be changed too */
-            $sql = "UPDATE $exercise_attempt_table SET
-                      tms = '".api_get_utc_datetime()."'
-                    WHERE
-                        exe_id = '".$exercise_stat_info['exe_id']."' AND
-                        tms = '".$last_attempt_date."' ";
-            Database::query($sql);
+            Event::moveExerciseAttemptDate((int) $exercise_stat_info['exe_id'], (string) $last_attempt_date, api_get_utc_datetime());
 
             // Sessions that contain the expired time
             $_SESSION['expired_time'][$current_expired_time_key] = $clock_expired_time;
@@ -793,7 +787,6 @@ if ($time_control) {
                 error_log('7.7. $new_expired_time_in_seconds: '.$new_expired_time_in_seconds);
                 error_log('7.8. $expected_time1: '.$expected_time);
                 error_log('7.9. $clock_expired_time: '.$clock_expired_time);
-                error_log('7.10. $sql: '.$sql);
                 error_log('7.11. Setting the $_SESSION[expired_time]: '.$_SESSION['expired_time'][$current_expired_time_key]);
             }
         }

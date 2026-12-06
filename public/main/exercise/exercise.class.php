@@ -7249,6 +7249,19 @@ class Exercise
     }
 
     /**
+     * Stores the categories (comma separated ids) the user can no longer go back to in an attempt.
+     */
+    public function setBlockedCategories(int $exeId, string $blockedCategories): void
+    {
+        $value = Database::escape_string($blockedCategories);
+        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
+        $sql = "UPDATE $table
+            SET blocked_categories = '$value'
+            WHERE exe_id = $exeId";
+        Database::query($sql);
+    }
+
+    /**
      * @param int $exe_id
      *
      * @return array

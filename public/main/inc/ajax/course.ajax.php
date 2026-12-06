@@ -315,41 +315,6 @@ switch ($action) {
             echo json_encode($json);
         }
         break;
-    case 'search_survey_by_course':
-        // Close the session as we don't need it any further
-        session_write_close();
-
-        if ($isPlatformAdmin) {
-            $survey = Database::get_course_table(TABLE_SURVEY);
-
-            $sql = "SELECT survey_id as id, title, anonymous
-                    FROM $survey
-                    WHERE
-                      c_id = %d AND
-                      session_id = %d AND
-                      title LIKE '%s'";
-
-            $sql_query = sprintf(
-                $sql,
-                (int) $_GET['course_id'],
-                (int) $_GET['session_id'],
-                '%'.Database::escape_string($_GET['q']).'%'
-            );
-            $result = Database::query($sql_query);
-            while ($survey = Database::fetch_assoc($result)) {
-                $survey['title'] .= (1 == $survey['anonymous']) ? ' ('.get_lang('Anonymous').')' : '';
-                $data[] = [
-                    'id' => $survey['id'],
-                    'text' => strip_tags(html_entity_decode($survey['title'])),
-                ];
-            }
-            if (!empty($data)) {
-                echo json_encode($data);
-            } else {
-                echo json_encode([]);
-            }
-        }
-        break;
     case 'display_sessions_courses':
         if (!$isPlatformAdmin && !api_is_session_admin() && !api_is_teacher()) {
             echo json_encode([]);

@@ -38,8 +38,6 @@ $interbreadcrumb[] = [
 
 $orig_param = '&origin=resume_session';
 
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-$tbl_session_rel_class = Database::get_main_table(TABLE_MAIN_SESSION_CLASS);
 $em = Database::getManager();
 $sessionCategory = $session->getCategory();
 
@@ -103,20 +101,6 @@ switch ($action) {
                     $courseInfo['real_id']
                 );
             }
-        }
-
-        if (!empty($_GET['class'])) {
-            $class = (int) $_GET['class'];
-            $result = Database::query(
-                "DELETE FROM $tbl_session_rel_class
-                       WHERE session_id = $sessionId AND class_id = $class"
-            );
-            $nbr_affected_rows = Database::affected_rows($result);
-            Database::query(
-                "UPDATE $tbl_session
-                        SET nbr_classes = nbr_classes - $nbr_affected_rows
-                        WHERE id = $sessionId"
-            );
         }
 
         if (!empty($_GET['user'])) {

@@ -572,17 +572,20 @@ class survey_question
      */
     public static function getParents($questionId, $list = [])
     {
-        $courseId = api_get_course_int_id();
         $questionId = (int) $questionId;
 
-        $table = Database::get_course_table(TABLE_SURVEY_QUESTION);
-        $sql = "SELECT parent_id FROM $table
-                WHERE c_id = $courseId AND question_id = $questionId ";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
-        if ($row && !empty($row['parent_id'])) {
-            $list[] = $row['parent_id'];
-            $list = self::getParents($row['parent_id'], $list);
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(q.parent) AS parentId')
+            ->from(CSurveyQuestion::class, 'q')
+            ->where('q.iid = :questionId')
+            ->setParameter('questionId', $questionId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        $parentId = $rows[0]['parentId'] ?? null;
+        if (!empty($parentId) && !in_array((int) $parentId, $list, true)) {
+            $list[] = (int) $parentId;
+            $list = self::getParents((int) $parentId, $list);
         }
 
         return $list;

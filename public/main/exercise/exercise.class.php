@@ -26,6 +26,7 @@ use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestionCategory;
 use ChamiloSession as Session;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 
 
@@ -7253,13 +7254,16 @@ class Exercise
      */
     public static function getFeedbackTypeById(int $exerciseId): ?string
     {
-        $tbl_exercises = Database::get_course_table(TABLE_QUIZ_TEST);
-        $sql = "SELECT feedback_type FROM $tbl_exercises
-            WHERE iid = '$exerciseId'";
-        $rs_feedback_type = Database::query($sql);
-        $row_feedback_type = Database::fetch_row($rs_feedback_type);
+        $feedbackType = Container::getEntityManager()->createQueryBuilder()
+            ->select('q.feedbackType')
+            ->from(CQuiz::class, 'q')
+            ->where('q.iid = :exerciseId')
+            ->setParameter('exerciseId', $exerciseId)
+            ->getQuery()
+            ->getOneOrNullResult(Query::HYDRATE_SINGLE_SCALAR)
+        ;
 
-        return $row_feedback_type[0] ?? null;
+        return null === $feedbackType ? null : (string) $feedbackType;
     }
 
     /**

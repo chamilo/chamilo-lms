@@ -6456,6 +6456,91 @@ EOT;
     }
 
     /**
+     * Number of distinct completed attempts of a test that answered a question (exercise/question_stats.php).
+     * Attempts of the base course (no session) are those with a NULL or 0 session.
+     *
+     * @param int[] $userIds restrict to these users when not empty
+     */
+    public static function countAttemptsAnsweringQuestion(
+        int $courseId,
+        int $exerciseId,
+        int $questionId,
+        int $sessionId,
+        array $userIds = []
+    ): int {
+        $TBL_ATT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
+        $TBL_EXE = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
+
+        $userSql = '';
+        if (!empty($userIds)) {
+            $userSql = ' AND te.exe_user_id IN ('.implode(',', array_map('intval', $userIds)).') ';
+        }
+        $sessionSql = $sessionId > 0
+            ? ' AND te.session_id = '.$sessionId.' '
+            : ' AND (te.session_id IS NULL OR te.session_id = 0) ';
+
+        $sql = "
+        SELECT COUNT(DISTINCT te.exe_id) AS total
+        FROM $TBL_ATT ta
+        INNER JOIN $TBL_EXE te ON te.exe_id = ta.exe_id
+        WHERE te.c_id = $courseId
+          AND te.exe_exo_id = $exerciseId
+          AND ta.question_id = $questionId
+          AND te.status <> 'incomplete'
+          $sessionSql
+          $userSql
+    ";
+
+        $row = Database::fetch_assoc(Database::query($sql));
+
+        return (int) ($row['total'] ?? 0);
+    }
+
+    /**
+     * Number of distinct completed attempts of a test where a question did not reach its full score
+     * (exercise/question_stats.php).
+     *
+     * @param int[] $userIds restrict to these users when not empty
+     */
+    public static function countAttemptsFailingQuestion(
+        int $courseId,
+        int $exerciseId,
+        int $questionId,
+        int $sessionId,
+        array $userIds = []
+    ): int {
+        $TBL_ATT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
+        $TBL_EXE = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
+        $TBL_QQQ = Database::get_course_table(TABLE_QUIZ_QUESTION);
+
+        $userSql = '';
+        if (!empty($userIds)) {
+            $userSql = ' AND te.exe_user_id IN ('.implode(',', array_map('intval', $userIds)).') ';
+        }
+        $sessionSql = $sessionId > 0
+            ? ' AND te.session_id = '.$sessionId.' '
+            : ' AND (te.session_id IS NULL OR te.session_id = 0) ';
+
+        $sql = "
+        SELECT COUNT(DISTINCT te.exe_id) AS wrong
+        FROM $TBL_ATT ta
+        INNER JOIN $TBL_EXE te ON te.exe_id = ta.exe_id
+        INNER JOIN $TBL_QQQ qq ON qq.iid = ta.question_id
+        WHERE te.c_id = $courseId
+          AND te.exe_exo_id = $exerciseId
+          AND ta.question_id = $questionId
+          AND te.status <> 'incomplete'
+          AND ta.marks < qq.ponderation
+          $sessionSql
+          $userSql
+    ";
+
+        $row = Database::fetch_assoc(Database::query($sql));
+
+        return (int) ($row['wrong'] ?? 0);
+    }
+
+    /**
      * Tells whether an attempt (track_e_exercises row) belongs to the given course (the current one by default).
      * Pages taking an exe_id from the request must call this before reading or writing through it.
      * When $sessionId is given, the attempt must also belong to that session (0 = no session); when $exerciseId is

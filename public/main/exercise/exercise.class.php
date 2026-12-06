@@ -7249,6 +7249,20 @@ class Exercise
     }
 
     /**
+     * Feedback type of a test (question_create.php), null when it does not exist.
+     */
+    public static function getFeedbackTypeById(int $exerciseId): ?string
+    {
+        $tbl_exercises = Database::get_course_table(TABLE_QUIZ_TEST);
+        $sql = "SELECT feedback_type FROM $tbl_exercises
+            WHERE iid = '$exerciseId'";
+        $rs_feedback_type = Database::query($sql);
+        $row_feedback_type = Database::fetch_row($rs_feedback_type);
+
+        return $row_feedback_type[0] ?? null;
+    }
+
+    /**
      * Stores the categories (comma separated ids) the user can no longer go back to in an attempt.
      */
     public function setBlockedCategories(int $exeId, string $blockedCategories): void

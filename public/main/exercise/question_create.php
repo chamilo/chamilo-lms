@@ -47,7 +47,6 @@ $form->addSelect(
 $session_id = api_get_session_id();
 
 // the exercises
-$tbl_exercises = Database::get_course_table(TABLE_QUIZ_TEST);
 $course_id = api_get_course_int_id();
 $course = api_get_course_entity();
 $session = api_get_session_entity();
@@ -86,11 +85,7 @@ if ($form->validate()) {
 
     // check feedback_type from current exercise for type of question delineation
     $exercise_id = (int) ($values['exercise']);
-    $sql = "SELECT feedback_type FROM $tbl_exercises
-            WHERE iid = '$exercise_id'";
-    $rs_feedback_type = Database::query($sql);
-    $row_feedback_type = Database::fetch_row($rs_feedback_type);
-    $feedback_type = $row_feedback_type[0];
+    $feedback_type = Exercise::getFeedbackTypeById($exercise_id);
 
     // if question type does not belong to self-evaluation (immediate feedback) it'll send an error
     if ((HOT_SPOT_DELINEATION == $answer_type && 1 != $feedback_type) ||

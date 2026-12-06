@@ -70,6 +70,12 @@ final class ExerciseAiAikenGenerator
     public array $documentProviders = [];
 
     /**
+     * True when the document tab works by extracting the PDF text on the server and sending it to a text provider.
+     */
+    #[Groups(['exercise_ai_aiken_generator:read'])]
+    public bool $documentTextExtraction = false;
+
+    /**
      * @var array<int, array{value: string, label: string}>
      */
     #[Groups(['exercise_ai_aiken_generator:read'])]

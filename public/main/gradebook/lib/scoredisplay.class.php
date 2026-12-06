@@ -2,6 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookScoreDisplay;
+use Chamilo\CoreBundle\Framework\Container;
+
 /**
  * Class ScoreDisplay
  * Display scores according to the settings made by the platform admin.
@@ -206,8 +210,13 @@ class ScoreDisplay
 
         // remove previous settings
         $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_SCORE_DISPLAY);
-        $sql = 'DELETE FROM '.$table.' WHERE category_id = '.$category_id;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(GradebookScoreDisplay::class, 'd')
+            ->where('d.category = :categoryId')
+            ->setParameter('categoryId', $category_id)
+            ->getQuery()
+            ->execute()
+        ;
 
         // add new settings
         foreach ($displays as $display) {
@@ -427,21 +436,25 @@ class ScoreDisplay
      */
     private function get_current_gradebook_category_id()
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
-        $courseId = api_get_course_int_id();
         $sessionId = api_get_session_id();
-        $sessionCondition = api_get_session_condition($sessionId, true);
 
-        $sql = "SELECT id FROM $table
-                WHERE c_id = '$courseId'  $sessionCondition";
-        $rs = Database::query($sql);
-        $categoryId = 0;
-        if (Database::num_rows($rs) > 0) {
-            $row = Database::fetch_row($rs);
-            $categoryId = $row[0];
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('c.id AS id')
+            ->from(GradebookCategory::class, 'c')
+            ->where('c.course = :courseId')
+            ->orderBy('c.id', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('courseId', (int) api_get_course_int_id())
+        ;
+        if (empty($sessionId)) {
+            $qb->andWhere('c.session IS NULL');
+        } else {
+            $qb->andWhere('c.session = :sessionId')->setParameter('sessionId', (int) $sessionId);
         }
 
-        return $categoryId;
+        $row = $qb->getQuery()->getOneOrNullResult();
+
+        return null === $row ? 0 : (int) $row['id'];
     }
 
     /**
@@ -587,7 +600,6 @@ class ScoreDisplay
      */
     private function get_score_color_percent($category_id = null): ?int
     {
-        $tbl_display = Database::get_main_table(TABLE_MAIN_GRADEBOOK_SCORE_DISPLAY);
         if (isset($category_id)) {
             $category_id = (int) $category_id;
         } else {
@@ -598,20 +610,18 @@ class ScoreDisplay
             return null;
         }
 
-        $sql = 'SELECT score_color_percent
-            FROM '.$tbl_display.'
-            WHERE category_id = '.$category_id.'
-            LIMIT 1';
+        $row = Container::getEntityManager()->createQueryBuilder()
+            ->select('d.scoreColorPercent AS scoreColorPercent')
+            ->from(GradebookScoreDisplay::class, 'd')
+            ->where('d.category = :categoryId')
+            ->orderBy('d.id', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('categoryId', (int) $category_id)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-        $result = Database::query($sql);
-
-        if (Database::num_rows($result) < 1) {
-            return null;
-        }
-
-        $row = Database::fetch_row($result);
-
-        return isset($row[0]) ? (int) $row[0] : null;
+        return null === $row ? null : (int) $row['scoreColorPercent'];
     }
 
     /**
@@ -623,18 +633,27 @@ class ScoreDisplay
      */
     private function get_custom_displays($category_id = null)
     {
-        $tbl_display = Database::get_main_table(TABLE_MAIN_GRADEBOOK_SCORE_DISPLAY);
         if (isset($category_id)) {
             $category_id = (int) $category_id;
         } else {
             $category_id = $this->get_current_gradebook_category_id();
         }
-        $sql = 'SELECT * FROM '.$tbl_display.'
-                WHERE category_id = '.$category_id.'
-                ORDER BY score';
-        $result = Database::query($sql);
 
-        return Database::store_result($result, 'ASSOC');
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'd.id AS id',
+                'd.score AS score',
+                'd.display AS display',
+                'IDENTITY(d.category) AS category_id',
+                'd.scoreColorPercent AS score_color_percent'
+            )
+            ->from(GradebookScoreDisplay::class, 'd')
+            ->where('d.category = :categoryId')
+            ->orderBy('d.score', 'ASC')
+            ->setParameter('categoryId', (int) $category_id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**

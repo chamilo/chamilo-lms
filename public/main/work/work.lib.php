@@ -23,10 +23,12 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
+use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
 use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
 use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
 use ChamiloSession as Session;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  *  @author Thomas, Hugues, Christophe - original version
@@ -6420,6 +6422,39 @@ function workIsInCourse(int $workId, int $courseId): bool
     );
 
     return false !== $found;
+}
+
+/**
+ * Attach a correction file to a submitted work, replacing the previous correction: the file becomes a child resource
+ * (CStudentPublicationCorrection) of the work and the work keeps the correction name in its extensions column (the
+ * old url_correction/title_correction columns of c_student_publication are gone). Returns false when the work does not
+ * exist.
+ */
+function attachCorrectionToWork(int $workId, UploadedFile $file, string $title): bool
+{
+    $em = Container::getEntityManager();
+    $work = $em->getRepository(CStudentPublication::class)->find($workId);
+    if (!$work instanceof CStudentPublication || !$work->hasResourceNode()) {
+        return false;
+    }
+
+    $previous = $work->getCorrection();
+    if (null !== $previous) {
+        $em->remove($previous);
+        $em->flush();
+    }
+
+    $correction = new CStudentPublicationCorrection();
+    $correction->setTitle($title);
+    $correction->setUploadFile($file);
+    $correction->setParentResourceNode((int) $work->getResourceNode()->getId());
+    $em->persist($correction);
+
+    $work->setExtensions($title);
+    $em->persist($work);
+    $em->flush();
+
+    return true;
 }
 
 /**

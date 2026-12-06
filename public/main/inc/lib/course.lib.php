@@ -5762,6 +5762,27 @@ class CourseManager
     }
 
     /**
+     * Id and title of the given courses, ordered by title (course list of a session in session.ajax.php).
+     *
+     * @param int[] $courseIds
+     *
+     * @return array<int, array{id: string, title: string}>
+     */
+    public static function getIdAndTitleListByIds(array $courseIds): array
+    {
+        $tblCourse = Database::get_main_table(TABLE_MAIN_COURSE);
+        $ids = implode(',', array_map('intval', $courseIds));
+        $sql = "SELECT id, title FROM $tblCourse WHERE id IN ($ids) ORDER BY title";
+        $res = Database::query($sql);
+        $rows = [];
+        while ($row = Database::fetch_assoc($res)) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
      * Status of a user in each course he is subscribed to, human resources manager subscriptions excluded.
      *
      * @return array<int, int> course id => status

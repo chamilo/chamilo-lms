@@ -10029,6 +10029,16 @@ class SessionManager
     }
 
     /**
+     * Sets the position of a session in the custom session list (drag and drop order of session.ajax.php).
+     */
+    public static function setPosition(int $sessionId, int $position): void
+    {
+        $table = Database::get_main_table(TABLE_MAIN_SESSION);
+        $sql = "UPDATE $table SET position = $position WHERE id = $sessionId ";
+        Database::query($sql);
+    }
+
+    /**
      * Return an array of course_id used in session $sessionId.
      *
      * @param $sessionId

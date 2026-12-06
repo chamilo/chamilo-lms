@@ -3,7 +3,6 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Room;
-use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
@@ -26,8 +25,6 @@ $courseInfo = api_get_course_info($courseCode);
 if (empty($courseInfo)) {
     api_not_allowed(true);
 }
-
-$sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
 $courseId = (int) $courseInfo['real_id'];
 $courseTitle = (string) $courseInfo['title'];
@@ -83,17 +80,7 @@ foreach ($rooms as $room) {
     $roomOptions[$room->getId()] = $room->getBranch()->getTitle().' — '.$room->getTitle();
 }
 
-$currentTutorIds = [];
-$sql = "SELECT user_id
-        FROM $sessionRelCourseRelUserTable
-        WHERE session_id = $sessionId
-          AND c_id = $courseId
-          AND status = ".Session::COURSE_COACH;
-$result = Database::query($sql);
-
-while ($row = Database::fetch_array($result)) {
-    $currentTutorIds[] = (int) $row['user_id'];
-}
+$currentTutorIds = array_map('intval', SessionManager::getCoachesByCourseSession($sessionId, $courseId));
 
 if (isset($_POST['formSent']) && (int) $_POST['formSent'] === 1) {
     $roomId = isset($_POST['room_id']) ? (int) $_POST['room_id'] : 0;

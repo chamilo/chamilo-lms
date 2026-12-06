@@ -6396,29 +6396,24 @@ class UserManager
      */
     public static function getActiveTeacherRowsForTutorSelection(bool $firstNameFirst, ?int $accessUrlId): array
     {
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $orderClause = $firstNameFirst
-            ? ' ORDER BY firstname, lastname, username'
-            : ' ORDER BY lastname, firstname, username';
-
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname AS lastname', 'u.firstname AS firstname', 'u.username AS username')
+            ->from(User::class, 'u')
+            ->where('u.status = 1')
+            ->andWhere('u.active = 1')
+        ;
         if (null !== $accessUrlId) {
-            $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $sql = "SELECT u.id AS user_id, u.lastname, u.firstname, u.username
-            FROM $userTable u
-            INNER JOIN $accessUrlRelUserTable a ON u.id = a.user_id
-            WHERE u.status = 1
-              AND u.active = 1
-              AND a.access_url_id = $accessUrlId".$orderClause;
+            $qb->innerJoin(AccessUrlRelUser::class, 'a', 'WITH', 'a.user = u')
+                ->andWhere('IDENTITY(a.url) = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+        if ($firstNameFirst) {
+            $qb->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC');
         } else {
-            $sql = "SELECT id AS user_id, lastname, firstname, username
-            FROM $userTable
-            WHERE status = 1
-              AND active = 1".$orderClause;
+            $qb->orderBy('u.lastname', 'ASC')->addOrderBy('u.firstname', 'ASC');
         }
 
-        $result = Database::query($sql);
-
-        return Database::store_result($result);
+        return $qb->addOrderBy('u.username', 'ASC')->getQuery()->getArrayResult();
     }
 
     /**

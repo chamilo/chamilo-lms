@@ -131,9 +131,10 @@ final class W22SessionCourseEditQueriesTest extends AbstractApiTest
 
     public function testTheOrderFollowsTheConventionAndTheUsernameBreaksTies(): void
     {
+        // The users with the same names are created in the reverse order of their usernames.
         $a = $this->teacher('w22ord-3', 'w22b', 'w22z');
-        $b = $this->teacher('w22ord-1', 'w22a', 'w22y');
         $c = $this->teacher('w22ord-2', 'w22a', 'w22y');
+        $b = $this->teacher('w22ord-1', 'w22a', 'w22y');
         $d = $this->teacher('w22ord-0', 'w22a', 'w22zz');
 
         $this->assertSame([$b, $c, $d, $a], $this->offered(true, null, 'w22ord'));

@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt*/
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
@@ -3819,42 +3820,28 @@ class CourseManager
         ?int $accessUrlId,
         bool $orderByTitle
     ): array {
-        $tblCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tblCourseRelAccessUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-        $needle = Database::escape_string($codeLike);
-        $quoted = [];
-        foreach ($excludedCodes as $code) {
-            $quoted[] = "'".$code."'";
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('c.code AS code', 'c.title AS title')
+            ->from(Course::class, 'c')
+            ->where('c.code LIKE :needle')
+            ->setParameter('needle', $codeLike)
+        ;
+        if (count($excludedCodes) > 0) {
+            $qb->andWhere('c.code NOT IN (:excluded)')
+                ->setParameter('excluded', array_map('strval', array_values($excludedCodes)));
         }
-        $without = '';
-        if (count($quoted) > 0) {
-            $without = ' AND c.code NOT IN('.implode(',', $quoted).')';
-        }
-        $order = $orderByTitle ? ' ORDER BY c.title' : '';
         if (null !== $accessUrlId) {
-            $sql = "SELECT c.code, c.title
-                    FROM $tblCourse c
-                    LEFT JOIN $tblCourseRelAccessUrl a
-                    ON (a.c_id = c.id)
-                    WHERE
-                        c.code LIKE '$needle' $without AND
-                        access_url_id = ".$accessUrlId.$order;
+            $qb->innerJoin(AccessUrlRelCourse::class, 'a', 'WITH', 'a.course = c')
+                ->andWhere('IDENTITY(a.url) = :urlId')
+                ->setParameter('urlId', $accessUrlId);
         } else {
-            $sql = "SELECT c.code, c.title
-                    FROM $tblCourse c
-                    WHERE
-                        c.code LIKE '$needle'
-                        AND c.deleted_at IS NULL
-                        $without $order";
+            $qb->andWhere('c.deletedAt IS NULL');
+        }
+        if ($orderByTitle) {
+            $qb->orderBy('c.title', 'ASC');
         }
 
-        $rows = [];
-        $rs = Database::query($sql);
-        while ($row = Database::fetch_assoc($rs)) {
-            $rows[] = $row;
-        }
-
-        return $rows;
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**

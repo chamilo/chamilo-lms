@@ -80,11 +80,11 @@ final class W3aCoursesByCodeLikeExcludingTest extends KernelTestCase
         $this->assertSame([$b], $this->codes($rows));
     }
 
-    public function testADeletedCourseIsLeftOutOnASingleUrlButNotOnMultipleUrls(): void
+    public function testADeletedCourseIsLeftOutOnASingleUrlAndOnMultipleUrls(): void
     {
         $tag = 'W3AD'.strtoupper(substr(uniqid(), -6));
         [$a] = $this->course($tag.' alpha');
-        [$b, $bId] = $this->course($tag.' beta');
+        [, $bId] = $this->course($tag.' beta');
         $this->conn->executeStatement('UPDATE course SET deleted_at = NOW() WHERE id = ?', [$bId]);
         $urlId = (int) $this->conn->fetchOne('SELECT access_url_id FROM access_url_rel_course WHERE c_id = ?', [$bId]);
 
@@ -92,8 +92,9 @@ final class W3aCoursesByCodeLikeExcludingTest extends KernelTestCase
         $multiple = CourseManager::getCoursesByCodeLikeExcluding($tag.'%', [], $urlId, true);
 
         $this->assertSame([$a], $this->codes($single));
-        // Behaviour kept from the legacy page: the deleted courses are not filtered when the URLs are multiple.
-        $this->assertEqualsCanonicalizing([$a, $b], $this->codes($multiple));
+        // The legacy SQL did not filter the deleted courses on multiple URLs (an oversight); the soft-delete
+        // filter of the entity manager does, so a deleted course is no longer offered to the HR manager.
+        $this->assertSame([$a], $this->codes($multiple));
     }
 
     public function testMultipleUrlsKeepOnlyTheCoursesOfTheUrl(): void
@@ -106,16 +107,20 @@ final class W3aCoursesByCodeLikeExcludingTest extends KernelTestCase
         $this->assertSame([], CourseManager::getCoursesByCodeLikeExcluding($tag.'%', [], $urlId + 99999, true));
     }
 
-    public function testTheListIsOrderedByTitleOnlyWhenAsked(): void
+    public function testTheListIsOrderedByTitleWhenAsked(): void
     {
         $tag = 'W3AO'.strtoupper(substr(uniqid(), -6));
-        [$z] = $this->course($tag.' zulu');
-        [$a] = $this->course($tag.' alpha');
-        [$m] = $this->course($tag.' mike');
+        [$z, $zId] = $this->course($tag.' zulu');
+        [$a, $aId] = $this->course($tag.' alpha');
+        [$m, $mId] = $this->course($tag.' mike');
+        // Titles that sort in the opposite order of the codes, so that only the ORDER BY can give this order.
+        $this->conn->executeStatement('UPDATE course SET title = ? WHERE id = ?', ['t1', $zId]);
+        $this->conn->executeStatement('UPDATE course SET title = ? WHERE id = ?', ['t2', $mId]);
+        $this->conn->executeStatement('UPDATE course SET title = ? WHERE id = ?', ['t3', $aId]);
 
         $rows = CourseManager::getCoursesByCodeLikeExcluding($tag.'%', [], null, true);
 
-        $this->assertSame([$a, $m, $z], $this->codes($rows));
+        $this->assertSame([$z, $m, $a], $this->codes($rows));
     }
 
     public function testThePatternIsEscapedAgainstQuotes(): void

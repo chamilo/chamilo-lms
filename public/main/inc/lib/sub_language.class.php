@@ -348,11 +348,9 @@ class SubLanguageManager
      */
     public static function getAllLanguageRowsInTableOrder(): array
     {
-        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $result = Database::query("SELECT * FROM $table");
         $rows = [];
-        while ($row = Database::fetch_assoc($result)) {
-            $rows[] = $row;
+        foreach (self::languageRowsQueryBuilder()->orderBy('l.id', 'ASC')->getQuery()->getArrayResult() as $row) {
+            $rows[] = self::toLegacyLanguageRow($row);
         }
 
         return $rows;
@@ -365,13 +363,19 @@ class SubLanguageManager
      */
     public static function setLanguagesAvailable(array $ids, bool $available): void
     {
-        $table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
         $ids = array_map('intval', $ids);
         if (empty($ids)) {
             return;
         }
-        $value = $available ? '1' : '0';
-        Database::query("UPDATE $table SET available='$value' WHERE id IN ('".implode("','", $ids)."')");
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(Language::class, 'l')
+            ->set('l.available', ':available')
+            ->where('l.id IN (:ids)')
+            ->setParameter('available', $available)
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

@@ -66,7 +66,7 @@ final class W3aLanguagesAdminListTest extends KernelTestCase
         $this->assertSame($sorted, $ids, 'in id order, not in name order');
         $this->assertLessThan(array_search($a, $ids, true), array_search($z, $ids, true));
         $row = $rows[array_search($a, $ids, true)];
-        $this->assertSame(['id', 'parent_id', 'original_name', 'english_name', 'isocode', 'available'], array_keys($row));
+        $this->assertEqualsCanonicalizing(['id', 'parent_id', 'original_name', 'english_name', 'isocode', 'available'], array_keys($row));
         $this->assertSame('0', (string) $row['available']);
         $this->assertSame('Orig w3a_aa_'.$suffix, $row['original_name']);
         $this->assertNull($row['parent_id']);

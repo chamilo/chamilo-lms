@@ -3735,9 +3735,15 @@ class SessionManager
      */
     public static function setSessionTitle(int $sessionId, string $title): void
     {
-        $tableSession = Database::get_main_table(TABLE_MAIN_SESSION);
-        $sql = "UPDATE $tableSession SET title = '$title' WHERE id = $sessionId";
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->set('s.title', ':title')
+            ->where('s.id = :id')
+            ->setParameter('title', $title)
+            ->setParameter('id', $sessionId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

@@ -55,6 +55,15 @@ final class W3aSessionSetTitleTest extends KernelTestCase
         $this->assertSame('w3a title b', $this->title($b));
     }
 
+    public function testAQuoteInTheTitleIsStoredAsIs(): void
+    {
+        $a = (int) $this->createSession('w3a title q')->getId();
+
+        SessionManager::setSessionTitle($a, "O'Brien \\ \"x\"");
+
+        $this->assertSame("O'Brien \\ \"x\"", $this->title($a));
+    }
+
     public function testAnUnknownSessionChangesNothing(): void
     {
         $a = (int) $this->createSession('w3a title u')->getId();

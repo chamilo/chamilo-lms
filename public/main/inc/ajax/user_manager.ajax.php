@@ -200,11 +200,7 @@ switch ($action) {
             $status = intval($_GET['status']);
 
             if (!empty($user_id)) {
-                $user_table = Database::get_main_table(TABLE_MAIN_USER);
-                $sql = "UPDATE $user_table
-                        SET active = '".$status."'
-                        WHERE id = '".$user_id."'";
-                $result = Database::query($sql);
+                UserManager::setActiveColumn($user_id, $status);
 
                 // The permission check above already loaded this user into Doctrine with the
                 // previous status. Reload it, or the message below sees an inactive recipient

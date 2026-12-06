@@ -6365,6 +6365,18 @@ class UserManager
     }
 
     /**
+     * Sets the active column of a user, without logging or notifying anything (active_user of user_manager.ajax.php).
+     */
+    public static function setActiveColumn(int $userId, int $status): void
+    {
+        $user_table = Database::get_main_table(TABLE_MAIN_USER);
+        $sql = "UPDATE $user_table
+                        SET active = '".$status."'
+                        WHERE id = '".$userId."'";
+        Database::query($sql);
+    }
+
+    /**
      * Disables or enables a user.
      *
      * @param int $user_id

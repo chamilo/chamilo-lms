@@ -994,12 +994,15 @@ class scorm extends learnpath
      */
     private function getLpPathFromDb($lp_id)
     {
-        $tbl_lp = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT * FROM $tbl_lp WHERE iid = $lp_id";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('lp.path AS path')
+            ->from(CLp::class, 'lp')
+            ->where('lp.iid = :lpId')
+            ->setParameter('lpId', (int) $lp_id)
+            ->getQuery()
+            ->getArrayResult();
 
-        return $row['path'] ?? null;
+        return $rows[0]['path'] ?? null;
     }
 
     /**

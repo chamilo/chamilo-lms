@@ -1243,25 +1243,27 @@ class UserGroupModel extends Model
      */
     public function isSubscribedToCourseContext(int $usergroupId, int $courseId, int $sessionId): bool
     {
+        $qb = Container::getEntityManager()->createQueryBuilder();
         if ($sessionId > 0) {
-            $table = Database::get_main_table(TABLE_USERGROUP_REL_SESSION);
-            $sql = "SELECT session_id
-                    FROM $table
-                    WHERE usergroup_id = $usergroupId AND session_id = $sessionId
-                    LIMIT 1";
-            $result = Database::query($sql);
-
-            return Database::num_rows($result) > 0;
+            $qb->select('ugs.id')
+                ->from(UsergroupRelSession::class, 'ugs')
+                ->where('IDENTITY(ugs.usergroup) = :usergroupId')
+                ->andWhere('IDENTITY(ugs.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId)
+            ;
+        } else {
+            $qb->select('ugc.id')
+                ->from(UsergroupRelCourse::class, 'ugc')
+                ->where('IDENTITY(ugc.usergroup) = :usergroupId')
+                ->andWhere('IDENTITY(ugc.course) = :courseId')
+                ->setParameter('courseId', $courseId)
+            ;
         }
 
-        $table = Database::get_main_table(TABLE_USERGROUP_REL_COURSE);
-        $sql = "SELECT course_id
-                    FROM $table
-                    WHERE usergroup_id = $usergroupId AND course_id = $courseId
-                    LIMIT 1";
-        $result = Database::query($sql);
-
-        return Database::num_rows($result) > 0;
+        return [] !== $qb->setParameter('usergroupId', $usergroupId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
     }
 
     /**

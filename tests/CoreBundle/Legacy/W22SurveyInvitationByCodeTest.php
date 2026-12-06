@@ -112,6 +112,9 @@ final class W22SurveyInvitationByCodeTest extends KernelTestCase
         $this->assertNull(SurveyManager::getInvitationRowByCode($course, 'w22-code-unknown'));
         $this->assertNull(SurveyManager::getInvitationRowByCode($course, ''));
         $this->assertNull(SurveyManager::getInvitationRowByCode($course, '0'));
+        // A code is compared as a whole: % and _ are not wildcards.
+        $this->assertNull(SurveyManager::getInvitationRowByCode($other, 'w22-code-%'));
+        $this->assertNull(SurveyManager::getInvitationRowByCode($other, 'w22-code_C'));
     }
 
     public function testQuotesInTheCodeDoNotBreakTheQuery(): void

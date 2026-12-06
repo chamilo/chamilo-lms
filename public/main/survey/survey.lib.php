@@ -2317,23 +2317,23 @@ class SurveyManager
     }
 
     /**
-     * The invitation of a course with the given code (survey/meeting.php), as a row with the columns of the table.
+     * The invitation of a course with the given code (survey/meeting.php), as a row with its iid, survey_id, user_id
+     * (null for an anonymous invitation) and invitation_code.
      *
-     * @return array<string, mixed>|null
+     * @return array{iid: int, survey_id: int|null, user_id: int|null, invitation_code: string}|null
      */
     public static function getInvitationRowByCode(int $courseId, string $invitationCode): ?array
     {
-        $table_survey_invitation = Database::get_course_table(TABLE_SURVEY_INVITATION);
-        $sql = "SELECT * FROM $table_survey_invitation
-            WHERE
-                c_id = $courseId AND
-                invitation_code = '".Database::escape_string($invitationCode)."'";
-        $result = Database::query($sql);
-        if (Database::num_rows($result) < 1) {
-            return null;
-        }
-
-        return Database::fetch_assoc($result) ?: null;
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('i.iid AS iid', 'IDENTITY(i.survey) AS survey_id', 'IDENTITY(i.user) AS user_id', 'i.invitationCode AS invitation_code')
+            ->from(CSurveyInvitation::class, 'i')
+            ->where('IDENTITY(i.course) = :courseId')
+            ->andWhere('i.invitationCode = :invitationCode')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('invitationCode', $invitationCode)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
     }
 
     /**

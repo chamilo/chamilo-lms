@@ -1,45 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- https://phpunit.readthedocs.io/en/latest/configuration.html -->
+<!-- https://docs.phpunit.de/en/12.5/configuration.html -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          backupGlobals="false"
          colors="true"
          bootstrap="tests/bootstrap.php"
-         convertDeprecationsToExceptions="false"
+         cacheDirectory="var/cache/phpunit"
+         failOnDeprecation="true"
 >
-  <coverage processUncoveredFiles="true">
+  <php>
+    <ini name="display_errors" value="1"/>
+    <ini name="error_reporting" value="-1"/>
+    <server name="APP_ENV" value="test" force="true"/>
+    <server name="SHELL_VERBOSITY" value="-1"/>
+    <!-- doctrine/deprecations stays silent unless told to trigger -->
+    <env name="DOCTRINE_DEPRECATIONS" value="trigger"/>
+  </php>
+
+  <testsuites>
+    <testsuite name="Chamilo Test Suite">
+      <directory>tests</directory>
+      <!-- abstract base class: PHPUnit warns about it, and a PHPUnit warning fails the run -->
+      <exclude>tests/AbstractApiTest.php</exclude>
+    </testsuite>
+  </testsuites>
+
+  <extensions>
+    <bootstrap class="Symfony\Bridge\PhpUnit\SymfonyExtension"/>
+    <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
+    <bootstrap class="Chamilo\Tests\ResetLegacySessionExtension"/>
+  </extensions>
+
+  <!--
+    Deprecations: a deprecation that the project code triggers or calls fails the run; one that a library
+    triggers inside another library does not. Known ones are recorded in the baseline; regenerate it with a
+    full run of bin/phpunit with the generate-baseline option and that path, never edit it by hand.
+
+    Deprecations knowingly deferred (they are in the baseline, wherever they fire):
+    - doctrine/collections 2.4, "Not enabling raw field value access": opting in breaks the generated ORM
+      proxies until PHP 8.4 native lazy objects are on. Remove once the minimum PHP is 8.4 and
+      Criteria::create(true) is passed everywhere.
+    - doctrine/orm 3.7, string sort directions: several hundred call sites in src/ and public/main/. Remove
+      once they pass SortDirection, and before doctrine/orm 4.0.
+    - api-platform/core 4.4, filters extending AbstractFilter (src/CoreBundle/Filter/). Remove once they are
+      migrated, and before api-platform/core 6.0.
+  -->
+  <source baseline="tests/phpunit-baseline.xml"
+          ignoreIndirectDeprecations="true"
+          ignoreSuppressionOfDeprecations="true"
+  >
+    <deprecationTrigger>
+      <function>trigger_deprecation</function>
+      <method>Doctrine\Deprecations\Deprecation::trigger</method>
+      <method>Doctrine\Deprecations\Deprecation::triggerIfCalledFromOutside</method>
+    </deprecationTrigger>
     <include>
       <directory suffix=".php">src</directory>
     </include>
     <exclude>
       <directory>src/DataFixtures</directory>
     </exclude>
-  </coverage>
-
-   <php>
-      <ini name="display_errors" value="1"/>
-      <ini name="error_reporting" value="-1"/>
-      <server name="APP_ENV" value="test" force="true"/>
-      <server name="SHELL_VERBOSITY" value="-1"/>
-      <server name="SYMFONY_PHPUNIT_REMOVE" value=""/>
-      <server name="SYMFONY_PHPUNIT_VERSION" value="9.6"/>
-  </php>
-
-  <testsuites>
-    <testsuite name="Chamilo Test Suite">
-      <directory>tests</directory>
-    </testsuite>
-  </testsuites>
-
-  <listeners>
-    <listener class="Symfony\Bridge\PhpUnit\SymfonyTestsListener"/>
-  </listeners>
-  <extensions>
-    <extension class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
-    <extension class="Chamilo\Tests\ResetLegacySessionExtension"/>
-    <!-- Run `composer require symfony/panther` before enabling this extension -->
-    <!--
-        <extension class="Symfony\Component\Panther\ServerExtension" />
-    -->
-  </extensions>
+  </source>
 </phpunit>

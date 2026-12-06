@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Event;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\SidebarMenuBuildEvent;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,9 +49,7 @@ class SidebarMenuBuildEventTest extends TestCase
         $this->assertSame($user, $event->getUser());
     }
 
-    /**
-     * @dataProvider unsafeUrls
-     */
+    #[DataProvider('unsafeUrls')]
     public function testRejectsAnUrlThatIsNeitherAPathNorAnHttpUrl(string $url): void
     {
         $this->expectException(InvalidArgumentException::class);

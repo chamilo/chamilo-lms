@@ -238,7 +238,7 @@ php bin/phpunit tests/CoreBundle/Path/To/Test.php  # Run a single test file
 php bin/phpunit --filter testMethodName             # Run a single test method
 ```
 
-Tests use PHPUnit 9.6 with DAMA DoctrineTestBundle for transaction isolation. The test environment is configured via `.env.test` with `APP_ENV=test`.
+Tests use PHPUnit 12.5 with DAMA DoctrineTestBundle for transaction isolation. The test environment is configured via `.env.test` with `APP_ENV=test`.
 
 ### JavaScript Linting
 ```bash

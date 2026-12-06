@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\EventSubscriber;
 use Chamilo\CoreBundle\EventSubscriber\UploadedFileValidationSubscriber;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,9 +36,7 @@ final class UploadedFileValidationSubscriberTest extends TestCase
         // This is only extension admission: each controller still controls uploads.
     }
 
-    /**
-     * @dataProvider rejectedFilenameCases
-     */
+    #[DataProvider('rejectedFilenameCases')]
     public function testUnsafeFilenameIsRejected(string $filename): void
     {
         $this->expectException(BadRequestHttpException::class);

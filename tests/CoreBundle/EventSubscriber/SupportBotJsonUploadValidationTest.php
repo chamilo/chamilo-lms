@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\EventSubscriber;
 use Chamilo\CoreBundle\EventSubscriber\UploadedFileValidationSubscriber;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,9 +45,7 @@ final class SupportBotJsonUploadValidationTest extends TestCase
         self::assertSame('support-bot-example.csv', $upload->getClientOriginalName());
     }
 
-    /**
-     * @dataProvider disallowedImportCases
-     */
+    #[DataProvider('disallowedImportCases')]
     public function testJsonExceptionCannotBeUsedOutsideItsExactScope(
         string $path,
         string $method,

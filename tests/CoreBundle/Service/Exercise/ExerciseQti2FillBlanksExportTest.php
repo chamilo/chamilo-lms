@@ -20,6 +20,7 @@ use DOMNode;
 use DOMXPath;
 use FillBlanks;
 use ImsAnswerFillInBlanks;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -60,9 +61,7 @@ final class ExerciseQti2FillBlanksExportTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider provideFillBlanks
-     */
+    #[DataProvider('provideFillBlanks')]
     public function testApiExportRoundTripsThroughBothImporters(string $stored, string $expected, float $expectedScore): void
     {
         $xml = $this->exportWithApiService($this->buildFillBlanksQuestion($stored));
@@ -72,9 +71,7 @@ final class ExerciseQti2FillBlanksExportTest extends TestCase
         self::assertSame([$expected, $expectedScore, ''], $this->importWithLegacyImporter($xml));
     }
 
-    /**
-     * @dataProvider provideFillBlanks
-     */
+    #[DataProvider('provideFillBlanks')]
     public function testLegacyExportMatchesApiExportAndRoundTrips(string $stored, string $expected, float $expectedScore): void
     {
         $legacyItem = $this->exportWithLegacyExporter($stored, '');

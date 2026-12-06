@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\StudentSuccess;
 
 use Chamilo\CoreBundle\Service\StudentSuccess\LearnerCoachResultNormalizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -41,9 +42,7 @@ final class LearnerCoachResultNormalizerTest extends TestCase
         self::assertCount(3, $result['strengths']);
     }
 
-    /**
-     * @dataProvider unsafeSummaries
-     */
+    #[DataProvider('unsafeSummaries')]
     public function testUnsafeSummaryFails(string $summary): void
     {
         $this->expectException(UnexpectedValueException::class);

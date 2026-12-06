@@ -15,6 +15,7 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A teacher writes the learning path title and author as HTML, and other users
@@ -25,9 +26,7 @@ final class LearningPathConfigurationHtmlTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    /**
-     * @dataProvider unsafePayloads
-     */
+    #[DataProvider('unsafePayloads')]
     public function testUnsafeMarkupIsRemoved(string $payload): void
     {
         $lp = $this->saveConfiguration('Title '.$payload, 'Author '.$payload);

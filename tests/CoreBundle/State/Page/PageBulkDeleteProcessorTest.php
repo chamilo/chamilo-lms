@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\State\Page\PageBulkDeleteProcessor;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
@@ -70,9 +71,7 @@ final class PageBulkDeleteProcessorTest extends TestCase
         $this->processor($em, $url)->process($this->payload([11, 12]), new Post());
     }
 
-    /**
-     * @dataProvider invalidSelections
-     */
+    #[DataProvider('invalidSelections')]
     public function testRejectsInvalidIdentifiersWithoutMutation(array $ids): void
     {
         $em = $this->createMock(EntityManagerInterface::class);

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManager;
 use Doctrine\Persistence\ManagerRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -36,9 +37,7 @@ use Twig\Environment;
  */
 final class LegacyListenerTest extends TestCase
 {
-    /**
-     * @dataProvider studentViewLiterals
-     */
+    #[DataProvider('studentViewLiterals')]
     public function testAcceptedLiteralsSwitchTheState(string $value, string $expected): void
     {
         // Must stay in sync with IndexController::toggleStudentView(): a link

@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Helpers\ConditionOptionsAdapter;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -94,10 +95,9 @@ final class ConditionOptionsAdapterTest extends TestCase
     }
 
     /**
-     * @dataProvider rejected
-     *
      * @param array<string, mixed> $options
      */
+    #[DataProvider('rejected')]
     public function testAnythingUnexpectedThrows(array $options): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -17,6 +17,7 @@ use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 
 use const JSON_THROW_ON_ERROR;
@@ -25,9 +26,7 @@ final class ExerciseResultHiddenAnswersApiTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    /**
-     * @dataProvider visibilityCases
-     */
+    #[DataProvider('visibilityCases')]
     public function testResultVisibility(int $mode, bool $hide, bool $manager): void
     {
         $em = $this->getEntityManager();

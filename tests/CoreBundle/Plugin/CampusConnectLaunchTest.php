@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Plugin;
 use Chamilo\PluginBundle\CampusConnect\EcsClient;
 use Chamilo\PluginBundle\CampusConnect\FederatedLaunch;
 use Chamilo\PluginBundle\CampusConnect\LaunchTicket;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -51,9 +52,7 @@ final class CampusConnectLaunchTest extends TestCase
         self::assertStringNotContainsString(self::PROOF, json_encode($ticket, JSON_THROW_ON_ERROR));
     }
 
-    /**
-     * @dataProvider invalidTicketCases
-     */
+    #[DataProvider('invalidTicketCases')]
     public function testRejectInvalidTicket(string $case): void
     {
         $claims = LaunchTicket::claims(self::route(), 2);
@@ -152,9 +151,7 @@ final class CampusConnectLaunchTest extends TestCase
         FederatedLaunch::checkAssignment($assignment, $route, 1, 17, $map, 'https://university.example.org:9444/launch.php');
     }
 
-    /**
-     * @dataProvider invalidDestinations
-     */
+    #[DataProvider('invalidDestinations')]
     public function testRejectUnsafeDestinations(string $url): void
     {
         $this->expectException(RuntimeException::class);

@@ -480,7 +480,7 @@ final class SessionAccessControlTest extends AbstractApiTest
 
         $this->assertStringContainsString('$step2Form->protect();', $source);
         $this->assertStringContainsString('!api_is_platform_admin() && UserManager::is_admin($userId)', $source);
-        $this->assertStringContainsString("SET title = '", $source);
+        $this->assertStringContainsString('SessionManager::setSessionTitle(', $source);
         $this->assertStringNotContainsString("SET name = '", $source);
         $this->assertStringNotContainsString("\$session['name']", $source);
         $this->assertStringContainsString('empty($errors)', $source);

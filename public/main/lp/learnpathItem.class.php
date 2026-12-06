@@ -4256,11 +4256,14 @@ class learnpathItem
         if ($document) {
             $name = '/audio/'.$document->getResourceNode()->getResourceFiles()->first()->getOriginalName();
             // Store the mp3 file in the lp_item table.
-            $table = Database::get_course_table(TABLE_LP_ITEM);
-            $sql = "UPDATE $table SET
-                        audio = '".Database::escape_string($name)."'
-                    WHERE iid = ".(int) $this->db_id;
-            Database::query($sql);
+            Container::getEntityManager()->createQueryBuilder()
+                ->update(CLpItem::class, 'i')
+                ->set('i.audio', ':audio')
+                ->where('i.iid = :itemId')
+                ->setParameter('audio', $name)
+                ->setParameter('itemId', (int) $this->db_id)
+                ->getQuery()
+                ->execute();
 
             return true;
         }

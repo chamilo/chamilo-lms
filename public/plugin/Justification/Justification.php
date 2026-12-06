@@ -300,6 +300,30 @@ class Justification extends Plugin
         return true;
     }
 
+    /**
+     * Changes the validity date of a user justification, optionally only when it belongs to the given user.
+     */
+    public function setUserJustificationDate(int $id, string $date, ?int $userId = null): void
+    {
+        $date = Database::escape_string($date);
+        $sql = "UPDATE ".self::TABLE_DOCUMENT_REL_USER." SET date_validity = '$date'
+                    WHERE id = $id";
+        if (null !== $userId) {
+            $sql .= ' AND user_id = '.$userId;
+        }
+        Database::query($sql);
+    }
+
+    /**
+     * Deletes the row of a user justification when it belongs to the given user (the file is the caller's business).
+     */
+    public function deleteUserJustificationRowOfUser(int $id, int $userId): void
+    {
+        $sql = "DELETE FROM ".self::TABLE_DOCUMENT_REL_USER."
+                    WHERE id = $id AND user_id = ".$userId;
+        Database::query($sql);
+    }
+
     public function deleteUserJustification(int $id): bool
     {
         $id = (int) $id;

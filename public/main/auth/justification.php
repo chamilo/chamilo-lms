@@ -103,10 +103,7 @@ switch ($action) {
         $justificationContent = $formEdit->returnForm();
         if ($formEdit->validate()) {
             $values = $formEdit->getSubmitValues();
-            $date = Database::escape_string($values['date_validity']);
-            $sql = "UPDATE justification_document_rel_users SET date_validity = '$date'
-                    WHERE id = $justificationId AND user_id = ".$userId;
-            Database::query($sql);
+            $plugin->setUserJustificationDate((int) $justificationId, (string) $values['date_validity'], (int) $userId);
             Display::addFlash(Display::return_message(get_lang('Updated')));
             header('Location: '.api_get_self());
             exit;
@@ -125,9 +122,7 @@ switch ($action) {
                 $personalRepo->delete($personalFile);
             }
 
-            $sql = "DELETE FROM justification_document_rel_users
-                    WHERE id = $justificationId AND user_id = ".$userId;
-            Database::query($sql);
+            $plugin->deleteUserJustificationRowOfUser((int) $justificationId, (int) $userId);
             Display::addFlash(Display::return_message(get_lang('Deleted')));
         }
 

@@ -6,9 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
-use AccessUrlEditUsersToUrl;
 use Accessurleditcoursestourl;
 use Accessurleditsessionstourl;
+use AccessUrlEditUsersToUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -17,6 +17,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+
+use const PREG_SET_ORDER;
 
 /**
  * The "begins with" searches of the access URL assignment pages (inc/lib/access_url_edit_*_to_url_functions.lib.php).
@@ -40,7 +42,7 @@ final class AccessUrlEditSearchTest extends KernelTestCase
         $request->setSession($httpSession);
         Container::setRequest($request);
         $this->conn = $container->get('doctrine')->getConnection();
-        defined('XAJAX_DEFAULT_CHAR_ENCODING') || define('XAJAX_DEFAULT_CHAR_ENCODING', 'utf-8');
+        \defined('XAJAX_DEFAULT_CHAR_ENCODING') || \define('XAJAX_DEFAULT_CHAR_ENCODING', 'utf-8');
         Container::getEntityManager()->clear();
         // Lower-case letters only: the needle is the beginning of a title/name.
         $this->tag = 'zq'.strtolower(substr(preg_replace('/[^a-z]/', 'x', base_convert((string) mt_rand(), 10, 26)), 0, 6));
@@ -73,15 +75,15 @@ final class AccessUrlEditSearchTest extends KernelTestCase
 
         self::assertSame([$this->tag.' alpha ('.$byTitle2->getCode().')', $this->tag.' Beta ('.strtoupper($this->tag).'CODE)'], $labels);
         self::assertSame([], $this->labels((new Accessurleditcoursestourl())->search_courses('', 0)));
-        // OLD BEHAVIOUR: "%" is a LIKE wildcard (the middle course matches too).
-        self::assertCount(3, $this->labels((new Accessurleditcoursestourl())->search_courses('%'.$this->tag, 0)));
+        // "%" and "_" are literal characters, not LIKE wildcards.
+        self::assertCount(0, $this->labels((new Accessurleditcoursestourl())->search_courses('%'.$this->tag, 0)));
         self::assertCount(1, $this->labels((new Accessurleditcoursestourl())->search_courses(strtoupper($this->tag).'CODE', 0)));
     }
 
     public function testCourseSearchStopsAtTenResultsWithAnEllipsis(): void
     {
-        for ($i = 0; $i < 11; ++$i) {
-            $this->createCourse(sprintf('%s many %02d', $this->tag, $i));
+        for ($i = 0; $i < 12; ++$i) {
+            $this->createCourse(\sprintf('%s many %02d', $this->tag, $i));
         }
 
         $labels = $this->labels((new Accessurleditcoursestourl())->search_courses($this->tag.' many', 0));
@@ -102,15 +104,14 @@ final class AccessUrlEditSearchTest extends KernelTestCase
 
         self::assertSame([$this->tag.' a session', $this->tag.' B session'], $labels);
         self::assertSame([], $this->labels((new Accessurleditsessionstourl())->search_sessions('', 0)));
-        // OLD BEHAVIOUR: "_" is a LIKE wildcard.
-        self::assertSame(['x'.$this->tag.' not a prefix'], $this->labels((new Accessurleditsessionstourl())->search_sessions('_'.$this->tag, 0)));
+        self::assertSame([], $this->labels((new Accessurleditsessionstourl())->search_sessions('_'.$this->tag, 0)));
         self::assertNotSame($a->getId(), $b->getId());
     }
 
     public function testSessionSearchStopsAtTenResultsWithAnEllipsis(): void
     {
-        for ($i = 0; $i < 11; ++$i) {
-            $this->createSession(sprintf('%s many %02d', $this->tag, $i));
+        for ($i = 0; $i < 12; ++$i) {
+            $this->createSession(\sprintf('%s many %02d', $this->tag, $i));
         }
 
         $labels = $this->labels((new Accessurleditsessionstourl())->search_sessions($this->tag.' many', 0));
@@ -137,22 +138,21 @@ final class AccessUrlEditSearchTest extends KernelTestCase
         self::assertCount(3, $labels);
         self::assertContains('Zed Zulu ('.$this->tag.'user)', $this->normalize($labels));
         self::assertSame([], $this->labels(AccessUrlEditUsersToUrl::search_users('', 0)));
-        // OLD BEHAVIOUR: "%" is a LIKE wildcard.
-        self::assertCount(4, $this->labels(AccessUrlEditUsersToUrl::search_users('%'.$this->tag, 0)));
+        self::assertCount(0, $this->labels(AccessUrlEditUsersToUrl::search_users('%'.$this->tag, 0)));
     }
 
     public function testUserSearchOrdersByTheNameOrderOfThePlatformAndStopsAtTenResults(): void
     {
-        for ($i = 0; $i < 11; ++$i) {
-            $user = $this->createUser(sprintf('%sm%02d', $this->tag, $i));
-            $this->conn->executeStatement('UPDATE user SET firstname = ?, lastname = ? WHERE id = ?', [sprintf('F%02d', 10 - $i), sprintf('L%02d', $i), $user->getId()]);
+        for ($i = 0; $i < 12; ++$i) {
+            $user = $this->createUser(\sprintf('%sm%02d', $this->tag, $i));
+            $this->conn->executeStatement('UPDATE user SET firstname = ?, lastname = ? WHERE id = ?', [\sprintf('F%02d', 20 - $i), \sprintf('L%02d', $i), $user->getId()]);
         }
 
         $labels = $this->labels(AccessUrlEditUsersToUrl::search_users($this->tag.'m', 0));
 
         self::assertCount(11, $labels);
         self::assertSame('...', $labels[10]);
-        $first = api_sort_by_first_name() ? 'F00 L10' : 'F10 L00';
+        $first = api_sort_by_first_name() ? 'F09 L11' : 'F20 L00';
         self::assertStringStartsWith($first, $this->normalize($labels)[0]);
     }
 

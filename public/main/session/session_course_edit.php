@@ -67,6 +67,10 @@ $interbreadcrumb[] = [
 
 $arr_infos = [];
 if (isset($_POST['formSent']) && $_POST['formSent']) {
+    // Legacy pages are not covered by CsrfProtectionListener: the form carries the session token (protect()).
+    if (!hash_equals((string) Security::get_existing_token(), (string) ($_POST['protect_token'] ?? ''))) {
+        api_not_allowed(true);
+    }
     // get all tutor by course_code in the session
     $sql = "SELECT user_id
 	        FROM $tblSessionRelCourseRelUser
@@ -162,6 +166,7 @@ $form = new FormValidator(
     'post',
     api_get_self().'?id_session='.$sessionId.'&course_code='.$courseCode.'&page='.urlencode($page)
 );
+$form->protect();
 
 $options = [];
 $selected = [];

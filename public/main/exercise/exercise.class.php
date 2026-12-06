@@ -7253,12 +7253,15 @@ class Exercise
      */
     public function setBlockedCategories(int $exeId, string $blockedCategories): void
     {
-        $value = Database::escape_string($blockedCategories);
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $sql = "UPDATE $table
-            SET blocked_categories = '$value'
-            WHERE exe_id = $exeId";
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(TrackEExercise::class, 't')
+            ->set('t.blockedCategories', ':blocked')
+            ->where('t.exeId = :exeId')
+            ->setParameter('blocked', $blockedCategories)
+            ->setParameter('exeId', $exeId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

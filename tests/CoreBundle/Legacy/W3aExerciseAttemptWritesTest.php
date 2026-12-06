@@ -120,4 +120,15 @@ final class W3aExerciseAttemptWritesTest extends KernelTestCase
 
         $this->assertSame('2020-03-04 05:06:07', $this->tms($row));
     }
+
+    public function testAnUnreadableDateChangesNothing(): void
+    {
+        $a = $this->exe();
+        $row = $this->attempt($a, 1, '2020-03-04 05:06:07');
+
+        Event::moveExerciseAttemptDate($a, "2020-03-04' OR '1'='1", '2021-01-02 03:04:05');
+        Event::moveExerciseAttemptDate($a, '2020-03-04 05:06:07', 'garbage');
+
+        $this->assertSame('2020-03-04 05:06:07', $this->tms($row));
+    }
 }

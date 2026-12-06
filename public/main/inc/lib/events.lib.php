@@ -23,6 +23,7 @@ use Chamilo\CourseBundle\Entity\CLpIvInteraction;
 use Chamilo\CourseBundle\Entity\CLpIvObjective;
 use Chamilo\CourseBundle\Entity\CLpView;
 use ChamiloSession as Session;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Exception\NotSupported;
 use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\QueryBuilder;
@@ -861,13 +862,24 @@ class Event
      */
     public static function moveExerciseAttemptDate(int $exeId, string $fromTms, string $toTms): void
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-        $sql = "UPDATE $table SET
-                      tms = '".$toTms."'
-                    WHERE
-                        exe_id = '".$exeId."' AND
-                        tms = '".$fromTms."' ";
-        Database::query($sql);
+        try {
+            $from = new DateTime($fromTms);
+            $to = new DateTime($toTms);
+        } catch (Exception) {
+            return;
+        }
+
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(TrackEAttempt::class, 'a')
+            ->set('a.tms', ':to')
+            ->where('IDENTITY(a.trackExercise) = :exeId')
+            ->andWhere('a.tms = :from')
+            ->setParameter('to', $to, Types::DATETIME_MUTABLE)
+            ->setParameter('exeId', $exeId)
+            ->setParameter('from', $from, Types::DATETIME_MUTABLE)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

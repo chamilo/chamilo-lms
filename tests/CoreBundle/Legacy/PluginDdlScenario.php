@@ -959,6 +959,56 @@ switch ($scenario) {
 
         break;
 
+    case 'migration_moodle_full_scripts':
+        // install.php and uninstall.php run as the plugin installer runs them (included, outside any function), with the
+        // extra field "moodle_password" they create and remove first.
+        plugin('MigrationMoodle/src/MigrationMoodlePlugin.php');
+        $fieldIds = static fn (): array => array_map('intval', $connection->fetchFirstColumn("SELECT id FROM extra_field WHERE variable = 'moodle_password' AND item_type = 1"));
+        $result['existedBefore'] = [] !== $fieldIds();
+        $removeField = static function () use ($connection, $fieldIds): void {
+            foreach ($fieldIds() as $id) {
+                $connection->executeStatement('DELETE FROM extra_field_values WHERE field_id = ?', [$id]);
+                $connection->executeStatement('DELETE FROM extra_field WHERE id = ?', [$id]);
+            }
+        };
+        $removeField();
+        dropTables($connection, ['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task']);
+        $tableNames = static fn (): array => array_values(array_filter(['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'], static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
+
+        ob_start();
+        require api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/install.php';
+        $result['installOutput'] = trim(strip_tags(ob_get_clean()));
+        $result['fieldsAfterInstall'] = $connection->fetchAllAssociative("SELECT item_type, value_type, variable, display_text FROM extra_field WHERE variable = 'moodle_password'");
+        $result['tablesAfterInstall'] = $tableNames();
+
+        // A second run finds the field and leaves it alone (the functions are declared by the first include).
+        createMoodlePasswordExtraField();
+        $result['fieldCountAfterSecondRun'] = (int) $connection->fetchOne("SELECT COUNT(*) FROM extra_field WHERE variable = 'moodle_password'");
+
+        // A value of the field must go with it on uninstall.
+        $fieldId = $fieldIds()[0] ?? 0;
+        if ($fieldId > 0) {
+            $connection->insert('extra_field_values', ['field_id' => $fieldId, 'item_id' => 1, 'field_value' => 'x', 'created_at' => '2030-01-02 03:04:05', 'updated_at' => '2030-01-02 03:04:05']);
+        }
+        // The login subscriber looks the field up the same way.
+        require_once api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/src/EventSubscriber/MigrationMoodleEventSubscriber.php';
+        $getField = new ReflectionMethod(MigrationMoodleEventSubscriber::class, 'getExtraField');
+        $getField->setAccessible(true);
+        $result['subscriberFieldId'] = $getField->invoke(new MigrationMoodleEventSubscriber())?->getId();
+        $result['fieldId'] = $fieldId;
+        ob_start();
+        require api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/uninstall.php';
+        $result['uninstallOutput'] = trim(strip_tags(ob_get_clean()));
+        $result['fieldsAfterUninstall'] = (int) $connection->fetchOne("SELECT COUNT(*) FROM extra_field WHERE variable = 'moodle_password'");
+        $result['valuesAfterUninstall'] = $fieldId > 0 ? (int) $connection->fetchOne('SELECT COUNT(*) FROM extra_field_values WHERE field_id = ?', [$fieldId]) : -1;
+        $result['tablesAfterUninstall'] = $tableNames();
+
+        if ($result['existedBefore']) {
+            createMoodlePasswordExtraField();
+        }
+
+        break;
+
     case 'cstudio_control_old':
     case 'cstudio_control_new':
         // What controlinstall.php does to an install that predates some columns, and creates for a missing logs table.

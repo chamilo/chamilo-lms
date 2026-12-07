@@ -124,6 +124,29 @@ final class PluginInstallersDdlTest extends TestCase
         $this->assertSame([], $result['afterUninstall']);
     }
 
+    public function testMigrationMoodleScriptsCreateAndRemoveTheMoodlePasswordExtraField(): void
+    {
+        $result = self::runDdlScenario('migration_moodle_full_scripts');
+
+        // The scripts looked the field up by a property that the ExtraField entity does not have (extraFieldType: it is
+        // itemType) and aborted before creating anything.
+        $this->assertSame('', $result['installOutput']);
+        $this->assertSame(
+            [['item_type' => 1, 'value_type' => 1, 'variable' => 'moodle_password', 'display_text' => 'Moodle password']],
+            $result['fieldsAfterInstall']
+        );
+        $this->assertSame(['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'], $result['tablesAfterInstall']);
+        $this->assertSame(1, $result['fieldCountAfterSecondRun'], 'a second run must find the field it created');
+
+        $this->assertGreaterThan(0, $result['fieldId']);
+        $this->assertSame($result['fieldId'], $result['subscriberFieldId'], 'the login subscriber must find the field');
+
+        $this->assertSame('', $result['uninstallOutput']);
+        $this->assertSame(0, $result['fieldsAfterUninstall']);
+        $this->assertSame(0, $result['valuesAfterUninstall'], 'the values of the field go with it');
+        $this->assertSame([], $result['tablesAfterUninstall']);
+    }
+
     public function testGradingElectronicReadsTheColumnNamesOfATable(): void
     {
         $result = self::runDdlScenario('grading_electronic_columns');

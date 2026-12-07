@@ -11489,4 +11489,166 @@ class SessionManager
 
         return $dateTime->format($format);
     }
+
+    /**
+     * A page of the session categories of the current access URL with the number of sessions of the URL in each
+     * (admin/session categories list). Up to $limit + 1 rows are returned so that the caller can tell whether a
+     * next page exists.
+     *
+     * @param string $sort  title, nbr_session, date_start or date_end (anything else sorts by title)
+     * @param string $order ASC or DESC
+     *
+     * @return array{total: int, rows: array<int, array{id: int, title: string, date_start: string|null, date_end: string|null, nbr_session: int}>}
+     */
+    public static function getSessionCategoryPage(?string $keyword, string $sort, string $order, int $limit, int $from): array
+    {
+        $em = Container::getEntityManager();
+        $urlId = (int) api_get_current_access_url_id();
+
+        $qb = self::sessionCategoryRowsQueryBuilder(false)
+            ->where('IDENTITY(sc.url) = :urlId')
+            ->setParameter('urlId', $urlId);
+        $keyword = trim((string) $keyword);
+        if ('' !== $keyword) {
+            $qb->andWhere('sc.title LIKE :keyword')
+                ->setParameter('keyword', '%'.addcslashes($keyword, '%_\\').'%');
+        }
+        $categories = array_map([self::class, 'toLegacySessionCategoryRow'], $qb->getQuery()->getArrayResult());
+
+        $counts = [];
+        if ([] !== $categories) {
+            $countRows = $em->createQueryBuilder()
+                ->select('IDENTITY(s.category) AS category_id', 'COUNT(DISTINCT s.id) AS nb')
+                ->from(Session::class, 's')
+                ->innerJoin(AccessUrlRelSession::class, 'us', 'WITH', 'us.session = s')
+                ->where('IDENTITY(us.url) = :urlId')
+                ->andWhere('IDENTITY(s.category) IN (:ids)')
+                ->groupBy('s.category')
+                ->setParameter('urlId', $urlId)
+                ->setParameter('ids', array_column($categories, 'id'))
+                ->getQuery()
+                ->getArrayResult();
+            foreach ($countRows as $countRow) {
+                $counts[(int) $countRow['category_id']] = (int) $countRow['nb'];
+            }
+        }
+        foreach ($categories as &$category) {
+            $category['id'] = (int) $category['id'];
+            $category['nbr_session'] = $counts[$category['id']] ?? 0;
+        }
+        unset($category);
+
+        $key = in_array($sort, ['nbr_session', 'date_start', 'date_end'], true) ? $sort : 'title';
+        $sign = 'DESC' === strtoupper($order) ? -1 : 1;
+        usort(
+            $categories,
+            static fn (array $a, array $b): int => $sign * ($a[$key] <=> $b[$key]) ?: $a['id'] <=> $b['id']
+        );
+
+        return [
+            'total' => count($categories),
+            'rows' => array_slice($categories, max(0, $from), $limit + 1),
+        ];
+    }
+
+    /**
+     * A page of the courses of a session with their room and branch (session course list). Up to $limit + 1 rows
+     * are returned so that the caller can tell whether a next page exists.
+     *
+     * @param string $sort title or nbr_users (anything else sorts by title)
+     *
+     * @return array<int, array{id: int, code: string, title: string|null, nbr_users: int, room_title: string|null, branch_title: string|null}>
+     */
+    public static function getSessionCoursesPage(int $sessionId, string $sort, int $limit, int $from): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'c.id AS id',
+                'c.code AS code',
+                'c.title AS title',
+                'src.nbrUsers AS nbr_users',
+                'r.title AS room_title',
+                'b.title AS branch_title'
+            )
+            ->from(SessionRelCourse::class, 'src')
+            ->innerJoin('src.course', 'c')
+            ->leftJoin('src.room', 'r')
+            ->leftJoin('r.branch', 'b')
+            ->where('IDENTITY(src.session) = :sessionId')
+            ->orderBy('nbr_users' === $sort ? 'src.nbrUsers' : 'c.title')
+            ->addOrderBy('c.id')
+            ->setParameter('sessionId', $sessionId)
+            ->setFirstResult(max(0, $from))
+            ->setMaxResults($limit + 1)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * The id and title of the sessions of a category, by title.
+     *
+     * @return array<int, array{id: int, title: string}>
+     */
+    public static function getSessionsOfCategory(int $categoryId): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS title')
+            ->from(Session::class, 's')
+            ->where('IDENTITY(s.category) = :categoryId')
+            ->orderBy('s.title')
+            ->addOrderBy('s.id')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * The id and title of the sessions that are not in the category (all of them without a category id), limited
+     * to the current access URL when several are used.
+     *
+     * @return array<int, array{id: int, title: string}>
+     */
+    public static function getSessionsOutsideCategory(?int $categoryId, ?int $accessUrlId = null): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS title')
+            ->from(Session::class, 's')
+            ->orderBy('s.title')
+            ->addOrderBy('s.id');
+        if (null !== $categoryId) {
+            $qb->andWhere('(s.category IS NULL OR IDENTITY(s.category) <> :categoryId)')
+                ->setParameter('categoryId', $categoryId);
+        }
+        if (null !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' rel WHERE rel.session = s AND IDENTITY(rel.url) = :urlId)'
+            )->setParameter('urlId', $accessUrlId);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * Put the sessions in a category, or out of any category when $categoryId is null.
+     *
+     * @param int[] $sessionIds
+     */
+    public static function setSessionsCategory(array $sessionIds, ?int $categoryId): void
+    {
+        $sessionIds = array_values(array_unique(array_map('intval', $sessionIds)));
+        if ([] === $sessionIds) {
+            return;
+        }
+
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->where('s.id IN (:ids)')
+            ->setParameter('ids', $sessionIds);
+        if (null === $categoryId) {
+            $qb->set('s.category', 'NULL');
+        } else {
+            $qb->set('s.category', ':categoryId')->setParameter('categoryId', $categoryId);
+        }
+        $qb->getQuery()->execute();
+    }
 }

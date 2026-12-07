@@ -19,15 +19,11 @@ if (empty($sessionId)) {
     api_not_allowed();
 }
 
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-$sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
 $action = $_POST['action'] ?? '';
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['title', 'nbr_users'], true)
     ? $_GET['sort']
     : 'title';
-$sortColumn = 'nbr_users' === $sort ? 'src.nbr_users' : 'c.title';
 
 // Keep the token of the session: regenerating it on every request would invalidate the one of the page that
 // sent the request. Legacy pages are not covered by CsrfProtectionListener.
@@ -55,22 +51,7 @@ if ('delete' === $action) {
 
 $limit = 20;
 $from = $page * $limit;
-$sql = "SELECT
-            c.id,
-            c.code,
-            c.title,
-            src.nbr_users,
-            r.title AS room_title,
-            b.title AS branch_title
-        FROM $sessionRelCourseTable src
-        INNER JOIN $courseTable c ON src.c_id = c.id
-        LEFT JOIN room r ON src.room_id = r.id
-        LEFT JOIN branch b ON r.branch_id = b.id
-        WHERE src.session_id = $sessionId
-        ORDER BY $sortColumn";
-$sql = Database::addLimit($sql, $limit + 1, $from);
-$result = Database::query($sql);
-$courseRows = Database::store_result($result);
+$courseRows = SessionManager::getSessionCoursesPage($sessionId, $sort, $limit, $from);
 $hasNextPage = count($courseRows) > $limit;
 $courseRows = array_slice($courseRows, 0, $limit);
 

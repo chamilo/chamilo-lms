@@ -20,6 +20,9 @@
  * @author Imanol Losada <imanol.losada@beeznest.com>
  * @author Julio Montoya
  */
+use Chamilo\CoreBundle\Entity\TrackEOnline;
+use Chamilo\CoreBundle\Framework\Container;
+
 require_once __DIR__.'/../inc/global.inc.php';
 
 if ('cli' != php_sapi_name()) {
@@ -31,25 +34,13 @@ if ('cli' != php_sapi_name()) {
  *
  * @param int $status COURSEMANAGER|STUDENT constants
  *
- * @return array user id
+ * @return int[] user ids
  */
 function getUsersInCourseIds($status)
 {
-    $status = (int) $status;
-    $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ONLINE);
-    $joinStatement = ' JOIN '.Database::get_main_table(TABLE_MAIN_USER).' ON login_user_id = user_id';
-
-    return Database::select(
-        'login_user_id',
-        $table.$joinStatement,
-        [
-            'where' => [
-                'c_id IS NOT NULL AND status = ?' => [
-                    $status,
-                ],
-            ],
-        ]
-    );
+    return Container::getEntityManager()
+        ->getRepository(TrackEOnline::class)
+        ->findLoginUserIdsInCourse((int) $status);
 }
 
 /**
@@ -64,17 +55,14 @@ function updateUsersInCourseIdleForTimeLimit($users)
 {
     $timeLimit = '- 30 minute';
     $extraTime = '+ 5 minute';
-    $utcResult = Database::fetch_array(Database::query('SELECT UTC_TIMESTAMP'));
-    $dataBaseCurrentHour = array_shift($utcResult);
     $maximumIdleTimeInCourse = date(
         'Y-m-d H:i:s',
-        strtotime($dataBaseCurrentHour.' '.$timeLimit)
+        strtotime(gmdate('Y-m-d H:i:s').' '.$timeLimit)
     );
     $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-    $onLineTrackTable = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ONLINE);
+    $onLineRepository = Container::getEntityManager()->getRepository(TrackEOnline::class);
     $count = 1;
-    foreach ($users as $key => $value) {
-        $value = array_shift($value);
+    foreach ($users as $value) {
         $logResult = Database::select(
             'course_access_id, logout_course_date',
             $table,
@@ -111,11 +99,7 @@ function updateUsersInCourseIdleForTimeLimit($users)
          * When the user enters a course, this field is updated with the course code.
          * And when the user goes to another tool, returns to NULL
          */
-        $userId = intval($value);
-        $sql = "UPDATE $onLineTrackTable 
-                SET c_id = NULL 
-                WHERE login_user_id = $userId";
-        Database::query($sql);
+        $onLineRepository->leaveCourse((int) $value);
         $count++;
     }
 

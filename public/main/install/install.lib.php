@@ -394,26 +394,27 @@ function get_config_param($param, $updatePath = '')
  */
 function get_config_param_from_db($param = '')
 {
-    $param = Database::escape_string($param);
-
-    $schemaManager = Database::getConnection()->createSchemaManager();
+    $connection = Database::getConnection();
+    $schemaManager = $connection->createSchemaManager();
 
     if ($schemaManager->tablesExist('settings_current')) {
-        $query = "SELECT * FROM settings_current WHERE variable = '$param'";
+        $table = 'settings_current';
     } elseif ($schemaManager->tablesExist('settings')) {
-        $query = "SELECT * FROM settings WHERE variable = '$param'";
+        $table = 'settings';
     } else {
         return null;
     }
 
-    if (false !== ($res = Database::query($query))) {
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_array($res);
-            return $row['selected_value'];
-        }
-    }
+    $value = $connection->createQueryBuilder()
+        ->select('selected_value')
+        ->from($table)
+        ->where('variable = :variable')
+        ->setMaxResults(1)
+        ->setParameter('variable', (string) $param)
+        ->executeQuery()
+        ->fetchOne();
 
-    return null;
+    return false === $value ? null : $value;
 }
 
 /**
@@ -1318,8 +1319,8 @@ function lockSettings()
     $settings = api_get_locked_settings();
     $table = Database::get_main_table(TABLE_MAIN_SETTINGS);
     foreach ($settings as $setting) {
-        $sql = "UPDATE $table SET access_url_locked = 1 WHERE variable  = '$setting'";
-        Database::query($sql);
+        // The installer sets the entity manager (Database::query() went through it); the connection is its one.
+        Database::getManager()->getConnection()->update($table, ['access_url_locked' => 1], ['variable' => $setting]);
     }
 }
 
@@ -1430,10 +1431,7 @@ function installSettings(
     }
 
     foreach ($settings as $variable => $value) {
-        $sql = "UPDATE settings
-                SET selected_value = '$value'
-                WHERE variable = '$variable'";
-        Database::query($sql);
+        Database::getManager()->getConnection()->update('settings', ['selected_value' => (string) $value], ['variable' => $variable]);
     }
     installProfileSettings($installationProfile);
 }

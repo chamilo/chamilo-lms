@@ -503,6 +503,8 @@ Feature: Special case 1 — course/session creation
     And I switch the LP resource panel to "Exercices"
     And I add LP item "QRU and Image Selection exercise" from the resource panel
     And I wait for the page content to settle
+    # Adding an item opens its editor in the panel: open the list of the exercises again for the next one.
+    And I switch the LP resource panel to "Exercices"
     And I add LP item "Open question exercise" from the resource panel
     And I wait for the page content to settle
     And I switch the LP resource panel to "Documents"

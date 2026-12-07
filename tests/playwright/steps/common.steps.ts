@@ -1004,8 +1004,8 @@ When("I fill in {string} with {string}", async ({ page }, field: string, value: 
 })
 
 // Not ported — new, for specialCase2TeacherTools.feature's survey_code
-// field (create_new_survey.php/create_meeting.php). A hardcoded literal
-// collides across repeated runs: survey.lib.php's own duplicate-code check
+// field (survey creation form). A hardcoded literal
+// collides across repeated runs: the survey duplicate-code check
 // (code+lang) queries with no course scoping at all (confirmed live — a
 // survey created in one throwaway course blocked the identical code in a
 // LATER, unrelated throwaway course with a generic "This survey code soon
@@ -2813,12 +2813,7 @@ Then("I click the {string} element despite an overlay", async ({ page }, selecto
   await clickFirstOrForce(page.locator(`${selector}:visible`), page)
 })
 
-// Not ported — new, diagnostic for specialCase2TeacherTools.feature's Doodle
-// invitation scenario. survey_invite.php's own "X have answered / Y were
-// invited" info message is deliberately suppressed right after ITS OWN POST
-// submit (`if ($survey->getInvited() > 0 && !isset($_POST['submit']))`), so
-// it can't be checked on the page the "Publish survey" submit itself lands
-// on — a plain re-GET of the same URL (no $_POST) is needed to see it.
+// Not ported — new. Reloads the current page with a plain GET.
 When("I reload the current page", async ({ page }) => {
   await gotoReliably(page, page.url())
 })
@@ -2841,27 +2836,17 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
   await filtered
 })
 
-// Not ported — new, for specialCase2TeacherTools.feature's survey_invite.php
-// "Send mail" checkbox. survey_invite.php's own inline script hides
-// `#mail_text_wrapper` (mail_title/mail_text) until this checkbox's `change`
-// event fires. A plain native click on `input[name='send_mail']` reached the
-// real checkbox (confirmed live — no id-collision this time) but a real run
-// still showed the wrapper staying hidden and "I fill in mail_title" hanging
-// for the rest of the scenario's time budget — root cause not confirmed
-// (possibly the inline jQuery handler not yet bound at click time on this
-// particular legacy page). Rather than keep guessing at a fragile click/
-// event-timing issue, this sets the checkbox's own state AND reveals the
-// wrapper directly, so the field is fillable and the checked value is
-// submitted regardless of whether the page's own toggle script ever ran.
-When('I check the survey\'s "Send mail" option', async ({ page }) => {
-  await page.locator("input[name='send_mail']").evaluate((el) => {
-    const checkbox = el as HTMLInputElement
-    checkbox.checked = true
-    checkbox.dispatchEvent(new Event("change", { bubbles: true }))
-  })
-  await page.locator("#mail_text_wrapper").evaluate((el) => {
-    ;(el as HTMLElement).style.display = ""
-  })
+// New, for specialCase2TeacherTools.feature. The recipients of the Vue survey invitation form
+// (SurveyInvitationsView.vue) are checkboxes named survey_user_<id>, each inside a label that
+// also holds the user's name and e-mail: the name is the only thing a scenario knows.
+When("I select the survey recipient {string}", async ({ page }, name: string) => {
+  const recipient = page
+    .locator("label")
+    .filter({ has: page.locator("input[type='checkbox'][name^='survey_user_']") })
+    .filter({ hasText: name })
+    .first()
+  await expect(recipient).toBeVisible({ timeout: 60000 })
+  await recipient.locator("input[type='checkbox']").check()
 })
 
 // Not ported — new, for specialCase2Registration.feature's diagnosis-form

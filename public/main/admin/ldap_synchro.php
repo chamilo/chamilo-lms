@@ -7,6 +7,7 @@
  * Code
  */
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
 
 exit(); //not yet functional, needs to be revised
@@ -25,28 +26,13 @@ api_protect_admin_script(); // make sure you don't need to protect this script a
 $interbreadcrumb[] = array('url' => 'index.php', "name" => get_lang('Administration'));
 $interbreadcrumb[] = array('url' => api_get_self(), "name" => "Liste des sessions");
 
-// Database Table Definitions
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-$tbl_session_rel_class = Database::get_main_table(TABLE_MAIN_SESSION_CLASS);
-$tbl_session_rel_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-$tbl_session_rel_course_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-$tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-$tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-$tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-
-$tbl_session_rel_etape = "session_rel_etape";
-
 $message = "";
 
-$result = Database::query("SELECT id, title FROM $tbl_session");
-$Sessions = Database::store_result($result);
+$Sessions = Database::getManager()->getRepository(Session::class)->findAll();
 
-$result = Database::query($sql);
-$users = Database::store_result($result);
-
-foreach ($Sessions as $session) {
-	$id_session = $session['id'];
-	$name_session = $session['title'];
+foreach ($Sessions as $sessionEntity) {
+	$id_session = (int) $sessionEntity->getId();
+	$name_session = $sessionEntity->getTitle();
 	$UserList = array();
 	$UserUpdate = array();
 	$UserAdd = array();
@@ -54,10 +40,9 @@ foreach ($Sessions as $session) {
 	// Parsing of code_etape in sessions
 	/*
 	$sql = "SELECT  id_session, code_etape, etape_description, code_ufr, annee
-		FROM $tbl_session_rel_etape
+		FROM session_rel_etape
 		WHERE id_session='$id_session'
 		ORDER BY code_ufr, code_etape";
-	$result = Database::query($sql);
 	*/
 	$ds = ldap_connect($ldap_host, $ldap_port) or die(get_lang('LDAP Connection Error'));
 	ldap_set_version($ds);
@@ -67,7 +52,6 @@ foreach ($Sessions as $session) {
 		$r = false;
 		$res = ldap_handle_bind($ds, $r);
 		$UserList = array();
-		if ($result !== false)
 		{
 			//while($row = Database::fetch_array($result))
 			//{
@@ -154,11 +138,10 @@ foreach ($Sessions as $session) {
 		}
 
 		// Once users have been imported, they can be added to the session
-		$result = Database::query("SELECT c_id FROM $tbl_session_rel_course WHERE session_id = $id_session");
-		$CourseList = array();
-		while ($row = Database::fetch_array($result)) {
-			$CourseList[] = $row['c_id'];
-		}
+	$CourseList = array();
+	foreach ($sessionEntity->getCourses() as $sessionRelCourse) {
+		$CourseList[] = (int) $sessionRelCourse->getCourse()->getId();
+	}
 
 		SessionManager::insertUsersInCourses($UserList, $CourseList, $id_session);
 	}

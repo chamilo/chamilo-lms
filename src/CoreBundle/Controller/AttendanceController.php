@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
@@ -56,6 +57,7 @@ class AttendanceController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly TranslatorInterface $translator,
         private readonly SettingsManager $settingsManager,
+        private readonly CourseFromRequestHelper $courseFromRequest,
     ) {}
 
     #[Route('/full-data', name: 'chamilo_core_attendance_get_full_data', methods: ['GET'])]
@@ -97,6 +99,7 @@ class AttendanceController extends AbstractController
         }
         // Roster + PII: teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -158,6 +161,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -315,6 +319,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -817,6 +822,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher-only: exposes every student's presence + signature for the date.
         $this->denyAccessUnlessGranted('EDIT', $calendar->getAttendance()->getResourceNode());
+        $this->denyUnlessAttendanceInContext($calendar->getAttendance(), $request, $cid, $sid, $gid);
 
         $users = $userRepository->findUsersByContext($cid, $sid, $gid);
         $presence = [];
@@ -896,6 +902,41 @@ class AttendanceController extends AbstractController
 
         $this->em->persist($log);
     }
+
+    /**
+     * The roster is read from the course, session and group named in the request, so they must be
+     * those of the attendance and those the EDIT right was granted in (cid/sid/gid): a right on the
+     * attendance gives none on another course, session or group.
+     */
+    private function denyUnlessAttendanceInContext(CAttendance $attendance, Request $request, int $courseId, ?int $sessionId, ?int $groupId): void
+    {
+        if ($courseId !== ($this->courseFromRequest->getCourseId($request) ?? 0)
+            || ($sessionId ?? 0) !== ($this->courseFromRequest->getSessionId($request) ?? 0)
+            || ($groupId ?? 0) !== ($this->courseFromRequest->getGroupId($request) ?? 0)
+        ) {
+            throw $this->createAccessDeniedException('The requested roster is not the one of the current course context');
+        }
+
+        foreach ($attendance->getResourceNode()->getResourceLinks() as $link) {
+            if ($link->getCourse()?->getId() !== $courseId) {
+                continue;
+            }
+
+            // A base course attendance is also shown in the sessions of its course.
+            $linkSessionId = $link->getSession()?->getId();
+            if (null !== $linkSessionId && $linkSessionId !== $sessionId) {
+                continue;
+            }
+
+            $linkGroupId = $link->getGroup()?->getIid();
+            if (null === $linkGroupId || $linkGroupId === $groupId) {
+                return;
+            }
+        }
+
+        throw $this->createAccessDeniedException('Attendance is not available in the requested course and session');
+    }
+
     private function showOfficialCodeInAttendance(): bool
     {
         return 'true' === $this->settingsManager->getSetting('attendance.attendance_add_official_code', true);

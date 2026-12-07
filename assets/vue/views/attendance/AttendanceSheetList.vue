@@ -794,7 +794,7 @@ const signaturePad = ref(null)
 const fetchAttendanceSheetUsers = async (attendanceId) => {
   isLoading.value = true
   try {
-    const params = { courseId: cid, sessionId: sid || null, groupId: gid || null }
+    const params = { cid, sid, gid, courseId: cid, sessionId: sid || null, groupId: gid || null }
     const users = await attendanceService.getAttendanceSheetUsers(attendanceId, params)
 
     attendanceSheetUsers.value = users.map((user) => ({

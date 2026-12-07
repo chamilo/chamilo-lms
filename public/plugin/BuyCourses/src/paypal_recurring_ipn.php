@@ -119,10 +119,7 @@ if ('' === $profileId) {
     $respond('IGNORED');
 }
 
-$logTable = Database::get_main_table('plugin_buycourses_recurring_ipn_log');
 $plugin->ensureRecurringIpnLogTable();
-
-$eventKeySql = Database::escape_string($eventKey);
 
 // event_key is unique: a repeated delivery of the same event is not recorded twice.
 $isNewEvent = $plugin->recordRecurringIpnEvent(
@@ -145,9 +142,8 @@ if (!$isNewEvent) {
     $respond('DUPLICATE');
 }
 
-$releaseEventForRetry = static function () use ($logTable, $eventKeySql, $eventKey, $profileId, $log): void {
-    $deleted = Database::query("DELETE FROM $logTable WHERE event_key = '$eventKeySql'");
-    if (false === $deleted) {
+$releaseEventForRetry = static function () use ($plugin, $eventKey, $profileId, $log): void {
+    if (!$plugin->releaseRecurringIpnEvent($eventKey)) {
         $log('Unable to release failed IPN event for retry.', [
             'event_key' => $eventKey,
             'profile_id' => $profileId,
@@ -157,8 +153,6 @@ $releaseEventForRetry = static function () use ($logTable, $eventKeySql, $eventK
 
 $serviceSaleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES_SALE);
 $serviceTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES);
-$subscriptionCourseTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SUBSCRIPTION_COURSE);
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
 $defaultActiveCourseVisibility = defined('COURSE_VISIBILITY_REGISTERED') ? (int) COURSE_VISIBILITY_REGISTERED : 2;
 
 $sale = Database::select(
@@ -214,13 +208,11 @@ $decodeContext = static function (?string $contextJson): array {
 };
 
 $encodeContextForSql = static function (array $context): string {
-    return Database::escape_string(json_encode($context, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE));
+    return (string) json_encode($context, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
 };
 
 $reactivateCoursesForSubscriptionSale = static function (
     int $serviceSaleId,
-    string $subscriptionCourseTable,
-    string $courseTable,
     int $defaultActiveCourseVisibility,
     callable $decodeContext,
     callable $encodeContextForSql,
@@ -230,16 +222,11 @@ $reactivateCoursesForSubscriptionSale = static function (
         return ['found' => 0, 'reactivated' => 0, 'errors' => 0];
     }
 
-    $now = Database::escape_string(api_get_utc_datetime());
-    $sql = "SELECT id, course_id, status, context_json
-        FROM $subscriptionCourseTable
-        WHERE service_sale_id = $serviceSaleId
-          AND status IN ('closed', 'hidden')
-        ORDER BY id ASC";
+    $now = api_get_utc_datetime();
 
-    $result = Database::query($sql);
-
-    if (false === $result) {
+    try {
+        $subscriptionCourses = BuyCoursesPlugin::create()->getClosedOrHiddenSubscriptionCoursesOfSale($serviceSaleId);
+    } catch (Throwable $exception) {
         $log('Failed to read closed courses for recurring sale reactivation.', [
             'service_sale_id' => $serviceSaleId,
         ]);
@@ -251,7 +238,7 @@ $reactivateCoursesForSubscriptionSale = static function (
     $reactivated = 0;
     $errors = 0;
 
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($subscriptionCourses as $row) {
         ++$found;
 
         $subscriptionCourseId = (int) ($row['id'] ?? 0);
@@ -278,13 +265,9 @@ $reactivateCoursesForSubscriptionSale = static function (
         $context['last_action'] = 'reactivated';
         $contextJson = $encodeContextForSql($context);
 
-        $courseUpdate = Database::query(
-            "UPDATE $courseTable
-                SET visibility = $previousVisibility
-                WHERE id = $courseId"
-        );
+        $courseUpdated = BuyCoursesPlugin::create()->setCourseVisibility($courseId, $previousVisibility);
 
-        if (false === $courseUpdate) {
+        if (!$courseUpdated) {
             ++$errors;
             $log('Failed to restore course visibility after recurring payment completion.', [
                 'service_sale_id' => $serviceSaleId,
@@ -295,19 +278,17 @@ $reactivateCoursesForSubscriptionSale = static function (
             continue;
         }
 
-        $subscriptionCourseUpdate = Database::query(
-            "UPDATE $subscriptionCourseTable
-                SET status = 'active',
-                    context_json = '$contextJson',
-                    closed_at = NULL,
-                    hidden_at = NULL,
-                    deleted_at = NULL,
-                    updated_at = '$now',
-                    last_action = 'reactivated'
-                WHERE id = $subscriptionCourseId"
-        );
+        $subscriptionCourseUpdated = BuyCoursesPlugin::create()->updateSubscriptionCourse($subscriptionCourseId, [
+            'status' => 'active',
+            'context_json' => $contextJson,
+            'closed_at' => null,
+            'hidden_at' => null,
+            'deleted_at' => null,
+            'updated_at' => $now,
+            'last_action' => 'reactivated',
+        ]);
 
-        if (false === $subscriptionCourseUpdate) {
+        if (!$subscriptionCourseUpdated) {
             ++$errors;
             $log('Course visibility was restored but subscription course row could not be updated.', [
                 'service_sale_id' => $serviceSaleId,
@@ -324,7 +305,7 @@ $reactivateCoursesForSubscriptionSale = static function (
     return ['found' => $found, 'reactivated' => $reactivated, 'errors' => $errors];
 };
 
-$extendServiceSale = static function (array $saleRow) use ($plugin, $serviceSaleTable, $serviceSaleId, $durationDays, $profileId, $txnId, $eventKey, $txnType, $paymentStatus, $postData, $log, $reactivateCoursesForSubscriptionSale, $subscriptionCourseTable, $courseTable, $defaultActiveCourseVisibility, $decodeContext, $encodeContextForSql): bool {
+$extendServiceSale = static function (array $saleRow) use ($plugin, $serviceSaleTable, $serviceSaleId, $durationDays, $profileId, $txnId, $eventKey, $txnType, $paymentStatus, $postData, $log, $reactivateCoursesForSubscriptionSale, $defaultActiveCourseVisibility, $decodeContext, $encodeContextForSql): bool {
     $currentEnd = new DateTimeImmutable((string) ($saleRow['date_end'] ?? 'now'), new DateTimeZone('UTC'));
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     $baseDate = $currentEnd > $now ? $currentEnd : $now;
@@ -372,8 +353,6 @@ $extendServiceSale = static function (array $saleRow) use ($plugin, $serviceSale
 
     $reactivationResult = $reactivateCoursesForSubscriptionSale(
         $serviceSaleId,
-        $subscriptionCourseTable,
-        $courseTable,
         $defaultActiveCourseVisibility,
         $decodeContext,
         $encodeContextForSql,

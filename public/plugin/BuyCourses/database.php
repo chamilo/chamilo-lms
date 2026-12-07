@@ -31,9 +31,12 @@ if (!function_exists('buycourses_plugin_table')) {
      */
     function buycourses_plugin_table_has_rows(string $table): bool
     {
-        $result = Database::query("SELECT 1 FROM $table LIMIT 1");
-
-        return false !== $result && Database::num_rows($result) > 0;
+        return false !== Database::getConnection()->createQueryBuilder()
+            ->select('1')
+            ->from($table)
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
     }
 }
 

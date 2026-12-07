@@ -54,13 +54,7 @@ if (!$includeServices) {
     exit;
 }
 
-$serviceSaleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES_SALE);
-$serviceTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES);
-$subscriptionCourseTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SUBSCRIPTION_COURSE);
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-
-$now = Database::escape_string(api_get_utc_datetime());
-$completedStatus = BuyCoursesPlugin::SERVICE_STATUS_COMPLETED;
+$now = api_get_utc_datetime();
 $enabledRecurringStatus = BuyCoursesPlugin::SERVICE_RECURRING_PAYMENT_ENABLED;
 $suspendedRecurringStatus = BuyCoursesPlugin::SERVICE_RECURRING_PAYMENT_SUSPENDED;
 $cancelledRecurringStatus = BuyCoursesPlugin::SERVICE_RECURRING_PAYMENT_CANCELLED;
@@ -79,7 +73,7 @@ $decodeContext = static function (?string $contextJson): array {
 };
 
 $encodeContextForSql = static function (array $context): string {
-    return Database::escape_string(json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    return (string) json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 };
 
 $decodeSubscriptionBehavior = static function (?string $behaviorJson): array {
@@ -122,8 +116,6 @@ $decodeSubscriptionBehavior = static function (?string $behaviorJson): array {
  */
 $closeCoursesForSubscriptionSale = static function (
     int $serviceSaleId,
-    string $subscriptionCourseTable,
-    string $courseTable,
     int $closedCourseVisibility,
     string $now,
     bool $isDryRun,
@@ -137,25 +129,9 @@ $closeCoursesForSubscriptionSale = static function (
         return ['found' => 0, 'closed' => 0, 'errors' => 0];
     }
 
-    $excludedSubscriptionCourseIds = array_values(array_unique(array_filter(
-        array_map('intval', $excludedSubscriptionCourseIds),
-        static fn (int $id): bool => $id > 0
-    )));
-    $excludedSql = empty($excludedSubscriptionCourseIds)
-        ? ''
-        : ' AND sc.id NOT IN ('.implode(',', $excludedSubscriptionCourseIds).')';
-
-    $sql = "SELECT sc.id, sc.course_id, sc.status, sc.context_json, c.visibility AS current_visibility
-        FROM $subscriptionCourseTable sc
-        INNER JOIN $courseTable c ON c.id = sc.course_id AND c.deleted_at IS NULL
-        WHERE sc.service_sale_id = $serviceSaleId
-          AND sc.status = 'active'
-          $excludedSql
-        ORDER BY sc.id ASC";
-
-    $result = Database::query($sql);
-
-    if (false === $result) {
+    try {
+        $subscriptionCourses = BuyCoursesPlugin::create()->getActiveSubscriptionCoursesOfSale($serviceSaleId, $excludedSubscriptionCourseIds);
+    } catch (Throwable $exception) {
         error_log('[BuyCourses][Recurring Cron] Failed to read subscription courses for service sale '.$serviceSaleId);
 
         return ['found' => 0, 'closed' => 0, 'errors' => 1];
@@ -165,7 +141,7 @@ $closeCoursesForSubscriptionSale = static function (
     $closed = 0;
     $errors = 0;
 
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($subscriptionCourses as $row) {
         ++$found;
 
         $subscriptionCourseId = (int) ($row['id'] ?? 0);
@@ -212,13 +188,9 @@ $closeCoursesForSubscriptionSale = static function (
         $context['last_action'] = 'closed';
         $contextJson = $encodeContextForSql($context);
 
-        $courseUpdate = Database::query(
-            "UPDATE $courseTable
-                SET visibility = $closedCourseVisibility
-                WHERE id = $courseId"
-        );
+        $courseUpdated = BuyCoursesPlugin::create()->setCourseVisibility($courseId, $closedCourseVisibility);
 
-        if (false === $courseUpdate) {
+        if (!$courseUpdated) {
             ++$errors;
             error_log(
                 '[BuyCourses][Recurring Cron] Failed to close course. service_sale_id='.
@@ -230,17 +202,15 @@ $closeCoursesForSubscriptionSale = static function (
             continue;
         }
 
-        $subscriptionCourseUpdate = Database::query(
-            "UPDATE $subscriptionCourseTable
-                SET status = 'closed',
-                    context_json = '$contextJson',
-                    closed_at = '$now',
-                    updated_at = '$now',
-                    last_action = 'closed'
-                WHERE id = $subscriptionCourseId"
-        );
+        $subscriptionCourseUpdated = BuyCoursesPlugin::create()->updateSubscriptionCourse($subscriptionCourseId, [
+            'status' => 'closed',
+            'context_json' => $contextJson,
+            'closed_at' => $now,
+            'updated_at' => $now,
+            'last_action' => 'closed',
+        ]);
 
-        if (false === $subscriptionCourseUpdate) {
+        if (!$subscriptionCourseUpdated) {
             ++$errors;
             error_log(
                 '[BuyCourses][Recurring Cron] Course was closed but subscription course row could not be updated. service_sale_id='.
@@ -266,8 +236,6 @@ $closeCoursesForSubscriptionSale = static function (
 $hideClosedCoursesForSubscriptionSale = static function (
     int $serviceSaleId,
     int $hideAfterDays,
-    string $subscriptionCourseTable,
-    string $courseTable,
     int $hiddenCourseVisibility,
     string $now,
     bool $isDryRun,
@@ -338,13 +306,9 @@ $hideClosedCoursesForSubscriptionSale = static function (
         $context['last_action'] = 'hidden';
         $contextJson = $encodeContextForSql($context);
 
-        $courseUpdate = Database::query(
-            "UPDATE $courseTable
-                SET visibility = $hiddenCourseVisibility
-                WHERE id = $courseId"
-        );
+        $courseUpdated = BuyCoursesPlugin::create()->setCourseVisibility($courseId, $hiddenCourseVisibility);
 
-        if (false === $courseUpdate) {
+        if (!$courseUpdated) {
             ++$errors;
             error_log(
                 '[BuyCourses][Recurring Cron] Failed to hide course. service_sale_id='.
@@ -356,17 +320,15 @@ $hideClosedCoursesForSubscriptionSale = static function (
             continue;
         }
 
-        $subscriptionCourseUpdate = Database::query(
-            "UPDATE $subscriptionCourseTable
-                SET status = 'hidden',
-                    context_json = '$contextJson',
-                    hidden_at = '$now',
-                    updated_at = '$now',
-                    last_action = 'hidden'
-                WHERE id = $subscriptionCourseId"
-        );
+        $subscriptionCourseUpdated = BuyCoursesPlugin::create()->updateSubscriptionCourse($subscriptionCourseId, [
+            'status' => 'hidden',
+            'context_json' => $contextJson,
+            'hidden_at' => $now,
+            'updated_at' => $now,
+            'last_action' => 'hidden',
+        ]);
 
-        if (false === $subscriptionCourseUpdate) {
+        if (!$subscriptionCourseUpdated) {
             ++$errors;
             error_log(
                 '[BuyCourses][Recurring Cron] Course was hidden but subscription course row could not be updated. service_sale_id='.
@@ -391,8 +353,6 @@ $hideClosedCoursesForSubscriptionSale = static function (
  */
 $reactivateCoursesForSubscriptionSale = static function (
     int $serviceSaleId,
-    string $subscriptionCourseTable,
-    string $courseTable,
     int $defaultActiveCourseVisibility,
     string $now,
     bool $isDryRun,
@@ -405,15 +365,9 @@ $reactivateCoursesForSubscriptionSale = static function (
         return ['found' => 0, 'reactivated' => 0, 'errors' => 0];
     }
 
-    $sql = "SELECT id, course_id, status, context_json
-        FROM $subscriptionCourseTable
-        WHERE service_sale_id = $serviceSaleId
-          AND status IN ('closed', 'hidden')
-        ORDER BY id ASC";
-
-    $result = Database::query($sql);
-
-    if (false === $result) {
+    try {
+        $subscriptionCourses = BuyCoursesPlugin::create()->getClosedOrHiddenSubscriptionCoursesOfSale($serviceSaleId);
+    } catch (Throwable $exception) {
         error_log('[BuyCourses][Recurring Cron] Failed to read closed subscription courses for service sale '.$serviceSaleId);
 
         return ['found' => 0, 'reactivated' => 0, 'errors' => 1];
@@ -423,7 +377,7 @@ $reactivateCoursesForSubscriptionSale = static function (
     $reactivated = 0;
     $errors = 0;
 
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($subscriptionCourses as $row) {
         ++$found;
 
         $subscriptionCourseId = (int) ($row['id'] ?? 0);
@@ -472,13 +426,9 @@ $reactivateCoursesForSubscriptionSale = static function (
         $context['last_action'] = 'reactivated';
         $contextJson = $encodeContextForSql($context);
 
-        $courseUpdate = Database::query(
-            "UPDATE $courseTable
-                SET visibility = $previousVisibility
-                WHERE id = $courseId"
-        );
+        $courseUpdated = BuyCoursesPlugin::create()->setCourseVisibility($courseId, $previousVisibility);
 
-        if (false === $courseUpdate) {
+        if (!$courseUpdated) {
             ++$errors;
             error_log(
                 '[BuyCourses][Recurring Cron] Failed to reactivate course. service_sale_id='.
@@ -490,19 +440,17 @@ $reactivateCoursesForSubscriptionSale = static function (
             continue;
         }
 
-        $subscriptionCourseUpdate = Database::query(
-            "UPDATE $subscriptionCourseTable
-                SET status = 'active',
-                    context_json = '$contextJson',
-                    closed_at = NULL,
-                    hidden_at = NULL,
-                    deleted_at = NULL,
-                    updated_at = '$now',
-                    last_action = 'reactivated'
-                WHERE id = $subscriptionCourseId"
-        );
+        $subscriptionCourseUpdated = BuyCoursesPlugin::create()->updateSubscriptionCourse($subscriptionCourseId, [
+            'status' => 'active',
+            'context_json' => $contextJson,
+            'closed_at' => null,
+            'hidden_at' => null,
+            'deleted_at' => null,
+            'updated_at' => $now,
+            'last_action' => 'reactivated',
+        ]);
 
-        if (false === $subscriptionCourseUpdate) {
+        if (!$subscriptionCourseUpdated) {
             ++$errors;
             error_log(
                 '[BuyCourses][Recurring Cron] Course was reactivated but subscription course row could not be updated. service_sale_id='.
@@ -522,30 +470,10 @@ $reactivateCoursesForSubscriptionSale = static function (
     return ['found' => $found, 'reactivated' => $reactivated, 'errors' => $errors];
 };
 
-$expiredSql = "
-    SELECT
-        ss.id,
-        ss.service_id,
-        ss.reference,
-        ss.buyer_id,
-        ss.date_start,
-        ss.date_end,
-        ss.next_charge_date,
-        ss.recurring_payment,
-        ss.recurring_profile_id,
-        s.name AS service_name,
-        s.duration_days,
-        s.subscription_behavior_json
-    FROM $serviceSaleTable ss
-    INNER JOIN $serviceTable s ON s.id = ss.service_id
-    WHERE
-        ss.status = $completedStatus
-        AND s.renewable = 1
-        AND ss.recurring_payment IN ($enabledRecurringStatus, $suspendedRecurringStatus, $cancelledRecurringStatus)
-        AND ss.date_end < '$now'
-";
-
-$expiredResult = Database::query($expiredSql);
+$expiredSales = $plugin->getExpiredRenewableServiceSales(
+    $now,
+    [$enabledRecurringStatus, $suspendedRecurringStatus, $cancelledRecurringStatus]
+);
 
 $processed = 0;
 $suspended = 0;
@@ -559,7 +487,7 @@ $coursesReactivationFound = 0;
 $coursesReactivated = 0;
 $errors = 0;
 
-while ($sale = Database::fetch_assoc($expiredResult)) {
+foreach ($expiredSales as $sale) {
     ++$processed;
 
     $saleId = (int) $sale['id'];
@@ -585,15 +513,9 @@ while ($sale = Database::fetch_assoc($expiredResult)) {
         }
 
         if (!$isDryRun) {
-            $updateSql = "
-                UPDATE $serviceSaleTable
-                SET recurring_payment = $suspendedRecurringStatus
-                WHERE id = $saleId
-            ";
+            $updated = $plugin->setServiceSaleRecurringPayment($saleId, $suspendedRecurringStatus);
 
-            $updated = Database::query($updateSql);
-
-            if (false === $updated) {
+            if (!$updated) {
                 ++$errors;
                 error_log('[BuyCourses][Recurring Cron] Failed to suspend recurring sale. '.$logContext);
 
@@ -646,8 +568,6 @@ while ($sale = Database::fetch_assoc($expiredResult)) {
     if ($closeDue) {
         $closeResult = $closeCoursesForSubscriptionSale(
             $saleId,
-            $subscriptionCourseTable,
-            $courseTable,
             $closedCourseVisibility,
             $now,
             $isDryRun,
@@ -667,8 +587,6 @@ while ($sale = Database::fetch_assoc($expiredResult)) {
         $hideResult = $hideClosedCoursesForSubscriptionSale(
             $saleId,
             (int) $behavior['hide_after_days'],
-            $subscriptionCourseTable,
-            $courseTable,
             $hiddenCourseVisibility,
             $now,
             $isDryRun,
@@ -688,31 +606,13 @@ while ($sale = Database::fetch_assoc($expiredResult)) {
     }
 }
 
-$activeSql = "
-    SELECT
-        ss.id,
-        ss.reference,
-        ss.date_end,
-        ss.recurring_profile_id,
-        s.name AS service_name
-    FROM $serviceSaleTable ss
-    INNER JOIN $serviceTable s ON s.id = ss.service_id
-    WHERE
-        ss.status = $completedStatus
-        AND s.renewable = 1
-        AND ss.recurring_payment = $enabledRecurringStatus
-        AND ss.date_end >= '$now'
-";
+$activeSales = $plugin->getRunningRecurringServiceSales($now);
 
-$activeResult = Database::query($activeSql);
-
-while ($sale = Database::fetch_assoc($activeResult)) {
+foreach ($activeSales as $sale) {
     $saleId = (int) $sale['id'];
 
     $reactivateResult = $reactivateCoursesForSubscriptionSale(
         $saleId,
-        $subscriptionCourseTable,
-        $courseTable,
         $defaultActiveCourseVisibility,
         $now,
         $isDryRun,

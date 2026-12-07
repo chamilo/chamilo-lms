@@ -19,6 +19,7 @@ use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
@@ -793,8 +794,7 @@ class BuyCoursesPlugin extends Plugin
             ['id']
         ));
 
-        $res = Database::query("SELECT * FROM $table");
-        if (0 == Database::num_rows($res)) {
+        if ($this->isPluginTableEmpty($table)) {
             // Every NOT NULL column gets a value (as in database.php): a strict server refuses the row otherwise.
             Database::insert($table, [
                 'merchantcode' => '',
@@ -941,9 +941,7 @@ class BuyCoursesPlugin extends Plugin
             ['id']
         ));
 
-        $sql = "SELECT * FROM $table";
-        $res = Database::query($sql);
-        if (0 == Database::num_rows($res)) {
+        if ($this->isPluginTableEmpty($table)) {
             Database::insert($table, [
                 'account_id' => '',
                 'secret_key' => '',
@@ -954,8 +952,7 @@ class BuyCoursesPlugin extends Plugin
         $table = Database::get_main_table(self::TABLE_BTCPAY);
         $this->createTableIfMissing($this->newBtcPayTable());
 
-        $res = Database::query("SELECT id FROM $table LIMIT 1");
-        if (0 === Database::num_rows($res)) {
+        if ($this->isPluginTableEmpty($table)) {
             Database::insert($table, [
                 'server_url' => '',
                 'store_id' => '',
@@ -1328,6 +1325,267 @@ class BuyCoursesPlugin extends Plugin
             ->setParameter('cutoff', $cutoff)
             ->executeQuery()
             ->fetchAllAssociative();
+    }
+
+    /**
+     * Open subscription courses of a sale, with the visibility their course has now.
+     *
+     * @param int[] $excludedIds subscription course ids to leave out
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getActiveSubscriptionCoursesOfSale(int $serviceSaleId, array $excludedIds = []): array
+    {
+        $excludedIds = array_values(array_unique(array_filter(
+            array_map('intval', $excludedIds),
+            static fn (int $id): bool => $id > 0
+        )));
+
+        $qb = Database::getConnection()->createQueryBuilder()
+            ->select('sc.id', 'sc.course_id', 'sc.status', 'sc.context_json', 'c.visibility AS current_visibility')
+            ->from(Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE), 'sc')
+            ->innerJoin('sc', Database::get_main_table(TABLE_MAIN_COURSE), 'c', 'c.id = sc.course_id AND c.deleted_at IS NULL')
+            ->where('sc.service_sale_id = :sale')
+            ->andWhere("sc.status = 'active'")
+            ->orderBy('sc.id', 'ASC')
+            ->setParameter('sale', $serviceSaleId);
+
+        if (!empty($excludedIds)) {
+            $qb->andWhere($qb->expr()->notIn('sc.id', ':excluded'))
+                ->setParameter('excluded', $excludedIds, ArrayParameterType::INTEGER);
+        }
+
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * Closed or hidden subscription courses of a sale (the ones a renewal gives back).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getClosedOrHiddenSubscriptionCoursesOfSale(int $serviceSaleId): array
+    {
+        return Database::getConnection()->createQueryBuilder()
+            ->select('id', 'course_id', 'status', 'context_json')
+            ->from(Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE))
+            ->where('service_sale_id = :sale')
+            ->andWhere("status IN ('closed', 'hidden')")
+            ->orderBy('id', 'ASC')
+            ->setParameter('sale', $serviceSaleId)
+            ->executeQuery()
+            ->fetchAllAssociative();
+    }
+
+    /**
+     * Sets the visibility of a course.
+     */
+    public function setCourseVisibility(int $courseId, int $visibility): bool
+    {
+        return $this->runWrite(static fn (): int|string => Database::getConnection()->update(
+            Database::get_main_table(TABLE_MAIN_COURSE),
+            ['visibility' => $visibility],
+            ['id' => $courseId]
+        ));
+    }
+
+    /**
+     * Updates columns of a subscription course row (null values are written as NULL).
+     *
+     * @param array<string, int|string|null> $values
+     */
+    public function updateSubscriptionCourse(int $subscriptionCourseId, array $values): bool
+    {
+        return $this->runWrite(static fn (): int|string => Database::getConnection()->update(
+            Database::get_main_table(self::TABLE_SUBSCRIPTION_COURSE),
+            $values,
+            ['id' => $subscriptionCourseId]
+        ));
+    }
+
+    /**
+     * Sets the recurring payment state of a service sale.
+     */
+    public function setServiceSaleRecurringPayment(int $serviceSaleId, int $recurringPayment): bool
+    {
+        return $this->runWrite(static fn (): int|string => Database::getConnection()->update(
+            Database::get_main_table(self::TABLE_SERVICES_SALE),
+            ['recurring_payment' => $recurringPayment],
+            ['id' => $serviceSaleId]
+        ));
+    }
+
+    /**
+     * Completed sales of renewable services whose end date is before $now and whose recurring payment is in one of
+     * the given states.
+     *
+     * @param string $now UTC datetime, Y-m-d H:i:s
+     * @param int[]  $recurringStates
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getExpiredRenewableServiceSales(string $now, array $recurringStates): array
+    {
+        $qb = $this->renewableServiceSalesQuery(
+            ['ss.id', 'ss.service_id', 'ss.reference', 'ss.buyer_id', 'ss.date_start', 'ss.date_end', 'ss.next_charge_date',
+                'ss.recurring_payment', 'ss.recurring_profile_id', 's.name AS service_name', 's.duration_days',
+                's.subscription_behavior_json'],
+        );
+        $qb->andWhere($qb->expr()->in('ss.recurring_payment', ':states'))
+            ->andWhere('ss.date_end < :now')
+            ->setParameter('states', array_map('intval', $recurringStates), ArrayParameterType::INTEGER)
+            ->setParameter('now', $now);
+
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * Completed sales of renewable services still running at $now with recurring payment enabled.
+     *
+     * @param string $now UTC datetime, Y-m-d H:i:s
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getRunningRecurringServiceSales(string $now): array
+    {
+        $qb = $this->renewableServiceSalesQuery(
+            ['ss.id', 'ss.reference', 'ss.date_end', 'ss.recurring_profile_id', 's.name AS service_name']
+        );
+        $qb->andWhere('ss.recurring_payment = :enabled')
+            ->andWhere('ss.date_end >= :now')
+            ->setParameter('enabled', self::SERVICE_RECURRING_PAYMENT_ENABLED)
+            ->setParameter('now', $now);
+
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * Forgets a recorded recurring IPN event, so that its next delivery is processed again.
+     */
+    public function releaseRecurringIpnEvent(string $eventKey): bool
+    {
+        return $this->runWrite(static fn (): int|string => Database::getConnection()->delete(
+            Database::get_main_table(self::TABLE_RECURRING_IPN_LOG),
+            ['event_key' => $eventKey]
+        ));
+    }
+
+    /**
+     * Rows of the sales export: one source at a time, newest first is left to the caller.
+     *
+     * @param string $source       course_session, service or subscription
+     * @param string $dateStart    first moment included, Y-m-d H:i:s
+     * @param string $dateEnd      last moment included, Y-m-d H:i:s
+     * @param string $status       'all' or a sale status
+     * @param string $search       free text looked for in the reference, product, buyer and coupon
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getSalesReportRows(string $source, string $dateStart, string $dateEnd, string $status, string $search): array
+    {
+        $user = Database::get_main_table(TABLE_MAIN_USER);
+        $currency = Database::get_main_table(self::TABLE_CURRENCY);
+        $coupon = Database::get_main_table(self::TABLE_COUPON);
+        $qb = Database::getConnection()->createQueryBuilder();
+
+        if ('service' === $source) {
+            $qb->select(
+                'ss.id', 'ss.reference', 'ss.buy_date AS order_date', 'ss.status', 'ss.price', 'ss.tax_amount',
+                'ss.discount_amount', 'ss.payment_type', 'ss.gateway_subscription_id', 'service.applies_to AS product_type',
+                'service.name AS product_name', 'c.iso_code', 'u.firstname', 'u.lastname', 'u.username', 'u.email',
+                'coupon.code AS coupon_code'
+            )
+                ->from(Database::get_main_table(self::TABLE_SERVICES_SALE), 'ss')
+                ->innerJoin('ss', Database::get_main_table(self::TABLE_SERVICES), 'service', 'ss.service_id = service.id')
+                ->innerJoin('ss', $currency, 'c', 'ss.currency_id = c.id')
+                ->innerJoin('ss', $user, 'u', 'ss.buyer_id = u.id')
+                ->leftJoin('ss', Database::get_main_table(self::TABLE_COUPON_SERVICE_SALE), 'coupon_sale', 'coupon_sale.service_sale_id = ss.id')
+                ->leftJoin('coupon_sale', $coupon, 'coupon', 'coupon.id = coupon_sale.coupon_id');
+            $dateColumn = 'ss.buy_date';
+            $statusColumn = 'ss.status';
+            $searchColumns = ['ss.reference', 'service.name', 'u.username', 'u.firstname', 'u.lastname', 'u.email', 'coupon.code',
+                'ss.gateway_subscription_id'];
+        } else {
+            $saleTable = 'subscription' === $source ? self::TABLE_SUBSCRIPTION_SALE : self::TABLE_SALE;
+            $couponSaleTable = 'subscription' === $source ? self::TABLE_COUPON_SUBSCRIPTION_SALE : self::TABLE_COUPON_SALE;
+            $qb->select(
+                's.id', 's.reference', 's.date AS order_date', 's.status', 's.price', 's.tax_amount', 's.discount_amount',
+                's.payment_type', 's.product_type', 's.product_name', 'c.iso_code', 'u.firstname', 'u.lastname',
+                'u.username', 'u.email', 'coupon.code AS coupon_code', 'NULL AS gateway_subscription_id'
+            )
+                ->from(Database::get_main_table($saleTable), 's')
+                ->innerJoin('s', $currency, 'c', 's.currency_id = c.id')
+                ->innerJoin('s', $user, 'u', 's.user_id = u.id')
+                ->leftJoin('s', Database::get_main_table($couponSaleTable), 'coupon_sale', 'coupon_sale.sale_id = s.id')
+                ->leftJoin('coupon_sale', $coupon, 'coupon', 'coupon.id = coupon_sale.coupon_id');
+            $dateColumn = 's.date';
+            $statusColumn = 's.status';
+            $searchColumns = ['s.reference', 's.product_name', 'u.username', 'u.firstname', 'u.lastname', 'u.email', 'coupon.code'];
+        }
+
+        $qb->where($dateColumn.' BETWEEN :start AND :end')
+            ->setParameter('start', $dateStart)
+            ->setParameter('end', $dateEnd);
+
+        if ('all' !== $status) {
+            $qb->andWhere($statusColumn.' = :status')->setParameter('status', (int) $status);
+        }
+
+        if ('' !== $search) {
+            $likes = [];
+            foreach ($searchColumns as $column) {
+                $likes[] = $column.' LIKE :search';
+            }
+            $qb->andWhere('('.implode(' OR ', $likes).')')->setParameter('search', '%'.$search.'%');
+        }
+
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * Whether a plugin table has no row at all.
+     */
+    private function isPluginTableEmpty(string $table): bool
+    {
+        return false === Database::getConnection()->createQueryBuilder()
+            ->select('1')
+            ->from($table)
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
+    }
+
+    /**
+     * Completed sales of renewable services: the base of the recurring cron selections.
+     *
+     * @param string[] $columns
+     */
+    private function renewableServiceSalesQuery(array $columns): DbalQueryBuilder
+    {
+        return Database::getConnection()->createQueryBuilder()
+            ->select(...$columns)
+            ->from(Database::get_main_table(self::TABLE_SERVICES_SALE), 'ss')
+            ->innerJoin('ss', Database::get_main_table(self::TABLE_SERVICES), 's', 's.id = ss.service_id')
+            ->where('ss.status = :completed')
+            ->andWhere('s.renewable = 1')
+            ->setParameter('completed', self::SERVICE_STATUS_COMPLETED);
+    }
+
+    /**
+     * Runs a write and tells whether it went through (the statement raising is a failure, zero affected rows is not).
+     *
+     * @param callable(): (int|string) $write
+     */
+    private function runWrite(callable $write): bool
+    {
+        try {
+            $write();
+        } catch (\Throwable $exception) {
+            error_log('[BuyCourses] '.$exception->getMessage());
+
+            return false;
+        }
+
+        return true;
     }
 
     private function newBtcPayTable(): Table

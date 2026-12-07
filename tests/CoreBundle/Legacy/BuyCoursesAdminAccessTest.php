@@ -339,8 +339,9 @@ final class BuyCoursesAdminAccessTest extends BuyCoursesCharacterizationTestCase
         $source = (string) file_get_contents(self::SRC.'process_recurring_subscriptions.php');
 
         $guard = strpos($source, 'buycoursesRequireAdminToken(');
-        $firstQuery = strpos($source, 'Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES_SALE)');
+        $firstQuery = strpos($source, '->getActiveSubscriptionCoursesOfSale(');
         self::assertNotFalse($guard, 'the web trigger of the renewal batch must carry the token');
+        self::assertNotFalse($firstQuery);
         self::assertLessThan($firstQuery, $guard);
         // The CLI (cron) has no session: it is exempt from the token, and only it.
         self::assertMatchesRegularExpression('/if \(!\$isCli\)[^}]*buycoursesRequireAdminToken\(/s', $source);

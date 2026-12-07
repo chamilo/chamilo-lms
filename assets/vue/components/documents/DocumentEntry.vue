@@ -2,13 +2,14 @@
   <div v-if="isCloudLink">
     <a
       :href="cloudLinkUrl"
-      class="flex align-center"
+      class="flex items-start leading-6"
       target="_blank"
       rel="noopener noreferrer"
     >
       <DocumentEntryThumbnail
         :data="data"
         :title="documentTitle"
+        compact-icon
       />
       <span dir="auto">{{ documentTitle }}</span>
     </a>
@@ -18,13 +19,14 @@
     <a
       v-if="isOnlyofficeSupported"
       :href="onlyofficeUrl"
-      class="flex align-center"
+      class="flex items-start leading-6"
       target="_blank"
       rel="noopener noreferrer"
     >
       <DocumentEntryThumbnail
         :data="data"
         :title="documentTitle"
+        compact-icon
       />
       <span dir="auto">{{ documentTitle }}</span>
     </a>
@@ -35,11 +37,12 @@
         params: { node: route.params.node },
         query: { ...route.query, id: data['@id'] },
       }"
-      class="flex align-center"
+      class="flex items-start leading-6"
     >
       <DocumentEntryThumbnail
         :data="data"
         :title="documentTitle"
+        compact-icon
       />
       <span dir="auto">{{ documentTitle }}</span>
     </BaseAppLink>
@@ -47,12 +50,13 @@
       v-else-if="isPreviewable"
       :data-type="dataType"
       :url="data.contentUrl"
-      class="flex align-center"
+      class="flex items-start leading-6"
       data-fancybox="gallery"
     >
       <DocumentEntryThumbnail
         :data="data"
         :title="documentTitle"
+        compact-icon
       />
       <span dir="auto">{{ documentTitle }}</span>
     </BaseAppLink>
@@ -62,11 +66,12 @@
       :data-type="dataType"
       :url="data.contentUrl"
       download
-      class="flex align-center"
+      class="flex items-start leading-6"
     >
       <DocumentEntryThumbnail
         :data="data"
         :title="documentTitle"
+        compact-icon
       />
       <span dir="auto">{{ documentTitle }}</span>
     </BaseAppLink>
@@ -78,11 +83,12 @@
         params: { node: data.resourceNode.id },
         query: cidQuery,
       }"
-      class="flex align-center"
+      class="flex items-start leading-6"
     >
       <DocumentEntryThumbnail
         :data="data"
         :title="documentTitle"
+        compact-icon
       />
       <b dir="auto">{{ documentTitle }}</b>
     </BaseAppLink>

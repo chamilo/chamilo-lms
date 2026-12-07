@@ -3633,20 +3633,6 @@ class CourseRestorer
 
             return;
         }
-
-        // legacy lookup from old course tables when ->orig present
-        if (!empty($this->course->orig)) {
-            $table = Database::get_course_table(TABLE_AGENDA_ATTACHMENT);
-            $sql = 'SELECT path, comment, filename
-                FROM '.$table.'
-                WHERE c_id = '.$this->destination_course_id.'
-                  AND agenda_id = '.(int) ($raw->source_id ?? 0);
-            $res = Database::query($sql);
-            while ($row = Database::fetch_object($res)) {
-                $src = rtrim($originPath, '/').'/'.$row->path;
-                $persistAttachmentFromFile($src, (string) $row->filename, (string) $row->comment);
-            }
-        }
     }
 
     /**

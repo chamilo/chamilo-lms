@@ -6724,8 +6724,9 @@ class Tracking
      * @param string $date_from
      * @param string $date_to
      * @param array  $options    Structured grid options, no SQL: filters (GridFilter[]), group_operator (AND/OR),
-     *                           search_filter (GridFilter), order ([column, direction]) and limit ([start, count]),
-     *                           applied to each course (see GridReportOptionsApplier). A non-empty string in
+     *                           search_filter (GridFilter), order ([column, direction]) and limit ([start, count]):
+     *                           the rules and the order apply to each course (see GridReportOptionsApplier), the
+     *                           courses are merged in that order and the limit cuts the merged rows. A non-empty string in
      *                           where, order or limit throws InvalidArgumentException, so does a rule on a column
      *                           that is not one of the grid.
      *
@@ -6818,9 +6819,14 @@ class Tracking
                     ->setParameter('dateFrom', $date_from.' 00:00:00')
                     ->setParameter('dateTo', $date_to.' 23:59:59');
             }
+            // The page is cut once the courses are merged, not in each course
+            $courseOptions = (array) $options;
+            if (\is_array($courseOptions['limit'] ?? null)) {
+                unset($courseOptions['limit']);
+            }
             GridReportOptionsApplier::apply(
                 $qb,
-                (array) $options,
+                $courseOptions,
                 self::EXERCISE_PROGRESS_FILTER_COLUMNS,
                 self::EXERCISE_PROGRESS_ORDER_COLUMNS,
                 'quiz_title'
@@ -6869,6 +6875,27 @@ class Tracking
                 $row['session'] = $row['session'] ?? '';
                 $data[] = $row;
             }
+        }
+
+        $options = (array) $options;
+        if (\is_array($options['order'] ?? null) && \count($courses) > 1) {
+            // Each course came sorted by the database: merge them in the requested order (the sort is stable)
+            $column = (string) ($options['order'][0] ?? '');
+            $column = isset(self::EXERCISE_PROGRESS_ORDER_COLUMNS[$column]) ? $column : 'quiz_title';
+            $key = ['exercise_id' => 'quiz_id', 'answer' => 'answer_id'][$column] ?? $column;
+            $sign = 'DESC' === strtoupper((string) ($options['order'][1] ?? '')) ? -1 : 1;
+            usort($data, static function (array $a, array $b) use ($key, $sign): int {
+                $left = (string) ($a[$key] ?? '');
+                $right = (string) ($b[$key] ?? '');
+                $result = is_numeric($left) && is_numeric($right)
+                    ? (float) $left <=> (float) $right
+                    : strcmp(mb_strtolower($left), mb_strtolower($right));
+
+                return $sign * $result;
+            });
+        }
+        if (\is_array($options['limit'] ?? null)) {
+            $data = \array_slice($data, max(0, (int) ($options['limit'][0] ?? 0)), max(0, (int) ($options['limit'][1] ?? 0)));
         }
 
         return $data;

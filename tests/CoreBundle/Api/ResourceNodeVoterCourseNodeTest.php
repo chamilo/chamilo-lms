@@ -15,7 +15,9 @@ use Chamilo\Tests\ChamiloTestTrait;
 /**
  * A course's own resource node is reachable through /api/resource_nodes. It must follow the
  * rules of the course itself: only who may enter the course reads it, and only its teachers
- * change or remove it. Anybody else, signed in or not, must be refused.
+ * change it. Anybody else, signed in or not, must be refused. Nobody removes it this way, not
+ * even an admin: a course is deleted through CourseHelper::deleteCourse(), which cleans up the
+ * data a bare node removal would leave behind.
  */
 final class ResourceNodeVoterCourseNodeTest extends AbstractApiTest
 {
@@ -97,6 +99,30 @@ final class ResourceNodeVoterCourseNodeTest extends AbstractApiTest
             ]
         );
         $this->assertResponseStatusCodeSame(200);
+    }
+
+    public function testTeacherCannotDeleteCourseNode(): void
+    {
+        $ctx = $this->bootstrapScenario('teacher_delete');
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']))->request(
+            'DELETE',
+            '/api/resource_nodes/'.$ctx['node'].'?cid='.$ctx['course']->getId()
+        );
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->assertCourseNodeUntouched($ctx);
+    }
+
+    public function testAdminCannotDeleteCourseNode(): void
+    {
+        $ctx = $this->bootstrapScenario('admin_delete');
+
+        $adminToken = $this->getUserToken(['username' => 'admin', 'password' => 'admin'], true);
+        $this->createClientWithCredentials($adminToken)->request('DELETE', '/api/resource_nodes/'.$ctx['node']);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->assertCourseNodeUntouched($ctx);
     }
 
     /**

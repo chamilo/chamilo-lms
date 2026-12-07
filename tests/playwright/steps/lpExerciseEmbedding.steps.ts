@@ -6,7 +6,7 @@ const records = new WeakMap<Page, { requests: { url: URL; navigation: boolean }[
 
 const exerciseFrame = (page: Page) => page.frameLocator("iframe.lp-runtime-iframe")
 const startButton = (page: Page) =>
-  exerciseFrame(page).getByRole("button", { name: /^(Start test|Proceed with the test)$/ }).first()
+  exerciseFrame(page).getByRole("button", { name: /(Start test|Proceed with the test)$/ }).first()
 
 When("I record embedded exercise startup requests", async ({ page }) => {
   const requests: { url: URL; navigation: boolean }[] = []

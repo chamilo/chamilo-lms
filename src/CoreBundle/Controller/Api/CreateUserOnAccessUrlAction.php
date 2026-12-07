@@ -84,6 +84,7 @@ readonly class CreateUserOnAccessUrlAction
             ->setFirstname($data->getFirstname())
             ->setLastname($data->getLastname())
             ->setEmail($data->getEmail())
+            ->setOfficialCode($data->getOfficialCode())
             ->setLocale($locale)
             ->setTimezone($timezone)
             ->setStatus($status)

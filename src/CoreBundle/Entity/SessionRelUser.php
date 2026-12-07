@@ -11,9 +11,11 @@ use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use Chamilo\CoreBundle\State\SessionRelUserDeleteProcessor;
 use DateTime;
 use DateTimeZone;
 use Doctrine\Common\Collections\Collection;
@@ -34,6 +36,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('ROLE_USER')",
             securityPostDenormalize: "is_granted('CREATE', object)"
         ),
+        // Removes a coach from the session: see SessionRelUserDeleteProcessor for what else it removes.
+        new Delete(security: "is_granted('ROLE_ADMIN')", processor: SessionRelUserDeleteProcessor::class),
     ],
     normalizationContext: [
         'groups' => [

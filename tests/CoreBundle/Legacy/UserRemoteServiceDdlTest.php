@@ -31,12 +31,14 @@ final class UserRemoteServiceDdlTest extends TestCase
             'title text NOT NULL',
             'url text NOT NULL',
             'roles text NULL',
+            'icon string length=100 NULL',
         ], $result['table']['columns']);
         $this->assertSame([
             'id|int(10) unsigned|NO||auto_increment|',
             'title|longtext|NO|||',
             'url|longtext|NO|||',
             'roles|longtext|YES|NULL||',
+            'icon|varchar(100)|YES|NULL||',
         ], $result['table']['raw']);
         $this->assertSame(['PRIMARY PRIMARY (id)'], $result['table']['indexes']);
         $this->assertSame([], $result['table']['foreignKeys']);

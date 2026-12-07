@@ -60,7 +60,8 @@ final class Version20261005120000 extends AbstractMigrationChamilo
             throw new RuntimeException('Cannot migrate course languages because every course language must match exactly one language.isocode: '.implode(', ', $details));
         }
 
-        // On an upgrade, V200\Version20201212195010 already added it, nullable: refilled below because
+        // On an upgrade, V200\Version20201212195010 (or the early add at the start of V210, V300 or V310) already
+        // added it, nullable: refilled below because
         // course_language stayed the reference since
         if (!$courseTable->hasColumn('language_id')) {
             $this->addSql('ALTER TABLE course ADD language_id INT DEFAULT NULL');

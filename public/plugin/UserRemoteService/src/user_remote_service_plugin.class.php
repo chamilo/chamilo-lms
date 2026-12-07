@@ -9,6 +9,53 @@ use Doctrine\DBAL\Types\Types;
 class UserRemoteServicePlugin extends Plugin
 {
     public const TABLE = 'plugin_user_remote_service';
+    public const DEFAULT_ICON = 'mdi-web';
+
+    /**
+     * The icons an administrator can choose for the menu entry of a service (MDI classes).
+     */
+    public const ICONS = [
+        'mdi-web',
+        'mdi-link-variant',
+        'mdi-open-in-new',
+        'mdi-application',
+        'mdi-apps',
+        'mdi-home',
+        'mdi-office-building',
+        'mdi-school',
+        'mdi-book-open-variant',
+        'mdi-library',
+        'mdi-certificate',
+        'mdi-clipboard-check',
+        'mdi-file-document',
+        'mdi-folder',
+        'mdi-cloud',
+        'mdi-database',
+        'mdi-chart-bar',
+        'mdi-calendar',
+        'mdi-email',
+        'mdi-forum',
+        'mdi-chat',
+        'mdi-video',
+        'mdi-video-account',
+        'mdi-podcast',
+        'mdi-newspaper',
+        'mdi-account-group',
+        'mdi-account-tie',
+        'mdi-shield-account',
+        'mdi-briefcase',
+        'mdi-store',
+        'mdi-cart',
+        'mdi-tools',
+        'mdi-puzzle',
+        'mdi-robot',
+        'mdi-translate',
+        'mdi-star',
+        'mdi-heart',
+        'mdi-information',
+        'mdi-help-circle',
+        'mdi-lifebuoy',
+    ];
 
     protected function __construct()
     {
@@ -44,6 +91,7 @@ class UserRemoteServicePlugin extends Plugin
         $table->addColumn('title', Types::TEXT);
         $table->addColumn('url', Types::TEXT);
         $table->addColumn('roles', Types::TEXT, ['notnull' => false, 'default' => null]);
+        $table->addColumn('icon', Types::STRING, ['length' => 100, 'notnull' => false, 'default' => null]);
         $table->setPrimaryKey(['id']);
         $table->addOption('engine', 'InnoDB');
         $table->addOption('charset', 'utf8mb4');
@@ -78,7 +126,7 @@ class UserRemoteServicePlugin extends Plugin
     public function getServices()
     {
         $rows = Database::getManager()->getConnection()->createQueryBuilder()
-            ->select('id', 'title', 'url', 'roles')
+            ->select('id', 'title', 'url', 'roles', 'icon')
             ->from(Database::get_main_table(self::TABLE))
             ->orderBy('title', 'ASC')
             ->addOrderBy('id', 'ASC')
@@ -94,6 +142,7 @@ class UserRemoteServicePlugin extends Plugin
                 ->setTitle((string) $row['title'])
                 ->setURL((string) $row['url'])
                 ->setRoles($this->decodeRoles($row['roles']))
+                ->setIcon(null === $row['icon'] ? null : (string) $row['icon'])
             ;
             $services[] = $service;
         }
@@ -105,8 +154,9 @@ class UserRemoteServicePlugin extends Plugin
      * @param string       $title
      * @param string       $url
      * @param list<string> $roles the role codes allowed to see the service, empty for every user
+     * @param string       $icon  one of self::ICONS (see filterIcon())
      */
-    public function addService($title, $url, array $roles = [])
+    public function addService($title, $url, array $roles = [], string $icon = self::DEFAULT_ICON)
     {
         $title = trim((string) $title);
         $url = $this->normalizeUrl((string) $url);
@@ -117,10 +167,11 @@ class UserRemoteServicePlugin extends Plugin
 
         Database::getManager()->getConnection()->createQueryBuilder()
             ->insert(Database::get_main_table(self::TABLE))
-            ->values(['title' => ':title', 'url' => ':url', 'roles' => ':roles'])
+            ->values(['title' => ':title', 'url' => ':url', 'roles' => ':roles', 'icon' => ':icon'])
             ->setParameter('title', $title)
             ->setParameter('url', $url)
             ->setParameter('roles', $this->encodeRoles($roles))
+            ->setParameter('icon', $this->filterIcon($icon))
             ->executeStatement()
         ;
 
@@ -146,6 +197,41 @@ class UserRemoteServicePlugin extends Plugin
         ;
 
         return true;
+    }
+
+    public function updateServiceIcon(int $serviceId, string $icon): bool
+    {
+        if ($serviceId <= 0) {
+            return false;
+        }
+
+        Database::getManager()->getConnection()->createQueryBuilder()
+            ->update(Database::get_main_table(self::TABLE))
+            ->set('icon', ':icon')
+            ->where('id = :id')
+            ->setParameter('icon', $this->filterIcon($icon))
+            ->setParameter('id', $serviceId)
+            ->executeStatement()
+        ;
+
+        return true;
+    }
+
+    /**
+     * Keeps the posted icon only if the administrator could choose it, the default one otherwise:
+     * the value ends up in a class attribute of the menu.
+     */
+    public function filterIcon(mixed $postedIcon): string
+    {
+        return \is_string($postedIcon) && \in_array($postedIcon, self::ICONS, true) ? $postedIcon : self::DEFAULT_ICON;
+    }
+
+    /**
+     * The icon of the menu entry of a service: the default one for a service saved without one.
+     */
+    public function getServiceIcon(UserRemoteService $service): string
+    {
+        return $this->filterIcon($service->getIcon());
     }
 
     /**
@@ -213,7 +299,7 @@ class UserRemoteServicePlugin extends Plugin
             $items[] = [
                 'label' => $service->getTitle(),
                 'url' => '/plugin/'.$this->get_name().'/iframe.php?serviceId='.$service->getId(),
-                'icon' => 'mdi-web',
+                'icon' => $this->getServiceIcon($service),
             ];
         }
 
@@ -363,7 +449,7 @@ class UserRemoteServicePlugin extends Plugin
         }
 
         $row = Database::getManager()->getConnection()->createQueryBuilder()
-            ->select('id', 'title', 'url', 'roles')
+            ->select('id', 'title', 'url', 'roles', 'icon')
             ->from(Database::get_main_table(self::TABLE))
             ->where('id = :id')
             ->setParameter('id', $id)
@@ -383,6 +469,7 @@ class UserRemoteServicePlugin extends Plugin
             ->setTitle((string) $row['title'])
             ->setURL((string) $row['url'])
             ->setRoles($this->decodeRoles($row['roles']))
+            ->setIcon(null === $row['icon'] ? null : (string) $row['icon'])
         ;
     }
 
@@ -445,7 +532,12 @@ class UserRemoteServicePlugin extends Plugin
                 $this->redirectToAdmin();
             }
 
-            $this->addService($title, $url, $this->filterRoles($_POST['roles'] ?? []));
+            $this->addService(
+                $title,
+                $url,
+                $this->filterRoles($_POST['roles'] ?? []),
+                $this->filterIcon($_POST['icon'] ?? null)
+            );
             Display::addFlash(Display::return_message($this->get_lang('ServiceCreated')));
             $this->redirectToAdmin();
         }
@@ -455,6 +547,16 @@ class UserRemoteServicePlugin extends Plugin
 
             if ($this->updateServiceRoles($serviceId, $this->filterRoles($_POST['roles'] ?? []))) {
                 Display::addFlash(Display::return_message($this->get_lang('ServiceRolesUpdated')));
+            }
+
+            $this->redirectToAdmin();
+        }
+
+        if ('update_service_icon' === $action) {
+            $serviceId = isset($_POST['service_id']) ? (int) $_POST['service_id'] : 0;
+
+            if ($this->updateServiceIcon($serviceId, $this->filterIcon($_POST['icon'] ?? null))) {
+                Display::addFlash(Display::return_message($this->get_lang('ServiceIconUpdated')));
             }
 
             $this->redirectToAdmin();
@@ -509,6 +611,11 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<button class="btn btn--primary inline-flex items-center gap-2" type="submit">'.
             '<span class="mdi mdi-plus-box ch-tool-icon" aria-hidden="true"></span>'.$this->escape($this->get_lang('CreateService')).'</button>';
         $html .= '<fieldset class="md:col-span-3">';
+        $html .= '<legend class="mb-1 block text-sm font-semibold text-gray-70">'.$this->escape($this->get_lang('Icon')).'</legend>';
+        $html .= $this->getIconPickerHtml(self::DEFAULT_ICON, 'create-service');
+        $html .= '<p class="mt-1 text-xs text-gray-50">'.$this->escape($this->get_lang('IconHelp')).'</p>';
+        $html .= '</fieldset>';
+        $html .= '<fieldset class="md:col-span-3">';
         $html .= '<legend class="mb-1 block text-sm font-semibold text-gray-70">'.$this->escape($this->get_lang('Roles')).'</legend>';
         $html .= $this->getRoleCheckboxesHtml([], 'create-service');
         $html .= '<p class="mt-1 text-xs text-gray-50">'.$this->escape($this->get_lang('RolesHelp')).'</p>';
@@ -539,6 +646,7 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<table class="w-full table-auto border-collapse text-start text-sm">';
         $html .= '<thead class="border-b border-gray-25 bg-gray-10 text-xs uppercase tracking-wide text-gray-50">';
         $html .= '<tr>';
+        $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('Icon')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceTitle')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceURL')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('Roles')).'</th>';
@@ -560,6 +668,7 @@ class UserRemoteServicePlugin extends Plugin
             $invalidUrl = !$this->isValidHttpUrl($service->getURL());
 
             $html .= '<tr class="align-top hover:bg-gray-10">';
+            $html .= '<td class="px-4 py-3">'.$this->getServiceIconCellHtml($service).'</td>';
             $html .= '<td class="px-4 py-3 font-semibold text-gray-90">'.$this->escape($service->getTitle()).'</td>';
             $html .= '<td class="px-4 py-3">';
             $html .= '<a class="text-primary hover:underline" href="'.$this->escape($service->getURL()).'" target="_blank" rel="noopener noreferrer">'.$this->escape($service->getURL()).'</a>';
@@ -670,6 +779,45 @@ class UserRemoteServicePlugin extends Plugin
         }
 
         return $html.'</div>';
+    }
+
+    /**
+     * One radio button per icon of self::ICONS, showing the icon itself, its class as tooltip.
+     */
+    private function getIconPickerHtml(string $selectedIcon, string $idPrefix): string
+    {
+        $html = '<div class="flex flex-wrap gap-2">';
+
+        foreach (self::ICONS as $icon) {
+            $id = $idPrefix.'-icon-'.$icon;
+            $html .= '<label class="cursor-pointer" for="'.$this->escape($id).'" title="'.$this->escape($icon).'">';
+            $html .= '<input class="peer sr-only" type="radio" name="icon" id="'.$this->escape($id).'" value="'.$this->escape($icon).'"'.
+                ($icon === $selectedIcon ? ' checked' : '').'>';
+            $html .= '<span class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-25 text-xl text-gray-90 hover:bg-gray-10 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary">';
+            $html .= '<span class="mdi '.$this->escape($icon).'" aria-hidden="true"></span><span class="sr-only">'.$this->escape($icon).'</span></span>';
+            $html .= '</label>';
+        }
+
+        return $html.'</div>';
+    }
+
+    private function getServiceIconCellHtml(UserRemoteService $service): string
+    {
+        $icon = $this->getServiceIcon($service);
+        $html = '<span class="mdi '.$this->escape($icon).' ch-tool-icon text-2xl" title="'.$this->escape($icon).'" aria-hidden="true"></span>';
+        $html .= '<details class="mt-2">';
+        $html .= '<summary class="cursor-pointer text-xs font-semibold text-primary">'.$this->escape($this->get_lang('EditIcon')).'</summary>';
+        $html .= '<form class="mt-2 w-72 space-y-2" method="post" action="'.$this->escape(api_get_self()).'">';
+        $html .= '<input type="hidden" name="sec_token" value="'.$this->escape($this->getAdminSecurityToken()).'">';
+        $html .= '<input type="hidden" name="form_action" value="update_service_icon">';
+        $html .= '<input type="hidden" name="service_id" value="'.$this->escape((string) $service->getId()).'">';
+        $html .= $this->getIconPickerHtml($icon, 'service-'.(int) $service->getId());
+        $html .= '<button class="btn btn--secondary inline-flex items-center gap-2" type="submit">'.
+            '<span class="mdi mdi-content-save" aria-hidden="true"></span>'.$this->escape($this->get_lang('SaveIcon')).'</button>';
+        $html .= '</form>';
+        $html .= '</details>';
+
+        return $html;
     }
 
     /**

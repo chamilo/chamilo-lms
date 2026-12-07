@@ -54,7 +54,9 @@ async function getPosts(params) {
  * @returns {Promise<Object[]>}
  */
 async function getPostAttachments(postIri) {
-  return baseService.get(`${postIri}/attachments`)
+  const { items } = await baseService.getCollection(`${postIri}/attachments`)
+
+  return items
 }
 
 /**

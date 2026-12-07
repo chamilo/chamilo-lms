@@ -187,6 +187,7 @@ class PlatformConfigurationController extends AbstractController
                 'admin.administrator_name',
                 'admin.administrator_surname',
                 'editor.enabled_mathjax',
+                'editor.enabled_imgmap',
                 'editor.translate_html',
                 'editor.block_copy_paste_for_students',
                 'editor.youtube_for_students',

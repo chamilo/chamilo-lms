@@ -5953,6 +5953,215 @@ class SessionManager
     }
 
     /**
+     * Users a tutor can subscribe to a session as students, whether they already are or not
+     * (user/add_users_to_session.php): not removed, not human resources managers, not status 6.
+     *
+     * @param bool       $onlySubscribed    keep only the students already subscribed to the session
+     * @param int[]|null $restrictToUserIds keep only these users (null: no restriction; empty: nobody)
+     * @param int|null   $accessUrlId       keep only the users of this access URL (null: no restriction)
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, in_session: bool}>
+     */
+    public static function getUsersToSubscribeToSession(
+        int $sessionId,
+        bool $onlySubscribed,
+        ?array $restrictToUserIds,
+        ?int $accessUrlId,
+        bool $sortByFirstName
+    ): array {
+        if (null !== $restrictToUserIds && [] === $restrictToUserIds) {
+            return [];
+        }
+
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username',
+                'sru.id AS subscriptionId'
+            )
+            ->from(User::class, 'u')
+            ->leftJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->where('u.active <> :softDeleted')
+            ->andWhere('u.status NOT IN (:excludedStatuses)')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('excludedStatuses', [DRH, 6]);
+
+        if ($onlySubscribed) {
+            $qb->andWhere('sru.id IS NOT NULL');
+        }
+        if (null !== $restrictToUserIds) {
+            $qb->andWhere('u.id IN (:restrictToUserIds)')
+                ->setParameter('restrictToUserIds', array_map('intval', $restrictToUserIds));
+        }
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+                ->andWhere('IDENTITY(url.url) = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname', 'username'] : ['lastname', 'firstname', 'username'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+                'username' => (string) $row['username'],
+                'in_session' => null !== $row['subscriptionId'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * Users matching what a tutor typed in the search of user/add_users_to_session.php. $type is "single" (the
+     * needle starts the username, first name or last name; at most $limit rows), "multiple" (it starts the first or
+     * the last name, following the name order of the platform; students of the session left out) or "any_session"
+     * (users subscribed to no session at all; students of the session left out). Same exclusions as
+     * getUsersToSubscribeToSession().
+     *
+     * @return array<int, array{user_id: int, username: string, lastname: string, firstname: string}>
+     */
+    public static function searchUsersToSubscribeToSession(
+        string $needle,
+        string $type,
+        int $sessionId,
+        ?int $accessUrlId,
+        bool $sortByFirstName,
+        int $limit = 0
+    ): array {
+        if (!in_array($type, ['single', 'multiple', 'any_session'], true)) {
+            return [];
+        }
+
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('DISTINCT u.id AS user_id', 'u.username AS username', 'u.lastname AS lastname', 'u.firstname AS firstname')
+            ->from(User::class, 'u')
+            ->where('u.active <> :softDeleted')
+            ->andWhere('u.status NOT IN (:excludedStatuses)')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('excludedStatuses', [DRH, 6]);
+
+        $like = $needle.'%';
+        if ('single' === $type) {
+            $qb->andWhere('(u.username LIKE :needle OR u.firstname LIKE :needle OR u.lastname LIKE :needle)');
+            $qb->setParameter('needle', $like);
+        } else {
+            if ('multiple' === $type) {
+                $qb->andWhere('u.'.($sortByFirstName ? 'firstname' : 'lastname').' LIKE :needle')
+                    ->setParameter('needle', $like);
+            } else {
+                $qb->andWhere(
+                    $qb->expr()->not(
+                        $qb->expr()->exists(
+                            'SELECT 1 FROM '.SessionRelUser::class.' anySru WHERE anySru.user = u'
+                        )
+                    )
+                );
+            }
+            if ($sessionId > 0) {
+                $qb->andWhere(
+                    $qb->expr()->not(
+                        $qb->expr()->exists(
+                            'SELECT 1 FROM '.SessionRelUser::class.' inSru WHERE inSru.user = u'
+                            .' AND IDENTITY(inSru.session) = :sessionId AND inSru.relationType = :student'
+                        )
+                    )
+                );
+                $qb->setParameter('sessionId', $sessionId)->setParameter('student', Session::STUDENT);
+            }
+        }
+
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+                ->andWhere('IDENTITY(url.url) = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname', 'username'] : ['lastname', 'firstname', 'username'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+        if ($limit > 0) {
+            $qb->setMaxResults($limit);
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'username' => (string) $row['username'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * Students of a session for the overview of user/resume_session.php, removed users left out. With an access URL
+     * only the users of that URL or of no URL at all are kept ("in_url" tells which).
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, in_url: bool}>
+     */
+    public static function getSessionStudentsWithAccessUrl(int $sessionId, ?int $accessUrlId, bool $sortByFirstName): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username'
+            )
+            ->from(User::class, 'u')
+            ->innerJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->where('u.active <> :softDeleted')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('softDeleted', USER_SOFT_DELETED);
+
+        if (null !== $accessUrlId) {
+            $qb->addSelect('uu.id AS urlRelationId')
+                ->leftJoin(AccessUrlRelUser::class, 'uu', 'WITH', 'uu.user = u')
+                ->andWhere('(IDENTITY(uu.url) = :accessUrlId OR uu.id IS NULL)')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname'] : ['lastname', 'firstname'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+        $qb->addOrderBy('u.id', 'ASC');
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+                'username' => (string) $row['username'],
+                'in_url' => null === $accessUrlId || null !== $row['urlRelationId'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
      * Titles of a session and of one of its courses, or null when the course is not in the session
      * (session/session_course_user_list.php).
      *

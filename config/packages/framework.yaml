@@ -33,6 +33,18 @@ framework:
     error_controller: 'Chamilo\CoreBundle\Controller\ErrorController::show'
 
     rate_limiter:
+        two_factor_block_audit:
+            policy: 'fixed_window'
+            limit: 1
+            interval: '10 minutes'
+        two_factor_exempt_audit:
+            policy: 'fixed_window'
+            limit: 1
+            interval: '1 day'
+        two_factor_challenge:
+            policy: sliding_window
+            limit: 5
+            interval: '1 minute'
         opengraph_fetch:
             policy: 'sliding_window'
             limit: 5
@@ -65,6 +77,10 @@ framework:
             policy: 'sliding_window'
             limit: 30
             interval: '1 minute'
+        personal_data_export_password:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
 
     # For legacy code (ending in ".php"), also edit public/main/inc/global.inc.php according to the changes you make here
 

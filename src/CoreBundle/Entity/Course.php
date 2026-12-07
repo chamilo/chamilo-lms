@@ -370,6 +370,13 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[ORM\Column(type: 'integer', nullable: true)]
     private ?int $duration = null;
 
+    /**
+     * Set when the course is deleted. The row is kept so that its id is never reused (its code is
+     * replaced by a placeholder, so the code can be used again), and DeletedCourseFilter hides it from every ORM query. Not exposed through the API.
+     */
+    #[ORM\Column(name: 'deleted_at', type: 'datetime', nullable: true)]
+    private ?DateTime $deletedAt = null;
+
     public function __construct()
     {
         $this->visibility = self::OPEN_PLATFORM;
@@ -1223,6 +1230,16 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
         $this->duration = $duration;
 
         return $this;
+    }
+
+    public function getDeletedAt(): ?DateTime
+    {
+        return $this->deletedAt;
+    }
+
+    public function isDeleted(): bool
+    {
+        return null !== $this->deletedAt;
     }
 
     public function getPopularity(): int

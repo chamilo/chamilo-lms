@@ -133,7 +133,7 @@ if (!function_exists('work_view_get_back_url')) {
             $params['status'] = $pendingStatus;
         }
 
-        $url = api_get_path(WEB_CODE_PATH).'work/pending.php';
+        $url = api_get_path(WEB_PATH).'courses/assignments/pending';
 
         if (!empty($params)) {
             $url .= '?'.http_build_query($params);
@@ -356,6 +356,7 @@ $isReviewed = !empty($work->getQualificatorId());
 $tpl = new Template();
 $tpl->assign('work', $work);
 $tpl->assign('comments', $comments);
+$tpl->assign('visible_comments', getVisibleWorkComments($work));
 $tpl->assign('form', ($allowEdition || api_is_allowed_to_session_edit()) ? $commentForm : '');
 $tpl->assign('folder_data', $folderData);
 $tpl->assign('student_name', $userInfo['complete_name'] ?? '');

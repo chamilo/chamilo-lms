@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCertificateManager;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseRuntimeResultEmailService;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -144,10 +145,11 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             $visibility = $this->getManagerResultVisibility($visibility);
         }
         $visibility['isReviewMode'] = $isReviewMode;
-        // A teacher correcting someone else's attempt needs the title to know which question it is,
-        // but sees it hidden in their own preview, as the learner does
+        // A teacher correcting someone else's attempt needs the title and the type to know which question
+        // it is and how to grade it, but sees them hidden in their own preview, as the learner does
         if ($isReviewMode) {
             $visibility['showQuestionTitle'] = true;
+            $visibility['showQuestionType'] = true;
         }
 
         $categoryScores = $this->getCategoryScores($questionIds, $rowsByQuestion, $attempt, $visibility);
@@ -608,6 +610,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'hideQuestionStatusLabel' => $this->isSettingEnabled('exercise.exercise_hide_label'),
             'showQuestionDetails' => $showQuestionDetails,
             'showQuestionTitle' => !$quiz->isHideQuestionTitle(),
+            'showQuestionType' => !$quiz->isHideQuestionType(),
             'showCorrections' => $showExpectedAnswers,
             'showExpectedAnswers' => $showExpectedAnswers,
             'showStudentAnswers' => !$showOnlyCorrectAnswers,
@@ -721,6 +724,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         $passPercentage = (int) ($quiz->getPassPercentage() ?? 0);
         $hasPassPercentage = $passPercentage > 0;
         $passed = $hasPassPercentage ? $percentage >= (float) $passPercentage : null;
+        $questionsToCheck = $this->parseQuestionIds((string) $attempt->getQuestionsToCheck());
 
         return [
             'attemptId' => (int) $attempt->getExeId(),
@@ -733,7 +737,8 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'startedAt' => $attempt->getStartDate()->format(DateTimeInterface::ATOM),
             'completedAt' => $attempt->getExeDate()->format(DateTimeInterface::ATOM),
             'duration' => (int) $attempt->getExeDuration(),
-            'questionsToCheck' => $this->parseQuestionIds((string) $attempt->getQuestionsToCheck()),
+            'questionsToCheck' => $questionsToCheck,
+            'scoreIsPartial' => self::STATUS_COMPLETED === (string) $attempt->getStatus() && [] !== $questionsToCheck,
             'textWhenFinished' => $this->getFinishedText($quiz, $passed),
         ];
     }
@@ -1006,7 +1011,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'title' => $question->getQuestion(),
             'description' => (string) $question->getDescription(),
             'type' => (int) $question->getType(),
-            'typeLabel' => $this->getQuestionTypeLabel((int) $question->getType()),
+            'typeLabel' => SelectWordsQuestion::isMarked($question) ? SelectWordsQuestion::LABEL : $this->getQuestionTypeLabel((int) $question->getType()),
             'position' => 0,
             'parentId' => (int) ($question->getParentMediaId() ?? 0),
             'parent' => $this->normalizeParentMediaQuestion($question),
@@ -1372,6 +1377,24 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
                 'answer' => $answer->getAnswer(),
                 'position' => (int) $answer->getPosition(),
             ];
+        }
+
+        if ($showExpectedAnswers && SelectWordsQuestion::isMarked($question)) {
+            $neutralId = 0;
+            foreach ($options as $option) {
+                if (1 === $option['position']) {
+                    $neutralId = $option['id'];
+
+                    break;
+                }
+            }
+            if ($neutralId > 0) {
+                foreach ($answers as $answer) {
+                    if ((int) $answer->getCorrect() > 0 && !isset($selected[(int) $answer->getIid()])) {
+                        $selected[(int) $answer->getIid()] = $neutralId;
+                    }
+                }
+            }
         }
 
         foreach ($answers as $answer) {

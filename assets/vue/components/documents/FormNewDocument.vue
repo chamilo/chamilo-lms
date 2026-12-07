@@ -30,6 +30,7 @@
           :full-page="fullPage"
           :title="t('Content')"
           :editor-config="tinyEditorConfig"
+          :allow-geogebra="!isCertificateDocument"
           editor-id="item_content"
         />
       </div>

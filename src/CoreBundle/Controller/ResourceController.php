@@ -182,7 +182,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
         );
 
         $resourceFile = null;
-        if ($resourceFileId) {
+        if ($request->query->has('documentFormatId')) {
+            $resourceFile = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$resourceFile instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+        } elseif ($resourceFileId) {
             $resourceFile = $this->resourceFileRepository->find($resourceFileId);
 
             // The selected file must belong to the resource node in the path; otherwise the
@@ -192,6 +197,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
             ) {
                 throw new FileNotFoundException($this->trans('Resource file not found for the given resource node'));
             }
+        }
+
+        if ($resourceFile instanceof ResourceFile && $resourceFile->isDocumentAlternativeFormat()
+            && !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)
+        ) {
+            throw new NotFoundHttpException('Alternative format not available.');
         }
 
         $resourceFile ??= $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
@@ -318,6 +329,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $this->courseToolAccessTracker->trackFromResourceRequest($request);
 
         $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
+        if ($request->query->has('documentFormatId')) {
+            $format = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$format instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $format)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+            $resourceFile = $format;
+        }
 
         // If resource node has a file just download it. Don't download the children.
         if ($resourceFile) {
@@ -845,6 +863,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $content = $this->injectGlossaryJs($request, $content, $resourceNode);
                     $content = $this->appendLearningPathContextToEmbeddedDocumentUrls($content, $request);
                     $content = $this->injectMathJaxRenderer($content);
+                    if ('document' === $request->attributes->get('tool')) {
+                        $content = $this->injectImageMapRenderer($content);
+                    }
 
                     $response = new Response();
                     $disposition = $response->headers->makeDisposition(
@@ -1121,6 +1142,25 @@ class ResourceController extends AbstractResourceController implements CourseCon
         if (false !== stripos($content, '</head>')) {
             return str_ireplace('</head>', $script.'</head>', $content);
         }
+
+        if (false !== stripos($content, '</body>')) {
+            return str_ireplace('</body>', $script.'</body>', $content);
+        }
+
+        return $content.$script;
+    }
+
+    /**
+     * Resize image maps in the displayed document, including LP document frames.
+     * Authoring can be disabled without disabling previously saved content.
+     */
+    private function injectImageMapRenderer(string $content): string
+    {
+        if (false === stripos($content, 'usemap') || false === stripos($content, '<map')) {
+            return $content;
+        }
+
+        $script = $this->renderView('@ChamiloCore/Editor/image_map_render.html.twig');
 
         if (false !== stripos($content, '</body>')) {
             return str_ireplace('</body>', $script.'</body>', $content);

@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGlossary;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -635,6 +636,7 @@ final readonly class ExerciseRuntimeProvider implements ProviderInterface
             'preventBackwards' => 1 === (int) $quiz->getPreventBackwards(),
             'hideQuestionNumber' => 1 === (int) $quiz->getHideQuestionNumber(),
             'hideQuestionTitle' => true === $quiz->isHideQuestionTitle(),
+            'hideQuestionType' => true === $quiz->isHideQuestionType(),
             'showQuestionMaxScore' => $quiz->isShowQuestionMaxScore(),
             'showPreviousButton' => true === $quiz->isShowPreviousButton(),
             'hideAttemptsTable' => true === $quiz->isHideAttemptsTable(),
@@ -987,7 +989,7 @@ final readonly class ExerciseRuntimeProvider implements ProviderInterface
             'title' => $question->getQuestion(),
             'description' => (string) $question->getDescription(),
             'type' => $type,
-            'typeLabel' => $this->getQuestionTypeLabel($type),
+            'typeLabel' => SelectWordsQuestion::isMarked($question) ? SelectWordsQuestion::LABEL : $this->getQuestionTypeLabel($type),
             'score' => (float) $question->getPonderation(),
             'position' => (int) $relation->getQuestionOrder(),
             'parentId' => (int) ($question->getParentMediaId() ?? 0),
@@ -1003,6 +1005,7 @@ final readonly class ExerciseRuntimeProvider implements ProviderInterface
             'trueFalseOptions' => $this->getQuestionOptions($question),
             'fillBlanks' => $this->getFillBlanksRuntime($question),
             'matching' => $this->getMatchingRuntime($question, $shuffleAnswers, $answerShuffleSeed),
+            'selectWords' => SelectWordsQuestion::isMarked($question),
             'draggable' => $this->getDraggableRuntime($question, $shuffleAnswers, $answerShuffleSeed, $canManage),
             'dropdown' => $this->getDropdownRuntime($question, $shuffleAnswers, $answerShuffleSeed),
             'calculated' => $this->getCalculatedRuntime($question, $attempt),
@@ -1537,6 +1540,7 @@ final readonly class ExerciseRuntimeProvider implements ProviderInterface
                     'id' => (int) $answer->getIid(),
                     'label' => $this->getMatchingOptionLabel(\count($options) + 1),
                     'answer' => $answer->getAnswer(),
+                    'neutral' => SelectWordsQuestion::isMarked($question) && 1 === (int) $answer->getPosition(),
                     'position' => (int) $answer->getPosition(),
                 ];
 

@@ -30,6 +30,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptLogService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -971,7 +972,21 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         if (\in_array($type, self::MATCHING_TYPES, true)) {
-            return $this->buildMatchingRows($payload, $secondsSpent);
+            $rows = $this->buildMatchingRows($payload, $secondsSpent);
+            if (SelectWordsQuestion::isMarked($question)) {
+                $answers = $this->getQuestionAnswerMap($question);
+                foreach ($rows as $row) {
+                    $prompt = $answers[$row['position']] ?? null;
+                    $option = $answers[(int) $row['answer']] ?? null;
+                    if (!$prompt instanceof CQuizAnswer || (int) $prompt->getCorrect() <= 0
+                        || !$option instanceof CQuizAnswer || 0 !== (int) $option->getCorrect()
+                    ) {
+                        throw new BadRequestHttpException('Invalid word selection answer.');
+                    }
+                }
+            }
+
+            return $rows;
         }
 
         if (\in_array($type, self::DRAGGABLE_TYPES, true)) {
@@ -1929,6 +1944,14 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         if (\in_array($type, self::MATCHING_TYPES, true)) {
+            if (SelectWordsQuestion::isMarked($question)) {
+                $choices = [];
+                foreach ($rows as $row) {
+                    $choices[(int) $row['position']] = (int) $row['answer'];
+                }
+
+                return SelectWordsQuestion::scoreEntities($question, $answers, $choices);
+            }
             if (\in_array($type, [24, 25], true)) {
                 return $this->scoreMatchingCombinationRows($question, $answers, $rows);
             }

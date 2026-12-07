@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\QueryBuilder;
 
 class CourseCategory
@@ -780,21 +781,24 @@ class CourseCategory
             // Same filters as the catalogue listing (searchAndSortCourses): never expose closed/hidden courses,
             // the courses to avoid, the catalogue restrictions or the courses of another access URL.
             $ids = array_map(static fn ($course): int => (int) $course->getId(), $courses->toArray());
-            $tblCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-            $join = '';
-            $urlCondition = '';
+            $qb = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('DISTINCT course.id')
+                ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
+                ->where('course.id IN (:ids)')
+                ->setParameter('ids', $ids, ArrayParameterType::INTEGER);
             if (api_is_multiple_url_enabled()) {
-                $join = ' INNER JOIN '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE).
-                    ' url_rel_course ON url_rel_course.c_id = course.id';
-                $urlCondition = ' AND url_rel_course.access_url_id = '.(int) api_get_current_access_url_id();
+                $qb->innerJoin(
+                    'course',
+                    Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE),
+                    'url_rel_course',
+                    'url_rel_course.c_id = course.id'
+                )
+                    ->andWhere('url_rel_course.access_url_id = :urlId')
+                    ->setParameter('urlId', (int) api_get_current_access_url_id());
             }
-            // TODO(db-neutral): raw SQL fragments from getAvoidCourseCondition()/getCourseVisibilitySQLCondition()
-            $sql = "SELECT DISTINCT course.id FROM $tblCourse course $join
-                    WHERE course.id IN (".implode(',', $ids).")
-                    $urlCondition
-                    ".CoursesAndSessionsCatalog::getAvoidCourseCondition().'
-                    '.CourseManager::getCourseVisibilitySQLCondition('course', true);
-            $allowed = array_map('intval', array_column(Database::store_result(Database::query($sql), 'ASSOC'), 'id'));
+            CoursesAndSessionsCatalog::applyAvoidCourseCondition($qb);
+            CourseManager::applyCourseVisibilityCondition($qb, 'course', true);
+            $allowed = array_map('intval', $qb->executeQuery()->fetchFirstColumn());
             $courses = $courses->filter(static fn ($course): bool => in_array((int) $course->getId(), $allowed, true));
         }
 

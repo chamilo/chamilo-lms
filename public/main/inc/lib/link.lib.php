@@ -263,7 +263,6 @@ class Link extends Model
         $link = $repo->find($id);
         if ($link) {
             $repo->delete($link);
-            self::delete_link_from_search_engine(api_get_course_id(), $id);
             SkillModel::deleteSkillsFromItem($id, ITEM_TYPE_LINK);
             Display::addFlash(Display::return_message(get_lang('The link has been deleted')));
 
@@ -271,36 +270,6 @@ class Link extends Model
         }
 
         return false;
-    }
-
-    /**
-     * Removes a link from search engine database.
-     *
-     * @param string $course_id Course code
-     * @param int    $link_id   Document id to delete
-     */
-    public static function delete_link_from_search_engine($course_id, $link_id)
-    {
-        // Remove from search engine if enabled.
-        if ('true' === api_get_setting('search_enabled')) {
-            $tbl_se_ref = Database::get_main_table(
-                TABLE_MAIN_SEARCH_ENGINE_REF
-            );
-            $sql = 'SELECT * FROM %s WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_high_level=%s LIMIT 1';
-            $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_LINK, $link_id);
-            $res = Database:: query($sql);
-            if (Database:: num_rows($res) > 0) {
-                $row = Database::fetch_array($res);
-                $di = new ChamiloIndexer();
-                $di->remove_document($row['search_did']);
-            }
-            $sql = 'DELETE FROM %s WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_high_level=%s LIMIT 1';
-            $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_LINK, $link_id);
-            Database:: query($sql);
-
-            // Remove terms from db.
-            delete_all_values_for_item($course_id, TOOL_DOCUMENT, $link_id);
-        }
     }
 
     /**
@@ -1381,21 +1350,6 @@ Do you really want to delete this category and its links ?')."')) return false;\
 
             foreach ($specific_fields as $specific_field) {
                 $default_values = '';
-                if ('editlink' === $action) {
-                    $filter = [
-                        'field_id' => $specific_field['id'],
-                        'ref_id' => intval($_GET['id']),
-                        'tool_id' => '\''.TOOL_LINK.'\'',
-                    ];
-                    $values = get_specific_field_values_list($filter, ['value']);
-                    if (!empty($values)) {
-                        $arr_str_values = [];
-                        foreach ($values as $value) {
-                            $arr_str_values[] = $value['value'];
-                        }
-                        $default_values = implode(', ', $arr_str_values);
-                    }
-                }
                 $specificFieldName = (string) ($specific_field['name'] ?? '');
                 if ('' === trim($specificFieldName)) {
                     $specificFieldName = (string) ($specific_field['code'] ?? '');

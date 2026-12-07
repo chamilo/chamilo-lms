@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -288,7 +289,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
     /**
      * @return int[] exe ids of the rows (key 'exe_id') returned by get_exam_results_data
      */
-    private function results(int $quizId, string $where = '', ?string $column = 'exe_id', string $dir = 'asc', int $courseId = 1): array
+    private function results(int $quizId, array|string $where = '', ?string $column = 'exe_id', string $dir = 'asc', int $courseId = 1): array
     {
         $rows = ExerciseLib::get_exam_results_data(0, 100, $column, $dir, $quizId, $where, false, $courseId, false, true);
         $this->assertIsArray($rows);
@@ -296,7 +297,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         return array_map(static fn (array $r): int => (int) $r['exe_id'], $rows);
     }
 
-    private function examCount(int $quizId, string $where = '', int $courseId = 1, bool $showSession = false): int
+    private function examCount(int $quizId, array|string $where = '', int $courseId = 1, bool $showSession = false): int
     {
         return (int) ExerciseLib::get_count_exam_results($quizId, $where, $courseId, $showSession);
     }
@@ -467,9 +468,9 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $low = $this->exe(['exe_exo_id' => $quiz, 'score' => 1, 'max_score' => 5]);
         $high = $this->exe(['exe_exo_id' => $quiz, 'score' => 4, 'max_score' => 5]);
 
-        $this->assertSame([$high], $this->results($quiz, ' AND te.score >= 4 '));
+        $this->assertSame([$high], $this->results($quiz, ['filters' => [new GridFilter('score', 'ge', '4')]]));
         $this->assertSame([$low, $high], $this->results($quiz, '', 'exe_id', 'bogus; DROP TABLE x'), 'direction falls back to asc');
-        $this->assertSame(1, $this->examCount($quiz, ' AND te.score >= 4 '));
+        $this->assertSame(1, $this->examCount($quiz, ['filters' => [new GridFilter('score', 'ge', '4')]]));
     }
 
     public function testResultsPageWithOffsetAndLimit(): void
@@ -483,6 +484,14 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
 
         $page = ExerciseLib::get_exam_results_data(1, 2, 'exe_id', 'asc', $quiz, '', false, 1, false, true);
         $this->assertSame([$ids[1], $ids[2]], array_map(static fn ($r) => (int) $r['exe_id'], $page));
+    }
+
+    /**
+     * @return array<string, mixed> the structured conditions of one grid rule
+     */
+    private function ruleOn(string $field, string $operator, string $value): array
+    {
+        return ['filters' => [new GridFilter($field, $operator, $value)]];
     }
 
     private function group(string $title): int
@@ -522,10 +531,10 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $outsider]);
         $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $otherMember]);
 
-        $this->assertSame([$inGroup], $this->results($quiz, " AND group_id = $groupId "));
-        $rows = ExerciseLib::get_exam_results_data(0, 100, 'exe_id', 'asc', $quiz, " AND group_id = $groupId ", false, 1, false, true);
+        $this->assertSame([$inGroup], $this->results($quiz, $this->ruleOn('group_id', 'eq', (string) $groupId)));
+        $rows = ExerciseLib::get_exam_results_data(0, 100, 'exe_id', 'asc', $quiz, $this->ruleOn('group_id', 'eq', (string) $groupId), false, 1, false, true);
         $this->assertSame('qs_group', $rows[0]['group_name']);
-        $this->assertSame(1, $this->examCount($quiz, " AND group_id = $groupId "));
+        $this->assertSame(1, $this->examCount($quiz, $this->ruleOn('group_id', 'eq', (string) $groupId)));
     }
 
     public function testResultsGroupNoneFilterKeepsUsersWithoutAGroupInTheCourse(): void
@@ -539,7 +548,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $member]);
         $noGroup = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $loner]);
 
-        $this->assertSame([$noGroup], $this->results($quiz, " AND group_id = 'group_none' "));
+        $this->assertSame([$noGroup], $this->results($quiz, $this->ruleOn('group_id', 'eq', 'group_none')));
     }
 
     public function testResultsGroupAllFilterListsEveryone(): void
@@ -548,7 +557,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $quiz = $this->quiz();
         $one = $this->exe(['exe_exo_id' => $quiz]);
 
-        $this->assertSame([$one], $this->results($quiz, " AND group_id = 'group_all' "));
+        $this->assertSame([$one], $this->results($quiz, $this->ruleOn('group_id', 'eq', 'group_all')));
     }
 
     public function testResultsAreFalseForANonEditorAndEmptyForAnUnknownCourse(): void

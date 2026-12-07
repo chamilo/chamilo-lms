@@ -19934,16 +19934,16 @@
         },
         {
             "name": "web-token/jwt-library",
-            "version": "4.2.8",
+            "version": "4.2.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-token/jwt-library.git",
-                "reference": "a1909b6b7c9171529f65e6bb6ecae615cd8a92ed"
+                "reference": "a6f266ad0591fe9a9a9a334235538cedaee3f5cb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/a1909b6b7c9171529f65e6bb6ecae615cd8a92ed",
-                "reference": "a1909b6b7c9171529f65e6bb6ecae615cd8a92ed",
+                "url": "https://api.github.com/repos/web-token/jwt-library/zipball/a6f266ad0591fe9a9a9a334235538cedaee3f5cb",
+                "reference": "a6f266ad0591fe9a9a9a334235538cedaee3f5cb",
                 "shasum": ""
             },
             "require": {
@@ -20007,7 +20007,7 @@
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/web-token/jwt-library/tree/4.2.8"
+                "source": "https://github.com/web-token/jwt-library/tree/4.2.10"
             },
             "funding": [
                 {
@@ -20019,7 +20019,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-11-23T18:54:04+00:00"
+            "time": "2026-12-04T08:34:21+00:00"
         },
         {
             "name": "webit/eval-math",

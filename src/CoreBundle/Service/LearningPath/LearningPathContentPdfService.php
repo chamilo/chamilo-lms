@@ -240,7 +240,7 @@ final readonly class LearningPathContentPdfService
             return null;
         }
 
-        $resourceFile = $document->getResourceNode()?->getResourceFiles()->first();
+        $resourceFile = $document->getResourceNode()?->getFirstResourceFile();
         $mimeType = $resourceFile instanceof ResourceFile ? strtolower((string) $resourceFile->getMimeType()) : '';
         $extension = $resourceFile instanceof ResourceFile
             ? strtolower((string) pathinfo((string) $resourceFile->getOriginalName(), PATHINFO_EXTENSION))

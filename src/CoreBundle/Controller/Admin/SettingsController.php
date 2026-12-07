@@ -11,14 +11,19 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\SearchEngineField;
 use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Entity\SettingsValueTemplate;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\PermissionHelper;
 use Chamilo\CoreBundle\Search\Xapian\SearchIndexPathResolver;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorAudit;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorForceConfig;
 use Chamilo\CoreBundle\Service\ConfigurationDumpExporter;
 use Chamilo\CoreBundle\Service\Security\UserAtRestEncryptionPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use Collator;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -405,7 +410,7 @@ class SettingsController extends BaseController
      */
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/settings/{namespace}', name: 'chamilo_platform_settings')]
-    public function updateSetting(Request $request, AccessUrlHelper $accessUrlHelper, string $namespace, UserAtRestEncryptionPolicy $encryptionPolicy): Response
+    public function updateSetting(Request $request, AccessUrlHelper $accessUrlHelper, string $namespace, UserAtRestEncryptionPolicy $encryptionPolicy, PermissionHelper $permissionHelper, TwoFactorAudit $twoFactorAudit): Response
     {
         $manager = $this->getSettingsManager();
         $url = $accessUrlHelper->getCurrent();
@@ -481,6 +486,21 @@ class SettingsController extends BaseController
             $messageType = 'success';
 
             try {
+                $oldTwoFactorRoles = null;
+                if ('security' === $namespace) {
+                    $oldTwoFactorRoles = (string) $manager->getSetting('security.2fa_force_roles', true);
+                    $raw = $form->has('2fa_force_roles') ? (string) $form->get('2fa_force_roles')->getData() : (string) $manager->getSetting('security.2fa_force_roles', true);
+                    $enabled = $form->has('2fa_enable') ? $form->get('2fa_enable')->getData() : $manager->getSetting('security.2fa_enable', true);
+
+                    try {
+                        $config = TwoFactorForceConfig::parse($raw, $permissionHelper->getUserRoles());
+                    } catch (InvalidArgumentException $exception) {
+                        throw new ValidatorException($exception->getMessage());
+                    }
+                    if ([] !== $config['roles'] && !\in_array($enabled, ['true', true, 1, '1'], true)) {
+                        throw new ValidatorException('Enable 2FA must be turned on to require it for roles.');
+                    }
+                }
                 if ('security' === $namespace && 1 === $currentUrlId) {
                     $selected = $form->getData()->get('encrypted_user_fields');
                     $previous = $manager->getSetting('security.encrypted_user_fields', true);
@@ -498,6 +518,13 @@ class SettingsController extends BaseController
                 }
 
                 $manager->save($form->getData());
+                if (null !== $oldTwoFactorRoles && $oldTwoFactorRoles !== $raw && $this->getUser() instanceof User) {
+                    $actor = (int) $this->getUser()->getId();
+                    $twoFactorAudit->record('setting_2fa_force_roles_changed', $actor, $actor, ['old' => $oldTwoFactorRoles, 'new' => $config]);
+                    if (!$this->getUser()->getMfaEnabled() && [] !== $config['roles']) {
+                        $this->addFlash('warning', $this->trans('Users matching the new role policy will be asked to set up two-factor authentication.'));
+                    }
+                }
                 // Many /admin blocks depend on settings; don't serve them stale for up to 120 s.
                 $this->adminIndexBlocksCache->clear();
                 $message = $this->trans('The settings have been stored');

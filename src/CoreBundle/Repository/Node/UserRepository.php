@@ -31,6 +31,7 @@ use Datetime;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
@@ -835,6 +836,110 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     }
 
     /**
+     * Condition matching the users that an unprivileged user may see: themselves, users related
+     * through UserRelUser, students of the courses they teach and of the session courses they coach.
+     * The parameters are set on the given QueryBuilder.
+     */
+    public function getRelatedUsersCondition(QueryBuilder $qb, string $alias, int $currentUserId): Orx
+    {
+        $qb
+            ->setParameter('currentUser', $currentUserId)
+            ->setParameter('deletedRel', [UserRelUser::USER_RELATION_TYPE_DELETED])
+            ->setParameter('teacherStatus', CourseRelUser::TEACHER)
+            ->setParameter('courseCoachStatus', Session::COURSE_COACH)
+        ;
+
+        return $qb->expr()->orX(
+            // The user themselves.
+            "$alias = :currentUser",
+            // Relationships the current user initiated.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru1
+                 WHERE uru1.user = :currentUser
+                   AND uru1.friend = $alias
+                   AND uru1.relationType NOT IN (:deletedRel)"
+            ),
+            // Relationships where the current user is the target.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru2
+                 WHERE uru2.friend = :currentUser
+                   AND uru2.user = $alias
+                   AND uru2.relationType NOT IN (:deletedRel)"
+            ),
+            // Students of courses where the current user is a teacher.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_t
+                 WHERE cru_t.user = :currentUser
+                   AND cru_t.status = :teacherStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class." cru_s
+                       WHERE cru_s.user = $alias
+                         AND cru_s.course = cru_t.course
+                   )"
+            ),
+            // Students of session-courses where the current user is a course coach.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_c
+                 WHERE srcru_c.user = :currentUser
+                   AND srcru_c.status = :courseCoachStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class." srcru_s
+                       WHERE srcru_s.user = $alias
+                         AND srcru_s.session = srcru_c.session
+                         AND srcru_s.course = srcru_c.course
+                   )"
+            ),
+        );
+    }
+
+    /**
+     * Whether an unprivileged user may see the given user: the users of getRelatedUsersCondition(),
+     * plus the teachers of their courses and the course coaches of their session courses.
+     */
+    public function isRelatedUser(int $currentUserId, int $userId): bool
+    {
+        $qb = $this->createQueryBuilder('u');
+
+        $condition = $this->getRelatedUsersCondition($qb, 'u', $currentUserId);
+        // Teachers of the courses the current user is subscribed to.
+        $condition->add(
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_m
+                 WHERE cru_m.user = :currentUser
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class.' cru_tt
+                       WHERE cru_tt.user = u
+                         AND cru_tt.course = cru_m.course
+                         AND cru_tt.status = :teacherStatus
+                   )'
+            )
+        );
+        // Course coaches of the session courses the current user is subscribed to.
+        $condition->add(
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_m
+                 WHERE srcru_m.user = :currentUser
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_cc
+                       WHERE srcru_cc.user = u
+                         AND srcru_cc.session = srcru_m.session
+                         AND srcru_cc.course = srcru_m.course
+                         AND srcru_cc.status = :courseCoachStatus
+                   )'
+            )
+        );
+
+        $qb
+            ->select('COUNT(u.id)')
+            ->andWhere('u.id = :userId')
+            ->andWhere($condition)
+            ->setParameter('userId', $userId)
+        ;
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
+
+    /**
      * Find potential users to send a message.
      *
      * @todo remove  api_is_platform_admin
@@ -1039,16 +1144,16 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     private function addOnlyMyFriendsQueryBuilder(int $userId, ?QueryBuilder $qb = null): QueryBuilder
     {
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
+        // u is the friend side of a confirmed relation owned by $userId (user_rel_user.user_id = $userId).
         $qb
-            ->leftJoin('u.friends', 'relations')
-            ->andWhere(
-                $qb->expr()->notIn(
-                    'relations.relationType',
-                    [UserRelUser::USER_RELATION_TYPE_DELETED, UserRelUser::USER_RELATION_TYPE_HRM]
-                )
-            )
-            ->andWhere('relations.user = :user AND relations.friend <> :user')
+            ->innerJoin('u.friendsWithMe', 'relations')
+            ->andWhere('relations.user = :user AND u.id <> :user')
+            ->andWhere('relations.relationType IN (:friendRelationTypes)')
             ->setParameter('user', $userId, Types::INTEGER)
+            ->setParameter(
+                'friendRelationTypes',
+                [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND]
+            )
         ;
 
         return $qb;

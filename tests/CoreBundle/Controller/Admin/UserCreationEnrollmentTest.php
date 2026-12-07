@@ -140,10 +140,10 @@ class UserCreationEnrollmentTest extends WebTestCase
         $this->assertContains($localSession->getId(), array_column($options['sessions'], 'value'));
         $this->assertNotContains($mixedSession->getId(), array_column($options['sessions'], 'value'));
         $this->assertNotContains($foreignSession->getId(), array_column($options['sessions'], 'value'));
-        $this->assertNull($service->validateSelection($main, [$local->getId(), $foreign->getId()], []));
-        $this->assertNull($service->validateSelection($main, [], [$mixedSession->getId()]));
-        $this->assertNull($service->validateSelection($main, [], [$foreignSession->getId()]));
-        $this->assertCount(2, $service->validateSelection($other, [$foreign->getId()], [$foreignSession->getId()]));
+        $this->assertNull($service->validateSelection($main, [(int) $local->getId(), (int) $foreign->getId()], []));
+        $this->assertNull($service->validateSelection($main, [], [(int) $mixedSession->getId()]));
+        $this->assertNull($service->validateSelection($main, [], [(int) $foreignSession->getId()]));
+        $this->assertCount(2, $service->validateSelection($other, [(int) $foreign->getId()], [(int) $foreignSession->getId()]));
     }
 
     /**

@@ -997,6 +997,8 @@
     "Password (leave blank to auto)": "Mot de passe (laisser vide pour auto)",
     "Send access details to user by email": "Envoyer les d\u00e9tails d'acc\u00e8s \u00e0 l'utilisateur par e-mail",
     "Course sent to": "Cours envoy\u00e9 \u00e0",
+    "Resend invitation": "Renvoyer l'invitation",
+    "Invitation resent to": "Invitation renvoy\u00e9e \u00e0",
     "User created": "Utilisateur cr\u00e9\u00e9",
     "Could not create user": "L'utilisateur n'a pas pu \u00eatre cr\u00e9\u00e9",
     "A user with this username already exists": "Un utilisateur avec ce nom d'utilisateur existe d\u00e9j\u00e0",
@@ -3208,6 +3210,7 @@
     "Hide question number": "Cacher le num\u00e9ro des questions",
     "Hide question score": "Cacher le score de chaque question",
     "Hide question title": "Cacher le titre des questions",
+    "Hide question type": "Cacher le type des questions",
     "Hide total score": "Cacher le score total",
     "Identifies the language of this exercise as resource metadata. It does not enable search indexing by itself.": "Identifie la langue de cet exercice comme m\u00e9tadonn\u00e9e de la ressource. Cela n'active pas l'indexation de recherche par lui-m\u00eame.",
     "Make sure you have enough questions in your categories.": "Assurez-vous de disposer de suffisamment de qustions dans vos cat\u00e9gories.",
@@ -4863,5 +4866,10 @@
     "Resume recording": "Reprendre l'enregistrement",
     "Recording help": "Aide enregistrement",
     "Add text": "Ajouter un texte",
-    "While recording, you can pause whenever you want. If you are not satisfied, register again. This will overwrite the previous version. Satisfied ? To send the recording to your teacher, click on \u201cStop recording\u201d then select \u201cEnd exercise\u201d. The teacher will be able to listen to your recording and give you feedback! All your transmitted recordings can be viewed on the exercise home page.": "Pendant l'enregistrement, vous pouvez faire une pause quand vous le souhaitez. Si vous n'\u00eates pas satisfait, enregistrez-vous \u00e0 nouveau. Cela \u00e9crasera la version pr\u00e9c\u00e9dente. Satisfait ? Pour envoyer l'enregistrement \u00e0 votre professeur, cliquez sur \u00ab Arr\u00eater l'enregistrement \u00bb puis s\u00e9lectionnez \u00ab Fin de l'exercice \u00bb. Le professeur pourra \u00e9couter votre enregistrement et vous donner son feedback ! Tous vos enregistrements transmis peuvent \u00eatre consult\u00e9s sur la page d'accueil de l'exercice."
+    "While recording, you can pause whenever you want. If you are not satisfied, register again. This will overwrite the previous version. Satisfied ? To send the recording to your teacher, click on \u201cStop recording\u201d then select \u201cEnd exercise\u201d. The teacher will be able to listen to your recording and give you feedback! All your transmitted recordings can be viewed on the exercise home page.": "Pendant l'enregistrement, vous pouvez faire une pause quand vous le souhaitez. Si vous n'\u00eates pas satisfait, enregistrez-vous \u00e0 nouveau. Cela \u00e9crasera la version pr\u00e9c\u00e9dente. Satisfait ? Pour envoyer l'enregistrement \u00e0 votre professeur, cliquez sur \u00ab Arr\u00eater l'enregistrement \u00bb puis s\u00e9lectionnez \u00ab Fin de l'exercice \u00bb. Le professeur pourra \u00e9couter votre enregistrement et vous donner son feedback ! Tous vos enregistrements transmis peuvent \u00eatre consult\u00e9s sur la page d'accueil de l'exercice.",
+    "You will find below all the work that have been submitted by students in one of your course (it could be in the base course or in a course in a session). You can filter the list selecting a specific course or a work status.": "Vous trouverez ci-dessous tous les travaux qui ont \u00e9t\u00e9 soumis par des \u00e9tudiants dans l'un de vos cours (cela peut \u00eatre dans le cours de base ou dans un cours en session). Vous pouvez filtrer la liste en s\u00e9lectionnant un cours sp\u00e9cifique ou un statut de travail.",
+    "Submission": "Soumission",
+    "Reviewed": "Annot\u00e9",
+    "Not reviewed": "Non cot\u00e9",
+    "Correction": "Correction"
 }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}" dir="{{ text_direction|default('ltr') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'Two-factor authentication'|trans }}</title>
+    {{ encore_entry_link_tags('vue') }}
+    {{ encore_entry_link_tags('app') }}
+    {{ theme_asset_link_tag('colors.css') }}
+</head>
+<body class="font-sans antialiased">
+<main class="mx-auto max-w-xl p-6">
+    <h1 class="mb-4 text-2xl font-semibold">{{ 'Two-factor authentication'|trans }}</h1>
+    {% if error|default(null) %}
+        <p class="alert alert-danger" role="alert">{{ error|trans }}</p>
+    {% endif %}
+    {% if mode == 'codes' %}
+        <p class="mb-4">{{ 'Save these recovery codes in a safe place. Each code can be used only once.'|trans }}</p>
+        <ol class="list-decimal font-mono ps-8 mb-6">
+            {% for code in codes %}<li>{{ code }}</li>{% endfor %}
+        </ol>
+        <a class="btn btn--primary" href="{{ path('chamilo_core_account_home') }}">{{ 'Continue'|trans }}</a>
+    {% else %}
+        {% if mode == 'setup' %}
+            <p class="mb-4">{{ 'Your role requires two-factor authentication. Set it up to continue.'|trans }}</p>
+            <img class="mx-auto" width="260" height="260" src="data:image/png;base64,{{ qr }}" alt="{{ 'QR code for your authenticator app'|trans }}">
+            <label for="manual-secret" class="block mt-4">{{ 'Manual setup key'|trans }}</label>
+            <input id="manual-secret" class="border rounded p-2 w-full font-mono" type="text" readonly value="{{ secret }}">
+            {% if may_postpone %}<p class="my-4">{{ 'Set up two-factor authentication before'|trans }} {{ deadline|date('Y-m-d H:i T') }}</p>{% endif %}
+        {% elseif mode == 'recovery' %}
+            <p class="mb-4">{{ 'Regenerating recovery codes invalidates all previous recovery codes.'|trans }}</p>
+        {% else %}
+            <p class="mb-4">{{ 'Enter an authentication code or a recovery code.'|trans }}</p>
+        {% endif %}
+        <form method="post" class="my-4">
+            <input type="hidden" name="_token" value="{{ csrf_token('account_two_factor_' ~ mode) }}">
+            <label for="code" class="block mb-2">{{ 'Authentication code'|trans }}</label>
+            <input id="code" name="code" type="text" class="border rounded p-2 w-full" autocomplete="one-time-code" {% if mode != 'verify' %}inputmode="numeric" pattern="[0-9]{6}" maxlength="6"{% else %}maxlength="19"{% endif %} required autofocus>
+            <button type="submit" class="btn btn--primary mt-4">{{ 'Verify'|trans }}</button>
+            {% if mode == 'setup' and may_postpone %}
+                <button type="submit" name="action" value="postpone" formnovalidate class="btn mt-4">{{ 'Remind me later'|trans }}</button>
+            {% endif %}
+        </form>
+    {% endif %}
+    <a class="underline block mt-6" href="{{ path('logout') }}">{{ 'Logout'|trans }}</a>
+</main>
+</body>
+</html>

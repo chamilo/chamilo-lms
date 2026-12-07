@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
+use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 
 /**
  * Class GradebookUtils.
@@ -215,20 +216,37 @@ class GradebookUtils
     }
 
     /**
-     * SQL condition (on the c_id column of gradebook_evaluation/gradebook_link) restricting rows to the courses
-     * the user teaches, or coaches inside a session. It replaces the old creator filter (user_id column), which
-     * the tables no longer have. A user without such course matches nothing.
+     * Restricts the query builder (a DBAL one, on gradebook_evaluation/gradebook_link or an alias of them) to the
+     * rows of the courses the user teaches, or coaches inside a session. It replaces the old creator filter
+     * (user_id column), which the tables no longer have. A user without such course matches nothing.
+     * The user id is bound; the column must be a plain (alias-qualified) identifier, c_id otherwise.
      */
-    public static function taughtCoursesCondition(int $userId, string $column = 'c_id'): string
+    public static function applyTaughtCourses(DbalQueryBuilder $qb, int $userId, string $column = 'c_id'): DbalQueryBuilder
     {
         if (!preg_match('/^[a-z_.]+$/', $column)) {
             $column = 'c_id';
         }
 
-        return '('.$column.' IN (SELECT cu.c_id FROM course_rel_user cu WHERE cu.user_id = '.$userId
-            .' AND cu.status = '.COURSEMANAGER.')'
-            .' OR '.$column.' IN (SELECT sc.c_id FROM session_rel_course_rel_user sc WHERE sc.user_id = '.$userId
-            .' AND sc.status = 2))';
+        $connection = $qb->getConnection();
+        $taught = $connection->createQueryBuilder()
+            ->select('cu.c_id')
+            ->from('course_rel_user', 'cu')
+            ->where('cu.user_id = :taught_user_id')
+            ->andWhere('cu.status = :taught_manager_status')
+            ->getSQL();
+        $coached = $connection->createQueryBuilder()
+            ->select('sc.c_id')
+            ->from('session_rel_course_rel_user', 'sc')
+            ->where('sc.user_id = :taught_user_id')
+            ->andWhere('sc.status = :taught_coach_status')
+            ->getSQL();
+
+        return $qb
+            ->andWhere($qb->expr()->or($column.' IN ('.$taught.')', $column.' IN ('.$coached.')'))
+            ->setParameter('taught_user_id', $userId)
+            ->setParameter('taught_manager_status', COURSEMANAGER)
+            ->setParameter('taught_coach_status', 2)
+        ;
     }
 
     /**

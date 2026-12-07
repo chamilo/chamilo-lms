@@ -4,7 +4,7 @@ import path from "node:path"
 import { expect, Page, Response, Route, test } from "@playwright/test"
 import { createBdd, DataTable } from "playwright-bdd"
 
-const { Given, When, Then, BeforeAll, AfterAll, Before } = createBdd()
+const { Given, When, Then, BeforeAll, AfterAll, Before, After } = createBdd()
 
 // Not ported — new. specialCase1PlatformSettings.feature's own scenarios are
 // far larger than anything else in this suite (dozens of settings toggles
@@ -2072,6 +2072,13 @@ registerSettingsGuard("@settings-createUser", [
 // toggle this between No and Yes to test the settings-toggle UI itself
 // (the setting has no actual effect on session display in the current Vue
 // frontend — see that file's own header comment).
+registerSettingsGuard("@settings-relativeSessionAnnouncement", [
+  {
+    path: "/admin/settings/search_settings?keyword=allow_scheduled_announcements",
+    field: "form_allow_scheduled_announcements",
+  },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
@@ -2117,6 +2124,12 @@ registerSettingsGuard("@settings-translateHtml", [
 // test form only shows the results page options when they can be saved.
 registerSettingsGuard("@settings-exerciseResultsPage", [
   { path: "/admin/settings/exercise", field: "form_allow_quiz_results_page_config" },
+])
+
+// GeoGebra uses both existing HTML authoring switches. Restore them after its tests.
+registerSettingsGuard("@settings-geogebra", [
+  { path: "/admin/settings/editor", field: "form_enabled_insertHtml" },
+  { path: "/admin/settings/editor", field: "form_enable_iframe_inclusion" },
 ])
 
 registerSettingsGuard("@settings-finalExamAccessRule", [
@@ -3010,7 +3023,10 @@ Then("I click the {string} icon in the row for {string}", async ({ page }, selec
 Then(
   "I click the {string} icon in the row for {string} if it is visible",
   async ({ page }, selector: string, rowText: string) => {
-    const icon = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) }).locator(selector)
+    const icon = page
+      .locator("tr")
+      .filter({ has: page.getByText(rowText, { exact: true }) })
+      .locator(selector)
     if (await isSoonVisible(icon, 5000)) {
       await icon.first().click()
     }
@@ -3034,6 +3050,27 @@ Then("the row for {string} should not contain {string}", async ({ page }, rowTex
   const row = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) })
   await expect(row.first()).toBeVisible()
   await expect(row.first()).not.toContainText(unexpected)
+})
+
+// Not ported — new, for toolExerciseHideQuestionType.feature: the exercise player and the result page
+// write "Question 1 · Unique answer" above each question, and the middle dot separates the number from
+// the question type in every language. The label of the type itself depends on the learner's language
+// (acostea is fr_69 on some dev instances, so "Unique answer" reads "Question à réponse unique"), so
+// the dot is what tells whether the type is shown. The label must be visible first, or a missing
+// question would make the negative check pass for nothing.
+async function exerciseQuestionLabel(page: Page, position: number) {
+  const label = page.locator(".exercise-question-label").nth(position - 1)
+  await expect(label).toBeVisible({ timeout: 30000 })
+
+  return label
+}
+
+Then("the label of question {int} should show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).toContainText("·")
+})
+
+Then("the label of question {int} should not show its type", async ({ page }, position: number) => {
+  await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
 })
 
 // Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
@@ -3342,7 +3379,10 @@ Then("I delete the document {string} if present", async ({ page }, rowText: stri
   // The Documents table is filled by an async request that lands after "the page is loaded": a bare count() right away
   // read zero rows, skipped the delete and left the document behind on every run. Give the row a bounded time to
   // show up before deciding it is absent (an absent row then costs this wait, nothing more).
-  await row.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {})
+  await row
+    .first()
+    .waitFor({ state: "visible", timeout: 10_000 })
+    .catch(() => {})
   if ((await row.count()) === 0) {
     return
   }
@@ -3800,7 +3840,7 @@ async function findUserIdByUsername(page: Page, username: string): Promise<strin
     }
     throw new Error(
       `find_users returned no match for username "${username}" (it only lists friends to a non-administrator: ` +
-        'resolve the id while an administrator is logged in)',
+        "resolve the id while an administrator is logged in)",
     )
   }
   resolvedUserIds.set(username, String(id))
@@ -3808,6 +3848,32 @@ async function findUserIdByUsername(page: Page, username: string): Promise<strin
 
   return String(id)
 }
+
+When(
+  "I open compose with repeated recipients {string} and {string}",
+  async ({ page }, first: string, second: string) => {
+    const firstId = await findUserIdByUsername(page, first)
+    const secondId = await findUserIdByUsername(page, second)
+    const names = await page.evaluate(
+      async (ids) => {
+        return Promise.all(
+          ids.map(async (id) => {
+            const response = await fetch(`/api/users/${id}`, { headers: { Accept: "application/ld+json" } })
+            if (!response.ok) throw new Error(`Unable to load user ${id}`)
+            const user = await response.json()
+            return user.fullName || user.username
+          }),
+        )
+      },
+      [firstId, secondId],
+    )
+    await gotoReliably(page, `/resources/messages/new?send_to_users=${firstId},${secondId},${firstId}`)
+    const recipients = page.locator(".field").filter({ has: page.locator("#to") })
+    for (const name of names) {
+      await expect(recipients.getByText(name, { exact: true })).toHaveCount(1)
+    }
+  },
+)
 
 When("I resolve the user id for {string}", async ({ page }, username: string) => {
   lastResolvedUserId = await findUserIdByUsername(page, username)
@@ -5259,6 +5325,26 @@ Then("the GH1712 announcement controls should match the available recipients", a
   )
 })
 
+// Not ported — new, for admin/userRemoteService.feature. A learner must be refused a page that only the
+// administration screen links to (the iframe page of a service reserved to teachers), and its id comes
+// from the row the scenario just created: remember the href as the administrator sees it, then open it
+// as another user. The value survives across scenarios because the suite runs one file at a time.
+let rememberedLinkHref: string | null = null
+
+When("I remember the link {string} in the row for {string}", async ({ page }, selector: string, rowText: string) => {
+  const row = page.locator("tr").filter({ has: page.getByText(rowText, { exact: true }) })
+  const href = await row.locator(selector).first().getAttribute("href")
+  expect(href, `The row for "${rowText}" must have a link matching ${selector}`).toBeTruthy()
+  rememberedLinkHref = href
+})
+
+Given("I am on the remembered link", async ({ page }) => {
+  if (!rememberedLinkHref) {
+    throw new Error('No link remembered — run "I remember the link ... in the row for ..." first.')
+  }
+  await gotoReliably(page, rememberedLinkHref)
+})
+
 // Not ported — new, for skill.feature. Skill ids are never stable (the platform ships a Root skill,
 // other features create skills, earlier runs leave theirs behind), so the scenarios address a skill
 // by title: this remembers the id of the NEWEST skill with exactly that title (the one the running
@@ -5369,15 +5455,19 @@ Given("I open a native video learning path in {string} mode", async ({ page }, m
   await gotoReliably(page, "/main/course_home/redirect.php?cidReq=TEMP")
   const courseId = /\/course\/(\d+)\/home/.exec(new URL(page.url()).pathname)?.[1]
   expect(courseId).toBeTruthy()
-  await page.locator("a.course-tool__title").filter({ hasText: /^\s*Learning paths\s*$/ }).first().click()
+  await page
+    .locator("a.course-tool__title")
+    .filter({ hasText: /^\s*Learning paths\s*$/ })
+    .first()
+    .click()
   await page.waitForURL(/\/resources\/lp\/\d+/)
   const nodeId = /\/resources\/lp\/(\d+)/.exec(new URL(page.url()).pathname)?.[1]
   expect(nodeId).toBeTruthy()
   const lpId = 999999991
-  const mediaUrl = "/__playwright__/lp-video-resume.mp4"
+  const mediaUrl = "/__playwright__/lp-video-resume.webm"
   const state = { position: 35, active: 101, writes: 0 }
   videoResumeState.set(page, state)
-  const media = fs.readFileSync(path.join(repoRoot, "tests/playwright/fixtures/lp-video-resume.mp4"))
+  const media = fs.readFileSync(path.join(repoRoot, "tests/playwright/fixtures/lp-video-resume.webm"))
   await page.route(`**${mediaUrl}`, async (route) => {
     const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers()["range"] ?? "")
     const start = range ? Number(range[1]) : 0
@@ -5388,7 +5478,7 @@ Given("I open a native video learning path in {string} mode", async ({ page }, m
     }
     await route.fulfill({
       status: range ? 206 : 200,
-      contentType: "video/mp4",
+      contentType: "video/webm",
       headers: {
         "accept-ranges": "bytes",
         "content-length": String(end - start + 1),
@@ -5445,17 +5535,23 @@ Given("I open a native video learning path in {string} mode", async ({ page }, m
 Then("the native video should resume at {int} seconds", async ({ page }, position: number) => {
   const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
   await expect(video).toBeVisible()
-  await expect.poll(async () => video.evaluate((element) => {
-    const media = element as HTMLVideoElement
-    return media.readyState >= 1 ? Math.round(media.currentTime) : -1
-  })).toBe(position)
+  await expect
+    .poll(async () =>
+      video.evaluate((element) => {
+        const media = element as HTMLVideoElement
+        return media.readyState >= 1 ? Math.round(media.currentTime) : -1
+      }),
+    )
+    .toBe(position)
 })
 
 When("I seek the native video to {int} seconds", async ({ page }, position: number) => {
   const video = page.locator("video.lp-runtime-video, video.lp-impress-frame")
   const state = videoResumeState.get(page)!
   const previousWrites = state.writes
-  await video.evaluate((element, seconds) => { (element as HTMLVideoElement).currentTime = seconds }, position)
+  await video.evaluate((element, seconds) => {
+    ;(element as HTMLVideoElement).currentTime = seconds
+  }, position)
   await expect.poll(() => state.writes).toBeGreaterThan(previousWrites)
   await expect.poll(() => state.position).toBe(position)
 })
@@ -5465,13 +5561,302 @@ When("I reload the native video learning path", async ({ page }) => {
 })
 
 When("I navigate {string} in the video learning path", async ({ page }, direction: string) => {
-  const selector = direction === "next"
-    ? "#lp-runtime-navigation-next, .lp-impress-edge--next"
-    : "#lp-runtime-navigation-previous, .lp-impress-edge--previous"
+  const selector =
+    direction === "next"
+      ? "#lp-runtime-navigation-next, .lp-impress-edge--next"
+      : "#lp-runtime-navigation-previous, .lp-impress-edge--previous"
   await page.locator(selector).click()
   if (direction === "next") {
     await expect(page.locator("iframe[title='QA document']")).toBeVisible()
   } else {
     await expect(page.locator("video.lp-runtime-video, video.lp-impress-frame")).toBeVisible()
+  }
+})
+
+// Scratch previews are opt-in and the external project host is not a CI dependency.
+// Override only these two client configuration values for this browser, not the database.
+Given("Scratch previews in this browser have HTML {string} and iframe {string}", async ({ page }, html: string, iframe: string) => {
+  await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
+    const response = await route.fetch()
+    if (!response.ok()) {
+      await route.fulfill({ response })
+      return
+    }
+    const data = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...data,
+        settings: {
+          ...data.settings,
+          "editor.enabled_insertHtml": html,
+          "editor.enable_iframe_inclusion": iframe,
+        },
+      },
+    })
+  })
+  await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
+    await route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+    })
+  })
+})
+
+Then("the Scratch {string} preview should open project {string}", async ({ page }, kind: string, id: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  const frame = preview.locator("iframe")
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toHaveAttribute(
+    "href",
+    `https://scratch.mit.edu/projects/${id}/`,
+  )
+  await expect(frame).toHaveCount(0)
+  await preview.getByRole("button", { name: "Preview Scratch project", exact: true }).click()
+  await expect(frame).toHaveAttribute("src", `https://scratch.mit.edu/projects/${id}/embed`)
+  await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin")
+  await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer")
+  const run = preview.frameLocator("iframe").getByRole("button", { name: "Run project" })
+  await run.click()
+  await expect(preview.frameLocator("iframe").getByRole("button", { name: "Project running" })).toBeVisible()
+  await preview.getByRole("button", { name: "Hide preview", exact: true }).click()
+  await expect(frame).toHaveCount(0)
+})
+
+Then("the Scratch {string} preview should be unavailable", async ({ page }, kind: string) => {
+  const preview = page.locator(`[data-scratch-preview="${kind}"]`)
+  await expect(preview).toBeVisible()
+  await expect(preview.getByRole("link", { name: "Open in Scratch" })).toBeVisible()
+  await expect(preview.getByRole("button", { name: "Preview Scratch project", exact: true })).toHaveCount(0)
+  await expect(preview.locator("iframe")).toHaveCount(0)
+})
+
+// Not ported — new, for pendingAssignments.feature. A feature that changes a platform setting to test it must
+// leave the setting as it found it, and that value differs from box to box (display.show_tabs is a JSON object
+// an administrator edits): remember the field's value before the change, put it back at the end.
+const rememberedFieldValues: Record<string, string> = {}
+
+When("I remember the value of the field {string}", async ({ page }, field: string) => {
+  rememberedFieldValues[field] = await (await resolveField(page, field)).inputValue()
+})
+
+When("I restore the remembered value of the field {string}", async ({ page }, field: string) => {
+  if (!(field in rememberedFieldValues)) {
+    throw new Error(`No value remembered for "${field}" — run "I remember the value of the field ..." first.`)
+  }
+  await fillReliably(await resolveField(page, field), rememberedFieldValues[field])
+})
+
+// Turns on main menu entries (comma-separated keys) in the "Main menu entries" JSON (display.show_tabs),
+// keeping every other entry as it is.
+When("I enable the menu entries {string} in the field {string}", async ({ page }, keys: string, field: string) => {
+  const locator = await resolveField(page, field)
+  const config = JSON.parse((await locator.inputValue()) || "{}")
+  config.menu = config.menu || {}
+  for (const key of keys.split(",").map((k) => k.trim())) {
+    config.menu[key] = true
+  }
+  await fillReliably(locator, JSON.stringify(config))
+})
+
+// #1559: use the existing course fixture, with a deterministic in-browser image response.
+// The fixture is not uploaded to the server and never creates a personal file.
+const imageMap1559State = new WeakMap<Page, { original: string; listUrl?: string; title?: string }>()
+const imageMap1559Image = "iVBORw0KGgoAAAANSUhEUgAAAUAAAACgCAIAAADywSLLAAABa0lEQVR42u3TQQ0AMAgAsTH/ZtCCBYQgghdJK+GSi6x+wE1fAjAwYGDAwGBgwMCAgQEDg4EBAwMGBgMDBgYMDBgYDAwYGDAwYGAwMGBgwMBgYMDAgIEBA4OBAQMDBgYMDAYGDAwYGAwMGBgwMGBgMDBgYMDAYGDAwICBAQODgQEDAwYGDAwGBgwMGBgMDBgYMDBgYDAwYGDAwICBwcCAgQEDg4EBAwMGBgwMBgYMDBgYMDAYGDAwYGAwMGBgwMCAgcHAgIEBA4OBAQMDBgYMDAYGDAwYGDAwGBgwMGBgMDBgYMDAgIHBwICBAQMDBgYDAwYGDAwGBgwMGBgwMBgYMDBgYMDAYGDAwICBwcCAgQEDAwYGAwMGBgwMBgYMDBgYMDAYGDAwYGDAwGBgwMCAgcHAgIEBAwMGBgMDBgYMDBgYDAwYGDAwGBgwMGBgwMBgYMDAgIHBwICBAQMDBgYDAwYGDAwYGAwMGBjYGWNuA6hFo0Y/AAAAAElFTkSuQmCC"
+const imageMap1559Path = "/img/chamilo-image-map-1559-fixture.png"
+const imageMap1559Editor = "item_content"
+
+Given("I remember the original image map setting", async ({ page }) => {
+  await page.goto("/admin/settings/editor")
+  const field = await resolveField(page, "form_enabled_imgmap")
+  imageMap1559State.set(page, { original: await field.inputValue() })
+})
+
+Given("I set image map authoring to {string}", async ({ page }, value: string) => {
+  await page.goto("/admin/settings/editor")
+  const field = await resolveField(page, "form_enabled_imgmap")
+  await field.selectOption({ value })
+  await pressButton(page, "Save settings")
+  await page.waitForLoadState("domcontentloaded")
+  await expect.poll(async () => (await resolveField(page, "form_enabled_imgmap")).inputValue()).toBe(value)
+})
+
+When("I open the image map fixture enrollment for {string} with status {int}", async ({ page }, username: string, status: number) => {
+  const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
+  if (!match || ![1, 5].includes(status)) throw new Error("Invalid image map fixture course context.")
+  await page.goto(`/main/user/subscribe_user.php?keyword=${encodeURIComponent(username)}&type=${status}&cid=${match[1]}`)
+})
+
+async function imageMap1559Html(page: Page) {
+  return page.evaluate((id) => (window as any).tinymce?.get(id)?.getContent() || "", imageMap1559Editor)
+}
+
+async function imageMap1559Ready(page: Page) {
+  await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), imageMap1559Editor)
+}
+
+When("I prepare the image map document {string}", async ({ page }, title: string) => {
+  await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
+  const state = imageMap1559State.get(page)
+  if (!state) throw new Error("The image map setting was not recorded.")
+  state.listUrl = page.url()
+  state.title = title
+  await page.context().route(`**${imageMap1559Path}`, (route) =>
+    route.fulfill({ contentType: "image/png", body: Buffer.from(imageMap1559Image, "base64") }),
+  )
+  const url = new URL(page.url())
+  url.pathname = `${url.pathname.replace(/\/$/, "")}/create`
+  await page.goto(url.toString())
+  await expect(page.locator("#title")).toBeVisible()
+  await page.locator("#title").fill(title)
+  await imageMap1559Ready(page)
+  await page.evaluate(({ id, src }) => {
+    const editor = (window as any).tinymce.get(id)
+    editor.setContent(`<p><img src="${src}" width="320" height="160" alt="Image map fixture" style="max-width:100%;height:auto"></p><p id="map-target">Target</p>`)
+    editor.fire("change")
+  }, { id: imageMap1559Editor, src: imageMap1559Path })
+})
+
+async function openImageMap1559(page: Page) {
+  await imageMap1559Ready(page)
+  await page.waitForFunction((id) => {
+    const editor = (window as any).tinymce?.get(id)
+    const image = editor?.getBody()?.querySelector('img[alt="Image map fixture"]')
+    return Boolean(image?.naturalWidth)
+  }, imageMap1559Editor)
+  await page.evaluate((id) => {
+    const editor = (window as any).tinymce.get(id)
+    editor.focus()
+    editor.selection.select(editor.getBody().querySelector('img[alt="Image map fixture"]'))
+    editor.nodeChanged()
+  }, imageMap1559Editor)
+  const toolbar = page.locator(".tox-tinymce").getByRole("button", { name: "Image map", exact: true })
+  await expect(toolbar).toBeVisible()
+  await toolbar.click()
+  const dialog = page.getByRole("dialog").filter({ hasText: "Image map editor" })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+When("I author three image map areas", async ({ page }) => {
+  const dialog = await openImageMap1559(page)
+  const canvas = dialog.locator("canvas")
+  const box = await canvas.boundingBox()
+  if (!box) throw new Error("The image map preview is missing.")
+  await canvas.click({ position: { x: box.width / 16, y: box.height / 8 } })
+  await canvas.click({ position: { x: box.width * 5 / 16, y: box.height / 2 } })
+  await expect(dialog.getByLabel("Coordinates")).toHaveValue(/^\d+,\d+,\d+,\d+$/)
+  await dialog.getByLabel("Coordinates").fill("20,20,100,80")
+  await dialog.getByLabel("URL", { exact: true }).fill("javascript:alert(1)")
+  await dialog.getByLabel("Alternative text").fill("Rectangle")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  await expect(dialog.getByRole("alert")).toHaveText("Enter a valid URL.")
+  await dialog.getByLabel("URL", { exact: true }).fill("#map-target")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  for (const [shape, coords, label] of [["circle", "160,80,20", "Circle"], ["poly", "200,20,280,20,260,100", "Polygon"]]) {
+    await dialog.getByRole("button", { name: "New area", exact: true }).click()
+    await dialog.getByLabel("Shape").selectOption(shape)
+    await dialog.getByLabel("Coordinates").fill(coords)
+    await dialog.getByLabel("URL", { exact: true }).fill("#map-target")
+    await dialog.getByLabel("Alternative text").fill(label)
+    await dialog.getByRole("button", { name: "Add or update area" }).click()
+  }
+  await dialog.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+})
+
+Then("the image map editor should contain {int} areas", async ({ page }, count: number) => {
+  await imageMap1559Ready(page)
+  await expect.poll(async () => {
+    const html = await imageMap1559Html(page)
+    return (html.match(/<area\b/gi) || []).length
+  }).toBe(count)
+  expect(await imageMap1559Html(page)).toContain("usemap=")
+})
+
+When("I update and remove image map areas", async ({ page }) => {
+  const dialog = await openImageMap1559(page)
+  await dialog.getByLabel("Areas").selectOption("1")
+  await dialog.getByLabel("Alternative text").fill("Updated circle")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  await dialog.getByLabel("Areas").selectOption("2")
+  await dialog.getByRole("button", { name: "Remove area" }).click()
+  await dialog.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(await imageMap1559Html(page)).toContain("Updated circle")
+})
+
+Then("image map authoring is unavailable", async ({ page }) => {
+  await imageMap1559Ready(page)
+  await expect(page.locator(".tox-tinymce").getByRole("button", { name: "Image map", exact: true })).toHaveCount(0)
+})
+
+async function imageMap1559DocumentUrl(page: Page, title: string) {
+  await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
+  const row = page.locator(".p-datatable tbody tr").filter({ hasText: title })
+  const link = row.getByRole("link", { name: title, exact: true })
+  await expect(link).toBeVisible()
+  const href = await link.getAttribute("href")
+  if (!href) throw new Error("Missing saved image map document URL.")
+  const url = new URL(href, page.url())
+  if (url.origin !== new URL(page.url()).origin) throw new Error("Unexpected external document URL.")
+  return url.toString()
+}
+
+Then("the saved image map document {string} should contain {int} areas", async ({ page }, title: string, count: number) => {
+  const response = await page.request.get(await imageMap1559DocumentUrl(page, title))
+  expect(response.ok()).toBeTruthy()
+  const html = await response.text()
+  expect((html.match(/<area\b/gi) || []).length).toBe(count)
+  expect(html).toContain("usemap=")
+  expect(html).toContain("data-chamilo-map-width")
+  expect(html).not.toContain("javascript:alert(1)")
+  if (count === 2) expect(html).toContain("Updated circle")
+})
+
+Then("the learner can click a resized image map in {string}", async ({ page }, title: string) => {
+  const url = await imageMap1559DocumentUrl(page, title)
+  const row = page.locator(".p-datatable tbody tr").filter({ hasText: title })
+  await expect(row.getByTitle("Edit")).toHaveCount(0)
+  const viewer = await page.context().newPage()
+  try {
+    await viewer.goto(url)
+    const image = viewer.locator('img[alt="Image map fixture"]')
+    await expect(image).toBeVisible()
+    await image.evaluate((node: HTMLImageElement) => {
+      node.style.width = "160px"
+      node.style.height = "80px"
+    })
+    await expect(viewer.locator('area[shape="rect"]')).toHaveAttribute("coords", "10,10,50,40")
+    await image.click({ position: { x: 20, y: 20 } })
+    await expect.poll(() => new URL(viewer.url()).hash).toBe("#map-target")
+  } finally {
+    await viewer.close()
+  }
+})
+
+After({ tags: "@image-map-1559" }, async ({ page }) => {
+  const state = imageMap1559State.get(page)
+  if (!state) return
+  await loginAs(page, process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin", process.env.PLAYWRIGHT_ADMIN_PASSWORD || process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin")
+  try {
+    if (state.title && state.listUrl) {
+      await page.goto(state.listUrl)
+      const row = page.locator(".p-datatable tbody tr").filter({ hasText: state.title })
+      await page.locator(".p-datatable").waitFor({ state: "visible" })
+      if (await row.count()) {
+        await row.getByTitle("Delete").click()
+        await page.getByRole("button", { name: "Yes", exact: true }).click()
+        await expect(row).toHaveCount(0)
+      }
+    }
+  } finally {
+    await page.goto("/admin/settings/editor")
+    const field = await resolveField(page, "form_enabled_imgmap")
+    if ((await field.inputValue()) !== state.original) {
+      await field.selectOption({ value: state.original })
+      await pressButton(page, "Save settings")
+    }
+    imageMap1559State.delete(page)
   }
 })

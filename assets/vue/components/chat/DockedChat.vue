@@ -2,11 +2,13 @@
   <Teleport to="body">
     <div
       v-if="canRenderDock"
+      :class="{ 'chd--open': open }"
       class="chd"
     >
       <!-- FAB -->
       <button
         :class="{ 'has-unread': fabHasUnread }"
+        :aria-expanded="open"
         :title="t('Chat')"
         aria-label="Open chat"
         class="chd-fab"
@@ -48,7 +50,10 @@
           </div>
         </header>
 
-        <section class="chd-body">
+        <section
+          :class="{ 'chd-body--conversation': !!activePeer }"
+          class="chd-body"
+        >
           <!-- Contacts -->
           <aside class="chd-sidebar">
             <div class="chd-sidebar__head">
@@ -138,6 +143,14 @@
           <!-- Conversation -->
           <main class="chd-chat">
             <div class="chd-chat__head">
+              <button
+                v-if="activePeer"
+                class="chd-btn chd-btn--ghost chd-back"
+                type="button"
+                @click="backToContacts"
+              >
+                {{ t("Contacts") }}
+              </button>
               <div class="chd-peer">
                 <template v-if="activePeer">
                   <img
@@ -2442,6 +2455,13 @@ function resetAiThreadCache() {
   lastIdByPeer.set(AI_PEER_ID, 0)
 }
 
+function backToContacts() {
+  clearTimeout(ackDebounceTimer)
+  activePeer.value = null
+  // Do not carry an unsent message into a different conversation.
+  draft.value = ""
+}
+
 async function openConversation(peer) {
   const pid = Number(peer.id)
 
@@ -3408,7 +3428,6 @@ async function toggleDock(v) {
   if (v === open.value) return
   if (v && !canRenderDock.value) return
 
-  const wasOpen = open.value
   open.value = v
 
   if (v) {
@@ -3459,13 +3478,9 @@ async function toggleDock(v) {
       // ignore
     }
 
-    if (!wasOpen) {
-      if (AUTO_OPEN_LAST_PEER) {
-        const last = Number(localStorage.getItem(LAST_PEER_KEY) || 0)
-        if (last > 0 && !activePeer.value) openConversation({ id: last, name: "User" })
-      } else {
-        activePeer.value = null
-      }
+    if (AUTO_OPEN_LAST_PEER && open.value && !activePeer.value) {
+      const last = Number(localStorage.getItem(LAST_PEER_KEY) || 0)
+      if (last > 0) openConversation({ id: last, name: "User" })
     }
   } else {
     activePeer.value = null

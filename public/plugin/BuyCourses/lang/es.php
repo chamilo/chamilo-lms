@@ -884,3 +884,5 @@ $strings['PublicPlansCard'] = 'Tarjeta';
 $strings['PublicFreePlanTeachersOnly'] = 'Solo los docentes y administradores pueden crear cursos. Esta oferta no concede permisos adicionales.';
 $strings['PublicFreePlanLimitReached'] = 'Has alcanzado el límite de cursos estándar. Selecciona un servicio contratado válido para crear otro curso.';
 $strings['PublicFreePlanUnavailable'] = 'No se pudo verificar la disponibilidad de creación de cursos. Inténtalo más tarde.';
+
+$strings['MessageSelectionInvalid'] = 'La selección ya no es válida. Selecciona hasta 100 ventas de compradores activos de este portal e inténtalo de nuevo.';

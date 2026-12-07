@@ -159,6 +159,13 @@ class AiController extends AbstractController
             return new JsonResponse(['documents' => []], 404);
         }
 
+        // The list exposes the course documents, so only for a course the teacher can edit.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['documents' => []], 403);
+        }
+
         $documents = [];
         $seen = [];
         $qb = $this->em->createQueryBuilder();
@@ -1837,7 +1844,8 @@ class AiController extends AbstractController
 
         /** @var TrackEExercise|null $trackExercise */
         $trackExercise = $this->em->getRepository(TrackEExercise::class)->find($exeId);
-        if (null === $trackExercise) {
+        // The edit right was checked on $course only, so the attempt must belong to it.
+        if (null === $trackExercise || $trackExercise->getCourse()->getId() !== $course->getId()) {
             return $this->json(['error' => 'Exercise attempt not found'], 404);
         }
 
@@ -3258,6 +3266,13 @@ class AiController extends AbstractController
         $course = $this->em->getRepository(Course::class)->find($cid);
         if (null === $course) {
             return new JsonResponse(['success' => false, 'text' => 'Course not found.'], 404);
+        }
+
+        // Same object-level check as the analysis endpoint: the message carries the course title.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
         }
 
         $user = $this->getUser();

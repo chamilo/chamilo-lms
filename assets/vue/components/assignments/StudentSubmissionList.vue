@@ -270,7 +270,7 @@ async function loadData() {
     })
     submissions.value = response["hydra:member"]
     totalRecords.value = response["hydra:totalItems"]
-    emit("update:submissionCount", totalRecords.value)
+    emit("update:submissionCount", response.submissionCount ?? totalRecords.value)
   } catch (error) {
     notification.showErrorNotification(error)
   } finally {

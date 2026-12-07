@@ -15,10 +15,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
+use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -74,6 +77,8 @@ class ResourceNodeVoter extends Voter
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
         private readonly CourseStudentAccessChecker $studentAccessChecker,
         private readonly ResourceAccessResolver $resourceAccessResolver,
+        private readonly ForumReplyVisibility $forumReplyVisibility,
+        private readonly CourseToolAccessPolicy $toolAccessPolicy,
     ) {}
 
     public static function getReaderMask(): int
@@ -119,6 +124,28 @@ class ResourceNodeVoter extends Voter
         $resourceNode = $subject;
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
+        $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
+
+        if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
+        // Do not let the generic resource routes expose answers hidden by the forum setting.
+        // Run before the public-file shortcuts, and keep every existing ACL check afterwards.
+        if (\in_array($attribute, [self::VIEW, self::EXPORT], true)
+            && !$isAdmin
+            && !$this->forumReplyVisibility->canReadNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)
+        ) {
+            return false;
+        }
+
+        if (\in_array($attribute, [self::EDIT, self::DELETE, self::CREATE], true)
+            && !$isAdmin
+            && !$this->forumReplyVisibility->canMutateQuestionAnswerNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)
+        ) {
+            return false;
+        }
+
         // Illustrations are always visible, nothing to check. Changing them follows the rules below.
         if (self::VIEW === $attribute && 'illustrations' === $resourceTypeName) {
             return true;
@@ -130,13 +157,19 @@ class ResourceNodeVoter extends Voter
         }
 
         // Checking admin role.
-        if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
+        if ($isAdmin) {
             return true;
         }
 
         if ($token->getUser() instanceof User
             && $this->isSuspendedCourseResource($resourceNode, $token->getUser())
         ) {
+            return false;
+        }
+
+        // A teacher-only comment (and its attached file) is out of reach of everyone but the
+        // teachers, tutors and coaches of its submission, whatever the links below would grant.
+        if ('student_publications_comments' === $resourceTypeName && !$this->canSeeStudentPublicationComment($resourceNode, $token)) {
             return false;
         }
 
@@ -251,6 +284,11 @@ class ResourceNodeVoter extends Voter
             // the submission belongs to. Neither is good enough to hand over somebody
             // else's work, so membership of the submission's own course is required.
             if (self::VIEW === $attribute) {
+                $submission = $this->findStudentSubmission($resourceNode, $resourceTypeTitle);
+                if (null !== $submission) {
+                    return $this->canViewOthersSubmission($submission, $user);
+                }
+
                 return $this->resourceAccessResolver->belongsToResourceCourse($resourceNode, $user);
             }
 
@@ -342,6 +380,11 @@ class ResourceNodeVoter extends Voter
         $link = null;
 
         foreach ($links as $link) {
+            // A link to a class only records a subscription: it never grants access by itself.
+            if (null !== $link->getUserGroup()) {
+                continue;
+            }
+
             // Check if resource was sent to the current user.
             $linkUser = $link->getUser();
             if ($linkUser instanceof UserInterface
@@ -853,6 +896,77 @@ class ResourceNodeVoter extends Voter
             }
 
             if (null === $link->getSession()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function canSeeStudentPublicationComment(ResourceNode $resourceNode, TokenInterface $token): bool
+    {
+        $comment = $this->entityManager
+            ->getRepository(CStudentPublicationComment::class)
+            ->findOneBy(['resourceNode' => $resourceNode])
+        ;
+
+        if (!$comment instanceof CStudentPublicationComment || !$comment->isTeacherOnly()) {
+            return true;
+        }
+
+        $user = $token->getUser();
+
+        return StudentPublicationCommentVisibilityHelper::canSeeComment($comment, $user instanceof User ? $user : null);
+    }
+
+    /**
+     * The learner submission a student publication node, its correction or its comment belongs
+     * to; null for an assignment.
+     */
+    private function findStudentSubmission(ResourceNode $resourceNode, string $resourceTypeTitle): ?CStudentPublication
+    {
+        $publicationRepo = $this->entityManager->getRepository(CStudentPublication::class);
+        $publication = match ($resourceTypeTitle) {
+            'student_publications' => $publicationRepo->findOneBy(['resourceNode' => $resourceNode]),
+            'student_publications_corrections' => null !== $resourceNode->getParent()
+                ? $publicationRepo->findOneBy(['resourceNode' => $resourceNode->getParent()])
+                : null,
+            'student_publications_comments' => $this->entityManager
+                ->getRepository(CStudentPublicationComment::class)
+                ->findOneBy(['resourceNode' => $resourceNode])
+                ?->getPublication(),
+            default => null,
+        };
+
+        if ($publication instanceof CStudentPublication && 'file' === $publication->getFiletype()) {
+            return $publication;
+        }
+
+        return null;
+    }
+
+    /**
+     * Someone else's submission is for the people who correct it. Another learner only reads it
+     * when its course shows new submissions to everybody (show_score 0) and it was accepted and
+     * published, as getFile() in work.lib.php does.
+     */
+    private function canViewOthersSubmission(CStudentPublication $submission, User $user): bool
+    {
+        if (StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user)) {
+            return true;
+        }
+
+        if (true !== $submission->getAccepted()) {
+            return false;
+        }
+
+        foreach ($submission->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            $course = $link->getCourse();
+            if ($course instanceof Course
+                && 0 === (int) $course->getShowScore()
+                && $link->isPublished()
+                && $this->resourceAccessResolver->belongsToLink($link, $user)
+            ) {
                 return true;
             }
         }

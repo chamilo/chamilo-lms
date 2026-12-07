@@ -11,10 +11,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Mcp\Dto\ResourceFileInput;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentBatchUpload;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentFileUploadValidator;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
-use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use DateTime;
@@ -38,9 +38,9 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         TranslatorInterface $translator,
         Security $security,
         CidReqHelper $cidReqHelper,
-        SettingsManager $settingsManager,
         AssignmentHtmlSubmission $htmlSubmission,
         AssignmentFileUploadValidator $uploadValidator,
+        AssignmentBatchUpload $batchUpload,
         MobileAssignmentSubmissionAccess $submissionAccess,
     ): CStudentPublication {
         $cid = (int) $request->query->get('cid', '0');
@@ -84,27 +84,10 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         }
 
         $managedUser = $em->getReference(User::class, $context['user']->getId());
-        if ('true' === $settingsManager->getSetting('work.allow_only_one_student_publication_per_user')) {
-            $existingCount = (int) $em->createQueryBuilder()
-                ->select('COUNT(sp.iid)')
-                ->from(CStudentPublication::class, 'sp')
-                ->where('sp.publicationParent = :parent')
-                ->andWhere("sp.filetype = 'file'")
-                ->andWhere('sp.user = :user')
-                ->setParameter('parent', $assignment->getIid())
-                ->setParameter('user', $managedUser->getId())
-                ->getQuery()
-                ->getSingleScalarResult()
-            ;
-            if ($existingCount > 0) {
-                throw new AccessDeniedHttpException('You have already submitted a document for this assignment.');
-            }
-        }
-
         $prepared = null;
         $uploadedFile = null;
         if ('html' === $request->request->get('submissionFormat')) {
-            if ($request->files->has('uploadFile')) {
+            if ($request->files->has('uploadFile') || $request->files->has('uploadFiles')) {
                 throw new UnprocessableEntityHttpException('Online HTML submissions cannot include a binary upload.');
             }
             if (!\in_array($assignment->getAllowTextAssignment(), [0, 1], true)) {
@@ -119,11 +102,23 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
             if (!\in_array($assignment->getAllowTextAssignment(), [0, 2], true)) {
                 throw new UnprocessableEntityHttpException('File submissions are not enabled for this assignment.');
             }
-            $uploadedFile = $request->files->get('uploadFile');
-            if (!$uploadedFile instanceof UploadedFile) {
-                throw new UnprocessableEntityHttpException('A submission file is required.');
+            $files = $request->files->all();
+            if (isset($files['uploadFiles'])) {
+                if (isset($files['uploadFile']) || !$assignment->getAssignment()?->getAllowMultipleFiles()) {
+                    throw new UnprocessableEntityHttpException('Multiple files are not enabled for this assignment.');
+                }
+                $uploadedFile = $batchUpload->create(
+                    $files['uploadFiles'],
+                    $request->request->getInt('uploadCount'),
+                    $assignment->getExtensions(),
+                );
+            } else {
+                $uploadedFile = $files['uploadFile'] ?? null;
+                if (!$uploadedFile instanceof UploadedFile) {
+                    throw new UnprocessableEntityHttpException('A submission file is required.');
+                }
+                $uploadValidator->validate($uploadedFile, $assignment->getExtensions());
             }
-            $uploadValidator->validate($uploadedFile);
         }
 
         $resourceLinkList = $this->buildResourceLinkListFromContext($cidReqHelper, []);

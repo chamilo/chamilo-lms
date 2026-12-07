@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -41,6 +42,7 @@ class CourseVoter extends Voter
         private readonly TranslatorInterface $translator,
         private readonly SettingsManager $settingsManager,
         private readonly CourseStudentAccessChecker $studentAccessChecker,
+        private readonly CourseFromRequestHelper $courseFromRequestHelper,
         RequestStack $requestStack,
         EntityManagerInterface $entityManager,
     ) {
@@ -78,7 +80,10 @@ class CourseVoter extends Voter
         $course = $subject;
         $request = $this->requestStack->getCurrentRequest();
 
-        $sessionId = $request?->query?->get('sid');
+        // Read like CidReqListener does: the SCORM content route carries the session in its path
+        // (/learning-path/scorm/{cid}/{sid}/...), and a learner enrolled only through the session
+        // was refused the course when only the query string was read.
+        $sessionId = null !== $request ? $this->courseFromRequestHelper->getSessionId($request) : null;
         $session = null;
 
         if (!empty($sessionId)) {

@@ -66,10 +66,23 @@
           </h1>
           <div
             v-if="description"
-            class="exercise-runtime-html text-sm text-gray-700"
-            dir="auto"
-            v-html="displayTranslatedHtml(description)"
-          />
+            class="exercise-description"
+          >
+            <!-- Folded as the legacy page did, so a long description does not push the questions down -->
+            <BaseButton
+              :aria-expanded="isDescriptionVisible ? 'true' : 'false'"
+              :icon="isDescriptionVisible ? 'fold' : 'unfold'"
+              :label="t('Description')"
+              type="primary-text"
+              @click="isDescriptionVisible = !isDescriptionVisible"
+            />
+            <div
+              v-show="isDescriptionVisible"
+              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              dir="auto"
+              v-html="displayTranslatedHtml(description)"
+            />
+          </div>
         </div>
 
         <div class="flex flex-wrap gap-2 text-xs">
@@ -409,8 +422,9 @@
         >
           <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div class="space-y-1">
-              <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                {{ questionNumberLabel(question, index) }} · {{ t(question.typeLabel) }}
+              <div class="exercise-question-label text-xs font-semibold uppercase tracking-wide text-gray-500">
+                {{ questionNumberLabel(question, index)
+                }}<template v-if="!settings.hideQuestionType"> · {{ t(question.typeLabel) }}</template>
               </div>
               <h2
                 v-if="!settings.hideQuestionTitle && (!isReadingQuestion(question) || isReadingComplete(question))"
@@ -423,6 +437,11 @@
                 class="exercise-runtime-html text-sm text-gray-700"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.description)"
+              />
+              <ScratchProjectPreview
+                v-if="scratchExampleUrls[question.id]"
+                :url="scratchExampleUrls[question.id]"
+                example
               />
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -650,6 +669,14 @@
                 :segments="question.fillBlanks.segments"
               />
             </div>
+
+            <ExerciseWordSelection
+              v-else-if="question.selectWords && isMatchingQuestion(question)"
+              v-model="answers[question.id].matching"
+              :words="question.matching.prompts.map((prompt) => ({ id: prompt.id, text: decodeHtml(prompt.answer) }))"
+              :groups="question.matching.options.filter((option) => !option.neutral).map((option) => ({ id: option.id, label: decodeHtml(option.answer) }))"
+              :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
+            />
 
             <div
               v-else-if="isMatchingDraggableQuestion(question)"
@@ -932,10 +959,20 @@
               v-else-if="isOpenQuestion(question)"
               class="space-y-2"
             >
+              <p
+                v-if="scratchExampleUrls[question.id]"
+                class="text-sm text-gray-700"
+              >
+                {{ t("Share your project on Scratch and paste its public project URL as your answer.") }}
+              </p>
               <textarea
                 v-model="answers[question.id].text"
                 class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
                 :name="`question_${question.id}_text`"
+              />
+              <ScratchProjectPreview
+                v-if="scratchExampleUrls[question.id]"
+                :url="answers[question.id].text"
               />
             </div>
 
@@ -1984,7 +2021,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -1993,8 +2030,12 @@ import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import AudioRecorder from "../../components/AudioRecorder.vue"
+import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
 import ExerciseFillBlanksRuntime from "./components/ExerciseFillBlanksRuntime.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import exerciseService from "../../services/exerciseService"
+import { markInlineTextImages } from "../../utils/inlineTextImages"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
@@ -2007,6 +2048,7 @@ const isRecordingHelpVisible = ref(false)
 const errorMessage = ref("")
 const title = ref("")
 const description = ref("")
+const isDescriptionVisible = ref(false)
 const settings = ref({})
 const questions = ref([])
 const legacyUrls = ref({})
@@ -2142,6 +2184,13 @@ const visibleQuestions = computed(() => {
   return question ? [question] : []
 })
 
+const scratchExampleUrls = computed(() =>
+  Object.fromEntries(
+    visibleQuestions.value
+      .filter(isOpenQuestion)
+      .map((question) => [question.id, findScratchExampleUrl(displayTranslatedHtml(question.description))]),
+  ),
+)
 const visibleQuestionTotal = computed(() => answerableQuestions.value.length)
 const isVisibleReadingInProgress = computed(() =>
   visibleQuestions.value.some((question) => isReadingQuestion(question) && !isReadingComplete(question)),
@@ -5693,6 +5742,10 @@ onBeforeUnmount(() => {
 
 onMounted(loadRuntime)
 
+// After every render rather than from the watchers above: a question can appear without any of them
+// changing, e.g. when the attempt starts on a test made of structural pages
+onUpdated(() => markInlineTextImages(".exercise-runtime-html img"))
+
 watch(
   () => [
     route.params.exerciseId,
@@ -5738,6 +5791,12 @@ watch(
 
 .exercise-runtime-html :deep(img[data-exercise-runtime-zoom="1"]) {
   cursor: zoom-in;
+}
+
+.exercise-runtime-html :deep(img[data-inline-text-image]) {
+  display: inline;
+  margin: 0;
+  vertical-align: middle;
 }
 
 .exercise-runtime-html :deep(.glossary-term) {

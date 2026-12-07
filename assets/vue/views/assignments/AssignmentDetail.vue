@@ -107,6 +107,8 @@
             only-icon
             size="small"
             type="tertiary-alternative"
+            :is-loading="exportPdfBusy"
+            data-testid="assignment-export-pdf"
             @click="exportPdf"
           />
           <BaseButton
@@ -152,6 +154,14 @@
       >
         {{ t("You can no longer submit. The deadline has passed.") }}
       </div>
+
+      <p
+        v-if="forceStudentView && maxSubmissions > 0 && studentSubmissionCount !== null"
+        class="text-gray-600"
+      >
+        {{ t("Submissions used: {0} of {1}", [studentSubmissionCount, maxSubmissions]) }}
+        <span v-if="!canSubmitMore">{{ t("You have reached the maximum number of submissions.") }}</span>
+      </p>
 
       <h2 class="text-2xl font-bold">{{ assignment.title }}</h2>
 
@@ -205,6 +215,24 @@
       </div>
     </div>
   </div>
+
+  <BaseDialogConfirmCancel
+    v-model:is-visible="exportPdfDialogVisible"
+    :title="t('Export to PDF')"
+    :confirm-label="t('Export to PDF')"
+    :cancel-label="t('Cancel')"
+    confirm-icon="file-pdf"
+    @confirm-clicked="confirmExportPdf"
+    @cancel-clicked="cancelExportPdf"
+  >
+    <BaseCheckbox
+      id="assignment-export-include-teacher-only"
+      v-model="includeTeacherOnlyComments"
+      name="includeTeacherOnlyComments"
+      :label="t('Include teacher-only comments')"
+      data-testid="assignment-export-include-teacher-only"
+    />
+  </BaseDialogConfirmCancel>
 </template>
 <script setup>
 import { ref, computed, onMounted, watch } from "vue"
@@ -216,6 +244,8 @@ import { usePlatformConfig } from "../../store/platformConfig"
 import cStudentPublicationService from "../../services/cstudentpublication"
 import { useNotification } from "../../composables/notification"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import StudentSubmissionList from "../../components/assignments/StudentSubmissionList.vue"
 import TeacherSubmissionGroupList from "../../components/assignments/TeacherSubmissionGroupList.vue"
@@ -274,15 +304,25 @@ function switchSubmissionView(view) {
   submissionView.value = view
   saveAssignmentView(submissionViewStorageKey.value, view)
 }
-const studentSubmissionCount = ref(0)
+const studentSubmissionCount = ref(null)
 // null until loaded: the toggle stays hidden rather than showing a wrong state.
 const following = ref(null)
 const followBusy = ref(false)
+const exportPdfBusy = ref(false)
+const exportPdfDialogVisible = ref(false)
+const includeTeacherOnlyComments = ref(false)
 
 const oneSubmissionPerUser = computed(
   () => platformConfigStore.getSetting("work.allow_only_one_student_publication_per_user") === "true",
 )
-const canSubmitMore = computed(() => !oneSubmissionPerUser.value || studentSubmissionCount.value === 0)
+const maxSubmissions = computed(() =>
+  oneSubmissionPerUser.value ? 1 : Number(assignment.value?.assignment?.maxSubmissions ?? 0),
+)
+const canSubmitMore = computed(
+  () =>
+    maxSubmissions.value === 0 ||
+    (studentSubmissionCount.value !== null && studentSubmissionCount.value < maxSubmissions.value),
+)
 function buildCidParams() {
   return {
     cid,
@@ -296,10 +336,8 @@ function fromApiLocal(str) {
   const s = String(str).includes("T") ? String(str) : String(str).replace(" ", "T")
   return new Date(s)
 }
-const expiresOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.expiresOn))
 const endsOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.endsOn))
 const isAfterEndDate = computed(() => (endsOnDate.value ? new Date() > endsOnDate.value : false))
-const isAfterDeadline = isAfterEndDate
 
 const allowTextFlag = computed(
   () => assignment.value?.allowTextAssignment === 0 || assignment.value?.allowTextAssignment === 1,
@@ -365,23 +403,6 @@ function goToSubmit(flags) {
     },
   })
 }
-function uploadMyAssignment(flags) {
-  router.push({
-    name: "AssignmentSubmit",
-    params: {
-      id: assignmentId,
-      node: route.params.node,
-    },
-    query: {
-      ...route.query,
-      cid,
-      sid,
-      gid,
-      allowText: flags.text ? "1" : "0",
-      allowFile: flags.file ? "1" : "0",
-    },
-  })
-}
 
 function addDocument() {
   if (!isTeacherUI.value) return
@@ -405,19 +426,51 @@ function showUnsubmittedUsers() {
   router.push({ name: "AssignmentMissing", params: { id: assignmentId }, query: { cid, sid, gid } })
 }
 async function exportPdf() {
-  if (!isTeacherUI.value) return
+  if (!isTeacherUI.value || exportPdfBusy.value || exportPdfDialogVisible.value) return
+  exportPdfBusy.value = true
+  includeTeacherOnlyComments.value = false
   try {
-    const data = await cStudentPublicationService.exportAssignmentPdf(assignmentId, cid, sid, gid)
-    const url = window.URL.createObjectURL(new Blob([data], { type: "application/pdf" }))
-    const link = document.createElement("a")
-    link.href = url
-    link.setAttribute("download", `assignment_${assignmentId}.pdf`)
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    const options = await cStudentPublicationService.getAssignmentPdfExportOptions(assignmentId, cid, sid, gid)
+    if (options.hasTeacherOnlyComments) {
+      exportPdfDialogVisible.value = true
+      return
+    }
+    await downloadAssignmentPdf(false)
   } catch {
     notification.showErrorNotification(t("Failed to export PDF"))
+  } finally {
+    exportPdfBusy.value = false
   }
+}
+
+async function confirmExportPdf() {
+  exportPdfDialogVisible.value = false
+  if (exportPdfBusy.value) return
+  exportPdfBusy.value = true
+  try {
+    await downloadAssignmentPdf(includeTeacherOnlyComments.value)
+  } catch {
+    notification.showErrorNotification(t("Failed to export PDF"))
+  } finally {
+    exportPdfBusy.value = false
+    includeTeacherOnlyComments.value = false
+  }
+}
+
+function cancelExportPdf() {
+  exportPdfDialogVisible.value = false
+  includeTeacherOnlyComments.value = false
+}
+
+async function downloadAssignmentPdf(includePrivate) {
+  const data = await cStudentPublicationService.exportAssignmentPdf(assignmentId, cid, sid, gid, includePrivate)
+  const url = window.URL.createObjectURL(new Blob([data], { type: "application/pdf" }))
+  const link = document.createElement("a")
+  link.href = url
+  link.setAttribute("download", `assignment_${assignmentId}.pdf`)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
 }
 async function downloadAssignments() {
   if (!isTeacherUI.value) return

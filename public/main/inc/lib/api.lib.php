@@ -31,6 +31,7 @@ use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -1918,7 +1919,7 @@ function api_get_course_int_id(?string $code = null): int
         $row = Database::select(
             'id',
             Database::get_main_table(TABLE_MAIN_COURSE),
-            ['where' => ['code = ?' => [$code]]],
+            ['where' => ['code = ? AND deleted_at IS NULL' => [$code]]],
             'first'
         );
 
@@ -6222,7 +6223,8 @@ function api_resource_is_locked_by_gradebook($item_id, $link_type, $course_code 
         }
 
         $resourceClass = match ((int) $link_type) {
-            LINK_EXERCISE, LINK_HOTPOTATOES => CQuiz::class,
+            LINK_EXERCISE => CQuiz::class,
+            LINK_HOTPOTATOES => CDocument::class,
             LINK_STUDENTPUBLICATION => CStudentPublication::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,

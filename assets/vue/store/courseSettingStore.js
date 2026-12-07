@@ -1,14 +1,17 @@
 import { defineStore } from "pinia"
 import platformConfigService from "../services/platformConfigService"
 import { ref } from "vue"
+import { courseContextKey } from "../utils/lpExerciseEmbedding"
 
 export const useCourseSettings = defineStore("courseSettings", () => {
   const isLoading = ref(false)
   const settings = ref({})
   const settingsByCategory = ref({})
+  let loadedContextKey = ""
 
   async function loadCourseSettings(courseId, sessionId = null) {
     isLoading.value = true
+    loadedContextKey = ""
 
     try {
       const params = { cid: courseId }
@@ -20,6 +23,7 @@ export const useCourseSettings = defineStore("courseSettings", () => {
 
       settings.value = data.settings || {}
       settingsByCategory.value = data.settings_by_category || {}
+      loadedContextKey = courseContextKey(courseId, sessionId)
     } catch (e) {
       console.error("Error loading course settings:", e)
       settings.value = {}
@@ -30,8 +34,36 @@ export const useCourseSettings = defineStore("courseSettings", () => {
   }
 
   function resetCourseSettings() {
+    loadedContextKey = ""
     settings.value = {}
     settingsByCategory.value = {}
+  }
+
+  function getLoadedLpExerciseSettings(cid, sid) {
+    if (isLoading.value || loadedContextKey !== courseContextKey(cid, sid) || !Object.keys(settings.value).length) {
+      return null
+    }
+
+    return { settings: settings.value, settingsByCategory: settingsByCategory.value }
+  }
+
+  function restoreLpExerciseSettings(snapshot, cid, sid) {
+    if (
+      !snapshot?.settings ||
+      typeof snapshot.settings !== "object" ||
+      Array.isArray(snapshot.settings) ||
+      !Object.keys(snapshot.settings).length ||
+      !snapshot.settingsByCategory ||
+      typeof snapshot.settingsByCategory !== "object" ||
+      Array.isArray(snapshot.settingsByCategory)
+    ) {
+      return false
+    }
+
+    settings.value = snapshot.settings
+    settingsByCategory.value = snapshot.settingsByCategory
+    loadedContextKey = courseContextKey(cid, sid)
+    return true
   }
 
   function setSetting(variable, value, category = null) {
@@ -89,6 +121,8 @@ export const useCourseSettings = defineStore("courseSettings", () => {
     settingsByCategory,
     loadCourseSettings,
     resetCourseSettings,
+    getLoadedLpExerciseSettings,
+    restoreLpExerciseSettings,
     setSetting,
     getSetting,
     isSettingEnabled,

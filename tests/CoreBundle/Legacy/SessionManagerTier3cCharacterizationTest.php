@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
@@ -234,16 +235,16 @@ final class SessionManagerTier3cCharacterizationTest extends KernelTestCase
         // A teacher of the course is not a learner of the report.
         $this->sessionCourseUser($session->getId(), $course, $this->createUser('sm3c_opt_coach'), 2);
 
-        $all = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['order' => 'username DESC']);
+        $all = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['order' => ['username', 'DESC']]);
         $this->assertSame(array_reverse($names), array_column($all, 'username'));
 
-        $page = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['order' => 'username ASC', 'limit' => '1 , 1']);
+        $page = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['order' => ['username', 'ASC'], 'limit' => [1, 1]]);
         $this->assertSame(['sm3c_opt_b'], array_column($page, 'username'));
 
-        $searched = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['where' => " 1 = 1 AND (  (u.username LIKE '%opt_c%') ) "]);
+        $searched = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['search_filter' => new GridFilter('u.username', 'cn', 'opt_c')]);
         $this->assertSame(['sm3c_opt_c'], array_column($searched, 'username'), 'the bare fragment of a grid search, with a percent sign');
 
-        $filtered = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['where' => "AND u.username = 'sm3c_opt_c'"]);
+        $filtered = SessionManager::get_session_progress($session->getId(), $course->getId(), '', '', ['filters' => [new GridFilter('username', 'eq', 'sm3c_opt_c')]]);
         $this->assertSame(['sm3c_opt_c'], array_column($filtered, 'username'));
     }
 
@@ -305,7 +306,7 @@ final class SessionManagerTier3cCharacterizationTest extends KernelTestCase
             '',
             '',
             '',
-            ['order' => 'logindate ASC']
+            ['order' => ['logindate', 'ASC']]
         );
 
         $this->assertSame(['2026-03-02 10:00:00', '2026-03-05 09:00:00'], array_column($rows, 'logindate'));
@@ -380,12 +381,12 @@ final class SessionManagerTier3cCharacterizationTest extends KernelTestCase
             '',
             '',
             '',
-            ['order' => 'logindate DESC', 'limit' => '0 , 10']
+            ['order' => ['logindate', 'DESC'], 'limit' => [0, 10]]
         );
 
         $this->assertSame(['2026-03-05 10:00:00', '2026-03-02 10:00:00'], array_column($rows, 'logindate'));
 
-        $byUnknown = SessionManager::get_user_data_access_tracking_overview($session->getId(), $course->getId(), 0, '', '', '', ['order' => 'ip; DROP TABLE user']);
+        $byUnknown = SessionManager::get_user_data_access_tracking_overview($session->getId(), $course->getId(), 0, '', '', '', ['order' => ['ip; DROP TABLE user', 'ASC']]);
         $this->assertCount(2, $byUnknown, 'an unknown sort field falls back to the login date instead of reaching the SQL');
 
         $searched = SessionManager::get_user_data_access_tracking_overview(
@@ -395,10 +396,10 @@ final class SessionManagerTier3cCharacterizationTest extends KernelTestCase
             '',
             '',
             '',
-            ['where' => " 1 = 1 AND (  (u.username LIKE '%ovs_stu%') ) "]
+            ['search_filter' => new GridFilter('u.username', 'cn', 'ovs_stu')]
         );
         $this->assertCount(2, $searched, 'the bare fragment of a grid search');
-        $none = SessionManager::get_user_data_access_tracking_overview($session->getId(), $course->getId(), 0, '', '', '', ['where' => "AND u.username = 'nobody'"]);
+        $none = SessionManager::get_user_data_access_tracking_overview($session->getId(), $course->getId(), 0, '', '', '', ['filters' => [new GridFilter('username', 'eq', 'nobody')]]);
         $this->assertSame([], $none);
     }
 

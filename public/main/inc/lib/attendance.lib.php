@@ -342,7 +342,7 @@ class Attendance
         foreach ($attendances as $attendance) {
             $row = [];
             $id = $attendance->getIid();
-            $title = $attendance->getTitle();
+            $title = htmlspecialchars((string) $attendance->getTitle(), ENT_QUOTES);
             $active = $attendance->getActive();
             $session_star = '';
             /*if ($session_id == $attendance[6]) {
@@ -2568,7 +2568,14 @@ class Attendance
     public function getCalendarSheet($edit, CAttendance $attendance, $student_id)
     {
         $attendanceId = $attendance->getIid();
-        $content = '';
+        $backUrl = 'index.php?'.api_get_cidreq().'&action=attendance_list';
+        if (null !== $student_id && (int) $student_id > 0) {
+            $backUrl .= '&student_id='.(int) $student_id;
+        }
+        $content = Display::toolbarAction('toolbar-attendance-back', [
+            '<a href="'.htmlspecialchars($backUrl, ENT_QUOTES).'">'.
+            Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Go back')).'</a>',
+        ]);
         $groupId = (int) ($_REQUEST['group_id'] ?? 0);
         $filter_type = 'today';
         if (!empty($_REQUEST['filter'])) {

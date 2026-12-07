@@ -297,8 +297,14 @@ use Symfony\Component\Validator\Constraints as Assert;
             ],
             processor: ForumPostProcessor::class,
         ),
-        new Get(security: "is_granted('VIEW', object.resourceNode)"),
+        new Get(
+            security: "is_granted('VIEW', object.resourceNode)",
+            provider: ForumPostActionProvider::class,
+            normalizationContext: ['groups' => ['forum_post:read', 'resource_node:read'], 'enable_max_depth' => true],
+        ),
         new GetCollection(
+            forceEager: false,
+            normalizationContext: ['groups' => ['forum_post:read', 'resource_node:read'], 'enable_max_depth' => true],
             openapi: new Operation(
                 parameters: [
                     new Parameter(

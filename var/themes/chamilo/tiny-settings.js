@@ -695,6 +695,11 @@
       localExternalPlugins.translatehtml = editorBaseUrl + "/tinymce_plugins/translatehtml/plugin.js?v=buycourses_chamilo_iso_span_20260703_3"
     }
 
+    if (pluginNames.has("mapping")) {
+      const editorBaseUrl = String(merged.base_url || base.base_url || BASE_URL_TINYMCE).replace(/\/$/, "")
+      localExternalPlugins.mapping = editorBaseUrl + "/tinymce_plugins/mapping/plugin.js?v=1559_3"
+    }
+
     merged.external_plugins = Object.assign({}, base.external_plugins || {}, localExternalPlugins)
 
     if (TOOLBAR_POLICY === "base" && base.toolbar) {
@@ -733,6 +738,20 @@
       merged.extended_valid_elements,
       "span[lang|class|style],div[lang|class|style]",
     )
+
+    // Existing maps must survive editing even when the authoring setting is off.
+    merged.extended_valid_elements = appendExtendedValidElements(
+      merged.extended_valid_elements,
+      "map[id|name|accesskey|class|dir|lang|style|tabindex|title|role|contenteditable|contextmenu|draggable|dropzone|hidden|spellcheck|translate|xml\\:lang|data-chamilo-map-width|data-chamilo-map-height]",
+    )
+    // Vue supplies its own img rule, which would otherwise override the native usemap attribute.
+    // Leave TinyMCE's full native img schema untouched in legacy editors without an override.
+    if (parseExtendedValidElementEntries(merged.extended_valid_elements).some((entry) => entry.tag === "img")) {
+      merged.extended_valid_elements = appendExtendedValidElements(merged.extended_valid_elements, "img[usemap]")
+    }
+    if (pluginNames.has("mapping")) {
+      merged.toolbar = appendToolbarCommand(merged.toolbar, "mapping")
+    }
 
     if (pluginNames.has("translatehtml")) {
       merged.toolbar = appendToolbarCommand(merged.toolbar || localConfig.toolbar || base.toolbar || "", "translatehtml")
@@ -775,7 +794,19 @@
       }
     }
 
+    // The global init wrapper merges this config again. Preserve the actual
+    // editor flags so the next pass does not silently revert to default policies.
     merged = applyChamiloEditorPolicies(merged, features)
+    merged.chamiloEditorFeatures = features
+
+    if (
+      toBool(localConfig.chamiloVueEditor) &&
+      toBool(localConfig.chamiloGeogebra) &&
+      toBool(features.enabledInsertHtml) &&
+      toBool(features.enableIframeInclusion)
+    ) {
+      merged.toolbar = appendToolbarCommand(merged.toolbar, "chamiloGeogebra")
+    }
 
     return merged
   }

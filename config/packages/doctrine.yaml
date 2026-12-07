@@ -26,6 +26,8 @@ doctrine:
         charset: utf8mb4
         options:
             1002: "SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))"
+            # PDO::MYSQL_ATTR_MULTI_STATEMENTS: one statement per query, so an SQL injection cannot stack writes.
+            1013: false
         default_table_options:
             charset: utf8mb4
             collate: utf8mb4_unicode_ci
@@ -103,6 +105,10 @@ doctrine:
         filters:
             softdeleteable:
                 class: Gedmo\SoftDeleteable\Filter\SoftDeleteableFilter
+                enabled: true
+            # Hides deleted courses (course.deleted_at set) from ORM queries; see DeletedCourseFilter.
+            deleted_course:
+                class: Chamilo\CoreBundle\Doctrine\Filter\DeletedCourseFilter
                 enabled: true
 
 when@test:

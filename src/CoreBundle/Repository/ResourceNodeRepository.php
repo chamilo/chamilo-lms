@@ -70,7 +70,7 @@ class ResourceNodeRepository extends MaterializedPathRepository
     public function getResourceNodeFileContent(ResourceNode $resourceNode, ?ResourceFile $resourceFile = null): string
     {
         try {
-            $resourceFile ??= $resourceNode->getResourceFiles()->first();
+            $resourceFile ??= $resourceNode->getFirstResourceFile();
 
             if ($resourceFile) {
                 $fileName = $this->getFilename($resourceFile);
@@ -107,7 +107,7 @@ class ResourceNodeRepository extends MaterializedPathRepository
     public function getResourceFileUrl(?ResourceNode $resourceNode, array $extraParams = [], ?int $referenceType = null, ?ResourceFile $resourceFile = null): string
     {
         try {
-            $file = $resourceFile ?? $resourceNode?->getResourceFiles()->first();
+            $file = $resourceFile ?? $resourceNode?->getFirstResourceFile();
 
             if ($file) {
                 $params = [

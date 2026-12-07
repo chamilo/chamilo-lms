@@ -19,7 +19,6 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use Chamilo\CoreBundle\Controller\Api\DislikeSocialPostController;
 use Chamilo\CoreBundle\Controller\Api\LikeSocialPostController;
-use Chamilo\CoreBundle\Controller\Api\SocialPostAttachmentsController;
 use Chamilo\CoreBundle\Filter\SocialWallFilter;
 use Chamilo\CoreBundle\Repository\SocialPostRepository;
 use Chamilo\CoreBundle\State\SocialPostStateProvider;
@@ -57,12 +56,6 @@ use Symfony\Component\Validator\Constraints as Assert;
             normalizationContext: ['groups' => ['social_post_feedback']],
             denormalizationContext: ['groups' => []],
             security: "is_granted('ROLE_USER')"
-        ),
-        new Get(
-            uriTemplate: '/social_posts/{id}/attachments',
-            controller: SocialPostAttachmentsController::class,
-            normalizationContext: ['groups' => ['attachment:read']],
-            security: "is_granted('VIEW', object)",
         ),
         new GetCollection(
             paginationItemsPerPage: 30,

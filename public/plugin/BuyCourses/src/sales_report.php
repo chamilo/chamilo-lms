@@ -13,7 +13,10 @@ use Chamilo\CoreBundle\Framework\Container;
 $cidReset = true;
 
 require_once '../config.php';
+
 require_once __DIR__.'/admin_token.lib.php';
+
+require_once __DIR__.'/sales_message.lib.php';
 
 api_protect_admin_script();
 
@@ -25,7 +28,7 @@ $commissionsEnable = 'true' === $plugin->get('commissions_enable');
 $includeServices = 'true' === $plugin->get('include_services');
 $invoicingEnable = 'true' === $plugin->get('invoicing_enable');
 
-if ($orderId = $httpRequest->query->getInt('order')) {
+if (!buycoursesIsSalesMessageRequest($httpRequest) && ($orderId = $httpRequest->query->getInt('order'))) {
     // Completing a sale grants the product without any payment: never from a bare link (CSRF).
     buycoursesRequireAdminToken(api_get_self());
 
@@ -212,6 +215,8 @@ if (0 !== $selectedProductType || '' !== $selectedProductName) {
     ));
 }
 
+buycoursesHandleSalesMessageSelection($httpRequest, $sales);
+
 foreach ($sales as &$sale) {
     $sale['product_type'] = $productTypes[$sale['product_type']] ?? $sale['product_type'];
     $sale['payment_type'] = $paymentTypes[$sale['payment_type']] ?? $sale['payment_type'];
@@ -250,6 +255,7 @@ $templateName = $plugin->get_lang('SalesReport');
 $template = new Template($templateName);
 
 $template->assign('page_title', $templateName);
+$template->assign('admin_token', buycoursesAdminToken());
 $template->assign('plugin_title', $plugin->get_lang('plugin_title'));
 $template->assign('back_url', $backUrl);
 

@@ -191,6 +191,7 @@ security:
         - { path: '^/oauth/authorize$', roles: ROLE_USER, methods: [POST] }
         - { path: ^/scim/v2, roles: PUBLIC_ACCESS }
         - { path: '^/mail/open/[a-f0-9]{64}\.gif$', roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: '^/s/[a-f0-9]{32}$', roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
         - { path: ^/login/token/check, roles: PUBLIC_ACCESS }
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: '^/connect/cas(?:/check)?$', roles: PUBLIC_ACCESS, methods: [GET] }

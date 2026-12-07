@@ -79,6 +79,7 @@ final readonly class CourseSettingsManager
         'glossary_terms_generator' => 'Enable glossary terms generator',
         'video_generator' => 'Enable video generator',
         'course_analyser' => 'Enable course analyser',
+        'student_success_self_service' => 'Allow learners to request their own Student Success analysis',
     ];
     private const array COURSE_SETTING_CATEGORIES = [
         'show_course_in_user_language' => '',
@@ -130,6 +131,7 @@ final readonly class CourseSettingsManager
         'glossary_terms_generator' => 'ai_helpers',
         'video_generator' => 'ai_helpers',
         'course_analyser' => 'ai_helpers',
+        'student_success_self_service' => 'ai_helpers',
     ];
 
     /**
@@ -1093,6 +1095,10 @@ final readonly class CourseSettingsManager
      */
     private function validateMainValues(array $values, Course $course, array $permissions): void
     {
+        if ('true' === ($values['student_success_self_service'] ?? 'false')
+            && 'true' !== ($values['course_analyser'] ?? $this->getCourseSettingValue($course, 'course_analyser', 'false'))) {
+            throw new BadRequestHttpException('Enable the course analyser before learner self-service analysis.');
+        }
         if ('' === (string) $values['title']) {
             throw new BadRequestHttpException('The course title is required.');
         }

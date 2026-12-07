@@ -204,26 +204,15 @@ class Answer
         }
 
         if ('rand()' === strtolower(trim((string) $field))) {
-            // TODO(db-neutral): ORDER BY rand() has no DQL equivalent
-            $TBL_ANSWER = Database::get_course_table(TABLE_QUIZ_ANSWER);
-            $sql = "SELECT
-                        answer,
-                        correct,
-                        comment,
-                        ponderation,
-                        position,
-                        hotspot_coordinates,
-                        hotspot_type,
-                        iid
-                    FROM $TBL_ANSWER
-                    WHERE
-                        question_id='".$questionId."'
-                    ORDER BY rand() ";
-            $result = Database::query($sql);
-            $objects = [];
-            while ($object = Database::fetch_object($result)) {
-                $objects[] = $object;
-            }
+            // The answers are shuffled in PHP: ORDER BY rand() has no DQL equivalent.
+            $rows = $this->answerRowsQueryBuilder()
+                ->where('IDENTITY(a.question) = :questionId')
+                ->orderBy('a.iid', 'ASC')
+                ->setParameter('questionId', $questionId)
+                ->getQuery()
+                ->getArrayResult();
+            shuffle($rows);
+            $objects = array_map(static fn (array $row): stdClass => (object) $row, $rows);
         } else {
             // Only these columns can be used to order the answers: anything else falls back to the position.
             $orderFields = [

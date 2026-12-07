@@ -342,6 +342,10 @@ final class ForumProcessor implements ProcessorInterface
             throw new BadRequestHttpException('Start date must be before the end date.');
         }
 
+        // Keep the existing mode when older clients omit the new property.
+        $questionAnswer = $this->getBoolean($payload, 'questionAnswer', $forum->isQuestionAnswer());
+        $forum->setQuestionAnswer($questionAnswer);
+
         $forum
             ->setTitle($this->getRequiredText($payload, 'title', 255))
             ->setForumComment($this->getOptionalText($payload, 'comment'))
@@ -349,7 +353,7 @@ final class ForumProcessor implements ProcessorInterface
             ->setAllowEdit($this->getBooleanAsInt($payload, 'studentsCanEdit'))
             ->setApprovalDirectPost((string) $this->getBooleanAsInt($payload, 'requiresApproval'))
             ->setAllowAttachments($this->getBooleanAsInt($payload, 'allowAttachments', 1))
-            ->setAllowNewThreads($this->getBooleanAsInt($payload, 'allowNewThreads', 1))
+            ->setAllowNewThreads($questionAnswer ? 0 : $this->getBooleanAsInt($payload, 'allowNewThreads', 1))
             ->setDefaultView($this->getDefaultView($payload, $forum, $isCreate))
             ->setForumOfGroup((string) $this->getOptionalInt($payload, 'groupForum'))
             ->setForumGroupPublicPrivate($this->getGroupVisibility($payload, $forum))

@@ -1423,6 +1423,8 @@ class CourseBuilder
 
             if ($assignment instanceof CStudentPublicationAssignment) {
                 $params['enable_qualification'] = (bool) ($assignment->getEnableQualification() ?? false);
+                $params['allow_multiple_files'] = $assignment->getAllowMultipleFiles();
+                $params['max_submissions'] = $assignment->getMaxSubmissions();
 
                 $expiresOn = $assignment->getExpiresOn();
                 $endsOn = $assignment->getEndsOn();
@@ -2505,6 +2507,7 @@ class CourseBuilder
                 'save_correct_answers' => (int) ($quiz->getSaveCorrectAnswers() ?? 0),
                 'propagate_neg' => (int) $quiz->getPropagateNeg(),
                 'hide_question_title' => (bool) $quiz->isHideQuestionTitle(),
+                'hide_question_type' => (bool) $quiz->isHideQuestionType(),
                 'hide_question_number' => (int) $quiz->getHideQuestionNumber(),
                 'question_selection_type' => (int) ($quiz->getQuestionSelectionType() ?? 0),
                 'access_condition' => (string) ($quiz->getAccessCondition() ?? ''),
@@ -3124,6 +3127,7 @@ class CourseBuilder
                 'forum_category' => (int) ($f->getForumCategory()?->getIid() ?? 0),
                 'allow_anonymous' => (int) ($f->getAllowAnonymous() ?? 0),
                 'allow_edit' => (int) ($f->getAllowEdit() ?? 0),
+                'question_answer' => $f->isQuestionAnswer(),
                 'approval_direct_post' => (string) ($f->getApprovalDirectPost() ?? '0'),
                 'allow_attachments' => (int) ($f->getAllowAttachments() ?? 1),
                 'allow_new_threads' => (int) ($f->getAllowNewThreads() ?? 1),

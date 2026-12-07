@@ -315,8 +315,9 @@ function search_users($needle, $type)
                             $officialCode.$user['lastname'].' '.$user['firstname'].' ('.$user['username'].')';
                     }
 
-                    $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session(\''.$user['id']
-                        .'\',\''.$person_name.' '.'\')">'.$person_name.' </a><br />';
+                    $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session(\''.(int) $user['id']
+                        .'\','.htmlspecialchars(json_encode($person_name.' '), ENT_QUOTES, 'UTF-8').')">'
+                        .htmlspecialchars($person_name, ENT_QUOTES, 'UTF-8').' </a><br />';
                 } else {
                     $return .= '...<br />';
                 }
@@ -335,7 +336,7 @@ function search_users($needle, $type)
                     $officialCode = !empty($user['official_code']) ? $user['official_code'].' - ' : '? - ';
                     $person_name = $officialCode.$user['lastname'].' '.$user['firstname'].' ('.$user['username'].')';
                 }
-                $return .= '<option value="'.$user['id'].'">'.$person_name.' </option>';
+                $return .= '<option value="'.$user['id'].'">'.htmlspecialchars($person_name, ENT_QUOTES, 'UTF-8').' </option>';
             }
             $return .= '</select>';
             $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
@@ -872,7 +873,7 @@ echo Display::page_header($tool_name.' ('.$session_info['name'].') - '.$courseIn
                                         : '? - ';
                                     $personName = $officialCode.$enreg['ln'].' '.$enreg['fn'].' ('.$enreg['un'].')';
                                 }
-                                echo $personName; ?>
+                                echo htmlspecialchars($personName, ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                             <?php
                         } ?>
@@ -950,7 +951,7 @@ echo Display::page_header($tool_name.' ('.$session_info['name'].') - '.$courseIn
                             $personName =
                                 $officialCode.$enreg['lastname'].' '.$enreg['firstname'].' ('.$enreg['username'].')';
                         }
-                        echo $personName; ?>
+                        echo htmlspecialchars($personName, ENT_QUOTES, 'UTF-8'); ?>
                     </option>
                     <?php
                 }

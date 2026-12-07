@@ -114,17 +114,14 @@ Feature: Test attempts inside a learning path
     And I wait for the page to be loaded
     And I follow "Learning paths"
     And I wait for the page content to settle
+    And I record embedded exercise startup requests
     And I follow "Quiz learning path"
-    When I open the current learning path item in the page
-    And I start the exercise
-    And I wait for the page content to settle
-    Then I should see "Describe the learning path"
-    And I fill in the open answer with "Answer given inside the learning path"
-    And I press "Finish test"
-    And I wait for the page content to settle
-    # Inside a learning path, finishing lands straight on the attempt result, without the
-    # "Exercise completed" banner shown outside one.
-    Then I should see "This answer is pending teacher correction."
+    Then the embedded exercise should start with a single recorded item view and session check
+    When I start the exercise inside the learning path frame
+    And I answer "Describe the learning path" with "Answer given inside the learning path" inside the frame
+    And I finish the exercise inside the learning path frame
+    # Finishing lands on the attempt result, inside the same frame.
+    Then the learning path frame should show "This answer is pending teacher correction."
 
   Scenario: The learner finds the attempt and its correction when coming back to the test
     Given I am a student

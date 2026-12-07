@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Settings;
 
 use Chamilo\CoreBundle\Form\Type\YesNoType;
 use Chamilo\CoreBundle\Security\RememberMeLifetime;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Transformer\ArrayToIdentifierTransformer;
 use Sylius\Bundle\SettingsBundle\Schema\AbstractSettingsBuilder;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -56,9 +57,12 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             'access_to_personal_file_for_all' => 'false',
             'password_rotation_days' => '0',
             '2fa_enable' => 'false',
+            '2fa_force_roles' => '',
             'proxy_settings' => '',
             'login_max_attempt_before_blocking_account' => '0',
             'force_renew_password_at_first_login' => 'false',
+            'force_password_change_after_admin_reset' => 'false',
+            'temporary_password_ttl_hours' => '0',
             'hide_breadcrumb_if_not_allowed' => 'false',
             'file_integrity_check_notify_admins' => '',
             'oauth_server_enabled' => 'false',
@@ -128,9 +132,14 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             ->add('access_to_personal_file_for_all', YesNoType::class)
             ->add('password_rotation_days', TextType::class)
             ->add('2fa_enable', YesNoType::class)
+            ->add('2fa_force_roles', TextareaType::class, ['required' => false, 'constraints' => [new Json()]])
             ->add('proxy_settings', TextareaType::class)
             ->add('login_max_attempt_before_blocking_account', TextType::class)
             ->add('force_renew_password_at_first_login', YesNoType::class)
+            ->add('force_password_change_after_admin_reset', YesNoType::class)
+            ->add('temporary_password_ttl_hours', IntegerType::class, [
+                'constraints' => [new Range(min: 0, max: TemporaryPasswordPolicy::MAX_TTL_HOURS)],
+            ])
             ->add('hide_breadcrumb_if_not_allowed', YesNoType::class)
             ->add('file_integrity_check_notify_admins', TextareaType::class)
             ->add('oauth_server_enabled', YesNoType::class)

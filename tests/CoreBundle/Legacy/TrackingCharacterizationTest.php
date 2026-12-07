@@ -606,12 +606,10 @@ final class TrackingCharacterizationTest extends AbstractApiTest
         $cid = $this->course->getId();
         $uid = $this->alice->getId();
 
-        // FROM_UNIXTIME renders in the MySQL session time zone: derive that zone's offset from the server.
+        // The Unix time is rendered in UTC (it used to follow the time zone of the MySQL session through
+        // FROM_UNIXTIME, which made the date depend on the server configuration).
         $ts = 1000000000;
-        $offset = (int) $this->conn->fetchOne(
-            'SELECT TIMESTAMPDIFF(SECOND, ?, FROM_UNIXTIME(?))',
-            ['1970-01-01 00:00:00', $ts]
-        ) - $ts;
+        $offset = 0;
         $this->assertSame(
             gmdate('Y-m-d H:i:s', $ts + $offset),
             Tracking::getCourseLpFinalizationDate($uid, $cid, $sid, false)

@@ -28,6 +28,11 @@ if (isset($_GET['editQuestion'])) {
 }
 
 if (is_object($objQuestion)) {
+    if (MATCHING === (int) $objQuestion->type && \Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion::MARKER === $objQuestion->extra) {
+        echo Display::return_message(get_lang('Edit this word selection question using the modern exercise editor.'), 'warning');
+
+        return;
+    }
     // FORM CREATION
     $form = new FormValidator('question_admin_form', 'post', $action);
     $form->addHidden('exerciseId', (int)$exerciseId);

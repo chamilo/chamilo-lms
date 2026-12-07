@@ -297,6 +297,7 @@ class LpAiHelper
         $lpItemRepo = Container::getLpItemRepository();
         $parent = $lpItemRepo->getRootItem($lpId);
         $lpItemsIds = [];
+        $chapterItemIds = [];
         $order = 1;
 
         require_once api_get_path(SYS_CODE_PATH).'exercise/export/aiken/aiken_import.inc.php';
@@ -323,6 +324,7 @@ class LpAiHelper
                 );
 
                 if (!empty($lpItemId)) {
+                    $chapterItemIds[$index] = (int) $lpItemId;
                     $lpItemsIds[$order] = ['item_id' => $lpItemId, 'item_type' => TOOL_DOCUMENT];
                     $previousId = (int) $lpItemId;
                     $order++;
@@ -391,7 +393,7 @@ class LpAiHelper
             }
         }
 
-        return ['success' => true, 'lp_id' => $lpId];
+        return ['success' => true, 'lp_id' => $lpId, 'chapter_item_ids' => $chapterItemIds];
     }
 
     private function getAiDisclosureHelper(): ?AiDisclosureHelper

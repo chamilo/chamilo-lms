@@ -635,7 +635,7 @@ final class GradebookCategoryCharacterizationTest extends KernelTestCase
     public function testEvaluationLoadWithAUserSelectsTheEvaluationsOfTheCoursesTheUserTeaches(): void
     {
         // gradebook_evaluation has no user_id column any more: the old creator filter is replaced by "the
-        // courses the user teaches" (see GradebookUtils::taughtCoursesCondition). It used to throw.
+        // courses the user teaches" (see GradebookUtils::applyTaughtCourses). It used to throw.
         $cat = $this->cat();
         $inCourse1 = $this->evaluation($cat, ['title' => 'gc_taught', 'c_id' => 1]);
         $inCourse2 = $this->evaluation($cat, ['title' => 'gc_not_taught', 'c_id' => 2]);

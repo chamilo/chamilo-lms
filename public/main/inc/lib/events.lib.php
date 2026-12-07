@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpIvInteraction;
@@ -2242,24 +2243,30 @@ class Event
 
         // Get the current latest course connection register. We need that
         // record to re-use the data and create a new record.
-        // TODO(db-neutral): UNIX_TIMESTAMP() difference of two datetime columns (no DQL equivalent registered)
-        $sql = "SELECT course_access_id
-                FROM $courseTrackingTable
-                WHERE
-                    user_id = $userId AND
-                    c_id = $courseId  AND
-                    session_id  = $sessionId AND
-                    counter = 0 AND
-                    (UNIX_TIMESTAMP(logout_course_date) - UNIX_TIMESTAMP(login_course_date)) = '$virtualTime'
-                ORDER BY login_course_date DESC LIMIT 0,1";
-        $result = Database::query($sql);
+        $connection = $em->getConnection();
+        $dialect = ReportSqlDialect::fromConnection($connection);
+        $courseAccessId = $connection->createQueryBuilder()
+            ->select('course_access_id')
+            ->from($courseTrackingTable)
+            ->where('user_id = :userId')
+            ->andWhere('c_id = :courseId')
+            ->andWhere('session_id = :sessionId')
+            ->andWhere('counter = 0')
+            ->andWhere($dialect->secondsBetween('login_course_date', 'logout_course_date').' = :virtualTime')
+            ->orderBy('login_course_date', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('virtualTime', $virtualTime)
+            ->executeQuery()
+            ->fetchOne()
+        ;
 
         // Ignore if we didn't find any course connection record in the last
         // hour. In this case it wouldn't be right to add a "fake" time record.
-        if (Database::num_rows($result) > 0) {
+        if (false !== $courseAccessId) {
             // Found the latest connection
-            $row = Database::fetch_row($result);
-            $courseAccessId = $row[0];
             $em->createQueryBuilder()
                 ->delete(TrackECourseAccess::class, 'a')
                 ->where('a.courseAccessId = :id')
@@ -2269,17 +2276,19 @@ class Event
             ;
             $removed = true;
         }
-        // TODO(db-neutral): UNIX_TIMESTAMP() difference of two datetime columns (no DQL equivalent registered)
-        $sql = "SELECT login_id
-                FROM $platformTrackingTable
-                WHERE
-                    login_user_id = $userId AND
-                    (UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date)) = '$virtualTime'
-                ORDER BY login_date DESC LIMIT 0,1";
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            $row = Database::fetch_row($result);
-            $loginAccessId = $row[0];
+        $loginAccessId = $connection->createQueryBuilder()
+            ->select('login_id')
+            ->from($platformTrackingTable)
+            ->where('login_user_id = :userId')
+            ->andWhere($dialect->secondsBetween('login_date', 'logout_date').' = :virtualTime')
+            ->orderBy('login_date', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->setParameter('virtualTime', $virtualTime)
+            ->executeQuery()
+            ->fetchOne()
+        ;
+        if (false !== $loginAccessId) {
             $em->createQueryBuilder()
                 ->delete(TrackELogin::class, 'l')
                 ->where('l.loginId = :id')

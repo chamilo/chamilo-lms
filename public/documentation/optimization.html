@@ -77,11 +77,21 @@ framework:
   so for now it's a very mild optimization, but as new versions come out, we plan to use it more heavily.<br>
 
   APCu is normally enabled by default when you install it in your PHP setup, so there's nothing else to do.<br>
-  You can check if APCu is enabled by running <code>php -i | grep apcu</code><br>
-  <br>
+  You can check if APCu is enabled by running <br><pre>php -i | grep apcu</pre>Seeing <code>apcu</code>appear means it is available.<br><br>
+  APCu's configuration on a Debian/Ubuntu with PHP8.3-8.5 will typically reside in something like
+  <code>/etc/php/{php-version}/{sapi}/conf.d/20-apcu.ini</code> and is limited to just the basic
+  extension loading line: <code>extension=apcu.so</code>.
+  <br>If you want to make sure it is enabled and
+  has some memory assigned (the default is 32M), we suggest you change it to the following:<br>
+  <pre>
+extension=apcu.so
+apc.enabled=1
+apc.shm_size=64M</pre>
+  Then restart your PHP process.<br>
+  You can find more about APCu's <a href="https://php.net/manual/en/apcu.configuration.php">runtime configuration here</a>.<br><br>
   Once APCu is enabled, you can benefit from it directly by editing the <em>config/packages/cache.yaml</em> file and following the instructions in the file.<br>
 
-  <h2>PHP-FPM and MPM_EVENT</h2>
+  <h2>PHP-FPM and MPM_EVENT</h2>"
   This is more complex to setup and requires some knowledge of the PHP internals, but it is possible to use PHP-FPM with the MPM_EVENT mode to improve performance.<br>
   PHP-FPM gives you more control and flexibility, together with a possibility to be moe efficient as it works as a separate process from Apache (unlike modPHP which is the default for PHP + Apache).<br>
   MPM_EVENT is another process management mode that is more efficient than the default MM_PREFORK mode used when installed with modPHP.<br></br>

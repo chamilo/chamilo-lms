@@ -30,6 +30,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Filter\CidFilter;
 use Chamilo\CoreBundle\Filter\ParentNullFilter;
 use Chamilo\CoreBundle\Filter\SidFilter;
+use Chamilo\CoreBundle\State\AssignmentSubmissionUploadProcessor;
 use Chamilo\CoreBundle\State\CStudentPublicationDeleteProcessor;
 use Chamilo\CoreBundle\State\CStudentPublicationPostStateProcessor;
 use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
@@ -94,7 +95,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             controller: CreateStudentPublicationFileAction::class,
             security: "is_granted('ROLE_STUDENT') or is_granted('ROLE_STUDENT_BOSS')",
             validationContext: ['groups' => ['Default', 'c_student_publication:write']],
-            deserialize: false
+            deserialize: false,
+            processor: AssignmentSubmissionUploadProcessor::class
         ),
     ],
     normalizationContext: [
@@ -186,8 +188,13 @@ class CStudentPublication extends AbstractResource implements ResourceInterface,
      * @var Collection<int, CStudentPublicationComment>
      */
     #[ORM\OneToMany(mappedBy: 'publication', targetEntity: CStudentPublicationComment::class)]
-    #[Groups(['student_publication:read'])]
     protected Collection $comments;
+
+    /**
+     * Not persisted. Serialized submissions leave out teacher-only comments unless the caller,
+     * after checking the reader is one of the submission's teachers, turns this on.
+     */
+    private bool $teacherOnlyCommentsExposed = false;
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'children')]
     #[ORM\JoinColumn(name: 'parent_id', referencedColumnName: 'iid')]
@@ -602,6 +609,33 @@ class CStudentPublication extends AbstractResource implements ResourceInterface,
     public function getComments(): Collection
     {
         return $this->comments;
+    }
+
+    /**
+     * The comments as serialized with the submission: teacher-only ones are dropped unless
+     * exposeTeacherOnlyComments() was called for a reader allowed to see them.
+     *
+     * @return list<CStudentPublicationComment>
+     */
+    #[Groups(['student_publication:read'])]
+    #[SerializedName('comments')]
+    public function getSerializedComments(): array
+    {
+        $comments = [];
+        foreach ($this->comments as $comment) {
+            if ($this->teacherOnlyCommentsExposed || !$comment->isTeacherOnly()) {
+                $comments[] = $comment;
+            }
+        }
+
+        return $comments;
+    }
+
+    public function exposeTeacherOnlyComments(bool $exposed = true): self
+    {
+        $this->teacherOnlyCommentsExposed = $exposed;
+
+        return $this;
     }
 
     public function setComments(Collection $comments): self

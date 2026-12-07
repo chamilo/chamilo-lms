@@ -21,6 +21,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Notification;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * @implements ProcessorInterface<Message, Message|void>
@@ -42,6 +43,14 @@ final readonly class MessageProcessor implements ProcessorInterface
     {
         if ($operation instanceof DeleteOperationInterface) {
             return $this->removeProcessor->process($data, $operation, $uriVariables, $context);
+        }
+
+        // Only a file just uploaded for this message (not bound to any node yet) can be attached;
+        // otherwise the file of another resource would move into the attachment.
+        foreach ($data->getAttachments() as $attachment) {
+            if (null !== $attachment->getResourceFileToAttach()->getResourceNode()) {
+                throw new AccessDeniedHttpException();
+            }
         }
 
         /** @var Message $message */

@@ -69,6 +69,17 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminLearnerCoachUsage",
+      path: "ai/student-success-usage",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Learner analysis usage",
+        breadcrumbParents: sectionCrumbs("tracking"),
+      },
+      component: () => import("../views/studentSuccess/LearnerCoachUsageView.vue"),
+    },
+    {
       name: "AdminAntivirusScans",
       path: "antivirus-scans",
       meta: {
@@ -302,6 +313,12 @@ export default {
       path: "system-update",
       meta: { breadcrumbParents: sectionCrumbs("settings"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "System update" },
       component: () => import("../views/admin/SystemUpdate.vue"),
+    },
+    {
+      name: "AdminSessionScheduledAnnouncements",
+      path: "session-scheduled-announcements/:sessionId(\\d+)",
+      meta: { breadcrumbParents: [...sectionCrumbs("sessions"), { label: "Session list", route: { name: "AdminSessionList" } }], requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Scheduled announcements" },
+      component: () => import("../views/admin/SessionScheduledAnnouncements.vue"),
     },
     {
       name: "AdminSessionList",

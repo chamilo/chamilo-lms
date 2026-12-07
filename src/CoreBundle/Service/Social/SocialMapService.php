@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Repository\AccessUrlRelPluginRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 
@@ -47,7 +48,7 @@ final readonly class SocialMapService
             ->innerJoin('relation.plugin', 'plugin')
             ->andWhere('LOWER(plugin.title) = :title AND plugin.installed = true AND relation.active = true AND relation.url = :portal')
             ->setParameter('title', 'googlemaps')
-            ->setParameter('portal', $portal)
+            ->setParameter('portal', $portal->getId(), Types::INTEGER)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -126,7 +127,7 @@ final readonly class SocialMapService
             ->innerJoin('u.portals', 'membership')
             ->andWhere('membership.url = :portal AND u.active = :active AND u.status NOT IN (:excludedStatuses)')
             ->andWhere('v.field IN (:fields) AND v.fieldValue IS NOT NULL')
-            ->setParameter('portal', $portal)
+            ->setParameter('portal', $portal->getId(), Types::INTEGER)
             ->setParameter('active', User::ACTIVE)
             ->setParameter('excludedStatuses', [User::ANONYMOUS, User::ROLE_FALLBACK])
             ->setParameter('fields', array_keys($fields))

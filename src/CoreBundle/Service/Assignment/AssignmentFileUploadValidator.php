@@ -10,10 +10,21 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use ZipArchive;
 
+use const PREG_SPLIT_NO_EMPTY;
+
 final class AssignmentFileUploadValidator
 {
-    public function validate(UploadedFile $file): void
+    public function validate(UploadedFile $file, ?string $extensions = null): void
     {
+        if (!$file->isValid()) {
+            throw new UnprocessableEntityHttpException('The file upload failed.');
+        }
+        $allowed = preg_split('/\s+/', strtolower(trim((string) $extensions)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $extension = strtolower($file->getClientOriginalExtension());
+        if ([] !== $allowed && !\in_array($extension, $allowed, true)) {
+            throw new UnprocessableEntityHttpException('File type not allowed.');
+        }
+
         if (($file->getSize() ?? 0) <= 0) {
             throw new UnprocessableEntityHttpException('The selected file is empty.');
         }

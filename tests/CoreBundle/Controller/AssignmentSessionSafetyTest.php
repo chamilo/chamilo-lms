@@ -10,12 +10,14 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use ZipArchive;
 
 final class AssignmentSessionSafetyTest extends AbstractApiTest
 {
@@ -257,6 +259,120 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         self::assertSame($ctx['firstCopy']->getIid(), $submission->getPublicationParent()->getIid());
         self::assertSame($ctx['firstCopy']->getResourceNode()->getId(), $submission->getResourceNode()->getParent()->getId());
         self::assertSame($ctx['first']->getId(), $submission->getFirstResourceLink()->getSession()->getId());
+    }
+
+    public function testBatchUploadCreatesOneSubmissionAndEnforcesLimitAcrossWebAndMobile(): void
+    {
+        $ctx = $this->createScenario('batch_'.bin2hex(random_bytes(3)));
+        $assignment = $ctx['firstCopy'];
+        $assignmentId = $assignment->getIid();
+        $courseId = $ctx['course']->getId();
+        $sessionId = $ctx['first']->getId();
+        $studentId = $ctx['student']->getId();
+        $assignment->getAssignment()->setAllowMultipleFiles(true)->setMaxSubmissions(1);
+        $assignment->setExtensions('txt');
+        $this->getEntityManager()->flush();
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
+        $url = '/api/c_student_publications/upload?cid='.$courseId.'&sid='.$sessionId;
+        $paths = [];
+
+        try {
+            foreach (['First answer', 'Second answer'] as $contents) {
+                $path = tempnam(sys_get_temp_dir(), 'assignment-batch-');
+                self::assertIsString($path);
+                file_put_contents($path, $contents);
+                $paths[] = $path;
+            }
+            $parameters = [
+                'title' => 'Batch answer',
+                'filetype' => 'file',
+                'parentId' => (string) $assignmentId,
+                'uploadCount' => '2',
+            ];
+            // The entire batch must fail if just one original extension is disallowed.
+            $client->request('POST', $url, [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => [
+                    'parameters' => $parameters,
+                    'files' => ['uploadFiles' => [
+                        new UploadedFile($paths[0], 'first.txt', 'text/plain', null, true),
+                        new UploadedFile($paths[1], 'second.pdf', 'application/pdf', null, true),
+                    ]],
+                ],
+            ]);
+            self::assertResponseStatusCodeSame(422);
+            $response = $client->request('POST', $url, [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => [
+                    'parameters' => $parameters,
+                    'files' => ['uploadFiles' => [
+                        new UploadedFile($paths[0], 'answer.txt', 'text/plain', null, true),
+                        new UploadedFile($paths[1], 'answer.txt', 'text/plain', null, true),
+                    ]],
+                ],
+            ]);
+            self::assertResponseStatusCodeSame(201);
+            $submissionId = (int) $response->toArray()['iid'];
+            $em = $this->getEntityManager();
+            $em->clear();
+            $submission = $em->find(CStudentPublication::class, $submissionId);
+            self::assertInstanceOf(CStudentPublication::class, $submission);
+            self::assertSame($assignmentId, $submission->getPublicationParent()->getIid());
+            self::assertSame($studentId, $submission->getUser()->getId());
+            $file = $submission->getResourceNode()->getFirstResourceFile();
+            self::assertNotNull($file);
+            self::assertStringEndsWith('.zip', $file->getOriginalName());
+            $repo = self::getContainer()->get(ResourceNodeRepository::class);
+            $archive = tempnam(sys_get_temp_dir(), 'assignment-batch-result-');
+            self::assertIsString($archive);
+            $paths[] = $archive;
+            file_put_contents($archive, $repo->getFileSystem()->read($repo->getFilename($file)));
+            $zip = new ZipArchive();
+            self::assertTrue($zip->open($archive));
+
+            try {
+                self::assertSame(2, $zip->numFiles);
+                self::assertSame('First answer', $zip->getFromName('1_answer.txt'));
+                self::assertSame('Second answer', $zip->getFromName('2_answer.txt'));
+            } finally {
+                $zip->close();
+            }
+            // A different endpoint cannot bypass the same per-assignment limit.
+            $response = $client->request('POST', '/api/mobile_assignment_submissions', [
+                'json' => [
+                    'assignmentId' => $assignmentId,
+                    'courseId' => $courseId,
+                    'sessionId' => $sessionId,
+                    'title' => 'Extra mobile submission',
+                    'kind' => 'text',
+                    'text' => 'This must be rejected.',
+                ],
+            ]);
+            self::assertResponseStatusCodeSame(403);
+            self::assertStringContainsString('You have reached the maximum number of submissions.', $response->getContent(false));
+            $response = $client->request('POST', $url, [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => ['parameters' => [
+                    'title' => 'Extra HTML submission',
+                    'comment' => '<p>This must be rejected.</p>',
+                    'filetype' => 'file',
+                    'submissionFormat' => 'html',
+                    'parentId' => (string) $assignmentId,
+                ]],
+            ]);
+            self::assertResponseStatusCodeSame(403);
+            self::assertStringContainsString('You have reached the maximum number of submissions.', $response->getContent(false));
+            self::assertSame(1, (int) $this->getEntityManager()->getConnection()->fetchOne(
+                "SELECT COUNT(*) FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file'",
+                [$assignmentId, $studentId],
+            ));
+        } finally {
+            foreach ($paths as $path) {
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
+        }
     }
 
     /**

@@ -29,7 +29,7 @@ abstract class AbstractResource implements ResourceInterface
     #[ApiProperty(types: ['https://schema.org/contentUrl'])]
     #[Groups([
         'resource_file:read', 'resource_node:read', 'document:read', 'media_object_read', 'message:read',
-        'student_publication:read', 'student_publication_comment:read',
+        'student_publication:read', 'student_publication_comment:read', 'social_post_attachment:read',
     ])]
     public ?string $contentUrl = null;
 
@@ -398,6 +398,37 @@ abstract class AbstractResource implements ResourceInterface
                         return $group->getIid() === $element->getGroup()->getIid();
                     }
                 }
+            );
+
+            if ($exists) {
+                return $this;
+            }
+            $resourceNode->addResourceLink($resourceLink);
+        } else {
+            $this->addLink($resourceLink);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Links the resource to a class (usergroup) in a course (and optionally session) context.
+     */
+    public function addUserGroupLink(Course $course, Usergroup $userGroup, ?Session $session = null): static
+    {
+        $resourceLink = (new ResourceLink())
+            ->setCourse($course)
+            ->setSession($session)
+            ->setUserGroup($userGroup)
+            ->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
+        ;
+
+        if ($this->hasResourceNode()) {
+            $resourceNode = $this->getResourceNode();
+            $exists = $resourceNode->getResourceLinks()->exists(
+                static fn ($key, ResourceLink $element): bool => $element->getUserGroup()?->getId() === $userGroup->getId()
+                    && $element->getCourse()?->getId() === $course->getId()
+                    && $element->getSession()?->getId() === $session?->getId()
             );
 
             if ($exists) {

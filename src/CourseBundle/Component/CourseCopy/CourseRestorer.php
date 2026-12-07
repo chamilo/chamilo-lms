@@ -2089,6 +2089,7 @@ class CourseRestorer
                     $existingForum->setForumComment($forumComment);
                     $existingForum->setAllowAnonymous((int) ($p['allow_anonymous'] ?? 0));
                     $existingForum->setAllowEdit((int) ($p['allow_edit'] ?? 0));
+                    $existingForum->setQuestionAnswer((bool) ($p['question_answer'] ?? $existingForum->isQuestionAnswer()));
                     $existingForum->setApprovalDirectPost((string) ($p['approval_direct_post'] ?? '0'));
                     $existingForum->setAllowAttachments((int) ($p['allow_attachments'] ?? 1));
                     $existingForum->setAllowNewThreads((int) ($p['allow_new_threads'] ?? 1));
@@ -2132,6 +2133,7 @@ class CourseRestorer
             $forum->setForumCategory($dstCategory);
             $forum->setAllowAnonymous((int) ($p['allow_anonymous'] ?? 0));
             $forum->setAllowEdit((int) ($p['allow_edit'] ?? 0));
+            $forum->setQuestionAnswer((bool) ($p['question_answer'] ?? false));
             $forum->setApprovalDirectPost((string) ($p['approval_direct_post'] ?? '0'));
             $forum->setAllowAttachments((int) ($p['allow_attachments'] ?? 1));
             $forum->setAllowNewThreads((int) ($p['allow_new_threads'] ?? 1));
@@ -4598,6 +4600,7 @@ class CourseRestorer
                 ->setSaveCorrectAnswers(isset($quiz->save_correct_answers) ? (int) $quiz->save_correct_answers : 0)
                 ->setPropagateNeg((int) ($quiz->propagate_neg ?? 0))
                 ->setHideQuestionTitle((bool) ($quiz->hide_question_title ?? false))
+                ->setHideQuestionType((bool) ($quiz->hide_question_type ?? false))
                 ->setHideQuestionNumber((int) ($quiz->hide_question_number ?? 0))
                 ->setPreventBackwards((int) ($quiz->prevent_backwards ?? 0))
                 ->setShowPreviousButton((bool) ($quiz->show_previous_button ?? true))
@@ -8519,6 +8522,8 @@ class CourseRestorer
 
                 $extensions = isset($p['extensions']) ? trim((string) $p['extensions']) : '';
                 $extensions = '' !== $extensions ? $extensions : null;
+                $allowMultipleFiles = filter_var($p['allow_multiple_files'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $maxSubmissions = max(0, min(1000, (int) ($p['max_submissions'] ?? 0)));
 
                 $groupCategoryWorkId = 0;
                 $postGroupId = 0;
@@ -8606,6 +8611,8 @@ class CourseRestorer
                     $assignment = (new CStudentPublicationAssignment())
                         ->setPublication($pub)
                         ->setEnableQualification($enableQualification || $qualification > 0.0)
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
                         ->setExpiresOn($expiresOn)
                         ->setEndsOn($endsOn)
                     ;
@@ -8681,6 +8688,12 @@ class CourseRestorer
                     ->setPostGroupId($postGroupId)
                 ;
 
+                if (null !== $existing->getAssignment()) {
+                    $existing->getAssignment()
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
+                    ;
+                }
                 $em->persist($existing);
                 $em->flush();
 

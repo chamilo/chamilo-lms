@@ -19,7 +19,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
-use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use DateTime;
@@ -47,7 +47,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
     public function __construct(
         private CStudentPublicationRepository $studentPublicationRepository,
         private EntityManagerInterface $entityManager,
-        private SettingsManager $settingsManager,
+        private AssignmentSubmissionLimit $submissionLimit,
         private Security $security,
         private UserHelper $userHelper,
         private UploadFilenamePolicy $uploadFilenamePolicy,
@@ -90,8 +90,6 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
             throw new UnprocessableEntityHttpException('The submission deadline has passed.');
         }
 
-        $this->assertSingleSubmissionRule($assignment, $user);
-
         $title = trim(strip_tags($data->title));
 
         if ('' === $title) {
@@ -116,18 +114,19 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
             ->addCourseLink($course, $session)
         ;
 
-        $this->studentPublicationRepository->create($submission);
+        $this->submissionLimit->save($assignment, (int) $user->getId(), function () use ($submission, $fileName, $mimeType, $fileContent): void {
+            $this->studentPublicationRepository->create($submission);
 
-        $file = $this->studentPublicationRepository->addFileFromString(
-            $submission,
-            $fileName,
-            $mimeType,
-            $fileContent,
-        );
-
-        if (null === $file) {
-            throw new RuntimeException('The assignment submission file could not be created.');
-        }
+            $file = $this->studentPublicationRepository->addFileFromString(
+                $submission,
+                $fileName,
+                $mimeType,
+                $fileContent,
+            );
+            if (null === $file) {
+                throw new RuntimeException('The assignment submission file could not be created.');
+            }
+        });
 
         return MobileAssignmentSubmission::fromSubmission($submission);
     }
@@ -290,32 +289,6 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
         }
 
         throw new NotFoundHttpException('Assignment not found in the current course context.');
-    }
-
-    private function assertSingleSubmissionRule(
-        CStudentPublication $assignment,
-        User $user,
-    ): void {
-        if ('true' !== $this->settingsManager->getSetting('work.allow_only_one_student_publication_per_user')) {
-            return;
-        }
-
-        $existingCount = (int) $this->entityManager->createQueryBuilder()
-            ->select('COUNT(submission.iid)')
-            ->from(CStudentPublication::class, 'submission')
-            ->where('IDENTITY(submission.publicationParent) = :assignmentId')
-            ->andWhere("submission.filetype = 'file'")
-            ->andWhere('IDENTITY(submission.user) = :userId')
-            ->andWhere('submission.active IN (0, 1)')
-            ->setParameter('assignmentId', $assignment->getIid())
-            ->setParameter('userId', $user->getId())
-            ->getQuery()
-            ->getSingleScalarResult()
-        ;
-
-        if ($existingCount > 0) {
-            throw new AccessDeniedHttpException('You have already submitted work for this assignment.');
-        }
     }
 
     private function buildTextFileName(string $title): string

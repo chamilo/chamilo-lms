@@ -1059,6 +1059,46 @@ class CDocumentRepositoryTest extends AbstractApiTest
         $this->assertTrue($link->isDeleted());
     }
 
+    /**
+     * As in Chamilo 1.11, hiding a folder must hide only that folder: its content keeps its own visibility.
+     */
+    public function testSetVisibilityOfFolderDoesNotCascadeToChildren(): void
+    {
+        $course = $this->createCourse('Test');
+
+        /** @var CDocumentRepository $documentRepo */
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $admin = $this->getUser('admin');
+
+        $folder = (new CDocument())
+            ->setFiletype('folder')
+            ->setTitle('folder')
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($folder);
+
+        $child = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle('child')
+            ->setParent($folder)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($child);
+        $documentRepo->setVisibilityPublished($child, $course);
+
+        $documentRepo->setVisibilityDraft($folder, $course);
+
+        $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $folder->getFirstResourceLink()->getVisibility());
+        $this->assertSame(ResourceLink::VISIBILITY_PUBLISHED, $child->getFirstResourceLink()->getVisibility());
+
+        $documentRepo->setVisibilityDraft($folder, $course, null, true);
+
+        $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $child->getFirstResourceLink()->getVisibility());
+    }
+
     public function testGetTotalSpaceByCourse(): void
     {
         $course = $this->createCourse('Test');

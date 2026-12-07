@@ -245,6 +245,7 @@
             </div>
 
             <div id="tblGridPager" class="mt-4 text-center"></div>
+            {% include 'BuyCourses/view/sales_message_selection.tpl' with {sales_message_table: 'table_report'} %}
         </div>
     </section>
 </div>

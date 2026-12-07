@@ -275,6 +275,7 @@ $campusForm = 'My campus';
 $educationForm = 'Albert Einstein';
 $adminPhoneForm = '(000) 001 02 03';
 $institutionForm = 'My Organisation';
+$timezoneForm = getInstallerDefaultTimezone();
 $session_lifetime = 360000;
 $installationGuideLink = '../../documentation/installation_guide.html';
 $mailerFromEmail = $_POST['mailerFromEmail'] ?? '';
@@ -482,6 +483,11 @@ if (!isset($_GET['running'])) {
     }
 }
 
+// Only a PHP timezone identifier may reach the settings table.
+if (!is_string($timezoneForm) || !isValidInstallerTimezone($timezoneForm)) {
+    $timezoneForm = getInstallerDefaultTimezone();
+}
+
 /* NEXT STEPS IMPLEMENTATION */
 $total_steps = 7;
 $current_step = 1;
@@ -657,7 +663,8 @@ if (isset($_POST['step2'])) {
         $allowSelfReg,
         $allowSelfRegProf,
         $loginForm,
-        $passForm
+        $passForm,
+        $timezoneForm
     );
 } elseif (isset($_POST['step5'])) {
     $current_step = 6;
@@ -688,6 +695,7 @@ if (isset($_POST['step2'])) {
 
     $stepData['campusForm'] = $campusForm;
     $stepData['languageForm'] = $languageForm;
+    $stepData['timezoneForm'] = $timezoneForm;
     $stepData['allowSelfRegistrationLiteral'] = $allowSelfRegistrationLiteral;
     $stepData['institutionForm'] = $institutionForm;
     $stepData['institutionUrlForm'] = $institutionUrlForm;
@@ -973,7 +981,8 @@ if (isset($_POST['step2'])) {
                     $mailerFromEmail,
                     $mailerFromName,
                     $kernel,
-                    (string) $urlForm
+                    (string) $urlForm,
+                    $timezoneForm
                 );
 
                 // Upload the themes bundled in var/themes to the configured themes
@@ -1064,6 +1073,7 @@ $installerData = [
     'passForm' => $passForm,
     'languageForm' => $languageForm,
     'campusForm' => $campusForm,
+    'timezoneForm' => $timezoneForm,
     'educationForm' => $educationForm,
     'institutionForm' => $institutionForm,
     'institutionUrlForm' => $institutionUrlFormResult,

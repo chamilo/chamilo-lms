@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\LearningPath\ScormOfflinePackageBuilder;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\LearningPath\LearningPathStateHelperTrait;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -21,7 +22,9 @@ use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\FilesystemOperator;
+use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -29,6 +32,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 use const PATHINFO_EXTENSION;
 use const PHP_SESSION_ACTIVE;
@@ -47,6 +51,7 @@ final readonly class LearningPathScormPackageAction
         private CDocumentRepository $documentRepository,
         private CLpRepository $learningPathRepository,
         private CidReqHelper $cidReqHelper,
+        private ScormOfflinePackageBuilder $offlinePackageBuilder,
     ) {}
 
     public function __invoke(int $lpId, Request $request): Response
@@ -97,6 +102,28 @@ final readonly class LearningPathScormPackageAction
 
         if (PHP_SESSION_ACTIVE === session_status()) {
             session_write_close();
+        }
+
+        if ($request->query->getBoolean('offline')) {
+            try {
+                $package = $this->offlinePackageBuilder->build($stream, $learningPath->getRef());
+            } catch (RuntimeException $exception) {
+                throw new UnprocessableEntityHttpException($exception->getMessage(), $exception);
+            } finally {
+                fclose($stream);
+            }
+
+            $name = substr($source['downloadName'], 0, -4).'-offline.zip';
+            clearstatcache(true, $package['path']);
+            $response = new BinaryFileResponse($package['path']);
+            $response->deleteFileAfterSend(true);
+            $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name, $this->asciiFallbackName($name));
+            $response->headers->set('Content-Type', 'application/zip');
+            $response->headers->set('X-Content-Type-Options', 'nosniff');
+            $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
+            $response->headers->set('X-Chamilo-Offline-Entry', $package['entry']);
+
+            return $response;
         }
 
         $response = new StreamedResponse(static function () use ($stream): void {

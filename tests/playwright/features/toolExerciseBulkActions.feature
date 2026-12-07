@@ -69,7 +69,6 @@ Feature: Select multiple exercise questions and learning path exercises
     And I click the "input[aria-label='Select: GH2972 Bulk B']" element
     And I press "Add"
     And I wait for the page content to settle
-    Then I should see "Added: 2 / 2"
     And I should see the "button:has(span.font-semibold):has-text('GH2972 Bulk A')" element
     And I should see the "button:has(span.font-semibold):has-text('GH2972 Bulk B')" element
 

@@ -122,7 +122,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
         $resourceName = $resource->getResourceName();
 
         foreach ($resourceNode->getResourceFiles() as $resourceFile) {
-            if (null !== $resourceFile) {
+            if (null !== $resourceFile && !$resourceFile->isDocumentAlternativeFormat()) {
                 $originalName = $resourceFile->getOriginalName();
                 $originalExtension = pathinfo($originalName, PATHINFO_EXTENSION);
 
@@ -444,6 +444,9 @@ abstract class ResourceRepository extends ServiceEntityRepository
             $qb->andWhere('links.group = :group');
             $qb->setParameter('group', $group);
         }
+
+        // A link to a class (usergroup) only records a subscription: it is not a place where the resource lives.
+        $qb->andWhere('links.userGroup IS NULL');
 
         return $qb;
     }
@@ -853,28 +856,35 @@ abstract class ResourceRepository extends ServiceEntityRepository
         }
     }
 
+    /**
+     * Changing the visibility of a resource (e.g. a folder) only affects that resource, as in
+     * Chamilo 1.11. Pass $recursive = true for a tool that really needs to cascade to children.
+     */
     public function setVisibilityPublished(
         AbstractResource $resource,
         ?Course $course = null,
         ?Session $session = null,
+        bool $recursive = false,
     ): void {
-        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PUBLISHED, true, $course, $session);
+        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PUBLISHED, $recursive, $course, $session);
     }
 
     public function setVisibilityDraft(
         AbstractResource $resource,
         ?Course $course = null,
         ?Session $session = null,
+        bool $recursive = false,
     ): void {
-        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_DRAFT, true, $course, $session);
+        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_DRAFT, $recursive, $course, $session);
     }
 
     public function setVisibilityPending(
         AbstractResource $resource,
         ?Course $course = null,
         ?Session $session = null,
+        bool $recursive = false,
     ): void {
-        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PENDING, true, $course, $session);
+        $this->setLinkVisibility($resource, ResourceLink::VISIBILITY_PENDING, $recursive, $course, $session);
     }
 
     public function addResourceNode(

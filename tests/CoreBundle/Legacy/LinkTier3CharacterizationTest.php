@@ -19,8 +19,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 /**
  * Tier 3 characterization tests for Link (link.lib.php): the raw row helpers getLinkInfo() and getCategory().
  *
- * Not pinned, left raw on purpose (see the commit message): updateLink (no callers), delete_link_from_search_engine
- * (queries search_engine_ref columns that no longer exist), movecatlink (queries c_link_category.c_id, which does not
+ * Not pinned, left raw on purpose (see the commit message): updateLink (no callers), movecatlink
+ * (queries c_link_category.c_id, which does not
  * exist, and has no callers). Rows are inserted raw, titles start with "lt3_".
  */
 final class LinkTier3CharacterizationTest extends KernelTestCase

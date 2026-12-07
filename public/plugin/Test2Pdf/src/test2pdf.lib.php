@@ -6,6 +6,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
@@ -277,6 +278,177 @@ function getAnswers($courseId, $id)
     }
 
     return $items;
+}
+
+
+/**
+ * Read the complete configured question pool of an already authorized exercise.
+ * Categories are queried separately so multiple categories cannot inflate scores.
+ */
+function test2pdf_get_report_data(int $quizId): array
+{
+    $qb = Database::getManager()->createQueryBuilder()
+        ->from(CQuizRelQuestion::class, 'qr')
+        ->innerJoin('qr.question', 'q')
+        ->where('IDENTITY(qr.quiz) = :quizId')
+        ->setParameter('quizId', $quizId);
+
+    $rows = (clone $qb)
+        ->select('q.iid AS questionId', 'q.type AS questionType', 'q.level AS difficulty', 'q.ponderation AS score')
+        ->orderBy('qr.questionOrder', 'ASC')
+        ->addOrderBy('qr.iid', 'ASC')
+        ->getQuery()
+        ->getArrayResult();
+
+    $categoryRows = (clone $qb)
+        ->select('q.iid AS questionId', 'category.iid AS categoryId', 'category.title AS title')
+        ->innerJoin('q.categories', 'category')
+        ->distinct()
+        ->orderBy('category.title', 'ASC')
+        ->addOrderBy('category.iid', 'ASC')
+        ->getQuery()
+        ->getArrayResult();
+
+    $categories = [];
+    foreach ($categoryRows as $row) {
+        $categories[(int) $row['questionId']][(int) $row['categoryId']] = (string) $row['title'];
+    }
+
+    return test2pdf_build_report_summary($rows, $categories);
+}
+
+/**
+ * Summarize linked question entries, counting each category membership once.
+ */
+function test2pdf_build_report_summary(array $rows, array $categories): array
+{
+    $summary = [
+        'total' => count($rows),
+        'exported' => 0,
+        'score' => 0.0,
+        'exportedScore' => 0.0,
+        'categories' => [],
+        'levels' => [],
+        'questionCategories' => $categories,
+    ];
+
+    foreach ($rows as $row) {
+        $score = (float) $row['score'];
+        $summary['score'] += $score;
+        if (in_array((int) $row['questionType'], [1, 2, 3, 9, 10, 11, 12, 14], true)) {
+            ++$summary['exported'];
+            $summary['exportedScore'] += $score;
+        }
+
+        $level = (int) $row['difficulty'];
+        $summary['levels'][$level] = ($summary['levels'][$level] ?? 0) + 1;
+
+        // Category IDs, not titles, identify categories. Zero means uncategorized.
+        $questionCategories = $categories[(int) $row['questionId']] ?? [];
+        foreach ($questionCategories ?: [0 => ''] as $id => $title) {
+            $summary['categories'][$id] ??= ['title' => $title, 'count' => 0];
+            ++$summary['categories'][$id]['count'];
+        }
+    }
+
+    ksort($summary['levels']);
+
+    return $summary;
+}
+
+/**
+ * Use the same option identity/position convention as the question editor.
+ */
+function test2pdf_get_question_options(int $questionId): array
+{
+    return Database::getManager()->createQueryBuilder()
+        ->select('o.iid AS iid', 'o.position AS position', 'o.title AS title')
+        ->from(CQuizQuestionOption::class, 'o')
+        ->where('IDENTITY(o.question) = :questionId')
+        ->setParameter('questionId', $questionId)
+        ->orderBy('o.position', 'ASC')
+        ->addOrderBy('o.iid', 'ASC')
+        ->getQuery()
+        ->getArrayResult();
+}
+
+/**
+ * Return a printable choice label, including exercises with more than 26 answers.
+ */
+function test2pdf_report_choice_label(int $index): string
+{
+    $label = '';
+    do {
+        $label = chr(97 + $index % 26).$label;
+        $index = intdiv($index, 26) - 1;
+    } while ($index >= 0);
+
+    return $label;
+}
+
+/**
+ * Render plain text without interpreting question or category content as HTML.
+ */
+function test2pdf_report_text(string $value): string
+{
+    return trim(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8'));
+}
+
+/**
+ * Build the answer key for choice questions and true/false statements.
+ * An unresolved option is not guessed: the caller displays an unavailable marker.
+ */
+function test2pdf_report_choice_answers(int $type, array $answers, array $options): array
+{
+    $lines = [];
+    foreach (array_values($answers) as $index => $answer) {
+        $label = test2pdf_report_choice_label($index);
+        $correct = (int) $answer['correct'];
+        if (in_array($type, [11, 12], true)) {
+            $title = null;
+            if ($correct > 0) {
+                foreach (['iid', 'position'] as $field) {
+                    foreach ($options as $option) {
+                        if ((int) $option[$field] === $correct) {
+                            $title = test2pdf_report_text((string) $option['title']);
+
+                            break 2;
+                        }
+                    }
+                }
+            }
+            $lines[] = ['label' => $label, 'answer' => $title];
+
+            continue;
+        }
+
+        if (1 === $correct && 666 !== (int) $answer['position']) {
+            $lines[] = ['label' => $label, 'answer' => test2pdf_report_text((string) $answer['answer'])];
+        }
+    }
+
+    return $lines;
+}
+
+/**
+ * Normalize the words returned by the existing fill-in-the-blanks parser.
+ * A single pipe describes a menu (first option is correct); double pipes
+ * describe accepted alternatives, as in ExerciseAttemptScoringService.
+ */
+function test2pdf_report_blank_answers(array $words): array
+{
+    $answers = [];
+    foreach ($words as $word) {
+        $word = (string) $word;
+        if (str_contains($word, '||')) {
+            $choices = explode('||', $word);
+        } else {
+            $choices = [explode('|', $word, 2)[0]];
+        }
+        $answers[] = implode(' / ', array_map('test2pdf_report_text', $choices));
+    }
+
+    return $answers;
 }
 
 /**

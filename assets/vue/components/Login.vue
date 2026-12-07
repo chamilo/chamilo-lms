@@ -83,9 +83,14 @@
         v-if="requires2FA"
         class="field"
       >
+        <label for="login-authentication-code">{{ t("Authentication code or recovery code") }}</label>
         <InputText
+          id="login-authentication-code"
           v-model="totp"
-          :placeholder="t('Enter 2FA code')"
+          :placeholder="t('Authentication code or recovery code')"
+          autocomplete="one-time-code"
+          maxlength="19"
+          name="totp"
           type="text"
           variant="filled"
         />

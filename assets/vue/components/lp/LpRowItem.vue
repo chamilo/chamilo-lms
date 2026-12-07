@@ -139,6 +139,8 @@ const exportScormUrl = computed(() =>
   }),
 )
 
+const exportOfflineScormUrl = computed(() => `${exportScormUrl.value}&offline=1`)
+
 const updateScormRoute = computed(() => ({
   name: "LpScormUpdate",
   params: { lpId: props.lp.iid },
@@ -386,6 +388,13 @@ const buttonActions = computed(() =>
       styleClass: "hidden md:flex",
     },
     {
+      label: t("Export as SCORM (offline)"),
+      icon: "folder-open",
+      toUrl: exportOfflineScormUrl.value,
+      visible: canDownloadScormPackage.value,
+      styleClass: "hidden md:flex",
+    },
+    {
       label: t("Export to Chamilo format"),
       icon: "download",
       command: () => emit("export-chamilo", props.lp),
@@ -438,6 +447,11 @@ const itemActionsMobile = computed(() =>
       visible: isLpSubscriptionMode.value,
     },
     { label: t("Export as SCORM"), url: exportScormUrl.value, visible: canDownloadScormPackage.value },
+    {
+      label: t("Export as SCORM (offline)"),
+      url: exportOfflineScormUrl.value,
+      visible: canDownloadScormPackage.value,
+    },
     {
       label: t("Export to Chamilo format"),
       command: () => emit("export-chamilo", props.lp),
@@ -814,6 +828,16 @@ const itemActionsMobile = computed(() =>
               :label="t('Export as SCORM')"
               :to-url="exportScormUrl"
               icon="zip-pack"
+              only-icon
+              size="small"
+              type="tertiary-alternative-text"
+            />
+
+            <BaseButton
+              v-if="canDownloadScormPackage"
+              :label="t('Export as SCORM (offline)')"
+              :to-url="exportOfflineScormUrl"
+              icon="folder-open"
               only-icon
               size="small"
               type="tertiary-alternative-text"

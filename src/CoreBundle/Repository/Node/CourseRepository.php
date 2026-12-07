@@ -24,6 +24,8 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use RuntimeException;
+use Throwable;
 
 /**
  * Class CourseRepository.
@@ -34,27 +36,58 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CourseRepository extends ResourceRepository
 {
+    private const string DELETED_CODE_PREFIX = '_DELETED_';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Course::class);
     }
 
+    /**
+     * Deletes a course but keeps its row, so that its id is never given to another course and the
+     * logs that still point to it (track_e_default, ...) never attach to a new course. Only the id
+     * is reserved: the code is released so that a new course can use it again.
+     *
+     * The course goes through the normal ORM removal, so every cascade still runs exactly as for a
+     * hard delete: ORM cascades and entity listeners, and the database ON DELETE CASCADE / SET NULL
+     * of the tables that point to the course (subscriptions, URL links, resource node and content,
+     * gradebook, ...). In the same transaction, the row is then written back with the same id and
+     * title, a placeholder code, without resource node, and with deleted_at set. DeletedCourseFilter
+     * hides it from the ORM.
+     */
     public function deleteCourse(Course $course): void
     {
         $em = $this->getEntityManager();
+        $connection = $em->getConnection();
+        $courseId = (int) $course->getId();
 
-        // Deleting all nodes connected to the course:
-        // $node = $course->getResourceNode();
-        // $children = $node->getChildren();
-        // /* var ResourceNode $child
-        /*foreach ($children as $child) {
-            var_dump($child->getId().'-'.$child->getTitle().'<br />');
-            var_dump(get_class($child));
-            $em->remove($child);
-        }*/
+        $row = $connection->fetchAssociative('SELECT * FROM course WHERE id = ?', [$courseId]);
+        if (false === $row) {
+            throw new RuntimeException('Course '.$courseId.' not found.');
+        }
 
-        $em->remove($course);
-        $em->flush();
+        // The code column is unique and not nullable: a placeholder frees the real code. The leading
+        // underscore cannot come out of the code slug, so it never collides with a real course.
+        $row['code'] = self::DELETED_CODE_PREFIX.$courseId;
+        $row['visual_code'] = null;
+        $row['resource_node_id'] = null;
+        $row['deleted_at'] = gmdate('Y-m-d H:i:s');
+
+        $connection->beginTransaction();
+
+        try {
+            $em->remove($course);
+            $em->flush();
+            $connection->insert('course', $row);
+            $connection->commit();
+        } catch (Throwable $exception) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw $exception;
+        }
+
         $em->clear();
     }
 
@@ -512,7 +545,9 @@ class CourseRepository extends ResourceRepository
     public function getCoursesByAccessUrl(AccessUrl $url): array
     {
         return $this->createQueryBuilder('c')
+            ->addSelect('cat')
             ->innerJoin('c.urls', 'u')
+            ->leftJoin('c.categories', 'cat')
             ->where('u.url = :url')
             ->setParameter('url', $url)
             ->orderBy('c.title', 'ASC')

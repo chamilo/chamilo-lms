@@ -16,12 +16,18 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AiHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\GridFilterApplier;
+use Chamilo\CoreBundle\Helpers\GridOrder;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use ChamiloSession as Session;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\QueryBuilder;
 
@@ -2078,7 +2084,7 @@ HOTSPOT;
      * Gets count of exam results.
      *
      * @param int   $exerciseId
-     * @param array $conditions
+     * @param array $conditions structured conditions, see normalizeExamResultsConditions()
      * @param int   $courseId
      * @param bool  $showSession
      *
@@ -2111,7 +2117,8 @@ HOTSPOT;
      * @param int    $column
      * @param string $direction
      * @param int    $exercise_id
-     * @param null   $extra_where_conditions
+     * @param array  $extra_where_conditions structured conditions (filters, group_operator, search_filter, user_id,
+     *                                       group_id, finished_only, exe_date_after), never an SQL fragment
      * @param bool   $get_count
      * @param int    $courseId
      * @param bool   $showSessionField
@@ -2147,8 +2154,6 @@ HOTSPOT;
             return [];
         }
 
-        $extra_where_conditions = (string) $extra_where_conditions;
-
         $sessionId = api_get_session_id();
         $exercise_id = (int) $exercise_id;
 
@@ -2158,216 +2163,101 @@ HOTSPOT;
             api_is_hrm() ||
             api_is_student_boss() ||
             api_is_session_admin();
-        $TBL_USER = Database::get_main_table(TABLE_MAIN_USER);
-        $TBL_EXERCISES = Database::get_course_table(TABLE_QUIZ_TEST);
-        $TBL_GROUP_REL_USER = Database::get_course_table(TABLE_GROUP_USER);
-        $TBL_GROUP = Database::get_course_table(TABLE_GROUP);
-        $TBL_TRACK_EXERCISES = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $tblTrackAttemptQualify = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT_QUALIFY);
-
-        $hideIp = 'true' === api_get_setting('tracking.hide_ip_address')
-            || 'true' === api_get_setting('exercise.exercise_hide_ip');
-        $session_id_and = '';
-        $sessionCondition = '';
-        if (!$showSessionField) {
-            $session_id_and = api_get_session_condition($sessionId, true, false, 'te.session_id');
-            $sessionCondition = api_get_session_condition($sessionId, true, false, 'ttte.session_id');
-        }
-
-        if (empty($sessionId) && 'true' === api_get_setting('exercise.show_exercise_session_attempts_in_base_course')) {
-            $session_id_and = '';
-            $sessionCondition = '';
-        }
-
-        $exercise_where = '';
-        if (!empty($exercise_id)) {
-            $exercise_where .= ' AND te.exe_exo_id = '.$exercise_id.'  ';
-        }
-
-        // sql for chamilo-type tests for teacher / tutor view
-        $sql_inner_join_tbl_track_exercices = "
-        (
-            SELECT DISTINCT ttte.*, if(tr.exe_id,1, 0) as revised
-            FROM $TBL_TRACK_EXERCISES ttte
-            LEFT JOIN $tblTrackAttemptQualify tr
-            ON (ttte.exe_id = tr.exe_id) AND tr.author > 0 AND tr.final = 1
-            WHERE
-                c_id = $courseId AND
-                exe_exo_id = $exercise_id
-                $sessionCondition
-        )";
-
-        if ($is_allowedToEdit) {
-            //@todo fix to work with COURSE_RELATION_TYPE_RRHH in both queries
-            // Hack in order to filter groups
-            $sql_inner_join_tbl_user = '';
-            if (strpos($extra_where_conditions, 'group_id') !== false) {
-                $sql_inner_join_tbl_user = "
-                (
-                    SELECT
-                        u.id as user_id,
-                        firstname,
-                        lastname,
-                        official_code,
-                        email,
-                        username,
-                        g.title as group_name,
-                        g.iid as group_id
-                    FROM $TBL_USER u
-                    INNER JOIN $TBL_GROUP_REL_USER gru
-                    ON (gru.user_id = u.id AND gru.c_id= $courseId )
-                    INNER JOIN $TBL_GROUP g
-                    ON (gru.group_id = g.iid)
-                    WHERE u.active <> ".USER_SOFT_DELETED."
-                )";
-            }
-
-            if (strpos($extra_where_conditions, 'group_all') !== false) {
-                $extra_where_conditions = str_replace(
-                    "AND (  group_id = 'group_all'  )",
-                    '',
-                    $extra_where_conditions
-                );
-                $extra_where_conditions = str_replace(
-                    "AND group_id = 'group_all'",
-                    '',
-                    $extra_where_conditions
-                );
-                $extra_where_conditions = str_replace(
-                    "group_id = 'group_all' AND",
-                    '',
-                    $extra_where_conditions
-                );
-
-                $sql_inner_join_tbl_user = "
-                (
-                    SELECT
-                        u.id as user_id,
-                        firstname,
-                        lastname,
-                        official_code,
-                        email,
-                        username,
-                        '' as group_name,
-                        '' as group_id
-                    FROM $TBL_USER u
-                    WHERE u.active <> ".USER_SOFT_DELETED."
-                )";
-                $sql_inner_join_tbl_user = null;
-            }
-
-            if (strpos($extra_where_conditions, 'group_none') !== false) {
-                $extra_where_conditions = str_replace(
-                    "AND (  group_id = 'group_none'  )",
-                    "AND (  group_id is null  )",
-                    $extra_where_conditions
-                );
-                $extra_where_conditions = str_replace(
-                    "AND group_id = 'group_none'",
-                    "AND (  group_id is null  )",
-                    $extra_where_conditions
-                );
-                $sql_inner_join_tbl_user = "
-            (
-                SELECT
-                    u.id as user_id,
-                    firstname,
-                    lastname,
-                    official_code,
-                    email,
-                    username,
-                    g.title as group_name,
-                    g.iid as group_id
-                FROM $TBL_USER u
-                LEFT OUTER JOIN $TBL_GROUP_REL_USER gru
-                ON (gru.user_id = u.id AND gru.c_id= $courseId )
-                LEFT OUTER JOIN $TBL_GROUP g
-                ON (gru.group_id = g.iid)
-                WHERE u.active <> ".USER_SOFT_DELETED."
-            )";
-            }
-
-            // The group filter targets the user sub-select: resource_link (joined below) has a group_id too.
-            $extra_where_conditions = preg_replace(
-                '/(?<![\w.])group_id\b/',
-                'user.group_id',
-                $extra_where_conditions
-            );
-
-            // All
-            $is_empty_sql_inner_join_tbl_user = false;
-            if (empty($sql_inner_join_tbl_user)) {
-                $is_empty_sql_inner_join_tbl_user = true;
-                $sql_inner_join_tbl_user = "
-            (
-                SELECT u.id as user_id, firstname, lastname, email, username, ' ' as group_name, '' as group_id, official_code
-                FROM $TBL_USER u
-                WHERE u.active <> ".USER_SOFT_DELETED." AND u.status NOT IN(".api_get_users_status_ignored_in_reports('string').")
-            )";
-            }
-
-            $sqlFromOption = " , $TBL_GROUP_REL_USER AS gru ";
-            $sqlWhereOption = "  AND gru.c_id = $courseId AND gru.user_id = user.id ";
-            $first_and_last_name = api_is_western_name_order() ? "firstname, lastname" : "lastname, firstname";
-
-            if ($get_count) {
-                $sql_select = 'SELECT count(te.exe_id) ';
-            } else {
-                $sql_select = "SELECT DISTINCT
-                user.user_id,
-                $first_and_last_name,
-                official_code,
-                ce.title,
-                username,
-                te.score,
-                te.max_score,
-                te.exe_date,
-                te.exe_id,
-                te.session_id,
-                email as exemail,
-                te.start_date,
-                ce.expired_time,
-                steps_counter,
-                exe_user_id,
-                te.exe_duration,
-                te.status as completion_status,
-                propagate_neg,
-                revised,
-                group_name,
-                user.group_id AS group_id,
-                orig_lp_id,
-                te.user_ip";
-            }
-
-            $sql = " $sql_select
-            FROM $TBL_EXERCISES AS ce
-            INNER JOIN $sql_inner_join_tbl_track_exercices AS te
-            ON (te.exe_exo_id = ce.iid)
-            INNER JOIN $sql_inner_join_tbl_user AS user
-            ON (user.user_id = exe_user_id)
-            INNER JOIN resource_node rn
-                ON rn.id = ce.resource_node_id
-            INNER JOIN resource_link rl
-                ON rl.resource_node_id = rn.id AND rl.c_id = $courseId
-            WHERE
-                te.c_id = $courseId $session_id_and AND
-                rl.deleted_at IS NULL
-                $exercise_where
-                $extra_where_conditions
-            ";
-        }
-
-        if (empty($sql)) {
+        if (!$is_allowedToEdit) {
             return false;
         }
 
-        if ($get_count) {
-            // TODO(db-neutral): raw query assembled from SQL fragments (select list, joins, caller conditions)
-            $resx = Database::query($sql);
-            $rowx = Database::fetch_row($resx, 'ASSOC');
+        $conditions = self::normalizeExamResultsConditions($extra_where_conditions);
+        $hideIp = 'true' === api_get_setting('tracking.hide_ip_address')
+            || 'true' === api_get_setting('exercise.exercise_hide_ip');
 
-            return $rowx[0];
+        $groupMode = self::getExamResultsGroupMode($conditions);
+        // The users of the report are listed once, with the groups of the course joined to them one by one
+        $is_empty_sql_inner_join_tbl_user = 'default' === $groupMode;
+
+        $connection = Database::getManager()->getConnection();
+        $tableTrack = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
+        $revisedSql = self::getExamResultsRevisedSql();
+        $qb = $connection->createQueryBuilder()
+            ->from(Database::get_course_table(TABLE_QUIZ_TEST), 'ce')
+            ->innerJoin('ce', $tableTrack, 'te', 'te.exe_exo_id = ce.iid')
+            ->innerJoin('ce', 'resource_node', 'rn', 'rn.id = ce.resource_node_id')
+            ->innerJoin('rn', 'resource_link', 'rl', 'rl.resource_node_id = rn.id AND rl.c_id = :courseId')
+            ->where('te.c_id = :courseId')
+            ->andWhere('te.exe_exo_id = :exerciseId')
+            ->andWhere('rl.deleted_at IS NULL')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('exerciseId', $exercise_id);
+
+        if ('default' === $groupMode) {
+            $qb->innerJoin(
+                'te',
+                Database::get_main_table(TABLE_MAIN_USER),
+                'u',
+                'u.id = te.exe_user_id AND u.active <> :softDeleted AND u.status NOT IN (:ignoredStatuses)'
+            )->setParameter('ignoredStatuses', api_get_users_status_ignored_in_reports('array'), ArrayParameterType::INTEGER);
+            $groupSelect = ["' ' AS group_name", "'' AS group_id"];
+        } else {
+            $qb->innerJoin(
+                'te',
+                Database::get_main_table(TABLE_MAIN_USER),
+                'u',
+                'u.id = te.exe_user_id AND u.active <> :softDeleted'
+            );
+            $joinGroup = 'none' === $groupMode ? 'leftJoin' : 'innerJoin';
+            $qb->$joinGroup(
+                'u',
+                Database::get_course_table(TABLE_GROUP_USER),
+                'gru',
+                'gru.user_id = u.id AND gru.c_id = :courseId'
+            );
+            $qb->$joinGroup('gru', Database::get_course_table(TABLE_GROUP), 'g', 'gru.group_id = g.iid');
+            $groupSelect = ['g.title AS group_name', 'g.iid AS group_id'];
         }
+        $qb->setParameter('softDeleted', USER_SOFT_DELETED);
+
+        // The attempts of the session of the context, unless the report shows every session
+        if (!$showSessionField && !(empty($sessionId) && 'true' === api_get_setting('exercise.show_exercise_session_attempts_in_base_course'))) {
+            SessionConditionHelper::applyToDbal($qb, (int) $sessionId, false, 'te.session_id', 'sessionId');
+        }
+
+        self::applyExamResultsConditions($qb, $conditions, $revisedSql);
+
+        if ($get_count) {
+            $qb->select('COUNT(te.exe_id)');
+
+            return (int) $qb->executeQuery()->fetchOne();
+        }
+
+        $select = ['u.id AS user_id'];
+        $select = array_merge(
+            $select,
+            api_is_western_name_order()
+                ? ['u.firstname AS firstname', 'u.lastname AS lastname']
+                : ['u.lastname AS lastname', 'u.firstname AS firstname'],
+            [
+                'u.official_code AS official_code',
+                'ce.title AS title',
+                'u.username AS username',
+                'te.score AS score',
+                'te.max_score AS max_score',
+                'te.exe_date AS exe_date',
+                'te.exe_id AS exe_id',
+                'te.session_id AS session_id',
+                'u.email AS exemail',
+                'te.start_date AS start_date',
+                'ce.expired_time AS expired_time',
+                'te.steps_counter AS steps_counter',
+                'te.exe_user_id AS exe_user_id',
+                'te.exe_duration AS exe_duration',
+                'te.status AS completion_status',
+                'ce.propagate_neg AS propagate_neg',
+                $revisedSql.' AS revised',
+            ],
+            $groupSelect,
+            ['te.orig_lp_id AS orig_lp_id', 'te.user_ip AS user_ip']
+        );
+        $qb->select(...$select)->distinct();
 
         $teacher_list = CourseManager::get_teacher_list_from_course_code($course->getCode());
         $teacher_id_list = [];
@@ -2387,25 +2277,24 @@ HOTSPOT;
         }
 
         $listInfo = [];
-        $column = !empty($column) ? Database::escape_string($column) : null;
+        $column = !empty($column) ? (string) $column : null;
         $from = (int) $from;
         $number_of_items = (int) $number_of_items;
-        $direction = !in_array(strtolower(trim($direction)), ['asc', 'desc']) ? 'asc' : $direction;
+        $direction = !in_array(strtolower(trim((string) $direction)), ['asc', 'desc']) ? 'asc' : (string) $direction;
 
-        if (!empty($column)) {
-            $sql .= " ORDER BY `$column` $direction ";
+        if (null !== $column) {
+            (new GridOrder(
+                isset(self::EXAM_RESULTS_ORDER_COLUMNS[$column]) ? $column : 'firstname',
+                $direction,
+                self::EXAM_RESULTS_ORDER_COLUMNS
+            ))->apply($qb);
         }
 
         if (!$getOnyIds) {
-            $sql .= " LIMIT $from, $number_of_items";
+            $qb->setFirstResult(max(0, $from))->setMaxResults(max(0, $number_of_items));
         }
 
-        $results = [];
-        // TODO(db-neutral): raw query assembled from SQL fragments (select list, joins, caller conditions, free-form ORDER BY column)
-        $resx = Database::query($sql);
-        while ($rowx = Database::fetch_assoc($resx)) {
-            $results[] = $rowx;
-        }
+        $results = $qb->executeQuery()->fetchAllAssociative();
 
         $group_list = GroupManager::get_group_list(null, $course);
         $clean_group_list = [];
@@ -2885,6 +2774,180 @@ HOTSPOT;
         }
 
         return $listInfo;
+    }
+
+    /**
+     * The columns of the exam results list that can be sorted (grid column => SQL column or alias of the select list).
+     */
+    private const EXAM_RESULTS_ORDER_COLUMNS = [
+        'user_id' => 'u.id',
+        'firstname' => 'u.firstname',
+        'lastname' => 'u.lastname',
+        'official_code' => 'u.official_code',
+        'title' => 'ce.title',
+        'username' => 'u.username',
+        'email' => 'u.email',
+        'exemail' => 'u.email',
+        'score' => 'te.score',
+        'max_score' => 'te.max_score',
+        'exe_date' => 'te.exe_date',
+        'exe_id' => 'te.exe_id',
+        'session_id' => 'te.session_id',
+        'start_date' => 'te.start_date',
+        'steps_counter' => 'te.steps_counter',
+        'exe_user_id' => 'te.exe_user_id',
+        'exe_duration' => 'te.exe_duration',
+        'status' => 'te.status',
+        'completion_status' => 'te.status',
+        'revised' => 'revised',
+        'group_name' => 'group_name',
+        'group_id' => 'group_id',
+        'orig_lp_id' => 'te.orig_lp_id',
+        'user_ip' => 'te.user_ip',
+    ];
+
+    /**
+     * 1 when a teacher validated the attempt (a final qualification by a real author), 0 otherwise.
+     */
+    private static function getExamResultsRevisedSql(): string
+    {
+        return 'CASE WHEN EXISTS (SELECT 1 FROM '.Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT_QUALIFY)
+            .' tr WHERE tr.exe_id = te.exe_id AND tr.author > 0 AND tr.final = 1) THEN 1 ELSE 0 END';
+    }
+
+    /**
+     * The columns of the exam results list that a grid rule can filter on (grid column => SQL expression).
+     *
+     * @return array<string, string>
+     */
+    private static function getExamResultsFilterColumns(string $revisedSql): array
+    {
+        return [
+            'firstname' => 'u.firstname',
+            'lastname' => 'u.lastname',
+            'username' => 'u.username',
+            'official_code' => 'u.official_code',
+            'email' => 'u.email',
+            'title' => 'ce.title',
+            'score' => 'te.score',
+            'max_score' => 'te.max_score',
+            'exe_date' => 'te.exe_date',
+            'exe_id' => 'te.exe_id',
+            'session_id' => 'te.session_id',
+            'start_date' => 'te.start_date',
+            'steps_counter' => 'te.steps_counter',
+            'exe_user_id' => 'te.exe_user_id',
+            'exe_duration' => 'te.exe_duration',
+            'status' => 'te.status',
+            'orig_lp_id' => 'te.orig_lp_id',
+            'user_ip' => 'te.user_ip',
+            'revised' => $revisedSql,
+            'group_id' => 'g.iid',
+        ];
+    }
+
+    /**
+     * The extra conditions of the exam results list are structured values, never an SQL fragment: filters
+     * (GridFilter[]), group_operator (AND/OR), search_filter (the single GridFilter of the grid, AND-ed with them),
+     * user_id (only the attempts of that user), group_id (only the members of that group), finished_only (only the
+     * attempts with an empty status) and exe_date_after (only the attempts after that date).
+     *
+     * @return array<string, mixed>
+     */
+    private static function normalizeExamResultsConditions($conditions): array
+    {
+        if (null === $conditions || (is_string($conditions) && '' === trim($conditions))) {
+            return [];
+        }
+        if (!is_array($conditions)) {
+            throw new InvalidArgumentException('The conditions of the exam results are not an SQL fragment: use filters, search_filter, user_id, group_id, finished_only and exe_date_after.');
+        }
+
+        return $conditions;
+    }
+
+    /**
+     * How the users of the exam results are joined to the groups of the course: "default" (not at all: the users
+     * of the reports, each once), "group" (inner join: the attempts of the members of the groups, once per group) or
+     * "none" (outer join: also the users of no group). A rule "group_id = group_all" is no filter at all.
+     *
+     * @param array<string, mixed> $conditions
+     */
+    private static function getExamResultsGroupMode(array $conditions): string
+    {
+        $rules = array_merge([$conditions['search_filter'] ?? null], (array) ($conditions['filters'] ?? []));
+        $hasNone = false;
+        $hasGroup = !empty($conditions['group_id']);
+        foreach ($rules as $rule) {
+            if (!$rule instanceof GridFilter || 'group_id' !== $rule->field) {
+                continue;
+            }
+            if ('eq' === $rule->operator && 'group_all' === $rule->value) {
+                continue;
+            }
+            if ('eq' === $rule->operator && 'group_none' === $rule->value) {
+                $hasNone = true;
+            } else {
+                $hasGroup = true;
+            }
+        }
+
+        return $hasNone ? 'none' : ($hasGroup ? 'group' : 'default');
+    }
+
+    /**
+     * @param array<string, mixed> $conditions see normalizeExamResultsConditions()
+     */
+    private static function applyExamResultsConditions(DbalQueryBuilder $qb, array $conditions, string $revisedSql): void
+    {
+        $columns = self::getExamResultsFilterColumns($revisedSql);
+        $predicate = static function (GridFilter $filter, string $parameter) use ($qb, $columns): ?string {
+            if ('group_id' === $filter->field && 'eq' === $filter->operator) {
+                if ('group_all' === $filter->value) {
+                    return null;
+                }
+                if ('group_none' === $filter->value) {
+                    return 'g.iid IS NULL';
+                }
+            }
+
+            return GridFilterApplier::predicate($qb, $filter, $columns, $parameter);
+        };
+
+        $searchFilter = $conditions['search_filter'] ?? null;
+        if ($searchFilter instanceof GridFilter) {
+            $searchPredicate = $predicate($searchFilter, 'grid_search');
+            if (null !== $searchPredicate) {
+                $qb->andWhere($searchPredicate);
+            }
+        }
+        $groupOperator = 'OR' === strtoupper((string) ($conditions['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
+        $predicates = [];
+        foreach (array_values((array) ($conditions['filters'] ?? [])) as $index => $filter) {
+            if (!$filter instanceof GridFilter) {
+                continue;
+            }
+            $rulePredicate = $predicate($filter, 'grid_rule_'.$index);
+            if (null !== $rulePredicate) {
+                $predicates[] = $rulePredicate;
+            }
+        }
+        if ([] !== $predicates) {
+            $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
+        }
+
+        if (!empty($conditions['user_id'])) {
+            $qb->andWhere('te.exe_user_id = :filterUser')->setParameter('filterUser', (int) $conditions['user_id']);
+        }
+        if (!empty($conditions['group_id'])) {
+            $qb->andWhere('g.iid = :toolbarGroup')->setParameter('toolbarGroup', (int) $conditions['group_id']);
+        }
+        if (!empty($conditions['finished_only'])) {
+            $qb->andWhere('te.status = :finishedStatus')->setParameter('finishedStatus', '');
+        }
+        if (!empty($conditions['exe_date_after'])) {
+            $qb->andWhere('te.exe_date > :exeDateAfter')->setParameter('exeDateAfter', (string) $conditions['exe_date_after']);
+        }
     }
 
     /**

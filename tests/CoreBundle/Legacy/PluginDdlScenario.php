@@ -1038,12 +1038,19 @@ switch ($scenario) {
     case 'embed_registry_access_event':
         plugin('EmbedRegistry/EmbedRegistryPlugin.php');
         $before = (int) $connection->fetchOne('SELECT COUNT(*) FROM track_e_access');
+        $maxId = (int) $connection->fetchOne('SELECT COALESCE(MAX(access_id), 0) FROM track_e_access');
+        // The context of a view of an embed: a user in a course and a session.
+        $session->set('_user', ['id' => 1]);
+        $session->set('_real_cid', 5);
+        $session->set('sid', 7);
         $logFile = tempnam(sys_get_temp_dir(), 'embed');
         ini_set('error_log', $logFile);
         EmbedRegistryPlugin::create()->saveEventAccessTool();
         $result['log'] = trim(preg_replace('/^\[[^\]]*\] /m', '', (string) file_get_contents($logFile)));
         unlink($logFile);
         $result['added'] = (int) $connection->fetchOne('SELECT COUNT(*) FROM track_e_access') - $before;
+        $result['rows'] = $connection->fetchAllAssociative('SELECT access_user_id, c_id, access_tool, session_id, user_ip FROM track_e_access WHERE access_id > ?', [$maxId]);
+        $connection->executeStatement('DELETE FROM track_e_access WHERE access_id > ?', [$maxId]);
         $result['columns'] = $connection->fetchFirstColumn('SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', ['track_e_access']);
 
         break;

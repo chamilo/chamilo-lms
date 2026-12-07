@@ -104,11 +104,15 @@ final class PluginInstallersDdlTest extends TestCase
         $result = self::runDdlScenario('embed_registry_access_event');
         $golden = self::golden()['_embed_access'];
 
-        // The insert fails today (the plugin names a column access_session_id that the table calls session_id): the
-        // behaviour is pinned as it is, not as it should be.
+        // The row is written with the real column of the table (session_id): the plugin used to name it access_session_id,
+        // which the table does not have, and the insert failed on the NOT NULL column left without value.
         $this->assertSame($golden['columns'], $result['columns']);
-        $this->assertSame($golden['added'], $result['added']);
-        $this->assertSame($golden['log'], $result['log']);
+        $this->assertSame('', $result['log']);
+        $this->assertSame(1, $result['added']);
+        $this->assertSame(
+            [['access_user_id' => 1, 'c_id' => 5, 'access_tool' => 'plugin_EmbedRegistry', 'session_id' => 7, 'user_ip' => '127.0.0.1']],
+            $result['rows']
+        );
     }
 
     public function testMigrationMoodleInstallAndUninstallScriptsCreateAndDropTheTables(): void

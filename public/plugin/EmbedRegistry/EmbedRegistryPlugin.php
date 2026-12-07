@@ -300,7 +300,7 @@ class EmbedRegistryPlugin extends Plugin
                 'c_id' => api_get_course_int_id(),
                 'access_tool' => 'plugin_'.$this->get_name(),
                 'access_date' => api_get_utc_datetime(),
-                'access_session_id' => api_get_session_id(),
+                'session_id' => api_get_session_id(),
                 'user_ip' => api_get_real_ip(),
             ];
 

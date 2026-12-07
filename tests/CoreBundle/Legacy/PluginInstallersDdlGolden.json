@@ -80,7 +80,6 @@
   ]
  },
  "_embed_access": {
-  "added": 0,
   "columns": [
    "access_id",
    "access_user_id",
@@ -89,8 +88,7 @@
    "access_tool",
    "session_id",
    "user_ip"
-  ],
-  "log": "An exception occurred while executing a query: SQLSTATE[HY000]: General error: 1364 Field 'session_id' doesn't have a default value\n[EmbedRegistry] Unable to save access event: There happened an unknown error. Please contact the platform administrator."
+  ]
  },
  "course_legal": {
   "rows": {

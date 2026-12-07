@@ -122,6 +122,39 @@ final class BuyCoursesDdlTest extends TestCase
         );
     }
 
+    public function testUpdateConvertsTheUtf8mb3TablesOfAnOlderInstallToUtf8mb4(): void
+    {
+        $result = self::runDdlScenario('buycourses_upgrade_utf8mb3');
+
+        // The starting point is a real old install: every table and every text column is utf8mb3.
+        $this->assertSame(['utf8mb3_unicode_ci'], array_values(array_unique($result['charsetsBefore'])));
+        $this->assertSame(['utf8mb3_unicode_ci'], array_values(array_unique(array_column($result['before'], 'collation'))));
+
+        // Every text column and every table default is utf8mb4_unicode_ci afterwards...
+        $this->assertSame(['utf8mb4_unicode_ci'], array_values(array_unique($result['charsetsAfter'])));
+        $this->assertSame(array_keys($result['charsetsBefore']), array_keys($result['charsetsAfter']));
+        $this->assertSame(['utf8mb4_unicode_ci'], array_values(array_unique(array_column($result['tables'], 'collation'))));
+
+        // ...and nothing else changed: same column types, defaults, indexes and foreign keys, in the same order.
+        foreach ($result['before'] as $name => $before) {
+            $this->assertSame($before['raw'], $result['tables'][$name]['raw'], $name);
+            $this->assertSame($before['indexes'], $result['tables'][$name]['indexes'], $name);
+            $this->assertSame($before['foreignKeys'], $result['tables'][$name]['foreignKeys'], $name);
+        }
+
+        // The stored text was converted, and a 4-byte character fits now.
+        $this->assertSame([['code' => 'ÉTÉ-ñ']], $result['rows']);
+        $this->assertSame([['subject' => 'Rappel été', 'body' => 'Corps ñ']], $result['reminders']);
+        $this->assertSame('PROMO-😀', $result['emoji']);
+
+        // utf8mb4 costs 4 bytes a character in an index key: the longest key stays far under the 3072 bytes InnoDB accepts.
+        $this->assertLessThan(3072, $result['maxIndexBytes']);
+
+        // Nothing left to convert: a second update() sends no ALTER TABLE to the server.
+        $this->assertSame(0, $result['alterStatementsInSecondRun']);
+        $this->assertEquals($result['tables'], $result['tablesAfterSecondRun']);
+    }
+
     public function testSchemaScriptAddsTheMissingInfoEmailExtraColumnAsNullable(): void
     {
         $result = self::runDdlScenario('buycourses_install_over_old_global_config');

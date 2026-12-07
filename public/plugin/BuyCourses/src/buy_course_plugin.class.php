@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\BuyCoursesPurchaseReminderHelper;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
@@ -1031,6 +1032,60 @@ class BuyCoursesPlugin extends Plugin
         $column = $this->getColumnOrNull($couponTable, 'discount_amount');
         if ($column instanceof Column && $column->getType() instanceof IntegerType) {
             $this->redefineColumn($couponTable, 'discount_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => true]);
+        }
+
+        // Last, so that the tables created above (already utf8mb4) are skipped and the columns added to older ones are converted too.
+        $this->convertTablesToUtf8mb4();
+    }
+
+    /**
+     * The tables that database.php created before it named a character set are utf8 (utf8mb3): bring the plugin tables to
+     * utf8mb4 with utf8mb4_unicode_ci, like the tables created by update() and the rest of the platform (4-byte characters
+     * such as emoji in a coupon code or a reminder subject could not be stored).
+     *
+     * A table that is utf8mb4 already is left alone. The text columns are redefined with the schema API (the column
+     * conversion rewrites the stored text), then the default of the table is set so that the columns added later inherit
+     * utf8mb4: DBAL has no way to alter that table option, hence the one statement of the MySQL platform.
+     *
+     * No index of these tables comes near the key length limit: the longest key is 512 bytes in utf8mb4 (the 128 characters of
+     * the event key of the recurring IPN log), under the 3072 bytes that InnoDB accepts for the DYNAMIC row format of MySQL
+     * 5.7+ and MariaDB 10.2+.
+     */
+    private function convertTablesToUtf8mb4(): void
+    {
+        $schemaManager = $this->getSchemaManager();
+        $connection = Database::getManager()->getConnection();
+        $platform = $connection->getDatabasePlatform();
+        if (!$platform instanceof AbstractMySQLPlatform) {
+            // Character sets are a MySQL/MariaDB notion.
+            return;
+        }
+
+        foreach ($this->getPluginTablesWithPrefix() as $tableName) {
+            if (!$schemaManager->tablesExist([$tableName])) {
+                continue;
+            }
+
+            $current = $schemaManager->introspectTable($tableName);
+            $desired = clone $current;
+            foreach ($desired->getColumns() as $column) {
+                $collation = $column->getPlatformOptions()['collation'] ?? null;
+                if (null !== $collation && !str_starts_with($collation, 'utf8mb4_')) {
+                    $column->setPlatformOption('charset', 'utf8mb4')->setPlatformOption('collation', 'utf8mb4_unicode_ci');
+                }
+            }
+
+            $diff = $schemaManager->createComparator()->compareTables($current, $desired);
+            if (!$diff->isEmpty()) {
+                $schemaManager->alterTable($diff);
+            }
+
+            $tableCollation = (string) $current->getOption('collation');
+            if ('' !== $tableCollation && !str_starts_with($tableCollation, 'utf8mb4_')) {
+                $connection->executeStatement(
+                    'ALTER TABLE '.$platform->quoteIdentifier($tableName).' DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+                );
+            }
         }
     }
 

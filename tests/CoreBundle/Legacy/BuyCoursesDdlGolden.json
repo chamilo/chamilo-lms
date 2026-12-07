@@ -106,7 +106,7 @@
  ],
  "install": {
   "plugin_buycourses_audit": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -129,7 +129,7 @@
    ]
   },
   "plugin_buycourses_btcpay_account": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -144,7 +144,7 @@
    ]
   },
   "plugin_buycourses_cecabank_account": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -163,7 +163,7 @@
    ]
   },
   "plugin_buycourses_commission": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -175,7 +175,7 @@
    ]
   },
   "plugin_buycourses_coupon": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -198,7 +198,7 @@
    ]
   },
   "plugin_buycourses_coupon_rel_item": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -212,7 +212,7 @@
    ]
   },
   "plugin_buycourses_coupon_rel_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -225,7 +225,7 @@
    ]
   },
   "plugin_buycourses_coupon_rel_service": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -238,7 +238,7 @@
    ]
   },
   "plugin_buycourses_coupon_rel_service_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -252,7 +252,7 @@
    ]
   },
   "plugin_buycourses_coupon_rel_subscription_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -265,7 +265,7 @@
    ]
   },
   "plugin_buycourses_culqi": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -279,7 +279,7 @@
    ]
   },
   "plugin_buycourses_currency": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -296,7 +296,7 @@
    ]
   },
   "plugin_buycourses_frozen_enrollment": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -313,7 +313,7 @@
    ]
   },
   "plugin_buycourses_global_config": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -346,7 +346,7 @@
    ]
   },
   "plugin_buycourses_invoices": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -363,7 +363,7 @@
    ]
   },
   "plugin_buycourses_item": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [
     "FK_A0566B9338248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
@@ -382,7 +382,7 @@
    ]
   },
   "plugin_buycourses_item_rel_beneficiary": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [
     "FK_4375760126F525E (item_id) -> plugin_buycourses_item (id) onDelete='CASCADE'"
@@ -399,7 +399,7 @@
    ]
   },
   "plugin_buycourses_paypal_account": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -414,7 +414,7 @@
    ]
   },
   "plugin_buycourses_paypal_payouts": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -431,7 +431,7 @@
    ]
   },
   "plugin_buycourses_reminder": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -453,7 +453,7 @@
    ]
   },
   "plugin_buycourses_reminder_rel_item": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -469,7 +469,7 @@
    ]
   },
   "plugin_buycourses_reminder_sent": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -487,7 +487,7 @@
    ]
   },
   "plugin_buycourses_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [
     "FK_5A068E8838248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
@@ -528,7 +528,7 @@
    ]
   },
   "plugin_buycourses_service_rel_extra_field": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -542,7 +542,7 @@
    ]
   },
   "plugin_buycourses_service_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [
     "FK_D6536CB1ED5CA9E6 (service_id) -> plugin_buycourses_services (id) onDelete='CASCADE'"
@@ -601,7 +601,7 @@
    ]
   },
   "plugin_buycourses_services": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -636,7 +636,7 @@
    ]
   },
   "plugin_buycourses_stripe_account": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -650,7 +650,7 @@
    ]
   },
   "plugin_buycourses_subscription": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -666,7 +666,7 @@
    ]
   },
   "plugin_buycourses_subscription_course": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -693,7 +693,7 @@
    ]
   },
   "plugin_buycourses_subscription_period": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -705,7 +705,7 @@
    ]
   },
   "plugin_buycourses_subscription_rel_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -745,7 +745,7 @@
    ]
   },
   "plugin_buycourses_tpvredsys_account": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -763,7 +763,7 @@
    ]
   },
   "plugin_buycourses_transfer": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -778,7 +778,7 @@
   }
  },
  "install_over_old_global_config": {
-  "collation": "utf8mb3_unicode_ci",
+  "collation": "utf8mb4_unicode_ci",
   "engine": "InnoDB",
   "foreignKeys": [],
   "indexes": [
@@ -1132,7 +1132,7 @@
  },
  "upgrade_legacy_types": {
   "plugin_buycourses_item": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [
     "FK_A0566B9338248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
@@ -1153,7 +1153,7 @@
  },
  "upgrade_missing_columns": {
   "plugin_buycourses_coupon": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -1176,7 +1176,7 @@
    ]
   },
   "plugin_buycourses_coupon_rel_service_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -1190,7 +1190,7 @@
    ]
   },
   "plugin_buycourses_global_config": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [
@@ -1223,7 +1223,7 @@
    ]
   },
   "plugin_buycourses_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [
     "FK_5A068E8838248176 (currency_id) -> plugin_buycourses_currency (id) onDelete='CASCADE'"
@@ -1264,7 +1264,7 @@
    ]
   },
   "plugin_buycourses_service_sale": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [
     "FK_D6536CB1ED5CA9E6 (service_id) -> plugin_buycourses_services (id) onDelete='CASCADE'"
@@ -1323,7 +1323,7 @@
    ]
   },
   "plugin_buycourses_services": {
-   "collation": "utf8mb3_unicode_ci",
+   "collation": "utf8mb4_unicode_ci",
    "engine": "InnoDB",
    "foreignKeys": [],
    "indexes": [

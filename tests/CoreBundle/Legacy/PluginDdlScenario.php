@@ -211,6 +211,31 @@ function buyCoursesSnapshotAll(Connection $connection): array
 }
 
 /**
+ * Collation of every text column of the plugin tables, "table.column" => collation.
+ *
+ * @return array<string, string>
+ */
+function buyCoursesColumnCharsets(Connection $connection): array
+{
+    $charsets = [];
+    foreach ($connection->fetchAllAssociative("SELECT table_name AS t, column_name AS c, collation_name AS cs FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name LIKE 'plugin\\_buycourses\\_%' AND character_set_name IS NOT NULL ORDER BY table_name, ordinal_position") as $row) {
+        $charsets[$row['t'].'.'.$row['c']] = $row['cs'];
+    }
+
+    return $charsets;
+}
+
+/**
+ * Largest index key of the plugin tables, in bytes (a character column counts its octet length, or the prefix times 4).
+ */
+function buyCoursesMaxIndexBytes(Connection $connection): int
+{
+    $rows = $connection->fetchAllAssociative("SELECT s.table_name AS t, s.index_name AS i, SUM(COALESCE(s.sub_part * 4, c.character_octet_length, 8)) AS bytes FROM information_schema.statistics s JOIN information_schema.columns c ON c.table_schema = s.table_schema AND c.table_name = s.table_name AND c.column_name = s.column_name WHERE s.table_schema = DATABASE() AND s.table_name LIKE 'plugin\\_buycourses\\_%' GROUP BY s.table_name, s.index_name");
+
+    return (int) max(array_map(static fn (array $r): int => (int) $r['bytes'], $rows));
+}
+
+/**
  * Number of rows of the tables the installer seeds.
  *
  * @return array<string, int>
@@ -714,6 +739,42 @@ switch ($scenario) {
         $result['rows'] = $connection->createSchemaManager()->tablesExist(['plugin_buycourses_tpvredsys_account'])
             ? $connection->fetchAllAssociative('SELECT merchantcode, terminal, currency, kc, url_redsys, url_redsys_sandbox, sandbox FROM plugin_buycourses_tpvredsys_account')
             : null;
+
+        break;
+
+    case 'buycourses_upgrade_utf8mb3':
+        // An install made before the plugin tables were created in utf8mb4: every table is utf8 (utf8mb3), data included.
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        (new BuyCoursesPlugin())->install();
+        (new BuyCoursesPlugin())->ensureRecurringIpnLogTable();
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        foreach (buyCoursesTableNames($connection) as $name) {
+            $connection->executeStatement('ALTER TABLE '.$name.' CONVERT TO CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci');
+        }
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+        $connection->insert('plugin_buycourses_coupon', ['code' => 'ÉTÉ-ñ', 'discount_type' => 1, 'discount_amount' => '7.50', 'valid_start' => '2030-01-02 03:04:05', 'valid_end' => '2030-02-02 03:04:05', 'delivered' => 0, 'active' => 1]);
+        $connection->insert('plugin_buycourses_reminder', ['days_after' => 3, 'subject' => 'Rappel été', 'body' => 'Corps ñ', 'created_at' => '2030-01-02 03:04:05', 'updated_at' => '2030-01-02 03:04:05']);
+        $result['before'] = buyCoursesSnapshotAll($connection);
+        $result['charsetsBefore'] = buyCoursesColumnCharsets($connection);
+
+        (new BuyCoursesPlugin())->update();
+        $result['tables'] = buyCoursesSnapshotAll($connection);
+        $result['charsetsAfter'] = buyCoursesColumnCharsets($connection);
+        $result['rows'] = $connection->fetchAllAssociative('SELECT code FROM plugin_buycourses_coupon');
+        $result['reminders'] = $connection->fetchAllAssociative('SELECT subject, body FROM plugin_buycourses_reminder');
+        // 4-byte characters are accepted now (and, in a column added later, would inherit the table default).
+        $connection->insert('plugin_buycourses_coupon', ['code' => 'PROMO-😀', 'discount_type' => 1, 'discount_amount' => '1.00', 'valid_start' => '2030-01-02 03:04:05', 'valid_end' => '2030-02-02 03:04:05', 'delivered' => 0, 'active' => 1]);
+        $result['emoji'] = $connection->fetchOne("SELECT code FROM plugin_buycourses_coupon WHERE code LIKE 'PROMO%'");
+        $result['maxIndexBytes'] = buyCoursesMaxIndexBytes($connection);
+
+        // A second run has nothing left to convert: the server sees no ALTER TABLE at all (counted by the connection).
+        $alterCount = static fn (): int => (int) $connection->fetchOne("SELECT VARIABLE_VALUE FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME = 'COM_ALTER_TABLE'");
+        $alterBefore = $alterCount();
+        $result['tablesBeforeSecondRun'] = $result['tables'];
+        (new BuyCoursesPlugin())->update();
+        $result['alterStatementsInSecondRun'] = $alterCount() - $alterBefore;
+        $result['tablesAfterSecondRun'] = buyCoursesSnapshotAll($connection);
 
         break;
 

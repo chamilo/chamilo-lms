@@ -811,6 +811,13 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_R
     $reminderSentTable->addIndex(['sale_kind', 'sale_id'], 'idx_buycourses_reminder_sent_sale');
 }
 
+// DBAL creates a table in utf8 (utf8mb3) when no character set is given: name the one the platform uses everywhere else.
+foreach ($pluginSchema->getTables() as $pluginTable) {
+    $pluginTable->addOption('engine', 'InnoDB');
+    $pluginTable->addOption('charset', 'utf8mb4');
+    $pluginTable->addOption('collation', 'utf8mb4_unicode_ci');
+}
+
 $queries = $pluginSchema->toSql($platform);
 
 foreach ($queries as $query) {

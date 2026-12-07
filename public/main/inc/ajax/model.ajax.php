@@ -51,7 +51,6 @@ if (!in_array($sord, ['asc', 'desc'])) {
 
 $courseActions = [
     'get_exercise_results',
-    'get_exercise_pending_results',
     'get_work_student_list_overview',
     'get_work_teacher',
     'get_work_student',
@@ -1151,29 +1150,6 @@ switch ($action) {
             true
         );
         break;
-    case 'get_exercise_pending_results':
-        if (false === api_is_teacher()) {
-            exit;
-        }
-
-        $courseId = (int) ($_REQUEST['course_id'] ?? 0);
-        // The access check above was made for the current course: the grid cannot count another one.
-        if (!empty($courseId) && $courseId !== (int) api_get_course_int_id()) {
-            api_not_allowed(true);
-        }
-        $exerciseId = (int) ($_REQUEST['exercise_id'] ?? 0);
-        $status = $_REQUEST['status'] ?? 0;
-
-        $count = ExerciseLib::get_count_exam_results(
-            $exerciseId,
-            getExamResultsGridConditions(),
-            $courseId,
-            false,
-            true,
-            $status
-        );
-
-        break;
     case 'get_exercise_results':
         $exercise_id = $_REQUEST['exerciseId'];
 
@@ -2008,52 +1984,6 @@ switch ($action) {
                 $whereCondition
             );
         }
-        break;
-    case 'get_exercise_pending_results':
-        $columns = [
-            'course',
-            'exercise',
-            'firstname',
-            'lastname',
-            'username',
-            'exe_duration',
-            'start_date',
-            'exe_date',
-            'score',
-            'user_ip',
-            'status',
-            'actions',
-        ];
-        if ('true' === api_get_setting('tracking.hide_ip_address')
-            || 'true' === api_get_setting('exercise.exercise_hide_ip')) {
-            $columns = array_values(array_diff($columns, ['user_ip']));
-        }
-        $officialCodeInList = api_get_setting('show_official_code_exercise_result_list');
-        if ('true' === $officialCodeInList) {
-            $columns = array_merge(['official_code'], $columns);
-        }
-
-        $sidx = in_array($sidx, $columns) ? $sidx : 'course';
-
-        $result = ExerciseLib::get_exam_results_data(
-            $start,
-            $limit,
-            $sidx,
-            $sord,
-            $exerciseId,
-            getExamResultsGridConditions(),
-            false,
-            null,
-            false,
-            false,
-            [],
-            false,
-            false,
-            false,
-            true,
-            $status
-        );
-
         break;
     case 'get_exercise_results':
         $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
@@ -2947,7 +2877,6 @@ $allowed_actions = [
     'get_session_progress',
     'get_exercise_progress',
     'get_exercise_results',
-    'get_exercise_pending_results',
     'get_exercise_results_report',
     'get_work_student_list_overview',
     'get_work_teacher',

@@ -24,7 +24,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Characterization of the exam results grids (ExerciseLib::get_exam_results_data() and get_count_exam_results(),
- * fed by model.ajax.php get_exercise_results, get_exercise_results_report and get_exercise_pending_results): every
+ * fed by model.ajax.php get_exercise_results, get_exercise_results_report): every
  * search operator of the grid, the group operator and the single search rule, the group filters, the sort, the
  * paging, the session, course, user status and quiz link scoping, and who may read them. Fixtures start with "eg_".
  *

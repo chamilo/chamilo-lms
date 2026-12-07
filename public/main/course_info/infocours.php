@@ -611,7 +611,7 @@ $form->addEndPanel();
 
 // --- End of legacy block, from here panels start as usual ---
 
-$directUrl = api_get_path(WEB_CODE_PATH)."auth/registration.php?c=$courseId&e=1";
+$directUrl = api_get_path(WEB_PATH)."register?c=$courseId&e=1";
 $directUrlLink = Display::url($directUrl, $directUrl);
 
 $directLinkHtml = sprintf(

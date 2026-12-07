@@ -703,6 +703,14 @@
       merged.toolbar = dedupeToolbar(base.toolbar, localConfig.toolbar)
     }
 
+    // An editor may ask for its own toolbar layout (e.g. the compact one of the registration form) through
+    // chamiloToolbar. The commands appended below (translatehtml, mathjax, ...) still apply to it.
+    // chamiloToolbarApplied tells the caller that this theme honoured the request.
+    if (typeof localConfig.chamiloToolbar === "string" && localConfig.chamiloToolbar.trim()) {
+      merged.toolbar = localConfig.chamiloToolbar.trim()
+      merged.chamiloToolbarApplied = true
+    }
+
     // Vue forms own persistence. TinyMCE's stock save plugin calls form.submit()
     // when no callback is configured, which bypasses Vue submit handlers and can navigate
     // away without saving. BaseTinyEditor marks its config so this policy also survives

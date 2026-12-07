@@ -475,7 +475,7 @@
                             <h2 class="course-about-panel-title">{{ 'Course subscription'|trans }}</h2>
                             {% if not is_granted('IS_AUTHENTICATED') %}
                                 {% if 'allow_registration'|api_get_setting != 'false' %}
-                                    <a href="{{ base_url ~ '/main/auth/registration.php?c=' ~ course.code }}" class="btn btn--success course-about-action">
+                                    <a href="{{ base_url ~ '/register?c=' ~ course.id }}" class="btn btn--success course-about-action">
                                         <i class="mdi mdi-pencil" aria-hidden="true"></i> {{ 'Sign up'|trans }}
                                     </a>
                                 {% endif %}

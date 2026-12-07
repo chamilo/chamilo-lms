@@ -158,18 +158,20 @@ Feature: Special case 2 — self-registration and diagnosis
       | extra_terms_ville            | Paris                   |
       | extra_terms_paysresidence    | France                  |
       | extra_terms_formation_niveau | Baccalaureat            |
-    And I click the "input[name='extra_terms_genre[extra_terms_genre]'][value='homme']" element
-    And I set hidden field "extra_terms_datedenaissance" to "1990-01-01"
-    And I click the "input[name='extra_filiere_user[extra_filiere_user]'][value='art-et-culture']" element
+    # /register is the Vue page: extra fields are PrimeVue/Base* components named
+    # extra_<variable> (no QuickForm "[name][name]" nesting, no per-load ids).
+    And I click the "input[name='extra_terms_genre'][value='homme']" element
+    And I fill in "extra_terms_datedenaissance" with "01/01/1990"
+    And I click the "input[name='extra_filiere_user'][value='art-et-culture']" element
     And I select "french" from "extra_langue_cible"
-    And I click the "input[name='extra_platformuseconditions[extra_platformuseconditions]']" element
+    And I click the "input[name='extra_platformuseconditions']" element
     # Two clicks, not one: "Validate" is a plain <a href="javascript:void">
     # that only runs client-side field validation and, once everything
     # passes, reveals a real "Register" <button> plus a confirmation notice
     # ("You confirm that you really want to subscribe to this platform.") —
     # confirmed live by screenshotting the DOM before/after clicking
     # "Validate" alone. Submitting is the SECOND click, on "Register".
-    And I follow "Validate"
+    And I press "Validate"
     And I wait for the page content to settle
     Then I should see "You confirm that you really want to subscribe to this platform."
     And I press "Register"

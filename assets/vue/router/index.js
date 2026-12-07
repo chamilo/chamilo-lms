@@ -446,6 +446,20 @@ const router = createRouter({
       },
     },
     {
+      path: "/register",
+      name: "Register",
+      component: () => import("../views/auth/RegisterForm.vue"),
+      // Normal layout (logo and top bar); an embedding page can ask for none with ?hide_headers.
+      beforeEnter: (to) => {
+        to.meta.hideGlobalUi = undefined !== to.query.hide_headers
+        to.meta.emptyLayout = undefined !== to.query.hide_headers
+      },
+      meta: {
+        requiresAuth: false,
+        showBreadcrumb: false,
+      },
+    },
+    {
       path: "/faq",
       name: "Faq",
       component: Faq,

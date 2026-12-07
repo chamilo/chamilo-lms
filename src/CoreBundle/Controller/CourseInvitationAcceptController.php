@@ -54,7 +54,7 @@ final class CourseInvitationAcceptController extends BaseController
         if (!$invitation->isForExistingUser()) {
             // Registration invitations must not be redeemed here.
             return new RedirectResponse(
-                api_get_path(WEB_CODE_PATH).'auth/registration.php?invitation='.rawurlencode($hash)
+                api_get_path(WEB_PATH).'register?invitation='.rawurlencode($hash)
             );
         }
 

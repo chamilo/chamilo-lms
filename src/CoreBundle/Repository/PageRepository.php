@@ -186,14 +186,16 @@ final class PageRepository extends ServiceEntityRepository
         AccessUrl $accessUrl,
         string $categoryTitle,
         ?string $locale = null,
-        ?string $defaultLocale = null
+        ?string $defaultLocale = null,
+        bool $allowAnyLanguage = true
     ): ?Page {
         return $this->findEnabledPageWithLocaleFallback(
             $accessUrl,
             null,
             $categoryTitle,
             $locale,
-            $defaultLocale
+            $defaultLocale,
+            $allowAnyLanguage
         );
     }
 
@@ -202,7 +204,8 @@ final class PageRepository extends ServiceEntityRepository
         ?string $slug,
         ?string $categoryTitle,
         ?string $locale,
-        ?string $defaultLocale
+        ?string $defaultLocale,
+        bool $allowAnyLanguage = true
     ): ?Page {
         foreach ($this->buildLocaleFallbackCandidates($locale, $defaultLocale) as $candidate) {
             $qb = $this->createQueryBuilder('p')
@@ -252,6 +255,10 @@ final class PageRepository extends ServiceEntityRepository
             if ($page instanceof Page) {
                 return $page;
             }
+        }
+
+        if (!$allowAnyLanguage) {
+            return null;
         }
 
         /*

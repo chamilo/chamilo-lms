@@ -44687,3 +44687,6 @@ msgstr ""
 #: assets/vue/views/message/MessageList.vue
 msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
 msgstr ""
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr ""

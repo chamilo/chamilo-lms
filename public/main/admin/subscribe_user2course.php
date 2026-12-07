@@ -85,8 +85,8 @@ if (isset($_POST['form_sent']) && $_POST['form_sent']) {
     $users = isset($_POST['UserList']) && is_array($_POST['UserList']) ? $_POST['UserList'] : [];
     $courses = isset($_POST['CourseList']) && is_array($_POST['CourseList']) ? $_POST['CourseList'] : [];
     $courses = array_values(array_filter($courses, 'is_string'));
-    $first_letter_user = Database::escape_string($_POST['firstLetterUser']);
-    $first_letter_course = Database::escape_string($_POST['firstLetterCourse']);
+    $first_letter_user = (string) $_POST['firstLetterUser'];
+    $first_letter_course = (string) $_POST['firstLetterCourse'];
 
     foreach ($users as $key => $value) {
         $users[$key] = intval($value);
@@ -193,89 +193,20 @@ if (empty($first_letter_user)) {
     unset($result);
 }
 
-$where_filter = null;
 //Filter by Extra Fields: the users must satisfy all the selected fields
 $final_result = UserManager::getPickerExtraFieldUserIds($_POST);
-if (null !== $final_result) {
-    $userIdList = implode("','", $final_result);
-    if (api_is_multiple_url_enabled()) {
-        if (count($final_result) > 0) {
-            $where_filter = " AND u.id IN  ('".$userIdList."') ";
-        } else {
-            //no results
-            $where_filter = " AND u.id  = -1";
-        }
-    } else {
-        if (count($final_result) > 0) {
-            $where_filter = " AND id IN  ('".$userIdList."') ";
-        } else {
-            //no results
-            $where_filter = " AND id  = -1";
-        }
-    }
-}
 
-$target_name = 'lastname';
-$orderBy = $target_name;
-$showOfficialCode = false;
-$orderListByOfficialCode = api_get_setting('display.order_user_list_by_official_code');
-if ('true' === $orderListByOfficialCode) {
-    $showOfficialCode = true;
-    $orderBy = " official_code, lastname, firstname";
-}
+$showOfficialCode = 'true' === api_get_setting('display.order_user_list_by_official_code');
+$accessUrlId = api_is_multiple_url_enabled() ? api_get_current_access_url_id() : -1;
 
-$sql = "SELECT id as user_id, lastname, firstname, username, official_code
-        FROM $tbl_user
-        WHERE id <>2 AND ".$target_name." LIKE '".$first_letter_user."%' $where_filter
-        ORDER BY ".(count($users) > 0 ? "(id IN(".implode(',', $users).")) DESC," : "")." ".$orderBy;
-
-if (api_is_multiple_url_enabled()) {
-    $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-    $access_url_id = api_get_current_access_url_id();
-    if (-1 != $access_url_id) {
-        $sql = "SELECT u.id as user_id,lastname,firstname,username, official_code
-                FROM $tbl_user u
-                INNER JOIN $tbl_user_rel_access_url user_rel_url
-                ON (user_rel_url.user_id = u.id)
-                WHERE
-                    u.id <> 2 AND
-                    access_url_id =  $access_url_id AND
-                    (".$target_name." LIKE '".$first_letter_user."%' )
-                    $where_filter
-                ORDER BY ".(count($users) > 0 ? "(u.id IN(".implode(',', $users).")) DESC," : "")." ".$orderBy;
-    }
-}
-
-$result = Database::query($sql);
-$db_users = Database::store_result($result);
-unset($result);
-
-$courseCodesIn = implode("','", array_map('Database::escape_string', $courses));
-
-$sql = "SELECT code,visual_code,title
-        FROM $tbl_course
-        WHERE visual_code LIKE '".$first_letter_course."%'
-        AND deleted_at IS NULL
-        ORDER BY ".(count($courses) > 0 ? "(code IN('".$courseCodesIn."')) DESC," : "")." visual_code";
-
-if (api_is_multiple_url_enabled()) {
-    $tbl_course_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-    $access_url_id = api_get_current_access_url_id();
-    if (-1 != $access_url_id) {
-        $sql = "SELECT code, visual_code, title
-                FROM $tbl_course as course
-                INNER JOIN $tbl_course_rel_access_url course_rel_url
-                ON (course_rel_url.c_id = course.id)
-                WHERE
-                    access_url_id =  $access_url_id  AND
-                    (visual_code LIKE '".$first_letter_course."%' )
-                ORDER BY ".(count($courses) > 0 ? "(code IN('".$courseCodesIn."')) DESC," : "")." visual_code";
-    }
-}
-
-$result = Database::query($sql);
-$db_courses = Database::store_result($result);
-unset($result);
+$db_users = UserManager::getSubscribePickerUsers(
+    $first_letter_user,
+    $final_result,
+    $users,
+    $showOfficialCode,
+    $accessUrlId
+);
+$db_courses = CourseManager::getSubscribePickerCourses($first_letter_course, $courses, $accessUrlId);
 ?>
 <form name="formulaire" method="post" action="<?php echo api_get_self(); ?>" style="margin:0px;">
 <?php

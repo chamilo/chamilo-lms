@@ -4525,6 +4525,68 @@ class UserManager
     }
 
     /**
+     * The users offered by the admin "add users to courses" picker: the ones whose last name starts with the
+     * letter (an empty letter lists everybody), optionally limited to some ids and to the current access URL,
+     * with the already selected ones first.
+     *
+     * @param int[]|null $onlyIds     null when no extra field filter is set
+     * @param int[]      $selectedIds listed first, in the base order
+     * @param int        $accessUrlId -1 for no access URL scope
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, official_code: string|null}>
+     */
+    public static function getSubscribePickerUsers(
+        string $firstLetter,
+        ?array $onlyIds,
+        array $selectedIds,
+        bool $orderByOfficialCode,
+        int $accessUrlId = -1
+    ): array {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.officialCode AS official_code')
+            ->from(User::class, 'u')
+            ->where('u.id <> 2')
+            ->andWhere('u.lastname LIKE :letter')
+            ->setParameter('letter', addcslashes($firstLetter, '%_\\').'%');
+
+        if (-1 !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'rel', 'WITH', 'rel.user = u')
+                ->andWhere('IDENTITY(rel.url) = :urlId')
+                ->setParameter('urlId', $accessUrlId);
+        }
+        if (null !== $onlyIds) {
+            if ([] === $onlyIds) {
+                $qb->andWhere('1 = 0');
+            } else {
+                $qb->andWhere('u.id IN (:onlyIds)')->setParameter('onlyIds', array_map('intval', $onlyIds));
+            }
+        }
+        if ($orderByOfficialCode) {
+            $qb->orderBy('u.officialCode')->addOrderBy('u.lastname')->addOrderBy('u.firstname');
+        } else {
+            $qb->orderBy('u.lastname');
+        }
+        $qb->addOrderBy('u.id');
+
+        $rows = $qb->getQuery()->getArrayResult();
+        if ([] === $selectedIds) {
+            return $rows;
+        }
+        $selected = array_flip(array_map('intval', $selectedIds));
+        $first = [];
+        $others = [];
+        foreach ($rows as $row) {
+            if (isset($selected[(int) $row['user_id']])) {
+                $first[] = $row;
+            } else {
+                $others[] = $row;
+            }
+        }
+
+        return array_merge($first, $others);
+    }
+
+    /**
      * Show the search form.
      *
      * @param string $query the value of the search box

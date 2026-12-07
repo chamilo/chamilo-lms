@@ -492,7 +492,6 @@ function get_number_of_users()
 
     // when there is a keyword then we are searching and we have to change the SQL statement
     if (isset($_GET['keyword']) && !empty($_GET['keyword'])) {
-        $keyword = Database::escape_string(trim($_REQUEST['keyword']));
         $terms = array_values(array_filter(preg_split('/\s+/', trim($_REQUEST['keyword']))));
         foreach ($terms as $term) {
             $escapedTerm = Database::escape_string($term);
@@ -505,10 +504,6 @@ function get_number_of_users()
             )";
         }
 
-        // we also want to search for users who have something in their profile fields that matches the keyword
-        if ('true' === api_get_setting('course.profiling_filter_adding_users')) {
-            $additional_users = search_additional_profile_fields($keyword);
-        }
 
         // getting all the users of the course (to make sure that we do not display users that are already in the course)
         if (!empty($sessionId)) {
@@ -782,7 +777,6 @@ function get_user_data($from, $number_of_items, $column, $direction)
 
     // adding additional WHERE statements to the SQL for the search functionality
     if (isset($_REQUEST['keyword'])) {
-        $keyword = Database::escape_string(trim($_REQUEST['keyword']));
         $terms = array_values(array_filter(preg_split('/\s+/', trim($_REQUEST['keyword']))));
         foreach ($terms as $term) {
             $escapedTerm = Database::escape_string($term);
@@ -796,11 +790,6 @@ function get_user_data($from, $number_of_items, $column, $direction)
                     ";
         }
 
-        if ('true' === api_get_setting('course.profiling_filter_adding_users')) {
-            // we also want to search for users who have something in
-            // their profile fields that matches the keyword
-            $additional_users = search_additional_profile_fields($keyword);
-        }
 
         // getting all the users of the course (to make sure that we do not
         // display users that are already in the course)
@@ -901,70 +890,6 @@ function active_filter($active, $url_params, $row)
     }
 
     return $result;
-}
-
-/**
- * Search the additional user profile fields defined by the platform administrator in
- * platform administration > profiling for a given keyword.
- * We not only search in the predefined options but also in the input fields wherer
- * the user can enter some text.
- *
- * For this we get the additional profile field options that match the (search) keyword,
- * then we find all the users who have entered the (search)keyword in a input field of the
- * additional profile fields or have chosen one of the matching predefined options
- *
- * @param string $keyword a keyword we are looking for in the additional profile fields
- *
- * @return array $additional_users an array with the users who have an additional profile field that matches the keyword
- */
-function search_additional_profile_fields($keyword)
-{
-    // database table definitions
-    $table_user_field_options = Database::get_main_table(TABLE_EXTRA_FIELD_OPTIONS);
-    $table_user_field_values = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-    $tableExtraField = Database::get_main_table(TABLE_EXTRA_FIELD);
-    $table_user = Database::get_main_table(TABLE_MAIN_USER);
-
-    $keyword = Database::escape_string($keyword);
-    // getting the field option text that match this keyword (for radio buttons and checkboxes)
-    $sql = "SELECT * FROM $table_user_field_options
-            WHERE display_text LIKE '%".$keyword."%'";
-    $result_profiling = Database::query($sql);
-    while ($profiling_field_options = Database::fetch_array($result_profiling)) {
-        $profiling_field_options_exact_values[] = $profiling_field_options;
-    }
-    $profiling_field_options_exact_values_sql = '';
-    if (!empty($profiling_field_options_exact_values)) {
-        foreach ($profiling_field_options_exact_values as $profilingkey => $profilingvalue) {
-            $profiling_field_options_exact_values_sql .= " OR (field_id = '".$profilingvalue['field_id']."' AND value='".$profilingvalue['option_value']."') ";
-        }
-    }
-
-    $extraFieldType = ExtraField::USER_FIELD_TYPE;
-
-    // getting all the user ids of the users who have chosen on of the predefined fields that contain the keyword
-    // or all the users who have entered the keyword in a free-form field
-    $sql = "SELECT
-                user.id as col0,
-                user.official_code as col1,
-                user.lastname as col2,
-                user.firstname as col3,
-                user.email as col4,
-                user.active as col5,
-                user.id as col6
-            FROM $table_user user, $table_user_field_values user_values, $tableExtraField e
-            WHERE
-                user.id = user_values.item_id AND
-                user_values.field_id = e.id AND
-                e.item_type = $extraFieldType AND
-                (field_value LIKE '%".$keyword."%'".$profiling_field_options_exact_values_sql.")";
-    $result = Database::query($sql);
-    $additional_users = [];
-    while ($profiled_users = Database::fetch_array($result)) {
-        $additional_users[$profiled_users['col0']] = $profiled_users;
-    }
-
-    return $additional_users;
 }
 
 /**

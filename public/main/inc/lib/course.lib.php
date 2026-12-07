@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt*/
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
@@ -1209,6 +1210,78 @@ class CourseManager
         );
 
         return $result['number'] > 0;
+    }
+
+    /**
+     * The users subscribed to a course, human resources managers left out (admin course information page), by id.
+     *
+     * @param int|null $accessUrlId null: no access URL restriction
+     *
+     * @return array<int, array{officialCode: string|null, firstname: string, lastname: string, email: string, course_status: int, user_id: int}>
+     */
+    public static function getUsersForCourseInformation(int $courseId, ?int $accessUrlId = null): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('u.officialCode', 'u.firstname', 'u.lastname', 'u.email', 'cu.status AS course_status', 'u.id AS user_id')
+            ->from(CourseRelUser::class, 'cu')
+            ->innerJoin('cu.user', 'u')
+            ->where('IDENTITY(cu.course) = :courseId')
+            ->andWhere('cu.relationType <> :rrhh')
+            ->orderBy('u.id')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH);
+        if (null !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelUser::class.' rel WHERE rel.user = u AND IDENTITY(rel.url) = :urlId)'
+            )->setParameter('urlId', $accessUrlId);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * The courses offered by the admin "add users to courses" picker: the ones whose visual code starts with the
+     * letter (an empty letter lists everybody) that are not deleted, optionally limited to the current access
+     * URL, with the already selected ones (by code) first.
+     *
+     * @param string[] $selectedCodes listed first, in the base order
+     * @param int      $accessUrlId   -1 for no access URL scope
+     *
+     * @return array<int, array{code: string, visual_code: string|null, title: string|null}>
+     */
+    public static function getSubscribePickerCourses(string $firstLetter, array $selectedCodes, int $accessUrlId = -1): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('c.code', 'c.visualCode AS visual_code', 'c.title')
+            ->from(Course::class, 'c')
+            ->where('c.deletedAt IS NULL')
+            ->andWhere('c.visualCode LIKE :letter')
+            ->setParameter('letter', addcslashes($firstLetter, '%_\\').'%')
+            ->orderBy('c.visualCode')
+            ->addOrderBy('c.id');
+
+        if (-1 !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelCourse::class, 'rel', 'WITH', 'rel.course = c')
+                ->andWhere('IDENTITY(rel.url) = :urlId')
+                ->setParameter('urlId', $accessUrlId);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
+        if ([] === $selectedCodes) {
+            return $rows;
+        }
+        $selected = array_flip(array_map('strval', $selectedCodes));
+        $first = [];
+        $others = [];
+        foreach ($rows as $row) {
+            if (isset($selected[$row['code']])) {
+                $first[] = $row;
+            } else {
+                $others[] = $row;
+            }
+        }
+
+        return array_merge($first, $others);
     }
 
     /**

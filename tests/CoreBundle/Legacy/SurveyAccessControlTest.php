@@ -18,8 +18,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
- * The legacy survey pages take survey and question ids from the request and the survey helpers do not scope
- * by course, so pages must first prove the id belongs to the current course/session (and the question to the
+ * The legacy survey endpoints (survey.ajax.php) take survey and question ids from the request and the survey helpers do not scope
+ * by course, so they must first prove the id belongs to the current course/session (and the question to the
  * survey). These tests pin the guards doing that. Fixtures: prepared inserts, tag "sa_".
  */
 final class SurveyAccessControlTest extends KernelTestCase
@@ -37,7 +37,7 @@ final class SurveyAccessControlTest extends KernelTestCase
         Container::setLegacyServices($container);
         $session = new Session(new MockArraySessionStorage());
         Container::setSession($session);
-        $request = Request::create('/main/survey/survey.php');
+        $request = Request::create('/main/inc/ajax/survey.ajax.php');
         $request->setSession($session);
         Container::setRequest($request);
         $this->conn = $container->get('doctrine')->getConnection();

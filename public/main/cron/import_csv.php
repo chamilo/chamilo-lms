@@ -3153,7 +3153,6 @@ class ImportCsv
             Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION),
             Database::get_course_table(TABLE_SURVEY_INVITATION),
             Database::get_course_table(TABLE_SURVEY_ANSWER),
-            Database::get_course_table(TABLE_SURVEY_QUESTION_GROUP),
             Database::get_course_table(TABLE_SURVEY_REPORT),
             Database::get_course_table(TABLE_GLOSSARY),
             Database::get_course_table(TABLE_LINK),

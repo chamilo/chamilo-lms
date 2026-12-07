@@ -197,7 +197,6 @@ class AddCourse
         $tables[] = 'survey_question_option';
         $tables[] = 'survey_invitation';
         $tables[] = 'survey_answer';
-        $tables[] = 'survey_group';
         $tables[] = 'wiki';
         $tables[] = 'wiki_conf';
         $tables[] = 'wiki_discuss';

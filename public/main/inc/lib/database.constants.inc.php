@@ -211,7 +211,6 @@ define('TABLE_SURVEY_QUESTION', 'survey_question');
 define('TABLE_SURVEY_QUESTION_OPTION', 'survey_question_option');
 define('TABLE_SURVEY_INVITATION', 'survey_invitation');
 define('TABLE_SURVEY_ANSWER', 'survey_answer');
-define('TABLE_SURVEY_QUESTION_GROUP', 'survey_group');
 define('TABLE_SURVEY_REPORT', 'survey_report');
 
 // Wiki tables

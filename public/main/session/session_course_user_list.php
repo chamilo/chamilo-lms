@@ -13,13 +13,6 @@ require_once __DIR__.'/../inc/global.inc.php';
 $this_section = SECTION_PLATFORM_ADMIN;
 $codePath = api_get_path(WEB_CODE_PATH);
 
-$userTable = Database::get_main_table(TABLE_MAIN_USER);
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-$sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
-$sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-$sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-$accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
 $sessionId = isset($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
 $session = api_get_session_entity($sessionId);
 SessionManager::protectSession($session);
@@ -51,18 +44,13 @@ $checkedIds = isset($_GET['idChecked']) && is_array($_GET['idChecked'])
     : ((isset($_POST['idChecked']) && is_array($_POST['idChecked'])) ? $_POST['idChecked'] : []);
 $checkedIds = array_values(array_unique(array_filter(array_map('intval', $checkedIds))));
 
-$sql = "SELECT s.title, c.title
-        FROM $sessionRelCourseTable src
-        INNER JOIN $sessionTable s ON s.id = src.session_id
-        INNER JOIN $courseTable c ON c.id = src.c_id
-        WHERE src.session_id = $sessionId
-          AND src.c_id = $courseId";
-$result = Database::query($sql);
+$titles = SessionManager::getSessionAndCourseTitles($sessionId, $courseId);
 
-if (!list($sessionTitle, $courseTitle) = Database::fetch_row($result)) {
+if (null === $titles) {
     header('Location: session_course_list.php?id_session='.$sessionId);
     exit;
 }
+[$sessionTitle, $courseTitle] = $titles;
 
 // Keep the token of the session: regenerating it on every request would invalidate the one of the page that
 // sent the request. Legacy pages are not covered by CsrfProtectionListener.
@@ -73,17 +61,7 @@ if ('delete' === $action) {
         api_not_allowed(true);
     }
     foreach ($checkedIds as $userId) {
-        $sql = "SELECT status
-                FROM $sessionRelCourseRelUserTable
-                WHERE session_id = $sessionId
-                  AND c_id = $courseId
-                  AND user_id = $userId";
-        $relationResult = Database::query($sql);
-        $statuses = [];
-
-        while ($relation = Database::fetch_assoc($relationResult)) {
-            $statuses[] = (int) $relation['status'];
-        }
+        $statuses = SessionManager::getUserStatusesInCourseSession($sessionId, $courseId, $userId);
 
         if (in_array(Session::COURSE_COACH, $statuses, true)) {
             SessionManager::set_coach_to_course_session($userId, $sessionId, $courseId, true);
@@ -109,29 +87,15 @@ $from = $page * $limit;
 $isWesternNameOrder = api_is_western_name_order();
 $accessUrlId = api_get_current_access_url_id();
 
-$orderBy = match ($sort) {
-    'firstname' => 'u.firstname '.$queryDirection.', u.lastname '.$queryDirection,
-    'username' => 'u.username '.$queryDirection,
-    'status' => 'course_status '.$queryDirection.', u.lastname '.$queryDirection.', u.firstname '.$queryDirection,
-    default => 'u.lastname '.$queryDirection.', u.firstname '.$queryDirection,
-};
-
-$sql = "SELECT
-            u.id AS user_id, "
-        .($isWesternNameOrder ? 'u.firstname, u.lastname' : 'u.lastname, u.firstname')
-        .", u.username, MAX(scru.status) AS course_status
-        FROM $sessionRelCourseRelUserTable scru
-        INNER JOIN $userTable u ON u.id = scru.user_id
-        INNER JOIN $accessUrlRelUserTable url ON url.user_id = u.id
-        WHERE scru.session_id = $sessionId
-          AND scru.c_id = $courseId
-          AND scru.status IN (".Session::STUDENT.', '.Session::COURSE_COACH.")
-          AND url.access_url_id = $accessUrlId
-        GROUP BY u.id, u.firstname, u.lastname, u.username
-        ORDER BY $orderBy";
-$sql = Database::addLimit($sql, $limit + 1, $from);
-$result = Database::query($sql);
-$userRows = Database::store_result($result);
+$userRows = SessionManager::getCourseSessionUsersPage(
+    $sessionId,
+    $courseId,
+    $accessUrlId,
+    $sort,
+    'desc' === $queryDirection,
+    $limit + 1,
+    $from
+);
 $hasNextPage = count($userRows) > $limit;
 $userRows = array_slice($userRows, 0, $limit);
 

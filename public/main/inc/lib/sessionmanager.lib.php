@@ -5953,6 +5953,120 @@ class SessionManager
     }
 
     /**
+     * Titles of a session and of one of its courses, or null when the course is not in the session
+     * (session/session_course_user_list.php).
+     *
+     * @return array{0: string, 1: string}|null [session title, course title]
+     */
+    public static function getSessionAndCourseTitles(int $sessionId, int $courseId): ?array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('s.title AS sessionTitle', 'c.title AS courseTitle')
+            ->from(SessionRelCourse::class, 'src')
+            ->innerJoin('src.session', 's')
+            ->innerJoin('src.course', 'c')
+            ->where('IDENTITY(src.session) = :sessionId')
+            ->andWhere('IDENTITY(src.course) = :courseId')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+
+        if (empty($rows)) {
+            return null;
+        }
+        $row = $rows[0];
+
+        return [(string) $row['sessionTitle'], (string) $row['courseTitle']];
+    }
+
+    /**
+     * Statuses (Session::STUDENT, Session::COURSE_COACH...) a user holds in a course of a session.
+     *
+     * @return int[]
+     */
+    public static function getUserStatusesInCourseSession(int $sessionId, int $courseId, int $userId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('scru.status AS status')
+            ->from(SessionRelCourseRelUser::class, 'scru')
+            ->where('IDENTITY(scru.session) = :sessionId')
+            ->andWhere('IDENTITY(scru.course) = :courseId')
+            ->andWhere('IDENTITY(scru.user) = :userId')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): int => (int) $row['status'], $rows);
+    }
+
+    /**
+     * One page of the learners and coaches of a course in a session, restricted to the users of an access URL
+     * (session/session_course_user_list.php). A user who is both learner and coach shows once, with the highest
+     * status. $sort is one of lastname, firstname, username or status (anything else: lastname).
+     *
+     * @return array<int, array{user_id: int, firstname: string, lastname: string, username: string, course_status: int}>
+     */
+    public static function getCourseSessionUsersPage(
+        int $sessionId,
+        int $courseId,
+        int $accessUrlId,
+        string $sort,
+        bool $descending,
+        int $limit,
+        int $from
+    ): array {
+        $direction = $descending ? 'DESC' : 'ASC';
+        $orderings = match ($sort) {
+            'firstname' => ['u.firstname' => $direction, 'u.lastname' => $direction],
+            'username' => ['u.username' => $direction],
+            'status' => ['MAX(scru.status)' => $direction, 'u.lastname' => $direction, 'u.firstname' => $direction],
+            default => ['u.lastname' => $direction, 'u.firstname' => $direction],
+        };
+
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.firstname AS firstname',
+                'u.lastname AS lastname',
+                'u.username AS username',
+                'MAX(scru.status) AS course_status'
+            )
+            ->from(SessionRelCourseRelUser::class, 'scru')
+            ->innerJoin('scru.user', 'u')
+            ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+            ->where('IDENTITY(scru.session) = :sessionId')
+            ->andWhere('IDENTITY(scru.course) = :courseId')
+            ->andWhere('scru.status IN (:statuses)')
+            ->andWhere('IDENTITY(url.url) = :accessUrlId')
+            ->groupBy('u.id, u.firstname, u.lastname, u.username')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('statuses', [Session::STUDENT, Session::COURSE_COACH])
+            ->setParameter('accessUrlId', $accessUrlId)
+            ->setFirstResult($from)
+            ->setMaxResults($limit);
+
+        foreach ($orderings as $expression => $dir) {
+            $qb->addOrderBy($expression, $dir);
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'firstname' => (string) $row['firstname'],
+                'lastname' => (string) $row['lastname'],
+                'username' => (string) $row['username'],
+                'course_status' => (int) $row['course_status'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
      * @param int  $userId
      * @param bool $ignoreVisibilityForAdmins
      * @param bool $ignoreTimeLimit

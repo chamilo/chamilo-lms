@@ -487,7 +487,8 @@ class SkillModel extends Model
             ->where('IDENTITY(sg.skill) = :skillId')
             ->setParameter('skillId', $skill_id)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
 
         // The raw table row held every column as a plain scalar: integers for ids and flags, a string for the mode.
         $intKeys = [
@@ -1363,6 +1364,7 @@ class SkillModel extends Model
     public function getUserSkillRanking($user_id)
     {
         $user_id = (int) $user_id;
+
         return (int) Container::getEntityManager()->createQueryBuilder()
             ->select('COUNT(su.id)')
             ->from(SkillRelUser::class, 'su')
@@ -1372,7 +1374,8 @@ class SkillModel extends Model
             ->setParameter('userId', $user_id)
             ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
             ->getQuery()
-            ->getSingleScalarResult();
+            ->getSingleScalarResult()
+        ;
     }
 
     /**
@@ -1383,6 +1386,7 @@ class SkillModel extends Model
     public function getCoursesBySkill($skillId)
     {
         $skillId = (int) $skillId;
+
         return Container::getEntityManager()->createQueryBuilder()
             ->select('c.title AS title', 'c.code AS code')
             ->from(SkillRelGradebook::class, 'sg')
@@ -1392,7 +1396,8 @@ class SkillModel extends Model
             ->andWhere('(g.session IS NULL OR IDENTITY(g.session) = 0)')
             ->setParameter('skillId', $skillId)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -1522,7 +1527,8 @@ class SkillModel extends Model
             ->setParameter('courseId', $courseId)
             ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
 
         foreach ($rows as $row) {
             // The raw table row held the date as a string.
@@ -1574,7 +1580,8 @@ class SkillModel extends Model
             ->setParameter('skillId', $skillId)
             ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
 
         foreach ($rows as $row) {
             // The raw table row held the date as a string.
@@ -1585,6 +1592,46 @@ class SkillModel extends Model
         }
 
         return $list;
+    }
+
+    /**
+     * Skills a user has acquired, with the course they were acquired in (null when acquired outside any course),
+     * oldest relation first.
+     *
+     * @return array<int, array{skill_id: int, skill_title: string, acquired_skill_at: string, title: ?string, course_id: ?int}>
+     */
+    public function listAcquiredByUser(int $userId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select(
+                'skill.id AS skill_id',
+                'skill.title AS skill_title',
+                'sru.acquiredSkillAt AS acquired_skill_at',
+                'c.title AS title',
+                'c.id AS course_id'
+            )
+            ->from(SkillRelUser::class, 'sru')
+            ->innerJoin('sru.skill', 'skill')
+            ->leftJoin('sru.course', 'c')
+            ->where('IDENTITY(sru.user) = :userId')
+            ->andWhere('sru.status = :status')
+            ->orderBy('sru.id', 'ASC')
+            ->setParameter('userId', $userId)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(
+            static fn (array $row): array => [
+                'skill_id' => (int) $row['skill_id'],
+                'skill_title' => (string) $row['skill_title'],
+                'acquired_skill_at' => $row['acquired_skill_at']->format('Y-m-d H:i:s'),
+                'title' => null === $row['title'] ? null : (string) $row['title'],
+                'course_id' => null === $row['course_id'] ? null : (int) $row['course_id'],
+            ],
+            $rows
+        );
     }
 
     /**
@@ -1607,7 +1654,8 @@ class SkillModel extends Model
             ->andWhere('s.id > 0')
             ->setParameter('skillId', $skillId)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
     }
 
     /**

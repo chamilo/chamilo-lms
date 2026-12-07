@@ -2,7 +2,6 @@
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Framework\Container;
 
 /**
@@ -64,7 +63,6 @@ $isStudent = api_is_student();
 $isStudentBoss = api_is_student_boss();
 $isDRH = api_is_drh();
 
-$em = Database::getManager();
 
 if (!$isStudent && !$isStudentBoss && !$isDRH) {
     header('Location: '.api_get_path(WEB_CODE_PATH).'social/skills_wheel.php');
@@ -80,9 +78,6 @@ switch ($action) {
         break;
 }
 
-$skillTable = Database::get_main_table(TABLE_MAIN_SKILL);
-$skillRelUserTable = Database::get_main_table(TABLE_MAIN_SKILL_REL_USER);
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
 $tableRows = [];
 $objSkill = new SkillModel();
 $tpl = new Template(get_lang('Skills'));
@@ -117,42 +112,31 @@ if ($isStudent) {
     if ($frmStudents->validate()) {
         $selectedStudent = (int) $frmStudents->exportValue('student');
 
-        $sql = "SELECT s.id AS skill_id9i, sru.acquired_skill_at, c.title, c.directory, c.id as course_id
-                FROM $skillTable s
-                INNER JOIN $skillRelUserTable sru
-                ON s.id = sru.skill_id
-                LEFT JOIN $courseTable c
-                ON sru.course_id = c.id
-                WHERE sru.user_id = $selectedStudent
-                AND sru.status = 1
-                ";
+        // Only the learners the student boss follows: the selected id comes from the query string.
+        if (isset($followedStudents[$selectedStudent])) {
+            foreach ($objSkill->listAcquiredByUser($selectedStudent) as $resultData) {
+                $tableRow = [
+                    'complete_name' => $followedStudents[$selectedStudent]['completeName'],
+                    'skill_name' => $resultData['skill_title'],
+                    'achieved_at' => api_format_date($resultData['acquired_skill_at'], DATE_FORMAT_NUMBER),
+                    'course_image' => Display::return_icon(
+                        'course.png',
+                        null,
+                        null,
+                        ICON_SIZE_MEDIUM,
+                        null,
+                        true
+                    ),
+                    'course_name' => $resultData['title'],
+                ];
 
-        $result = Database::query($sql);
-
-        while ($resultData = Database::fetch_assoc($result)) {
-            $skill = $em->find(Skill::class, $resultData['skill_id']);
-
-            $tableRow = [
-                'complete_name' => $followedStudents[$selectedStudent]['completeName'],
-                'skill_name' => $skill->getTitle(),
-                'achieved_at' => api_format_date($resultData['acquired_skill_at'], DATE_FORMAT_NUMBER),
-                'course_image' => Display::return_icon(
-                    'course.png',
-                    null,
-                    null,
-                    ICON_SIZE_MEDIUM,
-                    null,
-                    true
-                ),
-                'course_name' => $resultData['title'],
-            ];
-
-            $courseEntity = api_get_course_entity($resultData['course_id']);
-            $illustrationUrl = Container::getIllustrationRepository()->getIllustrationUrl($courseEntity);
-            if ($illustrationUrl) {
-                $tableRow['course_image'] = $illustrationUrl;
+                $courseEntity = null === $resultData['course_id'] ? null : api_get_course_entity($resultData['course_id']);
+                $illustrationUrl = $courseEntity ? Container::getIllustrationRepository()->getIllustrationUrl($courseEntity) : '';
+                if ($illustrationUrl) {
+                    $tableRow['course_image'] = $illustrationUrl;
+                }
+                $tableRows[] = $tableRow;
             }
-            $tableRows[] = $tableRow;
         }
     }
 

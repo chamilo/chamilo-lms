@@ -59,7 +59,11 @@ class QuizzesLoader implements LoaderInterface
             }
         }
 
-        \Database::query("UPDATE c_lp_item SET path = '$quizId' WHERE iid = {$incomingData['item_id']}");
+        \Database::getConnection()->update(
+            \Database::get_course_table(TABLE_LP_ITEM),
+            ['path' => (string) $quizId],
+            ['iid' => (int) $incomingData['item_id']]
+        );
 
         return $quizId;
     }

@@ -46,9 +46,11 @@ class LessonQuestionPagesQuizLoader implements LoaderInterface
 
         $quizId = $exercise->save();
 
-        $tblLpItem = \Database::get_course_table(TABLE_LP_ITEM);
-
-        \Database::query("UPDATE $tblLpItem SET path = '$quizId' WHERE iid = {$incomingData['item_id']}");
+        \Database::getConnection()->update(
+            \Database::get_course_table(TABLE_LP_ITEM),
+            ['path' => (string) $quizId],
+            ['iid' => (int) $incomingData['item_id']]
+        );
 
         return $quizId;
     }

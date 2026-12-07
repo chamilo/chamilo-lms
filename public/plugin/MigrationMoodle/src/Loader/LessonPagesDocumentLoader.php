@@ -38,9 +38,11 @@ class LessonPagesDocumentLoader implements LoaderInterface
             'html'
         );
 
-        $tblLpItem = \Database::get_course_table(TABLE_LP_ITEM);
-
-        \Database::query("UPDATE $tblLpItem SET path = '$docId' WHERE iid = {$incomingData['item_id']}");
+        \Database::getConnection()->update(
+            \Database::get_course_table(TABLE_LP_ITEM),
+            ['path' => (string) $docId],
+            ['iid' => (int) $incomingData['item_id']]
+        );
 
         return $docId;
     }

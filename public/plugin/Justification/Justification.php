@@ -81,6 +81,34 @@ class Justification extends Plugin
         return null === $row ? false : $this->toLegacyUserJustificationRow($row);
     }
 
+    /**
+     * Whether a document already uses this code (the document $exceptId left out, to edit it).
+     */
+    public function documentCodeExists(string $code, int $exceptId = 0): bool
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(d.id)')
+            ->from(JustificationDocument::class, 'd')
+            ->where('d.code = :code')
+            ->setParameter('code', $code);
+
+        if ($exceptId > 0) {
+            $qb->andWhere('d.id <> :except')->setParameter('except', $exceptId);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
+
+    public function deleteDocument(int $id): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(JustificationDocument::class, 'd')
+            ->where('d.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->execute();
+    }
+
     public function getList()
     {
         $documents = $this->documentRowsQueryBuilder()

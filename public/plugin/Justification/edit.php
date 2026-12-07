@@ -32,13 +32,9 @@ $form->setDefaults($justification);
 if ($form->validate()) {
     $values = $form->getSubmitValues();
     $cleanedCode = api_replace_dangerous_char($values['code']);
-    $code = Database::escape_string($cleanedCode);
 
-    $sql = "SELECT * FROM justification_document WHERE code = '$code' AND id <> $id";
-    $result = Database::query($sql);
-    $data = Database::fetch_array($result);
     $message = Display::return_message(get_lang('This code already exists'), 'warning');
-    if (empty($data)) {
+    if (!$plugin->documentCodeExists($cleanedCode, $id)) {
         $params = [
             'title' => $values['title'],
             'code' => $cleanedCode,

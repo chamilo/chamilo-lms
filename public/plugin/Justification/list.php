@@ -27,7 +27,7 @@ switch ($action) {
         Security::clear_token();
 
         if ($id > 0) {
-            Database::query('DELETE FROM '.Justification::TABLE_DOCUMENT.' WHERE id = '.$id);
+            $plugin->deleteDocument($id);
             Display::addFlash(Display::return_message(get_lang('Deleted')));
         }
 

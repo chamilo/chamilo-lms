@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Doctrine\DBAL\Query\QueryBuilder;
 
 /**
  * Class SurveyExportTxtPlugin.
@@ -69,6 +70,96 @@ class SurveyExportTxtPlugin extends Plugin
             Display::getMdiIcon(ActionIcon::EXPORT_ARCHIVE, 'ch-tool-icon', null, $iconSize, get_lang('Export')),
             api_get_path(WEB_PLUGIN_PATH).'SurveyExportTxt/export.php?survey='.$surveyId.'&'.api_get_cidreq()
         );
+    }
+
+    /**
+     * Respondents of a survey (the user value of the answers, with the first answer id), first answer first.
+     *
+     * @param int|null $sessionId null: every session; 0: the answers out of any session; else that session
+     *
+     * @return array<int, array{user: string, id: string}>
+     */
+    public function getSurveyRespondents(int $surveyId, ?int $sessionId): array
+    {
+        $qb = Database::getConnection()->createQueryBuilder()
+            ->select('sa.user', 'MIN(sa.iid) AS id')
+            ->from(Database::get_course_table(TABLE_SURVEY_ANSWER), 'sa')
+            ->where('sa.survey_id = :survey')
+            ->groupBy('sa.user')
+            ->orderBy('MIN(sa.iid)', 'ASC')
+            ->setParameter('survey', $surveyId);
+        $this->filterBySession($qb, $sessionId);
+
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * Answers of one respondent to one question with the option they chose (when the answer is an option id), in the
+     * order they were given.
+     *
+     * @return array<int, array{option_id: string, sort: string|null, option_text: string|null}>
+     */
+    public function getQuestionAnswerRows(int $surveyId, int $questionId, string $user, ?int $sessionId): array
+    {
+        $qb = Database::getConnection()->createQueryBuilder()
+            ->select('sa.option_id', 'sqo.sort', 'sqo.option_text')
+            ->from(Database::get_course_table(TABLE_SURVEY_ANSWER), 'sa')
+            ->leftJoin(
+                'sa',
+                Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION),
+                'sqo',
+                'sqo.iid = CAST(sa.option_id AS UNSIGNED)
+                 AND sqo.question_id = sa.question_id
+                 AND sqo.survey_id = sa.survey_id'
+            )
+            ->where('sa.user = :user')
+            ->andWhere('sa.survey_id = :survey')
+            ->andWhere('sa.question_id = :question')
+            ->orderBy('sa.iid', 'ASC')
+            ->setParameter('user', $user)
+            ->setParameter('survey', $surveyId)
+            ->setParameter('question', $questionId);
+        $this->filterBySession($qb, $sessionId);
+
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * First answer of a respondent to a question, as it is stored (the text of an open question).
+     */
+    public function getFirstAnswer(int $surveyId, int $questionId, string $user, ?int $sessionId): ?string
+    {
+        $qb = Database::getConnection()->createQueryBuilder()
+            ->select('sa.option_id')
+            ->from(Database::get_course_table(TABLE_SURVEY_ANSWER), 'sa')
+            ->where('sa.survey_id = :survey')
+            ->andWhere('sa.question_id = :question')
+            ->andWhere('sa.user = :user')
+            ->orderBy('sa.iid', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('survey', $surveyId)
+            ->setParameter('question', $questionId)
+            ->setParameter('user', $user);
+        $this->filterBySession($qb, $sessionId);
+
+        $answer = $qb->executeQuery()->fetchOne();
+
+        return false === $answer ? null : (string) $answer;
+    }
+
+    private function filterBySession(QueryBuilder $qb, ?int $sessionId): void
+    {
+        if (null === $sessionId) {
+            return;
+        }
+
+        if ($sessionId > 0) {
+            $qb->andWhere('sa.session_id = :session')->setParameter('session', $sessionId);
+
+            return;
+        }
+
+        $qb->andWhere('(sa.session_id IS NULL OR sa.session_id = 0)');
     }
 
     /**

@@ -814,6 +814,8 @@ switch ($scenario) {
         buyCoursesDropAll($connection);
         plugin('BuyCourses/src/buy_course_plugin.class.php');
         (new BuyCoursesPlugin())->install();
+        // The IPN endpoint creates this table on its first call: install() does not.
+        (new BuyCoursesPlugin())->ensureRecurringIpnLogTable();
         $result['before'] = buyCoursesTableNames($connection);
         (new BuyCoursesPlugin())->uninstall();
         $result['after'] = buyCoursesTableNames($connection);

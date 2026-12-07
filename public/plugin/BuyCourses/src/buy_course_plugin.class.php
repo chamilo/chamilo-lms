@@ -531,6 +531,7 @@ class BuyCoursesPlugin extends Plugin
             self::TABLE_REMINDER,
             self::TABLE_REMINDER_ITEM,
             self::TABLE_REMINDER_SENT,
+            self::TABLE_RECURRING_IPN_LOG,
         ];
     }
 

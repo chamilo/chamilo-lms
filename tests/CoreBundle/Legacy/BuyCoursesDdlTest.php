@@ -152,7 +152,8 @@ final class BuyCoursesDdlTest extends TestCase
     {
         $result = self::runDdlScenario('buycourses_uninstall');
 
-        $expected = array_keys(self::$golden['install']);
+        // The recurring IPN log is created by the IPN endpoint, not by the install: it must go too.
+        $expected = array_merge(array_keys(self::$golden['install']), ['plugin_buycourses_recurring_ipn_log']);
         sort($expected);
         $before = $result['before'];
         sort($before);

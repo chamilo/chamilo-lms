@@ -151,9 +151,9 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        // Courses are also a Resource but courses are protected using the CourseVoter, not by ResourceNodeVoter.
-        if ('courses' === $resourceTypeName) {
-            return true;
+        // A course's own node follows the CourseVoter rules for the course it belongs to.
+        if ('courses' === $resourceTypeName && !$isAdmin) {
+            return $this->canAccessCourseNode($attribute, $resourceNode, $token);
         }
 
         // Checking admin role.
@@ -564,6 +564,27 @@ class ResourceNodeVoter extends Voter
         }
 
         return $this->resourceAclHelper->isAllowed($attribute, $link, $rights);
+    }
+
+    /**
+     * Reading a course node needs VIEW on the course; changing, removing or adding to it needs
+     * the matching CourseVoter write right. A course node without its course is admin-only.
+     */
+    private function canAccessCourseNode(string $attribute, ResourceNode $resourceNode, TokenInterface $token): bool
+    {
+        $course = $this->entityManager->getRepository(Course::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+        if (!$course instanceof Course) {
+            return false;
+        }
+
+        $courseAttribute = match ($attribute) {
+            self::VIEW, self::EXPORT => CourseVoter::VIEW,
+            self::DELETE => CourseVoter::DELETE,
+            default => CourseVoter::EDIT,
+        };
+
+        return $this->accessDecisionManager->decide($token, [$courseAttribute], $course);
     }
 
     /**

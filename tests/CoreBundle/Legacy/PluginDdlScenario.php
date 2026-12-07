@@ -71,6 +71,33 @@ function dropTables(Connection $connection, array $tables): void
     $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
 }
 
+/**
+ * A table mapped by an entity belongs to the schema of the test database (a database created from the entities has
+ * it): after a scenario dropped it, create it again so that the tests that run later still find it.
+ *
+ * @param string[] $tables
+ */
+function restoreMappedTables(object $container, array $tables): void
+{
+    $entityManager = $container->get('doctrine')->getManager();
+    $schemaManager = $entityManager->getConnection()->createSchemaManager();
+    $missing = [];
+    foreach ($entityManager->getMetadataFactory()->getAllMetadata() as $metadata) {
+        if (\in_array($metadata->getTableName(), $tables, true) && !$schemaManager->tablesExist([$metadata->getTableName()])) {
+            $missing[] = $metadata;
+        }
+    }
+    if ([] === $missing) {
+        return;
+    }
+    // The session handler listener adds php_session to every schema it generates: it is not ours to create.
+    foreach ((new \Doctrine\ORM\Tools\SchemaTool($entityManager))->getCreateSchemaSql($missing) as $statement) {
+        if (!str_contains($statement, 'php_session')) {
+            $entityManager->getConnection()->executeStatement($statement);
+        }
+    }
+}
+
 function describeColumn(Column $column): string
 {
     $type = Type::lookupName($column->getType());
@@ -350,6 +377,11 @@ switch ($scenario) {
             dropTables($connection, $installer['tables']);
         }
         dropTables($connection, ['plugin_oel_tools_logs']);
+        $dropped = array_merge(PLUGIN_TABLES, ['plugin_oel_tools_logs']);
+        foreach (installerPlugins() as $installer) {
+            $dropped = array_merge($dropped, $installer['tables']);
+        }
+        restoreMappedTables($container, $dropped);
 
         break;
 

@@ -67,6 +67,22 @@ final readonly class DelineationThresholds
         return new self($values[0], $values[1], $values[2]);
     }
 
+    /**
+     * Reads the thresholds of the teacher form, which posts threadhold1 (minimum overlap), threadhold2 (maximum
+     * excess) and threadhold3 (maximum missing) as arrays indexed by answer position.
+     *
+     * @param array<string, mixed> $post
+     */
+    public static function fromPost(array $post, int $position = self::DELINEATION_POSITION): ?self
+    {
+        $values = [];
+        foreach (['threadhold1', 'threadhold2', 'threadhold3'] as $field) {
+            $values[] = \is_array($post[$field] ?? null) ? ($post[$field][$position] ?? null) : null;
+        }
+
+        return self::fromValues(...$values);
+    }
+
     public static function fromDestination(?string $destination, int $position = self::DELINEATION_POSITION): ?self
     {
         $values = self::decode($destination)[self::KEY][(string) $position] ?? null;

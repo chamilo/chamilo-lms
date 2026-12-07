@@ -174,4 +174,24 @@ final class DelineationThresholdsTest extends TestCase
         $this->assertNull(DelineationThresholds::fromRelation($relation));
         $this->assertStringContainsString('"repeat"', (string) $relation->getDestination());
     }
+
+    public function testTheTeacherFormIsReadAtTheDelineationPosition(): void
+    {
+        $t = DelineationThresholds::fromPost([
+            'threadhold1' => [1 => '60', 2 => '1'],
+            'threadhold2' => [1 => '20', 2 => '1'],
+            'threadhold3' => [1 => '0', 2 => '1'],
+        ]);
+
+        $this->assertNotNull($t);
+        $this->assertSame([60, 20, 0], [$t->minOverlap, $t->maxExcess, $t->maxMissing]);
+    }
+
+    public function testAnUntouchedOrTamperedTeacherFormMeansNotSet(): void
+    {
+        $this->assertNull(DelineationThresholds::fromPost([]));
+        $this->assertNull(DelineationThresholds::fromPost(['threadhold1' => [1 => ''], 'threadhold2' => [1 => ''], 'threadhold3' => [1 => '']]));
+        $this->assertNull(DelineationThresholds::fromPost(['threadhold1' => 'abc', 'threadhold2' => [1 => '1'], 'threadhold3' => [1 => '1']]));
+        $this->assertNull(DelineationThresholds::fromPost(['threadhold1' => [1 => '1'], 'threadhold2' => [1 => '1'], 'threadhold3' => [2 => '1']]));
+    }
 }

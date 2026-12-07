@@ -38294,6 +38294,9 @@ msgstr ""
 msgid "Click to preview"
 msgstr ""
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr ""
+
 msgid "Hide preview"
 msgstr ""
 

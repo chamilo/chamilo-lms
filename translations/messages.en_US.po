@@ -38377,6 +38377,9 @@ msgstr "Select a question type to create a question."
 msgid "Click to preview"
 msgstr "Click to preview"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Thresholds need to be set for the question validation to work."
+
 msgid "Hide preview"
 msgstr "Hide preview"
 

@@ -25,7 +25,7 @@ $extend_rights_for_coachs = api_get_setting('extend_rights_for_coach_on_survey')
 $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(api_get_user_id(), api_get_course_info());
 
 if ($isDrhOfCourse) {
-    header('Location: '.api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq());
+    header('Location: '.SurveyUtil::generateSurveyListLink());
     exit;
 }
 if (!api_is_allowed_to_edit(false, true) ||
@@ -49,7 +49,7 @@ $action = $_GET['action'] ?? null;
 
 // Breadcrumbs
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq(),
+    'url' => SurveyUtil::generateSurveyListLink(),
     'name' => get_lang('Survey list'),
 ];
 
@@ -230,10 +230,6 @@ if (3 != $survey_data['survey_type']) {
         ).'&action=edit&survey_id='.$survey_id.'">'.
         Display::getMdiIcon(ActionIcon::EDIT, 'ch-toolbar-icon', null, ICON_SIZE_MEDIUM, get_lang('Edit survey')).'</a>';
 }
-$survey_actions .= '<a
-    href="'.api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq().'&action=delete&survey_id='.$survey_id.'&sec_token='.$surveySecToken.'" onclick="javascript:if(!confirm(\''.addslashes(api_htmlentities(get_lang('Delete survey').'?', ENT_QUOTES)).'\')) return false;">'.
-    Display::getMdiIcon(ActionIcon::DELETE, 'ch-toolbar-icon', null, ICON_SIZE_MEDIUM, get_lang('Delete survey')).'</a>';
-
 if (3 != $survey_data['survey_type']) {
     $survey_actions .= '<a href="'.api_get_path(WEB_CODE_PATH).'survey/preview.php?'.api_get_cidreq().'&survey_id='.$survey_id.'">'.
         Display::getMdiIcon(ActionIcon::PREVIEW_CONTENT, 'ch-toolbar-icon', null, ICON_SIZE_MEDIUM, get_lang('Preview')).'</a>';

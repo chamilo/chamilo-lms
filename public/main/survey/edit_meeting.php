@@ -23,7 +23,7 @@ if (!api_is_allowed_to_edit()) {
 }
 
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq(),
+    'url' => SurveyUtil::generateSurveyListLink(),
     'name' => get_lang('Survey list'),
 ];
 
@@ -231,7 +231,7 @@ if ($form->validate()) {
     }
 
     // Redirecting to the survey page (whilst showing the return message)
-    header('Location: '.api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq());
+    header('Location: '.SurveyUtil::generateSurveyListLink());
     exit;
 } else {
     // Displaying the header

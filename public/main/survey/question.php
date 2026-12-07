@@ -50,7 +50,7 @@ if (1 == $surveyData['survey_type']) {
 $surveyUrl = api_get_path(WEB_CODE_PATH).'survey/survey.php?survey_id='.$surveyId.'&'.api_get_cidreq();
 
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq(),
+    'url' => SurveyUtil::generateSurveyListLink(),
     'name' => get_lang('Survey list'),
 ];
 $interbreadcrumb[] = [

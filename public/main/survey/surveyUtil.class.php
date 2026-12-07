@@ -1740,172 +1740,6 @@ class SurveyUtil
     }
 
     /**
-     * This function displays the form for searching a survey.
-     *
-     * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
-     *
-     * @version January 2007
-     *
-     * @todo consider moving this to surveymanager.inc.lib.php
-     */
-    public static function display_survey_search_form()
-    {
-        $url = api_get_path(WEB_CODE_PATH).'survey/survey_list.php?search=advanced&'.api_get_cidreq();
-        $form = new FormValidator('search', 'get', $url);
-        $form->addHeader(get_lang('Search a survey'));
-        $form->addText('keyword_title', get_lang('Title'));
-        $form->addText('keyword_code', get_lang('Course code'));
-        $form->addSelectLanguage('keyword_language', get_lang('Language'));
-        $form->addHidden('cid', api_get_course_int_id());
-        $form->addButtonSearch(get_lang('Search'), 'do_search');
-        $form->display();
-    }
-
-    /**
-     * Show table only visible by DRH users.
-     */
-    public static function displaySurveyListForDrh()
-    {
-        $parameters = [];
-        $parameters['cidReq'] = api_get_course_id();
-
-        // Create a sortable table with survey-data
-        $table = new SortableTable(
-            'surveys',
-            'get_number_of_surveys',
-            'get_survey_data_drh',
-            2
-        );
-        $table->set_additional_parameters($parameters);
-        $table->set_header(0, '', false);
-        $table->set_header(1, get_lang('Survey name'));
-        $table->set_header(2, get_lang('Code'));
-        $table->set_header(3, get_lang('Questions'));
-        $table->set_header(4, get_lang('Author'));
-        $table->set_header(5, get_lang('Available from'));
-        $table->set_header(6, get_lang('Until'));
-        $table->set_header(7, get_lang('Invite'));
-        $table->set_header(8, get_lang('Anonymous'));
-
-        if ('true' === api_get_setting('survey.allow_mandatory_survey')) {
-            $table->set_header(9, get_lang('Mandatory?'));
-            $table->set_header(10, get_lang('Edit'), false, 'width="150"');
-            $table->set_column_filter(9, 'anonymous_filter');
-            $table->set_column_filter(10, 'modify_filter_drh');
-        } else {
-            $table->set_header(9, get_lang('Edit'), false, 'width="150"');
-            $table->set_column_filter(9, 'modify_filter_drh');
-        }
-
-        $table->set_column_filter(8, 'anonymous_filter');
-        $table->display();
-    }
-
-    /**
-     * This function displays the sortable table with all the surveys.
-     *
-     * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
-     *
-     * @version January 2007
-     */
-    public static function display_survey_list()
-    {
-        $parameters = [];
-        $parameters['cid'] = api_get_course_int_id();
-        $parameters['sid'] = api_get_session_id();
-        $parameters['gid'] = api_get_group_id();
-        if (isset($_GET['do_search']) && $_GET['do_search']) {
-            $message = get_lang('Display search results').'<br />';
-            $message .= '<a href="'.api_get_self().'?'.api_get_cidreq().'">'.get_lang('Display all').'</a>';
-            echo Display::return_message($message, 'normal', false);
-        }
-
-        // Create a sortable table with survey-data
-        $table = new SortableTable(
-            'surveys',
-            'get_number_of_surveys',
-            'get_survey_data',
-            2
-        );
-        $table->set_additional_parameters($parameters);
-        $table->set_header(0, '', false);
-        $table->set_header(1, get_lang('Survey name'));
-        $table->set_header(2, get_lang('Code'));
-        $table->set_header(3, get_lang('Questions'));
-        $table->set_header(4, get_lang('Author'));
-        $table->set_header(5, get_lang('Available from'));
-        $table->set_header(6, get_lang('Until'));
-        $table->set_header(7, get_lang('Invite'));
-        $table->set_header(8, get_lang('Anonymous'));
-
-        if ('true' === api_get_setting('survey.allow_mandatory_survey')) {
-            $table->set_header(9, get_lang('Mandatory?'));
-            $table->set_header(10, get_lang('Edit'), false, 'width="150"');
-            $table->set_column_filter(8, 'anonymous_filter');
-            $table->set_column_filter(10, 'modify_filter');
-        } else {
-            $table->set_header(9, get_lang('Edit'), false, 'width="150"');
-            $table->set_column_filter(9, 'modify_filter');
-        }
-
-        $table->set_column_filter(8, 'anonymous_filter');
-        $actions = [
-            'export_all' => get_lang('Export results'),
-            'export_by_class' => get_lang('Export by class'),
-            'send_to_tutors' => get_lang('Publish for group tutors'),
-            'multiplicate' => get_lang('Multiply questions'),
-            'delete' => get_lang('Delete survey'),
-        ];
-        $table->set_form_actions($actions);
-        $table->display();
-    }
-
-    /**
-     * Survey list for coach.
-     */
-    public static function display_survey_list_for_coach()
-    {
-        $parameters = [];
-        $parameters['cidReq'] = api_get_course_id();
-        if (isset($_GET['do_search'])) {
-            $message = get_lang('Display search results').'<br />';
-            $message .= '<a href="'.api_get_self().'?'.api_get_cidreq().'">'.get_lang('Display all').'</a>';
-            echo Display::return_message($message, 'normal', false);
-        }
-
-        // Create a sortable table with survey-data
-        $table = new SortableTable(
-            'surveys_coach',
-            'get_number_of_surveys_for_coach',
-            'get_survey_data_for_coach',
-            2
-        );
-        $table->set_additional_parameters($parameters);
-        $table->set_header(0, '', false);
-        $table->set_header(1, get_lang('Survey name'));
-        $table->set_header(2, get_lang('Code'));
-        $table->set_header(3, get_lang('Questions'));
-        $table->set_header(4, get_lang('Author'));
-        $table->set_header(5, get_lang('Available from'));
-        $table->set_header(6, get_lang('Until'));
-        $table->set_header(7, get_lang('Invite'));
-        $table->set_header(8, get_lang('Anonymous'));
-
-        if ('true' === api_get_setting('survey.allow_mandatory_survey')) {
-            $table->set_header(9, get_lang('Edit'), false, 'width="130"');
-            $table->set_header(10, get_lang('Edit'), false, 'width="130"');
-            $table->set_column_filter(8, 'anonymous_filter');
-            $table->set_column_filter(10, 'modify_filter_for_coach');
-        } else {
-            $table->set_header(9, get_lang('Edit'), false, 'width="130"');
-            $table->set_column_filter(9, 'modify_filter_for_coach');
-        }
-
-        $table->set_column_filter(8, 'anonymous_filter');
-        $table->display();
-    }
-
-    /**
      * Check if the hide_survey_edition configurations setting is enabled.
      *
      * @param string $surveyCode
@@ -1931,159 +1765,6 @@ class SurveyUtil
         }
 
         return false;
-    }
-
-    /**
-     * This function changes the modify column of the sortable table.
-     *
-     * @param int  $survey_id the id of the survey
-     * @param bool $drh
-     *
-     * @return string html code that are the actions that can be performed on any survey
-     *
-     * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
-     *
-     * @version January 2007
-     */
-    public static function modify_filter($survey_id, $url_params, $row)
-    {
-        $repo = Container::getSurveyRepository();
-        /** @var CSurvey|null $survey */
-        $survey = $repo->find($survey_id);
-
-        if (null === $survey) {
-            return '';
-        }
-
-        $hideSurveyEdition = self::checkHideEditionToolsByCode($survey->getCode());
-
-        if ($hideSurveyEdition) {
-            return '';
-        }
-
-        $survey_id = $survey->getIid();
-        $actions = [];
-        $hideReportingButton = ('true' === api_get_setting('survey.hide_survey_reporting_button'));
-        $codePath = api_get_path(WEB_CODE_PATH);
-        $params = [];
-        parse_str(api_get_cidreq(), $params);
-
-        $reportingLink = Display::url(
-            Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Reporting')),
-            self::generateSurveyReportingLink($survey_id)
-        );
-
-        if (!$row['can_edit']) {
-            return $hideReportingButton ? '-' : $reportingLink;
-        }
-
-        $type = $survey->getSurveyType();
-
-        // Coach can see that only if the survey is in his session
-        if (api_is_allowed_to_edit() || api_is_element_in_the_session(TOOL_SURVEY, $survey_id)) {
-            $configUrl = $codePath.'survey/create_new_survey.php?'.
-                http_build_query($params + ['action' => 'edit', 'survey_id' => $survey_id]);
-            $editUrl = $codePath.'survey/survey.php?'.
-                http_build_query($params + ['survey_id' => $survey_id]);
-            if (3 == $type) {
-                $configUrl = $codePath.'survey/edit_meeting.php?'.
-                    http_build_query($params + ['action' => 'edit', 'survey_id' => $survey_id]);
-            }
-
-            $actions[] = Display::url(
-                Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')),
-                $editUrl
-            );
-            $actions[] = Display::url(
-                Display::getMdiIcon(ToolIcon::SETTINGS, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Configure')),
-                $configUrl
-            );
-
-            if (SurveyManager::survey_generation_hash_available()) {
-                $actions[] = Display::url(
-                    Display::getMdiIcon(ToolIcon::LINK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Generate survey access link')),
-                    $codePath.'survey/generate_link.php?'.http_build_query($params + ['survey_id' => $survey_id])
-                );
-            }
-
-            if (3 != $type) {
-                $actions[] = Display::url(
-                    Display::getMdiIcon(ActionIcon::COPY_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Copy survey')),
-                    $codePath.'survey/copy_survey.php?'.http_build_query($params + ['survey_id' => $survey_id])
-                );
-
-                $actions[] = Display::url(
-                    Display::getMdiIcon(ObjectIcon::MULTI_ELEMENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Duplicate survey')),
-                    $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'copy_survey', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
-                );
-
-                $actions[] = Display::url(
-                    Display::getMdiIcon('view-grid-plus-outline', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Multiply questions')),
-                    $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'multiplicate', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
-                );
-
-                $actions[] = Display::url(
-                    Display::getMdiIcon('view-grid-plus-outline', 'ch-tool-icon-disabled', null, ICON_SIZE_SMALL, get_lang('Remove multiplied questions')),
-                    $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'remove_multiplicate', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
-                );
-
-                $warning = addslashes(api_htmlentities(get_lang('Empty survey').'?', ENT_QUOTES));
-                $actions[] = Display::url(
-                    Display::getMdiIcon(ActionIcon::RESET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Empty survey')),
-                    $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'empty', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()]),
-                    [
-                        'onclick' => "javascript: if (!confirm('".$warning."')) return false;",
-                    ]
-                );
-            }
-        }
-
-        if (3 != $type) {
-            $actions[] = Display::url(
-                Display::getMdiIcon(ActionIcon::PREVIEW_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Preview')),
-                $codePath.'survey/preview.php?'.http_build_query($params + ['survey_id' => $survey_id])
-            );
-        }
-
-        $actions[] = Display::url(
-            Display::getMdiIcon(StateIcon::MAIL_NOTIFICATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Publish')),
-            $codePath.'survey/survey_invite.php?'.http_build_query($params + ['survey_id' => $survey_id])
-        );
-
-        $extraFieldValue = new ExtraFieldValue('survey');
-        $groupData = $extraFieldValue->get_values_by_handler_and_field_variable($survey_id, 'group_id');
-        if ($groupData && !empty($groupData['value'])) {
-            $actions[] = Display::url(
-                Display::getMdiIcon(ObjectIcon::TEACHER, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Publish for group tutors')),
-                $codePath.'survey/survey_list.php?action=send_to_tutors&'.http_build_query($params + ['survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
-            );
-        }
-
-        if (3 != $type) {
-            $actions[] = $hideReportingButton ? null : $reportingLink;
-        }
-
-        if (api_is_allowed_to_edit() ||
-            api_is_element_in_the_session(TOOL_SURVEY, $survey_id)
-        ) {
-            $actions[] = self::getAdditionalTeacherActions($survey_id);
-
-            $warning = addslashes(api_htmlentities(get_lang('Delete survey').'?', ENT_QUOTES));
-            $actions[] = Display::url(
-                Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')),
-                $codePath.'survey/survey_list.php?'
-                .http_build_query($params + ['action' => 'delete', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()]),
-                [
-                    'onclick' => "javascript: if (!confirm('".$warning."')) return false;",
-                ]
-            );
-        }
-
-        return implode(PHP_EOL, $actions);
     }
 
     /**
@@ -2246,39 +1927,6 @@ class SurveyUtil
     }
 
     /**
-     * @param int $survey_id
-     *
-     * @return string
-     */
-    public static function modify_filter_for_coach($survey_id)
-    {
-        $survey_id = (int) $survey_id;
-        $actions = [];
-        $codePath = api_get_path(WEB_CODE_PATH);
-        $params = [];
-        parse_str(api_get_cidreq(), $params);
-        $actions[] = Display::url(
-            Display::getMdiIcon(ActionIcon::PREVIEW_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Preview')),
-            $codePath.'survey/preview.php?'.http_build_query($params + ['survey_id' => $survey_id])
-        );
-        $actions[] = Display::url(
-            Display::getMdiIcon(StateIcon::MAIL_NOTIFICATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Publish')),
-            $codePath.'survey/survey_invite.php?'.http_build_query($params + ['survey_id' => $survey_id])
-        );
-        $warning = addslashes(api_htmlentities(get_lang('Empty survey').'?', ENT_QUOTES));
-        $actions[] = Display::url(
-            Display::getMdiIcon(ActionIcon::RESET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Empty survey')),
-            $codePath.'survey/survey_list.php?'
-                .http_build_query($params + ['action' => 'empty', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()]),
-            [
-                'onclick' => "javascript: if(!confirm('".$warning."')) return false;",
-            ]
-        );
-
-        return implode(PHP_EOL, $actions);
-    }
-
-    /**
      * Returns "yes" when given parameter is one, "no" for any other value.
      *
      * @param int Whether anonymous or not
@@ -2294,28 +1942,6 @@ class SurveyUtil
         return get_lang('No');
     }
 
-    public static function survey_search_restriction()
-    {
-        if (isset($_GET['do_search'])) {
-            $search_term = [];
-            if ('' != $_GET['keyword_title']) {
-                $search_term[] = 'title like "%" \''.Database::escape_string($_GET['keyword_title']).'\' "%"';
-            }
-            if ('' != $_GET['keyword_code']) {
-                $search_term[] = 'code =\''.Database::escape_string($_GET['keyword_code']).'\'';
-            }
-            if ('%' != $_GET['keyword_language']) {
-                $search_term[] = 'lang =\''.Database::escape_string($_GET['keyword_language']).'\'';
-            }
-            $my_search_term = (null == $search_term) ? [] : $search_term;
-            $search_restriction = implode(' AND ', $my_search_term);
-
-            return $search_restriction;
-        } else {
-            return false;
-        }
-    }
-
     public static function get_number_of_surveys()
     {
         $repo = Container::getSurveyRepository();
@@ -2325,22 +1951,6 @@ class SurveyUtil
 
         return $repo->getCount($qb);
 
-    }
-
-    /**
-     * @return int
-     */
-    public static function get_number_of_surveys_for_coach()
-    {
-        $repo = Container::getSurveyRepository();
-        $course = api_get_course_entity();
-        $session = api_get_session_entity();
-        $qb = $repo->findAllByCourse($course, $session);
-
-        return $repo->getCount($qb);
-
-        /*$survey_tree = new SurveyTree();
-        return count($survey_tree->surveylist);*/
     }
 
     /**
@@ -2500,315 +2110,6 @@ class SurveyUtil
         $array['can_edit'] = $canEdit;
 
         return $array;
-    }
-
-    /**
-     * @param $from
-     * @param $number_of_items
-     * @param $column
-     * @param $direction
-     *
-     * @return array
-     */
-    public static function get_survey_data_for_coach($from, $number_of_items, $column, $direction)
-    {
-        $mandatoryAllowed = ('true' === api_get_setting('survey.allow_mandatory_survey'));
-        $repo = Container::getSurveyRepository();
-        $qb = $repo->findAllByCourse(
-            api_get_course_entity(),
-            api_get_session_entity(),
-            null,
-            null,
-            api_get_user_entity()
-        );
-
-        /** @var CSurvey[] $surveys */
-        $surveys = $qb->getQuery()->getResult();
-        $column = (int) $column;
-        $descending = 'desc' === strtolower((string) $direction);
-        $efv = new ExtraFieldValue('survey');
-        $baseUrl = 'survey_invitation.php?';
-
-        $rows = [];
-        foreach ($surveys as $survey) {
-            $surveyId = (int) $survey->getIid();
-            $row = [
-                0 => $surveyId,
-                1 => $survey->getTitle(),
-                2 => $survey->getCode(),
-                3 => $survey->getQuestions()->count(),
-                4 => UserManager::formatUserFullName($survey->getCreator()),
-                5 => $survey->getAvailFrom()
-                    ? api_convert_and_format_date($survey->getAvailFrom()->format('Y-m-d H:i:s'), DATE_TIME_FORMAT_LONG)
-                    : '',
-                6 => $survey->getAvailTill()
-                    ? api_convert_and_format_date($survey->getAvailTill()->format('Y-m-d H:i:s'), DATE_TIME_FORMAT_LONG)
-                    : '',
-                7 => '<a href="'.$baseUrl.'view=answered&survey_id='.$surveyId.'">'.$survey->getAnswered().'</a> / '
-                    .'<a href="'.$baseUrl.'view=invited&survey_id='.$surveyId.'">'.$survey->getInvited().'</a>',
-                8 => $survey->getAnonymous(),
-                9 => $surveyId,
-            ];
-
-            if ($mandatoryAllowed) {
-                $row[10] = $row[9];
-                $efvMandatory = $efv->get_values_by_handler_and_field_variable($surveyId, 'is_mandatory');
-                $row[9] = $efvMandatory['value'] ?? 0;
-            }
-
-            $rows[] = $row;
-        }
-
-        usort(
-            $rows,
-            static function (array $a, array $b) use ($column, $descending): int {
-                $result = ($a[$column] ?? null) <=> ($b[$column] ?? null);
-
-                return $descending ? -$result : $result;
-            }
-        );
-
-        return array_slice($rows, (int) $from, (int) $number_of_items);
-    }
-
-    /**
-     * Display all the active surveys for the given course user.
-     *
-     * @param int $user_id
-     *
-     * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
-     *
-     * @version April 2007
-     */
-    public static function getSurveyList($user_id)
-    {
-        $course = api_get_course_entity();
-        $_course = api_get_course_info();
-        $course_id = $_course['real_id'];
-        $user_id = (int) $user_id;
-        $sessionId = api_get_session_id();
-        $mandatoryAllowed = ('true' === api_get_setting('survey.allow_mandatory_survey'));
-
-        /** @var \DateTime $now */
-        $now = api_get_utc_datetime(null, false, true);
-        $filterDate = $now->format('Y-m-d H:i');
-
-        $qb = Container::getEntityManager()->createQueryBuilder()
-            ->select(
-                'i.answered AS answered',
-                'i.invitationCode AS invitation_code',
-                'IDENTITY(i.session) AS session_id',
-                's.title AS title',
-                's.visibleResults AS visible_results',
-                's.iid AS iid',
-                's.anonymous AS anonymous'
-            )
-            ->from(CSurvey::class, 's')
-            ->innerJoin(CSurveyInvitation::class, 'i', 'WITH', 'i.survey = s')
-            ->where('i.user = :user')
-            ->andWhere('s.availFrom <= :filterDate')
-            ->andWhere('s.availTill >= :filterDate')
-            ->andWhere('i.course = :course')
-            ->orderBy('s.title', 'ASC')
-            ->setParameter('user', $user_id)
-            ->setParameter('filterDate', $filterDate)
-            ->setParameter('course', (int) $course_id)
-        ;
-        self::addSessionCondition($qb, 'i.session', (int) $sessionId);
-
-        $rows = $qb->getQuery()->getArrayResult();
-        $efv = new ExtraFieldValue('survey');
-        $surveyIds = [];
-        $repo = Container::getSurveyRepository();
-        $items = [];
-
-        foreach ($rows as $row) {
-            $surveyId = (int) $row['iid'];
-
-            if (in_array($surveyId, $surveyIds, true)) {
-                continue;
-            }
-
-            /** @var CSurvey|null $survey */
-            $survey = $repo->find($surveyId);
-
-            if (null === $survey) {
-                continue;
-            }
-
-            $title = Security::remove_XSS(strip_tags((string) $row['title']));
-            $isAnonymous = 1 == $row['anonymous'];
-            $isAnswered = 1 == (int) $row['answered'];
-            $isMeetingPoll = 3 === $survey->getSurveyType();
-            $url = '';
-            $statusLabel = get_lang('Click here to answer the survey');
-            $statusClass = 'bg-blue-100 text-blue-700';
-            $iconClass = 'ch-tool-icon';
-            $iconTitle = get_lang('Click here to answer the survey');
-            $icon = Display::getMdiIcon(
-                ToolIcon::SURVEY,
-                $iconClass,
-                null,
-                ICON_SIZE_TINY,
-                $iconTitle
-            );
-            $isLink = true;
-
-            if (!$isAnswered || $isMeetingPoll) {
-                $url = self::generateFillSurveyLink($survey, $row['invitation_code'], $course, $row['session_id']);
-
-                if ($isMeetingPoll && $isAnswered) {
-                    $statusLabel = get_lang('Completed surveys');
-                    $statusClass = 'bg-green-100 text-green-700';
-                }
-            } else {
-                $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(
-                    $user_id,
-                    $_course
-                );
-                $showLink = (!api_is_allowed_to_edit(false, true) || $isDrhOfCourse)
-                    && SURVEY_VISIBLE_TUTOR != $row['visible_results'];
-
-                $icon = Display::getMdiIcon(
-                    ObjectIcon::SURVEY,
-                    'ch-tool-icon-disabled',
-                    null,
-                    ICON_SIZE_TINY,
-                    get_lang('Completed surveys')
-                );
-                $statusLabel = get_lang('Completed surveys');
-                $statusClass = 'bg-green-100 text-green-700';
-
-                if ($showLink) {
-                    $url = self::generateSurveyReportingLink($surveyId, null, 'questionreport');
-                } else {
-                    $isLink = false;
-                }
-            }
-
-            $mandatoryLabel = '';
-            if ($mandatoryAllowed) {
-                $efvMandatory = $efv->get_values_by_handler_and_field_variable(
-                    $surveyId,
-                    'is_mandatory'
-                );
-                $mandatoryLabel = !empty($efvMandatory['value']) ? get_lang('Yes') : get_lang('No');
-            }
-
-            $items[] = [
-                'title' => $title,
-                'url' => $url,
-                'is_link' => $isLink,
-                'icon' => $icon,
-                'status_label' => $statusLabel,
-                'status_class' => $statusClass,
-                'anonymous' => $isAnonymous ? get_lang('Yes') : get_lang('No'),
-                'mandatory' => $mandatoryLabel,
-            ];
-            $surveyIds[] = $surveyId;
-        }
-
-        echo '<section class="mt-6 w-full">';
-        echo '  <div class="rounded-2xl border border-gray-20 bg-white shadow-sm p-6 mb-6">';
-        echo '    <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">';
-        echo '      <div>';
-        echo '        <p class="text-sm font-semibold uppercase tracking-wide text-blue-700">'.get_lang('Surveys').'</p>';
-        echo '        <h2 class="mt-1 text-2xl font-bold text-gray-900">'.get_lang('Survey list').'</h2>';
-        echo '      </div>';
-        echo '      <div class="inline-flex items-center gap-2 rounded-full bg-gray-10 px-4 py-2 text-sm font-semibold text-gray-700">';
-        echo '        <span class="mdi mdi-clipboard-text-outline ch-tool-icon" aria-hidden="true"></span>';
-        echo '        <span>'.count($items).'</span>';
-        echo '      </div>';
-        echo '    </div>';
-        echo '  </div>';
-
-        if (empty($items)) {
-            echo '  <div class="rounded-2xl border border-dashed border-gray-30 bg-gray-10 p-8 text-center text-gray-500">';
-            echo        get_lang('No data available');
-            echo '  </div>';
-            echo '</section>';
-
-            return;
-        }
-
-        echo '  <div class="w-full overflow-hidden rounded-2xl border border-gray-20 bg-white shadow-sm">';
-        echo '    <div class="overflow-x-auto">';
-        echo '      <table class="min-w-full table-auto divide-y divide-gray-20">';
-        echo '        <thead class="bg-gray-10">';
-        echo '          <tr>';
-        echo '            <th scope="col" class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-500">'.get_lang('Survey name').'</th>';
-        echo '            <th scope="col" class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-500">'.get_lang('Status').'</th>';
-        echo '            <th scope="col" class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-500">'.get_lang('Anonymous').'</th>';
-
-        if ($mandatoryAllowed) {
-            echo '            <th scope="col" class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-500">'.get_lang('Mandatory?').'</th>';
-        }
-
-        echo '            <th scope="col" class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-500">'.get_lang('Actions').'</th>';
-        echo '          </tr>';
-        echo '        </thead>';
-        echo '        <tbody class="divide-y divide-gray-20 bg-white">';
-
-        foreach ($items as $item) {
-            $title = Security::remove_XSS($item['title']);
-            $url = api_htmlentities($item['url'], ENT_QUOTES);
-            $statusLabel = api_htmlentities($item['status_label'], ENT_QUOTES);
-            $anonymous = api_htmlentities($item['anonymous'], ENT_QUOTES);
-            $mandatory = api_htmlentities($item['mandatory'], ENT_QUOTES);
-
-            echo '          <tr class="hover:bg-gray-10">';
-            echo '            <td class="px-6 py-4 align-middle">';
-            echo '              <div class="flex items-center gap-3">';
-            echo '                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100">';
-            echo                    $item['icon'];
-            echo '                </span>';
-            echo '                <div class="min-w-0">';
-
-            if ($item['is_link']) {
-                echo '                  <a href="'.$url.'" class="font-semibold text-blue-700 hover:text-blue-900 hover:underline">';
-                echo                        $title;
-                echo '                  </a>';
-            } else {
-                echo '                  <span class="font-semibold text-gray-900">'.$title.'</span>';
-            }
-
-            echo '                </div>';
-            echo '              </div>';
-            echo '            </td>';
-            echo '            <td class="px-6 py-4 align-middle">';
-            echo '              <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold '.$item['status_class'].'">';
-            echo                    $statusLabel;
-            echo '              </span>';
-            echo '            </td>';
-            echo '            <td class="px-6 py-4 align-middle text-sm font-medium text-gray-900">'.$anonymous.'</td>';
-
-            if ($mandatoryAllowed) {
-                echo '            <td class="px-6 py-4 align-middle text-sm font-medium text-gray-900">'.$mandatory.'</td>';
-            }
-
-            echo '            <td class="px-6 py-4 align-middle text-end">';
-
-            if ($item['is_link']) {
-                echo '              <a href="'.$url.'" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-20 bg-white text-blue-700 shadow-sm hover:border-blue-300 hover:bg-blue-50" title="'.$statusLabel.'">';
-                echo '                <span class="mdi mdi-arrow-right-circle-outline rtl:rotate-180 ch-tool-icon" aria-hidden="true"></span>';
-                echo '                <span class="sr-only">'.$statusLabel.'</span>';
-                echo '              </a>';
-            } else {
-                echo '              <span class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-20 bg-gray-10" title="'.$statusLabel.'">';
-                echo '                <span class="mdi mdi-check-circle-outline ch-tool-icon-disabled" aria-hidden="true"></span>';
-                echo '                <span class="sr-only">'.$statusLabel.'</span>';
-                echo '              </span>';
-            }
-
-            echo '            </td>';
-            echo '          </tr>';
-        }
-
-        echo '        </tbody>';
-        echo '      </table>';
-        echo '    </div>';
-        echo '  </div>';
-        echo '</section>';
     }
 
     /**
@@ -3159,7 +2460,7 @@ class SurveyUtil
      * @return string
      */
     /**
-     * Builds the Vue survey reporting URL. survey/reporting.php only denies access now,
+     * Builds the Vue survey reporting URL. the legacy survey/reporting.php page was removed,
      * so every link that used to point at it comes through here instead.
      *
      * $reportType selects the tab SurveyReportingView opens on, and takes the same legacy
@@ -3219,7 +2520,7 @@ class SurveyUtil
         $sessionId = (int) $sessionId;
 
         // Mirrors SurveyInvitationProcessor::buildModernAnswerLink(). Answering a survey
-        // lives in the Vue tool; survey/fillsurvey.php only denies access now, so a link
+        // lives in the Vue tool; the legacy survey/fillsurvey.php page was removed, so a link
         // built the old way would be dead on arrival.
         $nodeId = null !== $survey->getResourceNode()
             ? (int) $survey->getResourceNode()->getId()
@@ -3242,6 +2543,31 @@ class SurveyUtil
             (int) $survey->getIid(),
             $route,
             http_build_query($params)
+        );
+    }
+
+    /**
+     * URL of the survey list, which lives in the Vue tool (survey/survey_list.php was removed).
+     *
+     * @return string empty when the course has no resource node to build the route from
+     */
+    public static function generateSurveyListLink(): string
+    {
+        $course = api_get_course_entity(api_get_course_int_id());
+        $nodeId = (int) ($course?->getResourceNode()?->getId() ?? 0);
+
+        if ($nodeId <= 0) {
+            return '';
+        }
+
+        return rtrim(api_get_path(WEB_PATH), '/').\sprintf(
+            '/resources/survey/%d/?%s',
+            $nodeId,
+            http_build_query([
+                'cid' => (int) api_get_course_int_id(),
+                'sid' => (int) api_get_session_id(),
+                'gid' => (int) api_get_group_id(),
+            ])
         );
     }
 

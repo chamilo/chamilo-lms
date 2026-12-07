@@ -45,7 +45,7 @@ $allowRequiredSurveyQuestions = true;
 // Breadcrumb
 // -----------------------------------------------------------------------------
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq(),
+    'url' => SurveyUtil::generateSurveyListLink(),
     'name' => get_lang('Survey list'),
 ];
 $interbreadcrumb[] = [

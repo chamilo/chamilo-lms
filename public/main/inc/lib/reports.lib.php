@@ -947,7 +947,7 @@ class ReportRegistry
                 'title' => get_lang('Survey reporting'),
                 'description' => get_lang('Course survey results and reporting.'),
                 'category' => self::CATEGORY_COURSE,
-                'url' => '/main/survey/reporting.php',
+                'url' => '/resources/survey/',
                 'roles' => $courseManagers,
                 'permission' => 'reports.course',
                 'requires_course_context' => true,

@@ -124,14 +124,14 @@ $urlname = isset($survey_data['title']) ? strip_tags($survey_data['title']) : nu
 // Breadcrumbs
 if ('add' === $action) {
     $interbreadcrumb[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq(),
+        'url' => SurveyUtil::generateSurveyListLink(),
         'name' => get_lang('Survey list'),
     ];
     $tool_name = get_lang('Create survey');
 }
 if ('edit' === $action && is_numeric($survey_id)) {
     $interbreadcrumb[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq(),
+        'url' => SurveyUtil::generateSurveyListLink(),
         'name' => get_lang('Survey list'),
     ];
     $interbreadcrumb[] = [

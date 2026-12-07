@@ -36,7 +36,7 @@ if (api_strlen(strip_tags($survey->getTitle())) > 40) {
 
 // Breadcrumbs
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php',
+    'url' => SurveyUtil::generateSurveyListLink(),
     'name' => get_lang('Survey list'),
 ];
 $interbreadcrumb[] = [

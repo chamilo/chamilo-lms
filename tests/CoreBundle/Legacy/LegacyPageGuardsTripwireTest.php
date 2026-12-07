@@ -97,7 +97,6 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/survey/question.php' => 7,
             'public/main/survey/survey.php' => 10,
             'public/main/survey/survey_invite.php' => 3,
-            'public/main/survey/survey_list.php' => 12,
             'public/main/survey/survey_question.php' => 1,
             'public/main/work/work.lib.php' => 12,
             'public/main/work/work_list_all.php' => 10,

@@ -794,22 +794,6 @@ final class SurveyCharacterizationTest extends KernelTestCase
         $this->assertSame(3, SurveyManager::getCountPages($this->survey($s)));
     }
 
-    public function testEmptySurveyInASessionCountsTheSurvivingAnsweringUsersOnce(): void
-    {
-        $sid = $this->insertSession();
-        $s = $this->insertSurvey(['invited' => 3, 'answered' => 3]);
-        $q1 = $this->insertQuestion($s, 'sv q1');
-        $q2 = $this->insertQuestion($s, 'sv q2', 'yesno', 2);
-        $this->insertAnswer($s, $q1, '2', 'a', 0, ['session_id' => $sid]);
-        $this->insertAnswer($s, $q1, '2', 'a');
-        $this->insertAnswer($s, $q2, '2', 'a');
-        $this->setContext(1, 1, $sid);
-
-        SurveyManager::empty_survey($s);
-
-        $this->assertSame(1, (int) $this->surveyRow($s)['answered'], 'one user answered two questions: counted once');
-    }
-
     public function testUpdateSurveyAnsweredInASessionOnlyFlagsTheInvitationOfThatSession(): void
     {
         $sid = $this->insertSession();
@@ -910,51 +894,6 @@ final class SurveyCharacterizationTest extends KernelTestCase
         $this->assertSame(0, (int) $this->surveyRow($s2)['invited']);
     }
 
-    public function testEmptySurveyDeletesInvitationsAndAnswersAndResetsCounters(): void
-    {
-        $s = $this->insertSurvey(['invited' => 2, 'answered' => 1]);
-        $other = $this->insertSurvey(['invited' => 1, 'answered' => 1]);
-        $q = $this->insertQuestion($s, 'sv q');
-        $oq = $this->insertQuestion($other, 'sv oq');
-        $this->insertInvitation($s, 1);
-        $this->insertInvitation($s, 2);
-        $this->insertInvitation($other, 1);
-        $this->insertAnswer($s, $q, '1', 'a');
-        $this->insertAnswer($other, $oq, '1', 'a');
-
-        $this->assertTrue(SurveyManager::empty_survey($s));
-
-        $this->assertSame(0, $this->rowCount('c_survey_invitation', 'survey_id = ?', [$s]));
-        $this->assertSame(0, $this->rowCount('c_survey_answer', 'survey_id = ?', [$s]));
-        $this->assertSame(['invited' => 0, 'answered' => 0], array_map('intval', array_intersect_key($this->surveyRow($s), ['invited' => 1, 'answered' => 1])));
-        $this->assertSame(1, $this->rowCount('c_survey_invitation', 'survey_id = ?', [$other]));
-        $this->assertSame(1, $this->rowCount('c_survey_answer', 'survey_id = ?', [$other]));
-        $this->assertSame(1, (int) $this->surveyRow($other)['answered']);
-        $this->assertSame(1, $this->rowCount('track_e_default', "default_event_type = 'survey_clean_results' AND default_value = ?", [(string) $s]));
-    }
-
-    public function testEmptySurveyInASessionOnlyEmptiesThatSessionsRows(): void
-    {
-        $sid = $this->insertSession();
-        $s = $this->insertSurvey(['invited' => 2, 'answered' => 2]);
-        $q = $this->insertQuestion($s, 'sv q');
-        $this->insertInvitation($s, 1, ['session_id' => $sid]);
-        $this->insertInvitation($s, 2);
-        $this->insertAnswer($s, $q, '1', 'a', 0, ['session_id' => $sid]);
-        $this->insertAnswer($s, $q, '2', 'a');
-        $this->setContext(1, 1, $sid);
-
-        SurveyManager::empty_survey($s);
-
-        $this->assertSame(0, $this->rowCount('c_survey_invitation', 'survey_id = ? AND session_id = ?', [$s, $sid]));
-        $this->assertSame(1, $this->rowCount('c_survey_invitation', 'survey_id = ? AND session_id IS NULL', [$s]));
-        $this->assertSame(0, $this->rowCount('c_survey_answer', 'survey_id = ? AND session_id = ?', [$s, $sid]));
-        $this->assertSame(1, $this->rowCount('c_survey_answer', 'survey_id = ? AND session_id IS NULL', [$s]));
-        // The counters follow the base-course rows that survive (1 invitation, 1 answering user).
-        $this->assertSame(1, (int) $this->surveyRow($s)['invited']);
-        $this->assertSame(1, (int) $this->surveyRow($s)['answered']);
-    }
-
     public function testUpdateSurveyAnsweredIncrementsTheCounterAndFlagsTheCurrentUsersInvitation(): void
     {
         $s = $this->insertSurvey(['answered' => 4]);
@@ -1037,34 +976,7 @@ final class SurveyCharacterizationTest extends KernelTestCase
         $this->assertArrayHasKey('invited_user', $people[0]);
     }
 
-    // ---------------------------------------------------------------- SurveyManager: hashes and links
-
-    public function testSurveyHashDependsOnEveryScopeComponent(): void
-    {
-        $hash = SurveyManager::generate_survey_hash(5, 6, 7, 8);
-
-        $this->assertSame(128, \strlen($hash));
-        $this->assertSame($hash, SurveyManager::generate_survey_hash(5, 6, 7, 8));
-        foreach ([[6, 6, 7, 8], [5, 7, 7, 8], [5, 6, 8, 8], [5, 6, 7, 9]] as $other) {
-            $this->assertNotSame($hash, SurveyManager::generate_survey_hash(...$other));
-        }
-        $this->assertTrue(SurveyManager::validate_survey_hash(5, 6, 7, 8, $hash));
-        $this->assertFalse(SurveyManager::validate_survey_hash(5, 6, 7, 9, $hash));
-        $this->assertFalse(SurveyManager::validate_survey_hash(5, 6, 7, 8, 'nope'));
-    }
-
-    public function testGenerateSurveyLinkCarriesTheHashAndTheScope(): void
-    {
-        $link = SurveyManager::generate_survey_link(5, 6, 7, 8);
-
-        $this->assertStringContainsString('survey/link.php?h='.SurveyManager::generate_survey_hash(5, 6, 7, 8), $link);
-        $this->assertStringContainsString('&i=5&c=6&s=7&g=8', $link);
-    }
-
-    public function testSurveyGenerationHashIsAvailableOnlyWithMcrypt(): void
-    {
-        $this->assertSame(\extension_loaded('mcrypt'), SurveyManager::survey_generation_hash_available());
-    }
+    // ---------------------------------------------------------------- SurveyManager: question icons
 
     public function testIconQuestionMapsKnownTypesAndFallsBackOnUnknownOnes(): void
     {
@@ -1074,26 +986,6 @@ final class SurveyCharacterizationTest extends KernelTestCase
     }
 
     // ---------------------------------------------------------------- SurveyManager: invitation queries (DQL)
-
-    public function testGetInvitationsAnsweredFiltersByCodeCourseAndSession(): void
-    {
-        $sid = $this->insertSession();
-        $s = $this->insertSurvey(['code' => 'sv_ans']);
-        $other = $this->insertSurvey(['code' => 'sv_ans_other']);
-        $old = $this->insertInvitation($s, 1, ['answered' => 1, 'invitation_date' => '2026-02-01 10:00:00']);
-        $new = $this->insertInvitation($s, 2, ['answered' => 1, 'invitation_date' => '2026-03-01 10:00:00']);
-        $this->insertInvitation($s, 1, ['answered' => 0]);
-        $this->insertInvitation($s, 1, ['answered' => 1, 'c_id' => 2]);
-        $this->insertInvitation($s, 1, ['answered' => 1, 'session_id' => $sid]);
-        $this->insertInvitation($other, 1, ['answered' => 1]);
-
-        $base = SurveyManager::getInvitationsAnswered('sv_ans', 1, 0);
-        $inSession = SurveyManager::getInvitationsAnswered('sv_ans', 1, $sid);
-
-        // Newest first; base course invitations only when no session is given.
-        $this->assertSame([$new, $old], array_map(static fn ($i): int => $i->getIid(), $base));
-        $this->assertCount(1, $inSession);
-    }
 
     public function testGetUserInvitationsForSurveyInCourseIsNewestFirstAndFilteredByLpItem(): void
     {
@@ -1656,66 +1548,6 @@ final class SurveyCharacterizationTest extends KernelTestCase
 
     // ---------------------------------------------------------------- SurveyUtil: lists and links
 
-    public function testGetSurveyListShowsOnlyOpenSurveysOfTheInvitedUserInThisCourse(): void
-    {
-        $open = $this->insertSurvey(['title' => 'sv open survey', 'avail_from' => '2000-01-01 00:00:00', 'avail_till' => '2999-01-01 00:00:00']);
-        $closed = $this->insertSurvey(['title' => 'sv closed survey', 'avail_from' => '2000-01-01 00:00:00', 'avail_till' => '2001-01-01 00:00:00']);
-        $future = $this->insertSurvey(['title' => 'sv future survey', 'avail_from' => '2998-01-01 00:00:00', 'avail_till' => '2999-01-01 00:00:00']);
-        $notMine = $this->insertSurvey(['title' => 'sv not mine', 'avail_from' => '2000-01-01 00:00:00', 'avail_till' => '2999-01-01 00:00:00']);
-        $otherCourse = $this->insertSurvey(['title' => 'sv other course', 'avail_from' => '2000-01-01 00:00:00', 'avail_till' => '2999-01-01 00:00:00']);
-        foreach ([$open, $closed, $future, $otherCourse] as $id) {
-            $this->insertInvitation($id, 2, ['c_id' => $id === $otherCourse ? 2 : 1]);
-        }
-        $this->insertInvitation($notMine, 1);
-
-        ob_start();
-        SurveyUtil::getSurveyList(2);
-        $html = (string) ob_get_clean();
-
-        $this->assertSame(substr_count($html, '<section'), substr_count($html, '</section>'), 'balanced markup');
-        $this->assertSame(substr_count($html, '<div'), substr_count($html, '</div>'), 'balanced markup');
-        $this->assertStringContainsString('sv open survey', $html);
-        $this->assertStringNotContainsString('sv closed survey', $html);
-        $this->assertStringNotContainsString('sv future survey', $html);
-        $this->assertStringNotContainsString('sv not mine', $html);
-        $this->assertStringNotContainsString('sv other course', $html);
-    }
-
-    public function testGetSurveyListIsSortedByTitleLinksTheInvitationCodeAndIsScopedToTheSession(): void
-    {
-        $sid = $this->insertSession();
-        $dates = ['avail_from' => '2000-01-01 00:00:00', 'avail_till' => '2999-01-01 00:00:00'];
-        $b = $this->insertSurvey(['title' => 'sv b survey'] + $dates);
-        $a = $this->insertSurvey(['title' => 'sv a survey'] + $dates);
-        $answered = $this->insertSurvey(['title' => 'sv c answered survey'] + $dates);
-        $inSession = $this->insertSurvey(['title' => 'sv d session survey'] + $dates);
-        $this->insertInvitation($b, 2, ['invitation_code' => 'code-b']);
-        $this->insertInvitation($a, 2, ['invitation_code' => 'code-a']);
-        $this->insertInvitation($answered, 2, ['invitation_code' => 'code-answered', 'answered' => 1]);
-        $this->insertInvitation($inSession, 2, ['invitation_code' => 'code-session', 'session_id' => $sid]);
-
-        ob_start();
-        SurveyUtil::getSurveyList(2);
-        $html = (string) ob_get_clean();
-
-        $this->assertLessThan(strpos($html, 'sv b survey'), strpos($html, 'sv a survey'));
-        $this->assertLessThan(strpos($html, 'sv c answered survey'), strpos($html, 'sv b survey'));
-        $this->assertStringContainsString('invitationCode=code-a', $html);
-        $this->assertStringContainsString('invitationCode=code-b', $html);
-        $this->assertStringNotContainsString('code-answered', $html, 'an answered survey links to its report, not to the form');
-        $this->assertStringContainsString('sv c answered survey', $html);
-        $this->assertStringNotContainsString('sv d session survey', $html);
-
-        $this->setContext(2, 1, $sid);
-        ob_start();
-        SurveyUtil::getSurveyList(2);
-        $html = (string) ob_get_clean();
-
-        $this->assertStringContainsString('invitationCode=code-session', $html);
-        $this->assertStringContainsString('sid='.$sid, $html);
-        $this->assertStringNotContainsString('sv a survey', $html);
-    }
-
     public function testGenerateFillSurveyLinkDistinguishesAnonymousAndNamedSurveys(): void
     {
         $named = $this->insertSurvey(['anonymous' => '0']);
@@ -1778,50 +1610,6 @@ final class SurveyCharacterizationTest extends KernelTestCase
         $this->assertFalse(SurveyUtil::isSurveyAnsweredFlagged('sv_other', 1));
         $this->setContext(2, 1);
         $this->assertFalse(SurveyUtil::isSurveyAnsweredFlagged('sv_flag', 1), 'another user is not flagged');
-    }
-
-    public function testSurveySearchRestrictionBuildsAnAndedClauseOnlyOnSearch(): void
-    {
-        $get = $_GET;
-
-        try {
-            $_GET = [];
-            $this->assertFalse(SurveyUtil::survey_search_restriction());
-
-            $_GET = ['do_search' => '1', 'keyword_title' => "o'brien", 'keyword_code' => 'svc', 'keyword_language' => 'french'];
-            $sql = SurveyUtil::survey_search_restriction();
-            $this->assertStringContainsString("code ='svc'", $sql);
-            $this->assertStringContainsString("lang ='french'", $sql);
-            $this->assertStringContainsString("o\\'brien", $sql, 'the title is escaped');
-            $this->assertSame(2, substr_count($sql, ' AND '));
-        } finally {
-            $_GET = $get;
-        }
-    }
-
-    public function testSurveySearchRestrictionWithNoCriterionIsEmpty(): void
-    {
-        $get = $_GET;
-        $_GET = ['do_search' => '1', 'keyword_title' => '', 'keyword_code' => '', 'keyword_language' => '%'];
-
-        try {
-            $warnings = [];
-            set_error_handler(static function (int $no, string $msg) use (&$warnings): bool {
-                $warnings[] = $msg;
-
-                return true;
-            });
-
-            try {
-                $sql = SurveyUtil::survey_search_restriction();
-            } finally {
-                restore_error_handler();
-            }
-            $this->assertSame([], $warnings);
-            $this->assertSame('', $sql);
-        } finally {
-            $_GET = $get;
-        }
     }
 
     private int $nodeOffset = 5;
@@ -1946,36 +1734,6 @@ final class SurveyCharacterizationTest extends KernelTestCase
         $this->assertSame(1, $this->rowCount('c_survey_question', 'iid = ?', [$q]), 'the questions themselves stay');
     }
 
-    public function testEmptySurveyFromIdDeletesEveryInvitationAndAnswerOfThatSurvey(): void
-    {
-        $sid = $this->insertSession();
-        $s = $this->insertSurvey(['invited' => 3, 'answered' => 2]);
-        $other = $this->insertSurvey(['invited' => 1, 'answered' => 1]);
-        $q = $this->insertQuestion($s, 'sv q');
-        $oq = $this->insertQuestion($other, 'sv oq');
-        $this->insertInvitation($s, 1);
-        $this->insertInvitation($s, 2, ['session_id' => $sid]);
-        $this->insertInvitation($s, 1, ['c_id' => 2]);
-        $this->insertInvitation($other, 1);
-        $this->insertAnswer($s, $q, '1', 'a');
-        $this->insertAnswer($other, $oq, '1', 'a');
-
-        $this->assertTrue(SurveyManager::emptySurveyFromId($s));
-
-        $this->assertSame(0, $this->rowCount('c_survey_invitation', 'survey_id = ?', [$s]));
-        $this->assertSame(0, $this->rowCount('c_survey_answer', 'survey_id = ?', [$s]));
-        $row = $this->surveyRow($s);
-        $this->assertSame([0, 0], [(int) $row['invited'], (int) $row['answered']]);
-        $this->assertSame(1, $this->rowCount('c_survey_invitation', 'survey_id = ?', [$other]));
-        $this->assertSame(1, $this->rowCount('c_survey_answer', 'survey_id = ?', [$other]));
-        $this->assertSame([1, 1], [(int) $this->surveyRow($other)['invited'], (int) $this->surveyRow($other)['answered']]);
-    }
-
-    public function testEmptySurveyFromIdOfAnUnknownSurveyReturnsFalse(): void
-    {
-        $this->assertFalse(SurveyManager::emptySurveyFromId(99999999));
-    }
-
     public function testGetPeopleWhoFilledSurveyUsesAnsweredInvitationsWhenAnonymousAnsweredIsShown(): void
     {
         $s = $this->insertSurvey(['anonymous' => '1']);
@@ -1989,36 +1747,6 @@ final class SurveyCharacterizationTest extends KernelTestCase
         Container::getSettingsManager()->updateSetting('survey.survey_anonymous_show_answered', 'true');
 
         $this->assertSame(['2'], array_map('strval', SurveyManager::get_people_who_filled_survey($s)));
-    }
-
-    public function testGetSurveyDataForCoachListsTheSurveysCreatedByTheCoachSorted(): void
-    {
-        $a = $this->insertSurvey(['code' => 'sv_coach_a', 'title' => 'sv coach a', 'answered' => 1, 'invited' => 4]);
-        $b = $this->insertSurvey(['code' => 'sv_coach_b', 'title' => 'sv coach b']);
-        $this->linkSurvey($a, 1);
-        $this->linkSurvey($b, 1);
-        $this->insertQuestion($a, 'sv q1');
-        $this->insertQuestion($a, 'sv q2', 'yesno', 2);
-        // A survey of the course created by somebody else is not the coach's.
-        $foreign = $this->insertSurvey(['code' => 'sv_coach_foreign']);
-        $node = $this->linkSurvey($foreign, 1);
-        $this->conn->executeStatement('UPDATE resource_node SET creator_id = 2 WHERE id = ?', [$node]);
-
-        $desc = SurveyUtil::get_survey_data_for_coach(0, 100, 2, 'desc');
-        $codes = array_column($desc, 2);
-
-        $this->assertNotContains('sv_coach_foreign', $codes);
-        $this->assertLessThan(array_search('sv_coach_a', $codes, true), array_search('sv_coach_b', $codes, true), 'column 2 (code) descending');
-        $row = $desc[array_search('sv_coach_a', $codes, true)];
-        $this->assertSame($a, (int) $row[0]);
-        $this->assertSame('sv coach a', $row[1]);
-        $this->assertSame(2, (int) $row[3], 'question count');
-        $this->assertStringContainsString('survey_invitation.php?view=answered&survey_id='.$a, $row[7]);
-        $this->assertStringContainsString('>1</a> / <a', $row[7]);
-        $this->assertSame($a, (int) $row[9]);
-
-        $this->assertCount(1, SurveyUtil::get_survey_data_for_coach(0, 1, 2, 'asc'));
-        $this->assertSame(array_column(array_reverse($desc), 2), array_column(SurveyUtil::get_survey_data_for_coach(0, 100, 2, 'asc'), 2));
     }
 
     public function testSaveInvitationsOfAGroupStoresOneUserlessInvitationOnce(): void

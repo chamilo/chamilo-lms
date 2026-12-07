@@ -35,7 +35,7 @@ if (api_strlen(strip_tags($survey->getTitle())) > 40) {
 }
 
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_CODE_PATH).'survey/survey_list.php?'.api_get_cidreq(),
+    'url' => SurveyUtil::generateSurveyListLink(),
     'name' => get_lang('Survey list'),
 ];
 if (api_is_course_admin()) {

@@ -662,7 +662,9 @@ final readonly class ScormRuntimeManager
             }
         }
 
-        if ('' !== $status && 'unknown' !== $status) {
+        if ('' !== $status && 'unknown' !== $status
+            && !$this->isFinishedAttemptBeingReopened($lp, (string) $itemView->getStatus(), $status)
+        ) {
             $itemView->setStatus($status);
         }
 
@@ -1138,6 +1140,24 @@ final readonly class ScormRuntimeManager
         $progress = $this->articulateRiseSuspendDataDecoder->extractProgress($suspendData);
 
         return null === $progress || $progress >= 100;
+    }
+
+    /**
+     * Many SCOs set their status back to "incomplete" each time they start, even when the learner
+     * already finished them. When the learning path allows a single attempt, reopening the item
+     * resumes that finished attempt, so the status it reached is kept, as learnpathItem did
+     * (shouldIgnoreStatusUpdateBecausePreventReinit()). Score, time and suspend data still update.
+     */
+    private function isFinishedAttemptBeingReopened(CLp $lp, string $storedStatus, string $newStatus): bool
+    {
+        if (!$lp->getPreventReinit()) {
+            return false;
+        }
+
+        $finishedStatuses = ['completed', 'passed', 'browsed', 'failed'];
+
+        return \in_array(strtolower(trim($storedStatus)), $finishedStatuses, true)
+            && !\in_array($newStatus, $finishedStatuses, true);
     }
 
     private function shouldFinalizeWithoutStatus(bool $terminated, string $reason): bool

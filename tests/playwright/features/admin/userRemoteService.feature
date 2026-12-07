@@ -10,8 +10,10 @@
 # - the plugin needs a salt (configure_plugin.php, field "salt", button "submit_button") before it shows
 #   any service;
 # - the administration page (/plugin/UserRemoteService/admin.php) has a creation form ("title", "url",
-#   one checkbox per role with the id create-service-<role code in lower case>) and, in each row of the
-#   service table, an "Edit roles" disclosure with the same checkboxes and a "Save roles" button;
+#   one checkbox per role with the id create-service-<role code in lower case>, one radio button per
+#   menu icon, hidden behind a label with the id create-service-icon-<MDI class>) and, in each row of the
+#   service table, a "Change icon" disclosure (same icons, "Save icon" button) and an "Edit roles"
+#   disclosure with the same checkboxes and a "Save roles" button;
 # - the sidebar loads the plugin entries after the page (GET /sidebar-menu/plugin-items), so each check
 #   first waits for an entry that must be there, then looks for the one that must not;
 # - the confirmation of each action is a transient toast: the checks read the role badges of the service
@@ -54,9 +56,11 @@ Feature: User Remote Services in the sidebar menu
     When I fill in "title" with "URS teacher service"
     And I fill in "url" with "https://example.org/urs-teacher"
     And I check "create-service-role_teacher"
+    And I click the "label[for='create-service-icon-mdi-school']" element
     And I press "Add service to menu bar"
     And I wait for the page to be loaded
     Then I wait for the element "tr:has(td:text-is('URS teacher service')) span.rounded-full:text-is('Teacher')" to appear
+    And I wait for the element "tr:has(td:text-is('URS teacher service')) td:first-child span.mdi-school" to appear
 
   Scenario: Create a service for every user
     Given I am a platform administrator
@@ -69,11 +73,25 @@ Feature: User Remote Services in the sidebar menu
     Then I wait for the element "tr:has(td:text-is('URS shared service')) span.rounded-full:text-is('All users')" to appear
 
   # The administrator holds ROLE_ADMIN only: the service reserved to teachers is not in their menu.
+  # A service created without choosing an icon gets the default one.
   Scenario: The menu of the administrator follows the roles
     Given I am a platform administrator
     And I am on "/home"
     When I wait up to 60 seconds for the element ".p-panelmenu a:has-text('URS shared service')" to appear
     Then I should not see "URS teacher service"
+    And I wait for the element ".p-panelmenu a:has-text('URS shared service') .mdi-web" to appear
+
+  Scenario: Change the icon of the service for every user
+    Given I am a platform administrator
+    And I am on "/plugin/UserRemoteService/admin.php"
+    And I wait for the page to be loaded
+    When I click the "summary:has-text('Change icon')" icon in the row for "URS shared service"
+    And I click the "label[title='mdi-robot']" icon in the row for "URS shared service"
+    And I click the "button:has-text('Save icon')" icon in the row for "URS shared service"
+    And I wait for the page to be loaded
+    Then I wait for the element "tr:has(td:text-is('URS shared service')) td:first-child span.mdi-robot" to appear
+    Given I am on "/home"
+    Then I wait up to 60 seconds for the element ".p-panelmenu a:has-text('URS shared service') .mdi-robot" to appear
 
   Scenario: Remember the iframe page of the service reserved to teachers
     Given I am a platform administrator
@@ -85,7 +103,7 @@ Feature: User Remote Services in the sidebar menu
     Given I am a teacher
     And I am on "/home"
     When I wait up to 60 seconds for the element ".p-panelmenu a:has-text('URS shared service')" to appear
-    And I wait up to 60 seconds for the element ".p-panelmenu a:has-text('URS teacher service')" to appear
+    And I wait up to 60 seconds for the element ".p-panelmenu a:has-text('URS teacher service') .mdi-school" to appear
     And I click the ".p-panelmenu a:has-text('URS teacher service')" element
     Then I wait for the element "iframe[src^='https://example.org/urs-teacher']" to appear
 
@@ -102,7 +120,7 @@ Feature: User Remote Services in the sidebar menu
     Given I am a platform administrator
     And I am on "/plugin/UserRemoteService/admin.php"
     And I wait for the page to be loaded
-    When I click the "summary" icon in the row for "URS teacher service"
+    When I click the "summary:has-text('Edit roles')" icon in the row for "URS teacher service"
     And I click the "input[value='ROLE_STUDENT']" icon in the row for "URS teacher service"
     And I click the "button:has-text('Save roles')" icon in the row for "URS teacher service"
     And I wait for the page to be loaded

@@ -139,6 +139,10 @@ final class CToolStateProvider implements ProviderInterface
             $resolvedName = $resolved['name'];
             $legacyPlugin = $resolved['plugin'] ?? null;
 
+            if ('teams' === $resolvedName && !$this->pluginHelper->isPluginEnabled('Teams')) {
+                continue;
+            }
+
             if ('forum' === $resolvedName && !$isPlatformAdmin
                 && !$this->toolAccessPolicy->canAccessForum((int) $course->getId(), $user instanceof User ? $user : null)) {
                 continue;

@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasConfiguration;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
+use Chamilo\CoreBundle\Service\Conference\TeamsPluginConfigurationInterface;
 use Chamilo\CoreBundle\Service\Mcp\McpAccessPolicy;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -62,6 +63,7 @@ class PlatformConfigurationController extends AbstractController
         PluginHelper $pluginHelper,
         ForcedLoginRedirectHelper $forcedLoginRedirectHelper,
         TicketProjectHelper $ticketProjectHelper,
+        TeamsPluginConfigurationInterface $teamsPluginConfiguration,
         CasConfiguration $casConfiguration,
         Request $request,
         TwoFactorPolicy $twoFactorPolicy,
@@ -185,6 +187,7 @@ class PlatformConfigurationController extends AbstractController
                 'admin.administrator_name',
                 'admin.administrator_surname',
                 'editor.enabled_mathjax',
+                'editor.enabled_imgmap',
                 'editor.translate_html',
                 'editor.block_copy_paste_for_students',
                 'editor.youtube_for_students',
@@ -298,6 +301,14 @@ class PlatformConfigurationController extends AbstractController
             // Like the legacy header, the ticket icon is only offered to users allowed in the
             // default project (1) by ticket.ticket_project_user_roles.
             $configuration['settings']['ticket.user_allowed_in_default_project'] = $ticketProjectHelper->userIsAllowInProject(1);
+
+            // Expose only feature availability. Microsoft credentials stay server-side.
+            $teamsEnabled = $teamsPluginConfiguration->isEnabled();
+            $configuration['plugins']['teams'] = [
+                'enabled' => $teamsEnabled,
+                'personalEnabled' => $teamsEnabled && $teamsPluginConfiguration->isPersonalConferenceEnabled(),
+                'globalEnabled' => $teamsEnabled && $teamsPluginConfiguration->isGlobalConferenceEnabled(),
+            ];
 
             $configuration['plugins']['bbb'] = [
                 'show_global_conference_link' => Bbb::showGlobalConferenceLink([

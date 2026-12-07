@@ -266,7 +266,7 @@ function ensureTinyContentStyles(contentStyleRaw) {
 }
 
 function ensureExtendedValidElements(raw) {
-  const add = "img[class|style|src|alt|title|width|height]"
+  const add = "img[class|style|src|alt|title|width|height|usemap]"
   const s = String(raw ?? "").trim()
   if (!s) return add
   if (s.includes("img[")) return s
@@ -921,6 +921,10 @@ const editorConfig = computed(() => {
       : {
           file_picker_callback: filePickerCallback,
         }),
+  }
+
+  if (toBool(platformConfigStore.getSetting("editor.enabled_imgmap"))) {
+    local.plugins = mergeTinyPlugins(local.plugins, ["mapping"])
   }
 
   // Declared before the builder runs, not after: buildTinyMceConfig is what adds

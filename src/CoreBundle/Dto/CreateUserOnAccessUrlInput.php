@@ -29,6 +29,10 @@ class CreateUserOnAccessUrlInput
     #[Groups(['user:write'])]
     private ?string $password = null;
 
+    #[Assert\Length(max: 40)]
+    #[Groups(['user:write'])]
+    private ?string $officialCode = null;
+
     #[Groups(['user:write'])]
     private ?string $locale = null;
 
@@ -94,6 +98,16 @@ class CreateUserOnAccessUrlInput
     public function setPassword(?string $password): void
     {
         $this->password = $password;
+    }
+
+    public function getOfficialCode(): ?string
+    {
+        return $this->officialCode;
+    }
+
+    public function setOfficialCode(?string $officialCode): void
+    {
+        $this->officialCode = $officialCode;
     }
 
     public function getLocale(): ?string

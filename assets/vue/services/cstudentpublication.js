@@ -32,6 +32,13 @@ async function duplicateToSession(assignmentId) {
   return baseService.post(`/assignments/${assignmentId}/duplicate-to-session`, {}, {}, { params: buildCidParams() })
 }
 
+/**
+ * Work submitted in every course the user corrects (no course context): the "Pending assignments" page.
+ */
+async function findPendingSubmissions(params = {}) {
+  return baseService.get(`/assignments/pending-data`, params)
+}
+
 async function findStudentAssignments() {
   return baseService.get(`/assignments/student`, buildCidParams())
 }
@@ -309,6 +316,7 @@ async function uploadCorrection(formData, { parentResourceNodeId, submissionId }
 export default {
   ...makeService("c_student_publications"),
   findStudentAssignments,
+  findPendingSubmissions,
   findBaseCourseAssignments,
   duplicateToSession,
   getAssignmentMetadata,

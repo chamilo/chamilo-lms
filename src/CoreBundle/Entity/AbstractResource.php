@@ -29,7 +29,7 @@ abstract class AbstractResource implements ResourceInterface
     #[ApiProperty(types: ['https://schema.org/contentUrl'])]
     #[Groups([
         'resource_file:read', 'resource_node:read', 'document:read', 'media_object_read', 'message:read',
-        'student_publication:read', 'student_publication_comment:read',
+        'student_publication:read', 'student_publication_comment:read', 'social_post_attachment:read',
     ])]
     public ?string $contentUrl = null;
 

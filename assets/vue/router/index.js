@@ -48,6 +48,7 @@ import glossary from "./glossary"
 import attendance from "./attendance"
 import lpRoutes from "./lp"
 import toolboxRoutes from "./toolbox"
+import teamsRoutes from "./teams"
 import dropboxRoutes from "./dropbox"
 import blogRoutes from "./blog"
 import blogAdminRoute from "./blogAdmin"
@@ -512,6 +513,16 @@ const router = createRouter({
           meta: { requiresAuth: true },
         },
         {
+          path: "assignments/pending",
+          name: "AssignmentPendingList",
+          component: () => import("../views/assignments/AssignmentPendingList.vue"),
+          meta: {
+            requiresAuth: true,
+            showBreadcrumb: true,
+            breadcrumb: "Pending assignments",
+          },
+        },
+        {
           path: "exercise/pending-attempts",
           name: "ExercisePendingAttempts",
           component: () => import("../views/exercise/ExercisePendingAttemptsView.vue"),
@@ -628,6 +639,7 @@ const router = createRouter({
     attendance,
     lpRoutes,
     toolboxRoutes,
+    ...teamsRoutes,
     dropboxRoutes,
     blogRoutes,
     blogAdminRoute,

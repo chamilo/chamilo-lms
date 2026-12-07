@@ -793,9 +793,15 @@ class BuyCoursesPlugin extends Plugin
 
         $res = Database::query("SELECT * FROM $table");
         if (0 == Database::num_rows($res)) {
+            // Every NOT NULL column gets a value (as in database.php): a strict server refuses the row otherwise.
             Database::insert($table, [
+                'merchantcode' => '',
+                'terminal' => '',
+                'currency' => '',
+                'kc' => '',
                 'url_redsys' => 'https://sis.redsys.es/sis/realizarPago',
                 'url_redsys_sandbox' => 'https://sis-t.redsys.es:25443/sis/realizarPago',
+                'sandbox' => 1,
             ]);
         }
 

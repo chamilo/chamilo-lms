@@ -76,6 +76,27 @@ final class BuyCoursesDdlTest extends TestCase
         $this->assertEquals(self::$golden['rows'], $result['rows']);
     }
 
+    public function testUpdateSeedsTheRedsysAccountWhenItRecreatesTheTableInStrictMode(): void
+    {
+        $result = self::runDdlScenario('buycourses_update_recreates_redsys');
+
+        $this->assertStringContainsString('STRICT_TRANS_TABLES', $result['sqlMode'], 'the point of the test is the strict mode');
+        $this->assertNull($result['error']);
+        // One row, with every NOT NULL column given a value (the same seed as database.php).
+        $this->assertSame(
+            [[
+                'merchantcode' => '',
+                'terminal' => '',
+                'currency' => '',
+                'kc' => '',
+                'url_redsys' => 'https://sis.redsys.es/sis/realizarPago',
+                'url_redsys_sandbox' => 'https://sis-t.redsys.es:25443/sis/realizarPago',
+                'sandbox' => 1,
+            ]],
+            $result['rows']
+        );
+    }
+
     public function testUpdateAddsTheColumnsAndTheIndexMissingFromAnOlderInstall(): void
     {
         $result = self::runDdlScenario('buycourses_upgrade_missing_columns');

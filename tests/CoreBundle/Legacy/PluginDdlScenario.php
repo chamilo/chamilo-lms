@@ -697,6 +697,26 @@ switch ($scenario) {
 
         break;
 
+    case 'buycourses_update_recreates_redsys':
+        // update() seeds the Redsys account when it has had to create the table: with the server in strict mode, the
+        // NOT NULL columns without default must be given a value.
+        buyCoursesDropAll($connection);
+        plugin('BuyCourses/src/buy_course_plugin.class.php');
+        (new BuyCoursesPlugin())->install();
+        buyCoursesDropTables($connection, ['plugin_buycourses_tpvredsys_account']);
+        $result['sqlMode'] = (string) $connection->fetchOne('SELECT @@SESSION.sql_mode');
+        try {
+            (new BuyCoursesPlugin())->update();
+            $result['error'] = null;
+        } catch (Throwable $e) {
+            $result['error'] = $e->getMessage();
+        }
+        $result['rows'] = $connection->createSchemaManager()->tablesExist(['plugin_buycourses_tpvredsys_account'])
+            ? $connection->fetchAllAssociative('SELECT merchantcode, terminal, currency, kc, url_redsys, url_redsys_sandbox, sandbox FROM plugin_buycourses_tpvredsys_account')
+            : null;
+
+        break;
+
     case 'buycourses_upgrade_missing_columns':
     case 'buycourses_upgrade_legacy_types':
     case 'buycourses_upgrade_noop':

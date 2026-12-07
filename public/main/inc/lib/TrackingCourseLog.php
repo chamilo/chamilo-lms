@@ -436,6 +436,64 @@ class TrackingCourseLog
     }
 
     /**
+     * SortableTable callback (count): the table hands over the conditions set with setDataFunctionParams(), which
+     * carry, next to the ones of getUserData(), the "user_ids", the "session_id" and optionally the "course_code"
+     * (the current course by default) of the report.
+     */
+    public static function getNumberOfUsersForTable(array $params): int
+    {
+        $userIds = $params['user_ids'] ?? [];
+        $sessionId = $params['session_id'] ?? null;
+        $courseCode = $params['course_code'] ?? null;
+        unset($params['user_ids'], $params['session_id'], $params['course_code']);
+        $params['get_count'] = true;
+
+        return (int) self::getUserData(
+            0,
+            0,
+            0,
+            '',
+            $params,
+            true,
+            false,
+            $courseCode,
+            null === $sessionId ? null : (int) $sessionId,
+            false,
+            (array) $userIds
+        );
+    }
+
+    /**
+     * SortableTable callback (data): same contract as getNumberOfUsersForTable().
+     *
+     * @param mixed $from
+     * @param mixed $numberOfItems
+     * @param mixed $column
+     * @param mixed $direction
+     */
+    public static function getUserDataForTable($from, $numberOfItems, $column, $direction, array $params): array
+    {
+        $userIds = $params['user_ids'] ?? [];
+        $sessionId = $params['session_id'] ?? null;
+        $courseCode = $params['course_code'] ?? null;
+        unset($params['user_ids'], $params['session_id'], $params['course_code']);
+
+        return (array) self::getUserData(
+            $from,
+            $numberOfItems,
+            $column,
+            $direction,
+            $params,
+            true,
+            false,
+            $courseCode,
+            null === $sessionId ? null : (int) $sessionId,
+            false,
+            (array) $userIds
+        );
+    }
+
+    /**
      * Get data for users list in sortable with pagination.
      *
      * @param int    $from
@@ -1006,21 +1064,36 @@ class TrackingCourseLog
     }
 
     /**
-     * Get data for users list in sortable with pagination.
+     * SortableTable callback (count) of the "total time" report: the users of the global $user_ids, as listed by
+     * getTotalTimeReport(). The parameters set with setDataFunctionParams() are not needed.
+     */
+    public static function getNumberOfTotalTimeReportUsers(array $params = []): int
+    {
+        $qb = self::totalTimeReportUsersQuery(false);
+
+        return null === $qb ? 0 : (int) $qb->select('COUNT(DISTINCT u.id)')->executeQuery()->fetchOne();
+    }
+
+    /**
+     * SortableTable callback (data) of the "total time" report: the table also hands over the parameters set with
+     * setDataFunctionParams(), which getTotalTimeReport() does not take.
      *
      * @param mixed $from
      * @param mixed $numberOfItems
      * @param mixed $column
      * @param mixed $direction
      */
-    public static function getTotalTimeReport(
-        $from,
-        $numberOfItems,
-        $column,
-        $direction,
-        bool $includeInvitedUsers = false
-    ): array {
-        global $user_ids, $course_code, $export_csv, $session_id;
+    public static function getTotalTimeReportForTable($from, $numberOfItems, $column, $direction, array $params = []): array
+    {
+        return self::getTotalTimeReport($from, $numberOfItems, $column, $direction);
+    }
+
+    /**
+     * The users of the global $user_ids (a list or a single id) of the "total time" report, or null when the list is empty.
+     */
+    private static function totalTimeReportUsersQuery(bool $includeInvitedUsers): ?DbalQueryBuilder
+    {
+        global $user_ids;
 
         $qb = self::dbalQueryBuilder()
             ->select(
@@ -1036,7 +1109,7 @@ class TrackingCourseLog
         if (is_array($user_ids)) {
             $user_ids = array_map('intval', $user_ids);
             if (empty($user_ids)) {
-                return [];
+                return null;
             }
             $qb->where('u.id IN (:userIds)')->setParameter('userIds', $user_ids, ArrayParameterType::INTEGER);
         } else {
@@ -1048,6 +1121,31 @@ class TrackingCourseLog
 
         if (!$includeInvitedUsers) {
             $qb->andWhere('u.status <> :inviteeStatus')->setParameter('inviteeStatus', INVITEE);
+        }
+
+        return $qb;
+    }
+
+    /**
+     * Get data for users list in sortable with pagination.
+     *
+     * @param mixed $from
+     * @param mixed $numberOfItems
+     * @param mixed $column
+     * @param mixed $direction
+     */
+    public static function getTotalTimeReport(
+        $from,
+        $numberOfItems,
+        $column,
+        $direction,
+        bool $includeInvitedUsers = false
+    ): array {
+        global $course_code, $export_csv, $session_id;
+
+        $qb = self::totalTimeReportUsersQuery($includeInvitedUsers);
+        if (null === $qb) {
+            return [];
         }
 
         // Only these columns can be sorted on; anything else falls back to the official code, ascending.

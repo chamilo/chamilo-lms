@@ -11,6 +11,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
+use SortableTable;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -86,6 +87,33 @@ final class TrackingCourseLogTotalTimeCharacterizationTest extends KernelTestCas
     private function usernames(array $rows): array
     {
         return array_map(static fn (array $row): string => substr((string) $row[3], 0, 5), $rows);
+    }
+
+    /**
+     * total_time.php builds a SortableTable on these callbacks: the count one did not exist any more and the data
+     * one received the parameters of the table as its "include invited users" flag.
+     */
+    public function testTheSortableTableOfThePageCountsAndListsTheUsers(): void
+    {
+        $ids = $this->fourUsers();
+        $invitee = $this->user('ttr_inv', 'C9', 'Lz', 'Fz', INVITEE);
+        $GLOBALS['user_ids'] = array_merge(array_values($ids), [$invitee]);
+
+        $table = new SortableTable(
+            'users_tracking',
+            ['TrackingCourseLog', 'getNumberOfTotalTimeReportUsers'],
+            ['TrackingCourseLog', 'getTotalTimeReportForTable'],
+            2
+        );
+        $table->setDataFunctionParams(['cid' => 1, 'sid' => 0]);
+
+        $this->assertSame(4, $table->get_total_number_of_items(), 'the invitee is not listed, so it is not counted');
+        $this->assertSame(['ttr_d', 'ttr_c', 'ttr_b', 'ttr_a'], $this->usernames($table->get_table_data()), 'sorted by the first name');
+
+        $GLOBALS['user_ids'] = [];
+        $empty = new SortableTable('users_tracking', ['TrackingCourseLog', 'getNumberOfTotalTimeReportUsers'], ['TrackingCourseLog', 'getTotalTimeReportForTable'], 2);
+        $this->assertSame(0, $empty->get_total_number_of_items());
+        $this->assertSame([], $empty->get_table_data());
     }
 
     /**

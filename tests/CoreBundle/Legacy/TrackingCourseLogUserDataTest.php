@@ -16,6 +16,7 @@ use Doctrine\DBAL\Connection;
 use ExtraField;
 use FormValidator;
 use InvalidArgumentException;
+use SortableTable;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -238,6 +239,40 @@ class TrackingCourseLogUserDataTest extends AbstractApiTest
 
         $this->assertSame(['ann', 'bob'], $this->names($this->rows(['column' => 3, 'from' => -5, 'number' => 2])));
         $this->assertSame([], $this->rows(['column' => 3, 'from' => 0, 'number' => -2]));
+    }
+
+    /**
+     * With the setting "hide_course_report_graph" (courseLog.php) the report is a SortableTable that calls back
+     * TrackingCourseLog: the callbacks it used to name no longer existed, the page died with a fatal error.
+     */
+    public function testTheSortableTableOfTheReportCountsAndListsTheUsersOfTheIdList(): void
+    {
+        $this->fixtures();
+        $params = $this->conditions(['invited' => true, 'ids' => ['ann', 'bob', 'inv']]) + [
+            'user_ids' => $this->ids(['ids' => ['ann', 'bob', 'inv']]),
+            'session_id' => $this->sessionId,
+            'course_code' => $this->code(),
+        ];
+        $table = new SortableTable(
+            'users_tracking',
+            ['TrackingCourseLog', 'getNumberOfUsersForTable'],
+            ['TrackingCourseLog', 'getUserDataForTable'],
+            3,
+            20
+        );
+        $table->setDataFunctionParams($params);
+
+        $this->assertSame(3, $table->get_total_number_of_items(), 'the invited user counts when asked');
+        $rows = $table->get_table_data();
+        $this->assertSame(['ann', 'bob', 'inv'], $this->names($rows));
+        $this->assertSame('', $rows[0][13], 'the session of the report reaches the rows (registered_at in a session)');
+
+        $params['include_invited_users'] = false;
+        $params['user_ids'] = $this->ids(['ids' => ['ann', 'bob', 'inv']]);
+        $table = new SortableTable('users_tracking', ['TrackingCourseLog', 'getNumberOfUsersForTable'], ['TrackingCourseLog', 'getUserDataForTable'], 3, 20);
+        $table->setDataFunctionParams($params);
+        $this->assertSame(2, $table->get_total_number_of_items());
+        $this->assertSame(['ann', 'bob'], $this->names($table->get_table_data()));
     }
 
     public function testTheLegacyFragmentsAndMalformedFiltersAreRefused(): void

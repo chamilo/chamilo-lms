@@ -1111,10 +1111,12 @@ if ($nbStudents > 0) {
     } else {
         $conditions['include_invited_users'] = true;
         $conditions['course_id'] = $courseId;
+        $conditions['user_ids'] = $user_ids;
+        $conditions['session_id'] = (int) $sessionId;
         $table = new SortableTable(
             'users_tracking',
-            ['TrackingCourseLog', 'get_number_of_users'],
-            ['TrackingCourseLog', 'get_user_data'],
+            ['TrackingCourseLog', 'getNumberOfUsersForTable'],
+            ['TrackingCourseLog', 'getUserDataForTable'],
             1,
             20
         );

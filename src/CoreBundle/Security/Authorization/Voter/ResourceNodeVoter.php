@@ -93,18 +93,25 @@ class ResourceNodeVoter extends Voter
         $resourceNode = $subject;
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
+        // Removing a course node would skip CourseHelper::deleteCourse() and its cleanup.
+        if (self::DELETE === $attribute && 'courses' === $resourceTypeName) {
+            return false;
+        }
+
         // Illustrations are always visible, nothing to check. Changing them follows the rules below.
         if (self::VIEW === $attribute && 'illustrations' === $resourceTypeName) {
             return true;
         }
 
-        // Courses are also a Resource but courses are protected using the CourseVoter, not by ResourceNodeVoter.
-        if ('courses' === $resourceTypeName) {
-            return true;
+        $isAdmin = $this->security->isGranted('ROLE_ADMIN');
+
+        // A course's own node follows the CourseVoter rules for the course it belongs to.
+        if ('courses' === $resourceTypeName && !$isAdmin) {
+            return $this->canAccessCourseNode($attribute, $resourceNode);
         }
 
         // Checking admin role.
-        if ($this->security->isGranted('ROLE_ADMIN')) {
+        if ($isAdmin) {
             return true;
         }
 
@@ -476,6 +483,26 @@ class ResourceNodeVoter extends Voter
      * Checks if the current request is viewing a document file that is embedded
      * inside a visible system announcement, delegating the heavy logic to PageHelper.
      */
+    /**
+     * Reading a course node needs VIEW on the course; changing or adding to it needs EDIT.
+     * A course node without its course is admin-only.
+     */
+    private function canAccessCourseNode(string $attribute, ResourceNode $resourceNode): bool
+    {
+        $course = $this->entityManager->getRepository(Course::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+        if (!$course instanceof Course) {
+            return false;
+        }
+
+        $courseAttribute = match ($attribute) {
+            self::VIEW, self::EXPORT => CourseVoter::VIEW,
+            default => CourseVoter::EDIT,
+        };
+
+        return $this->security->isGranted($courseAttribute, $course);
+    }
+
     private function isAnnouncementFileVisibleForCurrentRequest(ResourceNode $resourceNode, TokenInterface $token): bool
     {
         $type = $resourceNode->getResourceType()?->getTitle();

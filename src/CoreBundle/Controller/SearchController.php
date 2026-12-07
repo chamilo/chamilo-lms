@@ -7,33 +7,48 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\Legal;
 use Chamilo\CoreBundle\Entity\ResourceIllustrationInterface;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
-use Chamilo\CoreBundle\Entity\SequenceResource;
+use Chamilo\CoreBundle\Entity\SearchEngineRef;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CoreBundle\Search\Xapian\XapianSearchService;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
+use Chamilo\CoreBundle\Security\CourseAccessResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CCourseDescription;
+use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use ChamiloSession;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 use Throwable;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 use const PATHINFO_EXTENSION;
+use const PHP_INT_MAX;
 
 #[IsGranted('ROLE_USER')]
 #[Route('/search')]
@@ -49,6 +64,10 @@ final class SearchController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly SettingsManager $settingsManager,
         private readonly IllustrationRepository $illustrationRepository,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly CourseAccessResolver $courseAccessResolver,
+        private readonly RequestStack $requestStack,
+        private readonly TokenStorageInterface $tokenStorage,
     ) {}
 
     #[Route(
@@ -70,8 +89,8 @@ final class SearchController extends AbstractController
 
         $languageIso = $this->resolveRequestLanguageIso($request);
 
-        $page = max(1, (int) $request->query->get('page', '1'));
         $itemsPerPage = $this->resolveItemsPerPage($request);
+        $page = max(1, min(intdiv(PHP_INT_MAX, $itemsPerPage), (int) $request->query->get('page', '1')));
         $offset = ($page - 1) * $itemsPerPage;
 
         try {
@@ -84,19 +103,9 @@ final class SearchController extends AbstractController
                 ]
             );
 
-            $results = $result['results'];
             $estimatedTotal = (int) ($result['count'] ?? 0);
-
-            // Mirror the page action: drop hits the caller cannot access unless the
-            // platform is configured to show unlinked results. Without this, the JSON
-            // endpoint leaks titles/snippets from courses the user cannot view.
             $showUnlinked = 'true' === (string) $this->settingsManager->getSetting('search.search_show_unlinked_results', true);
-            if (!$showUnlinked) {
-                $results = array_values(array_filter(
-                    $results,
-                    fn ($item) => $this->isResultAccessible(\is_array($item['data'] ?? null) ? $item['data'] : [])
-                ));
-            }
+            $results = $this->prepareSearchResults($result['results'] ?? [], $q, $showUnlinked, $request);
 
             return $this->json([
                 'query' => $q,
@@ -108,10 +117,13 @@ final class SearchController extends AbstractController
                 'results' => $results,
             ]);
         } catch (Throwable $e) {
+            error_log('[Search] Search failed: '.$e->getMessage());
+
             return $this->json([
                 'query' => $q,
                 'language' => $languageIso,
-                'error' => $e->getMessage(),
+                'error' => 'Search error',
+                'results' => [],
             ], 500);
         }
     }
@@ -126,8 +138,8 @@ final class SearchController extends AbstractController
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_REMEMBERED');
 
         $q = trim((string) $request->query->get('q', ''));
-        $page = max(1, (int) $request->query->get('page', '1'));
         $itemsPerPage = $this->resolveItemsPerPage($request);
+        $page = max(1, min(intdiv(PHP_INT_MAX, $itemsPerPage), (int) $request->query->get('page', '1')));
         $offset = ($page - 1) * $itemsPerPage;
 
         $estimatedTotal = 0;
@@ -151,19 +163,13 @@ final class SearchController extends AbstractController
                 );
 
                 $estimatedTotal = (int) ($searchResult['count'] ?? 0);
-                $results = $searchResult['results'] ?? [];
-
-                $results = $this->hydrateQuizResultsWithExerciseContext($results);
-                $results = $this->hydrateQuestionResultsWithQuizIds($results);
-                $results = $this->hydrateResultsWithCourseRootNode($results);
-
-                $results = $this->hydrateResultsWithCourseMeta($results);
-
-                $results = $this->decorateResultsForUi($results, $q);
-
-                $results = $this->applyAccessPrefilter($results, $showUnlinked);
+                // Only publish the processed list. An exception must never expose raw index hits.
+                $results = $this->prepareSearchResults($searchResult['results'] ?? [], $q, $showUnlinked, $request);
             } catch (Throwable $e) {
-                $error = $e->getMessage();
+                error_log('[Search] Search failed: '.$e->getMessage());
+                $results = [];
+                $estimatedTotal = 0;
+                $error = true;
             }
         }
 
@@ -211,387 +217,535 @@ final class SearchController extends AbstractController
     }
 
     /**
-     * For quiz results, resolve missing exercise/course context from the quiz resource node.
-     *
-     * Older Xapian entries may not contain quiz_id/course_id even if they were indexed as quiz.
-     * This keeps visible search results linked to the migrated Vue exercise overview without
-     * bypassing the normal access check later in decorateResultsForUi().
+     * Search index entries are hints, not authorization decisions. Process each
+     * hit in isolation and never return a partially hydrated/raw result on error.
+     * Both the HTML and JSON endpoints must use this same pipeline.
      *
      * @param array<int, array<string, mixed>> $results
      *
      * @return array<int, array<string, mixed>>
      */
-    private function hydrateQuizResultsWithExerciseContext(array $results): array
+    private function prepareSearchResults(array $results, string $query, bool $showUnlinked, Request $request): array
     {
-        foreach ($results as &$result) {
-            if (!\is_array($result)) {
-                continue;
-            }
-
-            $data = $result['data'] ?? [];
-            if (!\is_array($data)) {
-                $data = [];
-            }
-
-            $kind = (string) ($data['kind'] ?? '');
-            $tool = (string) ($data['tool'] ?? '');
-            $isQuiz = ('quiz' === $kind) || ('quiz' === $tool);
-
-            if (!$isQuiz) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            $quiz = $this->findQuizFromSearchData($data, true);
-            if (!$quiz instanceof CQuiz) {
-                $data['search_is_stale'] = true;
-                $data['search_stale_reason'] = 'Quiz not found';
-                unset($data['quiz_id'], $data['course_id'], $data['course_root_node_id']);
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            $result['data'] = $this->applyQuizContextToSearchData($data, $quiz, true);
+        $user = $this->getUser();
+        if (!$user instanceof User || [] === $results) {
+            return [];
         }
 
-        return $results;
+        $portalId = null;
+        if ($this->accessUrlHelper->isMultiple()) {
+            $portalId = $this->accessUrlHelper->getCurrent()?->getId();
+            if (null === $portalId) {
+                return [];
+            }
+        }
+
+        $references = $this->loadSearchReferences($results);
+        $prepared = [];
+        foreach ($results as $result) {
+            if (!\is_array($result) || !\is_array($result['data'] ?? null)) {
+                continue;
+            }
+
+            try {
+                $data = $this->resolveLiveSearchData($result, $references, $user, $portalId, $showUnlinked, $request);
+                if (null === $data || (!$showUnlinked && (!$data['is_accessible'] || empty($data['open_url'])))) {
+                    continue;
+                }
+
+                // Keep copies in different courses/sessions, but not repeated hits
+                // for the same live resource in the same navigation context.
+                $key = implode(':', [$data['kind'], $data['resource_node_id'], $data['course_id'], $data['session_id']]);
+                if (isset($prepared[$key])) {
+                    continue;
+                }
+
+                $decorated = $this->decorateResultsForUi([[
+                    'doc_id' => (int) ($result['doc_id'] ?? 0),
+                    'score' => (int) ($result['score'] ?? 0),
+                    'data' => $data,
+                ]], $query)[0];
+
+                // The UI deliberately exposes only a small question excerpt. Do
+                // not bypass that protection through the JSON endpoint.
+                if ('question' === $data['kind'] || !$data['is_accessible']) {
+                    unset($decorated['data']['content'], $decorated['data']['description'], $decorated['data']['full_path'], $decorated['data']['searchFieldValues'], $decorated['data']['xapian_data']);
+                }
+
+                $prepared[$key] = $decorated;
+            } catch (Throwable $e) {
+                error_log('[Search] Skipping invalid Xapian hit '.(int) ($result['doc_id'] ?? 0).': '.$e->getMessage());
+            }
+        }
+
+        return array_values($prepared);
     }
 
     /**
-     * Attach course_root_node_id to each result if we can resolve it from course_id.
+     * Read the current reference mappings once per page. Superseded hits from an
+     * older index entry must not appear alongside a resource's current entry.
      *
-     * @param array<int, array<string, mixed>> $results
-     *
-     * @return array<int, array<string, mixed>>
+     * @return array{byDoc: array<int, array<int, true>>, byNode: array<int, true>}
      */
-    private function hydrateResultsWithCourseRootNode(array $results): array
+    private function loadSearchReferences(array $results): array
     {
-        foreach ($results as &$result) {
-            if (!\is_array($result)) {
+        $docIds = [];
+        $nodeIds = [];
+        foreach ($results as $result) {
+            if (!\is_array($result) || !\is_array($result['data'] ?? null)) {
                 continue;
             }
-
-            $data = $result['data'] ?? [];
-            if (!\is_array($data)) {
-                $data = [];
+            $docId = (int) ($result['doc_id'] ?? 0);
+            $nodeId = (int) ($result['data']['resource_node_id'] ?? 0);
+            if ($docId > 0) {
+                $docIds[$docId] = true;
             }
-
-            if (!empty($data['course_root_node_id'])) {
-                $result['data'] = $data;
-
-                continue;
+            if ($nodeId > 0) {
+                $nodeIds[$nodeId] = true;
             }
-
-            $courseId = isset($data['course_id']) && '' !== (string) $data['course_id']
-                ? (int) $data['course_id']
-                : null;
-
-            if (!$courseId) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            /** @var Course|null $course */
-            $course = $this->em->find(Course::class, $courseId);
-            if (!$course || !$course->getResourceNode()) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            $data['course_root_node_id'] = (string) $course->getResourceNode()->getId();
-            $result['data'] = $data;
         }
 
-        return $results;
+        $repository = $this->em->getRepository(SearchEngineRef::class);
+        $references = [] === $docIds ? [] : $repository->findBy(['searchDid' => array_keys($docIds)]);
+        if ([] !== $nodeIds) {
+            $references = array_merge($references, $repository->findBy(['resourceNode' => array_keys($nodeIds)]));
+        }
+        $byDoc = [];
+        $byNode = [];
+        foreach ($references as $reference) {
+            try {
+                $nodeId = (int) ($reference->getResourceNode()?->getId() ?? 0);
+            } catch (Throwable $e) {
+                // Mark this document id unusable rather than falling back to raw data.
+                $byDoc[$reference->getSearchDid()][0] = true;
+                error_log('[Search] Invalid index reference: '.$e->getMessage());
+
+                continue;
+            }
+            if ($nodeId > 0) {
+                $byDoc[$reference->getSearchDid()][$nodeId] = true;
+                $byNode[$nodeId] = true;
+            }
+        }
+
+        return ['byDoc' => $byDoc, 'byNode' => $byNode];
+    }
+
+    private function resolveIndexedNodeId(array $result, array $references): ?int
+    {
+        $docId = (int) ($result['doc_id'] ?? 0);
+        $nodeId = (int) ($result['data']['resource_node_id'] ?? 0);
+        $mappedNodes = $references['byDoc'][$docId] ?? [];
+        if ([] !== $mappedNodes) {
+            // A reused Xapian document id may still have old SQL references.
+            // The current payload identifies its node only if that pair is registered.
+            if (isset($mappedNodes[0])) {
+                return null;
+            }
+            if ($nodeId > 0) {
+                return isset($mappedNodes[$nodeId]) ? $nodeId : null;
+            }
+
+            // Without a node in the payload, never guess among multiple references.
+            return 1 === \count($mappedNodes) ? (int) array_key_first($mappedNodes) : null;
+        }
+
+        // A valid legacy node without a reference can still be resolved, but
+        // an untracked hit for a node with a current reference is superseded.
+        return $nodeId > 0 && !isset($references['byNode'][$nodeId]) ? $nodeId : null;
     }
 
     /**
-     * For question results, resolve the related quiz from c_quiz_rel_question
-     * and attach quiz_id (and quiz_title) into the result data so Twig can build safer links/UI.
+     * Resolve the actual entity behind a hit, then choose a current, authorized
+     * navigation context. An old index may contain missing or obsolete course
+     * and session ids; neither is a substitute for the resource's own links.
      *
-     * @param array<int, array<string, mixed>> $results
+     * @param array<string, mixed> $result
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<string, mixed>|null
      */
-    private function hydrateQuestionResultsWithQuizIds(array $results): array
+    private function resolveLiveSearchData(array $result, array $references, User $user, ?int $portalId, bool $showUnlinked, Request $request): ?array
     {
-        foreach ($results as &$result) {
-            if (!\is_array($result)) {
-                continue;
+        $indexed = $result['data'];
+        $kind = (string) ($indexed['kind'] ?? '');
+        $tool = (string) ($indexed['tool'] ?? '');
+        $kind = match (true) {
+            'question' === $kind || 'quiz_question' === $tool => 'question',
+            'quiz' === $kind || 'quiz' === $tool => 'quiz',
+            'learnpath' === $kind || 'learnpath' === $tool => 'learnpath',
+            'course_description' === $kind || 'course_description' === $tool => 'course_description',
+            \in_array($kind, ['', 'document'], true) && \in_array($tool, ['', 'document'], true) => 'document',
+            default => null,
+        };
+        if (null === $kind) {
+            return null;
+        }
+
+        $nodeId = $this->resolveIndexedNodeId($result, $references);
+        if (null === $nodeId) {
+            return null;
+        }
+
+        $node = $this->em->find(ResourceNode::class, $nodeId);
+        if (!$node instanceof ResourceNode) {
+            return null;
+        }
+
+        $entityClass = match ($kind) {
+            'question' => CQuizQuestion::class,
+            'quiz' => CQuiz::class,
+            'learnpath' => CLp::class,
+            'course_description' => CCourseDescription::class,
+            'document' => CDocument::class,
+        };
+        $entity = $this->em->getRepository($entityClass)->findOneBy(['resourceNode' => $node]);
+        if (!$entity instanceof $entityClass || (int) $entity->getIid() <= 0) {
+            return null;
+        }
+
+        // Do not trust an unrelated node id for a quiz/question/learning path.
+        $entityIdKey = match ($kind) {
+            'question' => 'question_id',
+            'quiz' => 'quiz_id',
+            'learnpath' => 'lp_id',
+            default => null,
+        };
+        if (null !== $entityIdKey && (int) ($indexed[$entityIdKey] ?? 0) > 0
+            && (int) $indexed[$entityIdKey] !== $entity->getIid()
+        ) {
+            return null;
+        }
+
+        // Start with an explicit allowlist: access flags, URLs, and display
+        // metadata must never come from the stored Xapian payload.
+        $data = [
+            'kind' => $kind,
+            'tool' => 'question' === $kind ? 'quiz_question' : $kind,
+            'resource_node_id' => (string) $nodeId,
+            'content' => (string) ($indexed['content'] ?? ''),
+            'description' => (string) ($indexed['description'] ?? ''),
+        ];
+        if (isset($indexed['searchFieldValues']) && \is_array($indexed['searchFieldValues'])) {
+            $data['searchFieldValues'] = $indexed['searchFieldValues'];
+        }
+        if ($entity instanceof CDocument) {
+            if ('folder' === $entity->getFiletype() || !$node->hasResourceFile()) {
+                return null;
             }
-
-            $data = $result['data'] ?? [];
-            if (!\is_array($data)) {
-                $data = [];
-            }
-
-            $kind = $data['kind'] ?? null;
-            $tool = $data['tool'] ?? null;
-
-            $isQuestion = ('question' === $kind) || ('quiz_question' === $tool);
-
-            if (!$isQuestion) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            // If already present, keep it (but still try to enrich quiz_title if missing).
-            $questionId = isset($data['question_id']) && '' !== (string) $data['question_id']
-                ? (int) $data['question_id']
-                : null;
-
-            if (null === $questionId) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            /** @var CQuizRelQuestion|null $rel */
-            $rel = $this->em
-                ->getRepository(CQuizRelQuestion::class)
-                ->findOneBy(['question' => $questionId])
+            $data['filetype'] = $entity->getFiletype();
+            $data['full_path'] = $entity->getFullPath();
+        }
+        if ($entity instanceof CLp) {
+            $data['filetype'] = 'learnpath';
+            $data['full_path'] = (string) $entity->getPath();
+        }
+        if ($entity instanceof CQuizQuestion) {
+            $data['question_id'] = (string) $entity->getIid();
+            // Join to existing exercises instead of dereferencing a potentially
+            // orphaned CQuizRelQuestion proxy (including quiz_id = 0).
+            $targets = $this->em->getRepository(CQuiz::class)->createQueryBuilder('quiz')
+                ->innerJoin('quiz.questions', 'relation')
+                ->innerJoin('relation.question', 'question')
+                ->andWhere('question.iid = :questionId AND quiz.iid > 0')
+                ->setParameter('questionId', $entity->getIid())
+                ->orderBy('quiz.iid', 'ASC')
+                ->getQuery()->getResult()
             ;
-
-            if (!$rel) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            $quiz = $rel->getQuiz();
-            if (!$quiz || null === $quiz->getIid()) {
-                $data['search_is_stale'] = true;
-                $data['search_stale_reason'] = 'Related quiz not found';
-                unset($data['quiz_id'], $data['course_id'], $data['course_root_node_id']);
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            $result['data'] = $this->applyQuizContextToSearchData($data, $quiz, false);
+            // Prefer the indexed parent if it is still related to this question.
+            $quizId = (int) ($indexed['quiz_id'] ?? 0);
+            usort($targets, static fn (CQuiz $a, CQuiz $b): int => (int) ($b->getIid() === $quizId) <=> (int) ($a->getIid() === $quizId));
+            $data['content'] = $entity->getQuestion().' '.($entity->getDescription() ?? '');
+        } else {
+            $targets = [$entity];
         }
 
-        return $results;
+        $restricted = null;
+        foreach ($targets as $target) {
+            $targetNode = $target->getResourceNode();
+            if (!$targetNode instanceof ResourceNode) {
+                continue;
+            }
+            $data['title'] = (string) $target->getTitle();
+            if ($target instanceof CQuiz) {
+                $data['quiz_id'] = (string) $target->getIid();
+                $data['quiz_title'] = $data['title'];
+            } elseif ($target instanceof CLp) {
+                $data['lp_id'] = (string) $target->getIid();
+            }
+
+            foreach ($this->resolveSearchContexts($targetNode, $indexed, $user, $portalId) as [$link, $course, $session]) {
+                $candidate = $data;
+                $candidate['course_id'] = (string) $course->getId();
+                $candidate['course_root_node_id'] = (string) $course->getResourceNode()->getId();
+                $candidate['course_title'] = $course->getTitle();
+                $candidate['course_code'] = $course->getCode();
+                $candidate['session_id'] = (string) ($session?->getId() ?? 0);
+                $candidate['resolved_session_id'] = (int) $candidate['session_id'];
+                $candidate['session_title'] = $session?->getTitle() ?? '';
+                if ($target instanceof CQuiz && 'quiz' === $kind) {
+                    $candidate['xapian_data'] = json_encode([
+                        'type' => 'exercise',
+                        'exercise_id' => $target->getIid(),
+                        'course_id' => $course->getId(),
+                    ]);
+                } elseif ($target instanceof CLp || $target instanceof CCourseDescription) {
+                    $isLp = $target instanceof CLp;
+                    $candidate['xapian_data'] = json_encode([
+                        'type' => $isLp ? 'learnpath' : 'course_description',
+                        ($isLp ? 'lp_id' : 'description_id') => $target->getIid(),
+                        'course_id' => $course->getId(),
+                        'session_id' => $session?->getId(),
+                    ]);
+                }
+
+                // Require a structurally valid destination, even for administrators.
+                // This is not the access decision; it is used only after a successful vote.
+                $url = $this->resolveSearchOpenUrl($candidate, $request);
+                if (null === $url || '' === $url) {
+                    continue;
+                }
+
+                $candidate['is_accessible'] = $this->canViewSearchContext($user, $targetNode, $link, $course, $session, $request);
+                $candidate['open_url'] = $candidate['is_accessible'] ? $url : null;
+                if ('document' === $kind) {
+                    $candidate['document_open_url'] = $candidate['open_url'];
+                }
+                if ($candidate['is_accessible']) {
+                    $candidate['course_image_url'] = $this->resolveCourseImageUrl($course);
+
+                    return $candidate;
+                }
+
+                if ($showUnlinked && null === $restricted) {
+                    // Unlinked results remain available when explicitly enabled,
+                    // but never reveal the contents of an inaccessible question.
+                    if ('question' === $kind) {
+                        $candidate['content'] = '';
+                    }
+                    $restricted = $candidate;
+                }
+            }
+        }
+
+        return $restricted;
     }
 
-    private function findQuizFromSearchData(array $data, bool $allowResourceNodeLookup): ?CQuiz
+    /**
+     * Find real course/session contexts for this node. Group/user-scoped links
+     * cannot be represented by the existing search links (gid=0).
+     *
+     * @return list<array{ResourceLink, Course, ?Session}>
+     */
+    private function resolveSearchContexts(ResourceNode $node, array $indexed, User $user, ?int $portalId): array
     {
-        $quizId = isset($data['quiz_id']) && '' !== (string) $data['quiz_id']
-            ? (int) $data['quiz_id']
-            : 0;
-
-        if ($quizId > 0) {
-            $quiz = $this->em->find(CQuiz::class, $quizId);
-            if ($quiz instanceof CQuiz) {
-                return $quiz;
+        $contexts = [];
+        $requestedCourseId = (int) ($indexed['course_id'] ?? 0);
+        $requestedSessionId = (int) ($indexed['session_id'] ?? 0);
+        foreach ($node->getResourceLinks() as $link) {
+            if (!$link instanceof ResourceLink || null !== $link->getDeletedAt()
+                || null !== $link->getGroup() || null !== $link->getUser() || null !== $link->getUserGroup()
+            ) {
+                continue;
             }
-        }
+            $course = $link->getCourse();
+            if (!$course instanceof Course || !$course->getResourceNode()
+                || !$this->belongsToSearchPortal($course, $portalId)
+            ) {
+                continue;
+            }
 
-        $xapianData = $data['xapian_data'] ?? null;
-        if (\is_string($xapianData) && '' !== trim($xapianData)) {
-            $decoded = json_decode($xapianData, true);
-            if (\is_array($decoded)) {
-                $candidateId = (int) ($decoded['exercise_id'] ?? $decoded['quiz_id'] ?? $decoded['primary_quiz_id'] ?? 0);
-                if ($candidateId > 0) {
-                    $quiz = $this->em->find(CQuiz::class, $candidateId);
-                    if ($quiz instanceof CQuiz) {
-                        return $quiz;
+            $linkSession = $link->getSession();
+            $sessions = [$linkSession];
+            if (null === $linkSession) {
+                // Base resources can be read in a session of their own course.
+                // Try actual memberships rather than borrowing an arbitrary sid.
+                if ($requestedSessionId > 0 && $requestedCourseId === $course->getId()) {
+                    $indexedSession = $this->em->find(Session::class, $requestedSessionId);
+                    if ($indexedSession instanceof Session) {
+                        $sessions[] = $indexedSession;
+                    }
+                }
+                foreach ($user->getSessionRelCourseRelUsers() as $subscription) {
+                    if ($subscription->getCourse()->getId() === $course->getId()) {
+                        $sessions[] = $subscription->getSession();
+                    }
+                }
+                foreach ($user->getSessionsAsGeneralCoach() as $coachSession) {
+                    if ($coachSession->hasCourse($course)) {
+                        $sessions[] = $coachSession;
                     }
                 }
             }
-        }
-
-        if (!$allowResourceNodeLookup) {
-            return null;
-        }
-
-        $resourceNodeId = isset($data['resource_node_id']) && '' !== (string) $data['resource_node_id']
-            ? (int) $data['resource_node_id']
-            : 0;
-
-        if ($resourceNodeId <= 0) {
-            return null;
-        }
-
-        /** @var ResourceNode|null $resourceNode */
-        $resourceNode = $this->em->find(ResourceNode::class, $resourceNodeId);
-        if (!$resourceNode instanceof ResourceNode) {
-            return null;
-        }
-
-        /** @var CQuiz|null $quiz */
-        $quiz = $this->em
-            ->getRepository(CQuiz::class)
-            ->findOneBy(['resourceNode' => $resourceNode])
-        ;
-
-        return $quiz instanceof CQuiz ? $quiz : null;
-    }
-
-    private function applyQuizContextToSearchData(array $data, CQuiz $quiz, bool $replaceResourceNode): array
-    {
-        $quizId = $quiz->getIid();
-        if (null !== $quizId) {
-            $data['quiz_id'] = (string) $quizId;
-        }
-
-        if (empty($data['quiz_title']) && method_exists($quiz, 'getTitle')) {
-            $quizTitle = (string) $quiz->getTitle();
-            if ('' !== $quizTitle) {
-                $data['quiz_title'] = $quizTitle;
-            }
-        }
-
-        $resourceNode = $quiz->getResourceNode();
-        if (!$resourceNode instanceof ResourceNode) {
-            $data['search_is_stale'] = true;
-            $data['search_stale_reason'] = 'Quiz resource node not found';
-            unset($data['course_id'], $data['course_root_node_id']);
-
-            return $data;
-        }
-
-        if ($replaceResourceNode || empty($data['resource_node_id'])) {
-            $data['resource_node_id'] = (string) $resourceNode->getId();
-        }
-
-        $link = $this->resolveQuizResourceLink($resourceNode, $data);
-        if (!$link instanceof ResourceLink) {
-            $data['search_is_stale'] = true;
-            $data['search_stale_reason'] = 'Quiz course link not found';
-            unset($data['course_id'], $data['course_root_node_id']);
-
-            return $data;
-        }
-
-        $course = $link->getCourse();
-        if (!$course instanceof Course || !$course->getResourceNode()) {
-            $data['search_is_stale'] = true;
-            $data['search_stale_reason'] = 'Quiz course not found';
-            unset($data['course_id'], $data['course_root_node_id']);
-
-            return $data;
-        }
-
-        // The Xapian document may contain stale course metadata. Always use the
-        // current resource link so the generated Vue route points to an existing
-        // course/exercise pair.
-        $data['course_id'] = (string) $course->getId();
-        $data['course_root_node_id'] = (string) $course->getResourceNode()->getId();
-
-        $session = $link->getSession();
-        if ($session instanceof Session) {
-            $data['session_id'] = (string) $session->getId();
-        } elseif (!empty($data['session_id'])) {
-            unset($data['session_id']);
-        }
-
-        unset($data['search_is_stale'], $data['search_stale_reason']);
-
-        return $data;
-    }
-
-    private function resolveQuizResourceLink(ResourceNode $resourceNode, array $data): ?ResourceLink
-    {
-        $requestedCourseId = isset($data['course_id']) && '' !== (string) $data['course_id']
-            ? (int) $data['course_id']
-            : 0;
-        $requestedSessionId = isset($data['session_id']) && '' !== (string) $data['session_id']
-            ? (int) $data['session_id']
-            : 0;
-
-        $fallback = null;
-
-        foreach ($resourceNode->getResourceLinks() as $link) {
-            if (!$link instanceof ResourceLink) {
-                continue;
-            }
-
-            $course = $link->getCourse();
-            if (!$course instanceof Course || !$course->getResourceNode()) {
-                continue;
-            }
-
-            $fallback ??= $link;
-
-            $session = $link->getSession();
-            $linkSessionId = $session instanceof Session ? (int) $session->getId() : 0;
-
-            if ($requestedCourseId > 0 && (int) $course->getId() === $requestedCourseId) {
-                if ($requestedSessionId <= 0 || $linkSessionId === $requestedSessionId) {
-                    return $link;
+            foreach ($sessions as $session) {
+                if (null !== $session && (!$session->hasCourse($course) || !$this->belongsToSearchPortal($session, $portalId))) {
+                    continue;
+                }
+                $cid = $course->getId();
+                $sid = $session?->getId() ?? 0;
+                $key = $cid.':'.$sid;
+                // Prefer the actual session link over the inherited base link.
+                if (!isset($contexts[$key]) || null !== $linkSession) {
+                    $contexts[$key] = [$link, $course, $session];
                 }
             }
         }
 
-        return $fallback;
+        $contexts = array_values($contexts);
+        $rank = static fn (array $context): int => 2 * (int) ($context[1]->getId() === $requestedCourseId)
+            + (int) (($context[2]?->getId() ?? 0) === $requestedSessionId);
+        usort($contexts, static fn (array $a, array $b): int => $rank($b) <=> $rank($a));
+
+        return $contexts;
+    }
+
+    private function belongsToSearchPortal(Course|Session $resource, ?int $portalId): bool
+    {
+        if (null === $portalId) {
+            return true;
+        }
+        foreach ($resource->getUrls() as $relation) {
+            if ($relation->getUrl()?->getId() === $portalId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function canViewSearchContext(User $user, ResourceNode $node, ResourceLink $link, Course $course, ?Session $session, Request $request): bool
+    {
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return true;
+        }
+
+        $token = $this->tokenStorage->getToken();
+        if (null === $token) {
+            return false;
+        }
+        $cid = $course->getId();
+        $sid = $session?->getId() ?? 0;
+        // The resource and course voters read the current request. Do not use
+        // the previous page's cid/sid, or leak teacher roles from another hit.
+        $contextRequest = $request->duplicate(
+            ['cid' => $cid, 'sid' => $sid, 'gid' => 0],
+            null,
+            ['cid' => $cid, 'sid' => $sid, 'gid' => 0],
+        );
+        $previousRoles = $user->getTemporaryRoles();
+        $this->requestStack->push($contextRequest);
+
+        try {
+            foreach (User::CONTEXT_ROLES as $role) {
+                $user->removeTemporaryRole($role);
+            }
+            $roles = $this->courseAccessResolver->resolveCourseRoles($user, $course, $session);
+            if ([] === $roles || !$this->isGranted(CourseVoter::VIEW, $course)) {
+                return false;
+            }
+            if ($this->courseAccessResolver->requiresRegistrationPassword($course, $user, $session)
+                && true !== (bool) ChamiloSession::read('course_password_'.$cid, false)
+            ) {
+                return false;
+            }
+            if (!$this->hasAcceptedSearchCourseTerms($user, $course)) {
+                return false;
+            }
+            if (null !== $session) {
+                $sessionContext = clone $session;
+                $sessionContext->setCurrentCourse($course);
+                if (!$this->isGranted(SessionVoter::VIEW, $sessionContext)) {
+                    return false;
+                }
+                // The resolver returns base roles first for open courses.
+                if ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)) {
+                    $roles[] = ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_TEACHER;
+                } elseif ($session->hasUserInCourse($user, $course, Session::STUDENT)) {
+                    $roles[] = ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_STUDENT;
+                }
+            }
+            $canTeach = \in_array(ResourceNodeVoter::ROLE_CURRENT_COURSE_TEACHER, $roles, true)
+                || \in_array(ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_TEACHER, $roles, true);
+            if (!$canTeach) {
+                $now = new DateTimeImmutable();
+                if (!$link->isPublished()
+                    || (null !== $link->getStartVisibilityAt() && $link->getStartVisibilityAt() > $now)
+                    || (null !== $link->getEndVisibilityAt() && $link->getEndVisibilityAt() < $now)
+                ) {
+                    return false;
+                }
+            }
+            foreach ($roles as $role) {
+                $user->addTemporaryRole($role);
+            }
+            $firewallName = method_exists($token, 'getFirewallName') ? (string) $token->getFirewallName() : 'main';
+            $roleNames = array_values(array_unique(array_merge(array_diff($token->getRoleNames(), User::CONTEXT_ROLES), $roles)));
+            $this->tokenStorage->setToken(new PostAuthenticationToken($user, $firewallName ?: 'main', $roleNames));
+
+            return $this->isGranted(ResourceNodeVoter::VIEW, $node);
+        } catch (NotAllowedException) {
+            return false;
+        } finally {
+            $this->tokenStorage->setToken($token);
+            $user->clearTemporaryRoles();
+            foreach ($previousRoles as $role) {
+                $user->addTemporaryRole($role);
+            }
+            $this->requestStack->pop();
+        }
     }
 
     /**
-     * Adds course title/code/image to result data for nicer UI.
-     *
-     * @param array<int, array<string, mixed>> $results
-     *
-     * @return array<int, array<string, mixed>>
+     * Match the course-entry legal gate in CidReqListener without changing the
+     * user's session or issuing redirects from a global search.
      */
-    private function hydrateResultsWithCourseMeta(array $results): array
+    private function hasAcceptedSearchCourseTerms(User $user, Course $course): bool
     {
-        $courseIds = [];
-
-        foreach ($results as $result) {
-            $data = $result['data'] ?? [];
-            if (!\is_array($data)) {
-                continue;
-            }
-            if (!empty($data['course_id'])) {
-                $courseIds[(int) $data['course_id']] = true;
-            }
+        if (!$user->isStudent()
+            || 'true' !== $this->settingsManager->getSetting('registration.allow_terms_conditions', true)
+            || 'course' !== $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)
+        ) {
+            return true;
+        }
+        if (Course::OPEN_WORLD === $course->getVisibility()
+            && 'true' === $this->settingsManager->getSetting('course.allow_public_course_with_no_terms_conditions', true)
+        ) {
+            return true;
         }
 
-        if (empty($courseIds)) {
-            return $results;
+        $acceptance = $this->em->getRepository(ExtraFieldValues::class)->findLegalAcceptByItemId($user->getId());
+        if (empty($acceptance['value'])) {
+            return false;
         }
+        $conditions = explode(':', $acceptance['value']);
+        $version = $conditions[0];
+        $languageId = (int) ($conditions[1] ?? 0);
+        $currentVersion = $this->em->getRepository(Legal::class)->getLastVersion($languageId);
 
-        foreach ($results as &$result) {
-            if (!\is_array($result)) {
-                continue;
-            }
+        return $version >= $currentVersion;
+    }
 
-            $data = $result['data'] ?? [];
-            if (!\is_array($data)) {
-                $data = [];
-            }
-
-            $courseId = !empty($data['course_id']) ? (int) $data['course_id'] : null;
-            if (!$courseId) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            /** @var Course|null $course */
-            $course = $this->em->find(Course::class, $courseId);
-            if (!$course) {
-                $result['data'] = $data;
-
-                continue;
-            }
-
-            // These names might vary depending on your entity – keep safe with method_exists.
-            $data['course_title'] = method_exists($course, 'getTitle') ? (string) $course->getTitle() : ('Course #'.$courseId);
-            $data['course_code'] = method_exists($course, 'getCode') ? (string) $course->getCode() : (string) $courseId;
-
-            $data['course_image_url'] = $this->resolveCourseImageUrl($course);
-
-            $result['data'] = $data;
+    private function resolveSearchOpenUrl(array $data, Request $request): ?string
+    {
+        $courseId = (int) $data['course_id'];
+        $rootId = (int) $data['course_root_node_id'];
+        $sessionId = (int) $data['session_id'];
+        if ($courseId <= 0 || $rootId <= 0) {
+            return null;
         }
+        if ('document' === $data['kind']) {
+            return $this->resolveDocumentOpenUrl($data + ['is_accessible' => true], $sessionId);
+        }
+        $query = http_build_query(['cid' => $courseId, 'sid' => $sessionId, 'gid' => 0]);
+        $basePath = $request->getBasePath();
 
-        return $results;
+        return match ($data['kind']) {
+            'question', 'quiz' => (int) ($data['quiz_id'] ?? 0) > 0
+                ? $basePath.'/resources/exercise/'.$rootId.'/'.(int) $data['quiz_id'].'/overview?'.$query.'&gradebook=0&origin=' : null,
+            'learnpath' => (int) ($data['lp_id'] ?? 0) > 0
+                ? $basePath.'/main/lp/lp_controller.php?'.$query.'&gradebook=0&origin=&action=view&lp_id='.(int) $data['lp_id'] : null,
+            'course_description' => $basePath.'/resources/course-description/'.$rootId.'/?'.$query,
+            default => null,
+        };
     }
 
     private function resolveCourseImageUrl(Course $course): ?string
@@ -669,10 +823,15 @@ final class SearchController extends AbstractController
             $data['file_ext'] = $ext;
             $data['file_icon'] = $this->guessFileIconMdi($ext, $filetype);
             $data['thumbnail_icon'] = $this->guessFileThumbnailIconMdi($ext, $filetype);
-
-            // Resolve session context first (used for access checks + link building).
-            $resolvedSid = $this->resolveSessionIdForResult($data);
-            $data['resolved_session_id'] = $resolvedSid;
+            if ('document' !== $kind) {
+                $ext = '';
+                $data['file_ext'] = '';
+                $data['file_icon'] = $data['thumbnail_icon'] = match ($kind) {
+                    'quiz', 'question' => 'mdi-file-document-outline',
+                    'learnpath' => 'mdi-book-open-page-variant-outline',
+                    default => 'mdi-file-document-outline',
+                };
+            }
 
             // Build excerpt safely.
             if ($isQuestion) {
@@ -686,15 +845,6 @@ final class SearchController extends AbstractController
             } else {
                 $data['excerpt_html'] = $this->buildExcerptHtml($content, $terms, 220);
             }
-
-            // Session-aware access flag. Stale Xapian hits must never build
-            // clickable links; they can only be displayed as unavailable when
-            // search_show_unlinked_results is enabled.
-            $data['is_accessible'] = !empty($data['search_is_stale'])
-                ? false
-                : $this->isResultAccessible($data, $resolvedSid);
-
-            $data['document_open_url'] = $this->resolveDocumentOpenUrl($data, $resolvedSid);
 
             $data['thumbnail_url'] = $this->resolveSearchResultThumbnailUrl($data, $ext, $filetype);
             $data['thumbnail_source'] = '' !== (string) $data['thumbnail_url']
@@ -777,6 +927,11 @@ final class SearchController extends AbstractController
         $start = max(0, $matchWordIndex - $radiusWords);
         $end = min(\count($words) - 1, $matchWordIndex + $radiusWords);
 
+        // A short question can fit entirely in the radius. Do not expose it in full.
+        if (0 === $start && $end === \count($words) - 1) {
+            return '';
+        }
+
         $slice = \array_slice($words, $start, ($end - $start) + 1);
         $snippet = implode(' ', $slice);
 
@@ -812,216 +967,6 @@ final class SearchController extends AbstractController
         $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
 
         return trim($text);
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $results
-     */
-    private function applyAccessPrefilter(array $results, bool $showUnlinked): array
-    {
-        if ($showUnlinked) {
-            return $results;
-        }
-
-        $filtered = [];
-        foreach ($results as $result) {
-            $data = $result['data'] ?? [];
-            if (!\is_array($data)) {
-                continue;
-            }
-
-            if (($data['is_accessible'] ?? false) !== true) {
-                continue;
-            }
-
-            $filtered[] = $result;
-        }
-
-        return $filtered;
-    }
-
-    private function isResultAccessible(array $data, int $resolvedSessionId = 0): bool
-    {
-        $user = $this->getUser();
-
-        if (!empty($data['search_is_stale'])) {
-            return false;
-        }
-
-        if (!$user instanceof UserInterface) {
-            return false;
-        }
-
-        if ($this->isGranted('ROLE_ADMIN')) {
-            return true;
-        }
-
-        if (!$user instanceof User) {
-            return false;
-        }
-
-        $courseId = !empty($data['course_id']) ? (int) $data['course_id'] : 0;
-        if ($courseId <= 0) {
-            return false;
-        }
-
-        /** @var Course|null $course */
-        $course = $this->em->find(Course::class, $courseId);
-        if (!$course) {
-            return false;
-        }
-
-        // 1) Validate course visibility/subscription (session-aware)
-        if (!$this->canUserViewCourse($user, $course, $resolvedSessionId)) {
-            return false;
-        }
-
-        // 2) If we have a specific node, validate node access too.
-        if (!empty($data['resource_node_id'])) {
-            $nodeId = (int) $data['resource_node_id'];
-
-            /** @var ResourceNode|null $node */
-            $node = $this->em->find(ResourceNode::class, $nodeId);
-            if (!$node) {
-                return false;
-            }
-
-            return $this->isGranted(ResourceNodeVoter::VIEW, $node);
-        }
-
-        return true;
-    }
-
-    private function canUserViewCourse(User $user, Course $course, int $sessionId = 0): bool
-    {
-        // Hidden course => only admins (already handled above)
-        if ($course->isHidden()) {
-            return false;
-        }
-
-        /** @var Session|null $session */
-        $session = null;
-        if ($sessionId > 0) {
-            $session = $this->em->find(Session::class, $sessionId);
-        }
-
-        // Public course => visible (but may be locked by prerequisites for students)
-        if ($course->isPublic()) {
-            $this->applyCourseContextRoles($user, $course, $session);
-
-            if ($this->isStudentInContext($user, $course, $session)) {
-                if ($this->isCourseLockedForUser($user, $course, $session?->getId() ?? 0)) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        // Open platform => any logged-in user
-        if (Course::OPEN_PLATFORM === $course->getVisibility()) {
-            $this->applyCourseContextRoles($user, $course, $session);
-
-            if ($this->isStudentInContext($user, $course, $session)) {
-                if ($this->isCourseLockedForUser($user, $course, $session?->getId() ?? 0)) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        // Session-specific subscription
-        if ($session) {
-            $userIsGeneralCoach = $session->hasUserAsGeneralCoach($user);
-            $userIsCourseCoach = $session->hasCourseCoachInCourse($user, $course);
-            $userIsStudent = $session->hasUserInCourse($user, $course, Session::STUDENT);
-
-            if ($userIsGeneralCoach || $userIsCourseCoach) {
-                $user->addRole(ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_TEACHER);
-
-                return true;
-            }
-
-            if ($userIsStudent) {
-                $user->addRole(ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_STUDENT);
-
-                if ($this->isCourseLockedForUser($user, $course, $session->getId())) {
-                    return false;
-                }
-
-                return true;
-            }
-
-            return false;
-        }
-
-        // Registered-only courses => must be subscribed directly
-        if ($course->hasSubscriptionByUser($user)) {
-            $this->applyCourseContextRoles($user, $course, null);
-
-            if ($this->isCourseLockedForUser($user, $course, 0)) {
-                return false;
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    private function applyCourseContextRoles(User $user, Course $course, ?Session $session): void
-    {
-        // Mimic CourseVoter behavior: add dynamic roles for the current course context.
-        $user->addRole(ResourceNodeVoter::ROLE_CURRENT_COURSE_STUDENT);
-
-        if ($course->hasUserAsTeacher($user)) {
-            $user->addRole(ResourceNodeVoter::ROLE_CURRENT_COURSE_TEACHER);
-        }
-
-        if ($session) {
-            if ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)) {
-                $user->addRole(ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_TEACHER);
-            }
-
-            if ($session->hasUserInCourse($user, $course, Session::STUDENT)) {
-                $user->addRole(ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_STUDENT);
-            }
-        }
-    }
-
-    /**
-     * Checks whether the given course is locked for the user due to unmet prerequisites.
-     */
-    private function isCourseLockedForUser(User $user, Course $course, int $sessionId = 0): bool
-    {
-        $sequenceRepo = $this->em->getRepository(SequenceResource::class);
-
-        $sequences = $sequenceRepo->getRequirements(
-            $course->getId(),
-            SequenceResource::COURSE_TYPE
-        );
-
-        if (empty($sequences)) {
-            return false;
-        }
-
-        $statusList = $sequenceRepo->checkRequirementsForUser(
-            $sequences,
-            SequenceResource::COURSE_TYPE,
-            $user->getId()
-        );
-
-        return !$sequenceRepo->checkSequenceAreCompleted($statusList);
-    }
-
-    private function isStudentInContext(User $user, Course $course, ?Session $session): bool
-    {
-        if ($session) {
-            return $session->hasUserInCourse($user, $course, Session::STUDENT);
-        }
-
-        return $course->hasUserAsStudent($user);
     }
 
     /**
@@ -1252,8 +1197,11 @@ final class SearchController extends AbstractController
         try {
             return $this->generateUrl('chamilo_core_resource_view', [
                 'id' => $resourceNode->getUuid(),
-                'tool' => $resourceNode->getResourceType()->getTool(),
+                'tool' => $resourceNode->getResourceType()->getTool()->getTitle(),
                 'type' => $resourceNode->getResourceType()->getTitle(),
+                'cid' => (int) $data['course_id'],
+                'sid' => (int) $data['session_id'],
+                'gid' => 0,
                 'filter' => 'editor_thumbnail',
             ]);
         } catch (Throwable $e) {
@@ -1373,72 +1321,5 @@ final class SearchController extends AbstractController
         }
 
         return null;
-    }
-
-    private function resolveSessionIdForResult(array $data): int
-    {
-        $sid = !empty($data['session_id']) ? (int) $data['session_id'] : 0;
-        if ($sid > 0) {
-            return $sid;
-        }
-
-        $user = $this->getUser();
-        if (!$user instanceof User) {
-            return 0;
-        }
-
-        $courseId = !empty($data['course_id']) ? (int) $data['course_id'] : 0;
-        if ($courseId <= 0) {
-            return 0;
-        }
-
-        return $this->findAnySessionIdForUserAndCourse($user->getId(), $courseId);
-    }
-
-    private function findAnySessionIdForUserAndCourse(int $userId, int $courseId): int
-    {
-        try {
-            $conn = $this->em->getConnection();
-
-            // Table name in Chamilo is usually this:
-            $table = 'session_rel_course_rel_user';
-
-            // Detect column names safely.
-            $sm = $conn->createSchemaManager();
-
-            $columns = array_map(
-                static fn ($c) => strtolower($c->getName()),
-                $sm->listTableColumns($table)
-            );
-
-            $userCol = \in_array('user_id', $columns, true) ? 'user_id' : null;
-            $sessionCol = \in_array('session_id', $columns, true) ? 'session_id' : null;
-
-            // Course column can be c_id or course_id depending on schema.
-            $courseCol = null;
-            if (\in_array('c_id', $columns, true)) {
-                $courseCol = 'c_id';
-            } elseif (\in_array('course_id', $columns, true)) {
-                $courseCol = 'course_id';
-            }
-
-            if (!$userCol || !$sessionCol || !$courseCol) {
-                // If schema is unexpected, fail closed.
-                return 0;
-            }
-
-            $sql = "SELECT {$sessionCol} FROM {$table}
-                WHERE {$userCol} = :uid AND {$courseCol} = :cid
-                ORDER BY {$sessionCol} DESC
-                LIMIT 1";
-
-            $sid = (int) $conn->fetchOne($sql, ['uid' => $userId, 'cid' => $courseId]);
-
-            return $sid > 0 ? $sid : 0;
-        } catch (Throwable $e) {
-            error_log('[Search] Failed to resolve session id: '.$e->getMessage());
-
-            return 0;
-        }
     }
 }

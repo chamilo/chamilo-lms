@@ -200,21 +200,11 @@ switch ($action) {
             $sidx = 1;
         }
 
-        $track_exercise = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $track_attempt = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-
         $minutes = (int) $_REQUEST['minutes'];
-        $now = time() - 60 * $minutes;
-        $now = api_get_utc_datetime($now);
+        $since = new DateTime(api_get_utc_datetime(time() - 60 * $minutes));
 
-        $where_condition = " orig_lp_id = 0 AND exe_exo_id = $exercise_id AND start_date > '$now' ";
-        $sql = "SELECT COUNT(DISTINCT exe_id)
-                FROM $track_exercise
-                WHERE $where_condition ";
-        $result = Database::query($sql);
-        $count = Database::fetch_row($result);
-        $count = $count[0];
+        $allRows = ExerciseLib::getLiveAttemptRows($exercise_id, $since, $sidx, $sord);
+        $count = count($allRows);
 
         //3. Calculating first, end, etc
         $total_pages = 0;
@@ -233,46 +223,7 @@ switch ($action) {
             $start = 0;
         }
 
-        $sql = "SELECT
-                    exe_id,
-                    exe_user_id,
-                    firstname,
-                    lastname,
-                    aa.status,
-                    start_date,
-                    max_score,
-                    score/max_score as score,
-                    exe_duration,
-                    questions_to_check,
-                    orig_lp_id
-                FROM $user_table u
-                INNER JOIN (
-                    SELECT
-                        t.exe_id,
-                        t.exe_user_id,
-                        status,
-                        start_date,
-                        max_score,
-                        score/max_score as score,
-                        exe_duration,
-                        questions_to_check,
-                        orig_lp_id
-                    FROM  $track_exercise  t
-                    LEFT JOIN $track_attempt a
-                    ON (a.exe_id = t.exe_id AND t.exe_user_id = a.user_id)
-                    WHERE t.status = 'incomplete' AND $where_condition
-                    GROUP BY exe_user_id
-                ) as aa
-                ON aa.exe_user_id = u.id
-                WHERE u.active <> ".USER_SOFT_DELETED."
-                ORDER BY $sidx $sord";
-        $sql = Database::addLimit($sql, (int) $limit, (int) $start);
-
-        $result = Database::query($sql);
-        $results = [];
-        while ($row = Database::fetch_assoc($result)) {
-            $results[] = $row;
-        }
+        $results = $limit > 0 ? array_slice($allRows, $start, $limit) : $allRows;
 
         $oExe = new Exercise();
         $oExe->read($exercise_id);
@@ -285,24 +236,6 @@ switch ($action) {
 
         if (!empty($results)) {
             foreach ($results as $row) {
-                $sql = "SELECT SUM(count_question_id) as count_question_id
-                        FROM (
-                            SELECT 1 as count_question_id
-                            FROM $track_attempt a
-                            WHERE
-                              user_id = {$row['exe_user_id']} AND
-                              exe_id = {$row['exe_id']}
-                            GROUP by question_id
-                        ) as count_table";
-                $result_count = Database::query($sql);
-                $count_questions = Database::fetch_array(
-                    $result_count,
-                    'ASSOC'
-                );
-                $count_questions = $count_questions['count_question_id'];
-
-                $row['count_questions'] = $count_questions;
-
                 $response->rows[$i]['id'] = $row['exe_id'];
                 if (!empty($oExe->expired_time)) {
                     $remaining = strtotime($row['start_date']) +

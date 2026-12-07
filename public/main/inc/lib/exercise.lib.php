@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
@@ -22,10 +23,12 @@ use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridOrder;
 use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use ChamiloSession as Session;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
@@ -7376,5 +7379,252 @@ EOT;
         }
 
         return $row;
+    }
+
+    /**
+     * The marks of the first stored row (lowest id) of every question of an attempt. An attempt keeps one row
+     * per answer of a question, the legacy "GROUP BY question_id" picked one of them without saying which.
+     *
+     * @return array<int, float> marks by question id
+     */
+    public static function getFirstAttemptMarksPerQuestion(int $exeId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('a.questionId AS questionId', 'a.marks AS marks')
+            ->from(TrackEAttempt::class, 'a')
+            ->where('IDENTITY(a.trackExercise) = :exeId')
+            ->orderBy('a.id')
+            ->setParameter('exeId', $exeId)
+            ->getQuery()
+            ->getArrayResult();
+
+        $marks = [];
+        foreach ($rows as $row) {
+            $marks[(int) $row['questionId']] ??= (float) $row['marks'];
+        }
+
+        return $marks;
+    }
+
+    /**
+     * The questions answered in an attempt, in the order of the quiz, with the answer of the first stored row
+     * (lowest id) of each. One entry per (question order, question).
+     *
+     * @param int|null $userId restrict the rows to this attempt owner (null: no restriction)
+     *
+     * @return array<int, array{question_id: int, answer: string}>
+     */
+    public static function getAttemptAnswersInQuizOrder(int $exeId, ?int $userId = null): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('a.questionId AS questionId', 'a.answer AS answer', 'rq.questionOrder AS questionOrder')
+            ->from(TrackEAttempt::class, 'a')
+            ->innerJoin('a.trackExercise', 'te')
+            ->innerJoin(CQuizRelQuestion::class, 'rq', 'WITH', 'rq.quiz = te.quiz AND IDENTITY(rq.question) = a.questionId')
+            ->where('IDENTITY(a.trackExercise) = :exeId')
+            ->orderBy('rq.questionOrder')
+            ->addOrderBy('a.questionId')
+            ->addOrderBy('a.id')
+            ->setParameter('exeId', $exeId);
+        if (null !== $userId) {
+            $qb->andWhere('IDENTITY(a.user) = :userId')->setParameter('userId', $userId);
+        }
+
+        $seen = [];
+        $result = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $key = $row['questionOrder'].'-'.$row['questionId'];
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $result[] = ['question_id' => (int) $row['questionId'], 'answer' => (string) $row['answer']];
+        }
+
+        return $result;
+    }
+
+    /**
+     * The live monitor of a test: one row per user that has an unfinished (outside a learning path) attempt started
+     * after $since. A user with several unfinished attempts is listed with the oldest one (lowest exe_id); the
+     * legacy "GROUP BY exe_user_id" picked one without saying which.
+     *
+     * @param int    $sortColumn 1 attempt id, 2 user id, 3 first name, 4 last name, 5 status, 6 start date,
+     *                           7 max score, 8 score ratio; anything else sorts by attempt id
+     * @param string $direction  'asc' or 'desc'
+     *
+     * @return array<int, array{exe_id: int, exe_user_id: int, firstname: string, lastname: string, status: string, start_date: string, max_score: float, score: float|null, count_questions: int}>
+     */
+    public static function getLiveAttemptRows(int $exerciseId, DateTime $since, int $sortColumn, string $direction): array
+    {
+        $em = Container::getEntityManager();
+        $attempts = $em->createQueryBuilder()
+            ->select('te.exeId AS exe_id', 'IDENTITY(te.user) AS exe_user_id', 'u.firstname', 'u.lastname', 'te.status', 'te.startDate AS start_date', 'te.maxScore AS max_score', 'te.score AS raw_score')
+            ->from(TrackEExercise::class, 'te')
+            ->innerJoin('te.user', 'u')
+            ->where('IDENTITY(te.quiz) = :exerciseId')
+            ->andWhere('te.origLpId = 0')
+            ->andWhere('te.status = :incomplete')
+            ->andWhere('te.startDate > :since')
+            ->andWhere('u.active <> :deleted')
+            ->orderBy('te.exeId')
+            ->setParameter('exerciseId', $exerciseId)
+            ->setParameter('incomplete', 'incomplete')
+            ->setParameter('since', $since)
+            ->setParameter('deleted', USER_SOFT_DELETED)
+            ->getQuery()
+            ->getArrayResult();
+
+        $rows = [];
+        foreach ($attempts as $attempt) {
+            $userId = (int) $attempt['exe_user_id'];
+            if (isset($rows[$userId])) {
+                continue;
+            }
+            $maxScore = (float) $attempt['max_score'];
+            $rows[$userId] = [
+                'exe_id' => (int) $attempt['exe_id'],
+                'exe_user_id' => $userId,
+                'firstname' => (string) $attempt['firstname'],
+                'lastname' => (string) $attempt['lastname'],
+                'status' => (string) $attempt['status'],
+                'start_date' => $attempt['start_date']->format('Y-m-d H:i:s'),
+                'max_score' => $maxScore,
+                'score' => 0.0 === $maxScore ? null : (float) $attempt['raw_score'] / $maxScore,
+                'count_questions' => 0,
+            ];
+        }
+        if ([] === $rows) {
+            return [];
+        }
+
+        $exeIds = array_column($rows, 'exe_id');
+        $counts = $em->createQueryBuilder()
+            ->select('IDENTITY(a.trackExercise) AS exe_id', 'IDENTITY(a.user) AS user_id', 'COUNT(DISTINCT a.questionId) AS nb')
+            ->from(TrackEAttempt::class, 'a')
+            ->where('IDENTITY(a.trackExercise) IN (:exeIds)')
+            ->groupBy('a.trackExercise')
+            ->addGroupBy('a.user')
+            ->setParameter('exeIds', $exeIds)
+            ->getQuery()
+            ->getArrayResult();
+        $byAttempt = [];
+        foreach ($counts as $count) {
+            $byAttempt[(int) $count['exe_id'].'-'.(int) $count['user_id']] = (int) $count['nb'];
+        }
+        foreach ($rows as $userId => $row) {
+            $rows[$userId]['count_questions'] = $byAttempt[$row['exe_id'].'-'.$userId] ?? 0;
+        }
+
+        $keys = [1 => 'exe_id', 2 => 'exe_user_id', 3 => 'firstname', 4 => 'lastname', 5 => 'status', 6 => 'start_date', 7 => 'max_score', 8 => 'score'];
+        $key = $keys[$sortColumn] ?? 'exe_id';
+        $sign = 'asc' === $direction ? 1 : -1;
+        $rows = array_values($rows);
+        usort(
+            $rows,
+            static fn (array $a, array $b): int => $sign * ($a[$key] <=> $b[$key]) ?: $a['exe_id'] <=> $b['exe_id']
+        );
+
+        return $rows;
+    }
+
+    /**
+     * The attempts of the results report of a course (ExerciseResult): one row per attempt of the tests that are
+     * still published (a link of the test that is not deleted), with the user and learning path of the attempt.
+     * The keys are the aliases the report has always used.
+     *
+     * @param int|null $userId          only the attempts of this user (the report of one student is ordered by name)
+     * @param bool     $allSessions     do not restrict the attempts to the session (base course shows all)
+     * @param bool     $westernNameOrder order of the first/last name sort of the one-student report
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getAttemptReportRows(
+        int $courseId,
+        int $sessionId,
+        bool $allSessions,
+        int $exerciseId = 0,
+        ?int $userId = null,
+        bool $westernNameOrder = true
+    ): array {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'u.firstname AS firstname',
+                'u.lastname AS lastname',
+                'u.officialCode AS official_code',
+                'ce.title AS extitle',
+                'te.score AS exresult',
+                'te.maxScore AS exweight',
+                'te.exeDate AS exdate',
+                'te.exeId AS exid',
+                'u.email AS exemail',
+                'te.startDate AS exstart',
+                'te.stepsCounter AS exstep',
+                'u.id AS excruid',
+                'te.exeDuration AS duration',
+                'ce.resultsDisabled AS exdisabled',
+                'te.origLpId AS orig_lp_id',
+                'lp.title AS lp_name',
+                'u.username AS username',
+                'te.status AS exstatus'
+            )
+            ->from(TrackEExercise::class, 'te')
+            ->innerJoin('te.quiz', 'ce')
+            ->innerJoin('te.user', 'u')
+            ->leftJoin(CLp::class, 'lp', 'WITH', 'lp.iid = te.origLpId')
+            ->where('IDENTITY(te.course) = :courseId')
+            ->andWhere(
+                'EXISTS (SELECT 1 FROM '.ResourceLink::class.' rl WHERE rl.resourceNode = ce.resourceNode AND rl.deletedAt IS NULL)'
+            )
+            ->setParameter('courseId', $courseId);
+
+        if (!$allSessions) {
+            self::restrictToSession($qb, $sessionId, 'IDENTITY(te.session)', 'te.session');
+        }
+        if ($exerciseId > 0) {
+            $qb->andWhere('IDENTITY(te.quiz) = :exerciseId')->setParameter('exerciseId', $exerciseId);
+        }
+        if (null !== $userId && $userId > 0) {
+            $qb->andWhere('IDENTITY(te.user) = :userId')->setParameter('userId', $userId);
+            $qb->orderBy($westernNameOrder ? 'u.firstname' : 'u.lastname')
+                ->addOrderBy('te.course')
+                ->addOrderBy('ce.title')
+                ->addOrderBy('te.exeDate', 'DESC');
+        }
+        $qb->addOrderBy('te.exeId');
+
+        $rows = $qb->getQuery()->getArrayResult();
+        foreach ($rows as &$row) {
+            $row['exdate'] = $row['exdate']->format('Y-m-d H:i:s');
+            $row['exstart'] = $row['exstart']->format('Y-m-d H:i:s');
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    /**
+     * Among the given attempts, the ids of the ones a teacher has validated (a final qualification with an author).
+     *
+     * @param int[] $exeIds
+     *
+     * @return array<int, true> keyed by attempt id
+     */
+    public static function getRevisedAttemptIds(array $exeIds): array
+    {
+        if ([] === $exeIds) {
+            return [];
+        }
+        $ids = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(q.trackExercise) AS exe_id')
+            ->from(TrackEAttemptQualify::class, 'q')
+            ->where('q.author > 0')
+            ->andWhere('q.final = true')
+            ->andWhere('IDENTITY(q.trackExercise) IN (:ids)')
+            ->setParameter('ids', array_map('intval', $exeIds))
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_fill_keys(array_map('intval', $ids), true);
     }
 }

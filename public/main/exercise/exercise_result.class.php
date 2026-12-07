@@ -45,112 +45,26 @@ class ExerciseResult
         $exercise_id = 0
     ) {
         $return = [];
-        $TBL_EXERCISES          = Database::get_course_table(TABLE_QUIZ_TEST);
-        $TBL_TABLE_LP_MAIN      = Database::get_course_table(TABLE_LP_MAIN);
-        $TBL_USER               = Database::get_main_table(TABLE_MAIN_USER);
-        $TBL_TRACK_EXERCISES    = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $tblTrackAttemptQualify = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT_QUALIFY);
-
         $cid        = api_get_course_id();
         $course_id  = api_get_course_int_id();
         $user_id    = (int) $user_id;
         $sessionId  = api_get_session_id();
 
-        $sessionCondition = api_get_session_condition($sessionId, true, false, 'te.session_id');
-        $session_id_and   = $sessionCondition;
+        $allSessions = empty($sessionId) && 'true' === api_get_setting('exercise.show_exercise_session_attempts_in_base_course');
+        $exercise_id = (int) $exercise_id;
 
-        if (empty($sessionId) && 'true' === api_get_setting('exercise.show_exercise_session_attempts_in_base_course')) {
-            $session_id_and = '';
-        }
-
-        $exercise_id      = (int) $exercise_id;
-
-        if (!empty($exercise_id)) {
-            $session_id_and .= " AND exe_exo_id = $exercise_id ";
-        }
-
-        if (empty($user_id)) {
-            $user_id_and = '';
-            $sql = "SELECT
-                    firstname,
-                    lastname,
-                    official_code,
-                    ce.title       AS extitle,
-                    te.score       AS exresult,
-                    te.max_score   AS exweight,
-                    te.exe_date    AS exdate,
-                    te.exe_id      AS exid,
-                    email          AS exemail,
-                    te.start_date  AS exstart,
-                    steps_counter  AS exstep,
-                    exe_user_id    AS excruid,
-                    te.exe_duration AS duration,
-                    te.orig_lp_id  AS orig_lp_id,
-                    tlm.name       AS lp_name,
-                    user.username,
-                    te.status      AS exstatus
-                FROM $TBL_EXERCISES AS ce
-                INNER JOIN $TBL_TRACK_EXERCISES AS te
-                    ON te.exe_exo_id = ce.iid
-                INNER JOIN $TBL_USER AS user
-                    ON user.id = exe_user_id
-                LEFT JOIN $TBL_TABLE_LP_MAIN AS tlm
-                    ON tlm.iid = te.orig_lp_id
-                INNER JOIN resource_node rn
-                    ON rn.id = ce.resource_node_id
-                INNER JOIN resource_link rl
-                    ON rl.resource_node_id = rn.id
-                WHERE
-                    te.c_id = $course_id
-                    $user_id_and
-                    $session_id_and
-                    AND rl.deleted_at IS NULL";
-        } else {
-            $user_id_and = ' AND te.exe_user_id = '.api_get_user_id().' ';
-            $orderBy = api_is_western_name_order() ? 'firstname' : 'lastname';
-
-            $sql = "SELECT
-                    firstname,
-                    lastname,
-                    official_code,
-                    ce.title       AS extitle,
-                    te.score       AS exresult,
-                    te.max_score   AS exweight,
-                    te.exe_date    AS exdate,
-                    te.exe_id      AS exid,
-                    email          AS exemail,
-                    te.start_date  AS exstart,
-                    steps_counter  AS exstep,
-                    exe_user_id    AS excruid,
-                    te.exe_duration AS duration,
-                    ce.results_disabled AS exdisabled,
-                    te.orig_lp_id  AS orig_lp_id,
-                    tlm.name       AS lp_name,
-                    user.username,
-                    te.status      AS exstatus
-                FROM $TBL_EXERCISES AS ce
-                INNER JOIN $TBL_TRACK_EXERCISES AS te
-                    ON te.exe_exo_id = ce.iid
-                INNER JOIN $TBL_USER AS user
-                    ON user.id = exe_user_id
-                LEFT JOIN $TBL_TABLE_LP_MAIN AS tlm
-                    ON tlm.iid = te.orig_lp_id
-                INNER JOIN resource_node rn
-                    ON rn.id = ce.resource_node_id
-                INNER JOIN resource_link rl
-                    ON rl.resource_node_id = rn.id
-                WHERE
-                    te.c_id = $course_id
-                    $user_id_and
-                    $session_id_and
-                    AND rl.deleted_at IS NULL
-                ORDER BY $orderBy, te.c_id ASC, ce.title ASC, te.exe_date DESC";
-        }
+        $attemptRows = ExerciseLib::getAttemptReportRows(
+            (int) $course_id,
+            (int) $sessionId,
+            $allSessions,
+            $exercise_id,
+            $user_id,
+            api_is_western_name_order()
+        );
 
         $results = [];
-        $resx = Database::query($sql);
         $bestAttemptPerUser = [];
-        while ($rowx = Database::fetch_assoc($resx)) {
+        foreach ($attemptRows as $rowx) {
             if ($this->onlyBestAttempts) {
                 if (!isset($bestAttemptPerUser[$rowx['excruid']])) {
                     $bestAttemptPerUser[$rowx['excruid']] = $rowx;
@@ -197,6 +111,7 @@ class ExerciseResult
         $studentsUserIdList = array_keys($students);
 
         // Print the results of tests
+        $revisedAttempts = ExerciseLib::getRevisedAttemptIds(array_column($results, 'exid'));
         $userWithResults = [];
         if (is_array($results)) {
             $i = 0;
@@ -205,12 +120,7 @@ class ExerciseResult
                 if ('incomplete' === $result['exstatus']) {
                     $revised = -1;
                 } else {
-                    $sql_exe = "SELECT exe_id
-                            FROM $tblTrackAttemptQualify
-                            WHERE author != '' AND final = 1 AND exe_id = ".(int) $result['exid']."
-                            LIMIT 1";
-                    $query = Database::query($sql_exe);
-                    if (Database::num_rows($query) > 0) {
+                    if (isset($revisedAttempts[(int) $result['exid']])) {
                         $revised = 1;
                     }
                 }

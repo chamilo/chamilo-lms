@@ -353,13 +353,8 @@ if (isset($_REQUEST['comments']) &&
     }
 
     if (!$useEvaluationPlugin) {
-        $qry = 'SELECT DISTINCT question_id, marks
-                FROM '.$TBL_TRACK_ATTEMPT.' WHERE exe_id = '.$id.'
-                GROUP BY question_id';
-        $res = Database::query($qry);
         $tot = 0;
-        while ($row = Database::fetch_assoc($res)) {
-            $marks = $row['marks'];
+        foreach (ExerciseLib::getFirstAttemptMarksPerQuestion((int) $id) as $marks) {
             if (!$objExerciseTmp->propagate_neg && $marks < 0) {
                 continue;
             }

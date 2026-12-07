@@ -2223,21 +2223,16 @@ HOTSPOT;
             ->setParameter('courseId', $courseId)
             ->setParameter('exerciseId', $exercise_id);
 
+        // The users of the reports only, with or without a group filter
+        $qb->innerJoin(
+            'te',
+            Database::get_main_table(TABLE_MAIN_USER),
+            'u',
+            'u.id = te.exe_user_id AND u.active <> :softDeleted AND u.status NOT IN (:ignoredStatuses)'
+        )->setParameter('ignoredStatuses', api_get_users_status_ignored_in_reports('array'), ArrayParameterType::INTEGER);
         if ('default' === $groupMode) {
-            $qb->innerJoin(
-                'te',
-                Database::get_main_table(TABLE_MAIN_USER),
-                'u',
-                'u.id = te.exe_user_id AND u.active <> :softDeleted AND u.status NOT IN (:ignoredStatuses)'
-            )->setParameter('ignoredStatuses', api_get_users_status_ignored_in_reports('array'), ArrayParameterType::INTEGER);
             $groupSelect = ["' ' AS group_name", "'' AS group_id"];
         } else {
-            $qb->innerJoin(
-                'te',
-                Database::get_main_table(TABLE_MAIN_USER),
-                'u',
-                'u.id = te.exe_user_id AND u.active <> :softDeleted'
-            );
             $joinGroup = 'none' === $groupMode ? 'leftJoin' : 'innerJoin';
             $qb->$joinGroup(
                 'u',
@@ -2258,9 +2253,15 @@ HOTSPOT;
         self::applyExamResultsConditions($qb, $conditions, $revisedSql);
 
         if ($get_count) {
-            $qb->select('COUNT(te.exe_id)');
+            // The rows of the list, counted: an attempt once (once per group when the groups are joined), however
+            // many live links the quiz has in the course
+            $qb->select('te.exe_id AS exe_id', $groupSelect[1])->distinct();
 
-            return (int) $qb->executeQuery()->fetchOne();
+            return (int) $connection->fetchOne(
+                'SELECT COUNT(*) FROM ('.$qb->getSQL().') counted_rows',
+                $qb->getParameters(),
+                $qb->getParameterTypes()
+            );
         }
 
         $select = ['u.id AS user_id'];
@@ -2909,7 +2910,11 @@ HOTSPOT;
      */
     private static function getExamResultsGroupMode(array $conditions): string
     {
-        $rules = array_merge([$conditions['search_filter'] ?? null], (array) ($conditions['filters'] ?? []));
+        // The rules of an OR group do not join the groups: they test them (see applyExamResultsConditions())
+        $rules = [$conditions['search_filter'] ?? null];
+        if (!self::isExamResultsOrGroup($conditions)) {
+            $rules = array_merge($rules, (array) ($conditions['filters'] ?? []));
+        }
         $hasNone = false;
         $hasGroup = !empty($conditions['group_id']);
         foreach ($rules as $rule) {
@@ -2930,19 +2935,56 @@ HOTSPOT;
     }
 
     /**
+     * Whether the rules of the grid are really joined by OR: the operator is OR and more than one rule filters
+     * something (a single rule, or "every group", is the same as AND).
+     *
+     * @param array<string, mixed> $conditions see normalizeExamResultsConditions()
+     */
+    private static function isExamResultsOrGroup(array $conditions): bool
+    {
+        if ('OR' !== strtoupper((string) ($conditions['group_operator'] ?? 'AND'))) {
+            return false;
+        }
+        $rules = 0;
+        foreach ((array) ($conditions['filters'] ?? []) as $filter) {
+            if (!$filter instanceof GridFilter) {
+                continue;
+            }
+            if ('group_id' === $filter->field && 'eq' === $filter->operator && 'group_all' === $filter->value) {
+                continue;
+            }
+            $rules++;
+        }
+
+        return $rules > 1;
+    }
+
+    /**
      * @param array<string, mixed> $conditions see normalizeExamResultsConditions()
      */
     private static function applyExamResultsConditions(DbalQueryBuilder $qb, array $conditions, string $revisedSql): void
     {
         $columns = self::getExamResultsFilterColumns($revisedSql);
-        $predicate = static function (GridFilter $filter, string $parameter) use ($qb, $columns): ?string {
+        $inOrGroup = self::isExamResultsOrGroup($conditions);
+        // A group rule of an OR group tests the groups of the user, it does not restrict the users to group members
+        $groupExists = static function (string $condition): string {
+            return 'EXISTS (SELECT 1 FROM '.Database::get_course_table(TABLE_GROUP_USER).' xgru INNER JOIN '
+                .Database::get_course_table(TABLE_GROUP).' xg ON xg.iid = xgru.group_id'
+                .' WHERE xgru.user_id = u.id AND xgru.c_id = :courseId'.('' !== $condition ? ' AND '.$condition : '').')';
+        };
+        $predicate = static function (GridFilter $filter, string $parameter, bool $orRule = false) use ($qb, $columns, $groupExists): ?string {
             if ('group_id' === $filter->field && 'eq' === $filter->operator) {
                 if ('group_all' === $filter->value) {
                     return null;
                 }
                 if ('group_none' === $filter->value) {
-                    return 'g.iid IS NULL';
+                    return $orRule ? 'NOT '.$groupExists('') : 'g.iid IS NULL';
                 }
+            }
+            if ($orRule && 'group_id' === $filter->field) {
+                $inner = GridFilterApplier::predicate($qb, $filter, ['group_id' => 'xg.iid'] + $columns, $parameter);
+
+                return null === $inner ? null : $groupExists($inner);
             }
 
             return GridFilterApplier::predicate($qb, $filter, $columns, $parameter);
@@ -2961,7 +3003,7 @@ HOTSPOT;
             if (!$filter instanceof GridFilter) {
                 continue;
             }
-            $rulePredicate = $predicate($filter, 'grid_rule_'.$index);
+            $rulePredicate = $predicate($filter, 'grid_rule_'.$index, $inOrGroup);
             if (null !== $rulePredicate) {
                 $predicates[] = $rulePredicate;
             }

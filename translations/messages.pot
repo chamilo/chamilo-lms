@@ -44690,3 +44690,12 @@ msgstr ""
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr ""
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr ""
+
+msgid "This file type is not allowed."
+msgstr ""
+
+msgid "The file is too large."
+msgstr ""

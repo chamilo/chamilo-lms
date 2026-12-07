@@ -17,6 +17,7 @@ use ExtraField;
 use ExtraFieldValue;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -656,6 +657,68 @@ final class RegistrationControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    public function testOversizedValuesAreFieldErrorsNotServerErrors(): void
+    {
+        $this->openRegistration();
+        $client = $this->anonymousClient();
+
+        $this->submit($client, $this->payload('long_1', [
+            'firstname' => str_repeat('a', 256),
+            'lastname' => str_repeat('b', 256),
+            'phone' => str_repeat('1', 65),
+            'officialCode' => str_repeat('C', 41),
+            'email' => str_repeat('a', 250).'@example.com',
+        ]));
+        $this->assertResponseStatusCodeSame(400);
+        $errors = $this->lastErrors($client);
+        foreach (['firstname', 'lastname', 'phone', 'officialCode', 'email'] as $field) {
+            $this->assertArrayHasKey($field, $errors, $field.' must be length-checked before it reaches the database.');
+        }
+        $this->assertNull($this->findUser('long_1'));
+
+        $huge = str_repeat('Aa1!', 1100);
+        $this->submit($client, $this->payload('long_2', ['pass1' => $huge, 'pass2' => $huge]));
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertArrayHasKey('pass1', $this->lastErrors($client), 'An unbounded password is a CPU attack on the hasher.');
+    }
+
+    public function testArrayValuesWhereTextIsExpectedAreRefusedCleanly(): void
+    {
+        $this->openRegistration();
+        $client = $this->anonymousClient();
+
+        foreach (['firstname', 'lastname', 'email', 'username', 'pass1', 'phone'] as $field) {
+            $this->submit($client, $this->payload('arr_'.$field, [$field => ['x']]));
+            $this->assertLessThan(500, $client->getResponse()->getStatusCode(), $field.' as an array must not 500.');
+            $this->assertNull($this->findUser('arr_'.$field));
+        }
+    }
+
+    public function testAnonymousUploadsAreRestrictedToSafeTypes(): void
+    {
+        $this->openRegistration();
+        $this->createUserExtraField('reg_doc_x', 'Doc X', 1, ExtraField::FIELD_TYPE_FILE);
+        $this->createUserExtraField('reg_img_x', 'Img X', 1, ExtraField::FIELD_TYPE_FILE_IMAGE);
+        $this->setting('registration.allow_fields_inscription', json_encode(['fields' => [], 'extra_fields' => ['reg_doc_x', 'reg_img_x']], JSON_THROW_ON_ERROR));
+        $client = $this->anonymousClient();
+
+        $html = tempnam(sys_get_temp_dir(), 'reg');
+        file_put_contents($html, '<script>alert(1)</script>');
+        $fakePng = tempnam(sys_get_temp_dir(), 'reg');
+        file_put_contents($fakePng, '<script>alert(1)</script>');
+
+        $client->request('POST', '/register-submit', $this->payload('up_bad'), [
+            'extra_reg_doc_x' => new UploadedFile($html, 'evil.html', 'text/html', null, true),
+            'extra_reg_img_x' => new UploadedFile($fakePng, 'evil.png', 'image/png', null, true),
+        ], ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json']);
+
+        $this->assertResponseStatusCodeSame(400);
+        $errors = $this->lastErrors($client);
+        $this->assertArrayHasKey('extra_reg_doc_x', $errors, 'An HTML file must not be accepted from an anonymous visitor.');
+        $this->assertArrayHasKey('extra_reg_img_x', $errors, 'A .png name is not proof of image content.');
+        $this->assertNull($this->findUser('up_bad'));
+    }
+
     private function openRegistration(): void
     {
         $this->setting('registration.allow_registration', 'true');
@@ -735,10 +798,10 @@ final class RegistrationControllerTest extends WebTestCase
         return $em->getRepository(User::class)->findOneBy(['username' => $username]);
     }
 
-    private function createUserExtraField(string $variable, string $label, int $changeable = 1): void
+    private function createUserExtraField(string $variable, string $label, int $changeable = 1, int $valueType = ExtraField::FIELD_TYPE_TEXT): void
     {
         (new ExtraField('user'))->save([
-            'value_type' => ExtraField::FIELD_TYPE_TEXT,
+            'value_type' => $valueType,
             'variable' => $variable,
             'display_text' => $label,
             'default_value' => '',

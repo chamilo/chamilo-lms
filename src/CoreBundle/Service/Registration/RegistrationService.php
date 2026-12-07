@@ -40,6 +40,20 @@ class RegistrationService
 {
     private const string FIREWALL = 'main';
 
+    /**
+     * Same ceiling as the login form (Symfony's own): hashing an unbounded password is a cheap CPU attack.
+     */
+    private const int PASSWORD_MAX_LENGTH = 4096;
+
+    /**
+     * Column sizes of the user table, and a sane cap for free text, so a long value is a field error, not a 500.
+     */
+    private const int NAME_MAX_LENGTH = 255;
+    private const int EMAIL_MAX_LENGTH = 255;
+    private const int OFFICIAL_CODE_MAX_LENGTH = 40;
+    private const int PHONE_MAX_LENGTH = 64;
+    private const int FREE_TEXT_MAX_LENGTH = 10000;
+
     public function __construct(
         private readonly RegistrationRulesProvider $rulesProvider,
         private readonly UserExtraFieldFormService $extraFieldForm,
@@ -124,16 +138,22 @@ class RegistrationService
         $lastname = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('lastname', ''));
         if ('' === $lastname) {
             $errors['lastname'] = $required;
+        } elseif (mb_strlen($lastname) > self::NAME_MAX_LENGTH) {
+            $errors['lastname'] = $this->tooLong(self::NAME_MAX_LENGTH);
         }
         if ('' === $firstname && $rules->firstnameRequired) {
             $errors['firstname'] = $required;
+        } elseif (mb_strlen($firstname) > self::NAME_MAX_LENGTH) {
+            $errors['firstname'] = $this->tooLong(self::NAME_MAX_LENGTH);
         }
 
         $email = $this->resolveEmail($request, $invitation);
         if ('' === $email && ($rules->emailRequired || $rules->loginIsEmail)) {
             $errors['email'] = $required;
         } elseif ('' !== $email) {
-            if (!api_valid_email($email)) {
+            if (mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
+                $errors['email'] = $this->tooLong(self::EMAIL_MAX_LENGTH);
+            } elseif (!api_valid_email($email)) {
                 $errors['email'] = $this->translator->trans('The email address is not complete or contains some invalid characters');
             } elseif (api_email_reached_registration_limit($email)) {
                 $errors['email'] = $this->translator->trans('This e-mail address has already been used by the maximum number of allowed accounts. Please use another.');
@@ -161,6 +181,8 @@ class RegistrationService
         $confirmation = (string) $payload->get('pass2', '');
         if ('' === $password) {
             $errors['pass1'] = $required;
+        } elseif (\strlen($password) > self::PASSWORD_MAX_LENGTH) {
+            $errors['pass1'] = $this->tooLong(self::PASSWORD_MAX_LENGTH);
         } elseif ($password !== $confirmation) {
             $errors['pass2'] = $this->translator->trans('You have typed two different passwords');
         } elseif ($rules->checkPassword && !api_check_password($password)) {
@@ -175,6 +197,15 @@ class RegistrationService
         if ($rules->phoneVisible && $rules->phoneRequired && '' === trim((string) $payload->get('phone', ''))) {
             $errors['phone'] = $required;
         }
+        if ($rules->phoneVisible && mb_strlen(trim((string) $payload->get('phone', ''))) > self::PHONE_MAX_LENGTH) {
+            $errors['phone'] = $this->tooLong(self::PHONE_MAX_LENGTH);
+        }
+        if ($rules->officialCodeVisible && mb_strlen(trim((string) $payload->get('officialCode', ''))) > self::OFFICIAL_CODE_MAX_LENGTH) {
+            $errors['officialCode'] = $this->tooLong(self::OFFICIAL_CODE_MAX_LENGTH);
+        }
+        if ($rules->addressVisible && mb_strlen((string) $payload->get('address', '')) > self::FREE_TEXT_MAX_LENGTH) {
+            $errors['address'] = $this->tooLong(self::FREE_TEXT_MAX_LENGTH);
+        }
         if ($rules->languageVisible && $rules->languageRequired && '' === trim((string) $payload->get('language', ''))) {
             $errors['language'] = $required;
         }
@@ -188,8 +219,11 @@ class RegistrationService
         }
 
         foreach ($rules->extendedProfile as $key => $isRequired) {
-            if ($isRequired && '' === trim(strip_tags((string) $payload->get($key, '')))) {
+            $text = (string) $payload->get($key, '');
+            if ($isRequired && '' === trim(strip_tags($text))) {
                 $errors[$key] = $required;
+            } elseif (mb_strlen($text) > self::FREE_TEXT_MAX_LENGTH) {
+                $errors[$key] = $this->tooLong(self::FREE_TEXT_MAX_LENGTH);
             }
         }
 
@@ -199,7 +233,7 @@ class RegistrationService
             }
         }
 
-        foreach ($this->extraFieldForm->validate($request, $extraDefinitions) as $variable => $message) {
+        foreach ($this->extraFieldForm->validate($request, $extraDefinitions, true) as $variable => $message) {
             $errors['extra_'.$variable] = $message;
         }
         foreach ($extraDefinitions as $definition) {
@@ -540,6 +574,11 @@ class RegistrationService
         }
 
         return [] === $messages ? null : implode(' ', array_unique($messages));
+    }
+
+    private function tooLong(int $max): string
+    {
+        return \sprintf($this->translator->trans('This value is too long. It should have %s characters or less.'), (string) $max);
     }
 
     private function isChecked(mixed $raw): bool

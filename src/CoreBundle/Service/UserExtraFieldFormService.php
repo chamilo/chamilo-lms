@@ -44,6 +44,10 @@ class UserExtraFieldFormService
         ExtraField::FIELD_TYPE_FILE,
     ];
 
+    private const array ANONYMOUS_DOCUMENT_EXTENSIONS = ['pdf', 'txt', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp'];
+
+    private const int ANONYMOUS_MAX_FILE_SIZE = 5 * 1024 * 1024;
+
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {}
@@ -135,15 +139,17 @@ class UserExtraFieldFormService
      * these live, but a request bypassing the SPA must not be able to store a
      * value the legacy form itself would have rejected.
      *
+     * $restrictFiles is for forms an anonymous visitor can submit (self-registration): uploads are then limited to
+     * a short allowlist of document/image types and to a size cap, as nobody vouches for the sender.
+     *
      * @param list<array<string, mixed>> $definitions
      *
      * @return array<string, string> variable => translated error message
      */
-    public function validate(Request $request, array $definitions): array
+    public function validate(Request $request, array $definitions, bool $restrictFiles = false): array
     {
         $payload = $request->request;
         $errors = [];
-        $allowedImageExtensions = ['jpg', 'jpeg', 'png', 'gif'];
         // These all submit an ARRAY at this key -- grouped selects as
         // extra_<var>[extra_<var>]=..., and SELECT_MULTIPLE/CHECKBOX/TAG as
         // repeated extra_<var>[]=... entries. InputBag::get() throws
@@ -160,12 +166,12 @@ class UserExtraFieldFormService
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_FILE_IMAGE === $field['valueType']) {
+            if (\in_array($field['valueType'], self::FILE_VALUE_TYPES, true)) {
                 $uploadedFile = $request->files->get($key);
                 if ($uploadedFile instanceof UploadedFile) {
-                    $extension = strtolower((string) $uploadedFile->getClientOriginalExtension());
-                    if (!\in_array($extension, $allowedImageExtensions, true)) {
-                        $errors[$field['variable']] = $this->translator->trans('Only PNG, JPG or GIF images allowed').' ('.implode(',', $allowedImageExtensions).')';
+                    $error = $this->validateUploadedFile($uploadedFile, ExtraField::FIELD_TYPE_FILE_IMAGE === $field['valueType'], $restrictFiles);
+                    if (null !== $error) {
+                        $errors[$field['variable']] = $error;
                     }
                 }
 
@@ -299,6 +305,33 @@ class UserExtraFieldFormService
         }
 
         return ['extra' => $extra, 'files' => $extraFiles];
+    }
+
+    private function validateUploadedFile(UploadedFile $file, bool $imageOnly, bool $restrict): ?string
+    {
+        if (!$file->isValid()) {
+            return $this->translator->trans('The file is too large.');
+        }
+
+        $imageExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+        $extension = strtolower($file->getClientOriginalExtension());
+
+        if ($imageOnly) {
+            // The extension is client-supplied: the content must really be one of the allowed image formats too.
+            if (!\in_array($extension, $imageExtensions, true)
+                || !\in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif'], true)
+            ) {
+                return $this->translator->trans('Only PNG, JPG or GIF images allowed').' ('.implode(',', $imageExtensions).')';
+            }
+        } elseif ($restrict && !\in_array($extension, [...$imageExtensions, ...self::ANONYMOUS_DOCUMENT_EXTENSIONS], true)) {
+            return $this->translator->trans('This file type is not allowed.');
+        }
+
+        if ($restrict && (int) $file->getSize() > self::ANONYMOUS_MAX_FILE_SIZE) {
+            return $this->translator->trans('The file is too large.');
+        }
+
+        return null;
     }
 
     public static function sanitizePlainText(string $value): string

@@ -77,14 +77,14 @@ final class RegistrationController extends AbstractController
             $extraFields[] = $definition;
         }
 
-        $legalTerms = $this->registration->getLegalTerms();
+        $legalTerms = $this->purifyLegalTerms($this->registration->getLegalTerms());
         $mode = (string) api_get_setting('allow_registration');
 
         return $this->json([
             'canCreateIntroPage' => $canCreateIntroPage,
             'mode' => $mode,
             'approvalNotice' => 'approval' === $mode ? $this->translator->trans('Your account has to be approved') : null,
-            'introHtml' => $this->introPage->findContent(),
+            'introHtml' => $this->purifyHtml($this->introPage->findContent()),
             'hideHeaders' => $request->query->has('hide_headers'),
             'westernNameOrder' => $rules->westernNameOrder,
             'loginIsEmail' => $rules->loginIsEmail,
@@ -118,7 +118,7 @@ final class RegistrationController extends AbstractController
     public function submit(Request $request): JsonResponse
     {
         // Per client IP (Request::getClientIp() honours TRUSTED_PROXIES). Checked before any work is done.
-        $clientKey = $request->getClientIp() ?? 'unknown';
+        $clientKey = $this->limiterKey($request->getClientIp());
         $attempt = $this->registrationAttemptLimiter->create($clientKey)->consume();
         if (!$attempt->isAccepted()) {
             return $this->tooManyRegistrations($attempt);
@@ -170,6 +170,51 @@ final class RegistrationController extends AbstractController
         }
 
         return $this->json(['editorUrl' => $this->introPage->createOrGetEditorUrl($user)]);
+    }
+
+    /**
+     * An IPv6 visitor controls a whole /64 (or more): keying the budget on the full address would let one rotate
+     * through it at will, so the budget is shared by the /64.
+     */
+    private function limiterKey(?string $ip): string
+    {
+        if (null === $ip) {
+            return 'unknown';
+        }
+
+        $packed = inet_pton($ip);
+        if (false === $packed || 16 !== \strlen($packed)) {
+            return $ip;
+        }
+
+        return bin2hex(substr($packed, 0, 8)).'/64';
+    }
+
+    /**
+     * The page and the terms are authored by administrators, but they are shown to every anonymous visitor and
+     * injected as HTML: purify them on the way out rather than rely on how they were saved.
+     */
+    private function purifyHtml(?string $html): ?string
+    {
+        return null === $html ? null : Security::remove_XSS($html);
+    }
+
+    /**
+     * @param array<string, mixed>|null $legal
+     *
+     * @return array<string, mixed>|null
+     */
+    private function purifyLegalTerms(?array $legal): ?array
+    {
+        if (null === $legal) {
+            return null;
+        }
+
+        foreach ($legal['sections'] as $i => $section) {
+            $legal['sections'][$i]['content'] = (string) $this->purifyHtml((string) $section['content']);
+        }
+
+        return $legal;
     }
 
     private function tooManyRegistrations(RateLimit $limit): JsonResponse

@@ -48,7 +48,7 @@
     >
       <h1 class="mb-4 text-2xl font-semibold">{{ t("Registration") }}</h1>
 
-      <!-- eslint-disable-next-line vue/no-v-html -- administrator-authored page, purified when saved -->
+      <!-- eslint-disable-next-line vue/no-v-html -- administrator-authored page, purified by the data endpoint -->
       <div
         v-if="data.introHtml"
         class="mb-6"
@@ -371,15 +371,13 @@
         >
           <h2 class="mb-2 font-semibold">{{ t("Terms and Conditions") }}</h2>
           <div class="mb-2 max-h-60 overflow-y-auto text-sm">
-            <!-- eslint-disable-next-line vue/no-v-html -- legal text is administrator-authored and purified when saved -->
-            <div v-html="data.legal.legalInfo" />
             <div
               v-for="section in data.legal.sections"
               :key="section.title"
               class="mt-3"
             >
               <h3 class="font-semibold">{{ section.title }}</h3>
-              <!-- eslint-disable-next-line vue/no-v-html -- idem -->
+              <!-- eslint-disable-next-line vue/no-v-html -- administrator-authored, purified by the data endpoint -->
               <div v-html="section.content" />
             </div>
           </div>

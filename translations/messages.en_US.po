@@ -44698,3 +44698,12 @@ msgstr "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again.
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Too many registration attempts from your network. Please try again later."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "This value is too long. It should have %s characters or less."
+
+msgid "This file type is not allowed."
+msgstr "This file type is not allowed."
+
+msgid "The file is too large."
+msgstr "The file is too large."

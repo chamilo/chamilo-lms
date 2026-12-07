@@ -57,32 +57,12 @@ if (api_is_western_name_order(PERSON_NAME_DATA_EXPORT)) {
 $header[] = get_lang('E-mail');
 
 if (!empty($admins_list)) {
+    echo MySpace::renderAdministratorRows($admins_list, api_is_western_name_order());
     foreach ($admins_list as $admins) {
         $user_id = $admins["user_id"];
         $lastname = $admins["lastname"];
         $firstname = $admins["firstname"];
         $email = $admins["email"];
-
-        if (0 == $i % 2) {
-            $css_class = "row_odd";
-            if (0 == $i % 20 && 0 != $i) {
-                if (api_is_western_name_order()) {
-                    echo '<tr><th>'.get_lang('First name').'</th><th>'.get_lang('Last name').'</th><th>'.get_lang('E-mail').'</th></tr>';
-                } else {
-                    echo '<tr><th>'.get_lang('Last name').'</th><th>'.get_lang('First name').'</th><th>'.get_lang('E-mail').'</th></tr>';
-                }
-            }
-        } else {
-            $css_class = "row_even";
-        }
-
-        $i++;
-
-        if (api_is_western_name_order()) {
-            echo "<tr class=".$css_class."><td>$firstname</td><td>$lastname</td><td><a href='mailto:".$email."'>$email</a></td></tr>";
-        } else {
-            echo "<tr class=".$css_class."><td>$lastname</td><td>$firstname</td><td><a href='mailto:".$email."'>$email</a></td></tr>";
-        }
 
         if (api_is_western_name_order(PERSON_NAME_DATA_EXPORT)) {
             $data[$user_id]["firstname"] = $firstname;

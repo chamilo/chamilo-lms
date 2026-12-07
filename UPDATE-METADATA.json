@@ -13,6 +13,8 @@
         "public/main/admin/add_users_to_usergroup.php",
         "public/main/admin/course_list.php",
         "public/main/admin/course_list_admin.php",
+        "public/main/admin/ldap_synchro.php",
+        "public/main/admin/ldap_users_synchro.php",
         "public/main/admin/list_icons.php",
         "public/main/admin/sub_language.class.php",
         "public/main/admin/update_last_login.php",

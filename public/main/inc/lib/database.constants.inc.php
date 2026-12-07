@@ -30,7 +30,6 @@ define('TABLE_MAIN_SESSION', 'session');
 define('TABLE_MAIN_SESSION_CATEGORY', 'session_category');
 define('TABLE_MAIN_SESSION_COURSE', 'session_rel_course');
 define('TABLE_MAIN_SESSION_USER', 'session_rel_user');
-define('TABLE_MAIN_SESSION_CLASS', 'session_rel_class');
 define('TABLE_MAIN_SESSION_COURSE_USER', 'session_rel_course_rel_user');
 define('TABLE_MAIN_TEMPLATES', 'templates');
 define('TABLE_MAIN_SYSTEM_TEMPLATE', 'system_template');

@@ -28,6 +28,7 @@ use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridOrder;
+use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -1438,34 +1439,7 @@ class SessionManager
         array $orderColumns,
         string $fallbackOrder
     ): void {
-        self::assertStructuredGridOptions($options);
-
-        $searchFilter = $options['search_filter'] ?? null;
-        if ($searchFilter instanceof GridFilter) {
-            GridFilterApplier::apply($qb, $searchFilter, $filterColumns, 'grid_search');
-        }
-        $groupOperator = 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
-        $predicates = [];
-        foreach (array_values((array) ($options['filters'] ?? [])) as $index => $filter) {
-            $predicate = GridFilterApplier::predicate($qb, $filter, $filterColumns, 'grid_rule_'.$index);
-            if (null !== $predicate) {
-                $predicates[] = $predicate;
-            }
-        }
-        if ([] !== $predicates) {
-            $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
-        }
-
-        if (\is_array($options['order'] ?? null)) {
-            $column = (string) ($options['order'][0] ?? '');
-            $direction = 'DESC' === strtoupper((string) ($options['order'][1] ?? '')) ? 'DESC' : 'ASC';
-            (new GridOrder(isset($orderColumns[$column]) ? $column : $fallbackOrder, $direction, $orderColumns))->apply($qb);
-        }
-
-        if (\is_array($options['limit'] ?? null)) {
-            $qb->setFirstResult(max(0, (int) ($options['limit'][0] ?? 0)))
-                ->setMaxResults(max(0, (int) ($options['limit'][1] ?? 0)));
-        }
+        GridReportOptionsApplier::apply($qb, $options, $filterColumns, $orderColumns, $fallbackOrder);
     }
 
     /**

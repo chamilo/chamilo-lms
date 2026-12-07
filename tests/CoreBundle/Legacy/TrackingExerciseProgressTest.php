@@ -24,6 +24,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Tracking;
 
+use const SORT_NUMERIC;
+
 /**
  * Tracking::get_exercise_progress(), the data of the exercise progress grid (model.ajax.php get_exercise_progress).
  *

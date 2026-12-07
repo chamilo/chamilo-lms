@@ -121,7 +121,7 @@ final class XapianSearchService
             }
 
             $rawData = $document->get_data();
-            $data = '' !== $rawData ? @unserialize($rawData) : null;
+            $data = '' !== $rawData ? @unserialize($rawData, ['allowed_classes' => false]) : null;
 
             $results[] = [
                 'doc_id' => $m->get_docid(),

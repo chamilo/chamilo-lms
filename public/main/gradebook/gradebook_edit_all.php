@@ -85,12 +85,12 @@ $table_evaluated[LINK_SURVEY] = [
     get_lang('Survey'),
 ];
 
-$submitted = isset($_POST['submitted']) ? $_POST['submitted'] : '';
-if (1 == $submitted) {
-    Display::addFlash(Display::return_message(get_lang('Weights updated successfully')));
-    if (isset($_POST['evaluation'])) {
-        $eval_log = new Evaluation();
+if (isset($_POST['submitted']) || isset($_POST['link']) || isset($_POST['evaluation'])) {
+    // The weights form is a hand-built one: it carries the session token, checked before anything is written.
+    if (!GradebookUtils::saveSubmittedWeights($my_selectcat, $_POST)) {
+        api_not_allowed(true);
     }
+    Display::addFlash(Display::return_message(get_lang('Weights updated successfully')));
 }
 
 $output = '';
@@ -117,17 +117,6 @@ foreach ($links as &$row) {
 
     $row['resource_name'] = $resource_name;
 
-    // Update only if value changed
-    if (isset($_POST['link'][$row['id']])) {
-        $new_weight = trim($_POST['link'][$row['id']]);
-        GradebookUtils::updateLinkWeight(
-            $row['id'],
-            $resource_name,
-            $new_weight
-        );
-        $item_weight = $new_weight;
-    }
-
     $output .= '<tr><td>'.GradebookUtils::build_type_icon_tag($row['type']).'</td>
                <td> '.$resource_name.' '.
         Display::label(
@@ -148,16 +137,6 @@ foreach ($links as &$row) {
 $evaluations = GradebookUtils::getEvaluationRowsOfCategory($my_selectcat);
 foreach ($evaluations as $evaluationRow) {
     $item_weight = $evaluationRow['weight'];
-    // update only if value changed
-    if (isset($_POST['evaluation'][$evaluationRow['id']])) {
-        $new_weight = trim($_POST['evaluation'][$evaluationRow['id']]);
-        GradebookUtils::updateEvaluationWeight(
-            $evaluationRow['id'],
-            $new_weight
-        );
-        $item_weight = $new_weight;
-    }
-
     $output .= '<tr>
                 <td>'.GradebookUtils::build_type_icon_tag('evalnotempty').'</td>
                 <td>'.$evaluationRow['title'].' '.Display::label(get_lang('Score')).'</td>';
@@ -175,6 +154,7 @@ foreach ($evaluations as $evaluationRow) {
 $currentUrl = api_get_self().'?'.api_get_cidreq().'&selectcat='.$my_selectcat;
 
 $form = new FormValidator('auto_weight', 'post', $currentUrl);
+$form->protect();
 $form->addHeader(get_lang('Automatic weight'));
 $form->addLabel(
     null,
@@ -293,6 +273,7 @@ echo Display::return_message($warning_message, 'warning', false);
         </tr>
         <?php echo $output; ?>
     </table>
+    <input type="hidden" name="sec_token" value="<?php echo Security::get_existing_token(); ?>"/>
     <input type="hidden" name="submitted" value="1"/>
     <br/>
     <button class="btn btn--primary" type="submit" name="name"

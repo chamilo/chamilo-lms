@@ -211,6 +211,49 @@ class GradebookUtils
     }
 
     /**
+     * Saves the weights posted by the "Weight in report" form of gradebook_edit_all.php: only the links and the
+     * evaluations of the given category are touched, whatever ids the request carries. The form is a hand-built one
+     * (legacy page, no route for CsrfProtectionListener): nothing is written unless the POST carries the session token.
+     *
+     * @param array $post The posted values: "link" and "evaluation", weights by id
+     *
+     * @return bool false when the token is missing or wrong (nothing was written)
+     */
+    public static function saveSubmittedWeights(int $categoryId, array $post): bool
+    {
+        if (!Security::check_token('post')) {
+            return false;
+        }
+
+        $postedLinks = isset($post['link']) && is_array($post['link']) ? $post['link'] : [];
+        $postedEvaluations = isset($post['evaluation']) && is_array($post['evaluation']) ? $post['evaluation'] : [];
+
+        $linkIds = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.id')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.category) = :categoryId')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        foreach ($linkIds as $linkId) {
+            $linkId = (int) $linkId;
+            if (isset($postedLinks[$linkId]) && is_scalar($postedLinks[$linkId])) {
+                self::updateLinkWeight($linkId, self::getLinkResourceName($linkId), trim((string) $postedLinks[$linkId]));
+            }
+        }
+
+        foreach (self::getEvaluationRowsOfCategory($categoryId) as $evaluation) {
+            $evaluationId = (int) $evaluation['id'];
+            if (isset($postedEvaluations[$evaluationId]) && is_scalar($postedEvaluations[$evaluationId])) {
+                self::updateEvaluationWeight($evaluationId, api_float_val(trim((string) $postedEvaluations[$evaluationId])));
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Sets the weight kept in an attendance sheet when its gradebook link is edited (gradebook_edit_link.php).
      */
     public static function setAttendanceWeight(int $attendanceId, float $weight): void

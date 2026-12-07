@@ -25,6 +25,7 @@
     "hotPotatoesArchiveImport.feature",
     "hotPotatoesAttemptTracking.feature",
     "learnerReport.feature",
+    "pendingAssignments.feature",
     "recycleBinLearningPathSmoke.feature",
     "relativeSessionAnnouncement.feature",
     "sessionManagement.feature",

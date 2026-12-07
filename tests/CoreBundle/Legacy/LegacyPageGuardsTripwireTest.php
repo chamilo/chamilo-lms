@@ -110,7 +110,9 @@ final class LegacyPageGuardsTripwireTest extends TestCase
     public function testTheStatisticsAjaxScopesTheSessionsByDateChartsToTheCurrentUrl(): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/statistics.ajax.php');
-        $this->assertStringContainsString('SELECT session_id FROM \'.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION)', $source);
+        // The URL scope itself lives in Statistics::getSessionsByDisplayDates() (W5ReportQueriesTest runs it).
+        $this->assertStringContainsString('Statistics::getSessionsByDisplayDates(', $source);
+        $this->assertStringContainsString('api_is_multiple_url_enabled() ? (int) api_get_current_access_url_id() : null', $source);
     }
 
     public function testTheLearningPathSearchLinksEncodeTheEchoedQuery(): void

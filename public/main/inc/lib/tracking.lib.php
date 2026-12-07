@@ -14,6 +14,9 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CLpItemView;
+use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CTool;
@@ -8522,4 +8525,117 @@ class Tracking
         return array_values(array_unique($userIdList));
     }
 
+    /**
+     * The learning paths listed by the "current courses" report of a course: the ones published in the base course
+     * (or in the session), and, when there are none, the ones that have tracking views of the context.
+     *
+     * @return array<int, array{iid: int, title: string}>
+     */
+    public static function getReportLearningPaths(int $courseId, int $sessionId = 0): array
+    {
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select('lp.iid AS iid', 'lp.title AS title')
+            ->from(CLp::class, 'lp')
+            ->where(
+                'EXISTS (SELECT 1 FROM '.ResourceLink::class.' rl WHERE rl.resourceNode = lp.resourceNode'
+                .' AND rl.deletedAt IS NULL AND IDENTITY(rl.course) = :courseId AND '
+                .(0 === $sessionId ? 'rl.session IS NULL' : 'IDENTITY(rl.session) = :sessionId').')'
+            )
+            ->orderBy('lp.iid')
+            ->setParameter('courseId', $courseId);
+        if (0 !== $sessionId) {
+            $qb->setParameter('sessionId', $sessionId);
+        }
+        $rows = $qb->getQuery()->getArrayResult();
+        if ([] !== $rows) {
+            return $rows;
+        }
+
+        return $em->createQueryBuilder()
+            ->select('DISTINCT lp.iid AS iid', 'lp.title AS title')
+            ->from(CLpView::class, 'v')
+            ->innerJoin('v.lp', 'lp')
+            ->where('IDENTITY(v.course) = :courseId')
+            ->andWhere('(IDENTITY(v.session) = :sessionId OR v.session IS NULL)')
+            ->orderBy('lp.iid')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Per (learning path, user): the best progress of the views and the time spent in all their items.
+     *
+     * @param int[] $lpIds
+     * @param int[] $userIds
+     *
+     * @return array<int, array{lp_id: int, user_id: int, progress: int, total_time: int}>
+     */
+    public static function getReportLearningPathUserStats(int $courseId, int $sessionId, array $lpIds, array $userIds): array
+    {
+        if ([] === $lpIds || [] === $userIds) {
+            return [];
+        }
+
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'IDENTITY(v.lp) AS lp_id',
+                'IDENTITY(v.user) AS user_id',
+                'COALESCE(MAX(v.progress), 0) AS progress',
+                'COALESCE(SUM(iv.totalTime), 0) AS total_time'
+            )
+            ->from(CLpView::class, 'v')
+            ->leftJoin(CLpItemView::class, 'iv', 'WITH', 'iv.view = v')
+            ->where('IDENTITY(v.course) = :courseId')
+            ->andWhere('(IDENTITY(v.session) = :sessionId OR v.session IS NULL)')
+            ->andWhere('IDENTITY(v.lp) IN (:lpIds)')
+            ->andWhere('IDENTITY(v.user) IN (:userIds)')
+            ->groupBy('v.lp')
+            ->addGroupBy('v.user')
+            ->orderBy('v.lp')
+            ->addOrderBy('v.user')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('lpIds', array_map('intval', $lpIds))
+            ->setParameter('userIds', array_map('intval', $userIds))
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => [
+                'lp_id' => (int) $row['lp_id'],
+                'user_id' => (int) $row['user_id'],
+                'progress' => (int) $row['progress'],
+                'total_time' => (int) $row['total_time'],
+            ],
+            $rows
+        );
+    }
+
+    /**
+     * How many items of each type a learning path has.
+     *
+     * @return array<string, int>
+     */
+    public static function getLearningPathItemTypeCounts(int $lpId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('i.itemType AS item_type', 'COUNT(i.iid) AS nb')
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->groupBy('i.itemType')
+            ->orderBy('i.itemType')
+            ->setParameter('lpId', $lpId)
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(string) $row['item_type']] = (int) $row['nb'];
+        }
+
+        return $counts;
+    }
 }

@@ -385,28 +385,22 @@ class Login
      */
     public static function get_user_accounts_by_username($username)
     {
-        if (strpos($username, '@')) {
-            $username = api_strtolower($username);
-            $email = true;
-        } else {
-            $username = api_strtolower($username);
-            $email = false;
-        }
+        $username = api_strtolower($username);
+        $field = strpos($username, '@') ? 'u.email' : 'u.username';
 
-        if ($email) {
-            $condition = "LOWER(email) = '".Database::escape_string($username)."' ";
-        } else {
-            $condition = "LOWER(username) = '".Database::escape_string($username)."'";
-        }
-
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-
-        $query = "SELECT id FROM $tbl_user WHERE ( $condition AND active = 1) ";
-        $result = Database::query($query);
-        $num_rows = Database::num_rows($result);
-        if ($result && $num_rows > 0) {
-            $userInfo = Database::fetch_assoc($result);
-            $user = api_get_user_entity($userInfo['id']);
+        $userId = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id')
+            ->from(User::class, 'u')
+            ->where('LOWER('.$field.') = :login')
+            ->andWhere('u.active = :active')
+            ->setParameter('login', $username)
+            ->setParameter('active', User::ACTIVE)
+            ->orderBy('u.id')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+        if (null !== $userId) {
+            $user = api_get_user_entity($userId['id']);
 
             return [
                 'id' => $user->getId(),

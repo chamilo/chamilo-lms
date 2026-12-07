@@ -68,6 +68,37 @@ class RegistrationService
     ) {}
 
     /**
+     * The key under which a visitor's CAPTCHA mistakes are counted: his network (the /64 for IPv6), never a
+     * username, since the form's whole point is that there is no account yet.
+     */
+    public static function clientKey(?string $ip): string
+    {
+        if (null === $ip) {
+            return 'unknown';
+        }
+
+        $packed = inet_pton($ip);
+        if (false === $packed || 16 !== \strlen($packed)) {
+            return $ip;
+        }
+
+        return bin2hex(substr($packed, 0, 8)).'/64';
+    }
+
+    /**
+     * Seconds left on the block a visitor earned by mistyping the CAPTCHA too often (0: not blocked).
+     * Same settings as the login form: captcha_number_mistakes_to_block_account / captcha_time_to_block.
+     */
+    public function captchaBlockedSeconds(Request $request): int
+    {
+        if (!$this->isCaptchaBlockingConfigured()) {
+            return 0;
+        }
+
+        return $this->captchaManager->getRemainingBlockedSeconds($this->captchaStateKey($request));
+    }
+
+    /**
      * Terms shown on the form (workflows.load_term_conditions_section === 'login' only).
      *
      * @return array{acceptType: string, legalInfo: string, sections: list<array{title: string, content: string}>, hideAccept: bool}|null
@@ -254,6 +285,9 @@ class RegistrationService
             if ('' === trim((string) $payload->get('captcha', ''))) {
                 $errors['captcha'] = $this->translator->trans('Enter the characters you see on the image');
             } elseif (!$this->captchaManager->validateCaptcha($request, (string) $payload->get('captcha'))) {
+                if ($this->isCaptchaBlockingConfigured()) {
+                    $this->captchaManager->registerCaptchaMistake($this->captchaStateKey($request));
+                }
                 $errors['captcha'] = $this->translator->trans('The text you entered doesn\'t match the picture.');
             }
         }
@@ -339,6 +373,10 @@ class RegistrationService
         $user = $this->userRepository->find($userId);
         if (!$user instanceof User) {
             return ['status' => 'error', 'error' => $this->translator->trans('Error')];
+        }
+
+        if ($this->captchaManager->isEnabled()) {
+            $this->captchaManager->resetCaptchaState($this->captchaStateKey($request));
         }
 
         $this->completeProfile($user, $rules, $request);
@@ -574,6 +612,21 @@ class RegistrationService
         }
 
         return [] === $messages ? null : implode(' ', array_unique($messages));
+    }
+
+    /**
+     * Blocking is opt-in, as on the login form: an administrator who left "captcha_number_mistakes_to_block_account"
+     * empty has not asked for it (the manager itself would otherwise treat that as "block on the first mistake").
+     */
+    private function isCaptchaBlockingConfigured(): bool
+    {
+        return $this->captchaManager->isEnabled()
+            && (int) api_get_setting('security.captcha_number_mistakes_to_block_account') > 0;
+    }
+
+    private function captchaStateKey(Request $request): string
+    {
+        return 'registration:'.self::clientKey($request->getClientIp());
     }
 
     private function tooLong(int $max): string

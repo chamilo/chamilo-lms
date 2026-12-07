@@ -8,8 +8,10 @@ namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Page;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationTokenService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -40,6 +42,7 @@ final class RegistrationControllerTest extends WebTestCase
         // The registration rate limiters keep their state in cache.rate_limiter: start every test with a full budget.
         self::bootKernel();
         self::getContainer()->get('cache.rate_limiter')->clear();
+        self::getContainer()->get(LoginCaptchaManager::class)->resetCaptchaState('registration:127.0.0.1');
         self::ensureKernelShutdown();
     }
 
@@ -717,6 +720,60 @@ final class RegistrationControllerTest extends WebTestCase
         $this->assertArrayHasKey('extra_reg_doc_x', $errors, 'An HTML file must not be accepted from an anonymous visitor.');
         $this->assertArrayHasKey('extra_reg_img_x', $errors, 'A .png name is not proof of image content.');
         $this->assertNull($this->findUser('up_bad'));
+    }
+
+    public function testRepeatedCaptchaMistakesBlockTheNetwork(): void
+    {
+        $this->openRegistration();
+        $this->setting('security.allow_captcha', 'true');
+        $this->setting('security.captcha_number_mistakes_to_block_account', '2');
+        $this->setting('security.captcha_time_to_block', '5');
+        $client = $this->anonymousClient();
+
+        for ($i = 1; $i <= 2; ++$i) {
+            $client->request('GET', '/login/captcha/image');
+            $this->submit($client, $this->payload('capblock_'.$i, ['captcha' => 'WRONG']));
+            $this->assertResponseStatusCodeSame(400);
+        }
+
+        // Even the right code is now refused: the network is blocked, whatever it submits.
+        $client->request('GET', '/login/captcha/image');
+        $code = (string) $client->getRequest()->getSession()->get('login_captcha.code');
+        $this->submit($client, $this->payload('capblock_3', ['captcha' => $code]));
+        $this->assertResponseStatusCodeSame(429);
+        $this->assertGreaterThan(0, (int) $client->getResponse()->headers->get('Retry-After'));
+        $this->assertNull($this->findUser('capblock_3'));
+
+        $this->setting('security.allow_captcha', 'false');
+        $this->setting('security.captcha_number_mistakes_to_block_account', '');
+    }
+
+    public function testDirectSessionLinkOnlyEnrolsInPubliclyListedSessions(): void
+    {
+        $this->openRegistration();
+        $this->setting('session.allow_redirect_to_session_after_inscription_about', 'true');
+
+        // Reachable by id, but with no course it is not part of the public catalogue.
+        $private = $this->createSession('Unlisted '.bin2hex(random_bytes(3)));
+        $client = $this->anonymousClient();
+        $this->getJson($client, '/register-data?s='.$private->getId());
+        $this->submit($client, $this->payload('sess_private'));
+        $this->assertResponseIsSuccessful();
+
+        $user = $this->findUser('sess_private');
+        $enrolled = $this->getEntityManager()->getRepository(SessionRelUser::class)->findBy(['user' => $user]);
+        $this->assertSame([], $enrolled, 'A guessed session id must not enrol a new account.');
+
+        // The same link to a session the catalogue lists does enrol.
+        $listed = $this->createSession('Listed '.bin2hex(random_bytes(3)));
+        $listed->setNbrCourses(1);
+        $this->getEntityManager()->flush();
+        $client = $this->anonymousClient();
+        $this->getJson($client, '/register-data?s='.$listed->getId());
+        $this->submit($client, $this->payload('sess_listed'));
+        $this->assertResponseIsSuccessful();
+        $enrolled = $this->getEntityManager()->getRepository(SessionRelUser::class)->findBy(['user' => $this->findUser('sess_listed')]);
+        $this->assertCount(1, $enrolled);
     }
 
     private function openRegistration(): void

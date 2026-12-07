@@ -6,9 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Registration;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
+use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use ChamiloSession as Session;
 use CourseManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Exercise;
+use ExtraFieldValue;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -31,13 +35,20 @@ class RegistrationRedirectService
         'only_one_course_session_redirect',
     ];
 
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+    ) {}
+
     /**
      * Direct links for an anonymous visitor: ?c=<course>&e=<exercise> and ?s=<session>&cr=<course>.
      */
     public function rememberDirectLinks(Request $request): void
     {
         $sessionRedirect = $request->query->getInt('s');
-        if ($sessionRedirect > 0 && 'true' === api_get_setting('session.allow_redirect_to_session_after_inscription_about')) {
+        if ($sessionRedirect > 0
+            && 'true' === api_get_setting('session.allow_redirect_to_session_after_inscription_about')
+            && $this->isPubliclyListedSession($sessionRedirect)
+        ) {
             Session::write('session_redirect', $sessionRedirect);
             // "cr" is the directory code of the only course to open, not a numeric id.
             $onlyOneCourse = (string) $request->query->get('cr', '');
@@ -102,7 +113,8 @@ class RegistrationRedirectService
     public function subscribeToRememberedTargets(int $userId): void
     {
         $sessionId = (int) Session::read('session_redirect');
-        if ($sessionId > 0 && !Session::read('SessionIsPremium')) {
+        // Checked again here: the value lives in the session between the link and the submission.
+        if ($sessionId > 0 && !Session::read('SessionIsPremium') && $this->isPubliclyListedSession($sessionId)) {
             if (!empty(api_get_session_info($sessionId))) {
                 SessionManager::subscribeUsersToSession($sessionId, [$userId], SESSION_VISIBLE_READ_ONLY, false);
             }
@@ -222,6 +234,34 @@ class RegistrationRedirectService
         }
 
         return api_get_path(WEB_CODE_PATH).'session/index.php?session_id='.$sessionId;
+    }
+
+    /**
+     * A direct link may only enrol a new account in a session the public catalogue lists: one of the current
+     * access URL, with courses, and not hidden from the catalogue. Any other session id is ignored, so a visitor
+     * cannot enrol himself in a private session by guessing its number.
+     */
+    private function isPubliclyListedSession(int $sessionId): bool
+    {
+        $count = (int) $this->em->createQueryBuilder()
+            ->select('COUNT(s.id)')
+            ->from(SessionEntity::class, 's')
+            ->innerJoin(AccessUrlRelSession::class, 'rel', 'ON', 'rel.session = s')
+            ->where('s.id = :id')
+            ->andWhere('rel.url = :url')
+            ->andWhere('s.nbrCourses > 0')
+            ->setParameter('id', $sessionId)
+            ->setParameter('url', api_get_current_access_url_id())
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+        if ($count < 1) {
+            return false;
+        }
+
+        $hidden = (new ExtraFieldValue('session'))->get_values_by_handler_and_field_variable($sessionId, 'hide_from_catalog');
+
+        return !(\is_array($hidden) && 1 === (int) ($hidden['value'] ?? 0));
     }
 
     private function isOpenCourse(int $courseId): bool

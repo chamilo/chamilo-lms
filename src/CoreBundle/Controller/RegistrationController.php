@@ -118,10 +118,20 @@ final class RegistrationController extends AbstractController
     public function submit(Request $request): JsonResponse
     {
         // Per client IP (Request::getClientIp() honours TRUSTED_PROXIES). Checked before any work is done.
-        $clientKey = $this->limiterKey($request->getClientIp());
+        $clientKey = RegistrationService::clientKey($request->getClientIp());
         $attempt = $this->registrationAttemptLimiter->create($clientKey)->consume();
         if (!$attempt->isAccepted()) {
             return $this->tooManyRegistrations($attempt);
+        }
+
+        // Too many mistyped CAPTCHAs from this network: refuse before the form is even evaluated.
+        $blockedFor = $this->registration->captchaBlockedSeconds($request);
+        if ($blockedFor > 0) {
+            return $this->json(
+                ['error' => $this->translator->trans('Too many registration attempts from your network. Please try again later.')],
+                Response::HTTP_TOO_MANY_REQUESTS,
+                ['Retry-After' => (string) $blockedFor]
+            );
         }
 
         $invitation = $this->invitationGate->resolveFromRequest($request);
@@ -170,24 +180,6 @@ final class RegistrationController extends AbstractController
         }
 
         return $this->json(['editorUrl' => $this->introPage->createOrGetEditorUrl($user)]);
-    }
-
-    /**
-     * An IPv6 visitor controls a whole /64 (or more): keying the budget on the full address would let one rotate
-     * through it at will, so the budget is shared by the /64.
-     */
-    private function limiterKey(?string $ip): string
-    {
-        if (null === $ip) {
-            return 'unknown';
-        }
-
-        $packed = inet_pton($ip);
-        if (false === $packed || 16 !== \strlen($packed)) {
-            return $ip;
-        }
-
-        return bin2hex(substr($packed, 0, 8)).'/64';
     }
 
     /**

@@ -121,6 +121,33 @@ class PENSPlugin extends Plugin
         $connection->update($table, $metadata + ['updated_at' => $now], ['package_id' => $packageId]);
     }
 
+    /**
+     * Packages received so far, newest first.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function listPackages(): array
+    {
+        return Database::getConnection()->createQueryBuilder()
+            ->select(
+                'id',
+                'pens_version',
+                'package_type',
+                'package_type_version',
+                'package_format',
+                'package_id',
+                'client',
+                'vendor_data',
+                'package_name',
+                'created_at',
+                'updated_at'
+            )
+            ->from(Database::get_main_table(self::TABLE_PENS))
+            ->orderBy('id', 'DESC')
+            ->executeQuery()
+            ->fetchAllAssociative();
+    }
+
     private function uninstallDatabase(): void
     {
         $pensTable = Database::get_main_table(self::TABLE_PENS);

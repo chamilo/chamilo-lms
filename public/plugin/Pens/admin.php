@@ -27,22 +27,7 @@ echo htmlspecialchars($plugin->get_lang('PensAdminIntro'), ENT_QUOTES, 'UTF-8');
 echo '</p>';
 echo '</div>';
 
-$sql = "SELECT
-            id,
-            pens_version,
-            package_type,
-            package_type_version,
-            package_format,
-            package_id,
-            client,
-            vendor_data,
-            package_name,
-            created_at,
-            updated_at
-        FROM $table
-        ORDER BY id DESC";
-
-$result = Database::query($sql);
+$packages = PENSPlugin::listPackages();
 
 echo '<div class="mb-4 flex flex-wrap gap-3">';
 echo Display::url(
@@ -68,14 +53,14 @@ echo '</tr>';
 echo '</thead>';
 echo '<tbody>';
 
-if (0 === Database::num_rows($result)) {
+if (empty($packages)) {
     echo '<tr>';
     echo '<td colspan="8" class="p-6 text-center text-gray-500">';
     echo htmlspecialchars($plugin->get_lang('PensNoPackages'), ENT_QUOTES, 'UTF-8');
     echo '</td>';
     echo '</tr>';
 } else {
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($packages as $row) {
         $id = (int) $row['id'];
         $packageId = htmlspecialchars((string) $row['package_id'], ENT_QUOTES, 'UTF-8');
         $client = htmlspecialchars((string) $row['client'], ENT_QUOTES, 'UTF-8');

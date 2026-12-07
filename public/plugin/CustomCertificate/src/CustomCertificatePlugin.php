@@ -417,6 +417,31 @@ class CustomCertificatePlugin extends Plugin
     }
 
     /**
+     * Forgets an image of a certificate: the file is deleted when no other certificate row uses it, then the
+     * column is emptied.
+     *
+     * @param string $field one of the image columns of the certificate form (quoted anyway)
+     */
+    public static function releaseCertificateImage(int $certificateId, string $imagePath, string $field): void
+    {
+        $connection = Database::getConnection();
+        $table = Database::get_main_table(self::TABLE_CUSTOMCERTIFICATE);
+
+        $instances = (int) $connection->createQueryBuilder()
+            ->select('COUNT(*)')
+            ->from($table)
+            ->where($connection->quoteIdentifier($field).' = :path')
+            ->setParameter('path', $imagePath)
+            ->executeQuery()
+            ->fetchOne();
+        if (1 === $instances) {
+            self::deleteUploadedCertificateFile($imagePath);
+        }
+
+        $connection->update($table, [$field => ''], ['id' => $certificateId]);
+    }
+
+    /**
      * Delete a stored certificate image from Chamilo 2 plugin storage or legacy storage.
      */
     public static function deleteUploadedCertificateFile($imagePath)

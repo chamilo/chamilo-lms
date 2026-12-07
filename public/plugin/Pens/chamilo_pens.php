@@ -83,13 +83,16 @@ class ChamiloPens extends Plugin
 
     public static function findAll()
     {
-        $table = Database::get_main_table(self::TABLE_NAME);
-        $sql = "SELECT * FROM $table ORDER BY created_at";
-        $results = Database::query($sql);
+        $rows = Database::getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(self::TABLE_NAME))
+            ->orderBy('created_at')
+            ->executeQuery()
+            ->fetchAllAssociative();
 
         $items = [];
 
-        while ($row = Database::fetch_assoc($results)) {
+        foreach ($rows as $row) {
             $items[] = new self($row);
         }
 

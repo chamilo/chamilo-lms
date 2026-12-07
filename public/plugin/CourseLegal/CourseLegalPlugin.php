@@ -544,6 +544,17 @@ class CourseLegalPlugin extends Plugin
      *
      * @return array|mixed
      */
+    /**
+     * Whether the legal agreement is activated for the course.
+     */
+    public function isLegalActivated(int $courseId): bool
+    {
+        return 1 === (int) Database::getConnection()->fetchOne(
+            'SELECT activate_legal FROM '.Database::get_main_table(TABLE_MAIN_COURSE).' WHERE id = ?',
+            [$courseId]
+        );
+    }
+
     public function getData($courseId, $sessionId)
     {
         $table = Database::get_main_table('session_rel_course_legal');

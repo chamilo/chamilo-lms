@@ -6,8 +6,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 /**
  * Pins the live queries of public/plugin/CStudio/0_dal/dal.chamilo_object.php: get_lp_Id(), update_lp_infos(),
- * getCollectionPages() and getAlonePages(). get_directory() and getDirectoryRender() are not covered: they join
- * c_lp.c_id, a column that no longer exists (they fail with an SQL error today).
+ * getCollectionPages() and getAlonePages(). get_directory() and getDirectoryRender() are pinned in
+ * CStudioLpDirectoryTest (they need a learning path linked to a course).
  */
 final class CStudioChamiloObjectTier3CharacterizationTest extends PluginCharacterizationTestCase
 {

@@ -76,8 +76,10 @@ if ('delete' === $action) {
 $term = null;
 
 if ($id > 0) {
-    $result = Database::query("SELECT * FROM $table WHERE id = $id AND id_user = $userId ");
-    $term = Database::fetch_array($result, 'ASSOC');
+    $term = Database::getConnection()->fetchAssociative(
+        "SELECT * FROM $table WHERE id = ? AND id_user = ?",
+        [$id, (int) $userId]
+    );
     if (empty($term)) {
         api_not_allowed(true);
     }

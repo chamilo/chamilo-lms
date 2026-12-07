@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\PluginBundle\ExerciseMonitoring\Entity\Log;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\ORM\Tools\ToolsException;
 
@@ -50,6 +51,26 @@ class ExerciseMonitoringPlugin extends Plugin
         static $result = null;
 
         return $result ?: $result = new self();
+    }
+
+    /**
+     * Snapshots taken at or before the limit that are still stored, with the attempt they belong to.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findLogsBeforeThan(DateTime $timeLimit): array
+    {
+        return Database::getConnection()->createQueryBuilder()
+            ->select('tee.exe_id', 'l.id AS log_id', 'l.image_filename', 'l.created_at', 'tee.exe_user_id')
+            ->from('plugin_exercisemonitoring_log', 'l')
+            ->innerJoin('l', Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES), 'tee', 'l.exe_id = tee.exe_id')
+            ->where('l.created_at <= :limit')
+            ->andWhere('l.removed = :removed')
+            ->orderBy('l.id', 'ASC')
+            ->setParameter('limit', $timeLimit->format('Y-m-d H:i:s'))
+            ->setParameter('removed', false, ParameterType::BOOLEAN)
+            ->executeQuery()
+            ->fetchAllAssociative();
     }
 
     /**

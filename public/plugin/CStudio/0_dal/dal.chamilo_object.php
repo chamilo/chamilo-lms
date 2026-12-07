@@ -26,19 +26,28 @@ function get_lp_Id($idPageT)
 
 function get_directory($lpid)
 {
-    $lpid = (int) $lpid;
+    return getCourseDirectoryOfLp((int) $lpid);
+}
 
-    $course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-    $tblCLp = Database::get_course_table(TABLE_LP_MAIN);
-    $courseDir = '';
-    $sqlC = "SELECT directory FROM $course_table INNER JOIN $tblCLp ON $tblCLp.c_id = $course_table.id WHERE $tblCLp.iid = $lpid";
-    // Broken today: c_lp.c_id does not exist anymore (Unknown column), left raw.
-    $resultC = Database::query($sqlC);
-    while ($PartC = Database::fetch_array($resultC)) {
-        $courseDir = $PartC['directory'];
-    }
+/**
+ * Directory of the course a learning path is linked to (c_lp has no c_id any more: the course is the one of the
+ * first resource link of its resource node).
+ */
+function getCourseDirectoryOfLp(int $lpid): string
+{
+    $directory = Database::getConnection()->createQueryBuilder()
+        ->select('course.directory')
+        ->from(Database::get_course_table(TABLE_LP_MAIN), 'lp')
+        ->innerJoin('lp', 'resource_link', 'link', 'link.resource_node_id = lp.resource_node_id')
+        ->innerJoin('link', Database::get_main_table(TABLE_MAIN_COURSE), 'course', 'course.id = link.c_id')
+        ->where('lp.iid = :lp')
+        ->orderBy('link.id', 'ASC')
+        ->setMaxResults(1)
+        ->setParameter('lp', $lpid)
+        ->executeQuery()
+        ->fetchOne();
 
-    return $courseDir;
+    return false === $directory ? '' : (string) $directory;
 }
 
 function update_lp_infos($lp_id, $title, $local_folder): void
@@ -198,17 +207,5 @@ function getAlonePages($idPage): array
 
 function getDirectoryRender($lpid)
 {
-    $lpid = (int) $lpid;
-    $course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-    $tblCLp = Database::get_course_table(TABLE_LP_MAIN);
-    $courseDir = '';
-    $sqlC = "SELECT directory FROM $course_table ";
-    $sqlC .= " INNER JOIN $tblCLp ON $tblCLp.c_id = $course_table.id  ";
-    $sqlC .= " WHERE $tblCLp.iid = $lpid";
-    $resultC = Database::query($sqlC);
-    while ($PartC = Database::fetch_array($resultC)) {
-        $courseDir = $PartC['directory'];
-    }
-
-    return $courseDir;
+    return getCourseDirectoryOfLp((int) $lpid);
 }

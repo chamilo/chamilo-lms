@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -3565,9 +3566,9 @@ class Exercise
         $overlap_color = 0;
         $missing_color = 0;
         $excess_color = 0;
-        $threadhold1 = 0;
-        $threadhold2 = 0;
-        $threadhold3 = 0;
+        $threadhold1 = null;
+        $threadhold2 = null;
+        $threadhold3 = null;
         $arrques = null;
         $arrans = null;
         $studentChoice = null;
@@ -5111,16 +5112,14 @@ class Exercise
                                     }
                                 }
 
-                                // Checking the destination parameters parsing the "@@"
-                                $destination_items = explode('@@', $answerDestination);
-                                $threadhold_total = $destination_items[0];
-                                $threadhold_items = explode(';', $threadhold_total);
-                                $threadhold1 = $threadhold_items[0]; // overlap
-                                $threadhold2 = $threadhold_items[1]; // excess
-                                $threadhold3 = $threadhold_items[2]; // missing
+                                // The pass thresholds are stored with the question-quiz relation; without them there is no verdict
+                                $delineationThresholds = $this->getDelineationThresholds((int) $questionId);
+                                $threadhold1 = $delineationThresholds?->minOverlap;
+                                $threadhold2 = $delineationThresholds?->maxExcess;
+                                $threadhold3 = $delineationThresholds?->maxMissing;
 
                                 // if is delineation
-                                if (1 === $answerId) {
+                                if (1 === $answerId && null !== $delineationThresholds) {
                                     //setting colors
                                     if ($final_overlap >= $threadhold1) {
                                         $overlap_color = true;
@@ -5503,15 +5502,13 @@ class Exercise
                                     }
                                 }
 
-                                // Checking the destination parameters parsing the "@@"
-                                $destination_items = explode('@@', $answerDestination);
-                                $threadhold_total = $destination_items[0];
-                                $threadhold_items = explode(';', $threadhold_total);
-                                $threadhold1 = $threadhold_items[0]; // overlap
-                                $threadhold2 = $threadhold_items[1]; // excess
-                                $threadhold3 = $threadhold_items[2]; //missing
+                                // The pass thresholds are stored with the question-quiz relation; without them there is no verdict
+                                $delineationThresholds = $this->getDelineationThresholds((int) $questionId);
+                                $threadhold1 = $delineationThresholds?->minOverlap;
+                                $threadhold2 = $delineationThresholds?->maxExcess;
+                                $threadhold3 = $delineationThresholds?->maxMissing;
                                 // if is delineation
-                                if (1 === $answerId) {
+                                if (1 === $answerId && null !== $delineationThresholds) {
                                     //setting colors
                                     if ($final_overlap >= $threadhold1) {
                                         $overlap_color = true;
@@ -5767,20 +5764,20 @@ class Exercise
                                 </tr>
                                 <tr class="row_even">
                                     <td><b>'.get_lang('Overlapping area').'</b></td>
-                                    <td>'.get_lang('Minimum').' '.$threadhold1.'</td>
-                                    <td class="text-end '.($overlap_color ? 'text-success' : 'text-error').'">'
+                                    <td>'.get_lang('Minimum').' '.(null === $threadhold1 ? '-' : $threadhold1).'</td>
+                                    <td class="text-end '.(null === $threadhold1 ? '' : ($overlap_color ? 'text-success' : 'text-error')).'">'
                                     .$overlap.'</td>
                                 </tr>
                                 <tr>
                                     <td><b>'.get_lang('Excessive area').'</b></td>
-                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.$threadhold2.'</td>
-                                    <td class="text-end '.($excess_color ? 'text-success' : 'text-error').'">'
+                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.(null === $threadhold2 ? '-' : $threadhold2).'</td>
+                                    <td class="text-end '.(null === $threadhold1 ? '' : ($excess_color ? 'text-success' : 'text-error')).'">'
                                     .$excess.'</td>
                                 </tr>
                                 <tr class="row_even">
                                     <td><b>'.get_lang('Missing area').'</b></td>
-                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.$threadhold3.'</td>
-                                    <td class="text-end '.($missing_color ? 'text-success' : 'text-error').'">'
+                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.(null === $threadhold3 ? '-' : $threadhold3).'</td>
+                                    <td class="text-end '.(null === $threadhold1 ? '' : ($missing_color ? 'text-success' : 'text-error')).'">'
                                     .$missing.'</td>
                                 </tr>
                             </table>';
@@ -5794,7 +5791,9 @@ class Exercise
                                     <p style="text-align:center">';
                         $message .= '<p>'.get_lang('Your delineation :').'</p>';
                         $message .= $table_resume;
-                        $message .= '<br />'.get_lang('Your result is :').' '.$result_comment.'<br />';
+                        if (null !== $threadhold1) {
+                            $message .= '<br />'.get_lang('Your result is :').' '.$result_comment.'<br />';
+                        }
                         if ($organs_at_risk_hit > 0) {
                             $message .= '<p><b>'.get_lang('One (or more) area at risk has been hit').'</b></p>';
                         }
@@ -9933,6 +9932,19 @@ class Exercise
     }
 
     /**
+     * Pass thresholds of a delineation question in this exercise, null when the teacher has not set them.
+     */
+    public function getDelineationThresholds(int $questionId): ?DelineationThresholds
+    {
+        $relation = Database::getManager()->getRepository(CQuizRelQuestion::class)->findOneBy([
+            'quiz' => (int) $this->getId(),
+            'question' => $questionId,
+        ]);
+
+        return DelineationThresholds::fromRelation($relation);
+    }
+
+    /**
      * @param int   $questionId
      * @param bool  $show_results
      * @param array $question_result
@@ -9955,22 +9967,14 @@ class Exercise
         $threadhold3 = $question_result['extra']['threadhold3'];
 
         if ($show_results) {
-            if ($overlap_color) {
-                $overlap_color = 'green';
-            } else {
-                $overlap_color = 'red';
-            }
-
-            if ($missing_color) {
-                $missing_color = 'green';
-            } else {
-                $missing_color = 'red';
-            }
-            if ($excess_color) {
-                $excess_color = 'green';
-            } else {
-                $excess_color = 'red';
-            }
+            // Without thresholds there is no verdict: the figures are shown without green/red colours
+            $thresholdsSet = null !== $threadhold1 && null !== $threadhold2 && null !== $threadhold3;
+            $overlap_color = $thresholdsSet ? ($overlap_color ? 'green' : 'red') : 'inherit';
+            $missing_color = $thresholdsSet ? ($missing_color ? 'green' : 'red') : 'inherit';
+            $excess_color = $thresholdsSet ? ($excess_color ? 'green' : 'red') : 'inherit';
+            $threadhold1 = $thresholdsSet ? $threadhold1 : '-';
+            $threadhold2 = $thresholdsSet ? $threadhold2 : '-';
+            $threadhold3 = $thresholdsSet ? $threadhold3 : '-';
 
             if (!is_numeric($final_overlap)) {
                 $final_overlap = 0;

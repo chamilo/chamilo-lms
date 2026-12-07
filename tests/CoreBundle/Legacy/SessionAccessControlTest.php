@@ -395,8 +395,8 @@ final class SessionAccessControlTest extends AbstractApiTest
     }
 
     /**
-     * Source-level pin: user/resume_session.php (tutors assigning students) kept the old behaviour: delete and
-     * add_user_to_url on a GET without token, and add_user_to_url open to the general coach.
+     * Source-level pin: user/resume_session.php (tutors assigning students) changes data only through POST forms
+     * carrying the token of the session, and add_user_to_url stays closed to the general coach.
      */
     public function testTutorSessionOverviewActionsNeedTheTokenAndUrlAccessNeedsAPlatformAdmin(): void
     {
@@ -404,11 +404,13 @@ final class SessionAccessControlTest extends AbstractApiTest
 
         $this->assertLessThan(
             strpos($source, 'switch ($action)'),
-            strpos($source, "!Security::check_token('get')"),
+            strpos($source, "!Security::check_token('post')"),
             'The token is checked before any action runs.'
         );
         $this->assertStringContainsString('Security::get_existing_token()', $source);
-        $this->assertSame(2, substr_count($source, "&sec_token='.\$token"), 'delete user and add_user_to_url links.');
+        $this->assertStringContainsString("\$_POST['action']", $source);
+        $this->assertStringNotContainsString("&sec_token='.\$token", $source, 'no data-changing link is left.');
+        $this->assertSame(1, substr_count($source, 'name="sec_token"'), 'one form builder for delete user and add_user_to_url.');
         $this->assertMatchesRegularExpression(
             "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
             $source

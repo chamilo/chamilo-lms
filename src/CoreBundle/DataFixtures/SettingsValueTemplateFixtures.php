@@ -169,6 +169,43 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'topbar_skills' => true,
                             ],
                         ],
+                        'HRM' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'my_courses' => false,
+                            ],
+                        ],
+                        'COURSEMANAGER' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'pending_corrections' => true,
+                            ],
+                        ],
+                        'STUDENT_BOSS' => [
+                            'menu' => [
+                                'reporting' => true,
+                            ],
+                        ],
+                        'ROLE_QUESTION_MANAGER' => [
+                            'menu' => [
+                                'question_manager' => true,
+                            ],
+                        ],
+                        'INVITEE' => [
+                            'menu' => [
+                                'social' => false,
+                                'reporting' => false,
+                            ],
+                        ],
+                        'STUDENT' => [
+                            'menu' => [
+                                'reporting' => false,
+                                'pending_assignments' => true,
+                            ],
+                            'topbar' => [
+                                'topbar_skills' => false,
+                            ],
+                        ],
                     ],
                 ],
                 [

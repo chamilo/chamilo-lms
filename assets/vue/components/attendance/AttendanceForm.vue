@@ -8,6 +8,7 @@
       v-model="formData.title"
       :label="t('Title')"
       :vuelidate-property="v$.title"
+      name="title"
       required
     />
 

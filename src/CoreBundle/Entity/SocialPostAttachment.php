@@ -8,6 +8,8 @@ namespace Chamilo\CoreBundle\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
@@ -17,6 +19,7 @@ use Chamilo\CoreBundle\Repository\Node\SocialPostAttachmentRepository;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     types: ['http://schema.org/MediaObject'],
@@ -24,6 +27,19 @@ use Stringable;
         // Kept because API Platform needs an item operation to build this resource's IRI; reading
         // the attachments of a post goes through /social_posts/{id}/attachments.
         new Get(security: "object.getSocialPost() != null and is_granted('VIEW', object.getSocialPost())"),
+        new GetCollection(
+            uriTemplate: '/social_posts/{id}/attachments',
+            uriVariables: [
+                'id' => new Link(
+                    fromClass: SocialPost::class,
+                    toProperty: 'socialPost',
+                    description: 'Social post identifier',
+                    security: "is_granted('VIEW', socialPost)",
+                ),
+            ],
+            paginationEnabled: false,
+            normalizationContext: ['groups' => ['social_post_attachment:read']],
+        ),
         new Post(
             controller: CreateSocialPostAttachmentAction::class,
             openapi: new Operation(
@@ -67,6 +83,7 @@ class SocialPostAttachment extends AbstractResource implements ResourceInterface
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
     #[ORM\GeneratedValue]
+    #[Groups(['social_post_attachment:read'])]
     protected ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: SocialPost::class, inversedBy: 'attachments')]
@@ -77,9 +94,11 @@ class SocialPostAttachment extends AbstractResource implements ResourceInterface
     protected string $path;
 
     #[ORM\Column(name: 'filename', type: 'text', nullable: false)]
+    #[Groups(['social_post_attachment:read'])]
     protected string $filename;
 
     #[ORM\Column(name: 'size', type: 'integer')]
+    #[Groups(['social_post_attachment:read'])]
     protected int $size;
 
     #[ORM\Column(name: 'sys_insert_user_id', type: 'integer')]

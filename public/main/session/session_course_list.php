@@ -23,7 +23,7 @@ $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
 $sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
 
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
-$action = $_REQUEST['action'] ?? '';
+$action = $_POST['action'] ?? '';
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['title', 'nbr_users'], true)
     ? $_GET['sort']
     : 'title';
@@ -34,10 +34,10 @@ $sortColumn = 'nbr_users' === $sort ? 'src.nbr_users' : 'c.title';
 $token = Security::get_existing_token();
 
 if ('delete' === $action) {
-    if (!Security::check_token('request')) {
+    if (!Security::check_token('post')) {
         api_not_allowed(true);
     }
-    $checkedIds = $_REQUEST['idChecked'] ?? [];
+    $checkedIds = $_POST['idChecked'] ?? [];
 
     if (is_array($checkedIds) && !empty($checkedIds)) {
         $courseIds = array_values(array_unique(array_filter(array_map('intval', $checkedIds))));
@@ -105,6 +105,12 @@ echo        $toolbarActions;
 echo '    </div>';
 echo '  </div>';
 
+// The delete icon of each row posts through this form, which cannot be nested in the bulk form below.
+echo '<form id="session-course-row-delete" method="post" action="'.api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
+echo '<input type="hidden" name="action" value="delete">';
+echo '<input type="hidden" name="sec_token" value="'.$token.'">';
+echo '</form>';
+
 echo '<form method="post" action="'.api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'" class="space-y-4" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
 echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 echo '  <div class="overflow-hidden rounded-lg border border-gray-30 bg-white shadow-sm">';
@@ -130,7 +136,6 @@ if (empty($courseRows)) {
         $courseHomeUrl = api_get_path(WEB_COURSE_PATH).$courseId.'/home?sid='.$sessionId;
         $usersUrl = 'session_course_user_list.php?id_session='.$sessionId.'&course_code='.urlencode($courseCode);
         $editUrl = 'session_course_edit.php?id_session='.$sessionId.'&page=session_course_list.php&course_code='.urlencode($courseCode);
-        $deleteUrl = api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'&action=delete&idChecked[]='.$courseId.'&sec_token='.$token;
         $roomLabel = '-';
 
         if (!empty($courseRow['room_title'])) {
@@ -147,7 +152,7 @@ if (empty($courseRows)) {
         echo '        <a href="'.$courseHomeUrl.'" aria-label="'.api_htmlentities(get_lang('Course'), ENT_QUOTES).'">'.Display::getMdiIcon(ObjectIcon::HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course')).'</a>';
         echo '        <a href="'.$usersUrl.'" aria-label="'.api_htmlentities(get_lang('Users'), ENT_QUOTES).'">'.Display::getMdiIcon('account-multiple', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Users')).'</a>';
         echo '        <a href="'.$editUrl.'" aria-label="'.api_htmlentities(get_lang('Edit'), ENT_QUOTES).'">'.Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
-        echo '        <a href="'.$deleteUrl.'" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" onclick="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
+        echo '        <button type="submit" form="session-course-row-delete" name="idChecked[]" value="'.$courseId.'" class="border-0 bg-transparent p-0" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" title="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</button>';
         echo '      </div>';
         echo '    </td>';
         echo '  </tr>';

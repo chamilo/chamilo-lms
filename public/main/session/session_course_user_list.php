@@ -30,7 +30,7 @@ if (empty($courseInfo)) {
 
 $courseId = (int) $courseInfo['real_id'];
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
-$action = $_REQUEST['action'] ?? null;
+$action = $_POST['action'] ?? null;
 $defaultSort = api_sort_by_first_name() ? 'firstname' : 'lastname';
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['lastname', 'firstname', 'username', 'status'], true)
     ? $_GET['sort']
@@ -39,9 +39,7 @@ $queryDirection = isset($_GET['direction']) && in_array($_GET['direction'], ['de
     ? $_GET['direction']
     : 'asc';
 $nextDirection = 'asc' === $queryDirection ? 'desc' : 'asc';
-$checkedIds = isset($_GET['idChecked']) && is_array($_GET['idChecked'])
-    ? $_GET['idChecked']
-    : ((isset($_POST['idChecked']) && is_array($_POST['idChecked'])) ? $_POST['idChecked'] : []);
+$checkedIds = isset($_POST['idChecked']) && is_array($_POST['idChecked']) ? $_POST['idChecked'] : [];
 $checkedIds = array_values(array_unique(array_filter(array_map('intval', $checkedIds))));
 
 $titles = SessionManager::getSessionAndCourseTitles($sessionId, $courseId);
@@ -57,7 +55,7 @@ if (null === $titles) {
 $token = Security::get_existing_token();
 
 if ('delete' === $action) {
-    if (!Security::check_token('request')) {
+    if (!Security::check_token('post')) {
         api_not_allowed(true);
     }
     foreach ($checkedIds as $userId) {
@@ -136,6 +134,12 @@ echo        $toolbarActions;
 echo '    </div>';
 echo '  </div>';
 
+// The delete icon of each row posts through this form, which cannot be nested in the bulk form below.
+echo '<form id="session-course-user-row-delete" method="post" action="'.$selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
+echo '<input type="hidden" name="action" value="delete">';
+echo '<input type="hidden" name="sec_token" value="'.$token.'">';
+echo '</form>';
+
 echo '<form method="post" action="'.$selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'" class="space-y-4" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
 echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 echo '  <div class="overflow-hidden rounded-lg border border-gray-30 bg-white shadow-sm">';
@@ -170,7 +174,6 @@ if (empty($userRows)) {
         $userId = (int) $userRow['user_id'];
         $courseStatus = (int) $userRow['course_status'];
         $statusLabel = Session::COURSE_COACH === $courseStatus ? get_lang('Course tutor') : get_lang('Learner');
-        $rowActionUrl = $selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'&action=delete&idChecked[]='.$userId.'&sec_token='.$token;
 
         echo '  <tr class="hover:bg-gray-10">';
         echo '    <td class="px-4 py-3 align-middle"><input class="rounded border-gray-30" type="checkbox" name="idChecked[]" value="'.$userId.'"></td>';
@@ -185,7 +188,7 @@ if (empty($userRows)) {
 
         echo '    <td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($userRow['username'], ENT_QUOTES).'</td>';
         echo '    <td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($statusLabel, ENT_QUOTES).'</td>';
-        echo '    <td class="px-4 py-3 align-middle text-end"><a href="'.$rowActionUrl.'" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" onclick="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a></td>';
+        echo '    <td class="px-4 py-3 align-middle text-end"><button type="submit" form="session-course-user-row-delete" name="idChecked[]" value="'.$userId.'" class="border-0 bg-transparent p-0" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" title="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</button></td>';
         echo '  </tr>';
     }
 }

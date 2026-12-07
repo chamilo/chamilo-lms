@@ -3,10 +3,12 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\TrackEDownloads;
+use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
@@ -14,6 +16,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
@@ -4528,6 +4531,99 @@ class Tracking
         $query = $qb->getQuery();
 
         return (int) $query->getSingleScalarResult();
+    }
+
+    /**
+     * Visibility (ResourceLink::VISIBILITY_*) of the quiz tool of a course for the exams report
+     * (tracking/exams.php), or null when the course has no quiz tool. With $global only the tool of the base
+     * course counts; otherwise, in a session, the tool of that session comes first. A tool without a
+     * visibility link counts as published.
+     */
+    public static function getQuizToolVisibility(int $courseId, int $sessionId, bool $global): ?int
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('COALESCE(rl.visibility, :published) AS visibility')
+            ->from(CTool::class, 'ct')
+            ->leftJoin(
+                ResourceLink::class,
+                'rl',
+                'WITH',
+                'rl.resourceNode = ct.resourceNode'
+                .' AND rl.course = ct.course'
+                .' AND (((rl.session IS NULL OR IDENTITY(rl.session) = 0) AND (ct.session IS NULL OR IDENTITY(ct.session) = 0))'
+                .' OR rl.session = ct.session)'
+                .' AND rl.user IS NULL AND rl.userGroup IS NULL AND rl.group IS NULL AND rl.deletedAt IS NULL'
+            )
+            ->where('IDENTITY(ct.course) = :courseId')
+            ->andWhere('ct.title = :title')
+            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('title', 'quiz')
+            ->setMaxResults(1);
+
+        if ($global) {
+            $qb->andWhere('(ct.session IS NULL OR IDENTITY(ct.session) = 0)');
+        } elseif ($sessionId > 0) {
+            $qb->addSelect('CASE WHEN IDENTITY(ct.session) = :sessionId THEN 1 ELSE 0 END AS HIDDEN sessionRank')
+                ->setParameter('sessionId', $sessionId)
+                ->addOrderBy('sessionRank', 'DESC');
+        }
+        $qb->addOrderBy('ct.iid', 'ASC');
+
+        $rows = $qb->getQuery()->getArrayResult();
+
+        return empty($rows) ? null : (int) $rows[0]['visibility'];
+    }
+
+    /**
+     * Number of attempts of a user at an exercise (tracking/exams.php). Like api_get_session_condition(), session 0
+     * also counts the attempts without session.
+     */
+    public static function countExerciseAttempts(int $courseId, int $exerciseId, int $userId, int $sessionId): int
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('COUNT(te.exeId)')
+            ->from(TrackEExercise::class, 'te')
+            ->where('IDENTITY(te.course) = :courseId')
+            ->andWhere('IDENTITY(te.quiz) = :exerciseId')
+            ->andWhere('IDENTITY(te.user) = :userId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('exerciseId', $exerciseId)
+            ->setParameter('userId', $userId);
+        SessionConditionHelper::applyToOrm($qb, $sessionId, false, 'te.session');
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Score and maximum score of the best attempt of a user at an exercise in a session (tracking/exams.php), or
+     * null without attempt. Session 0 means the attempts made outside any session, stored without session, exactly
+     * as countExerciseAttempts() counts them.
+     *
+     * @return array{score: float, max_score: float}|null
+     */
+    public static function getBestExerciseAttempt(int $courseId, int $exerciseId, int $userId, int $sessionId): ?array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('te.score AS score', 'te.maxScore AS max_score')
+            ->from(TrackEExercise::class, 'te')
+            ->where('IDENTITY(te.course) = :courseId')
+            ->andWhere('IDENTITY(te.quiz) = :exerciseId')
+            ->andWhere('IDENTITY(te.user) = :userId')
+            ->orderBy('te.score', 'DESC')
+            ->addOrderBy('te.exeId', 'ASC')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('exerciseId', $exerciseId)
+            ->setParameter('userId', $userId)
+            ->setMaxResults(1);
+        SessionConditionHelper::applyToOrm($qb, $sessionId, false, 'te.session');
+        $rows = $qb->getQuery()->getArrayResult();
+
+        if (empty($rows)) {
+            return null;
+        }
+
+        return ['score' => (float) $rows[0]['score'], 'max_score' => (float) $rows[0]['max_score']];
     }
 
     /**

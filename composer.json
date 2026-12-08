@@ -205,9 +205,6 @@
     "dama/doctrine-test-bundle": "^8.8",
     "hautelook/alice-bundle": "^2.14",
     "justinrainbow/json-schema": "^5.2",
-    "phpstan/phpstan": "^2.1",
-    "phpstan/phpstan-doctrine": "^2.0",
-    "phpstan/phpstan-symfony": "^2.0",
     "phpunit/phpunit": "^12.5",
     "psalm/plugin-symfony": "^5.16",
     "slevomat/coding-standard": "^7.0",
@@ -253,7 +250,6 @@
     "pre-update-cmd": [],
     "phpcs": "@php vendor/bin/ecs check --no-interaction",
     "phpcs-fix": "@php vendor/bin/ecs check --no-interaction --fix",
-    "psalm": "@php vendor/bin/psalm --show-info=false",
-    "phpstan": "@php vendor/bin/phpstan analyse --no-interaction"
+    "psalm": "@php vendor/bin/psalm --show-info=false"
   }
 }

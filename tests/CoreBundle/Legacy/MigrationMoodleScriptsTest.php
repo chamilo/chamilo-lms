@@ -278,14 +278,18 @@ final class MigrationMoodleScriptsTest extends AbstractApiTest
 
         $this->assertSame($this->user->getId(), (int) $found);
 
-        // A quote is part of the name looked up, not SQL: no user has that name, so the loader goes on to create one
-        // (it stops here because the incoming data has no profile fields) instead of reusing the user the OR matched.
-        try {
-            $loader->load(['username' => "moodle_w6_student' OR '1'='1"]);
-            $this->fail('the quoted name must not match the existing user');
-        } catch (Throwable $exception) {
-            $this->assertStringContainsString('firstname', $exception->getMessage());
-        }
+        // A quote is part of the name looked up, not SQL: no user has that name, so the loader creates a new user with
+        // that exact name instead of reusing the user the OR would have matched.
+        $quoted = "moodle_w6_student' OR '1'='1";
+        $createdId = (int) $loader->load([
+            'firstname' => 'Quo', 'lastname' => 'Ted', 'status' => 5, 'email' => 'moodle-w6-quote@example.com',
+            'username' => $quoted, 'language' => 'english', 'phone' => '', 'auth_source' => 'platform', 'active' => 1,
+            'address' => '', 'created_at' => new DateTime('2020-02-03 04:05:06'), 'plain_password' => 'Secret1!',
+        ]);
+
+        $this->assertGreaterThan(0, $createdId);
+        $this->assertNotSame((int) $this->user->getId(), $createdId, 'the quoted name must not match the existing user');
+        $this->assertSame($quoted, $this->conn()->fetchOne('SELECT username FROM user WHERE id = ?', [$createdId]));
     }
 
     public function testUsersLoaderStoresTheCreationDateAndTheAccessUrlOfANewUser(): void

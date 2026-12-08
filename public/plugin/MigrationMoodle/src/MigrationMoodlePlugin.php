@@ -9,6 +9,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as SymfonySession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -77,17 +78,33 @@ class MigrationMoodlePlugin extends Plugin
     }
 
     /**
-     * The migration runs on the CLI: no PHP session and no logged in user. The legacy code the loaders call reads the
-     * session (api_get_session_id()) and the user (api_get_user_id(), the creator of the resources) and fails
-     * without them, so the migration runs as the platform admin (id 1), like the former item_property rows.
+     * The migration runs on the CLI: no request, no PHP session and no logged in user. The legacy code and the
+     * resource listener the loaders reach read the session (api_get_session_id()), the access URL of the request and
+     * the user (api_get_user_id(), the creator of the resources) and fail without them, so the migration runs on the
+     * access URL of the plugin settings as the platform admin (id 1), like the former item_property rows.
      */
     public function prepareCliContext(): void
     {
         try {
-            Container::getSession();
+            $session = Container::getSession();
         } catch (\Throwable) {
-            Container::setSession(new SymfonySession(new MockArraySessionStorage()));
+            $session = false;
         }
+
+        if (!$session instanceof SymfonySession) {
+            $session = new SymfonySession(new MockArraySessionStorage());
+            Container::setSession($session);
+        }
+
+        $requestStack = Container::$container->get('request_stack');
+
+        if (null === $requestStack->getCurrentRequest()) {
+            $request = Request::create('/');
+            $request->setSession($session);
+            $requestStack->push($request);
+        }
+
+        $session->set('access_url_id', $this->getAccessUrlId());
 
         if (0 !== api_get_user_id()) {
             return;

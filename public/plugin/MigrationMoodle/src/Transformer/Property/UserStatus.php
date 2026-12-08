@@ -4,7 +4,6 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\TransformPropertyInterface;
-use Chamilo\CoreBundle\Entity\User;
 use Doctrine\DBAL\DBALException;
 use Doctrine\DBAL\FetchMode;
 
@@ -16,8 +15,8 @@ use Doctrine\DBAL\FetchMode;
 class UserStatus implements TransformPropertyInterface
 {
     public const ROLES = [
-        User::TEACHER => ['manager', 'coursecreator', 'editingteacher', 'teacher'],
-        User::STUDENT => ['student', 'user'],
+        COURSEMANAGER => ['manager', 'coursecreator', 'editingteacher', 'teacher'],
+        STUDENT => ['student', 'user'],
         INVITEE => ['guest'],
     ];
 
@@ -57,6 +56,6 @@ class UserStatus implements TransformPropertyInterface
             }
         }
 
-        return User::STUDENT;
+        return STUDENT;
     }
 }

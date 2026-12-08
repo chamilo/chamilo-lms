@@ -18,6 +18,9 @@ class UsersLoader implements LoaderInterface
     public const LOAD_MODE_REUSE = 'reuse';
     public const LOAD_MODE_DUPLICATE = 'duplicate';
 
+    /** The migration runs as the platform admin. */
+    private const CREATOR_ID = 1;
+
     /**
      * @var string Load mode: "reuse" or "duplicate". Default is "duplicate".
      */
@@ -63,13 +66,13 @@ class UsersLoader implements LoaderInterface
             $incomingData['active'],
             0,
             [],
-            null,
+            '',
             false,
             false,
             $incomingData['address'],
             false,
             null,
-            0,
+            self::CREATOR_ID,
             []
         );
 

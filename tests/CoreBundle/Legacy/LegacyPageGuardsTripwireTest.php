@@ -82,7 +82,7 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/gradebook/lib/GradebookUtils.php' => 16,
             'public/main/gradebook/personal_stats.php' => 2,
             'public/main/gradebook/user_stats.php' => 2,
-            'public/main/inc/ajax/exercise.ajax.php' => 8,
+            'public/main/inc/ajax/exercise.ajax.php' => 7,
             'public/main/inc/ajax/gradebook.ajax.php' => 4,
             'public/main/inc/ajax/model.ajax.php' => 8,
             'public/main/inc/ajax/work.ajax.php' => 4,

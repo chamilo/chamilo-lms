@@ -6642,6 +6642,60 @@ EOT;
     }
 
     /**
+     * Stores the total score of an attempt (track_e_exercises) after a manual correction.
+     */
+    public static function updateAttemptScore(int $exeId, float $score): void
+    {
+        Database::getManager()->createQueryBuilder()
+            ->update(TrackEExercise::class, 'e')
+            ->set('e.score', ':score')
+            ->where('e.exeId = :exeId')
+            ->setParameter('score', $score)
+            ->setParameter('exeId', $exeId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Closes an attempt left pending ("incomplete") of the given course. Returns the number of attempts closed.
+     */
+    public static function closeIncompleteAttempt(int $exeId, int $courseId): int
+    {
+        return (int) Database::getManager()->createQueryBuilder()
+            ->update(TrackEExercise::class, 'e')
+            ->set('e.status', ':closed')
+            ->where('e.exeId = :exeId')
+            ->andWhere('e.status = :incomplete')
+            ->andWhere('IDENTITY(e.course) = :courseId')
+            ->setParameter('closed', '')
+            ->setParameter('incomplete', 'incomplete')
+            ->setParameter('exeId', $exeId)
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Stores the score (and the status, when given) of a learning path item view after a test was corrected.
+     */
+    public static function updateLpItemViewScore(int $lpItemViewId, float $score, ?string $status = null): void
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->update(CLpItemView::class, 'v')
+            ->set('v.score', ':score')
+            ->where('v.iid = :iid')
+            ->setParameter('score', $score)
+            ->setParameter('iid', $lpItemViewId)
+        ;
+        if (null !== $status) {
+            $qb->set('v.status', ':status')->setParameter('status', $status);
+        }
+        $qb->getQuery()->execute();
+    }
+
+    /**
      * Tells whether a test is published (resource link not deleted) in the given course, and session when given.
      * Exercise::read() does not scope by course, so pages taking an exerciseId from the request must call this.
      */

@@ -267,40 +267,6 @@ switch ($action) {
         }
         echo json_encode($response);
         break;
-    case 'update_exercise_list_order':
-        // The order may only be written for the session of the current context, and only for tests of this course.
-        if (api_is_allowed_to_edit(null, true)
-            && $session_id === (int) api_get_session_id()
-            && is_array($_REQUEST['exercise_list'] ?? null)
-        ) {
-            // Close the session as we don't need it any further
-            session_write_close();
-
-            $new_list = array_filter(
-                $_REQUEST['exercise_list'],
-                static fn ($id): bool => ExerciseLib::exerciseBelongsToCourse((int) $id, (int) $course_id, (int) $session_id)
-            );
-            $table = Database::get_course_table(TABLE_QUIZ_ORDER);
-            $counter = 1;
-            //Drop all
-            $sql = "DELETE FROM $table WHERE session_id = $session_id AND c_id = $course_id";
-            Database::query($sql);
-            // Insert all
-            foreach ($new_list as $new_order_id) {
-                Database::insert(
-                    $table,
-                    [
-                        'exercise_order' => $counter,
-                        'session_id' => $session_id,
-                        'exercise_id' => (int) $new_order_id,
-                        'c_id' => $course_id,
-                    ]
-                );
-                $counter++;
-            }
-            echo Display::return_message(get_lang('Saved.'), 'confirmation');
-        }
-        break;
     case 'update_question_order':
         $course_info = api_get_course_info_by_id($course_id);
         $isAllowedToEdit = api_is_allowed_to_edit(null, true);

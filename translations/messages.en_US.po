@@ -43442,6 +43442,9 @@ msgstr "Post-apply actions are blocked because the release package readiness che
 msgid "The import finished, but some content could not be restored: %s"
 msgstr "The import finished, but some content could not be restored: %s"
 
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+
 msgid "Number of users by language"
 msgstr "Number of users by language"
 

@@ -193,12 +193,13 @@ final class CourseCopyProcessor implements ProcessorInterface
             throw new BadRequestHttpException('The course could not be copied.');
         }
 
-        if (false === $restored || [] !== $restorer->getFailedTools()) {
+        if (false === $restored || [] !== $restorer->getFailedTools() || $restorer->isScormImportDisabled()) {
             $this->logger->error('Course copy did not complete all requested tools.', [
                 'source_id' => $source->getId(),
                 'target_id' => $target->getId(),
                 'target_code' => $target->getCode(),
                 'failed_tools' => $restorer->getFailedTools(),
+                'scorm_import_disabled' => $restorer->isScormImportDisabled(),
             ]);
 
             throw new BadRequestHttpException('The course could not be copied completely. Check server logs and inspect the target course.');

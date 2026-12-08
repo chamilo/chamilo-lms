@@ -43371,6 +43371,9 @@ msgstr ""
 msgid "The import finished, but some content could not be restored: %s"
 msgstr ""
 
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr ""
+
 msgid "Number of users by language"
 msgstr ""
 

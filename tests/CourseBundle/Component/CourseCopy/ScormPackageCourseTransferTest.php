@@ -103,7 +103,7 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
         $restorer->restore_learnpaths(0, false, $course->getCode());
         $restorer->restore_scorm_documents();
 
-        $lp = $this->findLearningPath('Imported SCORM');
+        $lp = $this->findLearningPath($course, 'Imported SCORM');
         $this->assertNotNull($lp);
         $asset = $lp->getAsset();
         $this->assertInstanceOf(Asset::class, $asset);
@@ -127,13 +127,14 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
         $restorer->restore_learnpaths(0, false, $course->getCode());
         $restorer->restore_scorm_documents();
 
-        $this->assertNull($this->findLearningPath('Imported SCORM'));
+        $this->assertNull($this->findLearningPath($course, 'Imported SCORM'));
         $this->assertContains('learnpaths', $restorer->getFailedTools());
     }
 
     /**
      * The administrator setting that allows SCORM packages in course imports keeps deciding: when it
-     * is off, the package is not attached, so the learning path is not created either.
+     * is off, the package is not attached, so the learning path is not created either. The import
+     * reports the setting rather than a failure, so that the administrator knows what to change.
      */
     public function testScormLearningPathsAreLeftOutWhenTheAdministratorDisallowsTheirPackages(): void
     {
@@ -144,8 +145,65 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
         $restorer->restore_learnpaths(0, false, $course->getCode());
         $restorer->restore_scorm_documents();
 
-        $this->assertNull($this->findLearningPath('Imported SCORM'));
+        $this->assertNull($this->findLearningPath($course, 'Imported SCORM'));
+        $this->assertTrue($restorer->isScormImportDisabled());
+        $this->assertNotContains('learnpaths', $restorer->getFailedTools());
+    }
+
+    /**
+     * Attaching a package can still fail once the learning path is created (a damaged zip, a storage
+     * folder the web server cannot write). That package must not stop the following ones, and its
+     * learning path is removed and reported instead of being left to fail when a learner opens it.
+     */
+    public function testAPackageThatCannotBeAttachedDoesNotStopTheNextOnes(): void
+    {
+        $this->allowScormPackagesInCourseImports(true);
+        $course = $this->createCourse('SCORM import with a damaged package');
+        $brokenZip = 'chamilo/learnpath/scorm/lp_'.self::SOURCE_LP_ID.'.zip';
+        $goodZip = 'chamilo/learnpath/scorm/lp_'.(self::SOURCE_LP_ID + 1).'.zip';
+        mkdir(\dirname($this->workDir.'/'.$brokenZip), 0777, true);
+        file_put_contents($this->workDir.'/'.$brokenZip, 'not a zip archive');
+        copy($this->buildPackage(), $this->workDir.'/'.$goodZip);
+
+        $backup = $this->backupWithScormLearningPath($course, $brokenZip);
+        $backup->resources[RESOURCE_LEARNPATH][self::SOURCE_LP_ID]->title = 'Damaged SCORM';
+        $next = $this->backupWithScormLearningPath($course, $goodZip, self::SOURCE_LP_ID + 1);
+        $backup->resources[RESOURCE_LEARNPATH][self::SOURCE_LP_ID + 1] = $next->resources[RESOURCE_LEARNPATH][self::SOURCE_LP_ID + 1];
+        $backup->resources['scorm'][2] = $next->resources['scorm'][1];
+        $backup->backup_path = $this->workDir;
+        $restorer = $this->restorerFor($backup, $course);
+
+        $restorer->restore_learnpaths(0, false, $course->getCode());
+        $restorer->restore_scorm_documents();
+
+        $this->assertNull($this->findLearningPath($course, 'Damaged SCORM'));
+        $lp = $this->findLearningPath($course, 'Imported SCORM');
+        $this->assertNotNull($lp);
+        $this->assertInstanceOf(Asset::class, $lp->getAsset());
+        $this->assertTrue($this->packageFileExists($lp->getAsset(), $lp, 'index.html'));
         $this->assertContains('learnpaths', $restorer->getFailedTools());
+    }
+
+    /**
+     * The learning path ids of an imported backup were given by another platform. A backup without
+     * the package must not take the one of the learning path that has the same id here: it belongs to
+     * another course, which the importing teacher may not be allowed to see.
+     */
+    public function testAnImportedBackupDoesNotTakeThePackageOfALearningPathOfThisPlatform(): void
+    {
+        $this->allowScormPackagesInCourseImports(true);
+        $otherCourse = $this->createCourse('SCORM of another course');
+        $otherLp = $this->importScormLearningPath($otherCourse, $this->buildPackage());
+        $course = $this->createCourse('SCORM import with a known id');
+        $backup = $this->backupWithScormLearningPath($course, '', (int) $otherLp->getIid());
+        $backup->backup_path = $this->workDir;
+        $restorer = $this->restorerFor($backup, $course);
+
+        $restorer->restore_learnpaths(0, false, $course->getCode());
+
+        $this->assertNull($this->findLearningPath($course, 'Imported SCORM'));
+        $this->assertContains('learnpaths', $restorer->getFailedTools());
+        $this->assertFalse($restorer->isScormImportDisabled());
     }
 
     /**
@@ -168,7 +226,7 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
         $restorer->restore_learnpaths(0, false, $destination->getCode());
         $restorer->restore_scorm_documents();
 
-        $copy = $this->findLearningPath('Copied SCORM');
+        $copy = $this->findLearningPath($destination, 'Copied SCORM');
         $this->assertNotNull($copy);
         $this->assertInstanceOf(Asset::class, $copy->getAsset());
         $this->assertNotSame($sourceLp->getAsset()?->getId(), $copy->getAsset()->getId());
@@ -190,7 +248,7 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
     /**
      * The shape MoodleImport gives a SCORM learning path read from the Chamilo sidecars.
      */
-    private function backupWithScormLearningPath(Course $course, string $zip): LegacyCourse
+    private function backupWithScormLearningPath(Course $course, string $zip, int $sourceLpId = self::SOURCE_LP_ID): LegacyCourse
     {
         $learningPath = new stdClass();
         $learningPath->title = 'Imported SCORM';
@@ -200,7 +258,7 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
         $learningPath->linked_resources = [];
 
         $scorm = new stdClass();
-        $scorm->source_lp_id = self::SOURCE_LP_ID;
+        $scorm->source_lp_id = $sourceLpId;
         $scorm->lp_id_dest = 0;
         $scorm->name = 'Imported SCORM';
         $scorm->path = 'scorm-package';
@@ -209,7 +267,7 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
         $backup = new LegacyCourse();
         $backup->code = $course->getCode();
         $backup->resources = [
-            RESOURCE_LEARNPATH => [self::SOURCE_LP_ID => $learningPath],
+            RESOURCE_LEARNPATH => [$sourceLpId => $learningPath],
             'scorm' => [1 => $scorm],
         ];
 
@@ -295,11 +353,17 @@ final class ScormPackageCourseTransferTest extends KernelTestCase
         );
     }
 
-    private function findLearningPath(string $title): ?CLp
+    private function findLearningPath(Course $course, string $title): ?CLp
     {
         $this->getEntityManager()->clear();
 
-        return $this->getEntityManager()->getRepository(CLp::class)->findOneBy(['title' => $title]);
+        return Container::getLpRepository()
+            ->getResourcesByCourseIgnoreVisibility($course)
+            ->andWhere('resource.title = :title')
+            ->setParameter('title', $title)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
     }
 
     private function packageFileExists(Asset $asset, CLp $lp, string $file): bool

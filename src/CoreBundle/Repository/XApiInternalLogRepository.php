@@ -12,11 +12,6 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<XApiInternalLog>
- *
- * @method XApiInternalLog|null find($id, $lockMode = null, $lockVersion = null)
- * @method XApiInternalLog|null findOneBy(array $criteria, array $orderBy = null)
- * @method XApiInternalLog[]    findAll()
- * @method XApiInternalLog[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class XApiInternalLogRepository extends ServiceEntityRepository
 {

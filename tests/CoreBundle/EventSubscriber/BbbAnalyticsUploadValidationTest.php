@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\EventSubscriber;
 use Chamilo\CoreBundle\EventSubscriber\UploadedFileValidationSubscriber;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,9 +23,7 @@ final class BbbAnalyticsUploadValidationTest extends TestCase
 {
     private const string SCRIPT = '/plugin/Bbb/analytics.php';
 
-    /**
-     * @dataProvider uploadCases
-     */
+    #[DataProvider('uploadCases')]
     public function testScopedJsonAdmission(string $path, string $field, string $filename, string $listType, string $skip, bool $expected, string $action = 'import', bool $direct = true): void
     {
         $temporaryFile = tempnam(sys_get_temp_dir(), 'bbb_analytics_test_');

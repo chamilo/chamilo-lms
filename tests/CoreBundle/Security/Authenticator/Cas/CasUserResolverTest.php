@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Security\Authenticator\Cas\CasProfileResolver;
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasUserResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -139,9 +140,7 @@ final class CasUserResolverTest extends TestCase
         self::assertSame($user, $resolver->resolve(self::IDENTITY, $portal, self::CONFIG));
     }
 
-    /**
-     * @dataProvider invalidAcceptances
-     */
+    #[DataProvider('invalidAcceptances')]
     public function testPendingOrInvalidTermsPreventLogin(?string $acceptance, false|int $version): void
     {
         $portal = $this->portal(1);

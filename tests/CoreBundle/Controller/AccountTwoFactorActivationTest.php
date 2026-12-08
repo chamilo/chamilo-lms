@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use OTPHP\TOTP;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\NativeClock;
@@ -75,9 +76,7 @@ class AccountTwoFactorActivationTest extends WebTestCase
         $this->assertPasswordUnchanged($before, $user, 'mfa_activation_ok');
     }
 
-    /**
-     * @dataProvider invalidPasswordSubmissions
-     */
+    #[DataProvider('invalidPasswordSubmissions')]
     public function testInvalidPasswordSubmissionPreservesCredentials(bool $globalMfa, string $newPassword, string $confirmation, bool $rotate): void
     {
         $username = 'mfa_invalid_password';
@@ -153,9 +152,7 @@ class AccountTwoFactorActivationTest extends WebTestCase
         self::assertArrayNotHasKey('error', $data);
     }
 
-    /**
-     * @dataProvider refusedDeactivationSubmissions
-     */
+    #[DataProvider('refusedDeactivationSubmissions')]
     public function testDeactivationWithInvalidInputDoesNotChangeEitherCredential(string $failure): void
     {
         $username = 'mfa_deactivate_invalid';

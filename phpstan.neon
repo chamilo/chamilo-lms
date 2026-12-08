@@ -14,10 +14,10 @@ parameters:
 	  - public/legacy.php
 	  - public/main/inc/lib/events.lib.php
 	symfony:
-		container_xml_path: %rootDir%/../../../var/cache/dev/Chamilo_KernelDevDebugContainer.xml
+		containerXmlPath: %rootDir%/../../../var/cache/dev/Chamilo_KernelDevDebugContainer.xml
 	doctrine:
 		objectManagerLoader: %rootDir%/../../../tests/phpstan/doctrine-orm-bootstrap.php
-	excludes_analyse:
+	excludePaths:
 		- public/main/admin/index.php
 		- public/main/admin/settings.php
 		- public/main/admin/user_move_stats.php
@@ -44,18 +44,14 @@ parameters:
 
 		- public/main/exercise/export/*
 		- public/main/upload/*
-		- public/main/extra/*
 		- public/main/portfolio/*
 		- public/main/notification_event/*
 
-		- public/main/extra/*
 		- public/main/cron/*
-		- public/main/webservices/*
 
 		- src/CoreBundle/Migrations/*
 		- src/CoreBundle/Twig/SettingsHelper.php
 		- src/CoreBundle/Settings/SettingsResolver.php
-		- src/CoreBundle/Controller/ResourceApiController.php
 		- src/CoreBundle/Controller/EditorController.php
 		- src/CoreBundle/Component/Editor/*
 		- src/CourseBundle/Component/CourseCopy/*
@@ -66,8 +62,8 @@ parameters:
 		- tests/*
 	ignoreErrors:
 		- '#If condition is always true.#'
-	checkGenericClassInNonGenericObjectType: false
-	checkMissingIterableValueType: false
+		- identifier: missingType.generics
+		- identifier: missingType.iterableValue
 includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
     - vendor/phpstan/phpstan-symfony/extension.neon

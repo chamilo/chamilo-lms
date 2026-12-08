@@ -384,17 +384,9 @@ class LdapSyncUsersCommand extends Command
      */
     private function applyLdapFields(User $user, Entry $entry, array $dataCorrespondence, bool $isNew = true, bool $synchUserRoleOnUpdate = true): void
     {
-        $fieldsMap = [
-            'firstname' => 'setFirstname',
-            'lastname' => 'setLastname',
-            'email' => 'setEmail',
-            'active' => 'setActive',
-            'role' => 'setRoles',
-            'locale' => 'setLocale',
-            'phone' => 'setPhone',
-        ];
+        $fields = ['firstname', 'lastname', 'email', 'active', 'role', 'locale', 'phone'];
 
-        foreach ($fieldsMap as $key => $setter) {
+        foreach ($fields as $key) {
             if (!isset($dataCorrespondence[$key])) {
                 continue;
             }
@@ -406,14 +398,43 @@ class LdapSyncUsersCommand extends Command
                 $value = ($entry->getAttribute($attrConfig) ?? [])[0] ?? '';
             }
 
-            if ('active' === $key) {
-                $user->{$setter}((int) $value);
-            } elseif ('role' === $key) {
-                if ($isNew || $synchUserRoleOnUpdate) {
-                    $user->{$setter}([$value]);
-                }
-            } else {
-                $user->{$setter}($value);
+            switch ($key) {
+                case 'firstname':
+                    $user->setFirstname($value);
+
+                    break;
+
+                case 'lastname':
+                    $user->setLastname($value);
+
+                    break;
+
+                case 'email':
+                    $user->setEmail($value);
+
+                    break;
+
+                case 'active':
+                    $user->setActive((int) $value);
+
+                    break;
+
+                case 'role':
+                    if ($isNew || $synchUserRoleOnUpdate) {
+                        $user->setRoles([$value]);
+                    }
+
+                    break;
+
+                case 'locale':
+                    $user->setLocale($value);
+
+                    break;
+
+                case 'phone':
+                    $user->setPhone($value);
+
+                    break;
             }
         }
     }

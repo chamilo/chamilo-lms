@@ -37,7 +37,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 /**
- * @implements ProcessorInterface<SurveyInvitation, SurveyInvitation>
+ * @implements ProcessorInterface<SurveyInvitation|null, SurveyInvitation>
  */
 final readonly class SurveyInvitationProcessor implements ProcessorInterface
 {

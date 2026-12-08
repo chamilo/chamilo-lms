@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\HotPotatoes;
 
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesPackageInspector;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
@@ -64,9 +65,7 @@ final class HotPotatoesPackageInspectorTest extends TestCase
         self::assertSame(4, $result['files']);
     }
 
-    /**
-     * @dataProvider unsafeEntries
-     */
+    #[DataProvider('unsafeEntries')]
     public function testItRejectsUnsafeArchiveMembers(string $filename): void
     {
         $zipFile = $this->createArchive([

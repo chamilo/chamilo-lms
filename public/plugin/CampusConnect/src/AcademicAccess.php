@@ -42,7 +42,7 @@ final class AcademicAccess
         return (int) $this->em->createQueryBuilder()
             ->select('COUNT(r.id)')->from(AccessUrlRelUser::class, 'r')
             ->where('r.user = :user')->andWhere('r.url = :portal')
-            ->setParameter('user', $user)->setParameter('portal', $this->portal)
+            ->setParameter('user', (int) $user->getId())->setParameter('portal', $this->portal)
             ->getQuery()->getSingleScalarResult() > 0
         ;
     }

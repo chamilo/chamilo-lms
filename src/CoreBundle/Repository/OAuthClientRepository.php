@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\OAuthClient;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -42,7 +43,7 @@ final class OAuthClientRepository extends ServiceEntityRepository
             ->andWhere('client.registrationIp = :ip')
             ->andWhere('client.createdAt > :since')
             ->setParameter('ip', $ip)
-            ->setParameter('since', $since)
+            ->setParameter('since', $since, Types::DATETIME_MUTABLE)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -59,7 +60,7 @@ final class OAuthClientRepository extends ServiceEntityRepository
             ->update()
             ->set('client.lastUsedAt', ':now')
             ->andWhere('client.id = :id')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('id', $client->getId())
             ->getQuery()
             ->execute()
@@ -76,7 +77,7 @@ final class OAuthClientRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('client')
             ->andWhere('client.createdAt < :before')
             ->andWhere('client.lastUsedAt IS NULL')
-            ->setParameter('before', $before)
+            ->setParameter('before', $before, Types::DATETIME_MUTABLE)
             ->getQuery()
             ->getResult()
         ;

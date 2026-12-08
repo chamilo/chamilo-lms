@@ -127,6 +127,8 @@ class UserSessionSubscriptionsStateProvider implements ProviderInterface
      * We must filter expired duration sessions in PHP (depends on user and "daysLeft").
      * To keep pagination correct, we build the page slice AFTER filtering and return
      * a TraversablePaginator with the real total count.
+     *
+     * @psalm-suppress InvalidReturnType Psalm 7.29 infers never for a while (true) whose break precedes a foreach.
      */
     private function getCurrentSessionsPagedAndFiltered(array $context, User $user, AccessUrl $url): TraversablePaginator
     {

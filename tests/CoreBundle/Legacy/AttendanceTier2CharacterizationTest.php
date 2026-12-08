@@ -70,10 +70,10 @@ final class AttendanceTier2CharacterizationTest extends KernelTestCase
         $a1 = $this->att(10);
         $a2 = $this->att(4);
         $a3 = $this->att(2);
-        $this->result(self::ANON, $a1, 7);
-        $this->result(self::FALLBACK, $a1, 0);
-        $this->result(self::FALLBACK, $a2, 1);
-        $this->result(self::ANON, $a3, 5);
+        $this->insertResult(self::ANON, $a1, 7);
+        $this->insertResult(self::FALLBACK, $a1, 0);
+        $this->insertResult(self::FALLBACK, $a2, 1);
+        $this->insertResult(self::ANON, $a3, 5);
         $lib = $this->libWithAttendances([$a1, $a2, $a3]);
 
         $r = $lib->get_faults_average_by_course(self::ANON, $this->getCourse(self::COURSE));
@@ -101,8 +101,8 @@ final class AttendanceTier2CharacterizationTest extends KernelTestCase
         $this->subscribe(self::ANON);
         $a1 = $this->att(10);
         $a2 = $this->att(4);
-        $this->result(self::ANON, $a1, 7);
-        $this->result(self::FALLBACK, $a2, 4);
+        $this->insertResult(self::ANON, $a1, 7);
+        $this->insertResult(self::FALLBACK, $a2, 4);
         $lib = $this->libWithAttendances([$a1, $a2]);
 
         $r = $lib->get_faults_average_inside_courses(self::ANON);
@@ -238,8 +238,8 @@ final class AttendanceTier2CharacterizationTest extends KernelTestCase
         $this->sheet(self::ANON, $c2, 1);
         $this->sheet(self::FALLBACK, $c1, 1);
         $this->sheet(self::FALLBACK, $c2, 0);
-        $this->result(self::ANON, $att, 9);
-        $this->result(self::FALLBACK, $att, 9);
+        $this->insertResult(self::ANON, $att, 9);
+        $this->insertResult(self::FALLBACK, $att, 9);
 
         (new Attendance())->updateUsersResults([self::ANON, self::FALLBACK], $this->entity($att));
 
@@ -378,7 +378,7 @@ final class AttendanceTier2CharacterizationTest extends KernelTestCase
         return (int) $this->conn->lastInsertId();
     }
 
-    private function result(int $userId, int $attId, int $score): void
+    private function insertResult(int $userId, int $attId, int $score): void
     {
         $this->conn->executeStatement(
             'INSERT INTO c_attendance_result (user_id, attendance_id, score) VALUES (?, ?, ?)',

@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -29,9 +30,7 @@ use ReflectionClass;
  */
 final class AuthenticationConfigHelperTest extends TestCase
 {
-    /**
-     * @dataProvider urlLoginProvider
-     */
+    #[DataProvider('urlLoginProvider')]
     public function testUrlLoginAlwaysEndsWithASlash(string $configured, string $expected): void
     {
         $options = $this->createHelperWithoutDependencies()->getOAuthProviderOptions('azure', [
@@ -69,9 +68,7 @@ final class AuthenticationConfigHelperTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider unsetUrlLoginProvider
-     */
+    #[DataProvider('unsetUrlLoginProvider')]
     public function testUnconfiguredUrlLoginIsNotSentToTheProvider(array $config): void
     {
         $options = $this->createHelperWithoutDependencies()->getOAuthProviderOptions('azure', [
@@ -102,9 +99,8 @@ final class AuthenticationConfigHelperTest extends TestCase
      * (AzureAuthenticator, AzureSync*Command) already start with a slash, and the
      * provider appends them verbatim, so the configured value must NOT end with one
      * or every Graph call is issued against a double-slashed path.
-     *
-     * @dataProvider urlApiProvider
      */
+    #[DataProvider('urlApiProvider')]
     public function testUrlApiNeverEndsWithASlash(string $configured, string $expected): void
     {
         $options = $this->createHelperWithoutDependencies()->getOAuthProviderOptions('azure', [
@@ -138,9 +134,7 @@ final class AuthenticationConfigHelperTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider unsetUrlApiProvider
-     */
+    #[DataProvider('unsetUrlApiProvider')]
     public function testUnconfiguredUrlApiIsNotSentToTheProvider(array $config): void
     {
         $options = $this->createHelperWithoutDependencies()->getOAuthProviderOptions('azure', [

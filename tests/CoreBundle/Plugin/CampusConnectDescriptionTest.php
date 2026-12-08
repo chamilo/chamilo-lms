@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Plugin;
 
 use Chamilo\PluginBundle\CampusConnect\CourseExchange;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use const ENT_QUOTES;
@@ -16,9 +17,7 @@ require_once \dirname(__DIR__, 3).'/public/plugin/CampusConnect/src/CourseExchan
 
 final class CampusConnectDescriptionTest extends TestCase
 {
-    /**
-     * @dataProvider descriptions
-     */
+    #[DataProvider('descriptions')]
     public function testDescriptionIsPlainTextAndEscapedForDisplay(string $input, string $expected): void
     {
         $actual = CourseExchange::descriptionText($input);

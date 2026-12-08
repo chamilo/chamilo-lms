@@ -8,14 +8,13 @@ namespace Chamilo\Tests\CoreBundle\Service\Mailer;
 
 use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Email;
 
 final class MassMailingTransportSelectorTest extends TestCase
 {
-    /**
-     * @dataProvider transportConfigurations
-     */
+    #[DataProvider('transportConfigurations')]
     public function testBulkRoutingIsEnabledOnlyForADistinctConfiguredDsn(
         ?string $mainDsn,
         ?string $massMailingDsn,

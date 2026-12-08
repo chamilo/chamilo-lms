@@ -16,6 +16,9 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<Message>
+ */
 class MessageRepository extends ServiceEntityRepository
 {
     use RepositoryQueryBuilderTrait;
@@ -67,7 +70,7 @@ class MessageRepository extends ServiceEntityRepository
             ->andWhere('userRelation.deletedAt IS NULL OR userRelation.deletedAt > CURRENT_TIMESTAMP()')
             ->andWhere('message.msgType = :messageType')
             ->andWhere('message.status <> :deletedStatus')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->setParameter('senderType', MessageRelUser::TYPE_SENDER)
             ->setParameter('messageType', Message::MESSAGE_TYPE_INBOX)
             ->setParameter('deletedStatus', Message::MESSAGE_STATUS_DELETED)
@@ -128,7 +131,7 @@ class MessageRepository extends ServiceEntityRepository
             ->andWhere('message.msgType = :messageType')
             ->andWhere('message.status <> :deletedStatus')
             ->setParameter('messageId', $messageId)
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->setParameter('messageType', Message::MESSAGE_TYPE_INBOX)
             ->setParameter('deletedStatus', Message::MESSAGE_STATUS_DELETED)
             ->getQuery()
@@ -142,7 +145,7 @@ class MessageRepository extends ServiceEntityRepository
         $qb
             ->join('m.receivers', 'r')
             ->andWhere('r.receiver = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
         ;
 
         return $qb;
@@ -203,7 +206,7 @@ class MessageRepository extends ServiceEntityRepository
             ->where('mr.receiver = :user')
             ->andWhere('m.msgType = :msgType')
             ->andWhere('m.status = :status')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->setParameter('msgType', Message::MESSAGE_TYPE_INVITATION)
             ->setParameter('status', Message::MESSAGE_STATUS_INVITATION_PENDING)
             ->getQuery()
@@ -217,7 +220,7 @@ class MessageRepository extends ServiceEntityRepository
             ->where('m.sender = :user')
             ->andWhere('m.msgType = :msgType')
             ->andWhere('m.status = :status')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->setParameter('msgType', Message::MESSAGE_TYPE_INVITATION)
             ->setParameter('status', Message::MESSAGE_STATUS_INVITATION_PENDING)
             ->getQuery()
@@ -280,8 +283,8 @@ class MessageRepository extends ServiceEntityRepository
             ->andWhere('mr.receiver = :receiver')
             ->andWhere('m.msgType = :msgType')
             ->andWhere($qb->expr()->in('m.status', ':statuses'))
-            ->setParameter('sender', $userSender)
-            ->setParameter('receiver', $userReceiver)
+            ->setParameter('sender', (int) $userSender->getId())
+            ->setParameter('receiver', (int) $userReceiver->getId())
             ->setParameter('msgType', Message::MESSAGE_TYPE_INVITATION)
             ->setParameter('statuses', $statuses)
         ;
@@ -321,7 +324,7 @@ class MessageRepository extends ServiceEntityRepository
             ->from(Message::class, 'm')
             ->where('m.sender = :sender')
             ->andWhere('m.status = :status')
-            ->setParameter('sender', $sender)
+            ->setParameter('sender', (int) $sender->getId())
             ->setParameter('status', Message::MESSAGE_STATUS_INVITATION_PENDING)
         ;
 
@@ -397,7 +400,7 @@ class MessageRepository extends ServiceEntityRepository
             ->from(Message::class, 'm')
             ->where('m.sender = :sender')
             ->andWhere('m.status = :status')
-            ->setParameter('sender', $sender)
+            ->setParameter('sender', (int) $sender->getId())
             ->setParameter('status', Message::MESSAGE_STATUS_INVITATION_PENDING)
         ;
 
@@ -520,8 +523,8 @@ class MessageRepository extends ServiceEntityRepository
             ->innerJoin('m.receivers', 'mr')
             ->where('mr.receiver = :userTwo')
             ->andWhere('m.sender = :userOne')
-            ->setParameter('userOne', $targetUser)
-            ->setParameter('userTwo', $currentUser)
+            ->setParameter('userOne', (int) $targetUser->getId())
+            ->setParameter('userTwo', (int) $currentUser->getId())
             ->setMaxResults(1)
         ;
 

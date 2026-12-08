@@ -278,11 +278,10 @@ class AiController extends AbstractController
             $rows = $qb->getQuery()->getArrayResult();
 
             foreach ($rows as $row) {
+                $this->addGlossaryDocumentSourceFromRow($documents, $seen, $row);
                 if (\count($documents) >= 200) {
                     break;
                 }
-
-                $this->addGlossaryDocumentSourceFromRow($documents, $seen, $row);
             }
         }
 

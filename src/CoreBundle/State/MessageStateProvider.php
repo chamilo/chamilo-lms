@@ -26,6 +26,10 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
  */
 final class MessageStateProvider implements ProviderInterface
 {
+    /**
+     * @param ProviderInterface<Message> $collectionProvider
+     * @param ProviderInterface<Message> $itemProvider
+     */
     public function __construct(
         #[Autowire(service: 'api_platform.doctrine.orm.state.collection_provider')]
         private readonly ProviderInterface $collectionProvider,
@@ -61,9 +65,9 @@ final class MessageStateProvider implements ProviderInterface
      *
      * @param array<string, mixed> $context
      *
-     * @return iterable<Message>
+     * @return iterable<Message>|Message|null
      */
-    private function handleCollection(Operation $operation, array $context): iterable
+    private function handleCollection(Operation $operation, array $context): iterable|object|null
     {
         $user = $this->userHelper->getCurrent();
         if (!$user) {

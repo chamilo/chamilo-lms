@@ -14,6 +14,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CShortcut;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CShortcut>
+ */
 final class CShortcutRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

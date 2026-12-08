@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,9 +17,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class NameConventionHelperCleanTest extends TestCase
 {
-    /**
-     * @dataProvider names
-     */
+    #[DataProvider('names')]
     public function testCleanPersonName(string $raw, string $expected): void
     {
         $this->assertSame($expected, NameConventionHelper::cleanPersonName($raw));

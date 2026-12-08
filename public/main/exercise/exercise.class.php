@@ -3512,7 +3512,7 @@ class Exercise
      * @param bool   $showHotSpotDelineationTable
      * @param int    $questionDuration                          seconds
      *
-     * @return string html code
+     * @return array|false the answer data, or false when the question cannot be read
      *
      * @todo    reduce parameters of this function
      */

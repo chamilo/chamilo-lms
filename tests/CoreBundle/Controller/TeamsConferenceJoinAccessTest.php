@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\Conference\TeamsPluginConfigurationInterface;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,9 +20,7 @@ final class TeamsConferenceJoinAccessTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    /**
-     * @dataProvider directJoinCases
-     */
+    #[DataProvider('directJoinCases')]
     public function testDirectJoinRespectsCourseAndSessionAccess(string $name, bool $protectedCourse, bool $sessionMeeting, bool $allowed): void
     {
         $client = self::createClient();
@@ -30,7 +29,7 @@ final class TeamsConferenceJoinAccessTest extends WebTestCase
         $portal = self::getContainer()->get(AccessUrlHelper::class)->getCurrent();
         self::assertNotNull($portal, 'The test portal must exist.');
 
-        $config = $this->createMock(TeamsPluginConfigurationInterface::class);
+        $config = $this->createStub(TeamsPluginConfigurationInterface::class);
         $config->method('isEnabled')->willReturn(true);
         self::getContainer()->set(TeamsPluginConfigurationInterface::class, $config);
 

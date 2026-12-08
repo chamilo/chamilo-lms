@@ -18,6 +18,7 @@ use Chamilo\CourseBundle\Repository\CQuizQuestionCategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -53,9 +54,7 @@ final class ExerciseQti2ImportServiceTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider provideResponseDeclarations
-     */
+    #[DataProvider('provideResponseDeclarations')]
     public function testImportsMatchingQuestionWithOptionsAssociationsAndScores(string $cardinality, string $baseType): void
     {
         $xml = $this->wrapItems($this->buildLegacyMatchingItem($cardinality, $baseType));

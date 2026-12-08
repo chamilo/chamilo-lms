@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Component\Exercise;
 
 use Chamilo\CoreBundle\Component\Exercise\FinalExamAccessRule;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class FinalExamAccessRuleTest extends TestCase
@@ -90,9 +91,7 @@ class FinalExamAccessRuleTest extends TestCase
         $this->assertSame('x', $rule['source']);
     }
 
-    /**
-     * @dataProvider invalidJsonProvider
-     */
+    #[DataProvider('invalidJsonProvider')]
     public function testDecodeRuleRejectsInvalidJson(string $json): void
     {
         $this->expectException(InvalidArgumentException::class);

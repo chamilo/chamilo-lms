@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Security;
 
 use Chamilo\CoreBundle\Security\CourseToolSvgSanitizer;
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class CourseToolSvgSanitizerTest extends TestCase
@@ -54,9 +55,7 @@ final class CourseToolSvgSanitizerTest extends TestCase
         self::assertStringContainsString('height="24"', $sanitized);
     }
 
-    /**
-     * @dataProvider unsafeSvg
-     */
+    #[DataProvider('unsafeSvg')]
     public function testUnsafeOrUnsupportedSvgIsRejected(string $svg): void
     {
         self::assertNull((new CourseToolSvgSanitizer())->sanitize($svg));

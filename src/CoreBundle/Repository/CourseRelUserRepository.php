@@ -16,6 +16,9 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CourseRelUser>
+ */
 class CourseRelUserRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -47,9 +50,9 @@ class CourseRelUserRepository extends ServiceEntityRepository
             ->andWhere('cru.user = :user')
             ->andWhere('cru.status = :teacherStatus')
             ->andWhere('urlRelation.url = :accessUrl')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->setParameter('teacherStatus', CourseRelUser::TEACHER)
-            ->setParameter('accessUrl', $accessUrl)
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
             ->orderBy('course.title', 'ASC')
             ->addOrderBy('course.id', 'ASC')
             ->getQuery()
@@ -74,10 +77,10 @@ class CourseRelUserRepository extends ServiceEntityRepository
             ->andWhere('cru.status = :teacherStatus')
             ->andWhere('course.id = :courseId')
             ->andWhere('urlRelation.url = :accessUrl')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->setParameter('teacherStatus', CourseRelUser::TEACHER)
             ->setParameter('courseId', $courseId)
-            ->setParameter('accessUrl', $accessUrl)
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult()
@@ -96,7 +99,7 @@ class CourseRelUserRepository extends ServiceEntityRepository
             ->innerJoin('cru.user', 'student')
             ->andWhere('cru.course = :course')
             ->andWhere('cru.status = :studentStatus')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setParameter('studentStatus', CourseRelUser::STUDENT)
             ->getQuery()
             ->getSingleScalarResult()
@@ -135,7 +138,7 @@ class CourseRelUserRepository extends ServiceEntityRepository
             ->innerJoin('cru.course', 'c')
             ->andWhere('cru.user = :user')
             ->andWhere('cru.status = :teacher')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->setParameter('teacher', CourseRelUser::TEACHER)
             ->getQuery()
             ->getSingleScalarResult()

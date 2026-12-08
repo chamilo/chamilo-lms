@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\State\Page\PageLanguageDeleteProcessor;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
@@ -128,9 +129,7 @@ final class PageLanguageDeleteProcessorTest extends TestCase
         $this->processor($entityManager, $url)->process($this->payload([11, 12]), new Post(), ['pageId' => '11']);
     }
 
-    /**
-     * @dataProvider invalidSelections
-     */
+    #[DataProvider('invalidSelections')]
     public function testRejectsAmbiguousOrMalformedSelections(array $ids): void
     {
         $entityManager = $this->createMock(EntityManagerInterface::class);

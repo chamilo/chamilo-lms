@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\HotPotatoes;
 
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveUpdateValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
@@ -27,9 +28,7 @@ final class HotPotatoesArchiveUpdateValidatorTest extends TestCase
         self::assertSame(['published' => true], (new HotPotatoesArchiveUpdateValidator())->validate(['published' => true]));
     }
 
-    /**
-     * @dataProvider invalidPayloads
-     */
+    #[DataProvider('invalidPayloads')]
     public function testInvalidPayloadIsRejected(array $payload): void
     {
         $this->expectException(BadRequestHttpException::class);

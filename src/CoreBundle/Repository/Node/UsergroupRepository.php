@@ -39,7 +39,7 @@ class UsergroupRepository extends ResourceRepository
         $qb = $this->createQueryBuilder('ug')
             ->innerJoin('ug.sessions', 'ugs')
             ->where('ugs.session = :session')
-            ->setParameter('session', $session)
+            ->setParameter('session', (int) $session->getId())
         ;
 
         if ($checkAccessUrl && $this->accessUrlHelper->isMultiple()) {
@@ -58,7 +58,7 @@ class UsergroupRepository extends ResourceRepository
         $qb = $this->createQueryBuilder('ug')
             ->innerJoin('ug.courses', 'ugc')
             ->where('ugc.course = :course')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if ($checkAccessUrl && $this->accessUrlHelper->isMultiple()) {

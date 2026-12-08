@@ -15,10 +15,14 @@ use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use DateTime;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Routing\RouterInterface;
 
+/**
+ * @extends ResourceRepository<CQuiz>
+ */
 final class CQuizRepository extends ResourceRepository implements ResourceWithLinkInterface
 {
     public function __construct(ManagerRegistry $registry)
@@ -63,7 +67,8 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
 
     public function getLink(ResourceInterface $resource, RouterInterface $router, array $extraParams = []): string
     {
-        $exerciseId = (int) $resource->getResourceIdentifier();
+        $identifier = $resource->getResourceIdentifier();
+        $exerciseId = \is_int($identifier) ? $identifier : 0;
         $courseNodeId = $resource instanceof CQuiz
             ? (int) ($resource->getResourceNode()?->getParent()?->getId() ?? 0)
             : 0;
@@ -236,7 +241,7 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
                     resource.endTime IS NULL
                 )
             )')
-            ->setParameter('date', $dateTime)
+            ->setParameter('date', $dateTime, Types::DATETIME_MUTABLE)
         ;
     }
 

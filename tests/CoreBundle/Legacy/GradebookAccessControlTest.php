@@ -13,6 +13,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
 use GradebookUtils;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -319,10 +320,9 @@ final class GradebookAccessControlTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider pageGuards
-     *
      * @param string[] $needles
      */
+    #[DataProvider('pageGuards')]
     public function testPagesGuardTheIdsOfTheRequest(string $page, array $needles): void
     {
         $source = (string) file_get_contents(self::GRADEBOOK_DIR.$page);

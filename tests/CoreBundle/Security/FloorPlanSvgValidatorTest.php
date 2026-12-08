@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Security;
 
 use Chamilo\CoreBundle\Security\FloorPlanSvgValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FloorPlanSvgValidatorTest extends TestCase
@@ -21,9 +22,7 @@ final class FloorPlanSvgValidatorTest extends TestCase
         ));
     }
 
-    /**
-     * @dataProvider unsafeSvg
-     */
+    #[DataProvider('unsafeSvg')]
     public function testActiveSvgIsRejected(string $body): void
     {
         self::assertFalse((new FloorPlanSvgValidator())->isSafe($body));

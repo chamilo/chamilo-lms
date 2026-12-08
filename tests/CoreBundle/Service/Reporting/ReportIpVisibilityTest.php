@@ -9,13 +9,12 @@ namespace Chamilo\Tests\CoreBundle\Service\Reporting;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ReportIpVisibilityTest extends TestCase
 {
-    /**
-     * @dataProvider visibilityCases
-     */
+    #[DataProvider('visibilityCases')]
     public function testGlobalAndExercisePrivacySettings(
         string $globalValue,
         string $exerciseValue,

@@ -11,6 +11,9 @@ use Chamilo\CourseBundle\Entity\CDropboxFile;
 use DateTime;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CDropboxFile>
+ */
 final class CDropboxFileRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

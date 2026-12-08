@@ -134,6 +134,11 @@ trait ForumActionStateHelperTrait
         return $parentResourceNode;
     }
 
+    /**
+     * @template T of object
+     *
+     * @param ResourceRepository<T> $repository
+     */
     private function setForumResourceVisibility(
         AbstractResource $resource,
         ResourceRepository $repository,

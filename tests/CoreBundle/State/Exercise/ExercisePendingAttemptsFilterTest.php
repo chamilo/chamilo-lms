@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\State\Exercise;
 
 use Chamilo\CoreBundle\State\Exercise\ExercisePendingAttemptsProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -22,9 +23,7 @@ final class ExercisePendingAttemptsFilterTest extends TestCase
         self::assertSame(0, $filters['questionTypeId']);
     }
 
-    /**
-     * @dataProvider supportedStatuses
-     */
+    #[DataProvider('supportedStatuses')]
     public function testExplicitStatusesKeepTheirOriginalMeaning(int $status): void
     {
         self::assertSame($status, $this->getFilters(['status' => $status])['status']);

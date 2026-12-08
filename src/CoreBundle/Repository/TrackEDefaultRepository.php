@@ -14,6 +14,9 @@ use Doctrine\Persistence\ManagerRegistry;
 use Exception;
 use RuntimeException;
 
+/**
+ * @extends ServiceEntityRepository<TrackEDefault>
+ */
 class TrackEDefaultRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

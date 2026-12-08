@@ -6,13 +6,6 @@ const editorId = "item_content"
 const sourceFor = (id: string) =>
   `https://www.geogebra.org/material/iframe/id/${id}/width/800/height/500/border/888888/sdz/true`
 
-// Use the shared TEMP fixture and its existing seeded users, as other course-tool tests do.
-When("I open the GeoGebra fixture enrollment for {string} with status {int}", async ({ page }, username: string, status: number) => {
-  const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
-  if (!match || ![1, 5].includes(status)) throw new Error("Invalid GeoGebra fixture course context.")
-  await page.goto(`/main/user/subscribe_user.php?keyword=${encodeURIComponent(username)}&type=${status}&cid=${match[1]}`)
-})
-
 When("I open the GeoGebra document creation form", async ({ page }) => {
   await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
   // Keep automated tests independent of the third-party service.

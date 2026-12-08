@@ -346,71 +346,12 @@ class SurveyManager
         $course_id = api_get_course_int_id();
         $survey_id = (int) $survey_id;
 
-
-        // Deleting all the options of the questions of the survey
-        //self::delete_all_survey_questions_options($survey_id, $shared);
-
-        // Deleting all the answers on this survey
-        //self::delete_all_survey_answers($survey_id);
-
-        return true;
-    }
-
-    /**
-     * This function deletes all the options of the questions of a given survey
-     * This function is normally only called when a survey is deleted.
-     *
-     * @param int $survey_id the id of the survey that has to be deleted
-     *
-     * @return true
-     *
-     * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
-     *
-     * @version January 2007
-     */
-    public static function delete_all_survey_questions_options($survey_id, $shared = false)
-    {
-        // Deleting the options of the survey questions
-        Database::getManager()->createQueryBuilder()
-            ->delete(CSurveyQuestionOption::class, 'o')
-            ->where('o.survey = :surveyId')
-            ->setParameter('surveyId', (int) $survey_id)
-            ->getQuery()
-            ->execute();
-
         return true;
     }
 
     /**
      * SURVEY ANSWERS FUNCTIONS.
      */
-
-    /**
-     * This function deletes all the answers anyone has given on this survey
-     * This function is normally only called when a survey is deleted.
-     *
-     * @param $survey_id the id of the survey that has to be deleted
-     *
-     * @return true
-     *
-     * @todo write the function
-     *
-     * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
-     *
-     * @version January 2007,december 2008
-     */
-    public static function delete_all_survey_answers($survey_id)
-    {
-        $survey_id = (int) $survey_id;
-        Database::getManager()->createQueryBuilder()
-            ->delete(CSurveyAnswer::class, 'a')
-            ->where('a.survey = :surveyId')
-            ->setParameter('surveyId', $survey_id)
-            ->getQuery()
-            ->execute();
-
-        return true;
-    }
 
     /**
      * This function gets all the persons who have filled the survey.

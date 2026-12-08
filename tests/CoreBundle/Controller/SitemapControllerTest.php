@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use DOMDocument;
+use DOMElement;
 use DOMXPath;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -246,7 +247,7 @@ class SitemapControllerTest extends WebTestCase
 
         $locations = [];
         foreach ($nodes as $node) {
-            /** @var \DOMElement $node */
+            /** @var DOMElement $node */
             $locations[] = trim($node->textContent);
         }
 

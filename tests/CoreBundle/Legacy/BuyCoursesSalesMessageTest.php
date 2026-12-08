@@ -65,7 +65,7 @@ final class BuyCoursesSalesMessageTest extends BuyCoursesCharacterizationTestCas
     {
         $sale = ['product_type' => BuyCoursesPlugin::PRODUCT_TYPE_COURSE, 'product_id' => 51];
         $queries = [];
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchOne')->willReturnCallback(static function (string $sql, array $params) use (&$queries): mixed {
             $queries[] = [$sql, $params];
 
@@ -96,7 +96,7 @@ final class BuyCoursesSalesMessageTest extends BuyCoursesCharacterizationTestCas
 
     public function testSessionAndGlobalServiceScope(): void
     {
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchOne')->willReturnCallback(static fn (string $sql, array $params): mixed => str_contains($sql, 'access_url_rel_session') && 3 === $params[1] ? false : 1);
         $sale = ['node_type' => BuyCoursesPlugin::SERVICE_TYPE_SESSION, 'node_id' => 18];
         self::assertTrue(buycoursesCanMessageBuyer($connection, $sale, 25, true, 1));

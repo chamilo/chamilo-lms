@@ -84,7 +84,7 @@ final class UploadedFileValidationSubscriberTest extends TestCase
             $request = Request::create($path, 'POST');
             $request->files->set($field, new UploadedFile($temporaryFile, $filename, 'text/plain', UPLOAD_ERR_OK, true));
 
-            $settingsManager = $this->createMock(SettingsManager::class);
+            $settingsManager = $this->createStub(SettingsManager::class);
             $settingsManager->method('getSetting')->willReturnCallback(
                 static fn (string $name, mixed ...$unused): mixed => match ($name) {
                     'document.upload_extensions_list_type' => $listType,
@@ -98,7 +98,7 @@ final class UploadedFileValidationSubscriberTest extends TestCase
             );
 
             $subscriber = new UploadedFileValidationSubscriber(new UploadFilenamePolicy($settingsManager));
-            $kernel = $this->createMock(HttpKernelInterface::class);
+            $kernel = $this->createStub(HttpKernelInterface::class);
             $subscriber->onKernelRequest(new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST));
 
             $file = $request->files->get($field);

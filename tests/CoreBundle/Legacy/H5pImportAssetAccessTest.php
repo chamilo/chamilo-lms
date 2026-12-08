@@ -47,7 +47,7 @@ final class H5pImportAssetAccessTest extends PluginCharacterizationTestCase
         $this->realManager = Database::getManager();
         $this->packages = [];
 
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $repository->method('findOneBy')->willReturnCallback(function (array $criteria): ?H5pImport {
             foreach ($this->packages as $package) {
                 if ($package->getRelativePath() === $criteria['relativePath']

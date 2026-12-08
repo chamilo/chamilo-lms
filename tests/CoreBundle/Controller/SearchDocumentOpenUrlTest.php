@@ -54,7 +54,7 @@ final class SearchDocumentOpenUrlTest extends TestCase
 
     public function testUnrelatedCourseSessionAndMissingNodeNeverGenerateAUrl(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $em = $this->createStub(EntityManagerInterface::class);
         $em->method('find')->willReturn($this->documentNode(Uuid::v4(), 13, 7), $this->documentNode(Uuid::v4(), 13, 7), null);
         $router = $this->createMock(RouterInterface::class);
         $router->expects(self::never())->method('generate');
@@ -67,13 +67,13 @@ final class SearchDocumentOpenUrlTest extends TestCase
 
     private function documentNode(Uuid $uuid, int $courseId, int $sessionId): ResourceNode
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getId')->willReturn($courseId);
-        $session = $this->createMock(Session::class);
+        $session = $this->createStub(Session::class);
         $session->method('getId')->willReturn($sessionId);
         $link = (new ResourceLink())->setCourse($course)->setSession($session);
         $type = (new ResourceType())->setTitle('files')->setTool((new Tool())->setTitle('document'));
-        $node = $this->createMock(ResourceNode::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getUuid')->willReturn($uuid);
         $node->method('hasResourceFile')->willReturn(true);
         $node->method('getResourceType')->willReturn($type);

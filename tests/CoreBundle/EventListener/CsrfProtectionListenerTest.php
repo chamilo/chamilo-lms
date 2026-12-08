@@ -152,7 +152,7 @@ final class CsrfProtectionListenerTest extends TestCase
         // Only API Platform operations can opt out, since only they have
         // metadata to declare it on. A controller route must not inherit an
         // opt-out from some unrelated resource.
-        $this->csrfTokenManager->method('isTokenValid')->willReturn(false);
+        $this->csrfTokenManager->expects(self::once())->method('isTokenValid')->willReturn(false);
 
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -172,16 +172,14 @@ final class CsrfProtectionListenerTest extends TestCase
 
     public function testValidTokenLetsTheRequestThrough(): void
     {
-        $this->csrfTokenManager->method('isTokenValid')->willReturn(true);
-
-        $this->expectNotToPerformAssertions();
+        $this->csrfTokenManager->expects(self::once())->method('isTokenValid')->willReturn(true);
 
         $this->listen($this->apiRequest('POST'), enforce: true);
     }
 
     public function testInvalidTokenIsRejectedWhenEnforcing(): void
     {
-        $this->csrfTokenManager->method('isTokenValid')->willReturn(false);
+        $this->csrfTokenManager->expects(self::once())->method('isTokenValid')->willReturn(false);
 
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -190,7 +188,7 @@ final class CsrfProtectionListenerTest extends TestCase
 
     public function testLegacyAjaxEndpointIsValidated(): void
     {
-        $this->csrfTokenManager->method('isTokenValid')->willReturn(false);
+        $this->csrfTokenManager->expects(self::once())->method('isTokenValid')->willReturn(false);
 
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -204,7 +202,7 @@ final class CsrfProtectionListenerTest extends TestCase
     {
         // The log-only mode is what lets a deployment discover legitimate
         // clients that would be rejected, before anyone starts getting 403s.
-        $this->csrfTokenManager->method('isTokenValid')->willReturn(false);
+        $this->csrfTokenManager->expects(self::once())->method('isTokenValid')->willReturn(false);
 
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('warning');
@@ -250,7 +248,7 @@ final class CsrfProtectionListenerTest extends TestCase
         );
 
         $listener->onKernelRequest(new RequestEvent(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             $request,
             $requestType
         ));
@@ -264,7 +262,7 @@ final class CsrfProtectionListenerTest extends TestCase
             ]),
         ]);
 
-        $factory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);
+        $factory = $this->createStub(ResourceMetadataCollectionFactoryInterface::class);
         $factory->method('create')->willReturn($collection);
 
         return $factory;

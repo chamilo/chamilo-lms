@@ -155,20 +155,20 @@ final class SearchResultPreparationTest extends TestCase
 
     public function testCourseAndSessionMustComeFromCompatibleLiveLinks(): void
     {
-        $root = $this->createMock(ResourceNode::class);
+        $root = $this->createStub(ResourceNode::class);
         $root->method('getId')->willReturn(100);
-        $courseA = $this->createMock(Course::class);
+        $courseA = $this->createStub(Course::class);
         $courseA->method('getId')->willReturn(13);
         $courseA->method('getResourceNode')->willReturn($root);
-        $courseB = $this->createMock(Course::class);
+        $courseB = $this->createStub(Course::class);
         $courseB->method('getId')->willReturn(14);
         $courseB->method('getResourceNode')->willReturn($root);
-        $session = $this->createMock(Session::class);
+        $session = $this->createStub(Session::class);
         $session->method('getId')->willReturn(7);
         $session->method('hasCourse')->willReturnCallback(static fn (Course $course): bool => 14 === $course->getId());
         $invalid = (new ResourceLink())->setCourse($courseA)->setSession($session);
         $valid = (new ResourceLink())->setCourse($courseB)->setSession($session);
-        $node = $this->createMock(ResourceNode::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getResourceLinks')->willReturn(new ArrayCollection([$invalid, $valid]));
         $controller = (new ReflectionClass(SearchController::class))->newInstanceWithoutConstructor();
         $contexts = (new ReflectionMethod(SearchController::class, 'resolveSearchContexts'))->invoke(
@@ -269,9 +269,9 @@ final class SearchResultPreparationTest extends TestCase
 
     public function testUnknownMultiUrlHostCannotFallbackToAnotherPortal(): void
     {
-        $portal = $this->createMock(AccessUrl::class);
+        $portal = $this->createStub(AccessUrl::class);
         $portal->method('getId')->willReturn(3);
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $repository->method('count')->willReturn(2);
         $repository->method('findOneBy')->willReturnCallback(static fn (array $criteria) => ['url' => 'https://portal-three.example.org/'] === $criteria ? $portal : null);
         $em = $this->createMock(EntityManagerInterface::class);
@@ -298,9 +298,9 @@ final class SearchResultPreparationTest extends TestCase
 
     private function document(int $nodeId, int $courseId, string $courseTitle, bool $published, bool $linked = true, array $portals = []): array
     {
-        $root = $this->createMock(ResourceNode::class);
+        $root = $this->createStub(ResourceNode::class);
         $root->method('getId')->willReturn($courseId + 100);
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getId')->willReturn($courseId);
         $course->method('getTitle')->willReturn($courseTitle);
         $course->method('getCode')->willReturn('COURSE'.$courseId);
@@ -310,20 +310,20 @@ final class SearchResultPreparationTest extends TestCase
         $course->method('getVisibility')->willReturn(Course::OPEN_WORLD);
         $urls = [];
         foreach ($portals as $portalId) {
-            $portal = $this->createMock(AccessUrl::class);
+            $portal = $this->createStub(AccessUrl::class);
             $portal->method('getId')->willReturn($portalId);
             $urls[] = (new AccessUrlRelCourse())->setUrl($portal);
         }
         $course->method('getUrls')->willReturn(new ArrayCollection($urls));
         $link = (new ResourceLink())->setCourse($course)->setVisibility($published ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT);
         $type = (new ResourceType())->setTitle('files')->setTool((new Tool())->setTitle('document'));
-        $node = $this->createMock(ResourceNode::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getId')->willReturn($nodeId);
         $node->method('getResourceType')->willReturn($type);
         $node->method('getResourceLinks')->willReturn(new ArrayCollection($linked ? [$link] : []));
         $node->method('getUuid')->willReturn(Uuid::v4());
         $node->method('hasResourceFile')->willReturn(true);
-        $document = $this->createMock(CDocument::class);
+        $document = $this->createStub(CDocument::class);
         $document->method('getIid')->willReturn($nodeId);
         $document->method('getTitle')->willReturn('Same document');
         $document->method('getFiletype')->willReturn('file');
@@ -335,9 +335,9 @@ final class SearchResultPreparationTest extends TestCase
 
     private function controller(array $nodes, array $documents, bool $admin): array
     {
-        $documentRepository = $this->createMock(EntityRepository::class);
+        $documentRepository = $this->createStub(EntityRepository::class);
         $documentRepository->method('findOneBy')->willReturnCallback(static fn (array $criteria) => $documents[$criteria['resourceNode']->getId()] ?? null);
-        $em = $this->createMock(EntityManagerInterface::class);
+        $em = $this->createStub(EntityManagerInterface::class);
         $em->method('getRepository')->willReturnMap([[CDocument::class, $documentRepository]]);
         $em->method('find')->willReturnCallback(static function (string $class, mixed $id) use ($nodes) {
             if (1 === $id) {
@@ -349,13 +349,13 @@ final class SearchResultPreparationTest extends TestCase
         $request = Request::create('/search/ui?q=search&cid=99&lp_item_id=123');
         $stack = new RequestStack();
         $stack->push($request);
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturn('false');
         $user = new User();
         $user->setUsername('search-test-user');
         $storage = new TokenStorage();
         $storage->setToken(new PostAuthenticationToken($user, 'main', ['ROLE_USER']));
-        $checker = $this->createMock(AuthorizationCheckerInterface::class);
+        $checker = $this->createStub(AuthorizationCheckerInterface::class);
         $checker->method('isGranted')->willReturnCallback(static function (mixed $attribute, mixed $subject = null) use ($admin, $stack, $user): bool {
             if ('ROLE_ADMIN' === $attribute) {
                 return $admin;
@@ -368,7 +368,7 @@ final class SearchResultPreparationTest extends TestCase
 
             return true;
         });
-        $router = $this->createMock(RouterInterface::class);
+        $router = $this->createStub(RouterInterface::class);
         $router->method('generate')->willReturnCallback(static fn (string $name, array $parameters): string => '/r/document/files/'.$parameters['id'].'/view?'.http_build_query(['cid' => $parameters['cid'], 'sid' => $parameters['sid']]));
         $controller = (new ReflectionClass(SearchController::class))->newInstanceWithoutConstructor();
         foreach ([

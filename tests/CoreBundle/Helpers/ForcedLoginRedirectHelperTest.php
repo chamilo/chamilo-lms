@@ -263,7 +263,7 @@ final class ForcedLoginRedirectHelperTest extends TestCase
      */
     private function createHelper(array $providers): ForcedLoginRedirectHelper
     {
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator
             ->method('generate')
             ->willReturnCallback(
@@ -285,7 +285,7 @@ final class ForcedLoginRedirectHelperTest extends TestCase
         // empty, and the configuration resolves through "default".
         $configHelper = new AuthenticationConfigHelper(
             new ParameterBag(['authentication' => ['default' => ['oauth2' => $providers]]]),
-            new AccessUrlHelper($this->createMock(AccessUrlRepository::class), new RequestStack())
+            new AccessUrlHelper($this->createStub(AccessUrlRepository::class), new RequestStack())
         );
 
         return new ForcedLoginRedirectHelper($configHelper, $urlGenerator, new NullLogger());

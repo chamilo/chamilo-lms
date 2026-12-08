@@ -29,7 +29,7 @@ final class GradebookCertificateSepoliaVerifierTest extends TestCase
     #[DataProvider('transactionRecipients')]
     public function testTransactionRecipientValidation(string $recipient, string $value, bool $expected): void
     {
-        $certificate = $this->createMock(GradebookCertificate::class);
+        $certificate = $this->createStub(GradebookCertificate::class);
         $credential = new GradebookCertificateCredential(
             $certificate,
             str_repeat('a', 64),
@@ -38,8 +38,8 @@ final class GradebookCertificateSepoliaVerifierTest extends TestCase
             str_repeat('b', 64),
         );
         $signer = new GradebookCertificateCredentialSigner(
-            new IssuerSigningKey(__DIR__.'/var/certificate-issuer', $this->createMock(EntityManagerInterface::class)),
-            $this->createMock(GradebookCertificateRepository::class),
+            new IssuerSigningKey(__DIR__.'/var/certificate-issuer', $this->createStub(EntityManagerInterface::class)),
+            $this->createStub(GradebookCertificateRepository::class),
         );
         $sender = '0x'.str_repeat('1', 40);
         $txHash = '0x'.str_repeat('a', 64);

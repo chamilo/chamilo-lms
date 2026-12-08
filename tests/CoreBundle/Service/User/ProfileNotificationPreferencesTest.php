@@ -160,7 +160,7 @@ final class ProfileNotificationPreferencesTest extends TestCase
 
     private function user(): User
     {
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getId')->willReturn(57);
 
         return $user;
@@ -180,7 +180,7 @@ final class ProfileNotificationPreferencesTest extends TestCase
             'visibleToSelf' => true,
             'variable' => ProfileNotificationPreferences::VARIABLES,
         ])->willReturn($fields);
-        $valueRepo = $this->createMock(ExtraFieldValuesRepository::class);
+        $valueRepo = $this->createStub(ExtraFieldValuesRepository::class);
         $valueRepo->method('findOneBy')->willReturnCallback(static function (array $criteria, array $orderBy) use ($values): ?ExtraFieldValues {
             self::assertSame(57, $criteria['itemId']);
             self::assertSame(['id' => 'ASC'], $orderBy);

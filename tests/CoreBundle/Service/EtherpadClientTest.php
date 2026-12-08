@@ -115,7 +115,7 @@ final class EtherpadClientTest extends TestCase
             ]),
         ]);
         $client = $this->createConfiguredClient($httpClient);
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getId')->willReturn(7);
         $user->method('getFullName')->willReturn('John Doe');
 
@@ -200,7 +200,7 @@ final class EtherpadClientTest extends TestCase
      */
     private function createClient(MockHttpClient $httpClient, array $settings): EtherpadClient
     {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager
             ->method('getSetting')
             ->willReturnCallback(static fn (string $name): ?string => $settings[$name] ?? null)

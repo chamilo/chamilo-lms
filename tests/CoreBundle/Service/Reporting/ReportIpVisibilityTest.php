@@ -21,7 +21,7 @@ final class ReportIpVisibilityTest extends TestCase
         bool $expectedGlobalHidden,
         bool $expectedExerciseHidden,
     ): void {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')
             ->willReturnCallback(static function (string $name, bool $loadFromDb) use ($globalValue, $exerciseValue): string {
                 self::assertTrue($loadFromDb);

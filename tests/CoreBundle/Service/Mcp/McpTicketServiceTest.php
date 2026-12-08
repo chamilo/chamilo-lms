@@ -32,7 +32,7 @@ final class McpTicketServiceTest extends TestCase
 {
     public function testAssertPortalAdminDeniesAnUnauthenticatedCaller(): void
     {
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(null);
 
         $service = $this->createService($security);
@@ -115,14 +115,14 @@ final class McpTicketServiceTest extends TestCase
             $security,
             $accessUrlHelper ?? $this->createAccessUrlHelper(null),
             $accessUrlScopeHelper ?? new AccessUrlScopeHelper($this->createConnection(false, [])),
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(TicketMessageAttachmentRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(TicketMessageAttachmentRepository::class),
         );
     }
 
     private function createUser(int $id): User
     {
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getId')->willReturn($id);
 
         return $user;
@@ -130,7 +130,7 @@ final class McpTicketServiceTest extends TestCase
 
     private function createAccessUrl(int $id): AccessUrl
     {
-        $accessUrl = $this->createMock(AccessUrl::class);
+        $accessUrl = $this->createStub(AccessUrl::class);
         $accessUrl->method('getId')->willReturn($id);
 
         return $accessUrl;
@@ -138,7 +138,7 @@ final class McpTicketServiceTest extends TestCase
 
     private function createAccessUrlHelper(?AccessUrl $accessUrl): AccessUrlHelper
     {
-        $repository = $this->createMock(AccessUrlRepository::class);
+        $repository = $this->createStub(AccessUrlRepository::class);
         $repository->method('getFirstId')->willReturn($accessUrl?->getId() ?? 0);
         $repository->method('find')->willReturn($accessUrl);
 
@@ -150,7 +150,7 @@ final class McpTicketServiceTest extends TestCase
      */
     private function createConnection(bool $unrestricted, array $managedUrlIds): Connection
     {
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchOne')->willReturn($unrestricted ? 1 : false);
         $connection->method('fetchFirstColumn')->willReturn($managedUrlIds);
 

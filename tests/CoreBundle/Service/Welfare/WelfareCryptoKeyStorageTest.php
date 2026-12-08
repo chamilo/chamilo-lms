@@ -101,11 +101,11 @@ final class WelfareCryptoKeyStorageTest extends TestCase
      */
     private function crypto(?array $firstReport): WelfareCrypto
     {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturn('true');
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchAssociative')->willReturn($firstReport ?? false);
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('getConnection')->willReturn($connection);
 
         return new WelfareCrypto(null, $settings, $this->directory, $entityManager);

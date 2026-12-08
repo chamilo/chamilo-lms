@@ -25,8 +25,8 @@ final class AudioProviderTest extends TestCase
     {
         $http = $this->createMock(HttpClientInterface::class);
         $http->expects(self::never())->method('request');
-        $repo = $this->createMock(AiRequestsRepository::class);
-        $security = $this->createMock(Security::class);
+        $repo = $this->createStub(AiRequestsRepository::class);
+        $security = $this->createStub(Security::class);
         foreach ([null, [], ['model' => 'tts-1', 'voice' => 'alloy']] as $audio) {
             $config = ['openai' => ['api_key' => 'test-key', 'text' => ['model' => 'test']]];
             if (null !== $audio) {
@@ -74,7 +74,7 @@ final class AudioProviderTest extends TestCase
     public function testOpenAiRejectsNonAudioEvenWithSuccessfulHttpStatus(): void
     {
         $http = $this->createMock(HttpClientInterface::class);
-        $response = $this->createMock(ResponseInterface::class);
+        $response = $this->createStub(ResponseInterface::class);
         $response->method('getStatusCode')->willReturn(200);
         $response->method('getContent')->willReturn('<html>Not audio</html>');
         $http->expects(self::once())->method('request')->with('POST', 'https://api.openai.com/v1/audio/speech', self::callback(static fn (array $options): bool => 'Bearer test-key' === $options['headers']['Authorization'] && ['model' => 'tts-1', 'voice' => 'alloy', 'input' => 'Test narration.', 'response_format' => 'mp3'] === $options['json']))->willReturn($response);
@@ -112,9 +112,9 @@ final class AudioProviderTest extends TestCase
 
     private function authenticatedSecurity(): Security
     {
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getId')->willReturn(7);
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
         return $security;

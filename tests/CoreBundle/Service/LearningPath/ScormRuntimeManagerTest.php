@@ -28,14 +28,14 @@ final class ScormRuntimeManagerTest extends TestCase
     public function testToolboxItemUsesScorm12CompatibleRuntimeInRegularLearningPath(): void
     {
         $manager = new ScormRuntimeManager(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(AssetRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(AssetRepository::class),
             new ScormManifestParser(),
             new ArticulateRiseSuspendDataDecoder(),
-            $this->createMock(SettingsManager::class),
-            $this->createMock(UrlGeneratorInterface::class),
-            $this->createMock(ExtraFieldRepository::class),
-            $this->createMock(ExtraFieldValuesRepository::class),
+            $this->createStub(SettingsManager::class),
+            $this->createStub(UrlGeneratorInterface::class),
+            $this->createStub(ExtraFieldRepository::class),
+            $this->createStub(ExtraFieldValuesRepository::class),
         );
         $lp = (new CLp())->setLpType(CLp::LP_TYPE);
         $toolboxItem = (new CLpItem())->setItemType('toolbox');
@@ -311,21 +311,21 @@ final class ScormRuntimeManagerTest extends TestCase
         string $itemType = '',
         bool $preventReinit = true,
     ): void {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager
             ->method('getSetting')
             ->willReturn($completeOnLeaveWhenIncomplete ? 'true' : 'false')
         ;
 
         $manager = new ScormRuntimeManager(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(AssetRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(AssetRepository::class),
             new ScormManifestParser(),
             new ArticulateRiseSuspendDataDecoder(),
             $settingsManager,
-            $this->createMock(UrlGeneratorInterface::class),
-            $this->createMock(ExtraFieldRepository::class),
-            $this->createMock(ExtraFieldValuesRepository::class),
+            $this->createStub(UrlGeneratorInterface::class),
+            $this->createStub(ExtraFieldRepository::class),
+            $this->createStub(ExtraFieldValuesRepository::class),
         );
         $user = (new ReflectionClass(User::class))->newInstanceWithoutConstructor();
         $method = new ReflectionMethod(ScormRuntimeManager::class, 'applyCommonValues');

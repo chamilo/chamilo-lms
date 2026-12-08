@@ -94,13 +94,13 @@ final class ExerciseAiAikenGeneratorProviderTest extends TestCase
      */
     private function createProvider(array|string $config): array
     {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturn($config);
         $factory = new AiProviderFactory(
-            $this->createMock(HttpClientInterface::class),
+            $this->createStub(HttpClientInterface::class),
             $settings,
-            $this->createMock(AiRequestsRepository::class),
-            $this->createMock(Security::class)
+            $this->createStub(AiRequestsRepository::class),
+            $this->createStub(Security::class)
         );
 
         // Only provider discovery is under test; no course or request context is needed.

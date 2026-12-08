@@ -188,7 +188,7 @@ final class PageLanguageDeleteProcessorTest extends TestCase
         AccessUrl $url,
         ?Security $security = null,
     ): PageLanguageDeleteProcessor {
-        $repository = $this->createMock(AccessUrlRepository::class);
+        $repository = $this->createStub(AccessUrlRepository::class);
         $repository->method('getFirstId')->willReturn(1);
         $repository->method('find')->willReturn($url);
 

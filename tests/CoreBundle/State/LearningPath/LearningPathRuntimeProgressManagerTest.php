@@ -26,9 +26,9 @@ final class LearningPathRuntimeProgressManagerTest extends TestCase
     protected function setUp(): void
     {
         $this->progressManager = new LearningPathRuntimeProgressManager(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(CLpItemRepository::class),
-            $this->createMock(EventDispatcherInterface::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(CLpItemRepository::class),
+            $this->createStub(EventDispatcherInterface::class),
             new ArticulateRiseSuspendDataDecoder(),
         );
     }

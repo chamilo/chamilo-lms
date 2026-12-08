@@ -264,7 +264,7 @@ trait ChamiloTestTrait
             }
             $request->setSession($session);
         }
-        $request_stack = $this->createMock(RequestStack::class);
+        $request_stack = $this->createStub(RequestStack::class);
         $request_stack
             ->method('getCurrentRequest')
             ->willReturn($request)

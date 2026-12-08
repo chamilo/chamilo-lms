@@ -126,7 +126,7 @@ final class PageBulkDeleteProcessorTest extends TestCase
         AccessUrl $url,
         ?Security $security = null
     ): PageBulkDeleteProcessor {
-        $repository = $this->createMock(AccessUrlRepository::class);
+        $repository = $this->createStub(AccessUrlRepository::class);
         $repository->method('getFirstId')->willReturn(1);
         $repository->method('find')->willReturn($url);
 

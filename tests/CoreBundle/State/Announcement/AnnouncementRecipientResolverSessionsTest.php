@@ -22,7 +22,7 @@ final class AnnouncementRecipientResolverSessionsTest extends TestCase
     #[DataProvider('sessionCountProvider')]
     public function testSessionOptionRequiresAnActualCourseSession(int $count, bool $expected): void
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $repository = $this->createMock(EntityRepository::class);
         $repository->expects(self::once())
             ->method('count')

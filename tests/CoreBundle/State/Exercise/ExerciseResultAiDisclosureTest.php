@@ -21,7 +21,7 @@ final class ExerciseResultAiDisclosureTest extends TestCase
     public function testDisclosureRespectsResultVisibilityAndAttemptIdentity(bool $enabled, array $markers, array $visibility, bool $expected): void
     {
         // Use the real helper with a populated request cache, without accessing a database.
-        $helper = new AiDisclosureHelper($this->createMock(EntityManagerInterface::class));
+        $helper = new AiDisclosureHelper($this->createStub(EntityManagerInterface::class));
         (new ReflectionProperty(AiDisclosureHelper::class, 'enabledCache'))->setValue($helper, $enabled);
         (new ReflectionProperty(AiDisclosureHelper::class, 'aiAssistedCache'))->setValue($helper, $markers);
 

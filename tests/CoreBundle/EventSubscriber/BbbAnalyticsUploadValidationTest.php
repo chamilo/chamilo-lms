@@ -38,7 +38,7 @@ final class BbbAnalyticsUploadValidationTest extends TestCase
                 'SCRIPT_FILENAME' => \dirname(__DIR__, 3).'/public'.$script,
             ]);
             $request->files->set($field, new UploadedFile($temporaryFile, $filename, 'application/json', UPLOAD_ERR_OK, true));
-            $settings = $this->createMock(SettingsManager::class);
+            $settings = $this->createStub(SettingsManager::class);
             $settings->method('getSetting')->willReturnCallback(static fn (string $key, mixed ...$unused): mixed => match ($key) {
                 'document.upload_extensions_list_type' => $listType,
                 'document.upload_extensions_skip' => $skip,
@@ -52,7 +52,7 @@ final class BbbAnalyticsUploadValidationTest extends TestCase
                 $this->expectException(BadRequestHttpException::class);
             }
             $subscriber = new UploadedFileValidationSubscriber(new UploadFilenamePolicy($settings));
-            $subscriber->onKernelRequest(new RequestEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
+            $subscriber->onKernelRequest(new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
             self::assertSame($filename, $request->files->get($field)->getClientOriginalName());
         } finally {
             @unlink($temporaryFile);

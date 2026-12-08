@@ -39,7 +39,7 @@ final class CasUserResolverTest extends TestCase
     {
         $portal = $this->portal(1);
         $user = $this->user()->addAuthSourceByAuthentication(UserAuthSource::CAS, $portal);
-        $users = $this->users($user);
+        $users = $this->users($user, true);
         $users->expects(self::never())->method('updateUser');
         self::assertSame($user, $this->resolver($users, $portal)->resolve(self::IDENTITY, $portal, self::CONFIG));
         self::assertSame('existing-hash', $user->getPassword());
@@ -50,7 +50,7 @@ final class CasUserResolverTest extends TestCase
     {
         $portal = $this->portal(1);
         $user = $this->user()->addAuthSourceByAuthentication(UserAuthSource::PLATFORM, $portal)->setRoles(['ROLE_ADMIN']);
-        $users = $this->users($user);
+        $users = $this->users($user, true);
         $users->expects(self::never())->method('updateUser');
         $this->expectException(CustomUserMessageAuthenticationException::class);
         $this->resolver($users, $portal)->resolve(self::IDENTITY, $portal, self::CONFIG);
@@ -91,7 +91,7 @@ final class CasUserResolverTest extends TestCase
     public function testCreationCanBeDisabled(): void
     {
         $portal = $this->portal(1);
-        $users = $this->users(null);
+        $users = $this->users(null, true);
         $users->expects(self::never())->method('updateUser');
         $this->expectException(CustomUserMessageAuthenticationException::class);
         $this->resolver($users, $portal)->resolve(self::IDENTITY, $portal, ['creation' => 'false', 'ldap' => false]);
@@ -100,7 +100,7 @@ final class CasUserResolverTest extends TestCase
     public function testNewAccountCannotReceiveExternalAdminRole(): void
     {
         $portal = $this->portal(1);
-        $users = $this->users(null);
+        $users = $this->users(null, true);
         $root = new User();
         (new ReflectionProperty(User::class, 'id'))->setValue($root, 1);
         $users->method('getRootUser')->willReturn($root);
@@ -175,7 +175,7 @@ final class CasUserResolverTest extends TestCase
     public function testNewUserWithPendingTermsIsNotPersisted(): void
     {
         $portal = $this->portal(1);
-        $users = $this->users(null);
+        $users = $this->users(null, true);
         $root = new User();
         (new ReflectionProperty(User::class, 'id'))->setValue($root, 1);
         $users->method('getRootUser')->willReturn($root);
@@ -188,7 +188,7 @@ final class CasUserResolverTest extends TestCase
 
     private function termsResolver(UserRepository $users, AccessUrl $portal, ?Legal $term, ?string $acceptance, false|int $version, string $locale = 'en_US'): CasUserResolver
     {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturnMap([
             ['registration.allow_terms_conditions', true, 'true'],
             ['workflows.load_term_conditions_section', true, 'login'],
@@ -198,13 +198,13 @@ final class CasUserResolverTest extends TestCase
         (new ReflectionProperty(Language::class, 'id'))->setValue($english, 1);
         $spanish = (new Language())->setIsocode('es_ES');
         (new ReflectionProperty(Language::class, 'id'))->setValue($spanish, 2);
-        $languages = $this->createMock(LanguageRepository::class);
+        $languages = $this->createStub(LanguageRepository::class);
         $languages->method('findByIsoCode')->willReturnMap([['en_US', $english], ['es_ES', $spanish]]);
-        $legal = $this->createMock(LegalRepository::class);
+        $legal = $this->createStub(LegalRepository::class);
         $legal->method('getLastConditionByLanguage')->willReturnMap([[1, $term], [2, null]]);
         $legal->method('findTermsByLanguageAndVersion')->willReturn(null === $term ? [] : [$term]);
         $legal->method('getLastVersion')->willReturn($version);
-        $extra = $this->createMock(ExtraFieldValuesRepository::class);
+        $extra = $this->createStub(ExtraFieldValuesRepository::class);
         $extra->method('findLegalAcceptByItemId')->willReturn(null === $acceptance ? null : ['value' => $acceptance]);
         $stack = new RequestStack();
         $request = Request::create('/connect/cas/check');
@@ -230,9 +230,9 @@ final class CasUserResolverTest extends TestCase
         return $portal;
     }
 
-    private function users(?User $user): UserRepository
+    private function users(?User $user, bool $withExpectations = false): UserRepository
     {
-        $repo = $this->createMock(UserRepository::class);
+        $repo = $withExpectations ? $this->createMock(UserRepository::class) : $this->createStub(UserRepository::class);
         $repo->method('findByUsernameCaseInsensitive')->willReturn($user);
         $repo->method('findByEmailCaseInsensitive')->willReturn(null);
 
@@ -248,13 +248,13 @@ final class CasUserResolverTest extends TestCase
         ?LanguageRepository $languages = null,
         ?RequestStack $stack = null,
     ): CasUserResolver {
-        $portals = $this->createMock(AccessUrlRepository::class);
+        $portals = $this->createStub(AccessUrlRepository::class);
         $portals->method('getFirstId')->willReturn(1);
         $portals->method('find')->willReturn($portal);
         $portals->method('isUrlActiveForUser')->willReturn(true);
         $auth = new AuthenticationConfigHelper(new ParameterBag([]), new AccessUrlHelper($portals, new RequestStack()));
         if (null === $settings) {
-            $settings = $this->createMock(SettingsManager::class);
+            $settings = $this->createStub(SettingsManager::class);
             $settings->method('getSetting')->willReturn('false');
         }
 
@@ -263,9 +263,9 @@ final class CasUserResolverTest extends TestCase
             $portals,
             new CasProfileResolver($auth),
             $settings,
-            $extra ?? $this->createMock(ExtraFieldValuesRepository::class),
-            $legal ?? $this->createMock(LegalRepository::class),
-            $languages ?? $this->createMock(LanguageRepository::class),
+            $extra ?? $this->createStub(ExtraFieldValuesRepository::class),
+            $legal ?? $this->createStub(LegalRepository::class),
+            $languages ?? $this->createStub(LanguageRepository::class),
             $stack ?? new RequestStack(),
         );
     }

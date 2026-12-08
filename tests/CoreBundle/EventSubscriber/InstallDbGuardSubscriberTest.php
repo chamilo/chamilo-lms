@@ -121,13 +121,13 @@ final class InstallDbGuardSubscriberTest extends TestCase
 
     private function requestEvent(Request $request, int $type = HttpKernelInterface::MAIN_REQUEST): RequestEvent
     {
-        return new RequestEvent($this->createMock(HttpKernelInterface::class), $request, $type);
+        return new RequestEvent($this->createStub(HttpKernelInterface::class), $request, $type);
     }
 
     private function exceptionEvent(Request $request): ExceptionEvent
     {
         return new ExceptionEvent(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST,
             new RuntimeException('boom')

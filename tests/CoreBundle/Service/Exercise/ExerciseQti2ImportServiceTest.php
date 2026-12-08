@@ -337,7 +337,7 @@ final class ExerciseQti2ImportServiceTest extends TestCase
 
     private function createImportService(): ExerciseQti2ImportService
     {
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             $this->persisted[] = $entity;
         });
@@ -352,7 +352,7 @@ final class ExerciseQti2ImportServiceTest extends TestCase
 
         return new ExerciseQti2ImportService(
             $entityManager,
-            new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class)),
+            new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class)),
         );
     }
 

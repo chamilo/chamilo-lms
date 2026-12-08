@@ -72,7 +72,7 @@ final class CourseToolCustomizationServiceTest extends TestCase
         $em->expects(self::once())->method('flush');
         $service = new CourseToolCustomizationService(
             $em,
-            $this->createMock(ResourceNodeRepository::class),
+            $this->createStub(ResourceNodeRepository::class),
             new CourseToolSvgSanitizer(),
         );
         $tool = $this->courseTool()->setResourceNode(new ResourceNode());
@@ -131,7 +131,7 @@ final class CourseToolCustomizationServiceTest extends TestCase
         $em->expects(self::never())->method('remove');
         $service = new CourseToolCustomizationService(
             $em,
-            $this->createMock(ResourceNodeRepository::class),
+            $this->createStub(ResourceNodeRepository::class),
             new CourseToolSvgSanitizer(),
         );
         $node = new ResourceNode();

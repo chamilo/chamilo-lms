@@ -33,7 +33,7 @@ final class MigrationIssueIntegrationTest extends TestCase
     {
         $this->directory = sys_get_temp_dir().'/chamilo-9462-integration-'.bin2hex(random_bytes(8));
         $this->reporter = new MigrationIssueReporter($this->directory);
-        $this->connection = $this->createMock(Connection::class);
+        $this->connection = $this->createStub(Connection::class);
         $this->connection->method('getParams')->willReturn(['driver' => 'pdo_mysql', 'dbname' => 'test']);
         $this->reporter->record($this->connection, 'Version1', 'matching', [['course_code' => '=1+1', 'answer_iid' => 17, 'reason' => 'missing_target', 'extra_id' => 31]]);
     }
@@ -105,7 +105,7 @@ final class MigrationIssueIntegrationTest extends TestCase
         $inner->addArgument('version', InputArgument::OPTIONAL, '', 'latest');
         $inner->addOption('dry-run', null, InputOption::VALUE_NONE);
         $inner->setCode(static fn (): int => $exitCode);
-        $registry = $this->createMock(ManagerRegistry::class);
+        $registry = $this->createStub(ManagerRegistry::class);
         $registry->method('getConnection')->willReturn($this->connection);
 
         return new CommandTester(new DoctrineMigrationsMigrateCommandDecorator($inner, $this->reporter, $registry));

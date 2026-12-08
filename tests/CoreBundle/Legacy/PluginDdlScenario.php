@@ -19,6 +19,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Type;
+use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -83,7 +84,7 @@ function restoreMappedTables(object $container, array $tables): void
     $schemaManager = $entityManager->getConnection()->createSchemaManager();
     $missing = [];
     foreach ($entityManager->getMetadataFactory()->getAllMetadata() as $metadata) {
-        if (\in_array($metadata->getTableName(), $tables, true) && !$schemaManager->tablesExist([$metadata->getTableName()])) {
+        if (in_array($metadata->getTableName(), $tables, true) && !$schemaManager->tablesExist([$metadata->getTableName()])) {
             $missing[] = $metadata;
         }
     }
@@ -91,7 +92,7 @@ function restoreMappedTables(object $container, array $tables): void
         return;
     }
     // The session handler listener adds php_session to every schema it generates: it is not ours to create.
-    foreach ((new \Doctrine\ORM\Tools\SchemaTool($entityManager))->getCreateSchemaSql($missing) as $statement) {
+    foreach ((new SchemaTool($entityManager))->getCreateSchemaSql($missing) as $statement) {
         if (!str_contains($statement, 'php_session')) {
             $entityManager->getConnection()->executeStatement($statement);
         }
@@ -746,6 +747,7 @@ switch ($scenario) {
         (new BuyCoursesPlugin())->install();
         buyCoursesDropTables($connection, ['plugin_buycourses_tpvredsys_account']);
         $result['sqlMode'] = (string) $connection->fetchOne('SELECT @@SESSION.sql_mode');
+
         try {
             (new BuyCoursesPlugin())->update();
             $result['error'] = null;
@@ -1053,6 +1055,7 @@ switch ($scenario) {
         $tableNames = static fn (): array => array_values(array_filter(['plugin_migrationmoodle_item', 'plugin_migrationmoodle_task'], static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
 
         ob_start();
+
         require api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/install.php';
         $result['installOutput'] = trim(strip_tags(ob_get_clean()));
         $result['fieldsAfterInstall'] = $connection->fetchAllAssociative("SELECT item_type, value_type, variable, display_text FROM extra_field WHERE variable = 'moodle_password'");
@@ -1067,6 +1070,7 @@ switch ($scenario) {
         if ($fieldId > 0) {
             $connection->insert('extra_field_values', ['field_id' => $fieldId, 'item_id' => 1, 'field_value' => 'x', 'created_at' => '2030-01-02 03:04:05', 'updated_at' => '2030-01-02 03:04:05']);
         }
+
         // The login subscriber looks the field up the same way.
         require_once api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/src/EventSubscriber/MigrationMoodleEventSubscriber.php';
         $getField = new ReflectionMethod(MigrationMoodleEventSubscriber::class, 'getExtraField');
@@ -1074,6 +1078,7 @@ switch ($scenario) {
         $result['subscriberFieldId'] = $getField->invoke(new MigrationMoodleEventSubscriber())?->getId();
         $result['fieldId'] = $fieldId;
         ob_start();
+
         require api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/uninstall.php';
         $result['uninstallOutput'] = trim(strip_tags(ob_get_clean()));
         $result['fieldsAfterUninstall'] = (int) $connection->fetchOne("SELECT COUNT(*) FROM extra_field WHERE variable = 'moodle_password'");

@@ -73,10 +73,12 @@ final class W23CompilatioFolderWorkIdsTest extends AbstractApiTest
         $teacher = $this->createUser('w23cf-teacher');
         $folder = (new CStudentPublication())
             ->setTitle('w23 folder')->setParent($course)->setFiletype('folder')->setWeight(100)
-            ->setCreator($teacher)->setActive(1)->addCourseLink($course, null);
+            ->setCreator($teacher)->setActive(1)->addCourseLink($course, null)
+        ;
         $otherFolder = (new CStudentPublication())
             ->setTitle('w23 other folder')->setParent($course)->setFiletype('folder')->setWeight(100)
-            ->setCreator($teacher)->setActive(1)->addCourseLink($course, null);
+            ->setCreator($teacher)->setActive(1)->addCourseLink($course, null)
+        ;
         $em->persist($folder);
         $em->persist($otherFolder);
         $analysed = $this->publish($folder, 'analysed', 1, $course, $teacher);

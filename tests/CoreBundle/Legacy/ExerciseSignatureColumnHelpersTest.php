@@ -27,7 +27,6 @@ final class ExerciseSignatureColumnHelpersTest extends PluginCharacterizationTes
     }
 
     /**
-     *
      * @param array<string, mixed> $options
      * @param mixed                $default
      */

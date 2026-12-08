@@ -37,7 +37,9 @@ use const ENT_QUOTES;
  */
 final class CDocumentRepository extends ResourceRepository
 {
-    /** Titles of the learning path system folders, whose content is not exported as plain documents. */
+    /**
+     * Titles of the learning path system folders, whose content is not exported as plain documents.
+     */
     private const LEARNING_PATH_SYSTEM_FOLDERS = ['learning_path', 'Learning paths', 'Learning path'];
 
     public function __construct(ManagerRegistry $registry)

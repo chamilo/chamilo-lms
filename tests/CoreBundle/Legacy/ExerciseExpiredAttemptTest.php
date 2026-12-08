@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Throwable;
 
 /**
  * ExerciseLib::completeExpiredAttempt(): what exercise_submit.php and result.php do when the time limit of an
@@ -92,7 +93,7 @@ final class ExerciseExpiredAttemptTest extends KernelTestCase
 
         try {
             ExerciseLib::completeExpiredAttempt($id, "2020-06-15' OR '1'='1");
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // an unreadable time limit may be refused or ignored, but it must never widen the update
         }
 

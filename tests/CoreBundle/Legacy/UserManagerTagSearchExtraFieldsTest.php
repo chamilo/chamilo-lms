@@ -144,7 +144,7 @@ class UserManagerTagSearchExtraFieldsTest extends AbstractApiTest
     /**
      * @return list<string> the suffixes of the users found, sorted by the username the query orders by
      */
-    private function found(array|int|string|false|null $rows): array
+    private function found(array|false|int|string|null $rows): array
     {
         $this->assertIsArray($rows);
         $ids = array_keys($rows);

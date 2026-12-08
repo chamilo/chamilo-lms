@@ -19,6 +19,7 @@ use CourseManager;
 use CoursesAndSessionsCatalog;
 use Database;
 use Doctrine\DBAL\Connection;
+use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -472,7 +473,7 @@ final class CourseCatalogueTier4CharacterizationTest extends KernelTestCase
             'inject_extra_fields' => '',
         ];
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('ALL', 'cc4_', null, true, $conditions));
     }
 

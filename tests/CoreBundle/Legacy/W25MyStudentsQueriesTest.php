@@ -11,6 +11,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use CourseManager;
 use Database;
+use Doctrine\DBAL\Connection;
 use ExerciseLib;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,7 +42,7 @@ final class W25MyStudentsQueriesTest extends AbstractApiTest
         Database::setConnection($this->getEntityManager()->getConnection());
     }
 
-    private function conn(): \Doctrine\DBAL\Connection
+    private function conn(): Connection
     {
         return $this->getEntityManager()->getConnection();
     }

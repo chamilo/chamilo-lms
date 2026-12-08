@@ -26,7 +26,9 @@ final class W23WorkCorrectionTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private array $tmp = [];
 
     protected function setUp(): void

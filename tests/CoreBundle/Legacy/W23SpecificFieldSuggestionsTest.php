@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
+use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -39,7 +40,7 @@ final class W23SpecificFieldSuggestionsTest extends AbstractApiTest
         }
     }
 
-    private function conn(): \Doctrine\DBAL\Connection
+    private function conn(): Connection
     {
         return $this->getEntityManager()->getConnection();
     }
@@ -89,7 +90,7 @@ final class W23SpecificFieldSuggestionsTest extends AbstractApiTest
         $this->assertSame(['Rocket', 'Rocket - Launcher'], get_specific_field_suggestions('rock'), 'fields in field order');
         $this->assertSame(['Launcher', 'Rocket - Launcher'], get_specific_field_suggestions('launch'));
         $this->assertSame([], get_specific_field_suggestions('nothingmatches'));
-        $this->assertSame(['Garden'], array_slice(get_specific_field_suggestions('garden'), 0, 1));
+        $this->assertSame(['Garden'], \array_slice(get_specific_field_suggestions('garden'), 0, 1));
     }
 
     public function testACombinationNotContainingTheTermIsNotRepeatedAndWildcardsAreLiteral(): void
@@ -99,7 +100,7 @@ final class W23SpecificFieldSuggestionsTest extends AbstractApiTest
         $this->value($n1, $f1, '100% sure');
 
         $this->assertSame(['100% sure', '100% sure'], get_specific_field_suggestions('% s'));
-        $this->assertSame([], get_specific_field_suggestions('%'.'zz'));
+        $this->assertSame([], get_specific_field_suggestions('%zz'));
         $this->assertSame([], get_specific_field_suggestions('1_0'), 'underscore is not a wildcard');
     }
 

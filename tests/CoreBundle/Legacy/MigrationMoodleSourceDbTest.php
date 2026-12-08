@@ -10,10 +10,15 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\PluginBundle\MigrationMoodle\Extractor\BaseExtractor;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Exception;
+use MigrationMoodlePlugin;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Plugin;
 use ReflectionClass;
 use RuntimeException;
+
+use const PHP_BINARY;
 
 /**
  * The extractor and the transformers of the MigrationMoodle plugin that query the Moodle database.
@@ -86,9 +91,13 @@ final class MigrationMoodleSourceDbTest extends AbstractApiTest
         Container::setLegacyServices(self::getContainer());
 
         $plugin = api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/src/';
+
         require_once $plugin.'MigrationMoodlePlugin.php';
+
         require_once $plugin.'Interfaces/ExtractorInterface.php';
+
         require_once $plugin.'Interfaces/TransformPropertyInterface.php';
+
         require_once $plugin.'Traits/MapTrait.php';
         foreach (['Extractor/BaseExtractor.php', 'Transformer/Property/LoadedKeyLookup.php'] as $file) {
             require_once $plugin.$file;
@@ -104,17 +113,17 @@ final class MigrationMoodleSourceDbTest extends AbstractApiTest
 
     protected function tearDown(): void
     {
-        $property = (new ReflectionClass(\Plugin::class))->getProperty('settings');
+        $property = (new ReflectionClass(Plugin::class))->getProperty('settings');
         $property->setAccessible(true);
-        $property->setValue(\MigrationMoodlePlugin::create(), []);
+        $property->setValue(MigrationMoodlePlugin::create(), []);
         parent::tearDown();
     }
 
     private function pointThePluginAtTheTestDatabase(): void
     {
-        $property = (new ReflectionClass(\Plugin::class))->getProperty('settings');
+        $property = (new ReflectionClass(Plugin::class))->getProperty('settings');
         $property->setAccessible(true);
-        $property->setValue(\MigrationMoodlePlugin::create(), [
+        $property->setValue(MigrationMoodlePlugin::create(), [
             'db_host' => $_SERVER['DATABASE_HOST'] ?? '127.0.0.1',
             'db_user' => $_SERVER['DATABASE_USER'] ?? 'root',
             'db_password' => $_SERVER['DATABASE_PASSWORD'] ?? '',
@@ -130,6 +139,7 @@ final class MigrationMoodleSourceDbTest extends AbstractApiTest
     private function transformer(string $class): object
     {
         $file = api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/src/Transformer/Property/'.$class.'.php';
+
         require_once $file;
         $class = 'Chamilo\PluginBundle\MigrationMoodle\Transformer\Property\\'.$class;
 
@@ -147,7 +157,7 @@ final class MigrationMoodleSourceDbTest extends AbstractApiTest
 
     public function testBaseExtractorReportsAFailingQueryWithTheQuery(): void
     {
-        $this->expectException(\Exception::class);
+        $this->expectException(Exception::class);
         $this->expectExceptionMessage('Unable to execute query "SELECT nothing FROM mdl_missing"');
 
         iterator_to_array((new BaseExtractor(['query' => 'SELECT nothing FROM mdl_missing']))->extract());

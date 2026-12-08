@@ -76,6 +76,7 @@ final class PensSavePackageTest extends KernelTestCase
         Container::setContainer(self::getContainer());
         Container::setLegacyServices(self::getContainer());
         $this->conn = self::getContainer()->get('doctrine')->getConnection();
+
         require_once api_get_path(SYS_PLUGIN_PATH).'Pens/lib/PENSPlugin.php';
     }
 

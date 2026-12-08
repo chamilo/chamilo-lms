@@ -63,7 +63,8 @@ function getCourseDirectoryOfLp(int $lpid): string
         ->setMaxResults(1)
         ->setParameter('lp', $lpid)
         ->executeQuery()
-        ->fetchOne();
+        ->fetchOne()
+    ;
 
     return false === $directory ? '' : (string) $directory;
 }

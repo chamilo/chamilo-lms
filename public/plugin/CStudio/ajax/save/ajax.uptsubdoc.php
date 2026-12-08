@@ -35,7 +35,6 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
     $user = $VDB->w_api_get_user_info();
     $userId = $user['id'];
 
-
     // Only a page of the project checked above: the project itself, or one of its pages.
     if (666 == $actionP) {
         hide_oel_tools_page($idPage, $idPageHtmlTop);

@@ -48,10 +48,10 @@ final class BuyCoursesRecurringSqlTest extends BuyCoursesCharacterizationTestCas
 
     public function testFirstDeliveryOfAnEventIsRecordedWithAllItsFields(): void
     {
-        $this->assertTrue($this->record('txn:BC1', 'I-P9', 'TX9', 'recurring_payment_failed', 'failed', '{"x":"o\'brien \\"q\\""}', '2030-05-06 07:08:09'));
+        $this->assertTrue($this->record('txn:BC1', 'I-P9', 'TX9', 'recurring_payment_failed', 'failed', '{"x":"o\'brien \"q\""}', '2030-05-06 07:08:09'));
 
         $row = $this->conn->fetchAssociative("SELECT * FROM plugin_buycourses_recurring_ipn_log WHERE event_key = 'txn:BC1'");
-        $this->assertSame(['I-P9', 'TX9', 'recurring_payment_failed', 'failed', '{"x":"o\'brien \\"q\\""}', '2030-05-06 07:08:09'], [
+        $this->assertSame(['I-P9', 'TX9', 'recurring_payment_failed', 'failed', '{"x":"o\'brien \"q\""}', '2030-05-06 07:08:09'], [
             $row['profile_id'], $row['txn_id'], $row['txn_type'], $row['payment_status'], $row['raw_payload'], $row['processed_at'],
         ]);
     }

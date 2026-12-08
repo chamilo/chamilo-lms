@@ -7,12 +7,20 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Repository\CLpRepository;
+use Chamilo\CourseBundle\Repository\CQuizRepository;
+use Chamilo\PluginBundle\MigrationMoodle\Transformer\Property\UserStatus;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use Doctrine\DBAL\Connection;
+use MigrationMoodlePlugin;
+use Plugin;
 use ReflectionClass;
 
 /**
@@ -52,7 +60,7 @@ final class MigrationMoodleChamiloLoadersTest extends AbstractApiTest
 
         $this->course = $this->createCourse('moodle-users');
         $this->user = $this->createUser('moodle_user');
-        \MigrationMoodlePlugin::create()->prepareCliContext();
+        MigrationMoodlePlugin::create()->prepareCliContext();
     }
 
     private function conn(): Connection
@@ -122,7 +130,7 @@ final class MigrationMoodleChamiloLoadersTest extends AbstractApiTest
     public function testUserStatusRolesAreKeyedByTheChamiloStatus(): void
     {
         require_once api_get_path(SYS_PLUGIN_PATH).'MigrationMoodle/src/Transformer/Property/UserStatus.php';
-        $roles = \Chamilo\PluginBundle\MigrationMoodle\Transformer\Property\UserStatus::ROLES;
+        $roles = UserStatus::ROLES;
 
         $this->assertContains('editingteacher', $roles[COURSEMANAGER]);
         $this->assertContains('student', $roles[STUDENT]);
@@ -185,14 +193,14 @@ final class MigrationMoodleChamiloLoadersTest extends AbstractApiTest
 
     public function testUserQuestionAttemptLoaderWritesTheAttemptOfTheExerciseResult(): void
     {
-        $quiz = (new \Chamilo\CourseBundle\Entity\CQuiz())
+        $quiz = (new CQuiz())
             ->setTitle('quiz')
             ->setParent($this->course)
             ->setCreator($this->getUser('admin'))
             ->addCourseLink($this->course)
         ;
-        self::getContainer()->get(\Chamilo\CourseBundle\Repository\CQuizRepository::class)->create($quiz);
-        $exe = (new \Chamilo\CoreBundle\Entity\TrackEExercise())
+        self::getContainer()->get(CQuizRepository::class)->create($quiz);
+        $exe = (new TrackEExercise())
             ->setUser($this->user)
             ->setCourse($this->course)
             ->setQuiz($quiz)
@@ -313,14 +321,14 @@ final class MigrationMoodleChamiloLoadersTest extends AbstractApiTest
 
     public function testUrlLoaderCreatesTheLinkAndPointsTheLpItemAtIt(): void
     {
-        $lp = (new \Chamilo\CourseBundle\Entity\CLp())
+        $lp = (new CLp())
             ->setLpType(1)
             ->setTitle('lp')
             ->setCreator($this->getUser('admin'))
             ->setParent($this->course)
             ->addCourseLink($this->course)
         ;
-        self::getContainer()->get(\Chamilo\CourseBundle\Repository\CLpRepository::class)->createLp($lp);
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
         $itemId = $this->load('CourseModulesUrlLoader', [
             'c_code' => $this->course->getCode(),
             'lp_id' => $lp->getIid(),
@@ -346,11 +354,11 @@ final class MigrationMoodleChamiloLoadersTest extends AbstractApiTest
         mkdir($dir.'/filedir/'.substr($hash, 0, 2).'/'.substr($hash, 2, 2), 0777, true);
         file_put_contents($dir.'/filedir/'.substr($hash, 0, 2).'/'.substr($hash, 2, 2).'/'.$hash, 'hello');
 
-        $plugin = \MigrationMoodlePlugin::create();
-        $settings = new ReflectionClass(\Plugin::class);
+        $plugin = MigrationMoodlePlugin::create();
+        $settings = new ReflectionClass(Plugin::class);
         $property = $settings->getProperty('settings');
         $property->setAccessible(true);
-        $property->setValue($plugin, [\MigrationMoodlePlugin::SETTING_MOODLE_PATH => $dir]);
+        $property->setValue($plugin, [MigrationMoodlePlugin::SETTING_MOODLE_PATH => $dir]);
 
         try {
             $docId = $this->load('CourseFilesLoader', [

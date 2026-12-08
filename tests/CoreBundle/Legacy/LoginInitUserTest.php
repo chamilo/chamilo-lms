@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
@@ -37,7 +38,7 @@ final class LoginInitUserTest extends KernelTestCase
         Container::setRequest($request);
     }
 
-    private function authenticate(\Chamilo\CoreBundle\Entity\User $user): void
+    private function authenticate(User $user): void
     {
         self::getContainer()->get('security.token_storage')->setToken(
             new UsernamePasswordToken($user, 'main', $user->getRoles())

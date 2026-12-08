@@ -26,6 +26,7 @@ final class ZombieManagerListTest extends KernelTestCase
         Container::setContainer(self::getContainer());
         Container::setLegacyServices(self::getContainer());
         $this->conn = self::getContainer()->get('doctrine')->getConnection();
+
         require_once api_get_path(SYS_CODE_PATH).'inc/lib/zombie/zombie_manager.class.php';
     }
 
@@ -100,10 +101,10 @@ final class ZombieManagerListTest extends KernelTestCase
         $ids = static fn (array $rows): array => array_map('intval', array_column($rows, 'id'));
         $full = $ids(ZombieManager::listZombies('2020-01-01', true, null, null, 'firstname', 'asc'));
 
-        $this->assertSame(array_slice($full, 2, 2), $ids(ZombieManager::listZombies('2020-01-01', true, 2, 2, 'firstname', 'asc')));
-        $this->assertSame(array_slice($full, 0, 3), $ids(ZombieManager::listZombies('2020-01-01', true, 0, 3, 'firstname', 'asc')));
-        $this->assertSame(array_slice($full, count($full) - 1, 5), $ids(ZombieManager::listZombies('2020-01-01', true, count($full) - 1, 5, 'firstname', 'asc')));
-        $this->assertSame([], $ids(ZombieManager::listZombies('2020-01-01', true, count($full), 5, 'firstname', 'asc')));
+        $this->assertSame(\array_slice($full, 2, 2), $ids(ZombieManager::listZombies('2020-01-01', true, 2, 2, 'firstname', 'asc')));
+        $this->assertSame(\array_slice($full, 0, 3), $ids(ZombieManager::listZombies('2020-01-01', true, 0, 3, 'firstname', 'asc')));
+        $this->assertSame(\array_slice($full, \count($full) - 1, 5), $ids(ZombieManager::listZombies('2020-01-01', true, \count($full) - 1, 5, 'firstname', 'asc')));
+        $this->assertSame([], $ids(ZombieManager::listZombies('2020-01-01', true, \count($full), 5, 'firstname', 'asc')));
         $this->assertSame([], $ids(ZombieManager::listZombies('2020-01-01', true, 0, 0, 'firstname', 'asc')));
         $this->assertSame($full, $ids(ZombieManager::listZombies('2020-01-01', true, 0, null, 'firstname', 'asc')), 'both values are needed to page');
     }

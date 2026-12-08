@@ -14,6 +14,7 @@ use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
+use MigrationMoodlePlugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -49,12 +50,14 @@ final class MigrationMoodleLessonLoadersTest extends AbstractApiTest
         }
 
         require_once $plugin.'MigrationMoodlePlugin.php';
+
         require_once api_get_path(SYS_CODE_PATH).'lp/learnpath.class.php';
+
         require_once api_get_path(SYS_CODE_PATH).'exercise/exercise.class.php';
 
         $this->course = $this->createCourse('moodle-lessons');
         // What run_cli.php does before the tasks: the CLI has no PHP session and no logged in user.
-        \MigrationMoodlePlugin::create()->prepareCliContext();
+        MigrationMoodlePlugin::create()->prepareCliContext();
     }
 
     public function testTheCliContextHasASessionAndTheAdminAsUser(): void

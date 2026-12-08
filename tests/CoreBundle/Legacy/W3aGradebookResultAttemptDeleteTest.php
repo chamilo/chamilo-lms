@@ -36,7 +36,7 @@ final class W3aGradebookResultAttemptDeleteTest extends KernelTestCase
         Container::getEntityManager()->clear();
     }
 
-    private function result(): int
+    private function createResult(): int
     {
         $this->conn->executeStatement("INSERT INTO gradebook_result (created_at, score) VALUES ('2020-01-01 00:00:00', 1)");
 
@@ -60,8 +60,8 @@ final class W3aGradebookResultAttemptDeleteTest extends KernelTestCase
 
     public function testOnlyTheGivenAttemptOfTheGivenResultIsDeleted(): void
     {
-        $result = $this->result();
-        $other = $this->result();
+        $result = $this->createResult();
+        $other = $this->createResult();
         $target = $this->attempt($result);
         $sibling = $this->attempt($result);
         $foreign = $this->attempt($other);
@@ -75,8 +75,8 @@ final class W3aGradebookResultAttemptDeleteTest extends KernelTestCase
 
     public function testAnAttemptOfAnotherResultIsNotDeletedThroughThisResult(): void
     {
-        $result = $this->result();
-        $other = $this->result();
+        $result = $this->createResult();
+        $other = $this->createResult();
         $foreign = $this->attempt($other);
 
         Result::deleteAttempt($result, $foreign);

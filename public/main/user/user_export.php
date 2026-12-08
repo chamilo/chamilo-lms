@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
+use Chamilo\CoreBundle\Helpers\UserExportAccessHelper;
 
 require_once __DIR__.'/../inc/global.inc.php';
 $this_section = SECTION_COURSES;
@@ -27,7 +28,7 @@ $course_code = Database::escape_string($export['course_code']);
 $courseInfo = api_get_course_info($course_code);
 $courseId = isset($courseInfo['real_id']) ? $courseInfo['real_id'] : 0;
 
-$courseSessionValue = explode(':', $export['course_session']);
+$courseSessionValue = explode(':', (string) $export['course_session']);
 $courseSessionCode = '';
 $sessionId = 0;
 $courseSessionId = 0;
@@ -44,6 +45,20 @@ if (is_array($courseSessionValue) && isset($courseSessionValue[1])) {
     $courseSessionInfo = api_get_course_info($courseSessionCode);
     $courseSessionId = (int) $courseSessionInfo['real_id'];
     $sessionInfo = api_get_session_info($sessionId);
+}
+
+// api_protect_admin_script(true, true) lets every session admin in: only the users of the sessions he manages.
+$requestedSessionIds = [(int) $export['session']];
+if (isset($courseSessionValue[1])) {
+    $requestedSessionIds[] = (int) $courseSessionValue[1];
+}
+if (!UserExportAccessHelper::isAllowed(
+    api_is_platform_admin(),
+    $requestedSessionIds,
+    strlen($course_code) > 0,
+    static fn (int $id): bool => SessionManager::canManageSessionId($id)
+)) {
+    api_not_allowed(true);
 }
 
 $accessUrl = $accessUrlUtil->getCurrent();

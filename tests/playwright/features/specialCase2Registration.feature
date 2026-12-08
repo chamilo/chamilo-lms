@@ -162,6 +162,7 @@ Feature: Special case 2 — self-registration and diagnosis
     # extra_<variable> (no QuickForm "[name][name]" nesting, no per-load ids).
     And I click the "input[name='extra_terms_genre'][value='homme']" element
     And I fill in "extra_terms_datedenaissance" with "01/01/1990"
+    And I close the date picker
     And I click the "input[name='extra_filiere_user'][value='art-et-culture']" element
     And I select "french" from "extra_langue_cible"
     And I click the "input[name='extra_platformuseconditions']" element

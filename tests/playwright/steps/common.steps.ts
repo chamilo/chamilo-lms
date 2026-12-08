@@ -2786,6 +2786,18 @@ Then("I click the {string} element", async ({ page }, selector: string) => {
   await page.locator(`${selector}:visible`).first().click()
 })
 
+// Typing into a PrimeVue DatePicker leaves its panel open over the fields below it, and the
+// panel intercepts every later click (specialCase2Registration's date of birth on /register).
+// Escape only when the panel is open: inside a PrimeVue Dialog, Escape also closes the dialog.
+When("I close the date picker", async ({ page }) => {
+  const panel = page.locator(".p-datepicker-panel:visible")
+  if ((await panel.count()) === 0) {
+    return
+  }
+  await page.keyboard.press("Escape")
+  await expect(panel).toHaveCount(0)
+})
+
 // For inputs whose id depends on the data (e.g. one autocomplete per student
 // boss, id="student-boss-<id>-learner") and that have no name: "I fill in"
 // only resolves fields by id or name. Typed key by key so autocompletes fire

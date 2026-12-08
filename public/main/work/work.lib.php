@@ -1228,31 +1228,6 @@ function getWorkListStudent(
         ->setMaxResults($limit)
     ;
 
-    /*$sql = "$select
-            FROM $workTable w
-            LEFT JOIN $workTableAssignment a
-            ON (a.publication_id = w.iid AND a.c_id = w.c_id)
-                $group_query
-                $subdirs_query
-                $active_condition
-                $condition_session
-                $where_condition
-            ";
-
-    $sql .= " ORDER BY `$column` $direction ";
-
-    if (!empty($start) && !empty($limit)) {
-        $sql .= " LIMIT $start, $limit";
-    }
-
-    $result = Database::query($sql);
-
-    if ($getCount) {
-        $row = Database::fetch_array($result);
-
-        return $row['count'];
-    }*/
-
     $works = [];
     $url = api_get_path(WEB_CODE_PATH).'work/work_list.php?'.api_get_cidreq();
     if ($isDrhOfCourse) {
@@ -1579,21 +1554,6 @@ function getWorkListTeacher(
             ->setFirstResult($start)
             ->setMaxResults($limit)
         ;
-
-        /*$sql = " $select
-                FROM $workTable w
-                LEFT JOIN $workTableAssignment a
-                ON (a.publication_id = w.iid AND a.c_id = w.c_id)
-                WHERE
-                    w.c_id = $course_id
-                    $condition_session AND
-                    $active_condition AND
-                    parent_id = 0 AND
-                    post_group_id = $groupIid
-                    $where_condition
-                ORDER BY `$column` $direction
-                LIMIT $start, $limit";
-        $result = Database::query($sql);*/
 
         if ($getCount) {
             return (int) $qb->getQuery()->getSingleScalarResult();
@@ -2125,22 +2085,6 @@ function get_work_user_list(
 
         $assignments = $qb->getQuery()->getResult();
 
-        /*$sql = " $select
-                FROM $work_table work
-                INNER JOIN $user_table u
-                ON (work.user_id = u.id)
-                WHERE
-                    work.c_id = $course_id AND
-                    $extra_conditions
-                    $whereCondition
-                    $condition_session
-                    AND u.status != ".INVITEE."
-                ORDER BY `$column` $direction";
-
-        if (!empty($start) && !empty($limit)) {
-            $sql .= " LIMIT $start, $limit";
-        }
-        $result = Database::query($sql);*/
         $works = [];
         /*if ($getCount) {
             $work = Database::fetch_assoc($result);
@@ -4627,34 +4571,8 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
 
     if (empty($data)) {
         $assignment = new CStudentPublicationAssignment();
-    /*$sql = "INSERT INTO $table SET
-            c_id = $course_id ,
-            $expiryDateCondition
-            $endOnCondition
-            add_to_calendar = $agendaId,
-            enable_qualification = '$qualification',
-            publication_id = '$workId'";
-    Database::query($sql);
-    $my_last_id = Database::insert_id();
-
-    if ($my_last_id) {
-        $sql = "UPDATE $workTable SET
-                    has_properties  = $my_last_id,
-                    view_properties = 1
-                WHERE iid = $workId";
-        Database::query($sql);
-    }*/
     } else {
         $assignment = $em->getRepository(CStudentPublicationAssignment::class)->find($data['iid']);
-        /*$sql = "UPDATE $table SET
-                    $expiryDateCondition
-                    $endOnCondition
-                    add_to_calendar  = $agendaId,
-                    enable_qualification = '".$qualification."'
-                WHERE
-                    publication_id = $workId AND
-                    iid = ".$data['iid'];
-        Database::query($sql);*/
     }
 
     $assignment

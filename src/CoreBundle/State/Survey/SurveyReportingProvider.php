@@ -1202,7 +1202,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
      *     templates: array<int, CSurveyQuestion>,
      *     concrete: array<string, CSurveyQuestion>,
      *     options: array<int, array<int, CSurveyQuestionOption>>,
-     *     answers: array<string, array<int, array<int, CSurveyAnswer>>>,
+     *     answers: array<array-key, array<int, array<int, CSurveyAnswer>>>,
      *     respondents: array<int, array{id: int, label: string}>
      * }|null
      */
@@ -1231,6 +1231,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
             return null;
         }
 
+        /** @var array<array-key, array<int, list<CSurveyAnswer>>> $answersByUserQuestion */
         $answersByUserQuestion = [];
         foreach ($this->getAnswers($survey, $session) as $answer) {
             $answersByUserQuestion[(string) $answer->getUser()][(int) $answer->getQuestion()->getIid()][] = $answer;
@@ -1274,7 +1275,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
      * @param array{
      *     concrete: array<string, CSurveyQuestion>,
      *     options: array<int, array<int, CSurveyQuestionOption>>,
-     *     answers: array<string, array<int, array<int, CSurveyAnswer>>>,
+     *     answers: array<array-key, array<int, array<int, CSurveyAnswer>>>,
      *     ...
      * } $data
      */

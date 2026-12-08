@@ -62,7 +62,7 @@ final class W23WorkCorrectionTest extends AbstractApiTest
 
     private function upload(string $name, string $content): UploadedFile
     {
-        $path = tempnam(sys_get_temp_dir(), 'w23corr');
+        $path = (string) tempnam(sys_get_temp_dir(), 'w23corr');
         file_put_contents($path, $content);
         $this->tmp[] = $path;
 

@@ -264,4 +264,15 @@ final class MigrationMoodleSourceDbTest extends AbstractApiTest
         $this->assertSame(901, (int) $lookup->transform(['contextlevel' => 70, 'instanceid' => 10]));
         $this->assertSame(901, (int) $lookup->transform(['contextlevel' => 50, 'instanceid' => 5]));
     }
+
+    public function testGapselectAnswerBuildsTheFillBlanksTextWithTheOptionsOfEachGroup(): void
+    {
+        $answer = $this->transformer('QuestionGapselectAnswer')->transform([
+            'answers' => '1==>>red@||@1==>>blue@||@2==>>big',
+            'questiontext' => 'Roses are [[1]] and [[2]]',
+            'maxmark' => 2,
+        ]);
+
+        $this->assertSame('Roses are [red|blue] and [blue|red]::1,1:300,300:0@', $answer);
+    }
 }

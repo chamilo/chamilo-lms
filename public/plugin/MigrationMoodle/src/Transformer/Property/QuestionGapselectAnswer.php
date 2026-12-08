@@ -37,7 +37,7 @@ class QuestionGapselectAnswer implements TransformPropertyInterface
 
         foreach ($positionsByGroup as $option => $group) {
             if ($option === 1) {
-                $blanks[] = '['.implode($groups[$group], '|').']';
+                $blanks[] = '['.implode('|', $groups[$group]).']';
 
                 continue;
             }
@@ -48,7 +48,7 @@ class QuestionGapselectAnswer implements TransformPropertyInterface
 
             $baz = [$groups[$group][$option]] + $baz;
 
-            $blanks[] = '['.implode($baz, '|').']';
+            $blanks[] = '['.implode('|', $baz).']';
         }
 
         $countBlanks = 0;

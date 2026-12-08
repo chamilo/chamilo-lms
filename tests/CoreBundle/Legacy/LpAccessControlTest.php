@@ -504,6 +504,14 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertContains($page, json_decode($this->source('UPDATE-METADATA.json'), true)['remove']);
     }
 
+    public function testSubscriptionPageOnlyChangesPathsOfTheCurrentCourse(): void
+    {
+        $this->assertStringContainsString(
+            'learnpath::lpBelongsToCurrentCourse($lpId)',
+            $this->source('public/main/lp/lp_subscribe_users.php')
+        );
+    }
+
     public function testAudioActionChecksTheItemBelongsToThePath(): void
     {
         $this->assertStringContainsString('lpItemBelongsToLp', $this->caseBlock('add_audio'));

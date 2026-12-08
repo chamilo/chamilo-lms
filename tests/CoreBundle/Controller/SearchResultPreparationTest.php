@@ -7,16 +7,15 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Controller\SearchController;
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceType;
-use Chamilo\CoreBundle\Entity\SearchEngineRef;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
-use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
@@ -79,7 +78,7 @@ final class SearchResultPreparationTest extends TestCase
             $this->hit(6, 404),
             ['doc_id' => 7, 'data' => 'invalid'],
         ];
-        $results = (new ReflectionMethod(SearchController::class, 'prepareSearchResults'))->invoke($controller, $hits, 'search', false, $request);
+        $results = $this->prepare($controller, $hits, false, $request);
 
         self::assertSame([2, 4], array_column($results, 'doc_id'));
         self::assertSame(['First course', 'Second course'], array_column(array_column($results, 'data'), 'course_title'));
@@ -96,21 +95,17 @@ final class SearchResultPreparationTest extends TestCase
         [$first, $firstDocument] = $this->document(7963, 13, 'English for beginners', true);
         [$second, $secondDocument] = $this->document(7964, 13, 'English for beginners', true);
         $references = [
-            (new SearchEngineRef())->setSearchDid(765)->setResourceNode($old),
-            (new SearchEngineRef())->setSearchDid(765)->setResourceNode($first),
-            (new SearchEngineRef())->setSearchDid(766)->setResourceNode($otherOld),
-            (new SearchEngineRef())->setSearchDid(766)->setResourceNode($second),
+            'byDoc' => [765 => [2844 => true, 7963 => true], 766 => [2845 => true, 7964 => true]],
+            'byNode' => [2844 => true, 2845 => true, 7963 => true, 7964 => true],
         ];
         [$controller, $request] = $this->controller(
             [2844 => $old, 2845 => $otherOld, 7963 => $first, 7964 => $second],
             [2844 => $oldDocument, 2845 => $otherOldDocument, 7963 => $firstDocument, 7964 => $secondDocument],
             true,
-            $references,
         );
         $hits = [$this->hit(765, 7963), $this->hit(766, 7964)];
-        $method = new ReflectionMethod(SearchController::class, 'prepareSearchResults');
         foreach ([false, true] as $showUnlinked) {
-            $results = $method->invoke($controller, $hits, 'search', $showUnlinked, $request);
+            $results = $this->prepare($controller, $hits, $showUnlinked, $request, $references);
             self::assertSame([765, 766], array_column($results, 'doc_id'));
             self::assertSame(['7963', '7964'], array_column(array_column($results, 'data'), 'resource_node_id'));
             foreach ($results as $result) {
@@ -133,12 +128,11 @@ final class SearchResultPreparationTest extends TestCase
         $previousRoles = [ResourceNodeVoter::ROLE_CURRENT_COURSE_TEACHER];
         $user->addTemporaryRole($previousRoles[0]);
         $previousToken = $storage->getToken();
-        $method = new ReflectionMethod(SearchController::class, 'prepareSearchResults');
         $hits = [$this->hit(2, 21), $this->hit(3, 22, ['is_accessible' => true, 'open_url' => 'https://example.invalid/'])];
-        $results = $method->invoke($controller, $hits, 'search', false, $request);
+        $results = $this->prepare($controller, $hits, false, $request);
         self::assertSame([2], array_column($results, 'doc_id'));
 
-        $results = $method->invoke($controller, $hits, 'search', true, $request);
+        $results = $this->prepare($controller, $hits, true, $request);
         self::assertSame([2, 3], array_column($results, 'doc_id'));
         $restricted = $results[1]['data'];
         self::assertFalse($restricted['is_accessible']);
@@ -187,12 +181,122 @@ final class SearchResultPreparationTest extends TestCase
         self::assertSame([[$valid, $courseB, $session]], $contexts);
     }
 
+    public function testInventoryReconcilesLivePortalNodesWithPhysicalIndex(): void
+    {
+        $controller = (new ReflectionClass(SearchController::class))->newInstanceWithoutConstructor();
+        $method = new ReflectionMethod(SearchController::class, 'collectIndexedDocuments');
+        $refs = [
+            'byDoc' => [10 => [21 => true, 99 => true], 12 => [22 => true], 15 => [24 => true], 16 => [25 => true], 17 => [21 => true, 99 => true], 999 => [26 => true]],
+            'byNode' => [21 => true, 22 => true, 24 => true, 25 => true, 26 => true, 99 => true],
+        ];
+        $resources = ['document' => [21 => 101, 23 => 103, 26 => 106], 'question' => [24 => 901, 25 => 902]];
+        $batches = [
+            [$this->hit(10, 21), $this->hit(11, 21), $this->hit(12, 22), $this->hit(13, 23)],
+            [
+                $this->hit(14, 23),
+                ['doc_id' => 15, 'data' => ['kind' => 'question', 'question_id' => '901']],
+                $this->hit(16, 25, ['kind' => 'question', 'question_id' => '999']),
+                ['doc_id' => 17, 'data' => []],
+                $this->hit(18, 23, ['kind' => 'unsupported']),
+            ],
+        ];
+        $inventory = $method->invoke($controller, $batches, $resources, $refs);
+        self::assertSame([10 => 21, 13 => 23, 14 => 23, 15 => 24], $inventory);
+        self::assertCount(3, array_unique($inventory));
+        // An SQL-only reference, a foreign resource and stale physical hits never count.
+        self::assertArrayNotHasKey(999, $inventory);
+        self::assertArrayNotHasKey(12, $inventory);
+        self::assertArrayNotHasKey(11, $inventory);
+    }
+
+    public function testPortalFilteringAndDeduplicationPrecedePagination(): void
+    {
+        [$first, $firstDocument] = $this->document(21, 13, 'Portal one', true, true, [1]);
+        [$foreign, $foreignDocument] = $this->document(22, 14, 'Portal three', true, true, [3]);
+        [$shared, $sharedDocument] = $this->document(23, 15, 'Shared course', true, true, [1, 3]);
+        [$last, $lastDocument] = $this->document(24, 16, 'Another course', true, true, [1]);
+        [$controller, $request] = $this->controller(
+            [21 => $first, 22 => $foreign, 23 => $shared, 24 => $last],
+            [21 => $firstDocument, 22 => $foreignDocument, 23 => $sharedDocument, 24 => $lastDocument],
+            true,
+        );
+        $batches = [
+            [$this->hit(1, 22), $this->hit(2, 21)],
+            [$this->hit(3, 21), $this->hit(4, 23), $this->hit(5, 24)],
+        ];
+        // Include foreign candidates deliberately: live scope checks must still reject them.
+        $inventory = [1 => 22, 2 => 21, 3 => 21, 4 => 23, 5 => 24];
+        $refs = ['byDoc' => [], 'byNode' => []];
+        $method = new ReflectionMethod(SearchController::class, 'collectPortalMatches');
+        $pageOne = $method->invoke($controller, $batches, $inventory, $refs, 'search', false, $request, 1, 0, 2);
+        $pageTwo = $method->invoke($controller, $batches, $inventory, $refs, 'search', false, $request, 1, 2, 2);
+        $otherPortal = $method->invoke($controller, $batches, $inventory, $refs, 'search', true, $request, 3, 0, 2);
+        self::assertSame(3, $pageOne['count']);
+        self::assertSame(3, $pageTwo['count']);
+        self::assertSame([2, 4], array_column($pageOne['results'], 'doc_id'));
+        self::assertSame([5], array_column($pageTwo['results'], 'doc_id'));
+        self::assertSame(2, $otherPortal['count']);
+        self::assertSame([1, 4], array_column($otherPortal['results'], 'doc_id'));
+    }
+
+    public function testMatchingTotalRespectsRestrictedSettingOnEveryPage(): void
+    {
+        [$visible, $visibleDocument] = $this->document(21, 13, 'Visible course', true, true, [1]);
+        [$hidden, $hiddenDocument] = $this->document(22, 14, 'Restricted course', false, true, [1]);
+        [$foreign, $foreignDocument] = $this->document(23, 15, 'Foreign course', true, true, [3]);
+        [$controller, $request] = $this->controller(
+            [21 => $visible, 22 => $hidden, 23 => $foreign],
+            [21 => $visibleDocument, 22 => $hiddenDocument, 23 => $foreignDocument],
+            false,
+        );
+        $batches = [[$this->hit(1, 22), $this->hit(2, 23)], [$this->hit(3, 21)]];
+        $inventory = [1 => 22, 2 => 23, 3 => 21];
+        $refs = ['byDoc' => [], 'byNode' => []];
+        $method = new ReflectionMethod(SearchController::class, 'collectPortalMatches');
+        $hiddenPage = $method->invoke($controller, $batches, $inventory, $refs, 'search', false, $request, 1, 0, 1);
+        self::assertSame(1, $hiddenPage['count']);
+        self::assertSame([3], array_column($hiddenPage['results'], 'doc_id'));
+        $restrictedPage = $method->invoke($controller, $batches, $inventory, $refs, 'search', true, $request, 1, 0, 1);
+        self::assertSame(2, $restrictedPage['count']);
+        self::assertSame([1], array_column($restrictedPage['results'], 'doc_id'));
+        self::assertFalse($restrictedPage['results'][0]['data']['is_accessible']);
+        self::assertNull($restrictedPage['results'][0]['data']['open_url']);
+        self::assertArrayNotHasKey('content', $restrictedPage['results'][0]['data']);
+        $nextPage = $method->invoke($controller, $batches, $inventory, $refs, 'search', true, $request, 1, 1, 1);
+        self::assertSame(2, $nextPage['count']);
+        self::assertSame([3], array_column($nextPage['results'], 'doc_id'));
+    }
+
+    public function testUnknownMultiUrlHostCannotFallbackToAnotherPortal(): void
+    {
+        $portal = $this->createMock(AccessUrl::class);
+        $portal->method('getId')->willReturn(3);
+        $repository = $this->createMock(EntityRepository::class);
+        $repository->method('count')->willReturn(2);
+        $repository->method('findOneBy')->willReturnCallback(static fn (array $criteria) => ['url' => 'https://portal-three.example.org/'] === $criteria ? $portal : null);
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('getRepository')->with(AccessUrl::class)->willReturn($repository);
+        $controller = (new ReflectionClass(SearchController::class))->newInstanceWithoutConstructor();
+        (new ReflectionProperty(SearchController::class, 'em'))->setValue($controller, $em);
+        $method = new ReflectionMethod(SearchController::class, 'resolveSearchPortalId');
+        self::assertSame(3, $method->invoke($controller, Request::create('https://portal-three.example.org/search/ui?access_url_id=1')));
+        $this->expectException(RuntimeException::class);
+        $method->invoke($controller, Request::create('https://unregistered.example.org/search/ui'));
+    }
+
+    private function prepare(SearchController $controller, array $hits, bool $showUnlinked, Request $request, array $references = ['byDoc' => [], 'byNode' => []]): array
+    {
+        $prepared = (new ReflectionMethod(SearchController::class, 'prepareSearchResults'))->invoke($controller, $hits, $showUnlinked, $request, null, $references);
+
+        return (new ReflectionMethod(SearchController::class, 'finalizeSearchResults'))->invoke($controller, $prepared, 'search');
+    }
+
     private function hit(int $docId, int $nodeId, array $extra = []): array
     {
         return ['doc_id' => $docId, 'score' => 80, 'data' => $extra + ['resource_node_id' => (string) $nodeId, 'title' => 'Same document', 'filetype' => 'file', 'content' => 'Search text']];
     }
 
-    private function document(int $nodeId, int $courseId, string $courseTitle, bool $published, bool $linked = true): array
+    private function document(int $nodeId, int $courseId, string $courseTitle, bool $published, bool $linked = true, array $portals = []): array
     {
         $root = $this->createMock(ResourceNode::class);
         $root->method('getId')->willReturn($courseId + 100);
@@ -204,6 +308,13 @@ final class SearchResultPreparationTest extends TestCase
         $course->method('isHidden')->willReturn(false);
         $course->method('isPublic')->willReturn(true);
         $course->method('getVisibility')->willReturn(Course::OPEN_WORLD);
+        $urls = [];
+        foreach ($portals as $portalId) {
+            $portal = $this->createMock(AccessUrl::class);
+            $portal->method('getId')->willReturn($portalId);
+            $urls[] = (new AccessUrlRelCourse())->setUrl($portal);
+        }
+        $course->method('getUrls')->willReturn(new ArrayCollection($urls));
         $link = (new ResourceLink())->setCourse($course)->setVisibility($published ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT);
         $type = (new ResourceType())->setTitle('files')->setTool((new Tool())->setTitle('document'));
         $node = $this->createMock(ResourceNode::class);
@@ -222,22 +333,12 @@ final class SearchResultPreparationTest extends TestCase
         return [$node, $document];
     }
 
-    private function controller(array $nodes, array $documents, bool $admin, array $references = []): array
+    private function controller(array $nodes, array $documents, bool $admin): array
     {
-        $referenceRepository = $this->createMock(EntityRepository::class);
-        $referenceRepository->method('findBy')->willReturnCallback(static function (array $criteria) use ($references): array {
-            return array_values(array_filter($references, static function (SearchEngineRef $reference) use ($criteria): bool {
-                if (isset($criteria['searchDid'])) {
-                    return \in_array($reference->getSearchDid(), $criteria['searchDid'], true);
-                }
-
-                return \in_array($reference->getResourceNode()?->getId(), $criteria['resourceNode'] ?? [], true);
-            }));
-        });
         $documentRepository = $this->createMock(EntityRepository::class);
         $documentRepository->method('findOneBy')->willReturnCallback(static fn (array $criteria) => $documents[$criteria['resourceNode']->getId()] ?? null);
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([[SearchEngineRef::class, $referenceRepository], [CDocument::class, $documentRepository]]);
+        $em->method('getRepository')->willReturnMap([[CDocument::class, $documentRepository]]);
         $em->method('find')->willReturnCallback(static function (string $class, mixed $id) use ($nodes) {
             if (1 === $id) {
                 throw new RuntimeException('Invalid indexed resource');
@@ -248,8 +349,6 @@ final class SearchResultPreparationTest extends TestCase
         $request = Request::create('/search/ui?q=search&cid=99&lp_item_id=123');
         $stack = new RequestStack();
         $stack->push($request);
-        $urlRepository = $this->createMock(AccessUrlRepository::class);
-        $urlRepository->method('count')->willReturn(1);
         $settings = $this->createMock(SettingsManager::class);
         $settings->method('getSetting')->willReturn('false');
         $user = new User();
@@ -275,7 +374,6 @@ final class SearchResultPreparationTest extends TestCase
         foreach ([
             'em' => $em,
             'settingsManager' => $settings,
-            'accessUrlHelper' => new AccessUrlHelper($urlRepository, $stack),
             'courseAccessResolver' => new CourseAccessResolver($settings, new CourseStudentAccessChecker($settings)),
             'requestStack' => $stack,
             'tokenStorage' => $storage,

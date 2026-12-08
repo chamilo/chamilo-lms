@@ -12,6 +12,7 @@ use Throwable;
 use XapianDatabase;
 use XapianDocument;
 use XapianEnquire;
+use XapianMSet;
 use XapianQuery;
 use XapianQueryParser;
 use XapianStem;
@@ -46,6 +47,43 @@ final class XapianSearchService
         array $extra = [],
         int $countType = 0,
     ): array {
+        $db = $this->openDatabase();
+        $enquire = $this->createEnquire($db, $queryString, $extra);
+        $matches = $enquire->get_mset($offset, $length);
+
+        return [
+            'count' => $matches->get_matches_estimated(),
+            'results' => iterator_to_array($this->iterateHits($matches), false),
+        ];
+    }
+
+    /**
+     * Read the inventory and ranked matches from the same Xapian snapshot.
+     * Only compact identity metadata is retained in inventory batches.
+     * An MSet holds match handles, not all document payloads. Fetch it once
+     * instead of repeating the ranking query for each batch.
+     *
+     * @param callable(iterable<array>): array<int, int> $selectInventory
+     *
+     * @return array{inventory: array<int, int>, matches: iterable<array>}
+     */
+    public function scanIndexAndMatches(string $queryString, array $extra, callable $selectInventory): array
+    {
+        $db = $this->openDatabase();
+        $documentCount = (int) $db->get_doccount();
+        $inventory = new XapianEnquire($db);
+        $inventory->set_query(new XapianQuery(''));
+
+        $scopedInventory = $selectInventory($this->iterateBatches($inventory, $documentCount, true));
+
+        return [
+            'inventory' => $scopedInventory,
+            'matches' => $this->iterateBatches($this->createEnquire($db, $queryString, $extra), $documentCount, false, $scopedInventory),
+        ];
+    }
+
+    private function openDatabase(): XapianDatabase
+    {
         if (!class_exists(XapianDatabase::class)) {
             throw new RuntimeException('Xapian PHP extension is not loaded.');
         }
@@ -59,6 +97,11 @@ final class XapianSearchService
             throw new RuntimeException(\sprintf('Unable to open Xapian database at "%s": %s', $indexDir, $e->getMessage()), 0, $e);
         }
 
+        return $db;
+    }
+
+    private function createEnquire(XapianDatabase $db, string $queryString, array $extra): XapianEnquire
+    {
         $enquire = new XapianEnquire($db);
 
         if ('' !== trim($queryString)) {
@@ -103,7 +146,7 @@ final class XapianSearchService
             } catch (Throwable $e) {
                 // Safe fallback: do not crash search endpoint on malformed queries.
                 error_log('[Xapian] XapianSearchService::search: parse_query failed: '.$e->getMessage());
-                $query = new XapianQuery('');
+                $query = new XapianQuery();
             }
         } else {
             $query = new XapianQuery('');
@@ -111,31 +154,68 @@ final class XapianSearchService
 
         $enquire->set_query($query);
 
-        $matches = $enquire->get_mset($offset, $length);
+        return $enquire;
+    }
 
-        $results = [];
+    /**
+     * @return iterable<array>
+     */
+    private function iterateBatches(XapianEnquire $enquire, int $documentCount, bool $metadataOnly = false, ?array $allowedDocIds = null): iterable
+    {
+        if (0 === $documentCount || [] === $allowedDocIds) {
+            return;
+        }
+
+        $batch = [];
+        $batchSize = $metadataOnly ? 100 : 20;
+        foreach ($this->iterateHits($enquire->get_mset(0, $documentCount), $metadataOnly, $allowedDocIds) as $hit) {
+            $batch[] = $hit;
+            if ($batchSize === \count($batch)) {
+                yield $batch;
+                $batch = [];
+            }
+        }
+        if ([] !== $batch) {
+            yield $batch;
+        }
+    }
+
+    /**
+     * @return iterable<array<string, mixed>>
+     */
+    private function iterateHits(XapianMSet $matches, bool $metadataOnly = false, ?array $allowedDocIds = null): iterable
+    {
         for ($m = $matches->begin(); !$m->equals($matches->end()); $m->next()) {
+            $docId = (int) $m->get_docid();
+            if (null !== $allowedDocIds && !isset($allowedDocIds[$docId])) {
+                continue;
+            }
             $document = $m->get_document();
             if (!$document instanceof XapianDocument) {
                 continue;
             }
 
             $rawData = $document->get_data();
-            $data = '' !== $rawData ? @unserialize($rawData, ['allowed_classes' => false]) : null;
 
-            $results[] = [
-                'doc_id' => $m->get_docid(),
+            try {
+                $data = '' !== $rawData ? @unserialize($rawData, ['allowed_classes' => false]) : null;
+            } catch (Throwable $e) {
+                error_log('[Xapian] Invalid payload for document '.$docId.': '.$e->getMessage());
+                $data = null;
+            }
+
+            if ($metadataOnly && \is_array($data)) {
+                $data = array_intersect_key($data, array_flip([
+                    'kind', 'tool', 'resource_node_id', 'question_id', 'quiz_id', 'lp_id',
+                ]));
+            }
+
+            yield [
+                'doc_id' => $docId,
                 'score' => $m->get_percent(),
                 'data' => $data,
             ];
         }
-
-        $count = $matches->get_matches_estimated();
-
-        return [
-            'count' => $count,
-            'results' => $results,
-        ];
     }
 
     /**

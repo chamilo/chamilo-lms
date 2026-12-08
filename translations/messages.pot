@@ -32898,6 +32898,12 @@ msgstr ""
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr ""
 
+msgid "%d/%d items match your search."
+msgstr ""
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr ""
+
 msgid "Showing %d accessible result(s) for %s."
 msgstr ""
 

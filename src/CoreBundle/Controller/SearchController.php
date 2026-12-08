@@ -6,19 +6,19 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Legal;
 use Chamilo\CoreBundle\Entity\ResourceIllustrationInterface;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
-use Chamilo\CoreBundle\Entity\SearchEngineRef;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
+use Chamilo\CoreBundle\Search\Xapian\XapianPortalInventory;
 use Chamilo\CoreBundle\Search\Xapian\XapianSearchService;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
@@ -33,6 +33,7 @@ use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use ChamiloSession;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -64,10 +65,10 @@ final class SearchController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly SettingsManager $settingsManager,
         private readonly IllustrationRepository $illustrationRepository,
-        private readonly AccessUrlHelper $accessUrlHelper,
         private readonly CourseAccessResolver $courseAccessResolver,
         private readonly RequestStack $requestStack,
         private readonly TokenStorageInterface $tokenStorage,
+        private readonly XapianPortalInventory $portalInventory,
     ) {}
 
     #[Route(
@@ -83,6 +84,8 @@ final class SearchController extends AbstractController
             return $this->json([
                 'query' => '',
                 'total' => 0,
+                'indexedTotal' => 0,
+                'visibleTotal' => 0,
                 'results' => [],
             ]);
         }
@@ -94,25 +97,17 @@ final class SearchController extends AbstractController
         $offset = ($page - 1) * $itemsPerPage;
 
         try {
-            $result = $this->xapianSearchService->search(
-                queryString: $q,
-                offset: $offset,
-                length: $itemsPerPage,
-                extra: [
-                    'language' => $languageIso,
-                ]
-            );
-
-            $estimatedTotal = (int) ($result['count'] ?? 0);
             $showUnlinked = 'true' === (string) $this->settingsManager->getSetting('search.search_show_unlinked_results', true);
-            $results = $this->prepareSearchResults($result['results'] ?? [], $q, $showUnlinked, $request);
+            $result = $this->searchCurrentPortal($q, $languageIso, $showUnlinked, $request, $offset, $itemsPerPage);
+            $results = $result['results'];
 
             return $this->json([
                 'query' => $q,
                 'language' => $languageIso,
                 'page' => $page,
                 'itemsPerPage' => $itemsPerPage,
-                'total' => $estimatedTotal,
+                'total' => $result['count'],
+                'indexedTotal' => $result['indexedTotal'],
                 'visibleTotal' => \count($results),
                 'results' => $results,
             ]);
@@ -142,7 +137,8 @@ final class SearchController extends AbstractController
         $page = max(1, min(intdiv(PHP_INT_MAX, $itemsPerPage), (int) $request->query->get('page', '1')));
         $offset = ($page - 1) * $itemsPerPage;
 
-        $estimatedTotal = 0;
+        $matchingTotal = 0;
+        $indexedTotal = 0;
         $results = [];
         $error = null;
 
@@ -153,22 +149,15 @@ final class SearchController extends AbstractController
 
         if ('' !== $q) {
             try {
-                $searchResult = $this->xapianSearchService->search(
-                    queryString: $q,
-                    offset: $offset,
-                    length: $itemsPerPage,
-                    extra: [
-                        'language' => $languageIso,
-                    ]
-                );
-
-                $estimatedTotal = (int) ($searchResult['count'] ?? 0);
-                // Only publish the processed list. An exception must never expose raw index hits.
-                $results = $this->prepareSearchResults($searchResult['results'] ?? [], $q, $showUnlinked, $request);
+                $searchResult = $this->searchCurrentPortal($q, $languageIso, $showUnlinked, $request, $offset, $itemsPerPage);
+                $matchingTotal = $searchResult['count'];
+                $indexedTotal = $searchResult['indexedTotal'];
+                $results = $searchResult['results'];
             } catch (Throwable $e) {
                 error_log('[Search] Search failed: '.$e->getMessage());
                 $results = [];
-                $estimatedTotal = 0;
+                $matchingTotal = 0;
+                $indexedTotal = 0;
                 $error = true;
             }
         }
@@ -176,13 +165,19 @@ final class SearchController extends AbstractController
         $visibleTotal = \is_array($results) ? \count($results) : 0;
         $firstResultNumber = $visibleTotal > 0 ? $offset + 1 : 0;
         $lastResultNumber = $visibleTotal > 0 ? $offset + $visibleTotal : 0;
-        $totalPages = $estimatedTotal > 0 ? (int) ceil($estimatedTotal / $itemsPerPage) : 1;
+        $totalPages = max(1, (int) ceil($matchingTotal / $itemsPerPage));
+        if ('' !== $q && !$error && $page > $totalPages) {
+            // Counts can shrink when an index entry or a permission changes.
+            return $this->redirectToRoute('chamilo_core.search_ui', array_replace($request->query->all(), ['page' => $totalPages]));
+        }
 
         return $this->render('@ChamiloCore/Search/xapian_search.html.twig', [
             'query' => $q,
             'language' => $languageIso,
             'show_unlinked' => $showUnlinked,
-            'estimated_total' => $estimatedTotal,
+            'matching_total' => $matchingTotal,
+            'estimated_total' => $matchingTotal,
+            'indexed_total' => $indexedTotal,
             'visible_total' => $visibleTotal,
             'first_result_number' => $firstResultNumber,
             'last_result_number' => $lastResultNumber,
@@ -217,6 +212,117 @@ final class SearchController extends AbstractController
     }
 
     /**
+     * @return array{count: int, indexedTotal: int, results: array}
+     */
+    private function searchCurrentPortal(string $query, ?string $language, bool $showUnlinked, Request $request, int $offset, int $length): array
+    {
+        $portalId = $this->resolveSearchPortalId($request);
+        $resources = $this->portalInventory->loadResourceIds($portalId);
+        $references = $this->portalInventory->loadReferenceMap();
+        $scan = $this->xapianSearchService->scanIndexAndMatches(
+            $query,
+            ['language' => $language],
+            fn (iterable $batches): array => $this->collectIndexedDocuments($batches, $resources, $references),
+        );
+        $inventory = $scan['inventory'];
+        $page = $this->collectPortalMatches($scan['matches'], $inventory, $references, $query, $showUnlinked, $request, $portalId, $offset, $length);
+        $page['indexedTotal'] = \count(array_unique($inventory));
+
+        return $page;
+    }
+
+    private function resolveSearchPortalId(Request $request): ?int
+    {
+        // Do not use the bootstrap fallback to the first URL for an unknown
+        // multi-URL host. The scope must never come from request parameters.
+        $repository = $this->em->getRepository(AccessUrl::class);
+        $portalCount = $repository->count([]);
+        if (1 === $portalCount) {
+            return null;
+        }
+        $portal = $repository->findOneBy(['url' => $request->getSchemeAndHttpHost().'/']);
+        if (!$portal instanceof AccessUrl || (int) $portal->getId() <= 0) {
+            throw new RuntimeException('Unable to resolve the current search portal.');
+        }
+
+        return $portal->getId();
+    }
+
+    /**
+     * Reconcile the physical index with live portal resources and references.
+     * One resource node counts once even when old Xapian entries are duplicated.
+     *
+     * @param iterable<array>                    $batches
+     * @param array<string, array<int, int>>     $resources
+     * @param array{byDoc: array, byNode: array} $references
+     *
+     * @return array<int, int> xapian document id => valid resource node id
+     */
+    private function collectIndexedDocuments(iterable $batches, array $resources, array $references): array
+    {
+        $inventory = [];
+        foreach ($batches as $batch) {
+            foreach ($batch as $hit) {
+                if (!\is_array($hit['data'] ?? null)) {
+                    continue;
+                }
+
+                try {
+                    $data = $hit['data'];
+                    $kind = $this->resolveIndexedKind($data);
+                    $nodeId = $this->resolveIndexedNodeId($hit, $references);
+                    if (null === $kind || null === $nodeId || !isset($resources[$kind][$nodeId])) {
+                        continue;
+                    }
+                    $entityIdKey = $this->getIndexedEntityIdKey($kind);
+                    if (null !== $entityIdKey && (int) ($data[$entityIdKey] ?? 0) > 0
+                        && (int) $data[$entityIdKey] !== $resources[$kind][$nodeId]
+                    ) {
+                        continue;
+                    }
+                    $inventory[(int) $hit['doc_id']] = $nodeId;
+                } catch (Throwable $e) {
+                    error_log('[Search] Skipping invalid Xapian inventory entry '.(int) ($hit['doc_id'] ?? 0).': '.$e->getMessage());
+                }
+            }
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * Count and paginate only after live access checks, with deduplication
+     * across all batches (not just the currently displayed page).
+     * Keep only the requested page's payloads in the response buffer.
+     *
+     * @param iterable<array>                    $batches
+     * @param array<int, int>                    $inventory
+     * @param array{byDoc: array, byNode: array} $references
+     *
+     * @return array{count: int, results: array}
+     */
+    private function collectPortalMatches(iterable $batches, array $inventory, array $references, string $query, bool $showUnlinked, Request $request, ?int $portalId, int $offset, int $length): array
+    {
+        $seen = [];
+        $page = [];
+        foreach ($batches as $batch) {
+            $scoped = array_values(array_filter($batch, static fn (array $hit): bool => isset($inventory[(int) $hit['doc_id']])));
+            foreach ($this->prepareSearchResults($scoped, $showUnlinked, $request, $portalId, $references) as $hit) {
+                $nodeId = (int) $hit['data']['resource_node_id'];
+                if (($inventory[$hit['doc_id']] ?? null) !== $nodeId || isset($seen[$nodeId])) {
+                    continue;
+                }
+                $seen[$nodeId] = true;
+                if (\count($seen) > $offset && \count($page) < $length) {
+                    $page[] = $hit;
+                }
+            }
+        }
+
+        return ['count' => \count($seen), 'results' => $this->finalizeSearchResults($page, $query)];
+    }
+
+    /**
      * Search index entries are hints, not authorization decisions. Process each
      * hit in isolation and never return a partially hydrated/raw result on error.
      * Both the HTML and JSON endpoints must use this same pipeline.
@@ -225,22 +331,13 @@ final class SearchController extends AbstractController
      *
      * @return array<int, array<string, mixed>>
      */
-    private function prepareSearchResults(array $results, string $query, bool $showUnlinked, Request $request): array
+    private function prepareSearchResults(array $results, bool $showUnlinked, Request $request, ?int $portalId, array $references): array
     {
         $user = $this->getUser();
         if (!$user instanceof User || [] === $results) {
             return [];
         }
 
-        $portalId = null;
-        if ($this->accessUrlHelper->isMultiple()) {
-            $portalId = $this->accessUrlHelper->getCurrent()?->getId();
-            if (null === $portalId) {
-                return [];
-            }
-        }
-
-        $references = $this->loadSearchReferences($results);
         $prepared = [];
         foreach ($results as $result) {
             if (!\is_array($result) || !\is_array($result['data'] ?? null)) {
@@ -253,26 +350,18 @@ final class SearchController extends AbstractController
                     continue;
                 }
 
-                // Keep copies in different courses/sessions, but not repeated hits
-                // for the same live resource in the same navigation context.
+                // Drop repeats in this batch; the caller also deduplicates by
+                // resource identity across all batches before applying the offset.
                 $key = implode(':', [$data['kind'], $data['resource_node_id'], $data['course_id'], $data['session_id']]);
                 if (isset($prepared[$key])) {
                     continue;
                 }
 
-                $decorated = $this->decorateResultsForUi([[
+                $prepared[$key] = [
                     'doc_id' => (int) ($result['doc_id'] ?? 0),
                     'score' => (int) ($result['score'] ?? 0),
                     'data' => $data,
-                ]], $query)[0];
-
-                // The UI deliberately exposes only a small question excerpt. Do
-                // not bypass that protection through the JSON endpoint.
-                if ('question' === $data['kind'] || !$data['is_accessible']) {
-                    unset($decorated['data']['content'], $decorated['data']['description'], $decorated['data']['full_path'], $decorated['data']['searchFieldValues'], $decorated['data']['xapian_data']);
-                }
-
-                $prepared[$key] = $decorated;
+                ];
             } catch (Throwable $e) {
                 error_log('[Search] Skipping invalid Xapian hit '.(int) ($result['doc_id'] ?? 0).': '.$e->getMessage());
             }
@@ -282,53 +371,47 @@ final class SearchController extends AbstractController
     }
 
     /**
-     * Read the current reference mappings once per page. Superseded hits from an
-     * older index entry must not appear alongside a resource's current entry.
-     *
-     * @return array{byDoc: array<int, array<int, true>>, byNode: array<int, true>}
+     * Decorate only the page that will be returned, and sanitize both endpoints.
      */
-    private function loadSearchReferences(array $results): array
+    private function finalizeSearchResults(array $results, string $query): array
     {
-        $docIds = [];
-        $nodeIds = [];
+        $images = [];
+        $finalized = [];
         foreach ($results as $result) {
-            if (!\is_array($result) || !\is_array($result['data'] ?? null)) {
-                continue;
-            }
-            $docId = (int) ($result['doc_id'] ?? 0);
-            $nodeId = (int) ($result['data']['resource_node_id'] ?? 0);
-            if ($docId > 0) {
-                $docIds[$docId] = true;
-            }
-            if ($nodeId > 0) {
-                $nodeIds[$nodeId] = true;
-            }
-        }
+            $data = $result['data'];
 
-        $repository = $this->em->getRepository(SearchEngineRef::class);
-        $references = [] === $docIds ? [] : $repository->findBy(['searchDid' => array_keys($docIds)]);
-        if ([] !== $nodeIds) {
-            $references = array_merge($references, $repository->findBy(['resourceNode' => array_keys($nodeIds)]));
-        }
-        $byDoc = [];
-        $byNode = [];
-        foreach ($references as $reference) {
             try {
-                $nodeId = (int) ($reference->getResourceNode()?->getId() ?? 0);
+                if ($data['is_accessible']) {
+                    $courseId = (int) $data['course_id'];
+                    if (!\array_key_exists($courseId, $images)) {
+                        $course = $this->em->find(Course::class, $courseId);
+                        $images[$courseId] = $course instanceof Course ? $this->resolveCourseImageUrl($course) : null;
+                    }
+                    $result['data']['course_image_url'] = $images[$courseId];
+                }
+                $decorated = $this->decorateResultsForUi([$result], $query)[0];
+                if ('question' === $data['kind'] || !$data['is_accessible']) {
+                    unset($decorated['data']['content'], $decorated['data']['description'], $decorated['data']['full_path'], $decorated['data']['searchFieldValues'], $decorated['data']['xapian_data']);
+                }
+                $finalized[] = $decorated;
             } catch (Throwable $e) {
-                // Mark this document id unusable rather than falling back to raw data.
-                $byDoc[$reference->getSearchDid()][0] = true;
-                error_log('[Search] Invalid index reference: '.$e->getMessage());
-
-                continue;
-            }
-            if ($nodeId > 0) {
-                $byDoc[$reference->getSearchDid()][$nodeId] = true;
-                $byNode[$nodeId] = true;
+                // A broken thumbnail or excerpt must not invalidate an authorized
+                // result or create holes in the counted page. Never return raw data.
+                error_log('[Search] Unable to decorate Xapian hit '.$result['doc_id'].': '.$e->getMessage());
+                $result['data'] = array_intersect_key($data, array_flip([
+                    'kind', 'tool', 'resource_node_id', 'title', 'filetype',
+                    'course_id', 'course_root_node_id', 'course_title', 'course_code',
+                    'session_id', 'resolved_session_id', 'session_title', 'quiz_id',
+                    'question_id', 'lp_id', 'is_accessible', 'open_url', 'document_open_url',
+                ]));
+                $result['data']['title'] = htmlspecialchars_decode(htmlspecialchars((string) ($data['title'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), ENT_QUOTES);
+                $result['data']['thumbnail_icon'] = 'mdi-file-outline';
+                $result['data']['excerpt_html'] = '';
+                $finalized[] = $result;
             }
         }
 
-        return ['byDoc' => $byDoc, 'byNode' => $byNode];
+        return $finalized;
     }
 
     private function resolveIndexedNodeId(array $result, array $references): ?int
@@ -355,6 +438,31 @@ final class SearchController extends AbstractController
         return $nodeId > 0 && !isset($references['byNode'][$nodeId]) ? $nodeId : null;
     }
 
+    private function resolveIndexedKind(array $data): ?string
+    {
+        $kind = (string) ($data['kind'] ?? '');
+        $tool = (string) ($data['tool'] ?? '');
+
+        return match (true) {
+            'question' === $kind || 'quiz_question' === $tool => 'question',
+            'quiz' === $kind || 'quiz' === $tool => 'quiz',
+            'learnpath' === $kind || 'learnpath' === $tool => 'learnpath',
+            'course_description' === $kind || 'course_description' === $tool => 'course_description',
+            \in_array($kind, ['', 'document'], true) && \in_array($tool, ['', 'document'], true) => 'document',
+            default => null,
+        };
+    }
+
+    private function getIndexedEntityIdKey(string $kind): ?string
+    {
+        return match ($kind) {
+            'question' => 'question_id',
+            'quiz' => 'quiz_id',
+            'learnpath' => 'lp_id',
+            default => null,
+        };
+    }
+
     /**
      * Resolve the actual entity behind a hit, then choose a current, authorized
      * navigation context. An old index may contain missing or obsolete course
@@ -367,16 +475,7 @@ final class SearchController extends AbstractController
     private function resolveLiveSearchData(array $result, array $references, User $user, ?int $portalId, bool $showUnlinked, Request $request): ?array
     {
         $indexed = $result['data'];
-        $kind = (string) ($indexed['kind'] ?? '');
-        $tool = (string) ($indexed['tool'] ?? '');
-        $kind = match (true) {
-            'question' === $kind || 'quiz_question' === $tool => 'question',
-            'quiz' === $kind || 'quiz' === $tool => 'quiz',
-            'learnpath' === $kind || 'learnpath' === $tool => 'learnpath',
-            'course_description' === $kind || 'course_description' === $tool => 'course_description',
-            \in_array($kind, ['', 'document'], true) && \in_array($tool, ['', 'document'], true) => 'document',
-            default => null,
-        };
+        $kind = $this->resolveIndexedKind($indexed);
         if (null === $kind) {
             return null;
         }
@@ -404,12 +503,7 @@ final class SearchController extends AbstractController
         }
 
         // Do not trust an unrelated node id for a quiz/question/learning path.
-        $entityIdKey = match ($kind) {
-            'question' => 'question_id',
-            'quiz' => 'quiz_id',
-            'learnpath' => 'lp_id',
-            default => null,
-        };
+        $entityIdKey = $this->getIndexedEntityIdKey($kind);
         if (null !== $entityIdKey && (int) ($indexed[$entityIdKey] ?? 0) > 0
             && (int) $indexed[$entityIdKey] !== $entity->getIid()
         ) {
@@ -511,8 +605,6 @@ final class SearchController extends AbstractController
                     $candidate['document_open_url'] = $candidate['open_url'];
                 }
                 if ($candidate['is_accessible']) {
-                    $candidate['course_image_url'] = $this->resolveCourseImageUrl($course);
-
                     return $candidate;
                 }
 

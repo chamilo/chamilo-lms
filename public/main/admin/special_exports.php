@@ -102,7 +102,16 @@ function special_export_courses(): array
 
     $managed = Container::getAccessUrlScopeHelper()->filterManagedCourseIds($user, array_keys($courses));
 
-    return array_intersect_key($courses, array_flip($managed));
+    $courses = array_intersect_key($courses, array_flip($managed));
+
+    // The sessions of a course may be registered on other access URLs than the ones the user manages.
+    $scope = Container::getAccessUrlScopeHelper();
+    foreach ($courses as $courseId => $course) {
+        $allowedSessions = $scope->filterManagedSessionIds($user, array_keys($course['sessions']));
+        $courses[$courseId]['sessions'] = array_intersect_key($course['sessions'], array_flip($allowedSessions));
+    }
+
+    return $courses;
 }
 
 /**

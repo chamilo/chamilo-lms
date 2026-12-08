@@ -151,6 +151,26 @@ final class SpecialDocumentExportHelperTest extends AbstractApiTest
         $this->assertContains($dir.'/_/evil.txt', $names);
     }
 
+    public function testSessionFilesAreExportedOnlyForTheSelectedSessions(): void
+    {
+        $course = $this->createCourse('Export selection');
+        $session = $this->createSession('Winter');
+        $this->file($course, 'base', 'base.txt', 'b');
+        $this->file($course, 'sess', 'only.txt', 's', null, $session);
+        $em = $this->getEntityManager();
+        $em->persist((new SessionRelCourse())->setSession($session)->setCourse($course));
+        $em->flush();
+
+        $helper = self::getContainer()->get(SpecialDocumentExportHelper::class);
+        $courses = $this->courseRepository()->getCoursesWithSessionsForExport([(int) $session->getId()]);
+
+        $withoutSession = $helper->collectEntries($courses, [(int) $course->getId() => []]);
+        $this->assertCount(1, $withoutSession);
+        $this->assertStringEndsWith('/base.txt', $withoutSession[0]['zipPath']);
+        $this->assertSame([], $helper->collectEntries($courses, []));
+        $this->assertCount(2, $helper->collectEntries($courses, null));
+    }
+
     public function testEntryNameSanitisation(): void
     {
         $this->assertSame('_', SpecialDocumentExportHelper::sanitizeSegment('..'));

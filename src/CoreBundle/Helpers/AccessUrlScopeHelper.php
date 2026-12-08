@@ -165,6 +165,16 @@ final class AccessUrlScopeHelper
      *
      * @return int[]
      */
+    public function filterManagedSessionIds(User $user, array $ids): array
+    {
+        return $this->filterManagedIds($user, $ids, 'access_url_rel_session', 'session_id');
+    }
+
+    /**
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
     public function filterManagedUserGroupIds(User $user, array $ids): array
     {
         return $this->filterManagedIds($user, $ids, 'access_url_rel_usergroup', 'usergroup_id');

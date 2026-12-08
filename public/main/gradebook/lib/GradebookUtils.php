@@ -211,6 +211,24 @@ class GradebookUtils
     }
 
     /**
+     * The links (id, type, weight) of a gradebook category, in creation order.
+     *
+     * @return array<int, array{id: int, type: int, weight: float}>
+     */
+    public static function getCategoryLinkRows(int $categoryId): array
+    {
+        return Database::getManager()->createQueryBuilder()
+            ->select('l.id AS id', 'l.type AS type', 'l.weight AS weight')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.category) = :categoryId')
+            ->orderBy('l.id')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
      * Saves the weights posted by the "Weight in report" form of gradebook_edit_all.php: only the links and the
      * evaluations of the given category are touched, whatever ids the request carries. The form is a hand-built one
      * (legacy page, no route for CsrfProtectionListener): nothing is written unless the POST carries the session token.

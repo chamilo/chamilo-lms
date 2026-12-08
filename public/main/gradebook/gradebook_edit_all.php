@@ -38,7 +38,6 @@ Event::registerLog($logInfo);
 //$course_id = GradebookUtils::get_course_id_by_link_id($my_selectcat);
 $course_id = api_get_course_int_id();
 
-$table_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
 $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
 $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 
@@ -107,9 +106,7 @@ $my_category = $cat->showAllCategoryInfo($my_selectcat);
 $original_total = $my_category['weight'];
 $masked_total = $parent_cat[0]->get_weight();
 
-$sql = 'SELECT * FROM '.$table_link.' WHERE category_id = '.$my_selectcat;
-$result = Database::query($sql);
-$links = Database::store_result($result, 'ASSOC');
+$links = GradebookUtils::getCategoryLinkRows($my_selectcat);
 
 foreach ($links as &$row) {
     $item_weight = $row['weight'];

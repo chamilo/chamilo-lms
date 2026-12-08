@@ -302,6 +302,36 @@ class UserManager
     }
 
     /**
+     * Columns of the user table that the profile page lets a user write on his own row.
+     */
+    public const SELF_EDITABLE_PROFILE_COLUMNS = [
+        'firstname', 'lastname', 'username', 'email', 'phone', 'address', 'official_code', 'picture_uri',
+        'locale', 'openid', 'competences', 'diplomas', 'openarea', 'teach', 'website', 'biography',
+        'timezone', 'theme', 'gender', 'date_of_birth',
+    ];
+
+    /**
+     * Writes the given columns on the row of the user (the profile page). Anything that is not a column a user may
+     * edit by himself (password, status, active, ...) is dropped, whatever the caller passed.
+     *
+     * @param array<string, mixed> $values column => value
+     */
+    public static function updateOwnProfileFields(int $userId, array $values): void
+    {
+        $data = [];
+        foreach ($values as $column => $value) {
+            if (in_array($column, self::SELF_EDITABLE_PROFILE_COLUMNS, true) && is_scalar($value)) {
+                $data[$column] = (string) $value;
+            }
+        }
+        if ([] === $data) {
+            return;
+        }
+
+        Database::getManager()->getConnection()->update('user', $data, ['id' => $userId]);
+    }
+
+    /**
      * @param int    $userId
      * @param string $password
      */

@@ -180,16 +180,10 @@ function processPage($row, $optionsProjectCheck, $courseSysPage, $iPR, $renderM,
 
     $typeNodeR = (int) $row['type_node'];
 
-    $sql = 'SELECT base_html,base_css  ';
-    $sql .= ' FROM plugin_oel_tools_teachdoc ';
-    $sql .= " WHERE id = $idPageG";
-
     $VDB = new VirtualDatabase();
-    $resultOne = $VDB->query_to_array($sql);
-    foreach ($resultOne as $row) {
-        $baseHtml = $row['base_html'];
-        $baseCss = $row['base_css'];
-    }
+    $pageBase = get_oel_tools_page_base($idPageG);
+    $baseHtml = $pageBase['base_html'];
+    $baseCss = $pageBase['base_css'];
 
     $cssPath = $VDB->w_get_path(SYS_PLUGIN_PATH).'CStudio/editor/templates/';
 

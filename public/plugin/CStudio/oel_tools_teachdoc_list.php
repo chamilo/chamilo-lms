@@ -53,12 +53,17 @@ $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $table = 'plugin_oel_tools_teachdoc';
 
 $idurl = api_get_current_access_url_id();
-$sql = "SELECT * FROM $table WHERE id_parent = 0 AND id_user = $userId ORDER BY title";
 if (isset($_GET['id'])) {
-    $sql = "SELECT * FROM $table  WHERE id <> $id AND id_user = $userId LIMIT 2";
+    $terms = $VDB->fetchAll(
+        "SELECT * FROM $table WHERE id <> :id AND id_user = :user LIMIT 2",
+        ['id' => $id, 'user' => $userId]
+    );
+} else {
+    $terms = $VDB->fetchAll(
+        "SELECT * FROM $table WHERE id_parent = 0 AND id_user = :user ORDER BY title",
+        ['user' => $userId]
+    );
 }
-
-$terms = $VDB->query_to_array($sql);
 
 $countData = count($terms);
 
@@ -76,10 +81,7 @@ if ('delete' === $action) {
 $term = null;
 
 if ($id > 0) {
-    $term = Database::getConnection()->fetchAssociative(
-        "SELECT * FROM $table WHERE id = ? AND id_user = ?",
-        [$id, (int) $userId]
-    );
+    $term = $VDB->fetchAll("SELECT * FROM $table WHERE id = :id AND id_user = :user", ['id' => $id, 'user' => $userId])[0] ?? false;
     if (empty($term)) {
         api_not_allowed(true);
     }
@@ -146,7 +148,7 @@ switch ($action) {
                 'id_url' => $idurl,
             ];
 
-            $result = Database::insert($table, $params);
+            $result = $VDB->insertRow($table, $params);
             if ($result) {
                 Display::addFlash(Display::return_message(get_lang('Added')));
             }
@@ -169,7 +171,7 @@ switch ($action) {
             $params = [
                 'title' => $values['title'],
             ];
-            Database::update($table, $params, ['id = ?' => $id]);
+            $VDB->updateRows($table, $params, ['id' => $id]);
             Display::addFlash(Display::return_message(get_lang('Updated')));
 
             header('Location: '.api_get_self());
@@ -181,7 +183,7 @@ switch ($action) {
 
     case 'delete':
         if (!empty($term)) {
-            Database::delete($table, ['id = ?' => $id]);
+            $VDB->deleteRows($table, ['id' => $id]);
             Display::addFlash(Display::return_message(get_lang('Deleted')));
             header('Location: '.api_get_self());
 

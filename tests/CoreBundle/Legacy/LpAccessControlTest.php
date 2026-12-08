@@ -496,12 +496,12 @@ final class LpAccessControlTest extends KernelTestCase
         ];
     }
 
-    public function testScormUpdatePageChecksTheFormToken(): void
+    public function testScormPackageIsOnlyReplacedThroughTheApi(): void
     {
-        // It processes the upload even when validate() fails, so validate()'s own token check is not enough.
-        $code = $this->source('public/main/lp/lp_update_scorm.php');
-        $this->assertStringContainsString('$form->protect();', $code);
-        $this->assertStringContainsString("Security::check_token('form', \$form)", $code);
+        // The legacy page replaced the package of any learning path id; the API processor checks it is in the course.
+        $page = 'public/main/lp/lp_update_scorm.php';
+        $this->assertFileDoesNotExist(__DIR__.'/../../../'.$page);
+        $this->assertContains($page, json_decode($this->source('UPDATE-METADATA.json'), true)['remove']);
     }
 
     public function testAudioActionChecksTheItemBelongsToThePath(): void

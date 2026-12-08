@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -52,9 +53,7 @@ class SettingsControllerTest extends WebTestCase
         $this->assertResponseRedirects('/admin/settings/platform');
     }
 
-    /**
-     * @dataProvider configurationDumpServerTypes
-     */
+    #[DataProvider('configurationDumpServerTypes')]
     public function testConfigurationDumpVisibilityFromSettingsAndSearch(string $serverType, bool $visible): void
     {
         $client = static::createClient();

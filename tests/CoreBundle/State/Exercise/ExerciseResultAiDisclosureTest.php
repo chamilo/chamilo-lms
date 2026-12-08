@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\State\Exercise;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeResultProvider;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -16,9 +17,7 @@ use ReflectionProperty;
 
 final class ExerciseResultAiDisclosureTest extends TestCase
 {
-    /**
-     * @dataProvider disclosureProvider
-     */
+    #[DataProvider('disclosureProvider')]
     public function testDisclosureRespectsResultVisibilityAndAttemptIdentity(bool $enabled, array $markers, array $visibility, bool $expected): void
     {
         // Use the real helper with a populated request cache, without accessing a database.

@@ -7,13 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\AiProvider;
 
 use Chamilo\CoreBundle\AiProvider\LearningPathChapterHtml;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class LearningPathChapterHtmlTest extends TestCase
 {
-    /**
-     * @dataProvider chapterProvider
-     */
+    #[DataProvider('chapterProvider')]
     public function testNormalize(string $content, string $expected): void
     {
         self::assertSame($expected, LearningPathChapterHtml::normalize($content));

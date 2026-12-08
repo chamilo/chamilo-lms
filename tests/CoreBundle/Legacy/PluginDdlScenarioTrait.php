@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension;
 use RuntimeException;
 
 use const JSON_THROW_ON_ERROR;
@@ -39,6 +40,10 @@ trait PluginDdlScenarioTrait
 
     protected static function dropPluginDdlTables(): void
     {
+        // DAMA 8 (PHPUnit 12) rolls the transaction of a test back when the next one starts, not when it ends: the one of
+        // the last test is still open here and its metadata locks would make the child's DROP TABLE wait forever.
+        PHPUnitExtension::rollBack();
+
         self::runDdlScenario('cleanup');
     }
 }

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension;
 use Doctrine\DBAL\Connection;
 use PDO;
 use PENSPlugin;
@@ -54,6 +55,9 @@ final class PensSavePackageTest extends KernelTestCase
     {
         parent::tearDownAfterClass();
         if (self::$createdTable) {
+            // DAMA 8 (PHPUnit 12) rolls the last test back only when the next one starts: release its metadata locks
+            // first, or the DROP TABLE below waits for them forever.
+            PHPUnitExtension::rollBack();
             // Leave the database as it was: the plugin installer tests expect the table to be created by the installer.
             $pdo = new PDO(
                 \sprintf(

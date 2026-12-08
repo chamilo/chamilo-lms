@@ -95,6 +95,8 @@ Feature: Hide the type of the questions in the exercise player
     And I fill in the answer 2 text with "Answer false"
     And I mark answer 1 as correct
     And I fill in "exercise-answer-score-0" with "10"
+    And I press "Advanced settings"
+    And I fill in tinymce field "exercise-question-description" with "<p>Read the question carefully.</p>"
     And I press "Save the question"
     And I wait for the page content to settle
     Then I should see "Question of <test>"
@@ -134,6 +136,7 @@ Feature: Hide the type of the questions in the exercise player
     And I start the exercise
     And I wait for the page content to settle
     Then I should see "Question of Hidden type test"
+    And the question text should be at least as large as the answers
     And the label of question 1 should not show its type
     When I check the "Answer true" radio button
     And I press "Finish test"
@@ -153,6 +156,7 @@ Feature: Hide the type of the questions in the exercise player
     And I start the exercise
     And I wait for the page content to settle
     Then I should see "Question of Shown type test"
+    And the question text should be at least as large as the answers
     And the label of question 1 should show its type
     When I check the "Answer true" radio button
     And I press "Finish test"

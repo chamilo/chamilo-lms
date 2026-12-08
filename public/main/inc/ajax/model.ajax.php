@@ -62,7 +62,6 @@ $courseActions = [
     'get_learning_path_calendars',
     'get_calendar_users',
     'get_exercise_categories',
-    'get_usergroups_teacher',
     'get_group_reporting',
 ];
 
@@ -1365,84 +1364,6 @@ switch ($action) {
         [$gridFilters, $gridGroupOperator, $gridSearchFilter] = getUserGroupGridFilters();
         $count = $obj->get_count($gridFilters, $gridGroupOperator, $gridSearchFilter);
         break;
-    case 'get_usergroups_teacher':
-        // Close the session as we don't need it any further
-        session_write_close();
-        $obj = new UserGroupModel();
-        $obj->protectScript(null, false, true);
-        $type = isset($_REQUEST['type']) ? $_REQUEST['type'] : 'registered';
-        $groupFilter = isset($_REQUEST['group_filter']) ? (int) $_REQUEST['group_filter'] : 0;
-        $keyword = isset($_REQUEST['keyword']) ? $_REQUEST['keyword'] : '';
-
-        $course_id = api_get_course_int_id();
-        $sessionId = api_get_session_id();
-        // Close the session as we don't need it any further
-        session_write_close();
-        $options = [];
-        $options['course_id'] = $course_id;
-        $options['session_id'] = $sessionId;
-
-        switch ($type) {
-            case 'not_registered':
-                if (empty($sessionId)) {
-                    $options['where'] = [' course_id IS NULL OR course_id <> ? ' => $course_id];
-                } else {
-                    $options['where'] = [' session_id IS NULL OR session_id <> ? ' => $sessionId];
-                }
-                if (!empty($keyword)) {
-                    $options['where']['AND title like %?% '] = $keyword;
-                }
-                $count = $obj->getUserGroupNotInCourse(
-                    $options,
-                    $groupFilter,
-                    true
-                );
-                break;
-            case 'registered':
-                if (empty($sessionId)) {
-                    $options['where'] = [' usergroup.course_id = ? ' => $course_id];
-                } else {
-                    $options['where'] = [' usergroup.session_id = ? ' => $sessionId];
-                }
-                $count = $obj->getUserGroupInCourse(
-                    $options,
-                    $groupFilter,
-                    true
-                );
-                break;
-        }
-        break;
-    default:
-        exit;
-}
-
-// 3. Calculating first, end, etc
-$total_pages = 0;
-if ($count > 0) {
-    if (!empty($limit)) {
-        $total_pages = ceil((float) $count / (float) $limit);
-    }
-}
-if ($page > $total_pages) {
-    $page = $total_pages;
-}
-
-$start = $limit * $page - $limit;
-if ($start < 0) {
-    $start = 0;
-}
-
-//4. Deleting an element if the user wants to
-if (isset($_REQUEST['oper']) && 'del' == $_REQUEST['oper']) {
-    $obj->delete($_REQUEST['id']);
-}
-
-$is_allowedToEdit = api_is_allowed_to_edit(null, true) || api_is_allowed_to_edit(true) || api_is_hrm();
-
-//5. Querying the DB for the elements
-$columns = [];
-
-switch ($action) {
     case 'get_exercise_categories':
         $columns = ['title', 'actions'];
         $qb = $repo->getResourcesByCourse(api_get_course_entity($courseId));
@@ -2736,129 +2657,6 @@ switch ($action) {
             'LIMIT' => "$start , $limit",
         ]);
         break;
-    case 'get_usergroups_teacher':
-        $columns = ['title', 'users', 'status', 'group_type', 'actions'];
-        $options['order'] = "title $sord";
-        $options['limit'] = "$start , $limit";
-        $options['session_id'] = $sessionId;
-        switch ($type) {
-            case 'not_registered':
-                if (empty($sessionId)) {
-                    $options['where'] = [' course_id IS NULL OR course_id <> ? ' => $course_id];
-                } else {
-                    $options['where'] = [' session_id IS NULL OR session_id <> ? ' => $sessionId];
-                }
-                if (!empty($keyword)) {
-                    $options['where']['AND title like %?% '] = $keyword;
-                }
-                $result = $obj->getUserGroupNotInCourse(
-                    $options,
-                    $groupFilter
-                );
-                break;
-            case 'registered':
-                $result = $obj->getUserGroupInCourse($options, $groupFilter);
-                break;
-        }
-
-        $new_result = [];
-        $currentUserId = api_get_user_id();
-        $isAllow = api_is_allowed_to_edit();
-        if (!empty($result)) {
-            $urlUserGroup = '/admin/usergroup-users/';
-            // Admins and session admins may preview any class; course editors only the classes
-            // linked to this course (see UsergroupMembersController, which enforces the same rule).
-            $canPreviewAnyClass = api_is_platform_admin()
-                || (api_is_session_admin() && 'true' !== api_get_setting('session.limit_session_admin_role'));
-            foreach ($result as $group) {
-                // Same members, and so the same number, as the members preview.
-                $countUsers = (int) $obj->getUserGroupUsers($group['id'], true);
-                $group['users'] = $countUsers;
-                $wasAddedInCourse = $obj->usergroup_was_added_in_course(
-                    $group['id'],
-                    $course_id,
-                    api_get_session_id()
-                );
-
-                if ($countUsers > 0 && ($wasAddedInCourse || $canPreviewAnyClass)) {
-                    $group['users'] = Display::url(
-                        (string) $countUsers,
-                        '#',
-                        [
-                            'class' => 'usergroup-members-link',
-                            'data-usergroup-id' => (int) $group['id'],
-                            'data-usergroup-title' => htmlspecialchars((string) $group['title'], ENT_QUOTES, 'UTF-8'),
-                            'title' => get_lang('Class members'),
-                        ]
-                    );
-                }
-
-                if ($wasAddedInCourse) {
-                    $actions = [
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::VIEW_LIST, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview students subscribed to the class')),
-                            'url' => api_get_path(WEB_PATH).'user/usergroup_overview?usergroup='.$group['id'].'&course='.$course_id,
-                        ],
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::RESET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove the class without removing students')),
-                            'url' => 'class.php?action=remove_only_usergroup_from_course&id='.$group['id'].'&'.api_get_cidreq().'&id_session='.api_get_session_id(),
-                            'onclick' => "if (!confirm('".get_lang('Are you sure you want to remove the class without removing users?')."')) return false;"
-                        ],
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove')),
-                            'url' => 'class.php?action=remove_usergroup_from_course&id='.$group['id'].'&'.api_get_cidreq().'&id_session='.api_get_session_id(),
-                            'onclick' => "if (!confirm('".get_lang('Are you sure you want to remove the class?')."')) return false;"
-                        ],
-                    ];
-                } else {
-                    $actions = [
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Add')),
-                            'url' => 'class.php?action=add_usergroup_to_course&id='.$group['id'].'&'.api_get_cidreq().'&type=not_registered',
-                        ]
-                    ];
-                }
-
-                switch ($group['group_type']) {
-                    case 0:
-                        $group['group_type'] = Display::label(get_lang('Class'), 'primary');
-                        break;
-                    case 1:
-                        $group['group_type'] = Display::label(get_lang('Social'), 'success');
-                        break;
-                }
-
-                $role = $obj->getUserRoleToString(api_get_user_id(), $group['id']);
-                $group['status'] = $role;
-                $group['actions'] = '';
-
-                if ($isAllow) {
-                    if ($obj->allowTeachers() && $group['author_id'] == $currentUserId) {
-                        $group['actions'] .= Display::url(
-                                Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
-                                $urlUserGroup.'&id='.$group['id']
-                            ).'&nbsp;';
-                    }
-
-                    for ($i = 0; $i < count($actions); $i++) {
-                        $group['actions'] .= Display::url(
-                            $actions[$i]['icon'],
-                            $actions[$i]['url'] ?? null,
-                            ['onclick' => $actions[$i]['onclick'] ?? '']
-                        );
-                    }
-                }
-                $new_result[] = $group;
-            }
-            $result = $new_result;
-        }
-
-        if (!in_array($sidx, $columns)) {
-            $sidx = 'title';
-        }
-        // Multidimensional sort
-        $result = msort($result, $sidx, $sord);
-        break;
     default:
         exit;
 }
@@ -2868,7 +2666,6 @@ $allowed_actions = [
     'get_promotions',
     'get_mail_template',
     'get_usergroups',
-    'get_usergroups_teacher',
     'get_gradebooks',
     'get_sessions',
     'get_session_access_overview',

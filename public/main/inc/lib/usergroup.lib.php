@@ -446,49 +446,6 @@ class UserGroupModel extends Model
     }
 
     /**
-     * Displays the title + grid.
-     */
-    public function displayToolBarUserGroupUsers()
-    {
-        // action links
-        echo '<div class="actions">';
-        $courseInfo = api_get_course_info();
-        if (empty($courseInfo)) {
-            echo '<a href="../admin/usergroups.php">'.
-                Display::getMdiIcon(
-                    ActionIcon::BACK,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_MEDIUM,
-                    get_lang('Back to').' '.get_lang('Administration')
-                ).
-                '</a>';
-        } else {
-            echo Display::url(
-                Display::getMdiIcon(
-                    ActionIcon::BACK,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_MEDIUM,
-                    get_lang('Back to').' '.get_lang('Administration')
-                ),
-                api_get_path(WEB_CODE_PATH).'user/class.php?'.api_get_cidreq()
-            );
-        }
-
-        echo '</div>';
-        echo Display::grid_html('usergroups');
-    }
-
-    /**
-     * Get HTML grid.
-     */
-    public function display_teacher_view()
-    {
-        echo Display::grid_html('usergroups');
-    }
-
-    /**
      * Gets a list of course ids by user group.
      *
      * @param int  $id             user group id

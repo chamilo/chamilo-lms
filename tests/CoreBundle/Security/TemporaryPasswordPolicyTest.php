@@ -10,14 +10,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 
 final class TemporaryPasswordPolicyTest extends TestCase
 {
-    /**
-     * @dataProvider policies
-     */
+    #[DataProvider('policies')]
     public function testIssuance(string $force, string $hours, bool $expectedMark, ?int $expectedHours): void
     {
         $now = new DateTimeImmutable('2026-12-03T12:00:00+00:00');

@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Exercise;
 use ExerciseLib;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -30,17 +31,13 @@ final class CrossCuttingFixesTest extends KernelTestCase
         $container->get(SettingsManager::class)->updateSetting('exercise.allow_quiz_results_page_config', 'true');
     }
 
-    /**
-     * @dataProvider flagProvider
-     */
+    #[DataProvider('flagProvider')]
     public function testApiIsFlagEnabled(mixed $value, bool $expected): void
     {
         $this->assertSame($expected, api_is_flag_enabled($value));
     }
 
-    /**
-     * @dataProvider flagProvider
-     */
+    #[DataProvider('flagProvider')]
     public function testHideExpectedAnswerAndQuestionScoreFollowTheStoredFlag(mixed $value, bool $hidden): void
     {
         $e = new Exercise();

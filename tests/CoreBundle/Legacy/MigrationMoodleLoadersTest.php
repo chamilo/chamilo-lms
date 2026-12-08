@@ -25,6 +25,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 
 /**
@@ -544,9 +545,7 @@ final class MigrationMoodleLoadersTest extends AbstractApiTest
         $this->assertSame($session->getId(), (int) $returned);
     }
 
-    /**
-     * @dataProvider progressScripts
-     */
+    #[DataProvider('progressScripts')]
     public function testProgressScriptsCountTheCompletedItemsOfTheUserInTheCourseOfTheView(
         string $class,
         int $lpType,

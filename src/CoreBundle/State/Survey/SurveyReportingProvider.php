@@ -395,7 +395,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
      * @param array<int, CSurveyInvitation> $invitations
      * @param array<int, CSurveyAnswer>     $answers
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<int|string, array<string, mixed>>
      */
     private function buildUsers(CSurvey $survey, array $invitations, array $answers): array
     {
@@ -707,7 +707,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
     }
 
     /**
-     * @param array<string, array<string, mixed>> $users
+     * @param array<int|string, array<string, mixed>> $users
      *
      * @return array<string, mixed>
      */
@@ -757,7 +757,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
     }
 
     /**
-     * @param array<string, array<string, mixed>>|null           $users
+     * @param array<int|string, array<string, mixed>>|null       $users
      * @param array<int, CSurveyQuestion>|null                   $questions
      * @param array<int, array<int, CSurveyQuestionOption>>|null $optionsByQuestion
      * @param array<int, CSurveyAnswer>|null                     $answers
@@ -1076,7 +1076,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
      * @param array<int, CSurveyQuestion>                   $questions
      * @param array<int, array<int, CSurveyQuestionOption>> $optionsByQuestion
      * @param array<int, CSurveyAnswer>                     $answers
-     * @param array<string, array<string, mixed>>           $users
+     * @param array<int|string, array<string, mixed>>       $users
      *
      * @return array<int, array<string, mixed>>
      */

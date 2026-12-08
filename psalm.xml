@@ -8,6 +8,8 @@
         xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
         findUnusedBaselineEntry="false"
         findUnusedCode="false"
+        ensureOverrideAttribute="false"
+        runTaintAnalysis="false"
 >
     <projectFiles>
         <directory name="src"/>
@@ -257,5 +259,14 @@
                 <directory name="tests/CoreBundle/Legacy"/>
             </errorLevel>
         </PluginIssue>
+        <!--
+            Lexik's ForwardCompatAuthenticatorTrait builds authenticate() with eval(); Psalm 7 reads its legacy
+            PassportInterface variant, which the subclass never uses.
+        -->
+        <MethodSignatureMismatch>
+            <errorLevel type="suppress">
+                <file name="src/CoreBundle/Security/Authenticator/StrictJwtAuthenticator.php"/>
+            </errorLevel>
+        </MethodSignatureMismatch>
     </issueHandlers>
 </psalm>

@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CSurveyAnswer>
+ */
 final class CSurveyAnswerRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

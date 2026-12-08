@@ -222,7 +222,7 @@ final class CDocumentRepository extends ResourceRepository
                 ->where('rn.parent = :parent')
                 ->andWhere('rn.title LIKE :prefix')
                 ->andWhere('d.filetype = :folderType')
-                ->setParameter('parent', $parent)
+                ->setParameter('parent', (int) $parent->getId())
                 ->setParameter('prefix', $prefix.'%')
                 ->setParameter('folderType', 'folder')
                 ->setMaxResults(1)
@@ -240,7 +240,7 @@ final class CDocumentRepository extends ResourceRepository
                 ->innerJoin('d.resourceNode', 'rn')
                 ->where('rn.parent = :folder')
                 ->andWhere('d.filetype = :fileType')
-                ->setParameter('folder', $folder)
+                ->setParameter('folder', (int) $folder->getId())
                 ->setParameter('fileType', 'file')
                 ->orderBy('d.iid', 'DESC')
                 ->setMaxResults(1)
@@ -302,7 +302,7 @@ final class CDocumentRepository extends ResourceRepository
             ->from(ResourceNode::class, 'rn')
             ->where('rn.parent = :parent')
             ->andWhere('rn.title LIKE :prefix')
-            ->setParameter('parent', $parent)
+            ->setParameter('parent', (int) $parent->getId())
             ->setParameter('prefix', $prefix.'%')
             ->setMaxResults(1)
         ;
@@ -687,7 +687,7 @@ final class CDocumentRepository extends ResourceRepository
             ->from(CDocument::class, 'd')
             ->innerJoin('d.resourceNode', 'rn')
             ->where('rn.parent = :parent')
-            ->setParameter('parent', $parent)
+            ->setParameter('parent', (int) $parent->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -802,9 +802,9 @@ final class CDocumentRepository extends ResourceRepository
             ->from(ResourceNode::class, 'rn')
             ->innerJoin(CDocument::class, 'd', Join::ON, 'd.resourceNode = rn')
             ->where('rn.parent = :parent AND rn.title = :title AND rn.resourceType = :rt AND d.filetype = :ft')
-            ->setParameter('parent', $parent)
+            ->setParameter('parent', (int) $parent->getId())
             ->setParameter('title', $title)
-            ->setParameter('rt', $docRt)
+            ->setParameter('rt', (int) $docRt->getId())
             ->setParameter('ft', 'folder')
             ->setMaxResults(1)
         ;
@@ -870,9 +870,9 @@ final class CDocumentRepository extends ResourceRepository
             ->andWhere('rn.title = :title')
             ->andWhere('rn.resourceType = :rt')
             ->andWhere('d.filetype = :ft')
-            ->setParameter('parent', $parent)
+            ->setParameter('parent', (int) $parent->getId())
             ->setParameter('title', $title)
-            ->setParameter('rt', $docRt)
+            ->setParameter('rt', (int) $docRt->getId())
             ->setParameter('ft', 'file')
             ->setMaxResults(1)
         ;
@@ -951,7 +951,7 @@ final class CDocumentRepository extends ResourceRepository
             ->where('rl.course = :course')
             ->andWhere('d.filetype = :folderType')
             ->andWhere('rl.deletedAt IS NULL')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setParameter('folderType', 'folder')
         ;
 
@@ -959,7 +959,7 @@ final class CDocumentRepository extends ResourceRepository
         if (null !== $session) {
             $qb
                 ->andWhere('rl.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             // In C2 many "global course documents" have session = NULL
@@ -970,7 +970,7 @@ final class CDocumentRepository extends ResourceRepository
         if (null !== $group) {
             $qb
                 ->andWhere('rl.group = :group')
-                ->setParameter('group', $group)
+                ->setParameter('group', (int) $group->getIid())
             ;
         } else {
             $qb->andWhere('rl.group IS NULL');
@@ -1085,7 +1085,7 @@ final class CDocumentRepository extends ResourceRepository
                 continue;
             }
 
-            $linksById[$matchingLink->getId()] = [
+            $linksById[(int) $matchingLink->getId()] = [
                 'doc' => $doc,
                 'link' => $matchingLink,
                 'node' => $node,

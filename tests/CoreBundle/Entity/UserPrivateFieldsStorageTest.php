@@ -10,14 +10,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Doctrine\ORM\Mapping\Column;
 use InvalidArgumentException;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 final class UserPrivateFieldsStorageTest extends TestCase
 {
-    /**
-     * @dataProvider fields
-     */
+    #[DataProvider('fields')]
     public function testUnencryptedValuesAreReadableAndMappedToText(string $field): void
     {
         $user = new User();
@@ -37,9 +36,7 @@ final class UserPrivateFieldsStorageTest extends TestCase
         self::assertSame('text', $mapping->type);
     }
 
-    /**
-     * @dataProvider fields
-     */
+    #[DataProvider('fields')]
     public function testCiphertextCannotLeakWithoutPostLoad(string $field): void
     {
         $user = new User();
@@ -51,9 +48,7 @@ final class UserPrivateFieldsStorageTest extends TestCase
         $user->{$getter}();
     }
 
-    /**
-     * @dataProvider fields
-     */
+    #[DataProvider('fields')]
     public function testPlaintextViewDoesNotChangeStoredCiphertext(string $field): void
     {
         $user = new User();
@@ -68,9 +63,7 @@ final class UserPrivateFieldsStorageTest extends TestCase
         self::assertSame('chamilo-encrypted:v1:example', $user->{$value}());
     }
 
-    /**
-     * @dataProvider fields
-     */
+    #[DataProvider('fields')]
     public function testSetterRejectsReservedPrefix(string $field): void
     {
         $user = new User();

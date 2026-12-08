@@ -15,6 +15,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
 use learnpath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -412,17 +413,14 @@ final class LpAccessControlTest extends KernelTestCase
     /**
      * Legacy pages are outside CsrfProtectionListener and these actions are plain GET links: they must carry the
      * session token (checked, never regenerated, so the player and the other tabs keep working).
-     *
-     * @dataProvider stateChangingActions
      */
+    #[DataProvider('stateChangingActions')]
     public function testStateChangingControllerActionChecksTheToken(string $case): void
     {
         $this->assertStringContainsString('$requireToken()', $this->caseBlock($case), "$case must check the token");
     }
 
-    /**
-     * @dataProvider stateChangingActions
-     */
+    #[DataProvider('stateChangingActions')]
     public function testStateChangingControllerActionIsTeacherOnly(string $case): void
     {
         $this->assertStringContainsString('$is_allowed_to_edit', $this->caseBlock($case), "$case must be teacher only");
@@ -477,9 +475,8 @@ final class LpAccessControlTest extends KernelTestCase
     /**
      * These pages still process a POST reaching them directly (the controller only redirects their GET): a FormValidator
      * checks its token only when protect() was called.
-     *
-     * @dataProvider legacyFormPages
      */
+    #[DataProvider('legacyFormPages')]
     public function testLegacyFormPagesProtectTheirForms(string $path, int $forms): void
     {
         $code = $this->source($path);

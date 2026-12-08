@@ -45,7 +45,7 @@ class CNotebookRepository extends ResourceRepository
         $prop = $map[$orderField] ?? 'creationDate';
 
         $qb->andWhere($qb->expr()->eq($alias.'.user', ':owner'))
-            ->setParameter('owner', $user)
+            ->setParameter('owner', (int) $user->getId())
         ;
 
         $direction = 'ASC' === strtoupper($orderDirection) ? 'ASC' : 'DESC';

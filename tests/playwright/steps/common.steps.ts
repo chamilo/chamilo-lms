@@ -4965,6 +4965,36 @@ When("I download the file from the link {string}", async ({ page }, title: strin
   lastDownloadPath = await download.path()
 })
 
+// Restore the server type even if the configuration dump scenario fails.
+const configurationDumpServerTypes = new WeakMap<Page, string>()
+
+Given("I enable the configuration dump for this scenario", async ({ page }) => {
+  const field = await resolveField(page, "form_server_type")
+  const original = await field.inputValue()
+  configurationDumpServerTypes.set(page, original)
+  if ("test" !== original) {
+    await field.selectOption({ value: "test" })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue("test")
+  }
+})
+
+After({ tags: "@configuration-dump-server-type" }, async ({ page }) => {
+  const original = configurationDumpServerTypes.get(page)
+  if (undefined === original) return
+
+  await gotoReliably(page, "/admin/settings/platform")
+  const field = await resolveField(page, "form_server_type")
+  if ((await field.inputValue()) !== original) {
+    await field.selectOption({ value: original })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue(original)
+  }
+  configurationDumpServerTypes.delete(page)
+})
+
 // Binary formats store their strings as-is (Latin-1) or as UTF-16LE (the
 // Excel BIFF8 writer always uses the latter), so both encodings are searched.
 Then("the downloaded file should contain {string}", async ({}, text: string) => {

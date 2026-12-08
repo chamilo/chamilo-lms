@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
 use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -32,9 +33,8 @@ final class LoginRedirectResolverTest extends TestCase
     /**
      * An administrator writes this setting, but the result goes into a Location header:
      * only a local path of the user's own profile may come out, else the home page.
-     *
-     * @dataProvider redirectProvider
      */
+    #[DataProvider('redirectProvider')]
     public function testOnlyConfiguredLocalProfileDestinationsAreUsed(array $roles, mixed $setting, string $expected): void
     {
         $user = (new User())->setRoles($roles);

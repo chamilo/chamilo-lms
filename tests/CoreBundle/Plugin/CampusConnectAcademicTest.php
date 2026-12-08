@@ -35,9 +35,9 @@ final class CampusConnectAcademicTest extends TestCase
     {
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::never())->method('getRepository');
-        $actor = $this->createMock(User::class);
+        $actor = $this->createStub(User::class);
         $actor->method('isHRM')->willReturn(false);
-        $access = new AcademicAccess($em, $this->createMock(AccessUrl::class), $actor, false);
+        $access = new AcademicAccess($em, $this->createStub(AccessUrl::class), $actor, false);
         self::assertFalse($access->canManage());
         self::assertNull($access->student(12));
         self::assertSame([], $access->students());
@@ -47,19 +47,19 @@ final class CampusConnectAcademicTest extends TestCase
     {
         $em = $this->createMock(EntityManagerInterface::class);
         $repo = $this->createMock(UserRepository::class);
-        $student = $this->createMock(User::class);
+        $student = $this->createStub(User::class);
         $student->method('isActive')->willReturn(false);
         $repo->method('find')->with(12)->willReturn($student);
         $em->method('getRepository')->with(User::class)->willReturn($repo);
         $em->expects(self::never())->method('createQueryBuilder');
-        $access = new AcademicAccess($em, $this->createMock(AccessUrl::class), $this->createMock(User::class), true);
+        $access = new AcademicAccess($em, $this->createStub(AccessUrl::class), $this->createStub(User::class), true);
         self::assertNull($access->student(12));
     }
 
     public function testHiddenAndClosedCoursesCannotBePublished(): void
     {
         foreach ([0 => false, 1 => true, 2 => true, 3 => true, 4 => false] as $visibility => $allowed) {
-            $course = $this->createMock(Course::class);
+            $course = $this->createStub(Course::class);
             $course->method('getVisibility')->willReturn($visibility);
             self::assertSame($allowed, AcademicAccess::publishable($course));
         }

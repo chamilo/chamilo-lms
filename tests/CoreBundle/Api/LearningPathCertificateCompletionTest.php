@@ -32,6 +32,7 @@ use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
@@ -39,9 +40,7 @@ final class LearningPathCertificateCompletionTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    /**
-     * @dataProvider completionCases
-     */
+    #[DataProvider('completionCases')]
     public function testCertificateFollowsPersistedCompletionAndGradebookRequirements(string $mode, bool $expected): void
     {
         $suffix = bin2hex(random_bytes(4));

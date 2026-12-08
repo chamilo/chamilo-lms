@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Entity;
 
 use Chamilo\CoreBundle\Entity\Branch;
 use Chamilo\CoreBundle\Entity\Room;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
@@ -32,9 +33,7 @@ final class RoomMapTest extends TestCase
         self::assertSame([], $this->roomMapViolations($this->newRoom()));
     }
 
-    /**
-     * @dataProvider invalidMaps
-     */
+    #[DataProvider('invalidMaps')]
     public function testInvalidMapIsRejected(array $map): void
     {
         $room = $this->newRoom()->setRoomMap($map);
@@ -79,7 +78,7 @@ final class RoomMapTest extends TestCase
         $errors = [];
         foreach ($validator->validate($room) as $violation) {
             if ('roomMap' === $violation->getPropertyPath()) {
-                $errors[] = $violation->getMessage();
+                $errors[] = (string) $violation->getMessage();
             }
         }
 

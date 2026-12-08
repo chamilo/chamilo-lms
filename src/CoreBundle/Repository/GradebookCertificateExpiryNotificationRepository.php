@@ -10,8 +10,12 @@ use Chamilo\CoreBundle\Entity\GradebookCertificateExpiryNotification;
 use Chamilo\CoreBundle\Enums\CertificateExpiryNotificationType;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<GradebookCertificateExpiryNotification>
+ */
 class GradebookCertificateExpiryNotificationRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -35,8 +39,8 @@ class GradebookCertificateExpiryNotificationRepository extends ServiceEntityRepo
             ->andWhere('n.notificationType = :type')
             ->andWhere('n.expiryDateAtSend = :expiryDate')
             ->setParameter('certificateId', $certificateId)
-            ->setParameter('type', $type)
-            ->setParameter('expiryDate', $currentExpiryDate)
+            ->setParameter('type', $type->value)
+            ->setParameter('expiryDate', $currentExpiryDate, Types::DATETIME_MUTABLE)
             ->getQuery()
             ->getSingleScalarResult()
         ;

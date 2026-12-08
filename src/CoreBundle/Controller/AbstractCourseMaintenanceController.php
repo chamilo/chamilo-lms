@@ -213,7 +213,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
      *
      * @param string[] $selectedTypes
      *
-     * @return array<string,array<string,bool>>
+     * @return array<string,array<int|string,bool>>
      */
     protected function buildSelectionFromTypes(object $course, array $selectedTypes): array
     {
@@ -1819,6 +1819,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
 
         // ---------- Forums flow ----------
         if (!empty($selected['forum'])) {
+            /** @var array<int|string, true> $selForums numeric keys become int */
             $selForums = array_fill_keys(array_map('strval', array_keys($selected['forum'])), true);
             if (!empty($selForums)) {
                 $forums = $this->findBucket($orig, 'forum');
@@ -2058,7 +2059,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
      *
      * @param array<string,mixed> $sel
      *
-     * @return array<string,array<string,bool>>
+     * @return array<string,array<int|string,bool>>
      */
     protected function expandCc13SelectionFromCategories(object $courseFull, array $sel): array
     {

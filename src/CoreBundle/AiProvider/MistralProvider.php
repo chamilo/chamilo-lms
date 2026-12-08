@@ -233,7 +233,7 @@ final class MistralProvider implements AiProviderInterface, AiDocumentProviderIn
 
             $chapterPrompt = \sprintf(
                 'Create a learning chapter in HTML for "%s" in "%s" with %d words.
-Title: "%s". Assume the reader already knows the context.',
+Title: "%s". Assume the reader already knows the context. Return raw HTML without Markdown code fences or a language label.',
                 $topic,
                 $language,
                 $wordsCount,
@@ -244,6 +244,8 @@ Title: "%s". Assume the reader already knows the context.',
             if (!$chapterContent) {
                 continue;
             }
+
+            $chapterContent = LearningPathChapterHtml::normalize($chapterContent);
 
             $lpItems[] = [
                 'title' => $chapterTitle,

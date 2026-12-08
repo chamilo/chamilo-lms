@@ -34,7 +34,7 @@ class CourseChatUtils
     /** @var ResourceNode */
     private $resourceNode;
 
-    /** @var ResourceRepository */
+    /** @var ResourceRepository<CChatConversation> */
     private $repository;
 
     /** Debug flag */
@@ -44,6 +44,9 @@ class CourseChatUtils
     private bool $savePrivateConversationsInDocuments = false;
     private bool $hideUsernameInCourseChat = false;
 
+    /**
+     * @param ResourceRepository<CChatConversation> $repository
+     */
     public function __construct($courseId, $userId, $sessionId, $groupId, ResourceNode $resourceNode, ResourceRepository $repository)
     {
         $this->courseId     = (int) $courseId;

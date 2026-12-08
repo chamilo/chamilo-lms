@@ -66,6 +66,8 @@ final class ExerciseQti2OrderingTest extends KernelTestCase
         foreach ($this->tempFiles as $file) {
             @unlink($file);
         }
+
+        parent::tearDown();
     }
 
     public function testApiExportUsesOrderedCardinalityAndPartialCredit(): void

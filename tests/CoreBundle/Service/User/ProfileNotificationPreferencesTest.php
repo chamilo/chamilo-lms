@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
@@ -24,9 +25,7 @@ final class ProfileNotificationPreferencesTest extends TestCase
 {
     private const string FIELD = 'mail_notify_message';
 
-    /**
-     * @dataProvider storedValues
-     */
+    #[DataProvider('storedValues')]
     public function testExistingPreferenceIsSelected(?string $stored, string $default, bool $hasRow, ?string $expected): void
     {
         $field = $this->field(self::FIELD)->setDefaultValue($default);

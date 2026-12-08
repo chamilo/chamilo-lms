@@ -16,6 +16,8 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ServiceEntityRepository<ExtraFieldValues>
+ *
  * @author Angel Fernando Quiroz Campos <angel.quiroz@beeznest.com>
  * @author Julio Montoya
  */
@@ -90,7 +92,7 @@ class ExtraFieldValuesRepository extends ServiceEntityRepository
             ->andWhere('v.itemId = :id ')
             ->andWhere('f = :field ')
             ->setParameter('id', $itemId)
-            ->setParameter('field', $extraField)
+            ->setParameter('field', (int) $extraField->getId())
         ;
 
         /** @var ?ExtraFieldValues $extraFieldValues */
@@ -175,7 +177,7 @@ class ExtraFieldValuesRepository extends ServiceEntityRepository
             )
             ->orderBy('s.itemId', $last ? 'DESC' : 'ASC')
             ->setParameter('value', "$value")
-            ->setParameter('f', $extraField)
+            ->setParameter('f', (int) $extraField->getId())
             ->getQuery()
         ;
 

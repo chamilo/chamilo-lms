@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The platform lets several accounts share an e-mail address (a learner re-enrolled under a new
@@ -58,9 +59,8 @@ final class CreateUserOnAccessUrlTest extends AbstractApiTest
      * Session managers reach this endpoint to register learners, so that is all they may create:
      * an account with a higher status would hand them (or whoever gets the password they chose)
      * teacher, HR or session-manager rights they were never given the power to grant.
-     *
-     * @dataProvider higherStatusProvider
      */
+    #[DataProvider('higherStatusProvider')]
     public function testSessionManagerCannotCreateAccountsAboveLearner(int $status): void
     {
         $sessionManager = $this->createUser('api_session_manager', '', '', 'ROLE_SESSION_MANAGER');

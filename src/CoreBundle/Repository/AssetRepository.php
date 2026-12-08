@@ -22,6 +22,9 @@ use Throwable;
 use Vich\UploaderBundle\Storage\FlysystemStorage;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
+/**
+ * @extends ServiceEntityRepository<Asset>
+ */
 class AssetRepository extends ServiceEntityRepository
 {
     protected RouterInterface $router;

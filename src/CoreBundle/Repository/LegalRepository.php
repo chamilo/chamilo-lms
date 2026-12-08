@@ -13,6 +13,9 @@ use Doctrine\Common\Collections\Criteria;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
 
+/**
+ * @extends ServiceEntityRepository<Legal>
+ */
 class LegalRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -93,7 +96,7 @@ class LegalRepository extends ServiceEntityRepository
     /**
      * Gets the last version of a Term and condition by language.
      *
-     * @return bool | int the version or false if does not exist
+     * @return false|int the version or false if does not exist
      */
     public function getLastVersion(int $languageId)
     {
@@ -117,7 +120,7 @@ class LegalRepository extends ServiceEntityRepository
                 $lastVersion = (int) $version[0];
             }
 
-            return $lastVersion;
+            return (int) $lastVersion;
         }
 
         return false;

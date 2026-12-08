@@ -14,10 +14,14 @@ use DateTime;
 use DateTimeZone;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<TrackEOnline>
+ */
 class TrackEOnlineRepository extends ServiceEntityRepository
 {
     public function __construct(
@@ -43,7 +47,7 @@ class TrackEOnlineRepository extends ServiceEntityRepository
             ->andWhere('t.loginDate >= :limitDate')
             ->setParameter('userId', $userId)
             ->setParameter('accessUrlId', $accessUrl->getId())
-            ->setParameter('limitDate', $onlineTime)
+            ->setParameter('limitDate', $onlineTime, Types::DATETIME_MUTABLE)
             ->setMaxResults(1)
         ;
 

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Entity;
 
 use Chamilo\CoreBundle\Entity\Course;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class CourseDepartmentUrlTest extends TestCase
@@ -14,9 +15,8 @@ final class CourseDepartmentUrlTest extends TestCase
     /**
      * A bare scheme was stored for courses saved with an empty department URL and then made the
      * course settings form fail validation, so it must be treated as an empty value.
-     *
-     * @dataProvider departmentUrlProvider
      */
+    #[DataProvider('departmentUrlProvider')]
     public function testNormalizeDepartmentUrl(?string $input, string $expected): void
     {
         self::assertSame($expected, Course::normalizeDepartmentUrl($input));

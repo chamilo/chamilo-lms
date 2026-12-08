@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use ChamiloSession as Session;
 use DateTime;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
@@ -667,13 +668,16 @@ class RegistrationService
         return true;
     }
 
+    /**
+     * A calendar day, not an instant: midnight UTC, so that storing it in UTC keeps the same day.
+     */
     private function parseDate(string $value): ?DateTime
     {
         if ('' === $value) {
             return null;
         }
 
-        $date = DateTime::createFromFormat('!Y-m-d', substr($value, 0, 10));
+        $date = DateTime::createFromFormat('!Y-m-d', substr($value, 0, 10), new DateTimeZone('UTC'));
 
         return false === $date ? null : $date;
     }

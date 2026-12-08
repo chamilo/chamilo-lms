@@ -11,6 +11,9 @@ use Chamilo\CourseBundle\Entity\CLpItemView;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CLpItemView>
+ */
 final class CLpItemViewRepository extends ServiceEntityRepository
 {
     use NonResourceRepository;

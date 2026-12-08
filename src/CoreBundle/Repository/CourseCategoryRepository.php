@@ -15,6 +15,9 @@ use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CourseCategory>
+ */
 class CourseCategoryRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

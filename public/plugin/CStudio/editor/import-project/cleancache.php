@@ -32,7 +32,8 @@
   $idPage = 0;
   $action = '';
 
-  if ($VDB->w_api_is_anonymous() || !$VDB->w_api_is_allowed_to_edit()) {
+  // Deletes every project whose learning path is gone, for the whole platform: platform administrators only.
+  if ($VDB->w_api_is_anonymous() || !$VDB->w_is_platform_admin()) {
       echo "<div style='color:red;' >Status not allowed</div>";
       echo "<script>setTimeout(function(){ location.href = '../../index.php'; }, 3000);</script>";
 

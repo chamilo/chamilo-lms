@@ -56,6 +56,7 @@
     "toolNotebook.feature",
     "toolPortfolio.feature",
     "toolReporting.feature",
+    "toolSurveyExportByClass.feature",
     "toolThematic.feature",
     "toolUsers.feature",
     "toolWiki.feature",

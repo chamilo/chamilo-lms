@@ -197,7 +197,7 @@ final class W5ExerciseAttemptQueriesTest extends AbstractApiTest
         );
     }
 
-    public function testLiveRowsKeepTheOldestUnfinishedAttemptPerUserWithinTheWindow(): void
+    public function testLiveRowsKeepTheLatestUnfinishedAttemptPerUserWithinTheWindow(): void
     {
         $course = $this->createCourse('W5 live course');
         $quiz = $this->quiz($course, 'W5 live quiz');
@@ -207,18 +207,18 @@ final class W5ExerciseAttemptQueriesTest extends AbstractApiTest
         $q1 = $this->question($course, $quiz, 'Q1', 1);
         $q2 = $this->question($course, $quiz, 'Q2', 2);
 
-        $aOld = $this->attempt($course, $quiz, $a, 'incomplete', '-20 minutes', 5.0, 10.0);
-        $this->attempt($course, $quiz, $a, 'incomplete', '-10 minutes');
+        $this->attempt($course, $quiz, $a, 'incomplete', '-20 minutes');
+        $aNew = $this->attempt($course, $quiz, $a, 'incomplete', '-10 minutes', 5.0, 10.0);
         $bAttempt = $this->attempt($course, $quiz, $b, 'incomplete', '-5 minutes', 3.0, 0.0);
         $this->attempt($course, $quiz, $b, 'completed', '-4 minutes');
         $this->attempt($course, $quiz, $gone, 'incomplete', '-120 minutes');
-        $this->row($aOld, $a, $q1, 'x', 1.0);
-        $this->row($aOld, $a, $q1, 'y', 1.0);
-        $this->row($aOld, $a, $q2, 'z', 1.0);
+        $this->row($aNew, $a, $q1, 'x', 1.0);
+        $this->row($aNew, $a, $q1, 'y', 1.0);
+        $this->row($aNew, $a, $q2, 'z', 1.0);
 
         $rows = ExerciseLib::getLiveAttemptRows((int) $quiz->getIid(), new DateTime('-60 minutes'), 1, 'asc');
 
-        $this->assertSame([$aOld->getExeId(), $bAttempt->getExeId()], array_column($rows, 'exe_id'));
+        $this->assertSame([$aNew->getExeId(), $bAttempt->getExeId()], array_column($rows, 'exe_id'));
         $this->assertSame(2, $rows[0]['count_questions']);
         $this->assertSame(0, $rows[1]['count_questions']);
         $this->assertSame(0.5, $rows[0]['score']);

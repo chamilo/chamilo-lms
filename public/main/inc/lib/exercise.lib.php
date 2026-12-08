@@ -7446,8 +7446,8 @@ EOT;
 
     /**
      * The live monitor of a test: one row per user that has an unfinished (outside a learning path) attempt started
-     * after $since. A user with several unfinished attempts is listed with the oldest one (lowest exe_id); the
-     * legacy "GROUP BY exe_user_id" picked one without saying which.
+     * after $since. A user with several unfinished attempts is listed with the latest one (highest exe_id), the one
+     * they are working on; the legacy "GROUP BY exe_user_id" picked one without saying which.
      *
      * @param int    $sortColumn 1 attempt id, 2 user id, 3 first name, 4 last name, 5 status, 6 start date,
      *                           7 max score, 8 score ratio; anything else sorts by attempt id
@@ -7467,7 +7467,7 @@ EOT;
             ->andWhere('te.status = :incomplete')
             ->andWhere('te.startDate > :since')
             ->andWhere('u.active <> :deleted')
-            ->orderBy('te.exeId')
+            ->orderBy('te.exeId', 'DESC')
             ->setParameter('exerciseId', $exerciseId)
             ->setParameter('incomplete', 'incomplete')
             ->setParameter('since', $since)

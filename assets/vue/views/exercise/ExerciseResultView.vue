@@ -148,8 +148,19 @@
             <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    {{ t("Score") }}
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {{ t("Score") }}
+                    </div>
+                    <span
+                      v-if="attempt.aiAssisted"
+                      :aria-label="t('AI-assisted')"
+                      :title="t('AI-assisted')"
+                      class="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-gray-10 px-2 py-[2px] text-xs text-gray-700"
+                    >
+                      <span aria-hidden="true">🤖</span>
+                      <span class="font-semibold">{{ t("AI-assisted") }}</span>
+                    </span>
                   </div>
                   <div
                     v-if="visibility.showTotalScore"
@@ -2756,6 +2767,7 @@ function initializeCorrectionForms() {
     forms[question.id] = {
       marks: Number(question.score ?? question.answer?.marks ?? 0),
       teacherComment: question.answer?.teacherComment || "",
+      aiAssisted: false,
       audioFile: null,
       sendNotification: false,
       notificationContent: "",
@@ -2885,6 +2897,7 @@ async function generateAiCorrection(question) {
     exeId: String(attemptId),
     questionId: String(questionId),
     courseId: String(courseId),
+    defer_disclosure: "1",
   })
 
   if (state.provider) {
@@ -2953,6 +2966,10 @@ function applyAiCorrectionSuggestion(question) {
   if (aiForm.feedback) {
     correctionForm.teacherComment = aiForm.feedback
   }
+
+  if (aiForm.score !== null || aiForm.feedback) {
+    correctionForm.aiAssisted = true
+  }
 }
 
 function correctionScoreInputId(question) {
@@ -3005,6 +3022,7 @@ async function saveManualCorrection(question, final = true) {
         questionId,
         marks: Number(form.marks || 0),
         teacherComment: form.teacherComment || "",
+        aiAssisted: form.aiAssisted === true,
         final,
         sendNotification: final && Boolean(form.sendNotification),
         notificationContent: form.notificationContent || form.teacherComment || "",

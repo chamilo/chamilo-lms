@@ -202,6 +202,9 @@ composer phpcs-fix          # Auto-fix PHP code style
 composer psalm              # Type checking
 ```
 
+Call ECS directly only with `--no-blink` (`vendor/bin/ecs check --no-blink <file>`): by default ECS 13 runs
+its experimental Go engine, which ignores the sniff code skips in `ecs.php` and fixes code differently.
+
 **Psalm needs a warmed dev container first.** `psalm.xml` reads
 `var/cache/dev/Chamilo_KernelDevDebugContainer.xml`; without it Psalm aborts before analysing
 anything with `ConfigException: Container xml file(s) not found!`. This happens after every
@@ -388,7 +391,7 @@ CSS uses **Tailwind CSS 3.4** with SCSS. Legacy pages also use Bootstrap 5 and j
 
 ## Coding Conventions
 
-### PHP (enforced by `vendor/bin/ecs check` and `vendor/bin/psalm`)
+### PHP (enforced by `vendor/bin/ecs check --no-blink` and `vendor/bin/psalm`)
 
 - `declare(strict_types=1);` at the top of every file.
 - Yoda conditions: `'all' === $listType`, not `$listType === 'all'`.

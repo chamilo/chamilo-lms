@@ -24,7 +24,7 @@ Create a controller in `src/CoreBundle/Controller/` (or `src/CoreBundle/Controll
 
 ### PHP code style rules (ECS — Symfony + PSR-12 + PhpCsFixer)
 
-The project enforces code style via `vendor/bin/ecs check`. Write code that passes from the start:
+The project enforces code style via `vendor/bin/ecs check --no-blink`. Write code that passes from the start:
 
 - **`declare(strict_types=1);`** is mandatory at the top of every PHP file.
 - **Yoda conditions**: comparisons must put the literal on the left — `'all' === $listType`, not `$listType === 'all'`.
@@ -53,7 +53,7 @@ The project runs `vendor/bin/psalm` (level set in `psalm.xml`, with Doctrine and
 
 After writing the controller, run both checks and fix any issues before proceeding:
 ```bash
-vendor/bin/ecs check src/CoreBundle/Controller/Admin/YourController.php
+vendor/bin/ecs check --no-blink src/CoreBundle/Controller/Admin/YourController.php
 vendor/bin/psalm --show-info=false src/CoreBundle/Controller/Admin/YourController.php
 ```
 

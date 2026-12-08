@@ -87,7 +87,7 @@ else
 fi
 
 # shellcheck disable=SC2086 # $runner and $files are deliberate word lists
-check_output=$($runner vendor/bin/ecs check $files --no-interaction --no-progress-bar 2>&1)
+check_output=$($runner vendor/bin/ecs check --no-blink $files --no-interaction --no-progress-bar 2>&1)
 
 if [ $? -eq 0 ]; then
     exit 0
@@ -98,7 +98,7 @@ echo "pre-push: code style issues found, running the fixer..." >&2
 # shellcheck disable=SC2086
 before=$(git hash-object -- $files)
 # shellcheck disable=SC2086
-$runner vendor/bin/ecs check $files --fix --no-interaction --no-progress-bar --no-diffs
+$runner vendor/bin/ecs check --no-blink $files --fix --no-interaction --no-progress-bar --no-diffs
 fix_status=$?
 # shellcheck disable=SC2086
 after=$(git hash-object -- $files)

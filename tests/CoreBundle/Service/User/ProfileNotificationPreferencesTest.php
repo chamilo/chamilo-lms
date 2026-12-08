@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
@@ -24,9 +25,7 @@ final class ProfileNotificationPreferencesTest extends TestCase
 {
     private const string FIELD = 'mail_notify_message';
 
-    /**
-     * @dataProvider storedValues
-     */
+    #[DataProvider('storedValues')]
     public function testExistingPreferenceIsSelected(?string $stored, string $default, bool $hasRow, ?string $expected): void
     {
         $field = $this->field(self::FIELD)->setDefaultValue($default);
@@ -161,7 +160,7 @@ final class ProfileNotificationPreferencesTest extends TestCase
 
     private function user(): User
     {
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getId')->willReturn(57);
 
         return $user;
@@ -181,7 +180,7 @@ final class ProfileNotificationPreferencesTest extends TestCase
             'visibleToSelf' => true,
             'variable' => ProfileNotificationPreferences::VARIABLES,
         ])->willReturn($fields);
-        $valueRepo = $this->createMock(ExtraFieldValuesRepository::class);
+        $valueRepo = $this->createStub(ExtraFieldValuesRepository::class);
         $valueRepo->method('findOneBy')->willReturnCallback(static function (array $criteria, array $orderBy) use ($values): ?ExtraFieldValues {
             self::assertSame(57, $criteria['itemId']);
             self::assertSame(['id' => 'ASC'], $orderBy);

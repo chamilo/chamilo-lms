@@ -22,7 +22,6 @@ class AntivirusScan
     private ?int $id = null;
 
     #[ORM\Column(name: 'access_url_id', type: 'integer')]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private int $accessUrlId;
 
     #[ORM\Column(name: 'user_id', type: 'integer', nullable: true)]
@@ -35,37 +34,30 @@ class AntivirusScan
     private ?int $sessionId = null;
 
     #[ORM\Column(name: 'filename', type: 'string', length: 255)]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private string $filename;
 
     #[ORM\Column(name: 'file_size', type: 'bigint')]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private int $fileSize;
 
     #[ORM\Column(name: 'sha256', type: 'string', length: 64, nullable: true)]
     private ?string $sha256 = null;
 
     #[ORM\Column(name: 'scanner', type: 'string', length: 32)]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private string $scanner;
 
     #[ORM\Column(name: 'status', type: 'string', length: 16)]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private string $status;
 
     #[ORM\Column(name: 'threat_name', type: 'string', length: 255, nullable: true)]
     private ?string $threatName = null;
 
     #[ORM\Column(name: 'source', type: 'string', length: 255)]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private string $source;
 
     #[ORM\Column(name: 'scanned_at', type: 'datetime_immutable')]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private DateTimeImmutable $scannedAt;
 
     #[ORM\Column(name: 'duration_ms', type: 'integer')]
-    // @phpstan-ignore property.onlyRead (Hydrated by Doctrine; audit inserts use an independent DBAL connection.)
     private int $durationMs;
 
     public function getId(): ?int

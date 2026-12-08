@@ -74,6 +74,8 @@ const props = defineProps({
   // Keep translate_html enabled by default, but allow language-specific editors to opt out.
   enableTranslateHtml: { type: Boolean, default: true },
   allowGeogebra: { type: Boolean, default: false },
+  // Short toolbar (basic formatting, lists, link and a fullscreen button); the full one appears in fullscreen.
+  compactToolbar: { type: Boolean, default: false },
 })
 
 /* Derived UI flags */
@@ -850,6 +852,33 @@ function positiveContextId(value) {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 0
 }
 
+// Compact layout: the first groups stay visible, the rest (EXTRA) only shows once the editor is fullscreen.
+const COMPACT_TOOLBAR = "bold italic underline | bullist numlist | link | fullscreen"
+const COMPACT_TOOLBAR_GROUPS = COMPACT_TOOLBAR.split("|").length
+const COMPACT_EXTRA_TOOLBAR =
+  "undo redo | styles | strikethrough | alignleft aligncenter alignright alignjustify | outdent indent | " +
+  "fontselect fontsizeselect forecolor backcolor removeformat | table | charmap emoticons | code | ltr rtl"
+
+/**
+ * Marks the toolbar groups that only belong to fullscreen. The CSS below hides them while the editor is not
+ * fullscreen. Only done when the theme honoured the requested layout (older theme copies ignore it).
+ */
+function setupCompactToolbar(editor) {
+  editor.on("init", () => {
+    if (!editor.getParam("chamiloToolbarApplied")) {
+      return
+    }
+
+    const container = editor.getContainer()
+    container.classList.add("chamilo-tiny-compact")
+    container.querySelectorAll(".tox-toolbar__group").forEach((group, index) => {
+      if (index >= COMPACT_TOOLBAR_GROUPS) {
+        group.classList.add("chamilo-tiny-extra-group")
+      }
+    })
+  })
+}
+
 const editorConfig = computed(() => {
   const builder = typeof window !== "undefined" ? window.buildTinyMceConfig : null
 
@@ -914,6 +943,10 @@ const editorConfig = computed(() => {
     local.content_style = `${local.content_style || ""} img[data-mce-object="iframe"][data-mce-p-src^="https://www.geogebra.org/material/iframe/id/"] { background-image: url("data:image/svg+xml,${icon}"); }`
   }
 
+  if (props.compactToolbar) {
+    local.chamiloToolbar = `${COMPACT_TOOLBAR} | ${COMPACT_EXTRA_TOOLBAR}`
+  }
+
   const built = builder ? builder(local) : local
 
   if (showGeogebra.value) {
@@ -955,6 +988,10 @@ const editorConfig = computed(() => {
   const prevSetup = built.setup
   built.setup = (editor) => {
     attachChamiloHooks(editor)
+
+    if (props.compactToolbar) {
+      setupCompactToolbar(editor)
+    }
 
     if (showGeogebra.value) {
       registerGeogebraButton(editor)
@@ -1199,6 +1236,11 @@ body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce.tox-fullscreen
 body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce-aux,
 body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce-aux * {
   visibility: visible;
+}
+
+/* Compact toolbar: the extra groups are for fullscreen only. */
+.tox.tox-tinymce.chamilo-tiny-compact:not(.tox-fullscreen) .tox-toolbar__group.chamilo-tiny-extra-group {
+  display: none;
 }
 </style>
 

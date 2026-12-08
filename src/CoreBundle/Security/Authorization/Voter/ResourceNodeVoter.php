@@ -124,6 +124,11 @@ class ResourceNodeVoter extends Voter
         $resourceNode = $subject;
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
+        // Removing a course node would skip CourseHelper::deleteCourse() and its cleanup.
+        if (self::DELETE === $attribute && 'courses' === $resourceTypeName) {
+            return false;
+        }
+
         $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
 
         if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
@@ -151,9 +156,9 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        // Courses are also a Resource but courses are protected using the CourseVoter, not by ResourceNodeVoter.
-        if ('courses' === $resourceTypeName) {
-            return true;
+        // A course's own node follows the CourseVoter rules for the course it belongs to.
+        if ('courses' === $resourceTypeName && !$isAdmin) {
+            return $this->canAccessCourseNode($attribute, $resourceNode, $token);
         }
 
         // Checking admin role.
@@ -564,6 +569,26 @@ class ResourceNodeVoter extends Voter
         }
 
         return $this->resourceAclHelper->isAllowed($attribute, $link, $rights);
+    }
+
+    /**
+     * Reading a course node needs VIEW on the course; changing or adding to it needs EDIT.
+     * A course node without its course is admin-only.
+     */
+    private function canAccessCourseNode(string $attribute, ResourceNode $resourceNode, TokenInterface $token): bool
+    {
+        $course = $this->entityManager->getRepository(Course::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+        if (!$course instanceof Course) {
+            return false;
+        }
+
+        $courseAttribute = match ($attribute) {
+            self::VIEW, self::EXPORT => CourseVoter::VIEW,
+            default => CourseVoter::EDIT,
+        };
+
+        return $this->accessDecisionManager->decide($token, [$courseAttribute], $course);
     }
 
     /**

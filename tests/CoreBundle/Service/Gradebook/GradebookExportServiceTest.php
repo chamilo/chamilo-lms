@@ -61,7 +61,7 @@ final class GradebookExportServiceTest extends TestCase
 
     private function exportFlatXls(GradebookReport $report): Worksheet
     {
-        $service = new GradebookExportService($this->identityTranslator(), $this->createMock(SettingsManager::class));
+        $service = new GradebookExportService($this->identityTranslator(), $this->createStub(SettingsManager::class));
         $response = $service->createFlatResponse($report, 'xls', 'Course');
 
         $file = tempnam(sys_get_temp_dir(), 'gradebook-xls-');
@@ -126,7 +126,7 @@ final class GradebookExportServiceTest extends TestCase
 
     private function identityTranslator(): TranslatorInterface
     {
-        $translator = $this->createMock(TranslatorInterface::class);
+        $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
         return $translator;

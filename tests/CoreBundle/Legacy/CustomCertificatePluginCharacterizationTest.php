@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use CustomCertificatePlugin;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Characterization of public/plugin/CustomCertificate/src/CustomCertificatePlugin.php.
@@ -139,9 +140,7 @@ final class CustomCertificatePluginCharacterizationTest extends PluginCharacteri
 
     // ---------------------------------------------------------------- stored image paths
 
-    /**
-     * @dataProvider imagePathProvider
-     */
+    #[DataProvider('imagePathProvider')]
     public function testSanitizeStoredImagePath(string $input, string $expected): void
     {
         $this->assertSame($expected, CustomCertificatePlugin::sanitizeStoredImagePath($input));

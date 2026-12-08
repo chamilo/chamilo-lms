@@ -12,6 +12,9 @@ use Chamilo\CourseBundle\Entity\CForumThreadFeedback;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CForumThreadFeedback>
+ */
 class CForumThreadFeedbackRepository extends ServiceEntityRepository
 {
     use NonResourceRepository;

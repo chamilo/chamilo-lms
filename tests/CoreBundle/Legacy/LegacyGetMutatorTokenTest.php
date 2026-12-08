@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -59,9 +60,7 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertStringContainsString("name: 'admin_session_announcements_run', methods: ['POST']", $controller);
     }
 
-    /**
-     * @dataProvider gradebookAdminPageActions
-     */
+    #[DataProvider('gradebookAdminPageActions')]
     public function testGradebookPageGetActionsNeedTheToken(string $marker, string $mutator): void
     {
         $this->assertTokenBefore('public/main/gradebook/gradebook.php', 'if ('.$marker.')', $mutator, 700);

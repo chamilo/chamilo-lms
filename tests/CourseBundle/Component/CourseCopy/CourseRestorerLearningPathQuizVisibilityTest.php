@@ -20,7 +20,7 @@ final class CourseRestorerLearningPathQuizVisibilityTest extends TestCase
 {
     public function testRestoredQuizAddedToLearningPathIsSetToDraft(): void
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $resourceLink = (new ResourceLink())->setVisibility(ResourceLink::VISIBILITY_PUBLISHED);
 
         $resourceNode = $this->createMock(ResourceNode::class);
@@ -31,7 +31,7 @@ final class CourseRestorerLearningPathQuizVisibilityTest extends TestCase
             ->willReturn($resourceLink)
         ;
 
-        $quiz = $this->createMock(CQuiz::class);
+        $quiz = $this->createStub(CQuiz::class);
         $quiz
             ->method('getResourceNode')
             ->willReturn($resourceNode)
@@ -65,7 +65,7 @@ final class CourseRestorerLearningPathQuizVisibilityTest extends TestCase
 
     public function testNonQuizLearningPathItemDoesNotChangeResourceVisibility(): void
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager
             ->expects($this->never())

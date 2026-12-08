@@ -397,6 +397,8 @@ abstract class AbstractResource implements ResourceInterface
                     if ($element->getGroup()) {
                         return $group->getIid() === $element->getGroup()->getIid();
                     }
+
+                    return false;
                 }
             );
 

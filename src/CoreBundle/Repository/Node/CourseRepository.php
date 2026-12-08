@@ -116,8 +116,8 @@ class CourseRepository extends ResourceRepository
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('courseRelUser.user = :user')
             ->andWhere('accessUrlRelCourse.url = :url')
-            ->setParameter('user', $user)
-            ->setParameter('url', $url)
+            ->setParameter('user', (int) $user->getId())
+            ->setParameter('url', (int) $url->getId())
         ;
 
         $query = $qb->getQuery();
@@ -144,8 +144,8 @@ class CourseRepository extends ResourceRepository
             ->where('accessUrlRelCourse.url = :url')
             ->andWhere('courseRelUser.user = :user')
             ->andWhere('courseRelUser.status = :status')
-            ->setParameter('user', $user)
-            ->setParameter('url', $url)
+            ->setParameter('user', (int) $user->getId())
+            ->setParameter('url', (int) $url->getId())
             ->setParameter('status', $status)
         ;
 
@@ -550,7 +550,7 @@ class CourseRepository extends ResourceRepository
             ->innerJoin('c.urls', 'u')
             ->leftJoin('c.categories', 'cat')
             ->where('u.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->orderBy('c.title', 'ASC')
             ->getQuery()
             ->getResult()
@@ -566,7 +566,7 @@ class CourseRepository extends ResourceRepository
             ->from(User::class, 'user')
             ->innerJoin(CourseRelUser::class, 'courseRelUser', Join::ON, 'courseRelUser.user = user.id')
             ->where('courseRelUser.course = :course')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->orderBy('user.lastname', 'ASC')
             ->addOrderBy('user.firstname', 'ASC')
         ;

@@ -6,6 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CoreBundle\Entity\Asset;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CLp;
+
 use function is_array;
 
 /**
@@ -170,6 +174,9 @@ class LearnpathMetaExport extends ActivityExport
                 $zip = trim(str_replace('\\', '/', (string) ($sarr['zip'] ?? '')), '/');
 
                 if ('' === $zip && $sourceLpId > 0) {
+                    $zip = $this->exportScormPackageFromAsset($sourceLpId, $exportDir);
+                }
+                if ('' === $zip && $sourceLpId > 0) {
                     $zip = $this->findScormZipForLearnpath($docBag, $hashById, $sourceLpId, $name, $path);
                 }
 
@@ -220,7 +227,10 @@ class LearnpathMetaExport extends ActivityExport
 
                 $name = trim((string) ($lpArr['title'] ?? $lpArr['name'] ?? ''));
                 $path = trim(str_replace('\\', '/', (string) ($lpArr['path'] ?? '')), '/');
-                $zip = $this->findScormZipForLearnpath($docBag, $hashById, $sourceLpId, $name, $path);
+                $zip = $this->exportScormPackageFromAsset($sourceLpId, $exportDir);
+                if ('' === $zip) {
+                    $zip = $this->findScormZipForLearnpath($docBag, $hashById, $sourceLpId, $name, $path);
+                }
 
                 $raw = [
                     'id' => $sourceLpId,
@@ -247,6 +257,61 @@ class LearnpathMetaExport extends ActivityExport
         }
 
         $this->writeJson($baseDir.'/scorm_index.json', ['scorm' => $out]);
+    }
+
+    /**
+     * Copies the package the learning path runs from into the archive and returns its path inside it.
+     *
+     * Chamilo 2 keeps a SCORM package as an asset of the learning path, not as a course document, so a
+     * package uploaded before the document copy existed, or migrated from 1.11, is only found here.
+     * Without it the importing platform recreates the learning path with nothing to play.
+     */
+    private function exportScormPackageFromAsset(int $sourceLpId, string $exportDir): string
+    {
+        $lp = Container::getLpRepository()->find($sourceLpId);
+        if (!$lp instanceof CLp) {
+            return '';
+        }
+
+        $asset = $lp->getAsset();
+        if (!$asset instanceof Asset || Asset::SCORM !== $asset->getCategory() || !$asset->hasFile()) {
+            return '';
+        }
+
+        $assetRepo = Container::getAssetRepository();
+        $filesystem = $assetRepo->getFileSystem();
+        $file = $assetRepo->getStorage()->resolveUri($asset);
+        if (null === $file || !$filesystem->fileExists($file)) {
+            @error_log('[LearnpathMetaExport] SCORM package file not found for learning path #'.$sourceLpId);
+
+            return '';
+        }
+
+        $relativePath = 'chamilo/learnpath/scorm/lp_'.$sourceLpId.'.zip';
+        $targetPath = rtrim($exportDir, '/').'/'.$relativePath;
+        $this->ensureDir(\dirname($targetPath));
+
+        $source = $filesystem->readStream($file);
+        $target = @fopen($targetPath, 'wb');
+        if (false === $target) {
+            @error_log('[LearnpathMetaExport] ERROR writing file: '.$targetPath);
+
+            return '';
+        }
+
+        $copied = stream_copy_to_stream($source, $target);
+        fclose($target);
+        if (\is_resource($source)) {
+            fclose($source);
+        }
+
+        if (false === $copied || 0 === $copied) {
+            @unlink($targetPath);
+
+            return '';
+        }
+
+        return $relativePath;
     }
 
     private function buildExportedFileRelativePathMap(string $exportDir): array

@@ -13,6 +13,7 @@ use Chamilo\PluginBundle\H5pImport\H5pImporter\H5pPackageTools;
 use Database;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Access control of the files served by public/plugin/H5pImport/package_asset.php.
@@ -46,7 +47,7 @@ final class H5pImportAssetAccessTest extends PluginCharacterizationTestCase
         $this->realManager = Database::getManager();
         $this->packages = [];
 
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $repository->method('findOneBy')->willReturnCallback(function (array $criteria): ?H5pImport {
             foreach ($this->packages as $package) {
                 if ($package->getRelativePath() === $criteria['relativePath']
@@ -118,9 +119,7 @@ final class H5pImportAssetAccessTest extends PluginCharacterizationTestCase
         self::assertFalse(H5pPackageTools::isStoragePathInContext($base, $this->course(2), $session));
     }
 
-    /**
-     * @dataProvider pathsOutsideAnyPackage
-     */
+    #[DataProvider('pathsOutsideAnyPackage')]
     public function testPathsThatAreNotAFileOfAKnownPackageAreRejected(string $path): void
     {
         $this->package(2, null, 'course_2/content/h5a_base');

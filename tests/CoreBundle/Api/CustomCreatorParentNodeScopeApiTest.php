@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The blog, learning path and Dropbox creators must place the new node inside the course that
@@ -121,9 +122,8 @@ final class CustomCreatorParentNodeScopeApiTest extends AbstractApiTest
     /**
      * Without a parent in the body, ResourceListener used to take parentResourceNodeId from the
      * query, which no creator checked. The creator must place the node under its own course.
-     *
-     * @dataProvider provideCreatorsWithoutBodyParent
      */
+    #[DataProvider('provideCreatorsWithoutBodyParent')]
     public function testParentFromTheQueryIsIgnoredWithoutBodyParent(string $uri, array $payload): void
     {
         $ctx = $this->bootstrapScenario('qry'.substr(md5($uri), 0, 4));

@@ -57,6 +57,6 @@ final class CidReqHelperTest extends TestCase
         $stack = new RequestStack();
         $stack->push($request);
 
-        return new CidReqHelper($stack, $this->createMock(EntityManagerInterface::class));
+        return new CidReqHelper($stack, $this->createStub(EntityManagerInterface::class));
     }
 }

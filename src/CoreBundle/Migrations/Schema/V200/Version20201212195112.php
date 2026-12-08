@@ -53,6 +53,9 @@ final class Version20201212195112 extends AbstractMigrationChamilo
         ]);
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType Psalm 7.29 infers never for a while (true) whose break precedes a foreach.
+     */
     private function migrateGroupCategories(
         CourseRepository $courseRepo,
         CGroupRepository $groupRepo,
@@ -112,6 +115,9 @@ final class Version20201212195112 extends AbstractMigrationChamilo
         return $migrated;
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType Psalm 7.29 infers never for a while (true) whose break precedes a foreach.
+     */
     private function migrateGroups(
         CourseRepository $courseRepo,
         SessionRepository $sessionRepo,

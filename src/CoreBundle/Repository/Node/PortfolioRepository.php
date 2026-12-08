@@ -133,7 +133,7 @@ class PortfolioRepository extends ResourceRepository
         if ($listByUser) {
             $queryBuilder
                 ->andWhere('node.creator = :user')
-                ->setParameter('user', $owner)
+                ->setParameter('user', (int) $owner->getId())
             ;
         }
 

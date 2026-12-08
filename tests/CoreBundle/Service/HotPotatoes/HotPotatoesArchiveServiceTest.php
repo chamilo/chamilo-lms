@@ -17,11 +17,11 @@ final class HotPotatoesArchiveServiceTest extends TestCase
 {
     public function testAnOrdinaryZipDocumentIsNotMisidentifiedAsAnActivity(): void
     {
-        $file = $this->createMock(ResourceFile::class);
+        $file = $this->createStub(ResourceFile::class);
         $file->method('getMetadata')->willReturn([]);
-        $node = $this->createMock(ResourceNode::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getResourceFiles')->willReturn(new ArrayCollection([$file]));
-        $document = $this->createMock(CDocument::class);
+        $document = $this->createStub(CDocument::class);
         $document->method('getResourceNode')->willReturn($node);
 
         self::assertFalse(HotPotatoesArchiveService::isHotPotatoesDocument($document));
@@ -29,7 +29,7 @@ final class HotPotatoesArchiveServiceTest extends TestCase
 
     public function testDocumentWithoutAResourceNodeIsNotAnActivity(): void
     {
-        $document = $this->createMock(CDocument::class);
+        $document = $this->createStub(CDocument::class);
         $document->method('getResourceNode')->willReturn(null);
 
         self::assertFalse(HotPotatoesArchiveService::isHotPotatoesDocument($document));
@@ -37,16 +37,16 @@ final class HotPotatoesArchiveServiceTest extends TestCase
 
     public function testAnImportedArchiveIsRecognizedWithoutCreatingAQuiz(): void
     {
-        $file = $this->createMock(ResourceFile::class);
+        $file = $this->createStub(ResourceFile::class);
         $file->method('getMetadata')->willReturn([
             'chamilo_hotpotatoes' => [
                 'version' => 1,
                 'entrypoints' => ['index.htm', 'jquiz.htm'],
             ],
         ]);
-        $node = $this->createMock(ResourceNode::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getResourceFiles')->willReturn(new ArrayCollection([$file]));
-        $document = $this->createMock(CDocument::class);
+        $document = $this->createStub(CDocument::class);
         $document->method('getResourceNode')->willReturn($node);
 
         self::assertTrue(HotPotatoesArchiveService::isHotPotatoesDocument($document));

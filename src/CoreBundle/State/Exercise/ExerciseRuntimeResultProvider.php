@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
@@ -96,6 +97,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         private ExerciseCertificateManager $exerciseCertificateManager,
         private ExerciseRuntimeResultEmailService $resultEmailService,
         private TrackEExerciseRepository $trackEExerciseRepository,
+        private AiDisclosureHelper $aiDisclosureHelper,
     ) {}
 
     /**
@@ -729,6 +731,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         return [
             'attemptId' => (int) $attempt->getExeId(),
             'status' => self::STATUS_COMPLETED,
+            'aiAssisted' => $this->shouldDiscloseAiCorrection((int) $attempt->getExeId(), $visibility),
             'score' => true === ($visibility['showTotalScore'] ?? false) ? $score : null,
             'maxScore' => true === ($visibility['showTotalScore'] ?? false) ? $maxScore : null,
             'percentage' => true === ($visibility['showTotalScore'] ?? false) ? $percentage : null,
@@ -741,6 +744,19 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'scoreIsPartial' => self::STATUS_COMPLETED === (string) $attempt->getStatus() && [] !== $questionsToCheck,
             'textWhenFinished' => $this->getFinishedText($quiz, $passed),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $visibility
+     */
+    private function shouldDiscloseAiCorrection(int $attemptId, array $visibility): bool
+    {
+        // Do not expose the disclosure when the exercise hides both grades and feedback.
+        $showsCorrection = true === ($visibility['showTotalScore'] ?? false)
+            || true === ($visibility['showQuestionScore'] ?? false)
+            || (true === ($visibility['showQuestionDetails'] ?? false) && true === ($visibility['showFeedback'] ?? false));
+
+        return $showsCorrection && $this->aiDisclosureHelper->shouldShowAiBadge('track_exercise', $attemptId);
     }
 
     private function getFinishedText(CQuiz $quiz, ?bool $passed): string

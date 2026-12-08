@@ -7,15 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Controller\HotPotatoesController;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class HotPotatoesAttemptRoutesTest extends TestCase
 {
-    /**
-     * @dataProvider routeMethods
-     */
+    #[DataProvider('routeMethods')]
     public function testAttemptRoutesUseProperHttpMethods(string $method, array $verbs): void
     {
         $attributes = (new ReflectionMethod(HotPotatoesController::class, $method))->getAttributes(Route::class);

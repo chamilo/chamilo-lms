@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\EventSubscriber;
 use Chamilo\CoreBundle\EventSubscriber\UploadedFileValidationSubscriber;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,9 +23,7 @@ final class BbbAnalyticsUploadValidationTest extends TestCase
 {
     private const string SCRIPT = '/plugin/Bbb/analytics.php';
 
-    /**
-     * @dataProvider uploadCases
-     */
+    #[DataProvider('uploadCases')]
     public function testScopedJsonAdmission(string $path, string $field, string $filename, string $listType, string $skip, bool $expected, string $action = 'import', bool $direct = true): void
     {
         $temporaryFile = tempnam(sys_get_temp_dir(), 'bbb_analytics_test_');
@@ -39,7 +38,7 @@ final class BbbAnalyticsUploadValidationTest extends TestCase
                 'SCRIPT_FILENAME' => \dirname(__DIR__, 3).'/public'.$script,
             ]);
             $request->files->set($field, new UploadedFile($temporaryFile, $filename, 'application/json', UPLOAD_ERR_OK, true));
-            $settings = $this->createMock(SettingsManager::class);
+            $settings = $this->createStub(SettingsManager::class);
             $settings->method('getSetting')->willReturnCallback(static fn (string $key, mixed ...$unused): mixed => match ($key) {
                 'document.upload_extensions_list_type' => $listType,
                 'document.upload_extensions_skip' => $skip,
@@ -53,7 +52,7 @@ final class BbbAnalyticsUploadValidationTest extends TestCase
                 $this->expectException(BadRequestHttpException::class);
             }
             $subscriber = new UploadedFileValidationSubscriber(new UploadFilenamePolicy($settings));
-            $subscriber->onKernelRequest(new RequestEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
+            $subscriber->onKernelRequest(new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
             self::assertSame($filename, $request->files->get($field)->getClientOriginalName());
         } finally {
             @unlink($temporaryFile);

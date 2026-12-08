@@ -8,21 +8,20 @@ namespace Chamilo\Tests\CoreBundle\Service\Mailer;
 
 use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Email;
 
 final class MassMailingTransportSelectorTest extends TestCase
 {
-    /**
-     * @dataProvider transportConfigurations
-     */
+    #[DataProvider('transportConfigurations')]
     public function testBulkRoutingIsEnabledOnlyForADistinctConfiguredDsn(
         ?string $mainDsn,
         ?string $massMailingDsn,
         string $expectedMainDsn,
         ?string $expectedMassMailingDsn,
     ): void {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager->method('getSetting')
             ->willReturnCallback(static function (string $name, bool $loadFromDb = false) use ($mainDsn, $massMailingDsn): ?string {
                 self::assertFalse($loadFromDb, 'Keep the existing effective setting lookup.');

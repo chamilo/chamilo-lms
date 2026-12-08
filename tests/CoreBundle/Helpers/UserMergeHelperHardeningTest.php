@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Service\AdminStatistics\AdminStatisticsMaintenanceActionS
 use Chamilo\Tests\ChamiloTestTrait;
 use Chamilo\Tests\CoreBundle\Service\GenericRowInsertTrait;
 use Chamilo\Tests\CoreBundle\Service\RawReportingFixturesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClassConstant;
 use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -59,9 +60,7 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
 
     // ------------------------------------------------------------------ teacher into student
 
-    /**
-     * @dataProvider teacherDirectionProvider
-     */
+    #[DataProvider('teacherDirectionProvider')]
     public function testATeacherIsNeverMergedIntoAStudent(array $sourceRoles, array $targetRoles, bool $allowed): void
     {
         $keep = $this->roleUser('keep', $targetRoles);

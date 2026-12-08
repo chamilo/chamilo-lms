@@ -2786,6 +2786,18 @@ Then("I click the {string} element", async ({ page }, selector: string) => {
   await page.locator(`${selector}:visible`).first().click()
 })
 
+// Typing into a PrimeVue DatePicker leaves its panel open over the fields below it, and the
+// panel intercepts every later click (specialCase2Registration's date of birth on /register).
+// Escape only when the panel is open: inside a PrimeVue Dialog, Escape also closes the dialog.
+When("I close the date picker", async ({ page }) => {
+  const panel = page.locator(".p-datepicker-panel:visible")
+  if ((await panel.count()) === 0) {
+    return
+  }
+  await page.keyboard.press("Escape")
+  await expect(panel).toHaveCount(0)
+})
+
 // For inputs whose id depends on the data (e.g. one autocomplete per student
 // boss, id="student-boss-<id>-learner") and that have no name: "I fill in"
 // only resolves fields by id or name. Typed key by key so autocompletes fire
@@ -3056,6 +3068,25 @@ Then("the label of question {int} should show its type", async ({ page }, positi
 
 Then("the label of question {int} should not show its type", async ({ page }, position: number) => {
   await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
+})
+
+Then("the question text should be at least as large as the answers", async ({ page }) => {
+  const question = page.locator("article").filter({ has: page.locator(".exercise-question-label") })
+  const title = question.locator("h2.exercise-runtime-html")
+  const description = question.locator("h2.exercise-runtime-html + div.exercise-runtime-html p")
+  const answers = question.locator("label:has(input[type='radio']) > .exercise-runtime-html")
+
+  await expect(title).toBeVisible()
+  await expect(description).toHaveText("Read the question carefully.")
+  await expect(answers).toHaveCount(2)
+
+  const fontSize = (element: Element) => Number.parseFloat(getComputedStyle(element).fontSize)
+  const bodyFontSize = await page.locator("body").evaluate(fontSize)
+  const answerFontSize = await answers.first().evaluate(fontSize)
+
+  expect(answerFontSize).toBe(bodyFontSize)
+  expect(await title.evaluate(fontSize)).toBeGreaterThanOrEqual(answerFontSize)
+  expect(await description.evaluate(fontSize)).toBe(answerFontSize)
 })
 
 // Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
@@ -5030,6 +5061,36 @@ When("I download the file from the link {string}", async ({ page }, title: strin
   await expect(link).toBeVisible()
   const [download] = await Promise.all([page.waitForEvent("download"), link.click()])
   lastDownloadPath = await download.path()
+})
+
+// Restore the server type even if the configuration dump scenario fails.
+const configurationDumpServerTypes = new WeakMap<Page, string>()
+
+Given("I enable the configuration dump for this scenario", async ({ page }) => {
+  const field = await resolveField(page, "form_server_type")
+  const original = await field.inputValue()
+  configurationDumpServerTypes.set(page, original)
+  if ("test" !== original) {
+    await field.selectOption({ value: "test" })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue("test")
+  }
+})
+
+After({ tags: "@configuration-dump-server-type" }, async ({ page }) => {
+  const original = configurationDumpServerTypes.get(page)
+  if (undefined === original) return
+
+  await gotoReliably(page, "/admin/settings/platform")
+  const field = await resolveField(page, "form_server_type")
+  if ((await field.inputValue()) !== original) {
+    await field.selectOption({ value: original })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue(original)
+  }
+  configurationDumpServerTypes.delete(page)
 })
 
 // Binary formats store their strings as-is (Latin-1) or as UTF-16LE (the

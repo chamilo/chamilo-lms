@@ -8,10 +8,15 @@ namespace Chamilo\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Entity\ValidationToken;
 use Chamilo\CoreBundle\Helpers\ValidationTokenHelper;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<ValidationToken>
+ */
 class ValidationTokenRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -58,7 +63,7 @@ class ValidationTokenRepository extends ServiceEntityRepository
             ->andWhere('t.type = :type')
             ->andWhere('t.createdAt < :cutoff')
             ->setParameter('type', ValidationTokenHelper::TYPE_REMEMBER_ME)
-            ->setParameter('cutoff', $cutoff)
+            ->setParameter('cutoff', DateTimeImmutable::createFromInterface($cutoff), Types::DATETIME_IMMUTABLE)
             ->getQuery()
             ->execute()
         ;

@@ -13,17 +13,16 @@ use Chamilo\CoreBundle\State\Announcement\AnnouncementRecipientResolver;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 final class AnnouncementRecipientResolverSessionsTest extends TestCase
 {
-    /**
-     * @dataProvider sessionCountProvider
-     */
+    #[DataProvider('sessionCountProvider')]
     public function testSessionOptionRequiresAnActualCourseSession(int $count, bool $expected): void
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $repository = $this->createMock(EntityRepository::class);
         $repository->expects(self::once())
             ->method('count')

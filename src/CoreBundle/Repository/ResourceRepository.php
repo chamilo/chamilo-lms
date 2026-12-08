@@ -24,7 +24,6 @@ use Chamilo\CoreBundle\Traits\Repository\RepositoryQueryBuilderTrait;
 use Chamilo\CourseBundle\Entity\CGroup;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryProxy;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -42,7 +41,7 @@ use const PATHINFO_EXTENSION;
  *
  * @template T of object
  *
- * @template-extends ServiceEntityRepositoryProxy<T>
+ * @template-extends ServiceEntityRepository<T>
  */
 abstract class ResourceRepository extends ServiceEntityRepository
 {
@@ -362,7 +361,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
     {
         $qb
             ->andWhere('links.course = :course')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
         ;
 
         return $qb;
@@ -388,7 +387,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
                     $qb->expr()->eq('links.session', 0)
                 )
             )
-            ->setParameter('session', $session)
+            ->setParameter('session', (int) $session->getId())
         ;
     }
 
@@ -396,7 +395,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
     {
         return $qb
             ->andWhere('links.session = :session')
-            ->setParameter('session', $session)
+            ->setParameter('session', (int) $session->getId())
         ;
     }
 
@@ -442,7 +441,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
             );
         } else {
             $qb->andWhere('links.group = :group');
-            $qb->setParameter('group', $group);
+            $qb->setParameter('group', (int) $group->getIid());
         }
 
         // A link to a class (usergroup) only records a subscription: it is not a place where the resource lives.
@@ -476,7 +475,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
 
         if (null !== $parentNode) {
             $qb->andWhere('node.parent = :parentNode');
-            $qb->setParameter('parentNode', $parentNode);
+            $qb->setParameter('parentNode', (int) $parentNode->getId());
         }
 
         return $qb;
@@ -500,7 +499,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
 
         if (null !== $parentNode) {
             $qb->andWhere('node.parent = :parentNode');
-            $qb->setParameter('parentNode', $parentNode);
+            $qb->setParameter('parentNode', (int) $parentNode->getId());
         }
 
         return $qb;
@@ -603,7 +602,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
 
         if (null !== $parentNode) {
             $qb->andWhere('node.parent = :parentNode');
-            $qb->setParameter('parentNode', $parentNode);
+            $qb->setParameter('parentNode', (int) $parentNode->getId());
         }
 
         $this->addCreatorQueryBuilder($user, $qb);
@@ -625,7 +624,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
     ): QueryBuilder {
         $qb = $this->getResourcesByCourse($course, $session, $group, $parentNode);
         $qb->andWhere('node.creator = :user OR (links.user = :user OR links.user IS NULL)');
-        $qb->setParameter('user', $user);
+        $qb->setParameter('user', (int) $user->getId());
 
         return $qb;
     }
@@ -653,7 +652,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
         $qb = $this->getResources($parentNode);
         $qb
             ->andWhere('links.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
         ;
 
         $this->addVisibilityQueryBuilder($qb);
@@ -1002,7 +1001,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
             ->innerJoin('node.resourceFiles', 'file')
             ->where('l.course = :course')
             ->andWhere('file IS NOT NULL')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if (null === $group) {
@@ -1010,7 +1009,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
         } else {
             $qb
                 ->andWhere('l.group = :group')
-                ->setParameter('group', $group)
+                ->setParameter('group', (int) $group->getIid())
             ;
         }
 
@@ -1019,7 +1018,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
         } else {
             $qb
                 ->andWhere('l.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         }
 
@@ -1125,7 +1124,7 @@ abstract class ResourceRepository extends ServiceEntityRepository
 
         $qb
             ->andWhere('node.creator = :creator')
-            ->setParameter('creator', $user)
+            ->setParameter('creator', (int) $user->getId())
         ;
 
         return $qb;

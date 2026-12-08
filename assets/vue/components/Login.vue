@@ -123,7 +123,7 @@
         <a
           v-if="allowRegistration"
           class="btn btn--primary-outline"
-          href="/registration"
+          href="/register"
           tabindex="3"
           v-text="t('Sign up')"
         />

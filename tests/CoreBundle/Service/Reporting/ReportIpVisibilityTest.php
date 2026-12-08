@@ -9,20 +9,19 @@ namespace Chamilo\Tests\CoreBundle\Service\Reporting;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ReportIpVisibilityTest extends TestCase
 {
-    /**
-     * @dataProvider visibilityCases
-     */
+    #[DataProvider('visibilityCases')]
     public function testGlobalAndExercisePrivacySettings(
         string $globalValue,
         string $exerciseValue,
         bool $expectedGlobalHidden,
         bool $expectedExerciseHidden,
     ): void {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')
             ->willReturnCallback(static function (string $name, bool $loadFromDb) use ($globalValue, $exerciseValue): string {
                 self::assertTrue($loadFromDb);

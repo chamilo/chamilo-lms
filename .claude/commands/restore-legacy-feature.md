@@ -206,7 +206,7 @@ Create controllers in `src/CoreBundle/Controller/` (or `.../Admin/` for admin-on
 ### Post-write verification
 Run both checks and fix all issues before proceeding to the next step:
 ```bash
-vendor/bin/ecs check src/CoreBundle/Controller/Path/To/YourController.php
+vendor/bin/ecs check --no-blink src/CoreBundle/Controller/Path/To/YourController.php
 vendor/bin/psalm --show-info=false src/CoreBundle/Controller/Path/To/YourController.php
 ```
 
@@ -415,7 +415,7 @@ Run ECS and Psalm on every PHP file created or modified during this task, fix al
 and re-run until both tools report zero errors:
 
 ```bash
-vendor/bin/ecs check src/CoreBundle/Entity/YourEntity.php \
+vendor/bin/ecs check --no-blink src/CoreBundle/Entity/YourEntity.php \
                      src/CoreBundle/Repository/YourEntityRepository.php \
                      src/CoreBundle/Controller/YourController.php
 

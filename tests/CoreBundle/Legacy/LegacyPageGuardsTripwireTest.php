@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,9 +22,7 @@ final class LegacyPageGuardsTripwireTest extends TestCase
 {
     private const GUARD = '/Security::check_token\(|->protect\(\)|api_not_allowed\(|api_protect_admin_script\(|protectElementInCurrentCourse\(|BelongsToCourse\(|canManageCourseCertificates\(|categoryInCourse\(|workActionTokenIsValid\(|mayViewStatsOfUser\(/';
 
-    /**
-     * @dataProvider pages
-     */
+    #[DataProvider('pages')]
     public function testThePageKeepsItsGuards(string $file, int $minimum): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../../'.$file);

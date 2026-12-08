@@ -66,6 +66,8 @@ final class ExerciseQti2OrderingTest extends KernelTestCase
         foreach ($this->tempFiles as $file) {
             @unlink($file);
         }
+
+        parent::tearDown();
     }
 
     public function testApiExportUsesOrderedCardinalityAndPartialCredit(): void
@@ -285,7 +287,7 @@ final class ExerciseQti2OrderingTest extends KernelTestCase
 
     private function makeImporter(): ExerciseQti2ImportService
     {
-        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager = $this->createStub(EntityManagerInterface::class);
         $manager->method('persist')->willReturnCallback(function (object $entity): void { $this->persisted[] = $entity; });
         $manager->method('flush')->willReturnCallback(function (): void {
             foreach ($this->persisted as $entity) {
@@ -295,7 +297,7 @@ final class ExerciseQti2OrderingTest extends KernelTestCase
             }
         });
 
-        return new ExerciseQti2ImportService($manager, new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class)));
+        return new ExerciseQti2ImportService($manager, new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class)));
     }
 
     private function zip(string $xml): UploadedFile

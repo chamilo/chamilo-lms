@@ -11,6 +11,9 @@ use Chamilo\CoreBundle\Entity\AiTutorMessage;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<AiTutorConversation>
+ */
 final class AiTutorConversationRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -41,7 +44,7 @@ final class AiTutorConversationRepository extends ServiceEntityRepository
             ->select('m')
             ->from(AiTutorMessage::class, 'm')
             ->andWhere('m.conversation = :c')
-            ->setParameter('c', $conversation)
+            ->setParameter('c', (int) $conversation->getId())
             ->orderBy('m.id', $limit > 0 ? 'DESC' : 'ASC')
         ;
 
@@ -63,7 +66,7 @@ final class AiTutorConversationRepository extends ServiceEntityRepository
             ->select('m')
             ->from(AiTutorMessage::class, 'm')
             ->andWhere('m.conversation = :c')
-            ->setParameter('c', $conversation)
+            ->setParameter('c', (int) $conversation->getId())
             ->orderBy('m.createdAt', 'ASC')
             ->setFirstResult(max(0, $offset))
             ->setMaxResults(max(0, $limit))
@@ -82,7 +85,7 @@ final class AiTutorConversationRepository extends ServiceEntityRepository
             ->from(AiTutorMessage::class, 'm')
             ->andWhere('m.conversation = :c')
             ->andWhere('m.id > :sid')
-            ->setParameter('c', $conversation)
+            ->setParameter('c', (int) $conversation->getId())
             ->setParameter('sid', $sinceId)
             ->orderBy('m.id', 'ASC')
             ->setMaxResults(max(1, $limit))
@@ -102,7 +105,7 @@ final class AiTutorConversationRepository extends ServiceEntityRepository
             ->andWhere('m.conversation = :c')
             ->andWhere('m.id > :sid')
             ->andWhere('m.role = :role')
-            ->setParameter('c', $conversation)
+            ->setParameter('c', (int) $conversation->getId())
             ->setParameter('sid', max(0, $sinceId))
             ->setParameter('role', 'assistant')
             ->orderBy('m.id', 'ASC')
@@ -118,7 +121,7 @@ final class AiTutorConversationRepository extends ServiceEntityRepository
             ->select('COUNT(m.id)')
             ->from(AiTutorMessage::class, 'm')
             ->andWhere('m.conversation = :c')
-            ->setParameter('c', $conversation)
+            ->setParameter('c', (int) $conversation->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -132,7 +135,7 @@ final class AiTutorConversationRepository extends ServiceEntityRepository
             ->createQueryBuilder()
             ->delete(AiTutorMessage::class, 'm')
             ->andWhere('m.conversation = :c')
-            ->setParameter('c', $conversation)
+            ->setParameter('c', (int) $conversation->getId())
             ->getQuery()
             ->execute()
         ;
@@ -145,7 +148,7 @@ final class AiTutorConversationRepository extends ServiceEntityRepository
             ->select('MAX(m.id)')
             ->from(AiTutorMessage::class, 'm')
             ->andWhere('m.conversation = :c')
-            ->setParameter('c', $conversation)
+            ->setParameter('c', (int) $conversation->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;

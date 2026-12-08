@@ -99,7 +99,7 @@ final class Version20250331202800 extends AbstractMigrationChamilo
                 ]);
 
                 if ($existingPage) {
-                    error_log("[MIGRATION] Page already exists for URL=$accessUrl->getUrl(), locale=$locale. Skipped.");
+                    error_log("[MIGRATION] Page already exists for URL={$accessUrl->getUrl()}, locale=$locale. Skipped.");
 
                     continue;
                 }

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManager;
 use Doctrine\Persistence\ManagerRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -36,9 +37,7 @@ use Twig\Environment;
  */
 final class LegacyListenerTest extends TestCase
 {
-    /**
-     * @dataProvider studentViewLiterals
-     */
+    #[DataProvider('studentViewLiterals')]
     public function testAcceptedLiteralsSwitchTheState(string $value, string $expected): void
     {
         // Must stay in sync with IndexController::toggleStudentView(): a link
@@ -158,7 +157,7 @@ final class LegacyListenerTest extends TestCase
         $request->setSession($session);
 
         $this->listener($enabled)(new RequestEvent(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             $request,
             $requestType
         ));
@@ -168,7 +167,7 @@ final class LegacyListenerTest extends TestCase
 
     private function listener(bool $studentViewEnabled): LegacyListener
     {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager
             ->method('getSetting')
             ->willReturnCallback(
@@ -180,13 +179,13 @@ final class LegacyListenerTest extends TestCase
 
         // AccessUrlHelper is readonly, so it cannot be doubled; a real one over a
         // mocked repository resolves to no access URL, which is all this needs.
-        $accessUrlRepository = $this->createMock(AccessUrlRepository::class);
+        $accessUrlRepository = $this->createStub(AccessUrlRepository::class);
 
         return new LegacyListener(
-            $this->createMock(Environment::class),
-            $this->createMock(TokenStorageInterface::class),
+            $this->createStub(Environment::class),
+            $this->createStub(TokenStorageInterface::class),
             $accessUrlRepository,
-            $this->createMock(RouterInterface::class),
+            $this->createStub(RouterInterface::class),
             new AccessUrlHelper($accessUrlRepository, new RequestStack()),
             new ParameterBag(['installed' => true]),
             $settingsManager,
@@ -200,11 +199,11 @@ final class LegacyListenerTest extends TestCase
      */
     private function legacyContainer(SettingsManager $settingsManager): ContainerInterface
     {
-        $doctrine = $this->createMock(ManagerRegistry::class);
-        $doctrine->method('getConnection')->willReturn($this->createMock(Connection::class));
-        $doctrine->method('getManager')->willReturn($this->createMock(EntityManager::class));
+        $doctrine = $this->createStub(ManagerRegistry::class);
+        $doctrine->method('getConnection')->willReturn($this->createStub(Connection::class));
+        $doctrine->method('getManager')->willReturn($this->createStub(EntityManager::class));
 
-        $container = $this->createMock(ContainerInterface::class);
+        $container = $this->createStub(ContainerInterface::class);
         $container->method('getParameter')->willReturnCallback(
             fn (string $name): mixed => 'installed' === $name ? true : null
         );

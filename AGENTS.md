@@ -199,11 +199,13 @@ new version sorts before choosing its name.
 ```bash
 composer phpcs              # Check PHP code style (ECS/Symfony standard)
 composer phpcs-fix          # Auto-fix PHP code style
-composer phpstan            # Static analysis (level 5)
 composer psalm              # Type checking
 ```
 
-**Both analysers need a warmed dev container first.** `psalm.xml` and `phpstan.neon` both read
+Call ECS directly only with `--no-blink` (`vendor/bin/ecs check --no-blink <file>`): by default ECS 13 runs
+its experimental Go engine, which ignores the sniff code skips in `ecs.php` and fixes code differently.
+
+**Psalm needs a warmed dev container first.** `psalm.xml` reads
 `var/cache/dev/Chamilo_KernelDevDebugContainer.xml`; without it Psalm aborts before analysing
 anything with `ConfigException: Container xml file(s) not found!`. This happens after every
 `composer install`, whose `post-install-cmd` wipes `var/cache`. All three parts matter:
@@ -213,8 +215,8 @@ rm -rf var/cache/dev && APP_DEBUG=1 php -d memory_limit=-1 bin/console cache:war
 ```
 
 `-d memory_limit=-1` because the default 128M is not enough; `APP_DEBUG=1` because a non-debug
-warmup writes `Chamilo_KernelDevContainer` instead of the `...DevDebugContainer.xml` both tools
-look for; and `rm -rf` because the XML is only written when the container is *compiled* — if the
+warmup writes `Chamilo_KernelDevContainer` instead of the `...DevDebugContainer.xml` Psalm
+looks for; and `rm -rf` because the XML is only written when the container is *compiled* — if the
 `.php` already exists, the warmup will not regenerate it.
 
 **A Psalm error is not real until it survives `--no-cache`.** The cache in `var/cache/psalm` goes
@@ -238,7 +240,7 @@ php bin/phpunit tests/CoreBundle/Path/To/Test.php  # Run a single test file
 php bin/phpunit --filter testMethodName             # Run a single test method
 ```
 
-Tests use PHPUnit 9.6 with DAMA DoctrineTestBundle for transaction isolation. The test environment is configured via `.env.test` with `APP_ENV=test`.
+Tests use PHPUnit 12.5 with DAMA DoctrineTestBundle for transaction isolation. The test environment is configured via `.env.test` with `APP_ENV=test`.
 
 ### JavaScript Linting
 ```bash
@@ -386,11 +388,10 @@ CSS uses **Tailwind CSS 3.4** with SCSS. Legacy pages also use Bootstrap 5 and j
 - ESLint: `eslint.config.mjs` (flat config, Vue 3 + Prettier)
 - Prettier: `.prettierrc.json` (120 width, no semicolons, single attribute per line)
 - PHP code style: `ecs.php` (Symfony standard + PSR-12)
-- PHPStan: `phpstan.neon` (level 5)
 
 ## Coding Conventions
 
-### PHP (enforced by `vendor/bin/ecs check` and `vendor/bin/psalm`)
+### PHP (enforced by `vendor/bin/ecs check --no-blink` and `vendor/bin/psalm`)
 
 - `declare(strict_types=1);` at the top of every file.
 - Yoda conditions: `'all' === $listType`, not `$listType === 'all'`.

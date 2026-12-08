@@ -6,8 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -49,16 +53,64 @@ class SettingsControllerTest extends WebTestCase
         $this->assertResponseRedirects('/admin/settings/platform');
     }
 
-    public function testConfigurationDumpIsAvailableFromSettingsAndSearch(): void
+    #[DataProvider('configurationDumpServerTypes')]
+    public function testConfigurationDumpVisibilityFromSettingsAndSearch(string $serverType, bool $visible): void
+    {
+        $client = static::createClient();
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $url = $entityManager->getRepository(AccessUrl::class)->find(1);
+        self::assertInstanceOf(AccessUrl::class, $url);
+        $setting = $entityManager->getRepository(SettingsCurrent::class)->findOneBy([
+            'url' => $url,
+            'category' => 'platform',
+            'variable' => 'server_type',
+        ]);
+        self::assertInstanceOf(SettingsCurrent::class, $setting);
+        $setting->setSelectedValue($serverType);
+        $entityManager->flush();
+
+        $client->loginUser($this->getUser('admin'));
+
+        // The category form does not need to edit server_type itself (dev is not a form choice).
+        foreach (['/admin/settings/admin', '/admin/settings/search_settings', '/admin/settings/search_settings?keyword=allow'] as $path) {
+            $crawler = $client->request('GET', $path);
+            $this->assertResponseIsSuccessful();
+
+            if (!$visible) {
+                $this->assertSelectorNotExists('[data-configuration-dump]');
+
+                continue;
+            }
+
+            $selector = 'a#configuration-dump-download[href="/admin/settings/export"]';
+            $this->assertSelectorExists($selector.' > i.mdi-download[aria-hidden="true"]');
+            $link = $crawler->filter($selector);
+            self::assertCount(1, $link);
+            self::assertSame('', trim($link->text()));
+            self::assertNotEmpty($link->attr('title'));
+            self::assertSame($link->attr('title'), $link->attr('aria-label'));
+        }
+    }
+
+    public static function configurationDumpServerTypes(): iterable
+    {
+        yield 'test' => ['test', true];
+
+        yield 'dev' => ['dev', true];
+
+        yield 'production' => ['prod', false];
+
+        yield 'validation' => ['validation', false];
+
+        yield 'unknown' => ['unknown', false];
+
+        yield 'empty' => ['', false];
+    }
+
+    public function testConfigurationDumpRedactsConfidentialSettings(): void
     {
         $client = static::createClient();
         $client->loginUser($this->getUser('admin'));
-
-        foreach (['/admin/settings/platform', '/admin/settings/search_settings?keyword=allow'] as $path) {
-            $client->request('GET', $path);
-            $this->assertResponseIsSuccessful();
-            $this->assertSelectorExists('a#configuration-dump-download[href="/admin/settings/export"]');
-        }
 
         $client->request('GET', '/admin/settings/export');
         $this->assertResponseIsSuccessful();

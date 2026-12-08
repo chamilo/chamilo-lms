@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Component\Badge;
 
 use Chamilo\CoreBundle\Component\Badge\OpenBadgePng;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -45,9 +46,7 @@ final class OpenBadgePngTest extends TestCase
         self::assertSame($baked, OpenBadgePng::bake($baked, ['id' => 'https://example.org/new']));
     }
 
-    /**
-     * @dataProvider invalidPngProvider
-     */
+    #[DataProvider('invalidPngProvider')]
     public function testDamagedImagesAreRejectedInsteadOfExported(string $png): void
     {
         $this->expectException(InvalidArgumentException::class);

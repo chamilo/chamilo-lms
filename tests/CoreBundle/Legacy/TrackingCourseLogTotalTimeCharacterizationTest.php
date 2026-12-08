@@ -11,6 +11,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use SortableTable;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -117,10 +118,9 @@ final class TrackingCourseLogTotalTimeCharacterizationTest extends KernelTestCas
     }
 
     /**
-     * @dataProvider orderProvider
-     *
      * @param string[] $expected
      */
+    #[DataProvider('orderProvider')]
     public function testRowsAreSortedByTheRequestedColumnAndDirection(int $column, string $direction, array $expected): void
     {
         $this->fourUsers();

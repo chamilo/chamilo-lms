@@ -249,33 +249,23 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
 
         $ldapEntry = $ldapUser->getEntry();
 
-        $fieldsMap = [
-            'firstname' => 'setFirstname',
-            'lastname' => 'setLastname',
-            'email' => 'setEmail',
-            'active' => 'setActive',
-            'role' => 'setRoles',
-            'locale' => 'setLocale',
-            'phone' => 'setPhone',
-        ];
+        $fields = ['firstname', 'lastname', 'email', 'active', 'role', 'locale', 'phone'];
 
-        foreach ($fieldsMap as $key => $setter) {
+        foreach ($fields as $key) {
             if (isset($this->dataCorrespondence[$key]) && $fieldKey = $this->dataCorrespondence[$key]) {
                 $fieldKey = (string) $fieldKey;
                 $value = str_starts_with($fieldKey, '=')
                     ? substr($fieldKey, 1)
                     : ($ldapEntry->getAttribute($fieldKey) ?? [])[0] ?? '';
-                if ('active' === $key) {
-                    $user->{$setter}((int) $value);
-                } elseif ('role' === $key) {
+                if ('role' === $key) {
                     if ($isNew || $this->synchUserRoleOnUpdate) {
-                        $user->{$setter}([$value]);
+                        $user->setRoles([$value]);
                     }
                 } else {
-                    $user->{$setter}($value);
+                    $this->setUserField($user, $key, $value);
                 }
             } elseif ('firstname' === $key || 'lastname' === $key || 'email' === $key) {
-                $user->{$setter}('');
+                $this->setUserField($user, $key, '');
             } elseif ('role' === $key) {
                 if ($isNew || $this->synchUserRoleOnUpdate) {
                     $user->setRoles($ldapUser->getRoles());
@@ -329,5 +319,17 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
     public function getUserProvider(): LdapUserProvider
     {
         return $this->userProvider;
+    }
+
+    private function setUserField(User $user, string $key, mixed $value): void
+    {
+        match ($key) {
+            'firstname' => $user->setFirstname($value),
+            'lastname' => $user->setLastname($value),
+            'email' => $user->setEmail($value),
+            'active' => $user->setActive((int) $value),
+            'locale' => $user->setLocale($value),
+            'phone' => $user->setPhone($value),
+        };
     }
 }

@@ -11,6 +11,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
 use Exercise;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -64,9 +65,8 @@ final class ExerciseExactCombinationScoreTest extends KernelTestCase
     /**
      * @param list<int> $correctFlags one per answer, in position order
      * @param list<int> $ticked       positions (1-based) the learner ticked
-     *
-     * @dataProvider exactCombinationProvider
      */
+    #[DataProvider('exactCombinationProvider')]
     public function testExactCombinationScore(array $correctFlags, array $ticked, float $expected): void
     {
         [$quizId, $questionId, $answerIds] = $this->seedQuestion($correctFlags);

@@ -12,11 +12,6 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<XApiResult>
- *
- * @method XApiResult|null find($id, $lockMode = null, $lockVersion = null)
- * @method XApiResult|null findOneBy(array $criteria, array $orderBy = null)
- * @method XApiResult[]    findAll()
- * @method XApiResult[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class XApiResultRepository extends ServiceEntityRepository
 {

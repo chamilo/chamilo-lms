@@ -26,7 +26,7 @@ if (!empty($_REQUEST['type']) && COURSEMANAGER == $_REQUEST['type']) {
 
 $tool_name = get_lang('Import users list');
 
-$interbreadcrumb[] = ["url" => "user.php", "name" => get_lang("Users")];
+$interbreadcrumb[] = ["url" => CourseManager::getCourseUsersUrl(api_get_course_int_id(), api_get_session_id()), "name" => get_lang("Users")];
 $interbreadcrumb[] = ["url" => "#", "name" => get_lang("Import users list")];
 
 $form = new FormValidator('user_import', 'post', 'user_import.php');

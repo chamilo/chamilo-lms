@@ -1040,6 +1040,28 @@ class CourseManager
     }
 
     /**
+     * URL of the Vue Users tool of a course (or of one of its sub-pages: 'subscribe', 'classes', 'groups', ...).
+     * Falls back to the course home when the course has no resource node.
+     *
+     * @param array<string, int|string> $extraQuery
+     */
+    public static function getCourseUsersUrl(int $courseId, int $sessionId = 0, string $subPage = '', array $extraQuery = []): string
+    {
+        $query = ['cid' => $courseId];
+        if ($sessionId > 0) {
+            $query['sid'] = $sessionId;
+        }
+        $query = http_build_query($query + $extraQuery);
+
+        $course = Container::getEntityManager()->getRepository(Course::class)->find($courseId);
+        if ($course instanceof Course && $course->hasResourceNode()) {
+            return api_get_path(WEB_PATH).'resources/course-users/'.$course->getResourceNode()->getId().'/'.$subPage.'?'.$query;
+        }
+
+        return api_get_path(WEB_PATH).'course/'.$courseId.'/home?'.$query;
+    }
+
+    /**
      * Gets the course code from the course id. Returns null if course id was not found.
      *
      * @param int $id Course id

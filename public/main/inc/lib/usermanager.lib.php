@@ -5957,31 +5957,24 @@ class UserManager
         if (('true' === $allowAdmin && api_is_allowed_to_edit()) ||
             api_is_platform_admin()
         ) {
-            $userPath = api_get_path(WEB_CODE_PATH).'user/';
+            $courseId = api_get_course_int_id();
+            $sessionId = api_get_session_id();
 
             $headers = [
                 [
-                    'url' => $userPath.'user.php?'.api_get_cidreq().'&type='.STUDENT,
+                    'url' => CourseManager::getCourseUsersUrl($courseId, $sessionId, '', ['type' => STUDENT]),
                     'content' => get_lang('Learners'),
                 ],
                 [
-                    'url' => $userPath.'user.php?'.api_get_cidreq().'&type='.COURSEMANAGER,
+                    'url' => CourseManager::getCourseUsersUrl($courseId, $sessionId, '', ['type' => COURSEMANAGER]),
                     'content' => get_lang('Trainers'),
                 ],
-                /*[
-                    'url' => $userPath.'subscribe_user.php?'.api_get_cidreq(),
-                    'content' => get_lang('Learners'),
-                ],
-                [
-                    'url' => $userPath.'subscribe_user.php?type=teacher&'.api_get_cidreq(),
-                    'content' => get_lang('Trainers'),
-                ],*/
                 [
                     'url' => api_get_path(WEB_CODE_PATH).'group/group.php?'.api_get_cidreq(),
                     'content' => get_lang('Groups'),
                 ],
                 'classes' => [
-                    'url' => $userPath.'class.php?'.api_get_cidreq(),
+                    'url' => CourseManager::getCourseUsersUrl($courseId, $sessionId, 'classes'),
                     'content' => get_lang('Classes'),
                 ],
             ];

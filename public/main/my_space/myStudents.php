@@ -125,7 +125,7 @@ if (!empty($details)) {
             ];
         }
         $interbreadcrumb[] = [
-            'url' => '../user/user.php?cid='.$courseId,
+            'url' => CourseManager::getCourseUsersUrl((int) $courseId),
             'name' => get_lang('Users'),
         ];
     } else {

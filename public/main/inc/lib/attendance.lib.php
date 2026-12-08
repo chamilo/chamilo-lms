@@ -2890,12 +2890,7 @@ class Attendance
                 </form>';
                 $content .= $form;
             } else {
-                $courseUsersUrl = api_get_path(WEB_CODE_PATH).'user/user.php?'.api_get_cidreq();
-                $course = api_get_course_entity();
-                if ($course && $course->hasResourceNode()) {
-                    $courseUsersUrl = api_get_path(WEB_PATH).'resources/course-users/'.
-                        $course->getResourceNode()->getId().'/?'.api_get_cidreq();
-                }
+                $courseUsersUrl = CourseManager::getCourseUsersUrl(api_get_course_int_id(), api_get_session_id());
 
                 $content .= Display::return_message(
                     '<a href="'.$courseUsersUrl.'">'.

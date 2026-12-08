@@ -5845,3 +5845,33 @@ After({ tags: "@image-map-1559" }, async ({ page }) => {
     imageMap1559State.delete(page)
   }
 })
+
+// New, for toolSurveyExportByClass.feature: the selection column of the survey list holds
+// a native checkbox in every row the user can manage. The row is named by its own text.
+When("I select the survey {string} in the survey list", async ({ page }, title: string) => {
+  const row = page.locator(".p-datatable tbody tr").filter({ has: page.getByText(title, { exact: true }) })
+  await row.locator('input[type="checkbox"]').first().check()
+})
+
+// New, for toolSurveyExportByClass.feature: a BaseButton with a visible label and a target URL
+// is an <a> whose title is only set for icon-only buttons, so it is found by its text.
+When("I download the file from the labelled link {string}", async ({ page }, label: string) => {
+  const link = page.locator("a:visible", { hasText: label }).first()
+  await expect(link).toBeVisible()
+  const [download] = await Promise.all([page.waitForEvent("download"), link.click()])
+  lastDownloadPath = await download.path()
+  lastDownloadName = download.suggestedFilename()
+})
+
+let lastDownloadName: string | null = null
+
+// An .xlsx file is a zip archive: its workbook part must be there and list the sheet names.
+Then("the downloaded file should be the spreadsheet {string}", async ({}, fileName: string) => {
+  if (!lastDownloadPath) {
+    throw new Error('No download recorded yet — use "I download the file from the labelled link ..." first.')
+  }
+  expect(lastDownloadName).toBe(fileName)
+  const content = fs.readFileSync(lastDownloadPath)
+  expect(content.subarray(0, 2).toString("latin1"), "zip signature of the workbook").toBe("PK")
+  expect(content.includes(Buffer.from("xl/workbook.xml", "latin1")), "workbook part in the archive").toBe(true)
+})

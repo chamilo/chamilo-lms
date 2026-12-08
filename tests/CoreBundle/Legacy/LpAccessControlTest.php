@@ -23,6 +23,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
 
+use const PREG_OFFSET_CAPTURE;
+
 /**
  * The legacy learning path pages (lp_controller.php, lp_add_category.php, lp_stats.php, lp.ajax.php) take learning
  * path, item and category ids from the request. The guard helpers of the learnpath class must prove the id belongs to
@@ -504,12 +506,27 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertContains($page, json_decode($this->source('UPDATE-METADATA.json'), true)['remove']);
     }
 
-    public function testSubscriptionPageOnlyChangesPathsOfTheCurrentCourse(): void
+    /**
+     * The subscription pages load the path or category by the id of the request: the course guard has to deny the
+     * request before the first write.
+     */
+    #[DataProvider('subscriptionPages')]
+    public function testSubscriptionPagesOnlyChangeResourcesOfTheCurrentCourse(string $path, string $guard): void
     {
-        $this->assertStringContainsString(
-            'learnpath::lpBelongsToCurrentCourse($lpId)',
-            $this->source('public/main/lp/lp_subscribe_users.php')
-        );
+        $code = $this->source($path);
+        $this->assertSame(1, preg_match('/if \(!'.preg_quote($guard, '/').'\) \{\s*api_not_allowed\(true\);/', $code, $match, PREG_OFFSET_CAPTURE), $path);
+        $this->assertLessThan(strpos($code, '->flush('), $match[0][1], $path);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function subscriptionPages(): array
+    {
+        return [
+            'lp_subscribe_users' => ['public/main/lp/lp_subscribe_users.php', 'learnpath::lpBelongsToCurrentCourse($lpId)'],
+            'lp_subscribe_users_to_category' => ['public/main/lp/lp_subscribe_users_to_category.php', 'learnpath::categoryBelongsToCurrentCourse($categoryId)'],
+        ];
     }
 
     public function testAudioActionChecksTheItemBelongsToThePath(): void

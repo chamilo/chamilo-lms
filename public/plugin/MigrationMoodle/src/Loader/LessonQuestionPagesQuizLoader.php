@@ -17,7 +17,7 @@ class LessonQuestionPagesQuizLoader implements LoaderInterface
     /**
      * Load the data and return the ID inserted.
      *
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      * @throws \Exception
      *
      * @return int

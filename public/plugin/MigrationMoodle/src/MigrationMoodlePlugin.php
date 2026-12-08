@@ -53,7 +53,7 @@ class MigrationMoodlePlugin extends Plugin
     }
 
     /**
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      *
      * @return Connection
      */

@@ -4,8 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Extractor;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\ExtractorInterface;
-use Doctrine\DBAL\DBALException;
-use Doctrine\DBAL\FetchMode;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class Extractor.
@@ -54,7 +53,7 @@ class BaseExtractor implements ExtractorInterface
             throw new \Exception("Unable to execute query \"{$this->query}\".", 0, $e);
         }
 
-        while ($sourceRow = $statement->fetch(FetchMode::ASSOCIATIVE)) {
+        while ($sourceRow = $statement->fetchAssociative()) {
             yield $sourceRow;
         }
 

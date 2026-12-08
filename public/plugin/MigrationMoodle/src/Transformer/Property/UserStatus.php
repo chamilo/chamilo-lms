@@ -4,8 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\TransformPropertyInterface;
-use Doctrine\DBAL\DBALException;
-use Doctrine\DBAL\FetchMode;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class UserStatus.
@@ -44,7 +43,7 @@ class UserStatus implements TransformPropertyInterface
             throw new \Exception("Unable to execute query \"$query\".", 0, $e);
         }
 
-        $userRoles = $statement->fetchAll(FetchMode::ASSOCIATIVE);
+        $userRoles = $statement->fetchAllAssociative();
 
         $connection->close();
 

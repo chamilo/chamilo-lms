@@ -2,7 +2,6 @@
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
@@ -112,43 +111,6 @@ class IndexManager
     }
 
     /**
-     * This function checks if there are courses that are open to the world in the platform course categories (=faculties).
-     *
-     * @param string $category
-     *
-     * @return bool
-     */
-    public function category_has_open_courses($category)
-    {
-        $setting_show_also_closed_courses = 'true' == api_get_setting('show_closed_courses');
-        $main_course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-        $mainLanguageTable = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-        $tblCourseCategory = Database::get_main_table(TABLE_MAIN_CATEGORY);
-        $category = Database::escape_string($category);
-        $sql_query = "SELECT course.*, language.isocode AS course_language, course_category.code AS category_code
-            FROM $main_course_table course
-            INNER JOIN $mainLanguageTable language ON language.id = course.language_id
-            INNER JOIN $tblCourseCategory course_category ON course.category_id = course_category.id
-            WHERE course_category.code ='$category'";
-        $sql_result = Database::query($sql_query);
-        while ($course = Database::fetch_array($sql_result)) {
-            if (!$setting_show_also_closed_courses) {
-                if ((api_get_user_id() > 0 && COURSE_VISIBILITY_OPEN_PLATFORM == $course['visibility']) ||
-                    (COURSE_VISIBILITY_OPEN_WORLD == $course['visibility'])
-                ) {
-                    return true; //at least one open course
-                }
-            } else {
-                if (isset($course['visibility'])) {
-                    return true; // At least one course (it does not matter weither it's open or not because $setting_show_also_closed_courses = true).
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * @return string
      */
     public function return_help()
@@ -247,65 +209,6 @@ class IndexManager
         }
 
         return $items;
-    }
-
-    /**
-     * retrieves all the courses that the user has already subscribed to.
-     *
-     * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University, Belgium
-     *
-     * @param int $user_id : the id of the user
-     *
-     * @return array an array containing all the information of the courses of the given user
-     */
-    public function get_courses_of_user($user_id)
-    {
-        $table_course = Database::get_main_table(TABLE_MAIN_COURSE);
-        $table_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        // Secondly we select the courses that are in a category (user_course_cat <> 0)
-        // and sort these according to the sort of the category
-        $user_id = intval($user_id);
-        $sql = "SELECT
-                    course.code k,
-                    course.visual_code vc,
-                    course.subscribe subscr,
-                    course.unsubscribe unsubscr,
-                    course.title i,
-                    course.tutor_name t,
-                    course.directory dir,
-                    course_rel_user.status status,
-                    course_rel_user.sort sort,
-                    course_rel_user.user_course_cat user_course_cat
-                FROM
-                    $table_course course,
-                    $table_course_user course_rel_user
-                WHERE
-                    course.id = course_rel_user.c_id AND
-                    course_rel_user.user_id = '".$user_id."' AND
-                    course_rel_user.relation_type <> ".COURSE_RELATION_TYPE_RRHH."";
-        if (filter_var(api_get_setting('workflows.teacher_defined_student_access_to_course'), FILTER_VALIDATE_BOOLEAN)) {
-            $sql .= ' AND (course_rel_user.status <> '.CourseRelUser::STUDENT.' OR course_rel_user.visibility = 1)';
-        }
-        $sql .= ' ORDER BY course_rel_user.sort ASC';
-        $result = Database::query($sql);
-        $courses = [];
-        while ($row = Database::fetch_array($result)) {
-            // We only need the database name of the course.
-            $courses[$row['k']] = [
-                'code' => $row['k'],
-                'visual_code' => $row['vc'],
-                'title' => $row['i'],
-                'directory' => $row['dir'],
-                'status' => $row['status'],
-                'tutor' => $row['t'],
-                'subscribe' => $row['subscr'],
-                'unsubscribe' => $row['unsubscr'],
-                'sort' => $row['sort'],
-                'user_course_category' => $row['user_course_cat'],
-            ];
-        }
-
-        return $courses;
     }
 
     /**

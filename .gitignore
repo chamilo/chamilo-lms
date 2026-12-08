@@ -105,3 +105,6 @@ yarn-error.log
 ### The flag that authorises a web upgrade. Created by the administrator, deleted by
 ### the installer: it must never travel with the code.
 /UPGRADE_ENABLED
+
+# Specs generated from the .feature files by bddgen (playwright-bdd); the CI regenerates them
+tests/playwright/.features-gen/

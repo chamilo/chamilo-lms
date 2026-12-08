@@ -634,8 +634,7 @@ class ResourceNodeVoter extends Voter
 
     /**
      * The files of an exercise attempt (the learner's answer files and the teacher's recorded
-     * comments) have no resource link: they are read by the learner who made the attempt and by
-     * the teachers of the attempt's course or session.
+     * comments) have no resource link: whoever may read the attempt may read its files.
      */
     private function canViewExerciseAttemptFile(ResourceNode $resourceNode, TokenInterface $token): bool
     {
@@ -645,8 +644,7 @@ class ResourceNodeVoter extends Voter
             default => null,
         };
 
-        $user = $token->getUser();
-        if (null === $entityClass || !$user instanceof User) {
+        if (null === $entityClass) {
             return false;
         }
 
@@ -657,19 +655,7 @@ class ResourceNodeVoter extends Voter
 
         foreach ($attachments as $attachment) {
             $attempt = $attachment->getAttempt()->getTrackEExercise();
-            if ($attempt->getUser()->getId() === $user->getId()) {
-                return true;
-            }
-
-            $course = $attempt->getCourse();
-            if ($course->hasUserAsTeacher($user)) {
-                return true;
-            }
-
-            $session = $attempt->getSession();
-            if ($session instanceof Session
-                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course))
-            ) {
+            if ($this->accessDecisionManager->decide($token, [TrackEExerciseVoter::VIEW], $attempt)) {
                 return true;
             }
         }

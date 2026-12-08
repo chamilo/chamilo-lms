@@ -58,6 +58,21 @@ final class ResourceNodeVoterExerciseAttemptFileTest extends KernelTestCase
     }
 
     /**
+     * Teaching a course gives no access to the attempts of another course.
+     */
+    public function testATeacherOfAnotherCourseReadsNeitherFile(): void
+    {
+        $ctx = $this->bootstrapScenario();
+        $otherTeacher = $this->createUser('attempt_file_other_teacher');
+        $otherCourse = $this->createCourse('Another course');
+        $otherCourse->addUserAsTeacher($otherTeacher);
+        $this->getEntityManager()->flush();
+
+        $this->assertFalse($this->canView($otherTeacher, $ctx['feedbackNode'], 'attempt_feedback'));
+        $this->assertFalse($this->canView($otherTeacher, $ctx['answerNode'], 'attempt_file'));
+    }
+
+    /**
      * Any other resource requested through the exercise attempt URLs keeps its own rules.
      */
     public function testTheAttemptUrlsDoNotOpenOtherResources(): void
@@ -76,11 +91,15 @@ final class ResourceNodeVoterExerciseAttemptFileTest extends KernelTestCase
         $request->setSession(new Session(new MockArraySessionStorage()));
         $requestStack->push($request);
 
-        try {
-            $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
+        // TrackEExerciseVoter reads the current user from the token storage, as in a real request.
+        $tokenStorage = self::getContainer()->get('security.token_storage');
+        $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
+        $tokenStorage->setToken($token);
 
+        try {
             return self::getContainer()->get('security.access.decision_manager')->decide($token, ['VIEW'], $node);
         } finally {
+            $tokenStorage->setToken(null);
             $requestStack->pop();
         }
     }

@@ -3073,6 +3073,25 @@ Then("the label of question {int} should not show its type", async ({ page }, po
   await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
 })
 
+Then("the question text should be at least as large as the answers", async ({ page }) => {
+  const question = page.locator("article").filter({ has: page.locator(".exercise-question-label") })
+  const title = question.locator("h2.exercise-runtime-html")
+  const description = question.locator("h2.exercise-runtime-html + div.exercise-runtime-html p")
+  const answers = question.locator("label:has(input[type='radio']) > .exercise-runtime-html")
+
+  await expect(title).toBeVisible()
+  await expect(description).toHaveText("Read the question carefully.")
+  await expect(answers).toHaveCount(2)
+
+  const fontSize = (element: Element) => Number.parseFloat(getComputedStyle(element).fontSize)
+  const bodyFontSize = await page.locator("body").evaluate(fontSize)
+  const answerFontSize = await answers.first().evaluate(fontSize)
+
+  expect(answerFontSize).toBe(bodyFontSize)
+  expect(await title.evaluate(fontSize)).toBeGreaterThanOrEqual(answerFontSize)
+  expect(await description.evaluate(fontSize)).toBe(answerFontSize)
+})
+
 // Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
 // enough, the server must refuse the attempt too, or the learner reaches the test by opening the
 // /player URL. Called from an exercise overview page (/resources/exercise/{node}/{id}/overview?cid=..),

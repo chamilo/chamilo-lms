@@ -434,7 +434,7 @@
               />
               <div
                 v-if="question.description && !isReadingQuestion(question)"
-                class="exercise-runtime-html text-sm text-gray-700"
+                class="exercise-runtime-html text-body-1 text-gray-700"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.description)"
               />

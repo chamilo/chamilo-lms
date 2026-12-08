@@ -34854,6 +34854,12 @@ msgstr "En acceptant cette invitation, vous serez lié à l'utilisateur demandeu
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Affichage de %d sur environ %d résultat(s) pour %s."
 
+msgid "%d/%d items match your search."
+msgstr "%d/%d éléments correspondent à votre recherche."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Affichage de %d sur %d résultat(s) pour %s."
+
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Affichage de %d résultat(s) accessible(s) pour %s."
 

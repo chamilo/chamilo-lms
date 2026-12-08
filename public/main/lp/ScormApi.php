@@ -532,24 +532,7 @@ class ScormApi
 
         if (!Session::read('login_as')) {
             // If $_SESSION['login_as'] is set, then the user is an admin logged as the user.
-            $tbl_track_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-
-            $sql = "SELECT login_id, login_date
-                FROM $tbl_track_login
-                WHERE login_user_id= ".api_get_user_id()."
-                ORDER BY login_date DESC
-                LIMIT 1";
-
-            $q_last_connection = Database::query($sql);
-            if (Database::num_rows($q_last_connection) > 0) {
-                $current_time = api_get_utc_datetime();
-                $row = Database::fetch_array($q_last_connection);
-                $i_id_last_connection = $row['login_id'];
-                $sql = "UPDATE $tbl_track_login
-                    SET logout_date='".$current_time."'
-                    WHERE login_id = $i_id_last_connection";
-                Database::query($sql);
-            }
+            Event::closeLastLogin((int) api_get_user_id());
         }
 
         if (2 == $myLP->get_type()) {

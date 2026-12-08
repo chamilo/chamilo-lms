@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\TrackEAccess;
 use Chamilo\CoreBundle\Entity\TrackELastaccess;
@@ -3047,5 +3048,33 @@ class Statistics
             ],
             $qb->getQuery()->getArrayResult()
         );
+    }
+
+    /**
+     * How many distinct students were registered in the session between the two UTC dates (inclusive), counting
+     * only the users that belong to the access URL.
+     */
+    public static function countSessionStudentsRegisteredBetween(
+        int $sessionId,
+        int $accessUrlId,
+        string $start,
+        string $end
+    ): int {
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(DISTINCT IDENTITY(su.user))')
+            ->from(SessionRelUser::class, 'su')
+            ->innerJoin(AccessUrlRelUser::class, 'au', 'WITH', 'au.user = su.user')
+            ->where('IDENTITY(au.url) = :urlId')
+            ->andWhere('su.relationType = :relationType')
+            ->andWhere('su.registeredAt >= :start')
+            ->andWhere('su.registeredAt <= :end')
+            ->andWhere('IDENTITY(su.session) = :sessionId')
+            ->setParameter('urlId', $accessUrlId)
+            ->setParameter('relationType', SessionEntity::STUDENT)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 }

@@ -37,6 +37,37 @@ use Doctrine\ORM\QueryBuilder;
 class Event
 {
     /**
+     * Stamps the logout date (now, UTC) on the latest platform login of the user, as the learning path runtime does
+     * at every item save so that the connection time keeps growing while the learner works.
+     */
+    public static function closeLastLogin(int $userId): void
+    {
+        $em = Container::getEntityManager();
+        $rows = $em->createQueryBuilder()
+            ->select('l.loginId AS login_id')
+            ->from(TrackELogin::class, 'l')
+            ->where('l.user = :userId')
+            ->orderBy('l.loginDate', 'DESC')
+            ->addOrderBy('l.loginId', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
+        if ([] === $rows) {
+            return;
+        }
+
+        $em->createQueryBuilder()
+            ->update(TrackELogin::class, 'l')
+            ->set('l.logoutDate', ':logoutDate')
+            ->where('l.loginId = :loginId')
+            ->setParameter('logoutDate', api_get_utc_datetime())
+            ->setParameter('loginId', (int) $rows[0]['login_id'])
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
      * Record information for login event when a user identifies himself with username & password
      * @param int $userId
      *

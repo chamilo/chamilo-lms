@@ -143,24 +143,15 @@ switch ($action) {
                 }
                 $courseListInString = implode(', ', $courseTitleList);
 
-                $table = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-                $urlTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-                $sql = "SELECT
-                            count(DISTINCT su.user_id) count
-                            FROM $table su
-                            INNER JOIN $urlTable au
-                            ON (su.user_id = au.user_id)
-                            WHERE
-                                access_url_id = ".$url->getId()." AND
-                                su.relation_type = ".Session::STUDENT." AND
-                                su.registered_at >= '$start' AND
-                                su.registered_at <= '$end' AND
-                                su.session_id = '$sessionId' ";
-                $result = Database::query($sql);
-                $result = Database::fetch_array($result);
+                $count = Statistics::countSessionStudentsRegisteredBetween(
+                    (int) $sessionId,
+                    (int) $url->getId(),
+                    $start,
+                    $end
+                );
 
                 $row['course'] = $courseListInString;
-                $row['count'] = $result['count'];
+                $row['count'] = $count;
                 $list[] = $row;
             }
         }

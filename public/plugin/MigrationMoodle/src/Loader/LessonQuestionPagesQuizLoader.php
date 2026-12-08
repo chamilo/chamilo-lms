@@ -34,7 +34,7 @@ class LessonQuestionPagesQuizLoader implements LoaderInterface
         $exercise->updateRandomAnswers(0);
         $exercise->updateResultsDisabled(0);
         $exercise->updateExpiredTime(0);
-        $exercise->updateTextWhenFinished('');
+        $exercise->setTextWhenFinished('');
         $exercise->updateDisplayCategoryName(1);
         $exercise->updatePassPercentage(0);
         $exercise->setQuestionSelectionType(1);

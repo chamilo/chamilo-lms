@@ -34,7 +34,7 @@ class CQuizLoader implements LoaderInterface
         //$exercise->updatePropagateNegative($incomingData['propagate_neg']);
         //$exercise->updateSaveCorrectAnswers($incomingData['save_correct_answers']);
         //$exercise->updateRandomByCat($incomingData['randomByCat']);
-        $exercise->updateTextWhenFinished('');
+        $exercise->setTextWhenFinished('');
         $exercise->updateDisplayCategoryName(1);
         //$exercise->updateReviewAnswers($incomingData['review_answers']);
         $exercise->updatePassPercentage($incomingData['pass_percentage']);

@@ -4,6 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Loader;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
+use Chamilo\PluginBundle\MigrationMoodle\Traits\LearnPathTrait;
 
 /**
  * Class LessonPagesLoader.
@@ -14,6 +15,10 @@ use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
  */
 class LessonPagesDocumentLoader implements LoaderInterface
 {
+    use LearnPathTrait;
+
+    private const CREATOR_ID = 1;
+
     /**
      * Load the data and return the ID inserted.
      *
@@ -23,19 +28,17 @@ class LessonPagesDocumentLoader implements LoaderInterface
     {
         $courseInfo = api_get_course_info_by_id($incomingData['c_id']);
 
-        $lp = new \learnpath(
-            $courseInfo['code'],
-            $incomingData['lp_id'],
-            1
-        );
+        $lp = $this->getLearnPath((int) $incomingData['lp_id'], $courseInfo);
 
-        $lp->generate_lp_folder($courseInfo);
+        $folder = $lp->generate_lp_folder($courseInfo, '', self::CREATOR_ID);
 
         $docId = $lp->create_document(
             $courseInfo,
             $incomingData['item_content'],
             $incomingData['item_title'],
-            'html'
+            'html',
+            $folder ? (int) $folder->getIid() : 0,
+            self::CREATOR_ID
         );
 
         \Database::getConnection()->update(

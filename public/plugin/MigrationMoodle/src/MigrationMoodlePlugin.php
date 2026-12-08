@@ -1,12 +1,17 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
+use Symfony\Component\HttpFoundation\Session\Session as SymfonySession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Class MigrationMoodlePlugin.
@@ -69,6 +74,33 @@ class MigrationMoodlePlugin extends Plugin
         $connection = DriverManager::getConnection($params, new Configuration());
 
         return $connection;
+    }
+
+    /**
+     * The migration runs on the CLI: no PHP session and no logged in user. The legacy code the loaders call reads the
+     * session (api_get_session_id()) and the user (api_get_user_id(), the creator of the resources) and fails
+     * without them, so the migration runs as the platform admin (id 1), like the former item_property rows.
+     */
+    public function prepareCliContext(): void
+    {
+        try {
+            Container::getSession();
+        } catch (\Throwable) {
+            Container::setSession(new SymfonySession(new MockArraySessionStorage()));
+        }
+
+        if (0 !== api_get_user_id()) {
+            return;
+        }
+
+        $admin = Database::getManager()->find(User::class, 1);
+
+        if (!$admin) {
+            throw new \RuntimeException('The admin user (1) is required to run the migration.');
+        }
+
+        Container::getTokenStorage()->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
+        ChamiloSession::write('_user', api_get_user_info(1));
     }
 
     public function hasRequiredDatabaseConfiguration(): bool

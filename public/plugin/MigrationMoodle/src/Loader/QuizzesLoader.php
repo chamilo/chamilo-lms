@@ -33,7 +33,7 @@ class QuizzesLoader implements LoaderInterface
         $exercise->updateRandomAnswers($incomingData['randomAnswers']);
         $exercise->updateResultsDisabled(0);
         $exercise->updateExpiredTime($incomingData['enabletimercontroltotalminutes']);
-        $exercise->updateTextWhenFinished('');
+        $exercise->setTextWhenFinished('');
         $exercise->updateDisplayCategoryName(1);
         $exercise->updatePassPercentage($incomingData['pass_percentage']);
         $exercise->setQuestionSelectionType(1);

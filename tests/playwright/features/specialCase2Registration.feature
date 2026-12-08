@@ -35,7 +35,7 @@
 #   - extra_terms_ville (City) is a Geolocalization-type field. The CI form
 #     currently omits it despite the registration settings referencing it;
 #     the test intentionally still requires it until setup is corrected.
-#   - extra_langue_cible ("Langue cible d'apprentissage") is a native select.
+#   - extra_langue_cible ("Langue cible d'apprentissage") is a PrimeVue Select on /register.
 #     The current CI form offers "french" and "english", not "French2".
 #   - extra_filiere_user (sector) genuinely still has an "art et culture"
 #     option with value "art-et-culture", matching the Behat source exactly.
@@ -164,7 +164,7 @@ Feature: Special case 2 — self-registration and diagnosis
     And I fill in "extra_terms_datedenaissance" with "01/01/1990"
     And I close the date picker
     And I click the "input[name='extra_filiere_user'][value='art-et-culture']" element
-    And I select "french" from "extra_langue_cible"
+    And I select the dropdown option "french" in "extra_langue_cible"
     And I click the "input[name='extra_platformuseconditions']" element
     # Two clicks, not one: "Validate" is a plain <a href="javascript:void">
     # that only runs client-side field validation and, once everything

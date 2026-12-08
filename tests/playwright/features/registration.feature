@@ -6,6 +6,7 @@
 # branches (teacher role, CAPTCHA, terms, extended profile, invitations, closed
 # registration, ...) are covered one by one, both sides, by
 # tests/CoreBundle/Controller/RegistrationControllerTest.php.
+@settings
 Feature: User registration
   In order to enter the system
   I need to be able to create my account
@@ -49,8 +50,17 @@ Feature: User registration
     And I wait for the page to be loaded
     Then I should not see "Your personal settings have been registered"
 
+  # The installer defaults allow_registration to "approval", which disables the new account.
+  # The @settings tag on the Feature restores the platform's own value after the last scenario.
   Scenario: Register a new account and be logged in right after
-    Given I am not logged
+    Given I am a platform administrator
+    And I am on "/admin/settings/search_settings?keyword=allow_registration"
+    And wait for the page to be loaded
+    And I select "Yes" from "form_allow_registration"
+    And I press "Save"
+    And wait for the page to be loaded
+    And I should not see an error
+    And I am not logged
     And I am on "/register"
     And I wait up to 30 seconds for the element "input[name='pass1']" to appear
     And I fill in the following:

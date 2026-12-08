@@ -466,6 +466,22 @@ switch ($scenario) {
 
         break;
 
+    case 'custom_certificate_install_twice':
+        dropTables($connection, ['plugin_customcertificate']);
+        plugin('CustomCertificate/src/CustomCertificatePlugin.php');
+
+        require api_get_path(SYS_PLUGIN_PATH).'CustomCertificate/database.php';
+        $result['secondInstallError'] = null;
+
+        try {
+            require api_get_path(SYS_PLUGIN_PATH).'CustomCertificate/database.php';
+        } catch (Throwable $e) {
+            $result['secondInstallError'] = $e->getMessage();
+        }
+        $result['tableExists'] = $connection->createSchemaManager()->tablesExist(['plugin_customcertificate']);
+
+        break;
+
     case 'custom_certificate_update':
     case 'custom_certificate_update_without_legacy_table':
         dropTables($connection, ['plugin_customcertificate', 'gradebook_certificate_alternative']);

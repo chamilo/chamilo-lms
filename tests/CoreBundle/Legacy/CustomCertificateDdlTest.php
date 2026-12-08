@@ -39,6 +39,14 @@ final class CustomCertificateDdlTest extends PluginCharacterizationTestCase
         $this->assertFalse($result['afterTwice'], 'uninstalling again is a no-op');
     }
 
+    public function testInstallingTwiceKeepsTheExistingTableInsteadOfCreatingItAgain(): void
+    {
+        $result = self::runDdlScenario('custom_certificate_install_twice');
+
+        $this->assertNull($result['secondInstallError'], 'the install script skips the table it already created');
+        $this->assertTrue($result['tableExists']);
+    }
+
     public function testUpdateImportsTheLegacyAlternativeTableThenDropsIt(): void
     {
         $result = self::runDdlScenario('custom_certificate_update');

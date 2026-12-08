@@ -19,7 +19,8 @@ $pluginSchema = new \Doctrine\DBAL\Schema\Schema();
 $connection = $entityManager->getConnection();
 $platform = $connection->getDatabasePlatform();
 
-if ($pluginSchema->hasTable(CustomCertificatePlugin::TABLE_CUSTOMCERTIFICATE)) {
+// $pluginSchema is a fresh empty Schema: only the schema manager sees the tables that already exist.
+if ($connection->createSchemaManager()->tablesExist([CustomCertificatePlugin::TABLE_CUSTOMCERTIFICATE])) {
     return;
 }
 

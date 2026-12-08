@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -71,9 +72,7 @@ final class W4cSessionPostActionsTest extends TestCase
         self::assertStringContainsString('api_htmlentities($value, ENT_QUOTES)', $source);
     }
 
-    /**
-     * @dataProvider listPages
-     */
+    #[DataProvider('listPages')]
     public function testTheCourseAndUserListsDeleteThroughPostOnly(string $page): void
     {
         $source = $this->page($page);

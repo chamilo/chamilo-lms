@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Helpers\XmlEscaper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,9 +65,7 @@ final class XmlEscaperTest extends TestCase
         $this->assertSame('', XmlEscaper::text(null));
     }
 
-    /**
-     * @dataProvider tagNames
-     */
+    #[DataProvider('tagNames')]
     public function testDataBuiltTagNamesAreValidElementNames(int|string $name, string $expected): void
     {
         $tag = XmlEscaper::tagName($name);

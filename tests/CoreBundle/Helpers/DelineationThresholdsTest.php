@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +32,7 @@ final class DelineationThresholdsTest extends TestCase
         $this->assertNotNull(DelineationThresholds::fromValues('0', '100', '0'));
     }
 
-    /**
-     * @dataProvider notSetProvider
-     */
+    #[DataProvider('notSetProvider')]
     public function testAnythingElseMeansNotSet(mixed $a, mixed $b, mixed $c): void
     {
         $this->assertNull(DelineationThresholds::fromValues($a, $b, $c));

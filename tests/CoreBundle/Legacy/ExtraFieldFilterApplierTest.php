@@ -16,6 +16,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\InvalidFieldNameException;
 use ExtraField;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -55,9 +56,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         $_GET = [];
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testEveryOperatorOnATextFieldSelectsTheSameItemsAsParseConditions(string $type): void
     {
         $this->fixtures($type);
@@ -77,9 +76,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         $this->assertSame([$this->i[0], $this->i[1]], $this->join($type, [new ExtraFieldFilter($this->f['text'], ExtraFieldFilter::VALUE, 'bn', ['1'])]), 'Items 3 and 4 start with 1; items without a value are dropped by the INNER JOIN');
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testSeveralValuesKeepTheSubstringSemanticsAndTheLikeOnTheLaterOnes(string $type): void
     {
         $this->fixtures($type);
@@ -105,9 +102,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         $this->assertContains($this->i[0], $nc, 'nc with several values still returns the items that contain "red": the later clauses are "OR LIKE"');
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testSelectAndDoubleSelectAreComparedThroughTheOptionsTable(string $type): void
     {
         $this->fixtures($type);
@@ -138,9 +133,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         $this->assertNotContains($this->i[3], $this->join($type, [new ExtraFieldFilter($this->f['select'], ExtraFieldFilter::OPTION, 'ne', ['o1'])]));
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testTagsAreMatchedWithOrAndSubstringLike(string $type): void
     {
         $this->fixtures($type);
@@ -161,9 +154,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         $this->assertSame([], $this->join($type, [new ExtraFieldFilter($this->f['text'], ExtraFieldFilter::TAG, 'cn', ['js'])]));
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testSeveralRulesAreAndedAsParseConditionsDoes(string $type): void
     {
         $this->fixtures($type);
@@ -191,9 +182,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         $this->assertSame([$this->i[1]], $new);
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testOrBetweenRulesKeepsTheInnerJoinOnEveryRule(string $type): void
     {
         $this->fixtures($type);
@@ -210,9 +199,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         $this->assertSame([$this->i[0], $this->i[1]], $new);
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testPredicateGivesTheSameItemsAsTheJoinForOneRule(string $type): void
     {
         $this->fixtures($type);
@@ -240,9 +227,7 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
         }
     }
 
-    /**
-     * @dataProvider itemTypes
-     */
+    #[DataProvider('itemTypes')]
     public function testAnyAsksForAValueOfTheFieldOnly(string $type): void
     {
         $this->fixtures($type);

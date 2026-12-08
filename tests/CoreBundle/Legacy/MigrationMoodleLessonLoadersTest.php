@@ -14,6 +14,7 @@ use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The learning path and test (quiz) loaders of the MigrationMoodle plugin against the current Chamilo API.
@@ -136,9 +137,7 @@ final class MigrationMoodleLessonLoadersTest extends AbstractApiTest
         $this->assertSame(['root'], array_keys($this->itemsOf($lpId)));
     }
 
-    /**
-     * @dataProvider moduleLoaders
-     */
+    #[DataProvider('moduleLoaders')]
     public function testModuleLoadersAddATopLevelItemOfTheirType(string $class, string $type): void
     {
         $lp = $this->newLp();

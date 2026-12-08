@@ -19,6 +19,7 @@ use ExerciseMonitoringPlugin;
 use ExtraField;
 use GradingElectronicPlugin;
 use Justification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PauseTraining;
 use PENSPlugin;
 use ReflectionClass;
@@ -269,9 +270,7 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
         return (int) $this->conn->lastInsertId();
     }
 
-    /**
-     * @dataProvider surveyExportPlugins
-     */
+    #[DataProvider('surveyExportPlugins')]
     public function testSurveyRespondentsAreGroupedByUserInOrderOfTheirFirstAnswer(string $class): void
     {
         $plugin = $class::create();
@@ -287,9 +286,7 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
         $this->assertSame([['user' => 'w6-b', 'id' => (string) $b], ['user' => 'w6-a', 'id' => (string) $a]], array_map(static fn (array $row): array => ['user' => $row['user'], 'id' => (string) $row['id']], $rows));
     }
 
-    /**
-     * @dataProvider surveyExportPlugins
-     */
+    #[DataProvider('surveyExportPlugins')]
     public function testSurveyRespondentsFollowTheSessionFilter(string $class): void
     {
         $plugin = $class::create();
@@ -311,9 +308,7 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
         $this->assertSame(['w6-s7'], $users($plugin->getSurveyRespondents($survey, 7)), 'a session: only that one');
     }
 
-    /**
-     * @dataProvider surveyExportPlugins
-     */
+    #[DataProvider('surveyExportPlugins')]
     public function testSurveyAnswerRowsCarryTheChosenOptionAndKeepTheAnswerOrder(string $class): void
     {
         $plugin = $class::create();
@@ -337,9 +332,7 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
         ), 'answers of that user to that question only, in the order they were given; a text answer, or an option of another question, has no option text');
     }
 
-    /**
-     * @dataProvider surveyExportPlugins
-     */
+    #[DataProvider('surveyExportPlugins')]
     public function testSurveyFirstAnswerIsTheEarliestOneOfThatUserAndQuestion(string $class): void
     {
         $plugin = $class::create();

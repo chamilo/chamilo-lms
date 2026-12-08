@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -34,9 +35,7 @@ final class PluginInstallersDdlTest extends TestCase
         parent::tearDownAfterClass();
     }
 
-    /**
-     * @dataProvider installers
-     */
+    #[DataProvider('installers')]
     public function testFreshInstallCreatesTheTablesWithTheSameColumns(string $installer): void
     {
         $result = self::runDdlScenario('installer_install', $installer);
@@ -44,9 +43,7 @@ final class PluginInstallersDdlTest extends TestCase
         $this->assertEquals(self::golden()[$installer]['tables'], self::schemaOf($result['tables']));
     }
 
-    /**
-     * @dataProvider installers
-     */
+    #[DataProvider('installers')]
     public function testInstallingOverExistingTablesKeepsTheirSchemaAndRows(string $installer): void
     {
         $result = self::runDdlScenario('installer_install_twice', $installer);
@@ -55,9 +52,7 @@ final class PluginInstallersDdlTest extends TestCase
         $this->assertEquals(array_fill_keys(array_keys(self::golden()[$installer]['rows']), 1), $result['rows']);
     }
 
-    /**
-     * @dataProvider installers
-     */
+    #[DataProvider('installers')]
     public function testUninstallDropsTheTablesAndToleratesTheirAbsence(string $installer): void
     {
         $result = self::runDdlScenario('installer_uninstall', $installer);

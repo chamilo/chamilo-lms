@@ -11,6 +11,7 @@ use Chamilo\PluginBundle\MigrationMoodle\Extractor\BaseExtractor;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use PDO;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use RuntimeException;
 
@@ -152,9 +153,7 @@ final class MigrationMoodleSourceDbTest extends AbstractApiTest
         iterator_to_array((new BaseExtractor(['query' => 'SELECT nothing FROM mdl_missing']))->extract());
     }
 
-    /**
-     * @dataProvider archetypes
-     */
+    #[DataProvider('archetypes')]
     public function testUserStatusTakesTheStatusOfTheFirstMatchingMoodleArchetype(array $archetypes, int $expected): void
     {
         $this->insert("INSERT INTO mdl_role VALUES (1, 'student'), (2, 'editingteacher'), (3, 'guest')");

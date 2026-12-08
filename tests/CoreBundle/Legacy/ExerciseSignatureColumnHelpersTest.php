@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Type;
 use ExerciseSignaturePlugin;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -26,11 +27,11 @@ final class ExerciseSignatureColumnHelpersTest extends PluginCharacterizationTes
     }
 
     /**
-     * @dataProvider columns
      *
      * @param array<string, mixed> $options
      * @param mixed                $default
      */
+    #[DataProvider('columns')]
     public function testAColumnIsClassifiedByItsDefinition(string $type, array $options, $default, bool $allowsMissing, bool $autoIncrement): void
     {
         $column = new Column('c', Type::getType($type), $options);

@@ -30,7 +30,8 @@ final class CStudioLpDirectoryTest extends AbstractApiTest
 
         require_once api_get_path(SYS_PLUGIN_PATH).'CStudio/ajax/inc/functions.php';
 
-        require_once api_get_path(SYS_PLUGIN_PATH).'CStudio/0_dal/dal.chamilo_object.php';
+        // The file the plugin pages load (a shim over dal.chamilo_object.php since there is one implementation).
+        require_once api_get_path(SYS_PLUGIN_PATH).'CStudio/0_dal/dal.chamidoc_object.php';
     }
 
     private function lpIn(object $course): CLp
@@ -60,6 +61,17 @@ final class CStudioLpDirectoryTest extends AbstractApiTest
         $this->assertSame('W6_DIR_A', get_directory($lp->getIid()));
         $this->assertSame('W6_DIR_A', getDirectoryRender((string) $lp->getIid()));
         $this->assertSame('W6_DIR_B', get_directory($otherLp->getIid()));
+    }
+
+    public function testTheCourseOfALearningPathIsFoundThroughItsResourceLink(): void
+    {
+        $course = $this->createCourse('cstudio-dir-c');
+        $lp = $this->lpIn($course);
+
+        $this->assertSame($course->getId(), getCourseIdFromLp($lp->getIid()));
+        $this->assertSame((int) $course->getResourceNode()->getId(), getCourseResourceNodeIdFromLp($lp->getIid()));
+        $this->assertNull(getCourseIdFromLp(987654));
+        $this->assertSame(0, getCourseResourceNodeIdFromLp(987654));
     }
 
     public function testAnUnknownLearningPathHasNoDirectory(): void

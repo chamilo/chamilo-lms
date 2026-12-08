@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
 
 function get_lp_Id($idPageT)
@@ -22,6 +23,23 @@ function get_lp_Id($idPageT)
     }
 
     return $lpid;
+}
+
+function getCourseIdFromLp($lpId): ?int
+{
+    $lpRepo = Container::getLpRepository();
+    $lp = $lpRepo->find($lpId);
+
+    return $lp?->getFirstResourceLink()?->getCourse()?->getId();
+}
+
+function getCourseResourceNodeIdFromLp($lpId): int
+{
+    $lpRepo = Container::getLpRepository();
+    $lp = $lpRepo->find((int) $lpId);
+    $course = $lp?->getFirstResourceLink()?->getCourse();
+
+    return (int) ($course?->getResourceNode()?->getId() ?? 0);
 }
 
 function get_directory($lpid)

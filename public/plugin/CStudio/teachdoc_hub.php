@@ -157,8 +157,7 @@ class teachdoc_hub extends Plugin
 
     public function uninstall(): void
     {
-        // $sql = "DROP TABLE IF EXISTS plugin_oel_tools_teachdoc";
-        // Database::query($sql);
+        // The projects tables are kept on uninstall.
     }
 
     public function get_name(): string

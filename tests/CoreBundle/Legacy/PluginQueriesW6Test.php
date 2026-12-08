@@ -46,6 +46,19 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
         self::ensurePluginTables(['plugin_customcertificate'], 'CustomCertificate', 'CustomCertificate/src/CustomCertificatePlugin.php', 'CustomCertificatePlugin', 'database.php');
     }
 
+    /**
+     * The plugin tables created for this class have foreign keys to user and sit in the schema the audits of other classes
+     * read (UserMergeHelperHardeningTest, the learning path recycle bin dependency check): they go when the class ends.
+     */
+    public static function tearDownAfterClass(): void
+    {
+        $pdo = PluginTestDatabase::pdo();
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        $pdo->exec('DROP TABLE IF EXISTS plugin_h5p_import_results, plugin_h5p_import_rel_libraries, plugin_h5p_import_library, plugin_h5p_import, plugin_pens, plugin_exercisemonitoring_log, plugin_customcertificate');
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+        parent::tearDownAfterClass();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

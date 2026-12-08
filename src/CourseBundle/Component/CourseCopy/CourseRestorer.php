@@ -6389,6 +6389,21 @@ class CourseRestorer
             $desc = (string) ($lpWrap->description ?? '');
             $lpType = (int) ($lpWrap->lp_type ?? $lpWrap->type ?? ($lpWrap->lpType ?? 1));
 
+            // A SCORM learning path only runs from its package (restore_scorm_documents() attaches it).
+            // Without one it would be created empty and fail as soon as a learner opens it.
+            if (CLp::SCORM_TYPE === $lpType && !$this->isScormPackageRestorable((int) $srcLpId, $lpWrap)) {
+                error_log('COURSE_RESTORE: SCORM learning path not restored, its package is not available '.json_encode([
+                    'source_lp_id' => (int) $srcLpId,
+                    'title' => $title,
+                    'scorm_import_enabled' => 'true' === api_get_setting('lp.allow_import_scorm_package_in_course_builder'),
+                ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+                if (!\in_array('learnpaths', $this->failedTools, true)) {
+                    $this->failedTools[] = 'learnpaths';
+                }
+
+                continue;
+            }
+
             $lp = (new CLp())
                 ->setLpType($lpType)
                 ->setTitle($title)
@@ -10245,6 +10260,49 @@ class CourseRestorer
      *  2) Heuristics: scan typical folders for *.zip
      *  3) Heuristics: scan backup recursively for an imsmanifest.xml, then zip that folder.
      */
+    /**
+     * Whether restore_scorm_documents() will be able to attach a package to this learning path: the
+     * administrator allows SCORM packages in course imports, and the backup carries one, looked up
+     * the same way restore_scorm_documents() does.
+     */
+    private function isScormPackageRestorable(int $srcLpId, object $lpWrap): bool
+    {
+        if ('true' !== api_get_setting('lp.allow_import_scorm_package_in_course_builder')) {
+            return false;
+        }
+
+        $entries = [];
+        foreach ($this->course->resources ?? [] as $type => $bucket) {
+            if (!\is_string($type) || strtolower($type) !== strtolower(RESOURCE_SCORM) || !\is_array($bucket)) {
+                continue;
+            }
+            foreach ($bucket as $entry) {
+                if (\is_object($entry) && (int) ($entry->source_lp_id ?? 0) === $srcLpId) {
+                    $entries[] = $entry;
+                }
+            }
+        }
+        $entries[] = (object) [
+            'source_lp_id' => $srcLpId,
+            'path' => (string) ($lpWrap->path ?? ''),
+            'name' => (string) ($lpWrap->title ?? $lpWrap->name ?? ''),
+        ];
+
+        foreach ($entries as $entry) {
+            $package = $this->findScormPackageForEntry($entry);
+            if (empty($package['zip'])) {
+                continue;
+            }
+            if (!empty($package['temp'])) {
+                @unlink($package['zip']);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
     private function findScormPackageForLp(int $srcLpId): array
     {
         $out = ['zip' => '', 'temp' => false];
@@ -10749,13 +10807,10 @@ class CourseRestorer
     private function findScormPackageForEntry(object $sc): array
     {
         $backupPath = rtrim((string) ($this->course->backup_path ?? ''), '/');
-        if ('' === $backupPath) {
-            return ['zip' => '', 'temp' => false];
-        }
 
         // 1) Strongest source: explicit sidecar zip path (e.g. files/95/<contenthash>)
         $rawZip = trim(str_replace('\\', '/', (string) ($sc->zip ?? '')));
-        if ('' !== $rawZip) {
+        if ('' !== $backupPath && '' !== $rawZip) {
             // Security: zip comes from the backup. Both candidates go through the same
             // confinement below, so an absolute path of the server is never accepted.
             $zipCandidates = [
@@ -10778,13 +10833,18 @@ class CourseRestorer
             }
         }
 
-        // 2) If bound to an LP, reuse the LP-aware resolver
+        // 2) If bound to an LP, reuse the LP-aware resolver. A course copy has no backup folder: this
+        // resolver then takes the package of the source learning path.
         $srcLpId = (int) ($sc->source_lp_id ?? 0);
         if ($srcLpId > 0) {
             $pkg = $this->findScormPackageForLp($srcLpId);
             if (!empty($pkg['zip'])) {
                 return $pkg;
             }
+        }
+
+        if ('' === $backupPath) {
+            return ['zip' => '', 'temp' => false];
         }
 
         // 3) Fallback: resolve by folder/path/name

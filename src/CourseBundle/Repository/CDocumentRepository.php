@@ -19,6 +19,7 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLp;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
@@ -36,6 +37,9 @@ use const ENT_QUOTES;
  */
 final class CDocumentRepository extends ResourceRepository
 {
+    /** Titles of the learning path system folders, whose content is not exported as plain documents. */
+    private const LEARNING_PATH_SYSTEM_FOLDERS = ['learning_path', 'Learning paths', 'Learning path'];
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, CDocument::class);
@@ -1266,5 +1270,143 @@ final class CDocumentRepository extends ResourceRepository
         ]);
 
         return (int) ($used ?? 0);
+    }
+
+    /**
+     * Lists the document FILES of one course context, for the special export: base content of the
+     * course ($session null) or content added in one session. Group documents are left out, as are
+     * deleted links and learning path system folders. Each entry carries the path relative to the
+     * course (folder titles, then the file's original name), never the stored hashed name.
+     *
+     * @return list<array{nodeId: int, path: string}>
+     */
+    public function findCourseFilesForExport(Course $course, ?Session $session = null): array
+    {
+        $courseId = (int) $course->getId();
+        $courseNodeId = (int) $course->getResourceNode()?->getId();
+
+        $qb = $this->em()->createQueryBuilder()
+            ->select('rn.id AS nodeId', 'rn.title AS nodeTitle', 'IDENTITY(rn.parent) AS parentId')
+            ->addSelect('rf.originalName AS fileName', 'rf.metadata AS fileMetadata', 'IDENTITY(rf.accessUrl) AS fileUrlId')
+            ->from(CDocument::class, 'd')
+            ->innerJoin('d.resourceNode', 'rn')
+            ->innerJoin('rn.resourceFiles', 'rf')
+            ->innerJoin('rn.resourceLinks', 'rl')
+            ->where('rl.course = :course')
+            ->andWhere('d.filetype = :fileType')
+            ->andWhere('rl.deletedAt IS NULL')
+            ->andWhere('rl.group IS NULL')
+            ->setParameter('course', $courseId)
+            ->setParameter('fileType', 'file')
+            ->orderBy('rn.id', 'ASC')
+            ->addOrderBy('rf.id', 'ASC')
+        ;
+
+        if ($session instanceof Session) {
+            $qb->andWhere('rl.session = :session')->setParameter('session', (int) $session->getId());
+        } else {
+            $qb->andWhere('rl.session IS NULL');
+        }
+
+        // One entry per node: the file without access URL wins over a URL-specific copy, and the
+        // alternative formats generated from a document are not documents of their own.
+        $files = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $metadata = $row['fileMetadata'] ?? [];
+            if (\is_array($metadata) && isset($metadata['chamilo_document_format']['source_id'])) {
+                continue;
+            }
+
+            $nodeId = (int) $row['nodeId'];
+            if (isset($files[$nodeId]) && null === $files[$nodeId]['urlId']) {
+                continue;
+            }
+            if (isset($files[$nodeId]) && null !== $row['fileUrlId']) {
+                continue;
+            }
+
+            $files[$nodeId] = [
+                'parentId' => null === $row['parentId'] ? null : (int) $row['parentId'],
+                'name' => '' !== (string) $row['fileName'] ? (string) $row['fileName'] : (string) $row['nodeTitle'],
+                'urlId' => $row['fileUrlId'],
+            ];
+        }
+
+        if ([] === $files) {
+            return [];
+        }
+
+        $folders = $this->loadAncestorFolders(
+            array_values(array_filter(array_column($files, 'parentId'))),
+            $courseNodeId
+        );
+
+        $entries = [];
+        foreach ($files as $nodeId => $file) {
+            $segments = [];
+            $parentId = $file['parentId'];
+            $guard = 0;
+            while (null !== $parentId && $parentId !== $courseNodeId && isset($folders[$parentId]) && $guard < 50) {
+                if (null !== $folders[$parentId]['title']) {
+                    array_unshift($segments, $folders[$parentId]['title']);
+                }
+                $parentId = $folders[$parentId]['parentId'];
+                ++$guard;
+            }
+
+            if ([] !== $segments && \in_array($segments[0], self::LEARNING_PATH_SYSTEM_FOLDERS, true)) {
+                continue;
+            }
+
+            $segments[] = $file['name'];
+            $entries[] = ['nodeId' => $nodeId, 'path' => implode('/', $segments)];
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Loads, level by level, the ancestors of the given nodes up to the course node.
+     * A node that is not a document (the structural "Documents" root) has a null title: it is not
+     * part of the path.
+     *
+     * @param list<int> $nodeIds
+     *
+     * @return array<int, array{title: ?string, parentId: ?int}>
+     */
+    private function loadAncestorFolders(array $nodeIds, int $courseNodeId): array
+    {
+        $folders = [];
+        $pending = array_values(array_unique($nodeIds));
+        $guard = 0;
+
+        while ([] !== $pending && $guard < 50) {
+            $rows = $this->em()->createQueryBuilder()
+                ->select('rn.id AS id', 'rn.title AS title', 'IDENTITY(rn.parent) AS parentId', 'ancestorDoc.iid AS documentId')
+                ->from(ResourceNode::class, 'rn')
+                ->leftJoin(CDocument::class, 'ancestorDoc', Join::ON, 'ancestorDoc.resourceNode = rn')
+                ->where('rn.id IN (:ids)')
+                ->setParameter('ids', $pending, ArrayParameterType::INTEGER)
+                ->getQuery()
+                ->getArrayResult()
+            ;
+
+            $pending = [];
+            foreach ($rows as $row) {
+                $id = (int) $row['id'];
+                $parentId = null === $row['parentId'] ? null : (int) $row['parentId'];
+                $folders[$id] = [
+                    'title' => null === $row['documentId'] ? null : (string) $row['title'],
+                    'parentId' => $parentId,
+                ];
+                if (null !== $parentId && $parentId !== $courseNodeId && !isset($folders[$parentId])) {
+                    $pending[] = $parentId;
+                }
+            }
+            $pending = array_values(array_unique($pending));
+            ++$guard;
+        }
+
+        return $folders;
     }
 }

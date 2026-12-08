@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 
 $cidReset = true;
 
@@ -10,12 +11,6 @@ require_once __DIR__.'/../inc/global.inc.php';
 $this_section = SECTION_PLATFORM_ADMIN;
 
 api_protect_admin_script();
-
-// Database table definitions
-$course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-$user_table = Database::get_main_table(TABLE_MAIN_USER);
-$course_user_table = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-$session_course_user_table = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
 $tool_name = get_lang('Export users list');
 $interbreadcrumb[] = ["url" => 'index.php', "name" => get_lang('Administration')];
@@ -31,23 +26,11 @@ $coursesSessions = array_merge($coursesSessions, $allCoursesFromSessions);
 
 $courses = [];
 $courses[''] = '--';
-$sql = "SELECT code,visual_code,title FROM $course_table WHERE deleted_at IS NULL ORDER BY visual_code";
-
-if (api_is_multiple_url_enabled()) {
-    $tbl_course_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-    $access_url_id = api_get_current_access_url_id();
-    if (-1 != $access_url_id) {
-        $sql = "SELECT code,visual_code,title
-            FROM $course_table as c
-            INNER JOIN $tbl_course_rel_access_url as course_rel_url
-            ON (c.id = course_rel_url.c_id)
-            WHERE access_url_id = $access_url_id
-            ORDER BY visual_code";
-    }
-}
-$result = Database::query($sql);
-while ($course = Database::fetch_object($result)) {
-    $courses[$course->code] = $course->visual_code.' - '.$course->title;
+$accessUrlIdForCourses = api_is_multiple_url_enabled() && -1 != api_get_current_access_url_id()
+    ? (int) api_get_current_access_url_id()
+    : null;
+foreach (AdminPageQueryHelper::getCoursePickerList(Database::getManager(), $accessUrlIdForCourses) as $course) {
+    $courses[$course['code']] = $course['visual_code'].' - '.$course['title'];
 }
 $form = new FormValidator('export_users');
 $form->addElement('header', $tool_name);
@@ -89,42 +72,17 @@ if ($form->validate()) {
         $sessionInfo = api_get_session_info($sessionId);
     }
 
-    $sql = "SELECT
-                u.id 	AS UserId,
-                u.email 		AS Email,
-                ".(('none' != api_get_configuration_value('password_encryption')) ? " " : "u.password AS Password, ")."
-                u.status		AS Status,
-                u.official_code	AS OfficialCode,
-                u.created_at AS RegistrationDate";
+    $exportScope = [];
+    $exportAccessUrlId = null;
     if (strlen($course_code) > 0) {
-        $sql .= " FROM $user_table u, $course_user_table cu
-                    WHERE
-                        u.id = cu.user_id AND
-                        cu.c_id = $courseId AND
-                        cu.relation_type<>".COURSE_RELATION_TYPE_RRHH."
-                    ORDER BY lastname,firstname";
+        $exportScope = ['course' => (int) $courseId];
         $filename = 'export_users_'.$course_code.'_'.api_get_local_time();
     } elseif (strlen($courseSessionCode) > 0) {
-        $sql .= " FROM $user_table u, $session_course_user_table scu
-                    WHERE
-                        u.id = scu.user_id AND
-                        scu.c_id = $courseSessionId AND
-                        scu.session_id = $sessionId
-                    ORDER BY lastname,firstname";
+        $exportScope = ['session' => (int) $sessionId, 'course' => (int) $courseSessionId];
         $filename = 'export_users_'.$courseSessionCode.'_'.$sessionInfo['name'].'_'.api_get_local_time();
     } else {
-        if (api_is_multiple_url_enabled()) {
-            $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $access_url_id = api_get_current_access_url_id();
-            if (-1 != $access_url_id) {
-                $sql .= " FROM $user_table u
-                          INNER JOIN $tbl_user_rel_access_url as user_rel_url
-                          ON (u.id = user_rel_url.user_id)
-                          WHERE access_url_id = $access_url_id
-                          ORDER BY lastname,firstname";
-            }
-        } else {
-            $sql .= " FROM $user_table u ORDER BY lastname,firstname";
+        if (api_is_multiple_url_enabled() && -1 != api_get_current_access_url_id()) {
+            $exportAccessUrlId = (int) api_get_current_access_url_id();
         }
         $filename = 'export_users_'.api_get_local_time();
     }
@@ -168,8 +126,14 @@ if ($form->validate()) {
         }
     }
 
-    $res = Database::query($sql);
-    while ($user = Database::fetch_assoc($res)) {
+    $exportRows = AdminPageQueryHelper::getUsersForExport(
+        Database::getManager(),
+        $exportScope,
+        'none' == api_get_configuration_value('password_encryption'),
+        false,
+        $exportAccessUrlId
+    );
+    foreach ($exportRows as $user) {
         $userEntity = api_get_user_entity($user['UserId']);
         // Read through Doctrine so encrypted phone values never appear in exports.
         $user['PhoneNumber'] = $userEntity->getPhone();

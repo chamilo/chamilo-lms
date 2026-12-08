@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 
 require_once __DIR__.'/../inc/global.inc.php';
 $this_section = SECTION_COURSES;
@@ -20,13 +21,6 @@ $export['course_code'] = isset($_REQUEST['course_code']) ? $_REQUEST['course_cod
 $export['course_session'] = isset($_REQUEST['course_session']) ? $_REQUEST['course_session'] : null;
 $export['addcsvheader'] = isset($_REQUEST['addcsvheader']) ? $_REQUEST['addcsvheader'] : null;
 $export['session'] = isset($_REQUEST['session']) ? $_REQUEST['session'] : null;
-
-// Database table definitions
-$course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-$userTable = Database::get_main_table(TABLE_MAIN_USER);
-$course_user_table = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-$session_course_user_table = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-$session_user_table = Database::get_main_table(TABLE_MAIN_SESSION_USER);
 
 $fileType = $export['file_type'];
 $course_code = Database::escape_string($export['course_code']);
@@ -52,78 +46,23 @@ if (is_array($courseSessionValue) && isset($courseSessionValue[1])) {
     $sessionInfo = api_get_session_info($sessionId);
 }
 
-$extraUrlJoin = '';
-$extraUrlCondition = '';
 $accessUrl = $accessUrlUtil->getCurrent();
-if ($accessUrlUtil->isMultiple()) {
-    $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-    $access_url_id = $accessUrl->getId();
-    if (-1 != $access_url_id) {
-        $extraUrlJoin .= " INNER JOIN $tbl_user_rel_access_url as user_rel_url
-				           ON (u.id = user_rel_url.user_id) ";
-        $extraUrlCondition = " AND access_url_id = $access_url_id";
-    }
+$exportAccessUrlId = null;
+if ($accessUrlUtil->isMultiple() && -1 != $accessUrl->getId()) {
+    $exportAccessUrlId = (int) $accessUrl->getId();
 }
 
-$sql = "SELECT
-            u.id 	AS UserId,
-            u.lastname 	AS LastName,
-            u.firstname 	AS FirstName,
-            u.email 		AS Email,
-            u.username	AS UserName,
-            ".(('none' !== $encryption) ? " " : "u.password AS Password, ")."
-            u.status		AS Status,
-            u.official_code	AS OfficialCode,
-            u.created_at AS RegistrationDate";
 if (strlen($course_code) > 0) {
-    $sql .= "   FROM $userTable u
-                INNER JOIN $course_user_table cu
-                ON (u.id = cu.user_id)
-                $extraUrlJoin
-					WHERE
-					    u.active <> ".USER_SOFT_DELETED." AND
-						cu.c_id = $courseId AND
-						cu.relation_type<>".COURSE_RELATION_TYPE_RRHH."
-                    $extraUrlCondition
-					ORDER BY lastname,firstname";
+    $exportScope = ['course' => (int) $courseId];
     $filename = 'export_users_'.$course_code.'_'.api_get_local_time();
 } elseif (strlen($courseSessionCode) > 0) {
-    $sql .= "   FROM $userTable u
-                INNER JOIN $session_course_user_table scu
-                ON (u.id = scu.user_id)
-                $extraUrlJoin
-					WHERE
-					    u.active <> ".USER_SOFT_DELETED." AND
-						scu.c_id = $courseSessionId AND
-						scu.session_id = $sessionId
-                    $extraUrlCondition
-					ORDER BY lastname,firstname";
+    $exportScope = ['session' => (int) $sessionId, 'course' => (int) $courseSessionId];
     $filename = 'export_users_'.$courseSessionCode.'_'.$sessionInfo['name'].'_'.api_get_local_time();
 } elseif ($sessionId > 0) {
-    $sql .= "   FROM $userTable u
-                INNER JOIN $session_user_table su
-                ON (u.id = su.user_id)
-                $extraUrlJoin
-					WHERE
-					    u.active <> ".USER_SOFT_DELETED." AND
-						su.session_id = $sessionId
-                    $extraUrlCondition
-					ORDER BY lastname,firstname";
+    $exportScope = ['session' => (int) $sessionId];
     $filename = 'export_users_'.$sessionInfo['name'].'_'.api_get_local_time();
 } else {
-    if ($accessUrlUtil->isMultiple()) {
-        $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $access_url_id = $accessUrl->getId();
-        if (-1 != $access_url_id) {
-            $sql .= " FROM $userTable u
-					INNER JOIN $tbl_user_rel_access_url as user_rel_url
-                    ON (u.id = user_rel_url.user_id)
-				WHERE u.active <> ".USER_SOFT_DELETED." AND access_url_id = $access_url_id
-				ORDER BY lastname,firstname";
-        }
-    } else {
-        $sql .= " FROM $userTable u WHERE u.active <> ".USER_SOFT_DELETED." ORDER BY lastname,firstname";
-    }
+    $exportScope = [];
     $filename = 'export_users_'.api_get_local_time();
 }
 $data = [];
@@ -163,8 +102,14 @@ if ('1' == $export['addcsvheader'] && 'csv' === $export['file_type']) {
     }
 }
 
-$res = Database::query($sql);
-while ($user = Database::fetch_assoc($res)) {
+$exportRows = AdminPageQueryHelper::getUsersForExport(
+    Database::getManager(),
+    $exportScope,
+    'none' === $encryption,
+    true,
+    $exportAccessUrlId
+);
+foreach ($exportRows as $user) {
     $userEntity = api_get_user_entity($user['UserId']);
     // Read through Doctrine so encrypted phone values never appear in exports.
     $user['Phone'] = $userEntity->getPhone();

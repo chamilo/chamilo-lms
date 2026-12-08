@@ -12,6 +12,7 @@
  */
 
 use Chamilo\CoreBundle\Enums\ObjectIcon;
+use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
@@ -26,7 +27,6 @@ $courses = [];
 $users = [];
 
 $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-$tbl_user = Database::get_main_table(TABLE_MAIN_USER);
 
 /* Header */
 $tool_name = get_lang('Add users to course');
@@ -182,15 +182,11 @@ if (isset($_POST['form_sent']) && $_POST['form_sent']) {
 
 /* Display GUI */
 if (empty($first_letter_user)) {
-    $sql = "SELECT count(*) as nb_users FROM $tbl_user";
-    $result = Database::query($sql);
-    $num_row = Database::fetch_array($result);
-    if ($num_row['nb_users'] > 1000) {
+    if (AdminPageQueryHelper::countUsers(Database::getManager()) > 1000) {
         //if there are too much users to gracefully handle with the HTML select list,
         // assign a default filter on users names
         $first_letter_user = 'A';
     }
-    unset($result);
 }
 
 //Filter by Extra Fields: the users must satisfy all the selected fields

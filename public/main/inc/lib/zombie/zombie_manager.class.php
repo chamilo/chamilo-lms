@@ -2,6 +2,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 
 /**
  * ZombieQuery.
@@ -66,84 +67,28 @@ class ZombieManager
         $direction = strtoupper((string) $direction);
         $direction = ('ASC' === $direction) ? 'ASC' : 'DESC';
 
-        // Normalize ceiling to a datetime string
+        // Normalize ceiling to a timestamp
         $ceilingTs = is_numeric($ceiling) ? (int) $ceiling : strtotime((string) $ceiling);
         if (false === $ceilingTs || $ceilingTs <= 0) {
             // If parsing fails, use "last year" as a safe default.
             $ceilingTs = (int) self::last_year();
         }
-        $ceilingDate = date('Y-m-d H:i:s', $ceilingTs);
-
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $login_table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
 
         $accessUrlUtil = Container::getAccessUrlUtil();
         $accessUrl = $accessUrlUtil->getCurrent();
 
-        $sql = 'SELECT
-                user.id,
-                user.official_code,
-                user.firstname,
-                user.lastname,
-                user.username,
-                user.email,
-                user.status,
-                user.created_at,
-                user.active,
-                access.login_date';
+        $items = AdminPageQueryHelper::getUsersLastLoggedBefore(
+            Database::getManager(),
+            (new DateTime())->setTimestamp($ceilingTs),
+            (bool) $active_only,
+            $accessUrlUtil->isMultiple() ? (int) $accessUrl->getId() : null,
+            $column,
+            $direction,
+            null !== $from ? (int) $from : null,
+            null !== $count ? (int) $count : null
+        );
 
-        if ($accessUrlUtil->isMultiple()) {
-            $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $current_url_id = (int) $accessUrl->getId();
-
-            $sql .= " FROM $user_table as user, $login_table as access, $access_url_rel_user_table as url
-                  WHERE
-                    access.login_date = (SELECT MAX(a.login_date)
-                                         FROM $login_table as a
-                                         WHERE a.login_user_id = user.id
-                                         ) AND
-                    access.login_date <= '$ceilingDate' AND
-                    user.id = access.login_user_id AND
-                    url.user_id = user.id AND url.access_url_id = $current_url_id";
-        } else {
-            $sql .= " FROM $user_table as user, $login_table as access
-                  WHERE
-                    access.login_date = (SELECT MAX(a.login_date)
-                                         FROM $login_table as a
-                                         WHERE a.login_user_id = user.id
-                                         ) AND
-                    access.login_date <= '$ceilingDate' AND
-                    user.id = access.login_user_id";
-        }
-
-        if ($active_only) {
-            $sql .= ' AND user.active = 1';
-        }
-
-        // Exclude soft-deleted users.
-        $sql .= ' AND user.active <> '.USER_SOFT_DELETED;
-
-        // Order by a whitelisted column.
-        // $column is one of the allowlisted names above, so it needs no quoting.
-        $sql .= " ORDER BY $column $direction";
-
-        // Apply pagination only when both values are provided.
-        if (null !== $from && null !== $count) {
-            $from = (int) $from;
-            $count = (int) $count;
-            $sql = Database::addLimit($sql, $count, $from);
-        }
-
-        $result = Database::query($sql);
-
-        if (Database::num_rows($result) === 0) {
-            return [];
-        }
-
-        // store_result() returns an array of rows, not a single row.
-        $items = Database::store_result($result, 'ASSOC');
-        if (empty($items) || !is_array($items)) {
-            // Defensive: unexpected result format.
+        if (empty($items)) {
             return [];
         }
 

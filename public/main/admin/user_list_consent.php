@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
+use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use ChamiloSession as Session;
 
 /**
@@ -26,59 +27,19 @@ Session::write('data_privacy_extra_fields', $extraFields);
 $userInfo = api_get_user_info();
 
 /**
- * Prepares the shared SQL query for the user table.
- * See get_user_data() and get_number_of_users().
+ * Builds the search criteria shared by get_user_data() and get_number_of_users(), from the request and the role of
+ * the current user. See AdminPageQueryHelper::getDataPrivacyRequests() for the keys.
  *
- * @param bool $getCount Whether to count, or get data
- *
- * @return string SQL query
+ * @return array<string, mixed>
  */
-function prepare_user_sql_query($getCount)
+function prepare_user_criteria(): array
 {
-    $sql = '';
-    $user_table = Database::get_main_table(TABLE_MAIN_USER);
-
-    if ($getCount) {
-        $sql .= "SELECT COUNT(u.id) AS total_number_of_items FROM $user_table u";
-    } else {
-        $sql .= 'SELECT u.id AS col0, u.official_code AS col2, ';
-        if (api_is_western_name_order()) {
-            $sql .= 'u.firstname AS col3, u.lastname AS col4, ';
-        } else {
-            $sql .= 'u.lastname AS col3, u.firstname AS col4, ';
-        }
-
-        $sql .= " u.username AS col5,
-                    u.email AS col6,
-                    u.status AS col7,
-                    u.active AS col8,
-                    u.id AS col9,
-                    u.created_at AS col10,
-                    u.expiration_date AS exp,
-                    u.password,
-                    v.field_id AS col11,
-                    v.updated_at AS col12
-                FROM $user_table u";
-    }
+    $criteria = [];
 
     // adding the filter to see the user's only of the current access_url
     if ((api_is_platform_admin() || api_is_session_admin()) && api_get_multiple_access_url()) {
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $sql .= " INNER JOIN $access_url_rel_user_table url_rel_user
-                  ON (u.id=url_rel_user.user_id)";
+        $criteria['access_url_id'] = (int) api_get_current_access_url_id();
     }
-
-    $extraFields = Session::read('data_privacy_extra_fields');
-    $extraFieldId = $extraFields['delete_legal'];
-    $extraFieldIdDeleteAccount = $extraFields['delete_account_extra_field'];
-
-    $extraFieldValue = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-    $sql .= " INNER JOIN $extraFieldValue v
-              ON (
-                    u.id = v.item_id AND
-                    (field_id = $extraFieldId OR field_id = $extraFieldIdDeleteAccount) AND
-                    v.field_value = 1
-              ) ";
 
     $keywordList = [
         'keyword_firstname',
@@ -107,71 +68,39 @@ function prepare_user_sql_query($getCount)
     }
 
     if (isset($_GET['keyword']) && !empty($_GET['keyword'])) {
-        $keywordFiltered = Database::escape_string("%".$_GET['keyword']."%");
-        $sql .= " WHERE (
-                    u.firstname LIKE '$keywordFiltered' OR
-                    u.lastname LIKE '$keywordFiltered' OR
-                    concat(u.firstname, ' ', u.lastname) LIKE '$keywordFiltered' OR
-                    concat(u.lastname,' ',u.firstname) LIKE '$keywordFiltered' OR
-                    u.username LIKE '$keywordFiltered' OR
-                    u.official_code LIKE '$keywordFiltered' OR
-                    u.email LIKE '$keywordFiltered'
-                )
-        ";
-    } elseif (isset($keywordListValues) && !empty($keywordListValues)) {
-        $keyword_admin = '';
-
-        if (isset($keywordListValues['keyword_status']) &&
-            PLATFORM_ADMIN == $keywordListValues['keyword_status']
-        ) {
-            $keyword_admin = " AND (u.roles LIKE '%ROLE_ADMIN%' OR u.roles LIKE '%ROLE_GLOBAL_ADMIN%') ";
-            $keywordListValues['keyword_status'] = '%';
+        $criteria['keyword'] = (string) $_GET['keyword'];
+    } elseif (!empty($keywordListValues)) {
+        $criteria['advanced'] = true;
+        $criteria['firstname'] = (string) $keywordListValues['keyword_firstname'];
+        $criteria['lastname'] = (string) $keywordListValues['keyword_lastname'];
+        $criteria['username'] = (string) $keywordListValues['keyword_username'];
+        $criteria['email'] = (string) $keywordListValues['keyword_email'];
+        $criteria['status'] = (string) $keywordListValues['keyword_status'];
+        $criteria['officialcode'] = (string) $keywordListValues['keyword_officialcode'];
+        if (PLATFORM_ADMIN == $keywordListValues['keyword_status']) {
+            $criteria['admin'] = true;
+            $criteria['status'] = '%';
         }
-
-        $keyword_extra_value = '';
-
-        $sql .= " WHERE (
-                u.firstname LIKE '".Database::escape_string("%".$keywordListValues['keyword_firstname']."%")."' AND
-                u.lastname LIKE '".Database::escape_string("%".$keywordListValues['keyword_lastname']."%")."' AND
-                u.username LIKE '".Database::escape_string("%".$keywordListValues['keyword_username']."%")."' AND
-                u.email LIKE '".Database::escape_string("%".$keywordListValues['keyword_email']."%")."' AND
-                u.status LIKE '".Database::escape_string($keywordListValues['keyword_status'])."' ";
-        if (!empty($keywordListValues['keyword_officialcode'])) {
-            $sql .= " AND u.official_code LIKE '".Database::escape_string("%".$keywordListValues['keyword_officialcode']."%")."' ";
-        }
-
-        $sql .= "
-            $keyword_admin
-            $keyword_extra_value
-        ";
-
-        if (isset($keywordListValues['keyword_active']) &&
-            !isset($keywordListValues['keyword_inactive'])
-        ) {
-            $sql .= " AND u.active = 1";
-        } elseif (isset($keywordListValues['keyword_inactive']) &&
-            !isset($keywordListValues['keyword_active'])
-        ) {
-            $sql .= " AND u.active = 0";
-        }
-        $sql .= " ) ";
+        $criteria['active'] = isset($keywordListValues['keyword_active']);
+        $criteria['inactive'] = isset($keywordListValues['keyword_inactive']);
     }
 
     $preventSessionAdminsToManageAllUsers = api_get_setting('prevent_session_admins_to_manage_all_users');
     if (api_is_session_admin() && 'true' === $preventSessionAdminsToManageAllUsers) {
-        $sql .= " AND u.creator_id = ".api_get_user_id();
+        $criteria['creator_id'] = (int) api_get_user_id();
     }
 
-    // adding the filter to see the user's only of the current access_url
-    if ((api_is_platform_admin() || api_is_session_admin()) &&
-        api_get_multiple_access_url()
-    ) {
-        $sql .= " AND url_rel_user.access_url_id = ".api_get_current_access_url_id();
-    }
+    return $criteria;
+}
 
-    $sql .= !str_contains($sql, 'WHERE') ? ' WHERE u.active <> '.USER_SOFT_DELETED : ' AND u.active <> '.USER_SOFT_DELETED;
+/**
+ * @return array{0: int, 1: int} the ids of the "delete legal agreement" and "delete account" extra fields
+ */
+function privacy_extra_field_ids(): array
+{
+    $extraFields = Session::read('data_privacy_extra_fields');
 
-    return $sql;
+    return [(int) $extraFields['delete_legal'], (int) $extraFields['delete_account_extra_field']];
 }
 
 /**
@@ -181,11 +110,11 @@ function prepare_user_sql_query($getCount)
  */
 function get_number_of_users()
 {
-    $sql = prepare_user_sql_query(true);
-    $res = Database::query($sql);
-    $obj = Database::fetch_object($res);
-
-    return $obj->total_number_of_items;
+    return AdminPageQueryHelper::countDataPrivacyRequests(
+        Database::getManager(),
+        prepare_user_criteria(),
+        privacy_extra_field_ids()
+    );
 }
 
 /**
@@ -202,21 +131,20 @@ function get_number_of_users()
  */
 function get_user_data($from, $number_of_items, $column, $direction)
 {
-    $sql = prepare_user_sql_query(false);
-    if (!in_array($direction, ['ASC', 'DESC'])) {
-        $direction = 'ASC';
-    }
-    $column = (int) $column;
-    $from = (int) $from;
-    $number_of_items = (int) $number_of_items;
-    $sql .= " ORDER BY col$column $direction ";
-    $sql = Database::addLimit($sql, $number_of_items, $from);
-
-    $res = Database::query($sql);
+    $rows = AdminPageQueryHelper::getDataPrivacyRequests(
+        Database::getManager(),
+        prepare_user_criteria(),
+        privacy_extra_field_ids(),
+        api_is_western_name_order(),
+        (int) $column,
+        'DESC' === $direction ? 'DESC' : 'ASC',
+        (int) $from,
+        (int) $number_of_items
+    );
 
     $users = [];
     $t = time();
-    while ($user = Database::fetch_row($res)) {
+    foreach ($rows as $user) {
         $userPicture = UserManager::getUserPicture(
             $user[0],
             USER_IMAGE_SIZE_SMALL

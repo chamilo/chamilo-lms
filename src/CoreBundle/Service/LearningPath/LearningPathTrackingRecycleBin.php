@@ -371,15 +371,18 @@ final readonly class LearningPathTrackingRecycleBin
 
     private function assertDependencies(Connection $connection): void
     {
-        foreach ($connection->fetchAllAssociative(
-            'SELECT TABLE_NAME, REFERENCED_TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE '
-            ."WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IN ('c_lp_view', 'c_lp_item_view')",
-        ) as $row) {
-            if ('c_lp_view' === $row['REFERENCED_TABLE_NAME'] && 'c_lp_item_view' === $row['TABLE_NAME']) {
-                continue;
-            }
+        foreach ($connection->createSchemaManager()->introspectSchema()->getTables() as $table) {
+            foreach ($table->getForeignKeys() as $foreignKey) {
+                $referenced = strtolower($foreignKey->getForeignTableName());
+                if (!\in_array($referenced, ['c_lp_view', 'c_lp_item_view'], true)) {
+                    continue;
+                }
+                if ('c_lp_view' === $referenced && 'c_lp_item_view' === $table->getName()) {
+                    continue;
+                }
 
-            throw new RuntimeException('An unhandled learning path tracking dependency prevents safe recycling: '.$row['TABLE_NAME']);
+                throw new RuntimeException('An unhandled learning path tracking dependency prevents safe recycling: '.$table->getName());
+            }
         }
     }
 

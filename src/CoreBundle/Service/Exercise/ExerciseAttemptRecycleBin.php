@@ -230,13 +230,15 @@ final readonly class ExerciseAttemptRecycleBin
      */
     private function getTableColumns(Connection $connection): array
     {
+        $schemaManager = $connection->createSchemaManager();
         $columns = [];
-        foreach ($connection->fetchAllAssociative(
-            'SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('
-            .implode(',', array_fill(0, \count(self::TABLES), '?')).')',
-            array_keys(self::TABLES),
-        ) as $record) {
-            $columns[$record['TABLE_NAME']][] = $record['COLUMN_NAME'];
+        foreach (array_keys(self::TABLES) as $table) {
+            if (!$schemaManager->tablesExist([$table])) {
+                continue;
+            }
+            foreach ($schemaManager->listTableColumns($table) as $column) {
+                $columns[$table][] = $column->getName();
+            }
         }
         foreach (self::TABLES as $table => [$column]) {
             if (isset($columns[$table]) && !\in_array($column, $columns[$table], true)) {
@@ -255,11 +257,11 @@ final readonly class ExerciseAttemptRecycleBin
     private function assertSupportedCascadeDependencies(Connection $connection): void
     {
         $supported = array_keys(self::TABLES);
-        foreach ($connection->fetchAllAssociative(
-            "SELECT TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IN ('track_e_exercises', 'track_e_attempt')",
-        ) as $row) {
-            if (!\in_array($row['TABLE_NAME'], $supported, true)) {
-                throw new RuntimeException('An unhandled dependent table prevents safe recycling: '.$row['TABLE_NAME']);
+        foreach ($connection->createSchemaManager()->introspectSchema()->getTables() as $table) {
+            foreach ($table->getForeignKeys() as $foreignKey) {
+                if (\in_array(strtolower($foreignKey->getForeignTableName()), ['track_e_exercises', 'track_e_attempt'], true) && !\in_array($table->getName(), $supported, true)) {
+                    throw new RuntimeException('An unhandled dependent table prevents safe recycling: '.$table->getName());
+                }
             }
         }
     }

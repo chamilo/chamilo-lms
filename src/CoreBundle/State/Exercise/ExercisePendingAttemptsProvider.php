@@ -695,12 +695,17 @@ SQL;
      */
     private function tableHasColumn(string $table, string $column): bool
     {
-        $rows = $this->connection
-            ->executeQuery(\sprintf('SHOW COLUMNS FROM %s LIKE :column', $table), ['column' => $column])
-            ->fetchAllAssociative()
-        ;
+        $schemaManager = $this->connection->createSchemaManager();
+        if (!$schemaManager->tablesExist([$table])) {
+            return false;
+        }
+        foreach ($schemaManager->listTableColumns($table) as $existing) {
+            if (0 === strcasecmp($existing->getName(), $column)) {
+                return true;
+            }
+        }
 
-        return [] !== $rows;
+        return false;
     }
 
     /**

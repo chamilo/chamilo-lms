@@ -103,7 +103,7 @@ final class SessionScheduledAnnouncementController extends AbstractController
         $db->transactional(function () use ($db, $sessionId, $id, $portal): void {
             $this->lockSession($sessionId, $portal->getId());
             $this->owned($sessionId, $id, $portal->getId());
-            $db->executeStatement('DELETE v FROM extra_field_values v JOIN extra_field f ON f.id = v.field_id WHERE v.item_id = ? AND f.item_type = ?', [$id, ExtraField::SCHEDULED_ANNOUNCEMENT]);
+            $db->executeStatement('DELETE FROM extra_field_values WHERE item_id = ? AND field_id IN (SELECT id FROM extra_field WHERE item_type = ?)', [$id, ExtraField::SCHEDULED_ANNOUNCEMENT]);
             $db->delete('scheduled_announcements', ['id' => $id, 'session_id' => $sessionId]);
         });
 

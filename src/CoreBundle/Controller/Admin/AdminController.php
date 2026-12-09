@@ -1220,6 +1220,7 @@ class AdminController extends BaseController
         }
 
         $conn = $em->getConnection();
+        $user = $conn->quoteIdentifier('user');
         $sql = "SELECT
                     p.c_id                       AS cid,
                     f.session_id                 AS sid,
@@ -1228,7 +1229,7 @@ class AdminController extends BaseController
                 INNER JOIN c_dropbox_file f
                         ON f.iid = p.file_id
                        AND f.c_id = p.c_id
-                INNER JOIN `user` u
+                INNER JOIN {$user} u
                         ON u.id = p.user_id
                 WHERE p.c_id IN (:cids)
         ";

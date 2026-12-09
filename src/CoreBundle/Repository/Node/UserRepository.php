@@ -189,16 +189,14 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
 
                 // Remove extra fields
                 $connection->executeStatement(
-                    'DELETE v FROM extra_field_values v
-                INNER JOIN extra_field f ON f.id = v.field_id
-                WHERE f.item_type = :userType AND v.item_id = :uid',
+                    'DELETE FROM extra_field_values
+                WHERE item_id = :uid AND field_id IN (SELECT id FROM extra_field WHERE item_type = :userType)',
                     ['userType' => ExtraField::USER_FIELD_TYPE, 'uid' => $user->getId()]
                 );
 
                 $connection->executeStatement(
-                    'DELETE r FROM extra_field_rel_tag r
-                INNER JOIN extra_field f ON f.id = r.field_id
-                WHERE f.item_type = :userType AND r.item_id = :uid',
+                    'DELETE FROM extra_field_rel_tag
+                WHERE item_id = :uid AND field_id IN (SELECT id FROM extra_field WHERE item_type = :userType)',
                     ['userType' => ExtraField::USER_FIELD_TYPE, 'uid' => $user->getId()]
                 );
 

@@ -123,4 +123,34 @@ class SessionControllerTest extends AbstractApiTest
         $this->assertStringNotContainsString('<img src="x.png" alt="t"', $content);
         $this->assertStringNotContainsString('onerror="', $content);
     }
+
+    /**
+     * The coach's profile fields can hold HTML stored by an older version, and the about page is
+     * public and unescaped: the open area must be filtered with the reader's profile and the diploma,
+     * plain text, escaped, otherwise the coach's script runs for every visitor.
+     */
+    public function testAboutFiltersTheCourseCoachProfileFields(): void
+    {
+        $session = $this->createSession('session coach profile');
+        $course = $this->createCourse('course coach profile');
+        $coach = $this->createUser('session_about_coach', '', '', 'ROLE_TEACHER');
+        $coach
+            ->setOpenarea('<p>sacoach-openarea</p><img src="x.png" alt="o" onerror="alert(1)">')
+            ->setDiplomas('sacoach-diploma <img src="x.png" alt="d" onerror="alert(2)">')
+        ;
+
+        $sessionRepo = self::getContainer()->get(SessionRepository::class);
+        $session->addCourse($course);
+        $sessionRepo->update($session);
+        $sessionRepo->addUserInCourse(Session::COURSE_COACH, $coach, $course, $session);
+        $sessionRepo->update($session);
+
+        $response = static::createClient()->request('GET', '/sessions/'.$session->getId().'/about');
+
+        $this->assertResponseStatusCodeSame(200);
+        $content = $response->getContent();
+        $this->assertStringContainsString('sacoach-openarea', $content);
+        $this->assertStringContainsString('sacoach-diploma &lt;img', $content);
+        $this->assertStringNotContainsString('onerror="', $content);
+    }
 }

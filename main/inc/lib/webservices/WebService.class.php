@@ -138,4 +138,16 @@ class WebService
             self::throwNotAllowedException();
         }
     }
+
+    /**
+     * Prevent access to this webservice if the user is not a global platform admin (admin of the URL 1).
+     *
+     * @throws Exception
+     */
+    protected static function protectGlobalAdminEndpoint()
+    {
+        if (!api_is_global_platform_admin()) {
+            self::throwNotAllowedException();
+        }
+    }
 }

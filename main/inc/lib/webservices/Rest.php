@@ -2548,6 +2548,8 @@ class Rest extends WebService
      */
     public function createCampusURL($params)
     {
+        self::protectGlobalAdminEndpoint();
+
         $urlCampus = Security::remove_XSS($params['url']);
         $description = Security::remove_XSS($params['description']);
 
@@ -2583,6 +2585,8 @@ class Rest extends WebService
      */
     public function editCampusURL($params)
     {
+        self::protectGlobalAdminEndpoint();
+
         $urlCampus = Security::remove_XSS($params['url']);
         $description = Security::remove_XSS($params['description']);
 
@@ -2616,6 +2620,8 @@ class Rest extends WebService
      */
     public function deleteCampusURL($params)
     {
+        self::protectGlobalAdminEndpoint();
+
         $url_id = isset($params['id']) ? intval($params['id']) : 0;
 
         $result = UrlManager::delete($url_id);

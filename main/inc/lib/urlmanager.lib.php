@@ -79,6 +79,12 @@ class UrlManager
     public static function delete($id)
     {
         $id = (int) $id;
+
+        // The main URL (id 1) can't be deleted
+        if ($id <= 1) {
+            return false;
+        }
+
         $table = Database::get_main_table(TABLE_MAIN_ACCESS_URL);
         $tableUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $tableCourse = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);

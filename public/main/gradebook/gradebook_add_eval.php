@@ -46,8 +46,8 @@ if ($form->validate()) {
 
     // Resolve Category entity
     $categoryId = isset($values['hid_category_id']) ? (int) $values['hid_category_id'] : 0;
-    // The category is posted back by the form: it must belong to the current course.
-    if (!api_is_platform_admin() && !GradebookUtils::categoryBelongsToCourse($categoryId, (int) api_get_course_int_id())) {
+    // The category is posted back by the form: it must belong to the current course and session.
+    if (!api_is_platform_admin() && !GradebookUtils::categoryBelongsToCourse($categoryId, (int) api_get_course_int_id(), (int) api_get_session_id())) {
         api_not_allowed(true);
     }
     $category = $entityManager->getRepository(GradebookCategory::class)->find($categoryId);

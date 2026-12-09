@@ -178,6 +178,23 @@ final class GradebookAccessControlTest extends KernelTestCase
         $this->assertFalse(GradebookUtils::canManageGradebookItem(null, null, (int) $owner->getId()));
     }
 
+    public function testGradebookElementsBelongToOneCourseAndSessionOnly(): void
+    {
+        $courseId = (int) $this->createCourse('gb-scope-'.uniqid())->getId();
+        $otherCourseId = (int) $this->createCourse('gb-scope-other-'.uniqid())->getId();
+        $sessionId = $this->session();
+        $this->conn->insert('gradebook_category', [
+            'c_id' => $courseId, 'session_id' => $sessionId, 'title' => 'ga_category', 'weight' => 100,
+            'visible' => 1, 'locked' => 0, 'generate_certificates' => 0, 'is_requirement' => 0,
+        ]);
+        $categoryId = (int) $this->conn->lastInsertId();
+
+        $this->assertTrue(GradebookUtils::categoryBelongsToCourse($categoryId, $courseId, $sessionId));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($categoryId, $otherCourseId, $sessionId));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($categoryId, $courseId, 0), 'not the base course');
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($categoryId, $courseId, $this->session()));
+    }
+
     public function testThePersonalGradebookChecksEveryItemItActsOn(): void
     {
         $source = (string) file_get_contents(self::GRADEBOOK_DIR.'gradebook.php');

@@ -12,11 +12,16 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * @extends Voter<'VIEW', TrackEExercise>
+ * @extends Voter<'VIEW'|'MANAGE', TrackEExercise>
  */
 class TrackEExerciseVoter extends Voter
 {
     public const VIEW = 'VIEW';
+
+    /**
+     * Acting on a learner's attempt: its course teachers and coaches, never the learner.
+     */
+    public const MANAGE = 'MANAGE';
 
     public function __construct(
         private Security $security
@@ -26,6 +31,7 @@ class TrackEExerciseVoter extends Voter
     {
         $allowed = [
             self::VIEW,
+            self::MANAGE,
         ];
 
         return $subject instanceof TrackEExercise && \in_array($attribute, $allowed, true);
@@ -50,7 +56,7 @@ class TrackEExerciseVoter extends Voter
         $course = $attempt->getCourse();
         $session = $attempt->getSession();
 
-        if ($attempt->getUser() === $user) {
+        if (self::VIEW === $attribute && $attempt->getUser() === $user) {
             return true;
         }
 

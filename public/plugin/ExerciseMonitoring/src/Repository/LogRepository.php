@@ -6,12 +6,18 @@ namespace Chamilo\PluginBundle\ExerciseMonitoring\Repository;
 
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\PluginBundle\ExerciseMonitoring\Entity\Log;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Exercise;
 
 class LogRepository extends EntityRepository
 {
+    public function findOneByImageFilename(string $imageFilename): ?Log
+    {
+        return $this->findOneBy(['imageFilename' => $imageFilename, 'removed' => false]);
+    }
+
     public function findByLevelAndExe(int $level, TrackEExercise $exe): array
     {
         return $this->findBy(

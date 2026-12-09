@@ -19,6 +19,7 @@ use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -88,6 +89,11 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
             if ($parentEntity) {
                 if (!$this->isVisibleInContext($parentEntity, $repo, $cidReqHelper)) {
                     throw new AccessDeniedHttpException('The assignment is not available in the current course, session or group.');
+                }
+
+                $endsOn = $parentEntity->getAssignment()?->getEndsOn();
+                if (null !== $endsOn && new DateTime() > $endsOn) {
+                    throw new UnprocessableEntityHttpException('The submission deadline has passed.');
                 }
 
                 if ('true' === $settingsManager->getSetting('work.allow_only_one_student_publication_per_user')) {

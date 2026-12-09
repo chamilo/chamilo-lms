@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -235,6 +236,33 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         $this->assertSame($before, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication'));
     }
 
+    /**
+     * The legacy upload pages only hide their form from learners once the end date has passed, so the
+     * submission itself must be refused for them. A teacher still sees the form and may still submit.
+     */
+    public function testProcessWorkFormRefusesALateSubmissionOfALearner(): void
+    {
+        $learner = $this->createUser('wp_late_learner', '', '', 'ROLE_STUDENT');
+        $past = gmdate('Y-m-d H:i:s', time() - 86400);
+        $future = gmdate('Y-m-d H:i:s', time() + 86400);
+
+        $this->logInLegacy($learner);
+        $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication');
+        [$result, $errors] = $this->submitToAssignmentEndingOn($past, (int) $learner->getId());
+        $this->assertNull($result);
+        $this->assertContains('End date already passed', $errors, 'a late submission is refused');
+        $this->assertSame($before + 1, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication'), 'only the assignment was added');
+
+        // The test platform refuses the file itself (disk quota): only the end date check matters here.
+        [, $errors] = $this->submitToAssignmentEndingOn($future, (int) $learner->getId());
+        $this->assertNotContains('End date already passed', $errors, 'a submission before the end date passes the check');
+
+        $admin = $this->getUser('admin');
+        $this->logInLegacy($admin);
+        [, $errors] = $this->submitToAssignmentEndingOn($past, (int) $admin->getId());
+        $this->assertNotContains('End date already passed', $errors, 'a teacher may still submit');
+    }
+
     public function testItemMustBeAChildOfTheFolderItIsOpenedFrom(): void
     {
         $folder = $this->publishedWork(1);
@@ -245,6 +273,43 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         $this->assertFalse(workItemIsInFolder($child, $other));
         $this->assertFalse(workItemIsInFolder($folder, $folder));
         $this->assertFalse(workItemIsInFolder(0, $folder));
+    }
+
+    private function logInLegacy(User $user): void
+    {
+        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+        ChamiloSession::write('_user', ['id' => $user->getId()]);
+        ChamiloSession::write('_real_cid', 1);
+    }
+
+    /**
+     * @return array{mixed, array<int, string>} the result of processWorkForm() and the error messages it flashed
+     */
+    private function submitToAssignmentEndingOn(string $endsOn, int $userId): array
+    {
+        $folder = $this->publishedWork(1);
+        $this->conn->update('c_student_publication', ['filetype' => 'folder'], ['iid' => $folder]);
+        $this->conn->insert('c_student_publication_assignment', [
+            'publication_id' => $folder,
+            'ends_on' => $endsOn,
+            'add_to_calendar' => 0,
+            'enable_qualification' => 0,
+        ]);
+        Container::getEntityManager()->clear();
+        Container::getRequest()->files->set('file', $this->getUploadedFile());
+        Container::getSession()->getFlashBag()->clear();
+
+        $result = processWorkForm(
+            ['iid' => $folder],
+            ['title' => 'wp_upload', 'description' => 'wp', 'contains_file' => 1],
+            ['real_id' => 1],
+            0,
+            0,
+            $userId,
+            $this->getUploadedFileArray()
+        );
+
+        return [$result, Container::getSession()->getFlashBag()->get('danger')];
     }
 
     private function comment(int $workId, int $userId): int

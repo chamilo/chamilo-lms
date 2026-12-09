@@ -25,6 +25,21 @@ $action = isset($_GET['a']) ? $_GET['a'] : null;
 
 $em = Database::getManager();
 
+$adminActions = [
+    'verifyPaypal',
+    'saleInfo',
+    'stats',
+    'processPayout',
+    'proceedPayout',
+    'cancelPayout',
+    'service_sale_confirm',
+    'service_sale_cancel',
+];
+
+if (in_array((string) $action, $adminActions, true) && !api_is_platform_admin()) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'verifyPaypal':
         if (api_is_anonymous()) {
@@ -275,7 +290,7 @@ switch ($action) {
             break;
         }
         $sale = $plugin->getSale($saleId);
-        if (!$sale) {
+        if (!$sale || (int) $sale['user_id'] !== api_get_user_id()) {
             break;
         }
 
@@ -364,7 +379,7 @@ switch ($action) {
 
         $serviceSale = $plugin->getServiceSale($serviceSaleId);
 
-        if (!$serviceSale) {
+        if (!$serviceSale || (int) $serviceSale['buyer']['id'] !== api_get_user_id()) {
             break;
         }
 
@@ -447,7 +462,7 @@ switch ($action) {
         $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
         $serviceSale = $plugin->getServiceSale($id);
         $isAdmin = api_is_platform_admin();
-        if (!$serviceSale) {
+        if (!$serviceSale || (!$isAdmin && (int) $serviceSale['buyer']['id'] !== api_get_user_id())) {
             break;
         }
 

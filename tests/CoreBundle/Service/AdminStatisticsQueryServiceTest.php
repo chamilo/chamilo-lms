@@ -106,6 +106,35 @@ final class AdminStatisticsQueryServiceTest extends KernelTestCase
         $this->assertSame(30, $report['filters']['dateDiff']);
     }
 
+    public function testCourseLastVisitThresholdCountsWholeCalendarDaysOfTheUtcDate(): void
+    {
+        $this->conn()->executeStatement('DELETE FROM track_e_lastaccess');
+        $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+        // Exactly 10 days: included from the very start to the very end of that day, 9 days is not yet old enough.
+        $this->lastAccess(1, $today->modify('-10 days')->format('Y-m-d').' 23:59:59');
+        $this->lastAccess(2, $today->modify('-9 days')->format('Y-m-d').' 00:00:00');
+        $this->assertSame([1], array_column($this->report('courselastvisit', ['dateDiff' => 10])['table']['items'], 'courseId'));
+        $this->assertSame([1, 2], array_column($this->report('courselastvisit', ['dateDiff' => 9])['table']['items'], 'courseId'));
+
+        $this->conn()->executeStatement('DELETE FROM track_e_lastaccess');
+        $this->lastAccess(1, $today->modify('-10 days')->format('Y-m-d').' 00:00:00');
+        $this->assertSame([1], array_column($this->report('courselastvisit', ['dateDiff' => 10])['table']['items'], 'courseId'));
+        $this->assertSame([], $this->report('courselastvisit', ['dateDiff' => 11])['table']['items']);
+    }
+
+    public function testCourseLastVisitWithSeveralAccessRowsUsesTheLatestOnePerCourse(): void
+    {
+        $this->conn()->executeStatement('DELETE FROM track_e_lastaccess');
+        $this->lastAccess(1, '2001-01-01 10:00:00');
+        $this->lastAccess(1, '2003-05-05 10:00:00');
+        $this->lastAccess(1, '2002-02-02 10:00:00');
+        $this->lastAccess(2, '2001-01-01 10:00:00');
+        $this->lastAccess(2, '2099-01-01 10:00:00'); // visited recently: the course is not listed
+        $report = $this->report('courselastvisit', ['dateDiff' => 30]);
+        $this->assertSame([1], array_column($report['table']['items'], 'courseId'));
+        $this->assertSame('2003-05-05 10:00:00', $report['table']['items'][0]['lastAccess']);
+    }
+
     public function testCourseLastVisitSortsAndPaginates(): void
     {
         $this->conn()->executeStatement('DELETE FROM track_e_lastaccess');

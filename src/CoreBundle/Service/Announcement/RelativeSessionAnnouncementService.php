@@ -97,7 +97,7 @@ final readonly class RelativeSessionAnnouncementService
             $connection = $this->connection();
             // Only current learners of the schedule's own portal, not users of other portals or coaches.
             $sql = <<<'SQL'
-                SELECT r.id AS rule_id, sr.id AS subscription_id
+                SELECT r.id AS rule_id, sr.id AS subscription_id, sr.registered_at, r.delay_days, r.created_at
                 FROM relative_scheduled_announcement r
                 JOIN scheduled_announcements a ON a.id = r.announcement_id AND a.date IS NULL
                 JOIN session s ON s.id = a.session_id AND s.duration > 0
@@ -107,7 +107,7 @@ final readonly class RelativeSessionAnnouncementService
                 JOIN access_url_rel_user pu ON pu.user_id = u.id AND pu.access_url_id = r.access_url_id
                 LEFT JOIN relative_scheduled_announcement_delivery d ON d.announcement_id = r.id AND d.subscription_id = sr.id
                 WHERE r.access_url_id = :portal AND d.id IS NULL
-                  AND DATE_ADD(sr.registered_at, INTERVAL r.delay_days DAY) BETWEEN r.created_at AND :now
+                  AND r.delay_days >= 0 AND sr.registered_at IS NOT NULL AND sr.registered_at <= :now
                 SQL;
             $params = ['student' => Session::STUDENT, 'portal' => $portalId, 'now' => $now->format('Y-m-d H:i:s')];
             if (null !== $sessionId) {
@@ -118,6 +118,11 @@ final readonly class RelativeSessionAnnouncementService
             foreach ($connection->fetchAllAssociative($sql, $params) as $candidate) {
                 $ruleId = (int) $candidate['rule_id'];
                 $subscriptionId = (int) $candidate['subscription_id'];
+                // The due date (registration + delay) is compared in PHP: date arithmetic on columns is not portable SQL.
+                $utc = new DateTimeZone('UTC');
+                if (!self::isDue(new DateTimeImmutable($candidate['registered_at'], $utc), (int) $candidate['delay_days'], new DateTimeImmutable($candidate['created_at'], $utc), $now)) {
+                    continue;
+                }
                 $subscription = $this->entityManager->find(SessionRelUser::class, $subscriptionId);
                 if (!$subscription instanceof SessionRelUser || !$this->canReceive($subscription, $now)) {
                     continue;

@@ -44832,3 +44832,30 @@ msgstr "%s conference"
 
 msgid "%s conferences"
 msgstr "%s conferences"
+
+msgid "Database system"
+msgstr "Database system"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (beta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (beta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+
+msgid "Database file"
+msgstr "Database file"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+
+msgid "ex. 5432"
+msgstr "ex. 5432"

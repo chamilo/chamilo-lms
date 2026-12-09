@@ -192,7 +192,15 @@ Feature: Special case 2 — teacher tools
     # scenario created (parkur01's own subscription to it, and the meeting-
     # poll survey inside it, go with it). Back to admin, the invited learner was logged in.
     Given I am a platform administrator
-    Then I delete the just-created course
+    # Signing in as parkur01 with the terms on recorded her acceptance of the legal agreement. Put it back to
+    # "not accepted", which is what specialCase2TutorWorkflow starts from when its tutor sends the agreement.
+    And I resolve the user id for "parkur01"
+    When I am on "/main/my_space/myStudents.php?student=USER_ID&course=" with the resolved user id
+    And I wait for the page to be loaded
+    And I click the "form[action$='/delete'] button" element
+    And I wait for the page to be loaded
+    Then I should not see an error
+    And I delete the just-created course
 
   Scenario: Admin posts a message to the social network wall
     # SocialWallPostForm.vue: "content-editor" (the Behat source's own

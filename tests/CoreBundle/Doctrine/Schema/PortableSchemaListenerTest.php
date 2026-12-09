@@ -12,6 +12,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory;
 use Doctrine\DBAL\Schema\PostgreSQLSchemaManager;
 use Doctrine\DBAL\Schema\SchemaManagerFactory;
 use Doctrine\ORM\EntityManager;
@@ -19,6 +20,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\ORM\Tools\ToolEvents;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bridge\Doctrine\SchemaListener\PdoSessionHandlerSchemaListener;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -150,11 +152,23 @@ final class PortableSchemaListenerTest extends KernelTestCase
         self::assertContains(PortableSchemaListener::class, $classes);
     }
 
+    /**
+     * The MySQL schema comes from the application's entity manager WITHOUT the session handler schema listener:
+     * its check creates (and drops) a real table through the connection. That DDL commits implicitly and ends the
+     * test transaction of DAMA, so every later test of the run fails with "SAVEPOINT DAMA_TEST does not exist".
+     */
     private function mysqlEntityManager(): EntityManagerInterface
     {
         self::bootKernel();
         $em = self::getContainer()->get('doctrine.orm.entity_manager');
         self::assertInstanceOf(MySQLPlatform::class, $em->getConnection()->getDatabasePlatform());
+
+        $events = $em->getEventManager();
+        foreach ($events->getListeners(ToolEvents::postGenerateSchema) as $listener) {
+            if ($listener instanceof PdoSessionHandlerSchemaListener) {
+                $events->removeEventListener(ToolEvents::postGenerateSchema, $listener);
+            }
+        }
 
         return $em;
     }
@@ -173,7 +187,7 @@ final class PortableSchemaListenerTest extends KernelTestCase
         $configuration = clone $source->getConnection()->getConfiguration();
         // No test-transaction or logging middleware: this connection is never opened.
         $configuration->setMiddlewares([]);
-        $configuration->setSchemaManagerFactory(new class implements SchemaManagerFactory {
+        $configuration->setSchemaManagerFactory('pdo_pgsql' === $driver ? new class implements SchemaManagerFactory {
             public function createSchemaManager(Connection $connection): AbstractSchemaManager
             {
                 return new class($connection, $connection->getDatabasePlatform()) extends PostgreSQLSchemaManager {
@@ -188,14 +202,15 @@ final class PortableSchemaListenerTest extends KernelTestCase
                     }
                 };
             }
-        });
+        } : new DefaultSchemaManagerFactory());
 
         $events = new EventManager();
         $events->addEventListener(ToolEvents::postGenerateSchema, new PortableSchemaListener());
 
-        $parameters = 'pdo_pgsql' === $driver
-            ? ['driver' => 'pdo_pgsql', 'host' => 'none', 'dbname' => 'none', 'serverVersion' => '16']
-            : ['driver' => 'pdo_sqlite', 'memory' => true, 'serverVersion' => '3.45'];
+        $parameters = match ($driver) {
+            'pdo_pgsql' => ['driver' => 'pdo_pgsql', 'host' => 'none', 'dbname' => 'none', 'serverVersion' => '16'],
+            default => ['driver' => 'pdo_sqlite', 'memory' => true, 'serverVersion' => '3.45'],
+        };
         $connection = DriverManager::getConnection($parameters, $configuration, $events);
 
         // The schema manager override above only matters for PostgreSQL; SQLite's own one is used there.

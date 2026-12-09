@@ -27,7 +27,7 @@ if (!$is_allowed_to_edit) {
 
 $lpId = isset($_GET['lp_id']) ? (int) $_GET['lp_id'] : 0;
 
-if (empty($lpId)) {
+if (!learnpath::lpBelongsToCurrentCourse($lpId)) {
     api_not_allowed(true);
 }
 

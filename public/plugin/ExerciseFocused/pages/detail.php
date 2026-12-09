@@ -21,7 +21,8 @@ $detailController = new DetailController(
     ExerciseFocusedPlugin::create(),
     Container::getRequest(),
     $em,
-    $logRepository
+    $logRepository,
+    Container::getAuthorizationChecker()
 );
 
 $response = $detailController();

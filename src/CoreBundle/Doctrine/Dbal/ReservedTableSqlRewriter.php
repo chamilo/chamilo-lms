@@ -80,9 +80,11 @@ final class ReservedTableSqlRewriter
                     $isTable = \in_array($previous, self::TABLE_KEYWORDS, true)
                         || (',' === $previous && 'FROM' === $clause)
                         || '.' === ($sql[$i] ?? '');
+                    // "FROM user user" (an alias named like the table) needs the alias quoted too.
+                    $isTable = $isTable || 'USER_TABLE' === $previous;
                     if ($isTable) {
                         $out .= '"user"';
-                        $previous = 'USER';
+                        $previous = 'USER_TABLE' === $previous ? 'USER_ALIAS' : 'USER_TABLE';
 
                         continue;
                     }

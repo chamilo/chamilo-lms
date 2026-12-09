@@ -15,11 +15,13 @@ use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use SensitiveParameter;
 
 /**
  * PostgreSQL (beta) only: quotes the reserved table name "user" in the raw SQL of the legacy code
- * (see ReservedTableSqlRewriter), as the innermost middleware so that it still sees the PostgreSQL driver. Every other driver is returned as it is, so MySQL/MariaDB and SQLite
+ * (see ReservedTableSqlRewriter) and makes the platform write boolean literals as 1/0, as the innermost middleware so that it still sees the PostgreSQL driver. Every other driver is returned as it is, so MySQL/MariaDB and SQLite
  * run exactly the SQL they were given.
  */
 #[AsMiddleware(priority: 100)]
@@ -32,6 +34,28 @@ final class PostgreSqlReservedTableMiddleware implements Middleware
         }
 
         return new class($driver) extends AbstractDriverMiddleware {
+            public function getDatabasePlatform()
+            {
+                return self::numericBooleans(parent::getDatabasePlatform());
+            }
+
+            public function createDatabasePlatformForVersion($version)
+            {
+                return self::numericBooleans(parent::createDatabasePlatformForVersion($version));
+            }
+
+            /**
+             * The boolean columns are 0/1 SMALLINTs here (PostgreSqlBooleanType): a DQL "= true" must be "= 1".
+             */
+            private static function numericBooleans(AbstractPlatform $platform): AbstractPlatform
+            {
+                if ($platform instanceof PostgreSQLPlatform) {
+                    $platform->setUseBooleanTrueFalseStrings(false);
+                }
+
+                return $platform;
+            }
+
             public function connect(#[SensitiveParameter] array $params): Connection
             {
                 return new class(parent::connect($params)) extends AbstractConnectionMiddleware {

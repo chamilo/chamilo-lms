@@ -6,12 +6,15 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
+use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\Bundle\DoctrineBundle\ConnectionFactory;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\MalformedDsnException;
 use Doctrine\DBAL\Tools\DsnParser;
+use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 
@@ -52,7 +55,30 @@ final class PlatformAwareConnectionFactory
         ?EventManager $eventManager = null,
         array $mappingTypes = []
     ): Connection {
+        if (self::isPostgreSql($params, $this->dsnParser)) {
+            // PostgreSQL (beta): booleans are 0/1 SMALLINT, as the code (DQL and raw SQL) compares them with 1 and 0.
+            Type::overrideType(Types::BOOLEAN, PostgreSqlBooleanType::class);
+        }
+
         return $this->inner->createConnection(self::adaptParameters($params, $this->dsnParser), $config, $eventManager, $mappingTypes);
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    public static function isPostgreSql(array $params, ?DsnParser $dsnParser = null): bool
+    {
+        $driver = $params['driver'] ?? null;
+        $url = $params['url'] ?? null;
+        if (\is_string($url) && '' !== $url) {
+            try {
+                $driver = ($dsnParser ?? new DsnParser(ConnectionFactory::DEFAULT_SCHEME_MAP))->parse($url)['driver'] ?? $driver;
+            } catch (MalformedDsnException) {
+                return false;
+            }
+        }
+
+        return \in_array($driver, ['pdo_pgsql', 'pgsql'], true);
     }
 
     /**

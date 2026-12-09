@@ -50,6 +50,8 @@ final class ReservedTableSqlRewriterTest extends TestCase
 
         yield 'from list after a derived table' => ['SELECT 1 FROM (SELECT 2) s, user u', 'SELECT 1 FROM (SELECT 2) s, "user" u'];
 
+        yield 'alias named like the table' => ['SELECT user.id FROM user user INNER JOIN c ON user.id = c.u', 'SELECT "user".id FROM "user" "user" INNER JOIN c ON "user".id = c.u'];
+
         yield 'subquery' => ['SELECT (SELECT COUNT(*) FROM user) AS n', 'SELECT (SELECT COUNT(*) FROM "user") AS n'];
     }
 
@@ -90,5 +92,13 @@ final class ReservedTableSqlRewriterTest extends TestCase
 
         self::assertSame($mysql, $middleware->wrap($mysql), 'MySQL/MariaDB keeps its driver, so its SQL never changes.');
         self::assertNotSame($pg = new PgSqlDriver(), $middleware->wrap($pg));
+    }
+
+    public function testPostgreSqlPlatformWritesBooleanLiteralsAsNumbers(): void
+    {
+        $driver = (new PostgreSqlReservedTableMiddleware())->wrap(new PgSqlDriver());
+
+        self::assertSame(1, $driver->createDatabasePlatformForVersion('16')->convertBooleans(true));
+        self::assertSame(0, $driver->getDatabasePlatform()->convertBooleans(false));
     }
 }

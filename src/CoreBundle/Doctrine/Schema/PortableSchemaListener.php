@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Doctrine\Schema;
 
+use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -56,7 +57,7 @@ final class PortableSchemaListener
             return 0;
         }
 
-        return self::replaceMySqlColumnDefinitions($schema) + self::renameIndexes($schema, $platform);
+        return self::replaceMySqlColumnDefinitions($schema) + self::renameIndexes($schema, $platform) + self::writeBooleanDefaultsAsNumbers($schema);
     }
 
     /**
@@ -71,6 +72,30 @@ final class PortableSchemaListener
         }
 
         return substr($name, 0, $maxLength - 9).'_'.substr(hash('sha256', $name), 0, 8);
+    }
+
+    /**
+     * PostgreSqlBooleanType declares a SMALLINT: its column default has to be the number 0 or 1, not true/false.
+     */
+    private static function writeBooleanDefaultsAsNumbers(Schema $schema): int
+    {
+        $changed = 0;
+
+        foreach ($schema->getTables() as $table) {
+            foreach ($table->getColumns() as $column) {
+                if (!$column->getType() instanceof PostgreSqlBooleanType) {
+                    continue;
+                }
+                $default = $column->getDefault();
+                if (null === $default || \is_int($default)) {
+                    continue;
+                }
+                $column->setDefault(\in_array($default, [true, 'true', '1', 1], true) ? 1 : 0);
+                ++$changed;
+            }
+        }
+
+        return $changed;
     }
 
     private static function replaceMySqlColumnDefinitions(Schema $schema): int

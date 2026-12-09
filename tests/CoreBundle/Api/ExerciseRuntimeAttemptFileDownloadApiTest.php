@@ -68,7 +68,7 @@ final class ExerciseRuntimeAttemptFileDownloadApiTest extends AbstractApiTest
     }
 
     /**
-     * @param array{course: Course, quizId: int, trackExerciseId: int, resourceNodeId: int} $ctx
+     * @param array{course: Course, quizId: int, trackExerciseId: int, resourceNodeId: int, ...} $ctx
      */
     private function download(array $ctx, User $user): void
     {

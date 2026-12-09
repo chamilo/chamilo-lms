@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\ResourceType;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -86,6 +87,8 @@ final class ResourceNodeVoterExerciseAttemptFileTest extends KernelTestCase
 
     private function canView(User $user, ResourceNode $node, string $urlType = 'attempt_feedback'): bool
     {
+        // The voter falls back to the legacy session, which reads the static container.
+        Container::setContainer(self::getContainer());
         $requestStack = self::getContainer()->get(RequestStack::class);
         $request = Request::create('/r/quiz/'.$urlType.'/'.$node->getUuid().'/view');
         $request->setSession(new Session(new MockArraySessionStorage()));

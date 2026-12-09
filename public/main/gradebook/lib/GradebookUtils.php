@@ -147,35 +147,37 @@ class GradebookUtils
     }
 
     /**
-     * Tells whether a gradebook category (root or sub-category) belongs to the given course.
-     * Every page that takes a category id from the request must check this before reading
-     * or writing through Category::load()/save()/delete_all()/move_to_cat()...
+     * Tells whether a gradebook category (root or sub-category) belongs to the given course and session
+     * (0 for the base course), the rule of the API (GradebookContextResolver). Every page that takes a
+     * category id from the request must check this before reading or writing through
+     * Category::load()/save()/delete_all()/move_to_cat()...
      */
-    public static function categoryBelongsToCourse(int $categoryId, int $courseId): bool
+    public static function categoryBelongsToCourse(int $categoryId, int $courseId, int $sessionId): bool
     {
-        return self::rowBelongsToCourse('gradebook_category', $categoryId, $courseId);
+        return self::rowBelongsToCourse('gradebook_category', $categoryId, $courseId, $sessionId);
     }
 
     /**
-     * Tells whether a gradebook evaluation belongs to the given course.
+     * Tells whether a gradebook evaluation belongs to the given course and to a category of the given session.
      */
-    public static function evaluationBelongsToCourse(int $evaluationId, int $courseId): bool
+    public static function evaluationBelongsToCourse(int $evaluationId, int $courseId, int $sessionId): bool
     {
-        return self::rowBelongsToCourse('gradebook_evaluation', $evaluationId, $courseId);
+        return self::rowBelongsToCourse('gradebook_evaluation', $evaluationId, $courseId, $sessionId);
     }
 
     /**
-     * Tells whether a gradebook link belongs to the given course.
+     * Tells whether a gradebook link belongs to the given course and to a category of the given session.
      */
-    public static function linkBelongsToCourse(int $linkId, int $courseId): bool
+    public static function linkBelongsToCourse(int $linkId, int $courseId, int $sessionId): bool
     {
-        return self::rowBelongsToCourse('gradebook_link', $linkId, $courseId);
+        return self::rowBelongsToCourse('gradebook_link', $linkId, $courseId, $sessionId);
     }
 
     /**
-     * Tells whether a gradebook result (a score of one user in one evaluation) belongs to the given course.
+     * Tells whether a gradebook result (a score of one user in one evaluation) belongs to the given course
+     * and session.
      */
-    public static function resultBelongsToCourse(int $resultId, int $courseId): bool
+    public static function resultBelongsToCourse(int $resultId, int $courseId, int $sessionId): bool
     {
         if ($resultId <= 0 || $courseId <= 0) {
             return false;
@@ -185,9 +187,10 @@ class GradebookUtils
             'SELECT r.id
              FROM gradebook_result r
              INNER JOIN gradebook_evaluation e ON e.id = r.evaluation_id
-             WHERE r.id = :id AND e.c_id = :cid
+             INNER JOIN gradebook_category c ON c.id = e.category_id
+             WHERE r.id = :id AND e.c_id = :cid AND COALESCE(c.session_id, 0) = :sid
              LIMIT 1',
-            ['id' => $resultId, 'cid' => $courseId]
+            ['id' => $resultId, 'cid' => $courseId, 'sid' => $sessionId]
         );
 
         return false !== $found;
@@ -213,7 +216,7 @@ class GradebookUtils
     /**
      * Tells whether a certificate was issued for a category of the given course.
      */
-    public static function certificateBelongsToCourse(int $certificateId, int $courseId): bool
+    public static function certificateBelongsToCourse(int $certificateId, int $courseId, int $sessionId): bool
     {
         if ($certificateId <= 0 || $courseId <= 0) {
             return false;
@@ -223,9 +226,9 @@ class GradebookUtils
             'SELECT gc.id
              FROM gradebook_certificate gc
              INNER JOIN gradebook_category c ON c.id = gc.cat_id
-             WHERE gc.id = :id AND c.c_id = :cid
+             WHERE gc.id = :id AND c.c_id = :cid AND COALESCE(c.session_id, 0) = :sid
              LIMIT 1',
-            ['id' => $certificateId, 'cid' => $courseId]
+            ['id' => $certificateId, 'cid' => $courseId, 'sid' => $sessionId]
         );
 
         return false !== $found;
@@ -233,7 +236,7 @@ class GradebookUtils
 
     /**
      * Page guard: stops the request (api_not_allowed) unless the gradebook element of the given kind
-     * (CATE, EVAL, LINK) belongs to the current course. Platform admins are not restricted. Category 0 is the
+     * (CATE, EVAL, LINK) belongs to the current course and session. Platform admins are not restricted. Category 0 is the
      * virtual root of the course and holds no data, so it is accepted.
      */
     public static function protectElementInCurrentCourse(string $kind, $id): void
@@ -246,10 +249,11 @@ class GradebookUtils
             return;
         }
         $courseId = (int) api_get_course_int_id();
+        $sessionId = (int) api_get_session_id();
         $allowed = match ($kind) {
-            'CATE' => self::categoryBelongsToCourse($id, $courseId),
-            'EVAL' => self::evaluationBelongsToCourse($id, $courseId),
-            'LINK' => self::linkBelongsToCourse($id, $courseId),
+            'CATE' => self::categoryBelongsToCourse($id, $courseId, $sessionId),
+            'EVAL' => self::evaluationBelongsToCourse($id, $courseId, $sessionId),
+            'LINK' => self::linkBelongsToCourse($id, $courseId, $sessionId),
             default => false,
         };
         if (!$allowed) {
@@ -257,7 +261,7 @@ class GradebookUtils
         }
     }
 
-    private static function rowBelongsToCourse(string $table, int $id, int $courseId): bool
+    private static function rowBelongsToCourse(string $table, int $id, int $courseId, int $sessionId): bool
     {
         if ($id <= 0 || $courseId <= 0) {
             return false;
@@ -266,9 +270,17 @@ class GradebookUtils
             return false;
         }
 
+        // The session is the one of the category: evaluations and links hold no session of their own.
+        $sql = 'gradebook_category' === $table
+            ? 'SELECT t.id FROM gradebook_category t
+               WHERE t.id = :id AND t.c_id = :cid AND COALESCE(t.session_id, 0) = :sid LIMIT 1'
+            : 'SELECT t.id FROM '.$table.' t
+               INNER JOIN gradebook_category c ON c.id = t.category_id
+               WHERE t.id = :id AND t.c_id = :cid AND COALESCE(c.session_id, 0) = :sid LIMIT 1';
+
         $found = Database::getManager()->getConnection()->fetchOne(
-            'SELECT id FROM '.$table.' WHERE id = :id AND c_id = :cid LIMIT 1',
-            ['id' => $id, 'cid' => $courseId]
+            $sql,
+            ['id' => $id, 'cid' => $courseId, 'sid' => $sessionId]
         );
 
         return false !== $found;

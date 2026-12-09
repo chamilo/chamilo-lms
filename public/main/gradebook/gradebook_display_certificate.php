@@ -310,7 +310,7 @@ if ('delete' === $action) {
         exit;
     }
 
-    if (!api_is_platform_admin() && !GradebookUtils::certificateBelongsToCourse($certificateId, (int) api_get_course_int_id())) {
+    if (!api_is_platform_admin() && !GradebookUtils::certificateBelongsToCourse($certificateId, (int) api_get_course_int_id(), (int) api_get_session_id())) {
         api_not_allowed(true);
     }
 

@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\ScimHelper;
+use Chamilo\CoreBundle\Installer\InstallerDatabase;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\InstallerState;
 use Chamilo\Kernel;
@@ -263,6 +264,8 @@ $dbUsernameForm = 'root';
 $dbPassForm = '';
 $dbNameForm = 'chamilo';
 $dbPortForm = 3306;
+$dbDriverForm = InstallerDatabase::MYSQL;
+$dbSqlitePathForm = InstallerDatabase::DEFAULT_SQLITE_PATH;
 $allowSelfReg = 'approval';
 $allowSelfRegProf = 1;
 $adminLastName = get_lang('Doe');
@@ -521,20 +524,28 @@ $institutionUrlFormResult = $institutionUrlForm;
 
 $stepData = [];
 
+// SQLite and PostgreSQL are beta, and only for new installations: anything else is MySQL/MariaDB.
+$dbDriverForm = 'update' === $installType ? InstallerDatabase::MYSQL : InstallerDatabase::normalizeType($dbDriverForm);
+if (InstallerDatabase::POSTGRESQL === $dbDriverForm && (int) $dbPortForm <= 0) {
+    $dbPortForm = InstallerDatabase::DEFAULT_POSTGRESQL_PORT;
+}
+
 if (isset($_POST['step2'])) {
     // STEP 3 : LICENSE
     $current_step = 3;
     $stepData = display_license_agreement();
 } elseif (isset($_POST['step3'])) {
     $current_step = 4;
-    // STEP 4 : MYSQL DATABASE SETTINGS
+    // STEP 4 : DATABASE SETTINGS (MySQL/MariaDB, or the beta SQLite and PostgreSQL)
     $stepData = display_database_settings_form(
         $installType,
         $dbHostForm,
         $dbUsernameForm,
         $dbPassForm,
         $dbNameForm,
-        $dbPortForm
+        (int) $dbPortForm,
+        $dbDriverForm,
+        $dbSqlitePathForm
     );
 } elseif (isset($_POST['step4'])) {
     $current_step = 5;
@@ -717,6 +728,8 @@ if (isset($_POST['step2'])) {
         $stepData['dbUsernameForm'] = $dbUsernameForm;
         $stepData['dbPassForm'] = str_repeat('*', api_strlen($dbPassForm));
         $stepData['dbNameForm'] = $dbNameForm;
+        $stepData['dbDriverForm'] = $dbDriverForm;
+        $stepData['dbSqlitePathForm'] = $dbSqlitePathForm;
     }
 } elseif (isset($_POST['step6'])) {
     //STEP 6 : INSTALLATION PROCESS
@@ -739,58 +752,83 @@ if (isset($_POST['step2'])) {
         // Sanitize database name: only letters, numbers and underscore/hyphen
         $dbNameForm = preg_replace('/[^a-zA-Z0-9_\-]/', '', $dbNameForm);
 
-        error_log("Connect to DB server as user {$dbUsernameForm}");
+        $isSqliteInstall = InstallerDatabase::SQLITE === $dbDriverForm;
+        $sqliteAbsolutePath = '';
 
-        // Connect to DB server (without selecting a database)
-        connectToDatabase(
-            $dbHostForm,
-            $dbUsernameForm,
-            $dbPassForm,
-            null,
-            $dbPortForm
-        );
-
-        $manager = Database::getManager();
-        $schemaManager = $manager->getConnection()->createSchemaManager();
-
-        // Create database if it does not exist (reuse if it exists)
-        error_log("Ensure database exists: {$dbNameForm}");
-
-        $dbExists = false;
-        try {
-            // Some platforms/drivers support listing databases
-            $databases = $schemaManager->listDatabases();
-            $dbExists = in_array($dbNameForm, $databases, true);
-        } catch (\Throwable $e) {
-            // If listing is not supported, we'll try to create and ignore "already exists" errors
-            error_log('Database listing not supported, falling back to createDatabase() attempt.');
-        }
-
-        if (!$dbExists) {
-            try {
-                $schemaManager->createDatabase($dbNameForm);
-                error_log("Database created: {$dbNameForm}");
-            } catch (\Throwable $e) {
-                // If it already exists or we lack permissions, we will try to continue anyway
-                error_log("Could not create database (may already exist): {$dbNameForm} - " . $e->getMessage());
+        if ($isSqliteInstall) {
+            // A SQLite database is a file under var/: there is no server to connect to and no
+            // database to create, the connection below creates the file.
+            $resolvedSqlite = InstallerDatabase::resolveSqlitePath($dbSqlitePathForm, api_get_path(SYMFONY_SYS_PATH));
+            $sqliteAbsolutePath = $resolvedSqlite['path'];
+            $sqliteErrors = $resolvedSqlite['errors'];
+            if ([] === $sqliteErrors) {
+                $sqliteErrors = InstallerDatabase::validateSqliteFile($sqliteAbsolutePath);
+            }
+            if ([] !== $sqliteErrors) {
+                error_log('ERROR: SQLite database file refused: '.implode(' ', $sqliteErrors));
+                $result = 1;
             }
         } else {
-            error_log("Database already exists, it will be reused: {$dbNameForm}");
-        }
+            error_log("Connect to DB server as user {$dbUsernameForm}");
 
-        // Connect to the target database
-        error_log("Connect to database {$dbNameForm} with user {$dbUsernameForm}");
-        try {
+            // Connect to DB server (without selecting a database; PostgreSQL uses its maintenance one)
             connectToDatabase(
                 $dbHostForm,
                 $dbUsernameForm,
                 $dbPassForm,
-                $dbNameForm,
-                $dbPortForm
+                null,
+                $dbPortForm,
+                $dbDriverForm
             );
-        } catch (\Throwable $e) {
-            error_log('ERROR: Could not connect to target database: ' . $e->getMessage());
-            $result = 1;
+
+            $manager = Database::getManager();
+            $schemaManager = $manager->getConnection()->createSchemaManager();
+
+            // Create database if it does not exist (reuse if it exists)
+            error_log("Ensure database exists: {$dbNameForm}");
+
+            $dbExists = false;
+            try {
+                // Some platforms/drivers support listing databases
+                $databases = $schemaManager->listDatabases();
+                $dbExists = in_array($dbNameForm, $databases, true);
+            } catch (\Throwable $e) {
+                // If listing is not supported, we'll try to create and ignore "already exists" errors
+                error_log('Database listing not supported, falling back to createDatabase() attempt.');
+            }
+
+            if (!$dbExists) {
+                try {
+                    $schemaManager->createDatabase($dbNameForm);
+                    error_log("Database created: {$dbNameForm}");
+                } catch (\Throwable $e) {
+                    // If it already exists or we lack permissions, we will try to continue anyway
+                    error_log("Could not create database (may already exist): {$dbNameForm} - " . $e->getMessage());
+                }
+            } else {
+                error_log("Database already exists, it will be reused: {$dbNameForm}");
+            }
+        }
+
+        // Connect to the target database
+        if (empty($result)) {
+            error_log($isSqliteInstall
+                ? "Connect to SQLite database {$sqliteAbsolutePath}"
+                : "Connect to database {$dbNameForm} with user {$dbUsernameForm}");
+            try {
+                connectToDatabase(
+                    $dbHostForm,
+                    $dbUsernameForm,
+                    $dbPassForm,
+                    $dbNameForm,
+                    $dbPortForm,
+                    $dbDriverForm,
+                    $sqliteAbsolutePath
+                );
+            } catch (\Throwable $e) {
+                error_log('ERROR: Could not connect to target database: ' . $e->getMessage());
+                $result = 1;
+            }
         }
 
         if (empty($result)) {
@@ -799,12 +837,7 @@ if (isset($_POST['step2'])) {
             $dbSchemaManager = $conn->createSchemaManager();
             $platform = $conn->getDatabasePlatform();
 
-            $detectedDbServerVersion = null;
-            try {
-                $detectedDbServerVersion = $conn->fetchOne('SELECT VERSION()');
-            } catch (\Throwable $e) {
-                error_log('Could not detect DB server version: ' . $e->getMessage());
-            }
+            $detectedDbServerVersion = getInstallerDatabaseServerVersion($conn, $dbDriverForm);
 
             // If there are tables, drop them (no DROP DATABASE required)
             try {
@@ -863,11 +896,11 @@ if (isset($_POST['step2'])) {
             $distFile = api_get_path(SYMFONY_SYS_PATH) . '.env.dist';
 
             $params = [
-                '{{DATABASE_HOST}}' => $dbHostForm,
-                '{{DATABASE_PORT}}' => $dbPortForm,
-                '{{DATABASE_NAME}}' => $dbNameForm,
-                '{{DATABASE_USER}}' => $dbUsernameForm,
-                '{{DATABASE_PASSWORD}}' => $dbPassForm,
+                '{{DATABASE_HOST}}' => $isSqliteInstall ? '' : $dbHostForm,
+                '{{DATABASE_PORT}}' => $isSqliteInstall ? '' : $dbPortForm,
+                '{{DATABASE_NAME}}' => $isSqliteInstall ? '' : $dbNameForm,
+                '{{DATABASE_USER}}' => $isSqliteInstall ? '' : $dbUsernameForm,
+                '{{DATABASE_PASSWORD}}' => $isSqliteInstall ? '' : $dbPassForm,
                 '{{APP_INSTALLED}}' => 1,
                 '{{APP_ENCRYPT_METHOD}}' => $encryptPassForm,
                 '{{APP_SECRET}}' => generateRandomToken(),
@@ -887,6 +920,21 @@ if (isset($_POST['step2'])) {
 
             if (is_string($detectedDbServerVersion) && '' !== trim($detectedDbServerVersion)) {
                 setEnvDatabaseServerVersion($envFile, trim($detectedDbServerVersion));
+            }
+
+            // SQLite and PostgreSQL (beta) are configured by a DATABASE_URL, which Doctrine reads
+            // over the DATABASE_* variables kept for MySQL/MariaDB.
+            $databaseUrl = InstallerDatabase::buildUrl($dbDriverForm, [
+                'host' => $dbHostForm,
+                'port' => $dbPortForm,
+                'user' => $dbUsernameForm,
+                'password' => $dbPassForm,
+                'name' => $dbNameForm,
+                'path' => $sqliteAbsolutePath,
+                'serverVersion' => InstallerDatabase::POSTGRESQL === $dbDriverForm ? (string) $detectedDbServerVersion : '',
+            ]);
+            if (null !== $databaseUrl) {
+                setEnvDatabaseUrl($envFile, $databaseUrl);
             }
 
             (new Dotenv())->load($envFile);
@@ -1063,6 +1111,8 @@ $installerData = [
     'dbUsernameForm' => $dbUsernameForm,
     'dbPassForm' => $dbPassForm,
     'dbNameForm' => $dbNameForm,
+    'dbDriverForm' => $dbDriverForm,
+    'dbSqlitePathForm' => $dbSqlitePathForm,
     'allowSelfReg' => $allowSelfReg,
     'allowSelfRegProf' => $allowSelfRegProf,
     'emailForm' => $emailForm,

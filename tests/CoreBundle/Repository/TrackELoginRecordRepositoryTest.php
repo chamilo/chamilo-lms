@@ -8,13 +8,15 @@ namespace Chamilo\Tests\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * Characterization of the failed-login reports of the admin security page (/admin/security/login-attempts).
  * Rows are tagged with "sv2_" usernames and documentation-range IPs (203.0.113.x) so that the assertions only look
- * at the fixtures; day-relative windows are anchored on the database CURRENT_DATE, the clock the SQL itself uses.
+ * at the fixtures; day-relative windows are anchored on the PHP clock: it is the one that stamps login_date (addTrackLogin) and that
+ * computes the window boundaries, so the reports do not depend on the time zone of the database server.
  */
 final class TrackELoginRecordRepositoryTest extends KernelTestCase
 {
@@ -28,7 +30,7 @@ final class TrackELoginRecordRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
         $this->repo = self::getContainer()->get(TrackELoginRecordRepository::class);
-        $this->today = (string) $this->conn()->fetchOne('SELECT CURRENT_DATE');
+        $this->today = (new DateTimeImmutable('today'))->format('Y-m-d');
         $this->tag = 'sv2_'.getmypid().'_'.random_int(1000, 999999);
     }
 
@@ -39,7 +41,7 @@ final class TrackELoginRecordRepositoryTest extends KernelTestCase
 
     private function dayOffset(int $days): string
     {
-        return (string) $this->conn()->fetchOne('SELECT CURRENT_DATE - INTERVAL '.(int) $days.' DAY');
+        return (new DateTimeImmutable('today'))->modify('-'.$days.' days')->format('Y-m-d');
     }
 
     private function record(string $username, string $ip, bool $success, string $date): void
@@ -214,6 +216,30 @@ final class TrackELoginRecordRepositoryTest extends KernelTestCase
         $this->assertNull($this->rowFor($this->repo->failedByMonth(12), 'month', '2001-03-01'));
     }
 
+    public function testFailedByMonthWindowStartsOnTheSameDayOfTheMonthClampedToTheShorterMonth(): void
+    {
+        // MariaDB, the engine of the former SQL: 31 March - 1 MONTH is 28 February, 31 May - 3 MONTH is 28 February.
+        $this->assertSame('2026-02-28', (string) $this->conn()->fetchOne("SELECT DATE('2026-03-31' - INTERVAL 1 MONTH)"));
+        $this->assertSame('2026-02-28', (string) $this->conn()->fetchOne("SELECT DATE('2026-05-31' - INTERVAL 3 MONTH)"));
+        $this->assertSame('2024-02-29', (string) $this->conn()->fetchOne("SELECT DATE('2024-03-31' - INTERVAL 1 MONTH)"));
+
+        $this->record($this->tag, '203.0.113.71', false, '2026-02-27 23:59:59');
+        $this->record($this->tag, '203.0.113.71', false, '2026-02-28 00:00:00');
+        $this->record($this->tag, '203.0.113.71', false, '2026-03-02 08:00:00');
+
+        $rows = $this->repo->failedByMonth(1, new DateTimeImmutable('2026-03-31 17:45:00'));
+        $this->assertSame('1', (string) $this->rowFor($rows, 'month', '2026-02-01')['failed'], 'Only 28 February onwards: the day before is outside');
+        $this->assertSame('1', (string) $this->rowFor($rows, 'month', '2026-03-01')['failed']);
+
+        $leap = $this->repo->failedByMonth(1, new DateTimeImmutable('2026-03-29'));
+        $this->assertSame('1', (string) $this->rowFor($leap, 'month', '2026-02-01')['failed']);
+        $this->assertSame(['month', 'failed'], array_keys($rows[0]));
+        $months = array_column($rows, 'month');
+        $sorted = $months;
+        sort($sorted);
+        $this->assertSame($sorted, $months, 'Oldest month first');
+    }
+
     public function testFindFailedPaginatedFiltersAndOrdersNewestFirst(): void
     {
         $this->record($this->tag, '203.0.113.80', false, '2001-05-01 10:00:00');
@@ -274,14 +300,15 @@ final class TrackELoginRecordRepositoryTest extends KernelTestCase
 
     public function testCountRecentFailedByUsernameCountsLast24HoursOfFailuresOfThatUser(): void
     {
-        $now = (string) $this->conn()->fetchOne('SELECT NOW()');
+        $now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
         $this->record($this->tag, '203.0.113.90', false, $now);
         $this->record($this->tag, '203.0.113.90', false, $now);
+        $this->record($this->tag, '203.0.113.90', false, (new DateTimeImmutable('-23 hours'))->format('Y-m-d H:i:s'));
         $this->record($this->tag, '203.0.113.90', true, $now);
-        $this->record($this->tag, '203.0.113.90', false, (string) $this->conn()->fetchOne('SELECT NOW() - INTERVAL 25 HOUR'));
+        $this->record($this->tag, '203.0.113.90', false, (new DateTimeImmutable('-25 hours'))->format('Y-m-d H:i:s'));
         $this->record($this->tag.'_o', '203.0.113.90', false, $now);
 
-        $this->assertSame(2, $this->repo->countRecentFailedByUsername($this->tag));
+        $this->assertSame(3, $this->repo->countRecentFailedByUsername($this->tag));
         $this->assertSame(0, $this->repo->countRecentFailedByUsername($this->tag.'_nobody'));
     }
 }

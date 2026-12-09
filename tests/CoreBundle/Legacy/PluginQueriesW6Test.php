@@ -41,6 +41,9 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
+        // The schema tool of a plugin install() also generates the session handler table (php_session): left over from
+        // an earlier class, it makes the install fail with "table already exists".
+        PluginTestDatabase::pdo()->exec('DROP TABLE IF EXISTS php_session');
         self::ensurePluginTables(['plugin_h5p_import_library'], 'H5pImport', 'H5pImport/H5pImportPlugin.php', 'H5pImportPlugin');
         self::ensurePluginTables(['plugin_pens'], 'Pens', 'Pens/lib/PENSPlugin.php', 'PENSPlugin');
         self::ensurePluginTables(['plugin_exercisemonitoring_log'], 'ExerciseMonitoring', 'ExerciseMonitoring/src/ExerciseMonitoringPlugin.php', 'ExerciseMonitoringPlugin');
@@ -55,7 +58,7 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
     {
         $pdo = PluginTestDatabase::pdo();
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        $pdo->exec('DROP TABLE IF EXISTS plugin_h5p_import_results, plugin_h5p_import_rel_libraries, plugin_h5p_import_library, plugin_h5p_import, plugin_pens, plugin_exercisemonitoring_log, plugin_customcertificate');
+        $pdo->exec('DROP TABLE IF EXISTS plugin_h5p_import_results, plugin_h5p_import_rel_libraries, plugin_h5p_import_library, plugin_h5p_import, plugin_pens, plugin_exercisemonitoring_log, plugin_customcertificate, php_session');
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
         parent::tearDownAfterClass();
     }

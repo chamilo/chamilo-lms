@@ -6,5 +6,18 @@
     "allow": [
       "Skill(use-base-components)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/php-quality-stop.sh",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
   }
 }

@@ -114,7 +114,7 @@ class SessionController extends AbstractController
                     'complete_name' => UserManager::formatUserFullName($courseCoach),
                     'image' => $illustrationRepo->getIllustrationUrl($courseCoach),
                     'diploma' => $courseCoach->getDiplomas(),
-                    'openarea' => $courseCoach->getOpenarea(),
+                    'openarea' => LegacySecurity::remove_XSS((string) $courseCoach->getOpenarea(), $readerHtmlProfile),
                     'extra_fields' => $userValues->getAllValuesForAnItem(
                         $courseCoach->getId(),
                         null,

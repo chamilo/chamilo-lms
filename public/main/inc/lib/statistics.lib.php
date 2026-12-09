@@ -2199,13 +2199,14 @@ class Statistics
     public static function getSubscriptionsByDay(string $startDate, string $endDate): array
     {
         $conn = Database::getManager()->getConnection();
+        $day = ReportSqlDialect::fromConnection($conn)->dateFormat('default_date', '%Y-%m-%d');
         $sql = "
-        SELECT DATE(default_date) AS date, COUNT(default_id) AS count
+        SELECT $day AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type = :eventType
         AND default_date BETWEEN :start AND :end
-        GROUP BY DATE(default_date)
-        ORDER BY DATE(default_date)
+        GROUP BY $day
+        ORDER BY $day
     ";
 
         return $conn->executeQuery($sql, [
@@ -2221,13 +2222,14 @@ class Statistics
     public static function getUnsubscriptionsByDay(string $startDate, string $endDate): array
     {
         $conn = Database::getManager()->getConnection();
+        $day = ReportSqlDialect::fromConnection($conn)->dateFormat('default_date', '%Y-%m-%d');
         $sql = "
-        SELECT DATE(default_date) AS date, COUNT(default_id) AS count
+        SELECT $day AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type IN (:eventType1, :eventType2)
         AND default_date BETWEEN :start AND :end
-        GROUP BY DATE(default_date)
-        ORDER BY DATE(default_date)
+        GROUP BY $day
+        ORDER BY $day
     ";
 
         return $conn->executeQuery($sql, [

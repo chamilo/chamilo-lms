@@ -988,8 +988,8 @@ class TicketManager
             INNER JOIN $table_support_status status
             ON (ticket.status_id = status.id)
             WHERE 1=1 $conditions";
-        $sql .= " ORDER BY `$column` $direction";
-        $sql .= " LIMIT $from, $number_of_items";
+        $sql .= " ORDER BY $column $direction";
+        $sql = Database::addLimit($sql, $number_of_items, $from);
 
         $result = Database::getManager()->getConnection()->executeQuery($sql, $params);
         $tickets = [];
@@ -1193,11 +1193,12 @@ class TicketManager
         $start = self::parseTicketFilterDate($getTrimmed('keyword_start_date_start'));
         $end = self::parseTicketFilterDate($getTrimmed('keyword_start_date_end'));
         if (null !== $start) {
-            $sql .= ' AND DATE(ticket.start_date) >= ? ';
-            $params[] = $start;
+            // Whole days, written as a range on the column (no database-specific DATE() on it).
+            $sql .= ' AND ticket.start_date >= ? ';
+            $params[] = $start.' 00:00:00';
             if (null !== $end) {
-                $sql .= ' AND DATE(ticket.start_date) <= ? ';
-                $params[] = $end;
+                $sql .= ' AND ticket.start_date < ? ';
+                $params[] = (new DateTimeImmutable($end.' 00:00:00', new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d H:i:s');
             }
         }
 

@@ -785,7 +785,7 @@ class UserGroupModel extends Model
 
                 if (0 === $relation) {
                     $relationConditionArray[] =
-                        ' (relation_type = '.GROUP_USER_PERMISSION_READER.' OR relation_type = 2 OR relation_type IS NULL OR relation_type = \'\') ';
+                        ' (relation_type = '.GROUP_USER_PERMISSION_READER.' OR relation_type = 2 OR relation_type IS NULL) ';
                 } else {
                     $relationConditionArray[] = " relation_type = $relation ";
                 }
@@ -833,7 +833,7 @@ class UserGroupModel extends Model
             // Default reader role: include canonical (0) + legacy (2) + null / empty
             $conditions = [
                 'where' => [
-                    'usergroup_id = ? AND (relation_type = ? OR relation_type = 2 OR relation_type IS NULL OR relation_type = \'\') ' => [
+                    'usergroup_id = ? AND (relation_type = ? OR relation_type = 2 OR relation_type IS NULL) ' => [
                         $id,
                         GROUP_USER_PERMISSION_READER,
                     ],
@@ -1368,7 +1368,7 @@ class UserGroupModel extends Model
                         Database::delete(
                             $this->usergroup_rel_user_table,
                             [
-                                'usergroup_id = ? AND user_id = ? AND (relation_type = "0" OR relation_type = "2" OR relation_type IS NULL OR relation_type = "")' => [
+                                'usergroup_id = ? AND user_id = ? AND (relation_type IN (0, 2) OR relation_type IS NULL)' => [
                                     $usergroup_id,
                                     $user_id,
                                 ],
@@ -1392,7 +1392,7 @@ class UserGroupModel extends Model
                     Database::delete(
                         $this->usergroup_rel_user_table,
                         [
-                            'usergroup_id = ? AND user_id = ? AND (relation_type = "0" OR relation_type = "2" OR relation_type IS NULL OR relation_type = "")' => [
+                            'usergroup_id = ? AND user_id = ? AND (relation_type IN (0, 2) OR relation_type IS NULL)' => [
                                 $usergroup_id,
                                 $user_id,
                             ],

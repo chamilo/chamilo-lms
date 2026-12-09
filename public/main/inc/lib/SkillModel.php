@@ -1466,7 +1466,7 @@ class SkillModel extends Model
         $skillRelProfileTable = Database::get_main_table(TABLE_MAIN_SKILL_REL_PROFILE);
 
         $result = Database::select(
-            'COUNT( DISTINCT `skill_id`) AS qty',
+            'COUNT( DISTINCT skill_id) AS qty',
             $skillRelProfileTable,
             [
                 'where' => [

@@ -1817,6 +1817,37 @@ class Tracking
     }
 
     /**
+     * The upper bound of an inclusive "until" date: the same date one day later (what DATE_ADD(until, INTERVAL 1 DAY)
+     * gave), so that a record ending any time on the "until" day is still counted when it is compared with "<=".
+     * A date without a time stays a date ("Y-m-d", compared as midnight); a date with a time keeps its time.
+     *
+     * @return string|null null when $until is not a date (the comparison then matches nothing, like with NULL in SQL)
+     */
+    public static function getInclusiveUntilBound(string $until): ?string
+    {
+        $until = trim($until);
+        if (1 === preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $until, $m)) {
+            if (!checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                return null;
+            }
+
+            return (new DateTimeImmutable($until, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d');
+        }
+        if (1 === preg_match('/^(\d{4})-(\d{2})-(\d{2}) \d{2}:\d{2}:\d{2}$/D', $until, $m)) {
+            if (!checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                return null;
+            }
+
+            return (new DateTimeImmutable($until, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d H:i:s');
+        }
+
+        // Any other notation that PHP understands (the database was lenient too).
+        $timestamp = '' === $until ? false : strtotime($until.' UTC');
+
+        return false === $timestamp ? null : gmdate('Y-m-d H:i:s', $timestamp + 86400);
+    }
+
+    /**
      * SQL condition that keeps the track_e_login rows of the current access URL, on a platform
      * with several URLs. Rows recorded before access_url_id existed are NULL and stay visible.
      *
@@ -7386,7 +7417,7 @@ class Tracking
     {
         $tblTrackCourseAccess = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
         $qb = self::dbalQueryBuilder()
-            ->select('COUNT(DISTINCT (DATE(login_course_date))) AS c')
+            ->select('COUNT(DISTINCT ('.ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection())->dateFormat('login_course_date', '%Y-%m-%d').')) AS c')
             ->from($tblTrackCourseAccess)
             ->where('c_id = :courseId')
             ->andWhere('user_id = :userId')

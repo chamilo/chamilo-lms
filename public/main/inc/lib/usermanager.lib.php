@@ -5825,7 +5825,12 @@ class UserManager
 
         if (!empty($from) && !empty($until)) {
             $whereConditions["AND (login_course_date >= '?' "] = $from;
-            $whereConditions["AND logout_course_date <= DATE_ADD('?', INTERVAL 1 DAY)) "] = $until;
+            $untilBound = Tracking::getInclusiveUntilBound((string) $until);
+            if (null === $untilBound) {
+                $whereConditions['AND 1 = 0) '] = true;
+            } else {
+                $whereConditions["AND logout_course_date <= '?') "] = $untilBound;
+            }
         }
 
         $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));

@@ -1214,7 +1214,7 @@ switch ($action) {
             $whereCondition .= ' AND s.status = '.$sStatus;
         } else {
             if ($listType === 'custom') {
-                $whereCondition .= ' AND (s.status IN ("'.SessionManager::STATUS_PLANNED.'", "'.SessionManager::STATUS_PROGRESS.'") ) ';
+                $whereCondition .= ' AND (s.status IN ('.SessionManager::STATUS_PLANNED.', '.SessionManager::STATUS_PROGRESS.') ) ';
             }
         }
 

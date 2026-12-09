@@ -190,7 +190,7 @@ class CoursesAndSessionsCatalog
         if (!empty($limit) && is_array($limit)) {
             $limitStart = isset($limit['start']) ? (int) $limit['start'] : 0;
             $limitLength = isset($limit['length']) ? (int) $limit['length'] : 12;
-            $limitFilter = 'LIMIT '.$limitStart.', '.$limitLength;
+            $limitFilter = trim(Database::addLimit('', $limitLength, $limitStart));
         }
 
         return $limitFilter;

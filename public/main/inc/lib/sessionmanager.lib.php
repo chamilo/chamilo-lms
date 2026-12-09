@@ -3706,6 +3706,28 @@ class SessionManager
     }
 
     /**
+     * Links a user to a session with the given relation type (session_rel_user), leaving an existing link as it is
+     * (the session XML import ran INSERT IGNORE for this).
+     *
+     * @return bool true when the link was created, false when it already existed
+     */
+    public static function addUserRelationIfAbsent(int $sessionId, int $userId, int $relationType): bool
+    {
+        // (session_id, user_id, relation_type) is the unique key of session_rel_user.
+        return Database::insertIfAbsent(
+            'session_rel_user',
+            [
+                'session_id' => $sessionId,
+                'user_id' => $userId,
+                'relation_type' => $relationType,
+                'duration' => 0,
+                'registered_at' => api_get_utc_datetime(),
+            ],
+            ['session_id', 'user_id', 'relation_type']
+        );
+    }
+
+    /**
      * Changes the title of a session (used to rename the sessions of an anonymized user).
      */
     public static function setSessionTitle(int $sessionId, string $title): void
@@ -7353,7 +7375,6 @@ class SessionManager
     ): array {
         $defaultUserId = $defaultUserId ?? api_get_user_id();
         $tblSession = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tblSessionUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
         $tblSessionCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
         $tblSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
@@ -7527,21 +7548,9 @@ class SessionManager
                 }
 
                 if ($sessionId) {
-                    Database::insert($tblSessionUser, [
-                        'user_id' => $coachId,
-                        'session_id' => $sessionId,
-                        'registered_at' => api_get_utc_datetime(),
-                        'relation_type' => Session::GENERAL_COACH,
-                        'duration' => 0,
-                    ], false, ['ignore' => true]);
+                    self::addUserRelationIfAbsent((int) $sessionId, (int) $coachId, Session::GENERAL_COACH);
 
-                    Database::insert($tblSessionUser, [
-                        'user_id' => $defaultUserId,
-                        'session_id' => $sessionId,
-                        'registered_at' => api_get_utc_datetime(),
-                        'relation_type' => Session::SESSION_ADMIN,
-                        'duration' => 0,
-                    ], false, ['ignore' => true]);
+                    self::addUserRelationIfAbsent((int) $sessionId, (int) $defaultUserId, Session::SESSION_ADMIN);
                     $sessionCounter++;
                     $sessionList[] = $sessionId;
                 }
@@ -7551,13 +7560,7 @@ class SessionManager
                     $username = UserManager::purify_username(api_utf8_decode($nodeUser));
                     $userId = UserManager::get_user_id_from_username($username);
                     if ($userId) {
-                        Database::insert($tblSessionUser, [
-                            'user_id' => $userId,
-                            'session_id' => $sessionId,
-                            'relation_type' => Session::STUDENT,
-                            'duration' => 0,
-                            'registered_at' => api_get_utc_datetime(),
-                        ], false, ['ignore' => true]);
+                        self::addUserRelationIfAbsent((int) $sessionId, (int) $userId, Session::STUDENT);
                     }
                 }
 
@@ -7596,13 +7599,7 @@ class SessionManager
                             $username = UserManager::purify_username(api_utf8_decode($userNode));
                             $userId = UserManager::get_user_id_from_username($username);
                             if ($userId) {
-                                Database::insert($tblSessionUser, [
-                                    'user_id' => $userId,
-                                    'session_id' => $sessionId,
-                                    'registered_at' => api_get_utc_datetime(),
-                                    'duration' => 0,
-                                    'relation_type' => Session::STUDENT
-                                ], false, ['ignore' => true]);
+                                self::addUserRelationIfAbsent((int) $sessionId, (int) $userId, Session::STUDENT);
                                 Database::insert($tblSessionCourseUser, [
                                     'user_id' => $userId,
                                     'c_id' => $courseId,
@@ -8934,14 +8931,19 @@ class SessionManager
 
         if (!empty($from) && !empty($until)) {
             $whereConditions["AND (login_date >= '?' "] = $from;
-            $whereConditions["AND logout_date <= DATE_ADD('?', INTERVAL 1 DAY)) "] = $until;
+            $untilBound = Tracking::getInclusiveUntilBound((string) $until);
+            if (null === $untilBound) {
+                $whereConditions['AND 1 = 0) '] = true;
+            } else {
+                $whereConditions["AND logout_date <= '?') "] = $untilBound;
+            }
         }
         $whereConditions['AND '.Tracking::getLoginAccessUrlCondition().' '] = true;
 
         $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
         $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_date', 'logout_date', $maxSeconds);
         $trackResult = Database::select(
-            "SEC_TO_TIME(SUM($durationSql)) as total_time",
+            "SUM($durationSql) as total_time",
             $trackLoginTable,
             [
                 'where' => $whereConditions,
@@ -8950,7 +8952,8 @@ class SessionManager
         );
 
         if (false != $trackResult) {
-            return $trackResult['total_time'] ? $trackResult['total_time'] : '00:00:00';
+            // The seconds are formatted here: SEC_TO_TIME() is MySQL-only.
+            return api_time_to_hms((int) round((float) $trackResult['total_time']));
         }
 
         return '00:00:00';

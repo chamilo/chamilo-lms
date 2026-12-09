@@ -380,6 +380,22 @@ final class RegistrationControllerTest extends WebTestCase
         $this->assertNotContains('reg_locked_x', array_column($this->getJson($client, '/register-data')['extraFields'], 'variable'));
     }
 
+    public function testRequiredExtraFieldHiddenFromItsOwnerIsNeitherShownNorEnforced(): void
+    {
+        // Like the core "gdpr" field: listing a field hidden from its owner as required must not block every visitor
+        // on a field he can never see (the legacy form skipped it too).
+        $this->openRegistration();
+        $this->createUserExtraField('reg_hidden_x', 'Hidden X', visibleToSelf: 0);
+        $this->setting('registration.required_extra_fields_in_inscription', 'reg_hidden_x');
+        $client = $this->anonymousClient();
+
+        $this->assertNotContains('reg_hidden_x', array_column($this->getJson($client, '/register-data')['extraFields'], 'variable'));
+
+        $this->submit($client, $this->payload('hidden_ok', ['extra_reg_hidden_x' => 'forged']));
+        $this->assertResponseIsSuccessful();
+        $this->assertNull($this->extraValue($this->findUser('hidden_ok'), 'reg_hidden_x'), 'A field hidden from its owner is never stored from the form.');
+    }
+
     public function testConditionsMustBeAcceptedAndAreStored(): void
     {
         $this->openRegistration();
@@ -855,14 +871,14 @@ final class RegistrationControllerTest extends WebTestCase
         return $em->getRepository(User::class)->findOneBy(['username' => $username]);
     }
 
-    private function createUserExtraField(string $variable, string $label, int $changeable = 1, int $valueType = ExtraField::FIELD_TYPE_TEXT): void
+    private function createUserExtraField(string $variable, string $label, int $changeable = 1, int $valueType = ExtraField::FIELD_TYPE_TEXT, int $visibleToSelf = 1): void
     {
         (new ExtraField('user'))->save([
             'value_type' => $valueType,
             'variable' => $variable,
             'display_text' => $label,
             'default_value' => '',
-            'visible_to_self' => 1,
+            'visible_to_self' => $visibleToSelf,
             'visible_to_others' => 0,
             'changeable' => $changeable,
             'filter' => 0,

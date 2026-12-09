@@ -357,10 +357,15 @@ class RegistrationRulesProvider
 
         $displayed = [];
         foreach ($infoByVariable as $variable => $info) {
-            $isRequired = \in_array($variable, $requiredVariables, true);
             $isForced = \in_array($variable, $forcedVariables, true);
+            $isVisibleToSelf = 1 === (int) ($info['visible_to_self'] ?? 0);
+            // Like the legacy form, a field hidden from its owner is neither shown nor required (conditions excepted).
+            if (!$isForced && !$isVisibleToSelf) {
+                continue;
+            }
+            $isRequired = \in_array($variable, $requiredVariables, true);
             // Optional fields: only when the user can see and modify them.
-            $isUserEditable = 1 === (int) ($info['visible_to_self'] ?? 0) && 1 === (int) ($info['changeable'] ?? 0);
+            $isUserEditable = $isVisibleToSelf && 1 === (int) ($info['changeable'] ?? 0);
 
             if ($isRequired || $isForced || $isUserEditable) {
                 $displayed[] = $variable;
@@ -369,7 +374,7 @@ class RegistrationRulesProvider
 
         $required = array_values(array_filter(
             array_map('trim', $requiredVariables),
-            static fn (string $variable): bool => isset($infoByVariable[$variable])
+            static fn (string $variable): bool => \in_array($variable, $displayed, true)
         ));
 
         return [$displayed, $required];

@@ -52,6 +52,10 @@ doctrine:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: true
+        # PostgreSQL (beta): AUTO ids are IDENTITY columns, not sequences, so that the many raw INSERTs that leave
+        # the id out (Database::insert(), DBAL insert()) get one as they do on MySQL. No effect on MySQL/MariaDB.
+        identity_generation_preferences:
+            Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         query_cache_driver:
             type: pool
             pool: doctrine.system_cache_pool

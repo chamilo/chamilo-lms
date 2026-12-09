@@ -1,0 +1,94 @@
+<?php
+
+/* For licensing terms, see /license.txt */
+
+declare(strict_types=1);
+
+namespace Chamilo\Tests\CoreBundle\Doctrine\Dbal;
+
+use Chamilo\CoreBundle\Doctrine\Dbal\PostgreSqlReservedTableMiddleware;
+use Chamilo\CoreBundle\Doctrine\Dbal\ReservedTableSqlRewriter;
+use Doctrine\DBAL\Driver\PDO\MySQL\Driver as MySqlDriver;
+use Doctrine\DBAL\Driver\PDO\PgSQL\Driver as PgSqlDriver;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * "user" is a reserved word in PostgreSQL: the raw SQL of the legacy code, written for MySQL where it is a
+ * plain table name, must reach PostgreSQL with it quoted, and must reach every other platform untouched.
+ */
+final class ReservedTableSqlRewriterTest extends TestCase
+{
+    #[DataProvider('rewrittenProvider')]
+    public function testQuotesTheTableWherePostgreSqlNeedsIt(string $sql, string $expected): void
+    {
+        self::assertSame($expected, ReservedTableSqlRewriter::rewrite($sql));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function rewrittenProvider(): iterable
+    {
+        yield 'from with alias' => ['SELECT * FROM user u WHERE u.id = 1', 'SELECT * FROM "user" u WHERE u.id = 1'];
+
+        yield 'join' => ['SELECT 1 FROM c INNER JOIN user u ON u.id = c.user_id', 'SELECT 1 FROM c INNER JOIN "user" u ON u.id = c.user_id'];
+
+        yield 'insert' => ['INSERT INTO user (id) VALUES (1)', 'INSERT INTO "user" (id) VALUES (1)'];
+
+        yield 'update' => ['UPDATE user SET active = 1', 'UPDATE "user" SET active = 1'];
+
+        yield 'delete' => ['DELETE FROM user WHERE id = 1', 'DELETE FROM "user" WHERE id = 1'];
+
+        yield 'qualifier' => ['SELECT user.id FROM user', 'SELECT "user".id FROM "user"'];
+
+        yield 'from list' => ['SELECT 1 FROM a, user b, c', 'SELECT 1 FROM a, "user" b, c'];
+
+        yield 'lower case multi line' => ["select *\nfrom\n  user\nwhere 1", "select *\nfrom\n  \"user\"\nwhere 1"];
+
+        yield 'truncate' => ['TRUNCATE user', 'TRUNCATE "user"'];
+
+        yield 'from list after a derived table' => ['SELECT 1 FROM (SELECT 2) s, user u', 'SELECT 1 FROM (SELECT 2) s, "user" u'];
+
+        yield 'subquery' => ['SELECT (SELECT COUNT(*) FROM user) AS n', 'SELECT (SELECT COUNT(*) FROM "user") AS n'];
+    }
+
+    #[DataProvider('untouchedProvider')]
+    public function testLeavesLiteralsCommentsColumnsAndOtherNamesAlone(string $sql): void
+    {
+        self::assertSame($sql, ReservedTableSqlRewriter::rewrite($sql));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function untouchedProvider(): iterable
+    {
+        yield 'literal' => ["INSERT INTO log (m) VALUES ('FROM user x')"];
+
+        yield 'quoted already' => ['SELECT * FROM "user" u'];
+
+        yield 'backtick' => ['SELECT * FROM `user` u'];
+
+        yield 'column in select list' => ['SELECT a, user FROM t'];
+
+        yield 'column of a table' => ['SELECT t.user FROM t'];
+
+        yield 'longer names' => ['SELECT user_id FROM user_rel_user ur JOIN userfield f ON 1 = 1'];
+
+        yield 'comment' => ["SELECT 1 -- from user\nFROM t"];
+
+        yield 'block comment' => ['SELECT 1 /* FROM user */ FROM t'];
+
+        yield 'no user at all' => ['SELECT 1'];
+    }
+
+    public function testOnlyThePostgreSqlDriverIsWrapped(): void
+    {
+        $middleware = new PostgreSqlReservedTableMiddleware();
+        $mysql = new MySqlDriver();
+
+        self::assertSame($mysql, $middleware->wrap($mysql), 'MySQL/MariaDB keeps its driver, so its SQL never changes.');
+        self::assertNotSame($pg = new PgSqlDriver(), $middleware->wrap($pg));
+    }
+}

@@ -5921,3 +5921,49 @@ After({ tags: "@image-map-1559" }, async ({ page }) => {
     imageMap1559State.delete(page)
   }
 })
+
+// --- Session-lost dialog (SessionReloginDialog.vue) ---------------------------------------------
+//
+// The server session is killed by dropping its cookie, exactly what an expired or garbage-collected
+// session looks like to the browser, and WITHOUT navigating: the point of the dialog is the page the
+// user is already on. The SPA only notices on its next API call, so wake its presence heartbeat the
+// way coming back to a hidden tab does (SessionExpirationWarning.vue runs it on `visibilitychange`).
+When("my server session expires while I stay on the page", async ({ page }) => {
+  await page.context().clearCookies({ name: "chamilo2" })
+  await page.context().clearCookies({ name: "ch_remember_me" })
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")))
+})
+
+// Scoped to the dialog: the page behind it may render its own inputs with the same ids.
+When(
+  "I sign back in from the session dialog as {string} with password {string}",
+  async ({ page }, username: string, password: string) => {
+    const dialog = page.locator(".p-dialog:visible")
+    await dialog.locator("#login").fill(username)
+    await dialog.locator("input#password").fill(password)
+    await dialog.locator("button[type='submit']").click()
+  },
+)
+
+Then("the session dialog should be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toBeVisible({ timeout: 15_000 })
+})
+
+Then("the session dialog should not be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toHaveCount(0, { timeout: 15_000 })
+})
+
+// /account/home embeds `"username":"<user>"` only for an authenticated session (see loginAs()).
+Then("the server session should belong to {string}", async ({ page }, username: string) => {
+  await expect
+    .poll(
+      async () => {
+        const response = await page.request.get("/account/home")
+        const body = response.ok() ? await response.text() : ""
+
+        return body.match(/"username":"([^"]+)"/)?.[1] ?? null
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(username)
+})

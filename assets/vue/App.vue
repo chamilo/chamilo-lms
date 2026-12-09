@@ -58,6 +58,7 @@
   </Toast>
 
   <SessionExpirationWarning v-if="securityStore.isAuthenticated" />
+  <SessionReloginDialog v-if="securityStore.sessionLost && canReloginInPlace" />
 </template>
 
 <script setup>
@@ -89,6 +90,7 @@ import DashboardLayout from "./components/layout/DashboardLayout.vue"
 import AccessUrlChooserLayout from "./components/layout/AccessUrlChooserLayout.vue"
 import { useMediaElementLoader } from "./composables/mediaElementLoader"
 import SessionExpirationWarning from "./components/security/SessionExpirationWarning.vue"
+import SessionReloginDialog from "./components/security/SessionReloginDialog.vue"
 import Loading from "./components/Loading.vue"
 
 import { useAccessUrlChooser } from "./composables/accessurl/accessUrlChooser"
@@ -394,15 +396,22 @@ onUpdated(() => {
   consumeFlashesFromAppDataset()
 })
 
-// The session interceptor (plugins/sessionExpiry.js) only publishes state; the
-// warning is rendered here, where the toast service is available. The flag flips
-// once per episode, so this needs no gate of its own. Every other status stays
-// with the caller's catch, which already reports it.
+// The session interceptor (plugins/sessionExpiry.js) only publishes state; it is rendered here. The flag
+// flips once per episode, so this needs no gate of its own. Normally the user signs back in from a dialog
+// (SessionReloginDialog) and carries on. A login that leaves the page (CAS, OAuth2 or any other forced
+// method) cannot be done in a dialog: warn, drop the stale user and go to the login page, which brings
+// the user back here afterwards. Every other status stays with the caller's catch.
+const canReloginInPlace = computed(() =>
+  [null, undefined, "ldap"].includes(platformConfigurationStore.forcedLoginMethod),
+)
+
 watch(
   () => securityStore.sessionLost,
   (lost) => {
-    if (lost) {
+    if (lost && !canReloginInPlace.value) {
       notification.showWarningNotification(sessionLostMessage(), { persistent: true })
+      securityStore.setUser(null)
+      router.push({ path: "/login", query: { redirect: route.fullPath } })
     }
   },
 )

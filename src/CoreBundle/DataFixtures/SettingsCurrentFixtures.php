@@ -3770,6 +3770,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'First name required',
                     'comment' => 'When disabled, users can register, edit their profile and be created by administrators without a first name, for people who only have one name. The last name stays required.',
                 ],
+                [
+                    'name' => 'on_user_creation_automatically_add_access_to_login_only_url',
+                    'title' => 'Give new users access to the login-only URL',
+                    'comment' => 'When enabled, a user created from the user creation page or from the session admin registration page also gets access to the login-only URL, in addition to the current URL, so they can log in there.',
+                ],
             ],
             'work' => [
                 [

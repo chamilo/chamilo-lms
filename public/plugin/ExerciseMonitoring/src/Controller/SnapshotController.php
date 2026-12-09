@@ -39,7 +39,8 @@ readonly class SnapshotController
         }
 
         // Only the snapshots of an attempt are served, never any other file of the plugins storage.
-        $trackExe = $this->logRepository->findOneByImageFilename($filename)?->getExe();
+        $log = $this->logRepository->findOneByImageFilename($filename);
+        $trackExe = $log?->getExe();
 
         if (null === $trackExe) {
             throw new NotFoundHttpException(HttpResponse::$statusTexts[HttpResponse::HTTP_NOT_FOUND]);
@@ -49,12 +50,15 @@ readonly class SnapshotController
             throw new AccessDeniedHttpException(HttpResponse::$statusTexts[HttpResponse::HTTP_FORBIDDEN]);
         }
 
-        if (!$this->pluginsFilesystem->fileExists($filename)) {
+        // The stored path, not the requested one: the lookup ignores case and trailing spaces, the storage does not.
+        $path = $log->getImageFilename();
+
+        if (!$this->pluginsFilesystem->fileExists($path)) {
             throw new NotFoundHttpException(HttpResponse::$statusTexts[HttpResponse::HTTP_NOT_FOUND]);
         }
 
-        $content = $this->pluginsFilesystem->read($filename);
-        $mimeType = $this->pluginsFilesystem->mimeType($filename);
+        $content = $this->pluginsFilesystem->read($path);
+        $mimeType = $this->pluginsFilesystem->mimeType($path);
 
         return new HttpResponse($content, HttpResponse::HTTP_OK, [
             'Content-Type' => $mimeType,

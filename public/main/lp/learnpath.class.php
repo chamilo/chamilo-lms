@@ -7773,6 +7773,70 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /**
+     * True when the category (id from the request) is linked to the current course and session context.
+     */
+    public static function categoryBelongsToCurrentCourse(int $id): bool
+    {
+        return $id > 0 && null !== self::getCategoryOfCurrentCourse($id);
+    }
+
+    /**
+     * True when the learning path (id from the request) is linked to the current course.
+     */
+    public static function lpBelongsToCurrentCourse(int $id): bool
+    {
+        $course = api_get_course_entity();
+        if ($id <= 0 || null === $course) {
+            return false;
+        }
+
+        /** @var CLp|null $lp */
+        $lp = Container::getLpRepository()->find($id);
+
+        return null !== $lp && null !== $lp->getFirstResourceLinkFromCourseSession($course);
+    }
+
+    /**
+     * Finds a category by id, only when it is linked to the current course.
+     */
+    private static function getCategoryOfCurrentCourse(int $id): ?CLpCategory
+    {
+        $course = api_get_course_entity();
+        if (null === $course) {
+            return null;
+        }
+
+        /** @var CLpCategory|null $category */
+        $category = Container::getLpCategoryRepository()->find($id);
+        if (null === $category || null === self::getCategoryLinkInCurrentContext($category)) {
+            return null;
+        }
+
+        return $category;
+    }
+
+    private static function getCategoryLinkInCurrentContext(CLpCategory $category): ?ResourceLink
+    {
+        $courseId = (int) api_get_course_int_id();
+        $sessionId = (int) api_get_session_id();
+        $node = $category->getResourceNode();
+        if (null === $node) {
+            return null;
+        }
+
+        foreach ($node->getResourceLinks() as $link) {
+            if ($link->getCourse() && $courseId === (int) $link->getCourse()->getId()
+                && $sessionId === (int) ($link->getSession() ? $link->getSession()->getId() : 0)
+                && null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup()
+            ) {
+                return $link;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @param array $params
      */
     public static function updateCategory($params)

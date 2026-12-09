@@ -880,10 +880,6 @@ function installExtrasToolsLp(teachdocLstIds) {
                                 aObj.style.display = 'none';
                             }
                         }
-
-                        if (ctrurl.indexOf('lp_update_scorm.php?') != -1) {
-                            aObj.style.display = 'none';
-                        }
                     }
                 }
             }

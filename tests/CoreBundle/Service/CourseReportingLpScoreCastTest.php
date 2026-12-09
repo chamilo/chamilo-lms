@@ -40,4 +40,15 @@ final class CourseReportingLpScoreCastTest extends KernelTestCase
         self::assertStringContainsString("SUM(CAST(NULLIF(item_view.max_score, \\'\\') AS DECIMAL(20, 4)))", $source);
         self::assertStringContainsString("THEN CAST(NULLIF(item_view.max_score, '') AS DECIMAL(20, 4)) END", $source);
     }
+
+    public function testRoundedAveragesAreCastToDecimalBecausePostgreSqlHasNoRoundOnDoubles(): void
+    {
+        $source = (string) file_get_contents(
+            (new ReflectionClass(CourseReportingSectionQueryService::class))->getFileName()
+        );
+
+        self::assertStringNotContainsString('ROUND(AVG(', $source);
+        self::assertStringNotContainsString('ROUND(MAX(', $source);
+        self::assertStringContainsString('ROUND(CAST(AVG(CASE WHEN max_score > 0', $source);
+    }
 }

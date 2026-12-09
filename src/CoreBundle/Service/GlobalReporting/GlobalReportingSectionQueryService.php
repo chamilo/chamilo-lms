@@ -2620,7 +2620,7 @@ final readonly class GlobalReportingSectionQueryService
             : '(resource_link.session_id IS NULL OR resource_link.session_id = 0)';
         $rows = $this->connection->fetchAllAssociative(
             'SELECT course_quizzes.courseId,
-                    ROUND(AVG(COALESCE(best_attempt.bestScore, 0)), 2) AS score
+                    ROUND(CAST(AVG(COALESCE(best_attempt.bestScore, 0)) AS DECIMAL(20, 4)), 2) AS score
                FROM (
                     SELECT DISTINCT resource_link.c_id AS courseId, quiz.iid AS quizId
                       FROM c_quiz quiz
@@ -6449,7 +6449,7 @@ final readonly class GlobalReportingSectionQueryService
                     quiz.title AS test,
                     question.question,
                     COUNT(*) AS attempts,
-                    ROUND(AVG(attempt.marks), 2) AS averageMarks,
+                    ROUND(CAST(AVG(attempt.marks) AS DECIMAL(20, 4)), 2) AS averageMarks,
                     question.ponderation AS weighting'.$selectUser.'
                FROM track_e_attempt attempt
                INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id

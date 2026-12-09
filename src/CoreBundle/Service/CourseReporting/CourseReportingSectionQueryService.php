@@ -1379,7 +1379,7 @@ final class CourseReportingSectionQueryService
             'SELECT attempt.question_id AS id,
                     question.question AS title,
                     question.ponderation AS weighting,
-                    ROUND(AVG(attempt.marks), 2) AS averageMarks,
+                    ROUND(CAST(AVG(attempt.marks) AS DECIMAL(20, 4)), 2) AS averageMarks,
                     COUNT(*) AS quantity
                FROM track_e_attempt attempt
                INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id
@@ -1843,8 +1843,8 @@ final class CourseReportingSectionQueryService
         $row = $this->connection->fetchAssociative(
             'SELECT COUNT(*) AS attempts,
                     COUNT(DISTINCT exe_user_id) AS learners,
-                    ROUND(AVG(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END), 2) AS averageScore,
-                    ROUND(MAX(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END), 2) AS bestScore
+                    ROUND(CAST(AVG(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END) AS DECIMAL(20, 4)), 2) AS averageScore,
+                    ROUND(CAST(MAX(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END) AS DECIMAL(20, 4)), 2) AS bestScore
                FROM track_e_exercises
               WHERE c_id = :courseId
                 AND COALESCE(session_id, 0) = :sessionId
@@ -1886,7 +1886,7 @@ final class CourseReportingSectionQueryService
             : 'NULL';
         $row = $this->connection->fetchAssociative(
             'SELECT COUNT(DISTINCT user_id) AS learners,
-                    ROUND(AVG(progress), 2) AS averageProgress,
+                    ROUND(CAST(AVG(progress) AS DECIMAL(20, 4)), 2) AS averageProgress,
                     '.$completionExpression.' AS lastAccess
                FROM c_lp_view
               WHERE c_id = :courseId

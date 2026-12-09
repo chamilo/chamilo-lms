@@ -16,6 +16,10 @@ parameters:
 
 doctrine:
     dbal:
+        # SQLite and PostgreSQL (beta) installations are configured by DATABASE_URL, which then wins over
+        # the DATABASE_* variables below. Unset or empty: MySQL/MariaDB from those variables, as always.
+        # PlatformAwareConnectionFactory drops the MySQL-only settings below when the URL is another system.
+        url: '%env(default::DATABASE_URL)%'
         dbname: '%env(DATABASE_NAME)%'
         user: '%env(DATABASE_USER)%'
         password: '%env(DATABASE_PASSWORD)%'

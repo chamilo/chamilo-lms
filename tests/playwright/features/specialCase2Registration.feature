@@ -164,7 +164,10 @@ Feature: Special case 2 — self-registration and diagnosis
     And I fill in "extra_terms_datedenaissance" with "01/01/1990"
     And I close the date picker
     And I click the "input[name='extra_filiere_user'][value='art-et-culture']" element
-    And I select "french" from "extra_langue_cible"
+    And I select the dropdown option "french" in "extra_langue_cible"
+    # The "gdpr" extra field is listed in the required registration fields and the Vue form shows every
+    # required field (the legacy form hid it as not visible to the user), so the checkbox must be ticked.
+    And I click the "input[name='extra_gdpr']" element
     And I click the "input[name='extra_platformuseconditions']" element
     # Two clicks, not one: "Validate" is a plain <a href="javascript:void">
     # that only runs client-side field validation and, once everything

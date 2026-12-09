@@ -339,12 +339,12 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
             $publication->getTitle()
         );
 
-        $publicationUrl = '/main/work/work_list.php?'.http_build_query([
-            'cid' => $course->getId(),
-            'sid' => $session?->getId(),
-            'gid' => $group?->getIid(),
-            'id' => $publication->getIid(),
-        ]);
+        $publicationUrl = '/resources/assignment/'.(int) $publication->getResourceNode()?->getId()
+            .'/submission/'.$publication->getIid().'?'.http_build_query([
+                'cid' => $course->getId(),
+                'sid' => $session?->getId(),
+                'gid' => $group?->getIid(),
+            ]);
 
         $content = \sprintf(
             '<div><a href="%s">%s</a></div> %s',

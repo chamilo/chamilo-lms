@@ -146,6 +146,22 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
     }
 
     /**
+     * The lookup ignores case, the storage does not: a case variant of an authorised snapshot path must still
+     * read that snapshot, never another file stored under the variant path.
+     */
+    public function testACaseVariantOfASnapshotPathServesTheStoredSnapshot(): void
+    {
+        $ctx = $this->bootstrapScenario();
+        $path = $this->snapshot('iddoc.jpg', 'id-document', $ctx['attempt']);
+        $variant = $this->dir.'/IDDOC.jpg';
+        $this->pluginsFilesystem->write($variant, 'another file');
+
+        $response = $this->serveSnapshot($ctx['teacher'], $variant);
+
+        $this->assertSame('id-document', $response->getContent());
+    }
+
+    /**
      * The monitoring detail lists the snapshot paths of the attempt: a teacher of another course must not reach it.
      */
     public function testATeacherOfAnotherCourseDoesNotGetTheMonitoringDetail(): void
@@ -200,14 +216,21 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
         $plugin = $this->createStub(ExerciseMonitoringPlugin::class);
         $plugin->method('isEnabled')->willReturn(true);
 
-        // Only the Doctrine lookup is replaced: it answers the same criteria the real table would.
+        // Only the Doctrine lookup is replaced: it answers the same criteria the real table would, with the
+        // case-insensitive comparison of the default MySQL collation.
         $repository = self::getStubBuilder(LogRepository::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['findOneBy'])
             ->getStub()
         ;
         $repository->method('findOneBy')->willReturnCallback(function (array $criteria): ?Log {
-            $log = $this->logs[$criteria['imageFilename'] ?? ''] ?? null;
+            $log = null;
+
+            foreach ($this->logs as $path => $candidate) {
+                if (0 === strcasecmp($path, (string) ($criteria['imageFilename'] ?? ''))) {
+                    $log = $candidate;
+                }
+            }
 
             if (null === $log || (isset($criteria['removed']) && $log->isRemoved() !== $criteria['removed'])) {
                 return null;

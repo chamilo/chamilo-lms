@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Repository;
 
+use Chamilo\CoreBundle\Helpers\InsertIfAbsentHelper;
 use Chamilo\CoreBundle\Service\StudentSuccess\LearnerCoachPromptFactory;
 use Chamilo\CoreBundle\Service\StudentSuccess\LearnerQuotaWindow;
 use Chamilo\CoreBundle\Service\StudentSuccess\LearnerSelfServiceSettings;
@@ -64,7 +65,10 @@ final readonly class StudentSuccessLearnerAnalysisRepository
 
     public function acceptNotice(array $context, string $version, DateTimeImmutable $now): void
     {
-        $this->db->executeStatement('INSERT INTO student_success_learner_notice (user_id,course_id,access_url_id,notice_version,accepted_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE notice_version = VALUES(notice_version), accepted_at = VALUES(accepted_at)', [$context['user'], $context['course'], $context['url'], $version, self::date($now)]);
+        $key = ['user_id' => $context['user'], 'course_id' => $context['course'], 'access_url_id' => $context['url']];
+        if (!InsertIfAbsentHelper::insert($this->db, 'student_success_learner_notice', $key + ['notice_version' => $version, 'accepted_at' => self::date($now)], array_keys($key))) {
+            $this->db->update('student_success_learner_notice', ['notice_version' => $version, 'accepted_at' => self::date($now)], $key);
+        }
     }
 
     public function insert(array $context, array $prompt, DateTimeImmutable $now, string $status, ?string $error = null, bool $share = false): int

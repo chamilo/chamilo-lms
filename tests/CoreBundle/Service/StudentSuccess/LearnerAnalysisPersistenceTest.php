@@ -19,6 +19,28 @@ final class LearnerAnalysisPersistenceTest extends KernelTestCase
     use ChamiloTestTrait;
     use RawReportingFixturesTrait;
 
+    public function testAcceptingTheNoticeAgainReplacesTheVersionAndDateOfTheSameContext(): void
+    {
+        self::bootKernel();
+        $course = (int) $this->conn()->fetchOne('SELECT MIN(c_id) FROM access_url_rel_course WHERE access_url_id = 1');
+        $user = $this->rawUser('noticeagain');
+        $other = $this->rawUser('noticeother');
+        $context = ['user' => $user, 'course' => $course, 'session' => 0, 'url' => 1];
+        $history = new History($this->conn());
+        $first = new DateTimeImmutable('2026-12-04 12:00:00', new DateTimeZone('UTC'));
+        $later = new DateTimeImmutable('2026-12-05 08:30:00', new DateTimeZone('UTC'));
+
+        $history->acceptNotice($context, 'v1', $first);
+        $history->acceptNotice(['user' => $other] + $context, 'v1', $first);
+        $history->acceptNotice($context, 'v2', $later);
+
+        self::assertFalse($history->noticeAccepted($context, 'v1'), 'The old version no longer counts.');
+        self::assertTrue($history->noticeAccepted($context, 'v2'));
+        self::assertSame(['v2', '2026-12-05 08:30:00'], array_values($this->conn()->fetchNumeric('SELECT notice_version, accepted_at FROM student_success_learner_notice WHERE user_id = ? AND course_id = ?', [$user, $course])));
+        self::assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM student_success_learner_notice WHERE user_id = ?', [$user]));
+        self::assertTrue($history->noticeAccepted(['user' => $other] + $context, 'v1'), 'Another learner keeps their own acceptance.');
+    }
+
     public function testConsentReservationOwnershipAndDeletion(): void
     {
         self::bootKernel();

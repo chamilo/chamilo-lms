@@ -7,12 +7,13 @@
     :title="t('Sign in')"
     header-icon="lock"
   >
-    <p
+    <Message
+      :closable="false"
       class="mb-4"
-      role="alert"
+      severity="warn"
     >
       {{ sessionLostMessage() }}
-    </p>
+    </Message>
 
     <Login embedded />
   </BaseDialog>
@@ -21,6 +22,7 @@
 <script setup>
 import { ref } from "vue"
 import { useI18n } from "vue-i18n"
+import Message from "primevue/message"
 import BaseDialog from "../basecomponents/BaseDialog.vue"
 import Login from "../Login.vue"
 import { sessionLostMessage } from "../../composables/sessionNotice"

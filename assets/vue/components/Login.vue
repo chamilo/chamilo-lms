@@ -1,6 +1,7 @@
 <template>
   <div
     v-if="showLoginForm"
+    :class="{ 'login-section--embedded': embedded }"
     class="login-section"
   >
     <h2

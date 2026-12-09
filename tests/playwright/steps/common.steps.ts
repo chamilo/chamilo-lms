@@ -5967,3 +5967,9 @@ Then("the server session should belong to {string}", async ({ page }, username: 
     )
     .toBe(username)
 })
+
+// Absence needs a waiting period: the follow-up denial of a dead session arrives after the dialog.
+Then("I should not see {string} within {int} seconds", async ({ page }, text: string, seconds: number) => {
+  await page.waitForTimeout(seconds * 1000)
+  await expect(page.getByText(text, { exact: false })).toHaveCount(0)
+})

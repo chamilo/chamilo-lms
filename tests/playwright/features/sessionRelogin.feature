@@ -37,3 +37,13 @@ Feature: Sign back in when the session is lost
     Then the URL should not contain "/resources/ccalendarevent"
     And the server session should belong to "mmosquera"
     And the session dialog should not be visible
+
+  # The course home also fires requests that are denied once the session is gone. They must not add a
+  # permanent "access denied" warning on top of the sign-in dialog.
+  Scenario: The sign-in dialog is not followed by a permission warning on a course home
+    Given I am a student
+    And I am on course "TEMP" homepage
+    And wait for the page to be loaded
+    When my server session expires while I stay on the page
+    Then the session dialog should be visible
+    And I should not see "Access to this resource has been denied" within 5 seconds

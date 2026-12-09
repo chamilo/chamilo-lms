@@ -74,6 +74,7 @@ import {
   watchEffect,
 } from "vue"
 import { useRoute, useRouter } from "vue-router"
+import { useToast } from "primevue/usetoast"
 import { capitalize, isEmpty } from "lodash"
 import ConfirmDialog from "primevue/confirmdialog"
 import { useSecurityStore } from "./store/securityStore"
@@ -107,6 +108,7 @@ const forbiddenMsg = computed(() => uxStore.forbiddenMessage)
 
 const route = useRoute()
 const router = useRouter()
+const toast = useToast()
 
 // Use global i18n scope and expose a reactive locale for keying the layout
 const { locale } = useI18n({ useScope: "global" })
@@ -408,6 +410,13 @@ const canReloginInPlace = computed(() =>
 watch(
   () => securityStore.sessionLost,
   (lost) => {
+    if (lost && uxStore.forbiddenMessage) {
+      // A denial caused by the dead session reached the screen before the session was known to be lost:
+      // withdraw it, the sign-in dialog (or the redirect below) explains the situation.
+      toast.removeAllGroups()
+      uxStore.clearForbidden()
+    }
+
     if (lost && !canReloginInPlace.value) {
       notification.showWarningNotification(sessionLostMessage(), { persistent: true })
       securityStore.setUser(null)
@@ -547,7 +556,7 @@ function forbiddenAffectsCurrentPage(requestUrl) {
 // Permission denials stay on screen until dismissed: they explain why the page
 // the user asked for is empty.
 watch(forbiddenMsg, (msg) => {
-  if (!msg) {
+  if (!msg || securityStore.sessionLost) {
     return
   }
 

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\CourseReporting;
 
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
@@ -437,7 +438,7 @@ final class CourseReportingSectionQueryService
                     resource_node.parent_id AS parentResourceNodeId,
                     creator.id AS userId,
                     creator.username,
-                    CONCAT_WS(\' \', creator.firstname, creator.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('creator.firstname', 'creator.lastname').' AS fullName,
                     session.id AS sessionId,
                     session.title AS session,
                     '.$ipExpression.' AS userIp,
@@ -1014,7 +1015,7 @@ final class CourseReportingSectionQueryService
                     audit.c_id AS courseId,
                     audit.session_id AS sessionId,
                     user.username,
-                    CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                     '.$ipExpression.' AS userIp,
                     '.$sessionExpression.' AS session
                FROM track_e_default audit
@@ -1252,7 +1253,7 @@ final class CourseReportingSectionQueryService
                    AND item.item_type IN (\'quiz\', \'sco\', \'toolbox\'))'
             : '0';
         $firstAccessExpression = $hasItemViews && $this->columnExists('c_lp_item_view', 'start_time')
-            ? '(SELECT MIN(FROM_UNIXTIME(item_view.start_time))
+            ? '(SELECT MIN('.$this->dialect()->fromUnixTime('item_view.start_time').')
                   FROM c_lp_item_view item_view
                  WHERE item_view.lp_view_id = view.iid
                    AND item_view.start_time > 0)'
@@ -1265,7 +1266,7 @@ final class CourseReportingSectionQueryService
             'SELECT view.iid AS id,
                     view.user_id AS userId,
                     view.lp_id AS learningPathId,
-                    CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                     user.username,
                     lp.title,
                     view.progress,
@@ -1663,7 +1664,7 @@ final class CourseReportingSectionQueryService
                            user.lastname AS lastName,
                            user.username,
                            user.email,
-                           CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                           '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                            '.$firstAccessExpression.' AS firstAccess,
                            '.$lastAccessExpression.' AS lastAccess';
 
@@ -1760,7 +1761,7 @@ final class CourseReportingSectionQueryService
         $rows = $this->connection->fetchAllAssociative(
             'SELECT user.id,
                     user.username,
-                    CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                     MIN(access_log.login_course_date) AS firstAccess,
                     MAX(access_log.login_course_date) AS lastAccess,
                     COUNT(*) AS accesses,
@@ -1919,7 +1920,7 @@ final class CourseReportingSectionQueryService
                 ? 'COALESCE(SUM(item_view.total_time), 0) AS totalTime'
                 : '0 AS totalTime';
             $select[] = $this->columnExists('c_lp_item_view', 'start_time')
-                ? 'MIN(CASE WHEN item_view.start_time > 0 THEN FROM_UNIXTIME(item_view.start_time) END) AS firstAccess'
+                ? 'MIN(CASE WHEN item_view.start_time > 0 THEN '.$this->dialect()->fromUnixTime('item_view.start_time').' END) AS firstAccess'
                 : 'NULL AS firstAccess';
 
             $itemRow = $this->connection->fetchAssociative(
@@ -2575,5 +2576,10 @@ final class CourseReportingSectionQueryService
             'sections' => $sections,
             'meta' => $meta,
         ];
+    }
+
+    private function dialect(): ReportSqlDialect
+    {
+        return ReportSqlDialect::fromConnection($this->connection);
     }
 }

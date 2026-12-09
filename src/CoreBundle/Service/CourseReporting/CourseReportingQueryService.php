@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Chamilo\CoreBundle\Service\StudentSuccess\StudentSuccessAnalysisStorage;
 use Doctrine\DBAL\ArrayParameterType;
@@ -510,7 +511,7 @@ final class CourseReportingQueryService
 
         $user = $this->connection->fetchAssociative(
             'SELECT id, official_code, firstname, lastname, username, email, picture_uri
-               FROM `user`
+               FROM '.$this->connection->quoteIdentifier('user').'
               WHERE id = :userId',
             ['userId' => $userId]
         );
@@ -820,6 +821,7 @@ final class CourseReportingQueryService
         $courseId = $context->courseId();
         $sessionId = $context->sessionId();
         $parameters = ['courseId' => $courseId];
+        $userTable = $this->connection->quoteIdentifier('user');
 
         $roleCondition = $showTeachers
             ? ''
@@ -828,48 +830,48 @@ final class CourseReportingQueryService
         if ($sessionId > 0) {
             $parameters['sessionId'] = $sessionId;
             $enrolledSql = 'SELECT DISTINCT
-                    user.id,
-                    user.official_code,
-                    user.firstname,
-                    user.lastname,
-                    user.username,
-                    user.email,
-                    user.picture_uri,
+                    account.id,
+                    account.official_code,
+                    account.firstname,
+                    account.lastname,
+                    account.username,
+                    account.email,
+                    account.picture_uri,
                     CASE
                         WHEN subscription.status = '.self::SESSION_COURSE_COACH_STATUS." THEN 'teacher'
                         ELSE 'student'
                     END AS report_role
                 FROM session_rel_course_rel_user subscription
-                INNER JOIN `user` user
-                    ON user.id = subscription.user_id
+                INNER JOIN {$userTable} account
+                    ON account.id = subscription.user_id
                 WHERE subscription.c_id = :courseId
                     AND subscription.session_id = :sessionId
                     AND subscription.status IN (".
                         self::SESSION_STUDENT_STATUS.', '.self::SESSION_COURSE_COACH_STATUS.
                     ')
-                    AND user.active = 1';
+                    AND account.active = 1';
         } else {
             $enrolledSql = 'SELECT DISTINCT
-                    user.id,
-                    user.official_code,
-                    user.firstname,
-                    user.lastname,
-                    user.username,
-                    user.email,
-                    user.picture_uri,
+                    account.id,
+                    account.official_code,
+                    account.firstname,
+                    account.lastname,
+                    account.username,
+                    account.email,
+                    account.picture_uri,
                     CASE
                         WHEN subscription.status = '.self::COURSE_TEACHER_STATUS." THEN 'teacher'
                         ELSE 'student'
                     END AS report_role
                 FROM course_rel_user subscription
-                INNER JOIN `user` user
-                    ON user.id = subscription.user_id
+                INNER JOIN {$userTable} account
+                    ON account.id = subscription.user_id
                 WHERE subscription.c_id = :courseId
                     AND subscription.status IN (".
                         self::COURSE_STUDENT_STATUS.', '.self::COURSE_TEACHER_STATUS.
                     ')
                     AND subscription.relation_type <> '.self::HUMAN_RESOURCES_RELATION_TYPE.'
-                    AND user.active = 1';
+                    AND account.active = 1';
         }
 
         $enrolledSql = "SELECT enrolled.*
@@ -907,24 +909,24 @@ final class CourseReportingQueryService
         $parameters['activeSessionId'] = $sessionId;
 
         $activeSql = "SELECT DISTINCT
-                user.id,
-                user.official_code,
-                user.firstname,
-                user.lastname,
-                user.username,
-                user.email,
-                user.picture_uri,
+                account.id,
+                account.official_code,
+                account.firstname,
+                account.lastname,
+                account.username,
+                account.email,
+                account.picture_uri,
                 'active' AS report_role
             FROM track_e_course_access access_log
-            INNER JOIN `user` user
-                ON user.id = access_log.user_id
+            INNER JOIN {$userTable} account
+                ON account.id = access_log.user_id
             WHERE access_log.c_id = :courseId
                 AND access_log.session_id = :activeSessionId
-                AND user.active = 1
+                AND account.active = 1
                 AND NOT EXISTS (
                     SELECT 1
                       FROM ($enrolledSql) enrolled_user
-                     WHERE enrolled_user.id = user.id
+                     WHERE enrolled_user.id = account.id
                 )";
 
         return ["$enrolledSql UNION $activeSql", $parameters];
@@ -1086,10 +1088,11 @@ final class CourseReportingQueryService
 
             $this->loadLearningPathScores($metrics, $userIds, $courseId, $sessionId, $lpIds);
 
+            $startedAt = ReportSqlDialect::fromConnection($this->connection)->fromUnixTime('item_view.start_time');
             $finalizationRows = $this->connection->fetchAllAssociative(
                 "SELECT
                     lp_view.user_id,
-                    MAX(FROM_UNIXTIME(item_view.start_time)) AS finalization_date
+                    MAX({$startedAt}) AS finalization_date
                 FROM c_lp_item_view item_view
                 INNER JOIN c_lp_view lp_view
                     ON lp_view.iid = item_view.lp_view_id
@@ -1317,11 +1320,13 @@ final class CourseReportingQueryService
         $rows = $this->connection->fetchAllAssociative(
             'SELECT iid, title
                FROM c_quiz
-              WHERE iid IN (:exerciseIds)
-              ORDER BY FIELD(iid, '.implode(', ', array_map('intval', $allowedIds)).')',
+              WHERE iid IN (:exerciseIds)',
             ['exerciseIds' => $allowedIds],
             ['exerciseIds' => ArrayParameterType::INTEGER]
         );
+        // In the configured order (the database cannot sort by an arbitrary list on every platform).
+        $position = array_flip($allowedIds);
+        usort($rows, static fn (array $a, array $b): int => $position[(int) $a['iid']] <=> $position[(int) $b['iid']]);
 
         return array_map(
             static fn (array $row): array => [
@@ -1567,14 +1572,14 @@ final class CourseReportingQueryService
     {
         if ($context->sessionId() > 0) {
             $rows = $this->connection->fetchAllAssociative(
-                'SELECT DISTINCT user.id, user.firstname, user.lastname, user.username, user.picture_uri
+                'SELECT DISTINCT account.id, account.firstname, account.lastname, account.username, account.picture_uri
                    FROM session_rel_course_rel_user subscription
-                   INNER JOIN `user` user
-                       ON user.id = subscription.user_id
+                   INNER JOIN '.$this->connection->quoteIdentifier('user').' account
+                       ON account.id = subscription.user_id
                   WHERE subscription.c_id = :courseId
                     AND subscription.session_id = :sessionId
                     AND subscription.status = :status
-                  ORDER BY user.lastname ASC, user.firstname ASC',
+                  ORDER BY account.lastname ASC, account.firstname ASC',
                 [
                     'courseId' => $context->courseId(),
                     'sessionId' => $context->sessionId(),
@@ -1583,14 +1588,14 @@ final class CourseReportingQueryService
             );
         } else {
             $rows = $this->connection->fetchAllAssociative(
-                'SELECT DISTINCT user.id, user.firstname, user.lastname, user.username, user.picture_uri
+                'SELECT DISTINCT account.id, account.firstname, account.lastname, account.username, account.picture_uri
                    FROM course_rel_user subscription
-                   INNER JOIN `user` user
-                       ON user.id = subscription.user_id
+                   INNER JOIN '.$this->connection->quoteIdentifier('user').' account
+                       ON account.id = subscription.user_id
                   WHERE subscription.c_id = :courseId
                     AND subscription.status = :status
                     AND subscription.relation_type <> :humanResourcesRelation
-                  ORDER BY user.lastname ASC, user.firstname ASC',
+                  ORDER BY account.lastname ASC, account.firstname ASC',
                 [
                     'courseId' => $context->courseId(),
                     'status' => self::COURSE_TEACHER_STATUS,
@@ -1650,7 +1655,7 @@ final class CourseReportingQueryService
     ): bool {
         // Same accounts as the participants table: removed (-2) and inactive accounts are not reportable.
         $active = $this->connection->fetchOne(
-            'SELECT active FROM `user` WHERE id = :userId',
+            'SELECT active FROM '.$this->connection->quoteIdentifier('user').' WHERE id = :userId',
             ['userId' => $userId]
         );
         if (1 !== (int) $active) {

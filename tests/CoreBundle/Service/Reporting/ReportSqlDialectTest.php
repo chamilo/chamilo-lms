@@ -55,6 +55,36 @@ class ReportSqlDialectTest extends TestCase
         $this->assertSame('MIN(MAX(x, 0), 60)', $d->clamp('x', 0, 60));
     }
 
+    public function testNameJoinUnixTimeAndGroupConcatExpressions(): void
+    {
+        $mysql = new ReportSqlDialect(new MySQLPlatform());
+        $this->assertSame("CONCAT_WS(' ', user.firstname, user.lastname)", $mysql->concatWords('user.firstname', 'user.lastname'));
+        $this->assertSame('FROM_UNIXTIME(item_view.start_time)', $mysql->fromUnixTime('item_view.start_time'));
+        $this->assertSame("GROUP_CONCAT(DISTINCT course.title ORDER BY course.title SEPARATOR ', ')", $mysql->groupConcatDistinct('course.title'));
+
+        $pg = new ReportSqlDialect(new PostgreSQLPlatform());
+        $this->assertSame("CONCAT_WS(' ', a, b)", $pg->concatWords('a', 'b'));
+        $this->assertSame('CAST(TO_TIMESTAMP(t) AS TIMESTAMP)', $pg->fromUnixTime('t'));
+        $this->assertSame("STRING_AGG(DISTINCT CAST(x AS TEXT), ', ' ORDER BY CAST(x AS TEXT))", $pg->groupConcatDistinct('x'));
+
+        $sqlite = new ReportSqlDialect(new SqlitePlatform());
+        $this->assertSame("TRIM(COALESCE(a, '') || ' ' || COALESCE(b, ''))", $sqlite->concatWords('a', 'b'));
+        $this->assertSame("DATETIME(t, 'unixepoch')", $sqlite->fromUnixTime('t'));
+        $this->assertSame('GROUP_CONCAT(DISTINCT x)', $sqlite->groupConcatDistinct('x'));
+
+        $unknown = new ReportSqlDialect(new SQLServerPlatform());
+        foreach ([fn () => $unknown->concatWords('a', 'b'), fn () => $unknown->fromUnixTime('t'), fn () => $unknown->groupConcatDistinct('x')] as $call) {
+            try {
+                $call();
+                $this->fail('An unsupported platform must be rejected.');
+            } catch (LogicException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        $this->expectException(InvalidArgumentException::class);
+        $mysql->fromUnixTime('t); DROP TABLE user; --');
+    }
+
     public function testUnknownPlatformIsRejected(): void
     {
         $d = new ReportSqlDialect(new SQLServerPlatform());

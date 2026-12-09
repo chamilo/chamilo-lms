@@ -27,7 +27,7 @@ class EditorSettingsSchema extends AbstractSettingsSchema
             'allow_spellcheck' => '',
             'force_wiki_paste_as_plain_text' => '',
             'enabled_googlemaps' => '',
-            'enabled_imgmap' => '',
+            'enabled_imgmap' => 'false',
             'enabled_support_svg' => 'false',
             'enabled_insertHtml' => '',
             'htmlpurifier_wiki' => '',

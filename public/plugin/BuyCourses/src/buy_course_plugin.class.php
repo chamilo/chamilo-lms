@@ -11872,6 +11872,29 @@ class BuyCoursesPlugin extends Plugin
     }
 
     /**
+     * First of the coupons (rows of Database::select() in "all" mode) that still has deliveries left: a coupon
+     * applied "0" times has no limit. Done here and not in the SQL because "delivered" is a text column and the
+     * number conversion of a text is database-specific.
+     *
+     * @param array<int, array<string, mixed>> $coupons
+     *
+     * @return array The coupon, or an empty array
+     */
+    private static function firstCouponWithinUsageLimit(array $coupons, bool $checkUsageLimit): array
+    {
+        foreach ($coupons as $coupon) {
+            if (!$checkUsageLimit
+                || 0 === (int) $coupon['times_applied']
+                || (int) $coupon['delivered'] < (int) $coupon['times_applied']
+            ) {
+                return $coupon;
+            }
+        }
+
+        return [];
+    }
+
+    /**
      * Get data of a coupon for a product (course or service) by the coupon ID.
      *
      * @param int $couponId    The coupon code code
@@ -11906,11 +11929,8 @@ class BuyCoursesPlugin extends Plugin
                 on ci.coupon_id = c.id
         ";
 
-        if ($checkUsageLimit) {
-            $couponFrom .= ' AND (c.times_applied = 0 OR CAST(c.delivered AS UNSIGNED) < c.times_applied)';
-        }
 
-        return Database::select(
+        $coupons = Database::select(
             ['c.*'],
             $couponFrom,
             [
@@ -11923,8 +11943,10 @@ class BuyCoursesPlugin extends Plugin
                     'ci.product_id = ?' => $productId,
                 ],
             ],
-            'first'
+            'all'
         );
+
+        return self::firstCouponWithinUsageLimit($coupons, $checkUsageLimit);
     }
 
     /**
@@ -11961,9 +11983,8 @@ class BuyCoursesPlugin extends Plugin
                 on ci.coupon_id = c.id
         ";
 
-        $couponFrom .= ' AND (c.times_applied = 0 OR CAST(c.delivered AS UNSIGNED) < c.times_applied)';
 
-        return Database::select(
+        $coupons = Database::select(
             ['c.*'],
             $couponFrom,
             [
@@ -11976,8 +11997,10 @@ class BuyCoursesPlugin extends Plugin
                     'ci.product_id = ?' => $productId,
                 ],
             ],
-            'first'
+            'all'
         );
+
+        return self::firstCouponWithinUsageLimit($coupons, true);
     }
 
     /**
@@ -12000,11 +12023,8 @@ class BuyCoursesPlugin extends Plugin
                 on cs.coupon_id = c.id
         ";
 
-        if ($checkUsageLimit) {
-            $couponFrom .= ' AND (c.times_applied = 0 OR CAST(c.delivered AS UNSIGNED) < c.times_applied)';
-        }
 
-        return Database::select(
+        $coupons = Database::select(
             ['c.*'],
             $couponFrom,
             [
@@ -12016,8 +12036,10 @@ class BuyCoursesPlugin extends Plugin
                     'cs.service_id = ?' => $serviceId,
                 ],
             ],
-            'first'
+            'all'
         );
+
+        return self::firstCouponWithinUsageLimit($coupons, $checkUsageLimit);
     }
 
     /**
@@ -12040,9 +12062,8 @@ class BuyCoursesPlugin extends Plugin
                 on cs.coupon_id = c.id
         ";
 
-        $couponFrom .= ' AND (c.times_applied = 0 OR CAST(c.delivered AS UNSIGNED) < c.times_applied)';
 
-        return Database::select(
+        $coupons = Database::select(
             ['c.*'],
             $couponFrom,
             [
@@ -12054,8 +12075,10 @@ class BuyCoursesPlugin extends Plugin
                     'cs.service_id = ?' => $serviceId,
                 ],
             ],
-            'first'
+            'all'
         );
+
+        return self::firstCouponWithinUsageLimit($coupons, true);
     }
 
     /**

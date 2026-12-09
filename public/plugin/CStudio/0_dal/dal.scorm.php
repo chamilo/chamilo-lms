@@ -30,12 +30,21 @@ function cstudio_lp_view_id(int $lpId, int $courseId, int $userId, int $sessionI
 function cstudio_lp_view_save_location(int $viewId, int $location, int $percent): void
 {
     $VDB = new VirtualDatabase();
-    // lesson_location is a text column holding a number: the integer binding keeps the comparison numeric.
-    $VDB->execute(
-        "UPDATE c_lp_item_view SET lesson_location = :loc
-         WHERE lp_view_id = :view AND lesson_location != '' AND lesson_location REGEXP '^-?[0-9]+$' AND lesson_location < :loc",
-        ['loc' => $location, 'view' => $viewId]
+    // lesson_location is a text column holding a number: only the numeric values are compared, as numbers. The
+    // filter is made here and not with REGEXP, which not every database system has.
+    $items = $VDB->fetchAll(
+        "SELECT iid, lesson_location FROM c_lp_item_view WHERE lp_view_id = :view AND lesson_location != ''",
+        ['view' => $viewId]
     );
+    foreach ($items as $item) {
+        $current = (string) $item['lesson_location'];
+        if (1 === preg_match('/^-?[0-9]+$/D', $current) && (float) $current < $location) {
+            $VDB->execute(
+                'UPDATE c_lp_item_view SET lesson_location = :loc WHERE iid = :iid',
+                ['loc' => (string) $location, 'iid' => (int) $item['iid']]
+            );
+        }
+    }
 
     if ($percent < 75) {
         $VDB->execute("UPDATE c_lp_item_view SET status = 'incomplete' WHERE lp_view_id = :view", ['view' => $viewId]);

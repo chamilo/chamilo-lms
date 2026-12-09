@@ -115,40 +115,44 @@ class Resubscription extends Plugin
         $sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
         $sessionCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
 
-        /*
-         * Chamilo sessions can be configured either with fixed access dates
-         * or with a duration in days. Duration-based sessions do not always store
-         * an access_end_date in session_rel_user, so the effective end date has to
-         * be computed from the user registration date plus the session duration.
-         */
-        $effectiveEndDateExpression = "
-            COALESCE(
-                su.access_end_date,
-                s.access_end_date,
-                CASE
-                    WHEN s.duration IS NOT NULL
-                        AND s.duration > 0
-                        AND su.registered_at IS NOT NULL
-                    THEN DATE_ADD(su.registered_at, INTERVAL s.duration DAY)
-                    ELSE NULL
-                END
-            )
-        ";
-
-        $userSessions = Database::select(
-            'su.session_id, '.$effectiveEndDateExpression.' AS effective_access_end_date',
+        // The effective end date of a session is computed in PHP (see effectiveEndDate()), so the query does not
+        // depend on the date arithmetic of one database system.
+        $userSessions = [];
+        $candidateSessions = Database::select(
+            'su.session_id, su.access_end_date AS user_access_end_date, s.access_end_date AS session_access_end_date, '
+            .'s.duration, su.registered_at',
             $sessionUserTable.' su INNER JOIN '.$sessionTable.' s ON s.id = su.session_id',
             [
                 'where' => [
-                    'su.user_id = ? AND su.relation_type = ? AND su.session_id <> ? AND '.$effectiveEndDateExpression.' IS NOT NULL AND '.$effectiveEndDateExpression.' >= ?' => [
+                    'su.user_id = ? AND su.relation_type = ? AND su.session_id <> ?' => [
                         $userId,
                         \Chamilo\CoreBundle\Entity\Session::STUDENT,
                         $currentSessionId,
-                        $limitDate,
                     ],
                 ],
-                'order' => 'effective_access_end_date DESC',
             ]
+        );
+
+        foreach ($candidateSessions as $candidate) {
+            $effectiveEndDate = self::effectiveEndDate(
+                $candidate['user_access_end_date'],
+                $candidate['session_access_end_date'],
+                null === $candidate['duration'] ? null : (int) $candidate['duration'],
+                $candidate['registered_at']
+            );
+
+            // A date-only limit is compared as midnight, like the SQL comparison with a date literal did.
+            if (null !== $effectiveEndDate && $effectiveEndDate >= $limitDate.' 00:00:00') {
+                $userSessions[] = [
+                    'session_id' => $candidate['session_id'],
+                    'effective_access_end_date' => $effectiveEndDate,
+                ];
+            }
+        }
+
+        usort(
+            $userSessions,
+            static fn (array $a, array $b): int => strcmp($b['effective_access_end_date'], $a['effective_access_end_date'])
         );
 
         if (empty($userSessions)) {
@@ -207,6 +211,35 @@ class Resubscription extends Plugin
         }
 
         return null;
+    }
+
+    /**
+     * Chamilo sessions can be configured either with fixed access dates or with a duration in days. Duration-based
+     * sessions do not always store an access_end_date in session_rel_user, so the effective end date is the first of:
+     * the end date of the user in the session, the end date of the session, and the registration date of the user
+     * plus the duration of the session (only when both exist and the duration is positive).
+     *
+     * @return string|null Date as "Y-m-d H:i:s" (UTC), or null when the session has no end
+     */
+    public static function effectiveEndDate(
+        ?string $userAccessEndDate,
+        ?string $sessionAccessEndDate,
+        ?int $duration,
+        ?string $registeredAt
+    ): ?string {
+        foreach ([$userAccessEndDate, $sessionAccessEndDate] as $date) {
+            if (null !== $date) {
+                return $date;
+            }
+        }
+
+        if (null === $duration || $duration <= 0 || null === $registeredAt || '' === $registeredAt) {
+            return null;
+        }
+
+        return (new DateTimeImmutable($registeredAt, new DateTimeZone('UTC')))
+            ->modify('+'.$duration.' days')
+            ->format('Y-m-d H:i:s');
     }
 
     private function buildRestrictionMessage(int $userId, string $endDate): string

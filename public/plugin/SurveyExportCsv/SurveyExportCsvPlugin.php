@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
 
 /**
@@ -102,16 +103,8 @@ class SurveyExportCsvPlugin extends Plugin
     public function getQuestionAnswerRows(int $surveyId, int $questionId, string $user, ?int $sessionId): array
     {
         $qb = Database::getConnection()->createQueryBuilder()
-            ->select('sa.option_id', 'sqo.sort', 'sqo.option_text')
+            ->select('sa.option_id')
             ->from(Database::get_course_table(TABLE_SURVEY_ANSWER), 'sa')
-            ->leftJoin(
-                'sa',
-                Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION),
-                'sqo',
-                'sqo.iid = CAST(sa.option_id AS UNSIGNED)
-                 AND sqo.question_id = sa.question_id
-                 AND sqo.survey_id = sa.survey_id'
-            )
             ->where('sa.user = :user')
             ->andWhere('sa.survey_id = :survey')
             ->andWhere('sa.question_id = :question')
@@ -121,7 +114,47 @@ class SurveyExportCsvPlugin extends Plugin
             ->setParameter('question', $questionId);
         $this->filterBySession($qb, $sessionId);
 
-        return $qb->executeQuery()->fetchAllAssociative();
+        $answers = $qb->executeQuery()->fetchAllAssociative();
+
+        // The option id is stored in a text column: its leading number (when it has one) is the option, which is
+        // looked up here instead of with a database-specific CAST in a join.
+        $optionIds = [];
+        foreach ($answers as $answer) {
+            $optionId = (int) $answer['option_id'];
+            if ($optionId > 0) {
+                $optionIds[$optionId] = $optionId;
+            }
+        }
+
+        $options = [];
+        if ([] !== $optionIds) {
+            $optionRows = Database::getConnection()->createQueryBuilder()
+                ->select('sqo.iid', 'sqo.sort', 'sqo.option_text')
+                ->from(Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION), 'sqo')
+                ->where('sqo.question_id = :question')
+                ->andWhere('sqo.survey_id = :survey')
+                ->andWhere('sqo.iid IN (:options)')
+                ->setParameter('question', $questionId)
+                ->setParameter('survey', $surveyId)
+                ->setParameter('options', array_values($optionIds), ArrayParameterType::INTEGER)
+                ->executeQuery()
+                ->fetchAllAssociative();
+            foreach ($optionRows as $optionRow) {
+                $options[(int) $optionRow['iid']] = $optionRow;
+            }
+        }
+
+        $rows = [];
+        foreach ($answers as $answer) {
+            $option = $options[(int) $answer['option_id']] ?? null;
+            $rows[] = [
+                'option_id' => $answer['option_id'],
+                'sort' => $option['sort'] ?? null,
+                'option_text' => $option['option_text'] ?? null,
+            ];
+        }
+
+        return $rows;
     }
 
     /**

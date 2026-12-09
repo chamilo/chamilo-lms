@@ -495,6 +495,9 @@ final class CStudioDalGatewayTest extends PluginCharacterizationTestCase
         $ahead = $this->itemView($view, '11');
         $empty = $this->itemView($view, '');
         $text = $this->itemView($view, 'abc');
+        $negative = $this->itemView($view, '-5');
+        $signed = $this->itemView($view, '+5');
+        $decimal = $this->itemView($view, '1.5');
 
         cstudio_lp_view_save_location($view, 10, 0);
 
@@ -504,6 +507,9 @@ final class CStudioDalGatewayTest extends PluginCharacterizationTestCase
         $this->assertSame('11', $location($ahead), 'never moved backwards');
         $this->assertSame('', $location($empty));
         $this->assertSame('abc', $location($text));
+        $this->assertSame('10', $location($negative), 'a negative whole number is a number');
+        $this->assertSame('+5', $location($signed), 'only digits with an optional minus count as a number');
+        $this->assertSame('1.5', $location($decimal), 'a decimal is not a whole number');
     }
 
     public function testTheProgressOnlyGrowsAndAFewPercentsMarkTheItemsIncomplete(): void

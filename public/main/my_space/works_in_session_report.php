@@ -40,6 +40,11 @@ foreach ($sessionList as $sessionInfo) {
 $sessionId = isset($_GET['session']) ? (int) $_GET['session'] : 0;
 $session = null;
 if (!empty($sessionId)) {
+    // Only the sessions offered in the selector can be reported.
+    if (!in_array($sessionId, array_map('intval', array_column($sessionList, 'id')), true)) {
+        api_not_allowed(true);
+    }
+
     $form->setDefaults(['session' => $sessionId]);
     $session = api_get_session_entity($sessionId);
 }

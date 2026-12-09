@@ -3495,6 +3495,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Allow registration via course invitation links',
                     'comment' => 'When enabled, a teacher/admin can send a one-time invitation link from a course\'s Users tool that lets an unregistered person reach the registration form and register even while general self-registration (allow_registration) is disabled.',
                 ],
+                [
+                    'name' => 'on_user_creation_automatically_add_access_to_login_only_url',
+                    'title' => 'Give new users access to the login-only URL',
+                    'comment' => 'When enabled, a user created from the user creation page or from the session admin registration page also gets access to the login-only URL, in addition to the current URL, so they can log in there.',
+                ],
             ],
             'work' => [
                 [

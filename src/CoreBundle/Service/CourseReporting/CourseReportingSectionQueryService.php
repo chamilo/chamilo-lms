@@ -1244,7 +1244,7 @@ final class CourseReportingSectionQueryService
             && $this->columnExists('c_lp_item_view', 'max_score')
             && $this->tableExists('c_lp_item')
             ? '(SELECT COALESCE(
-                    100 * SUM(item_view.score) / NULLIF(SUM(item_view.max_score), 0),
+                    100 * SUM(item_view.score) / NULLIF(SUM(CAST(NULLIF(item_view.max_score, \'\') AS DECIMAL(20, 4))), 0),
                     0
                 )
                   FROM c_lp_item_view item_view
@@ -1911,7 +1911,7 @@ final class CourseReportingSectionQueryService
                 && $this->columnExists('c_lp_item_view', 'max_score')
                 && $this->tableExists('c_lp_item')
             ) {
-                $select[] = "COALESCE(100 * SUM(CASE WHEN item.item_type IN ('quiz', 'sco', 'toolbox') THEN item_view.score END) / NULLIF(SUM(CASE WHEN item.item_type IN ('quiz', 'sco', 'toolbox') THEN item_view.max_score END), 0), 0) AS averageScore";
+                $select[] = "COALESCE(100 * SUM(CASE WHEN item.item_type IN ('quiz', 'sco', 'toolbox') THEN item_view.score END) / NULLIF(SUM(CASE WHEN item.item_type IN ('quiz', 'sco', 'toolbox') THEN CAST(NULLIF(item_view.max_score, '') AS DECIMAL(20, 4)) END), 0), 0) AS averageScore";
                 $itemJoin = 'LEFT JOIN c_lp_item item ON item.iid = item_view.lp_item_id AND item.lp_id = view.lp_id';
             } else {
                 $select[] = '0 AS averageScore';

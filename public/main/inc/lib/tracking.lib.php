@@ -3044,7 +3044,7 @@ class Tracking
         // Getting latest LP result for a student
         //@todo problem when a  course have more than 1500 users
         $qbLastView = self::dbalQueryBuilder()
-            ->select('MAX(view_count) AS vc', 'iid', 'progress', 'lp_id', 'user_id')
+            ->select('view_count AS vc', 'iid', 'progress', 'lp_id', 'user_id')
             ->from($lp_view_table)
             ->where('lp_id IN (:lpList)')
             ->setParameter('lpList', array_map('intval', $lp_list), ArrayParameterType::INTEGER);
@@ -3057,9 +3057,16 @@ class Tracking
                 ->setParameter('studentId', (int) $student_id);
         }
         self::andSessionCondition($qbLastView, (int) $sessionId);
-        $qbLastView->groupBy('lp_id', 'user_id');
-
-        $rowsLastLpView = $qbLastView->executeQuery()->fetchAllAssociative();
+        // The latest view of each (learning path, user): the row with the highest view_count. It is reduced here
+        // rather than with MAX() + GROUP BY, which selects iid and progress that are not in the GROUP BY (PostgreSQL refuses it).
+        $latestViews = [];
+        foreach ($qbLastView->orderBy('iid', 'ASC')->executeQuery()->fetchAllAssociative() as $viewRow) {
+            $viewKey = $viewRow['lp_id'].'-'.$viewRow['user_id'];
+            if (!isset($latestViews[$viewKey]) || (int) $viewRow['vc'] > (int) $latestViews[$viewKey]['vc']) {
+                $latestViews[$viewKey] = $viewRow;
+            }
+        }
+        $rowsLastLpView = array_values($latestViews);
         $global_result = 0;
         if (count($rowsLastLpView) > 0) {
             // Cycle through each line of the results (grouped by lp_id, user_id)

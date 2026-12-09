@@ -316,7 +316,7 @@ yarn test:playwright:seed-settings        # settings some scenarios assume are e
 ```
 The web installer itself is also covered (`yarn test:playwright:install`) — it's destructive (recreates the DB) and CI-only; never run it against a real environment.
 
-**Stale-cache trap:** after editing a `.feature` file or anything in `tests/playwright/steps/`, force-regenerate the compiled specs before trusting a run — `playwright-bdd`'s own auto-regen isn't always reliable:
+**Compiled specs:** Playwright runs the specs that `bddgen` compiles from the `.feature` files into `tests/playwright/.features-gen/`. That directory is a build output: git ignores it, and every `yarn test:playwright*` script runs `bddgen` first. When you call `playwright test` directly (one file, a `--grep`), regenerate first, or the run uses specs from the previous `.feature` and step files:
 ```bash
 node_modules/.bin/bddgen --config=tests/playwright/playwright.config.ts
 ```

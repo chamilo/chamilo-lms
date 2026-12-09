@@ -2786,6 +2786,16 @@ Then("I click the {string} element", async ({ page }, selector: string) => {
   await page.locator(`${selector}:visible`).first().click()
 })
 
+// Same click as "I click the {string} element", for a control that only some platforms have (an extra field the
+// suite does not create): nothing happens when no visible element matches.
+Then("I click the {string} element if it is present", async ({ page }, selector: string) => {
+  await dismissBlockingUi(page)
+  const target = page.locator(`${selector}:visible`).first()
+  if (await target.count()) {
+    await target.click()
+  }
+})
+
 // Typing into a PrimeVue DatePicker leaves its panel open over the fields below it, and the
 // panel intercepts every later click (specialCase2Registration's date of birth on /register).
 // Escape only when the panel is open: inside a PrimeVue Dialog, Escape also closes the dialog.

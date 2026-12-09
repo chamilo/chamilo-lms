@@ -1406,12 +1406,14 @@ class CustomCertificatePlugin extends Plugin
     }
 
     /**
-     * Whether the gradebook category belongs to the course (guards a category id coming from the request).
+     * Whether the gradebook category belongs to the course and session, 0 for the base course (guards a
+     * category id coming from the request).
      */
-    public static function categoryBelongsToCourse($categoryId, $courseId)
+    public static function categoryBelongsToCourse($categoryId, $courseId, $sessionId)
     {
         $categoryId = (int) $categoryId;
         $courseId = (int) $courseId;
+        $sessionId = (int) $sessionId;
 
         if ($categoryId <= 0 || $courseId <= 0) {
             return false;
@@ -1422,8 +1424,10 @@ class CustomCertificatePlugin extends Plugin
             ->from(GradebookCategory::class, 'cat')
             ->where('cat.id = :categoryId')
             ->andWhere('cat.course = :courseId')
+            ->andWhere('COALESCE(IDENTITY(cat.session), 0) = :sessionId')
             ->setParameter('categoryId', $categoryId)
             ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
             ->setMaxResults(1)
             ->getQuery()
             ->getArrayResult()

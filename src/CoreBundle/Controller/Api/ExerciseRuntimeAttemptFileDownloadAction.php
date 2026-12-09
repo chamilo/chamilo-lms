@@ -11,9 +11,9 @@ use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
-use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\TrackEExerciseVoter;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -59,7 +59,8 @@ final class ExerciseRuntimeAttemptFileDownloadAction extends AbstractController
         $attemptRow = $this->getAttemptRowWithFile($exerciseId, $attemptId, $resourceNodeId, $course, $session);
         $attempt = $attemptRow->getTrackEExercise();
 
-        if (!$this->canDownloadAttemptFile($attempt, $user)) {
+        // The readers of the attempt, as on the legacy result pages: the course tutor among them.
+        if (!$this->security->isGranted(TrackEExerciseVoter::VIEW, $attempt)) {
             throw new AccessDeniedHttpException('You are not allowed to download this exercise attempt file.');
         }
 
@@ -173,17 +174,6 @@ final class ExerciseRuntimeAttemptFileDownloadAction extends AbstractController
         }
 
         return $attemptRow;
-    }
-
-    private function canDownloadAttemptFile(TrackEExercise $attempt, User $user): bool
-    {
-        if ((int) $attempt->getUser()->getId() === (int) $user->getId()) {
-            return true;
-        }
-
-        return $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
-            || $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
-            || $this->security->isGranted('ROLE_ADMIN');
     }
 
     private function getAttachedResourceNode(TrackEAttempt $attemptRow, int $resourceNodeId): ?ResourceNode

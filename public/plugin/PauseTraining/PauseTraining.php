@@ -88,6 +88,8 @@ class PauseTraining extends Plugin
 
     public function runCron($date = '', $isTest = false)
     {
+        $this->sendPlainTextHeaders();
+
         $isTest = (bool) $isTest;
 
         if (!empty($date) && false === api_strtotime((string) $date)) {
@@ -330,6 +332,19 @@ class PauseTraining extends Plugin
                 [$userId]
             ),
         ];
+    }
+
+    /**
+     * The cron report is plain text that includes user profile data: a browser must never render it as HTML.
+     */
+    private function sendPlainTextHeaders(): void
+    {
+        if ('cli' === PHP_SAPI || headers_sent()) {
+            return;
+        }
+
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
     }
 
     private function getNotificationDays($rawValue)

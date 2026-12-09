@@ -84,6 +84,7 @@
         "public/main/lp/lp_edit_item_prereq.php",
         "public/main/lp/lp_list.php",
         "public/main/lp/lp_move_item.php",
+        "public/main/lp/lp_update_scorm.php",
         "public/main/lp/lp_upload.php",
         "public/main/lp/openoffice_presentation.class.php",
         "public/main/lp/openoffice_text.class.php",

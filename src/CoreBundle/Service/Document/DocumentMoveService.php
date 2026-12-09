@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
+use Chamilo\CoreBundle\Search\Xapian\DocumentIndexingDeferral;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use DateTime;
@@ -31,6 +32,7 @@ final class DocumentMoveService
         private readonly ResourceLinkRepository $linkRepo,
         private readonly DocumentListCacheInvalidator $cacheInvalidator,
         private readonly Security $security,
+        private readonly DocumentIndexingDeferral $indexingDeferral,
     ) {}
 
     /**
@@ -187,12 +189,16 @@ final class DocumentMoveService
             }
         }
 
-        $this->em->wrapInTransaction(function () use ($prepared, $destination, $destinationLink): void {
-            foreach ($prepared as [$node, $link]) {
-                $node->setParent($destination);
-                $node->setUpdatedAt(new DateTime());
-                $link->setParent($destinationLink);
-            }
+        // Document indexing persists search references using its own flush. Do not
+        // re-enter the active Doctrine flush while multiple tree nodes are being moved.
+        $this->indexingDeferral->deferDuring(function () use ($prepared, $destination, $destinationLink): void {
+            $this->em->wrapInTransaction(function () use ($prepared, $destination, $destinationLink): void {
+                foreach ($prepared as [$node, $link]) {
+                    $node->setParent($destination);
+                    $node->setUpdatedAt(new DateTime());
+                    $link->setParent($destinationLink);
+                }
+            });
         });
 
         $this->cacheInvalidator->invalidate();

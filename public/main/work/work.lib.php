@@ -3703,6 +3703,27 @@ function getWorkCommentForm(CStudentPublication $work, $workParent)
 }
 
 /**
+ * URL of the Vue page where a learner submits their work to an assignment.
+ */
+function getWorkSubmitUrl(CStudentPublication $assignment, int $courseId, int $sessionId, int $groupId): ?string
+{
+    $courseNode = api_get_course_entity($courseId)?->getResourceNode()?->getId();
+    if (!$courseNode) {
+        return null;
+    }
+
+    $query = http_build_query([
+        'cid' => $courseId,
+        'sid' => $sessionId,
+        'gid' => $groupId,
+        'allowText' => in_array($assignment->getAllowTextAssignment(), [0, 1], true) ? 1 : 0,
+        'allowFile' => in_array($assignment->getAllowTextAssignment(), [0, 2], true) ? 1 : 0,
+    ]);
+
+    return api_get_path(WEB_PATH).'resources/assignment/'.(int) $courseNode.'/'.$assignment->getIid().'/submit?'.$query;
+}
+
+/**
  * @param array $homework result of get_work_assignment_by_id()
  *
  * @return array
@@ -4081,6 +4102,16 @@ function processWorkForm(
     if (!$parentResource instanceof CStudentPublication || 'folder' !== $parentResource->getFiletype()
         || !workIsInCourseSession($parentResource->getIid(), (int) $courseId, $sessionId)
     ) {
+        return null;
+    }
+
+    // The upload pages only hide their form after the end date; refuse late submissions here too.
+    $endsOn = $parentResource->getAssignment()?->getEndsOn();
+    if (null !== $endsOn && new DateTime() > $endsOn && !api_is_allowed_to_edit()) {
+        if ($showFlashMessage) {
+            Display::addFlash(Display::return_message(get_lang('End date already passed'), 'error'));
+        }
+
         return null;
     }
 

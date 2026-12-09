@@ -35,7 +35,7 @@
 #   - extra_terms_ville (City) is a Geolocalization-type field. The CI form
 #     currently omits it despite the registration settings referencing it;
 #     the test intentionally still requires it until setup is corrected.
-#   - extra_langue_cible ("Langue cible d'apprentissage") is a native select.
+#   - extra_langue_cible ("Langue cible d'apprentissage") is a PrimeVue Select on /register.
 #     The current CI form offers "french" and "english", not "French2".
 #   - extra_filiere_user (sector) genuinely still has an "art et culture"
 #     option with value "art-et-culture", matching the Behat source exactly.
@@ -166,8 +166,9 @@ Feature: Special case 2 — self-registration and diagnosis
     And I click the "input[name='extra_filiere_user'][value='art-et-culture']" element
     And I select the dropdown option "french" in "extra_langue_cible"
     # The "gdpr" extra field is listed in the required registration fields and the Vue form shows every
-    # required field (the legacy form hid it as not visible to the user), so the checkbox must be ticked.
-    And I click the "input[name='extra_gdpr']" element
+    # required field (the legacy form hid it as not visible to the user), so the checkbox must be ticked when it
+    # is on the form (the field is not created by this suite: a platform without it has nothing to tick).
+    And I click the "input[name='extra_gdpr']" element if it is present
     And I click the "input[name='extra_platformuseconditions']" element
     # Two clicks, not one: "Validate" is a plain <a href="javascript:void">
     # that only runs client-side field validation and, once everything

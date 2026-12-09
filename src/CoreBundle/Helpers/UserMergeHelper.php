@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Schema\Column;
@@ -476,13 +477,21 @@ final class UserMergeHelper
             ['sourceId' => $sourceId, 'targetId' => $targetId]
         );
 
-        $conn->executeStatement(
-            'DELETE s FROM user_rel_user s
+        // The ids are read first: a DELETE cannot select from the table it deletes from on every database.
+        $duplicateIds = $conn->fetchFirstColumn(
+            'SELECT s.id FROM user_rel_user s
              INNER JOIN user_rel_user t
                 ON t.user_id = s.user_id AND t.relation_type = s.relation_type AND t.friend_user_id = :targetId
              WHERE s.friend_user_id = :sourceId',
             ['sourceId' => $sourceId, 'targetId' => $targetId]
         );
+        if ([] !== $duplicateIds) {
+            $conn->executeStatement(
+                'DELETE FROM user_rel_user WHERE id IN (:ids)',
+                ['ids' => array_map('intval', $duplicateIds)],
+                ['ids' => ArrayParameterType::INTEGER]
+            );
+        }
 
         $conn->executeStatement(
             'UPDATE user_rel_user SET friend_user_id = :targetId WHERE friend_user_id = :sourceId',

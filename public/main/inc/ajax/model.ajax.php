@@ -1364,6 +1364,37 @@ switch ($action) {
         [$gridFilters, $gridGroupOperator, $gridSearchFilter] = getUserGroupGridFilters();
         $count = $obj->get_count($gridFilters, $gridGroupOperator, $gridSearchFilter);
         break;
+    default:
+        exit;
+}
+
+// 3. Calculating first, end, etc
+$total_pages = 0;
+if ($count > 0) {
+    if (!empty($limit)) {
+        $total_pages = ceil((float) $count / (float) $limit);
+    }
+}
+if ($page > $total_pages) {
+    $page = $total_pages;
+}
+
+$start = $limit * $page - $limit;
+if ($start < 0) {
+    $start = 0;
+}
+
+//4. Deleting an element if the user wants to
+if (isset($_REQUEST['oper']) && 'del' == $_REQUEST['oper']) {
+    $obj->delete($_REQUEST['id']);
+}
+
+$is_allowedToEdit = api_is_allowed_to_edit(null, true) || api_is_allowed_to_edit(true) || api_is_hrm();
+
+//5. Querying the DB for the elements
+$columns = [];
+
+switch ($action) {
     case 'get_exercise_categories':
         $columns = ['title', 'actions'];
         $qb = $repo->getResourcesByCourse(api_get_course_entity($courseId));

@@ -285,13 +285,13 @@
                                                 <div class="coach-title">
                                                     <h4>{{ coach.complete_name }}</h4>
                                                     {% if coach.diploma %}
-                                                        <p>{{ coach.diploma }}</p>
+                                                        <p>{{ coach.diploma | remove_xss }}</p>
                                                     {% endif %}
                                                 </div>
                                             </div>
                                             {% if coach.openarea %}
                                                 <div class="open-area {{ course_data.coaches | length >= 2 ? 'open-more' : ' ' }}">
-                                                    <p>{{ coach.openarea }}</p>
+                                                    <p>{{ coach.openarea | remove_xss }}</p>
                                                 </div>
                                             {% endif %}
                                             {% for coach_extra_field in coach.extra_fields %}

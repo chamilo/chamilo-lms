@@ -315,19 +315,19 @@ if ($displayMode == "viewDefEdit") {
         if (api_get_setting('extended_profile') == 'true') {
             //    MY PERSONAL OPEN AREA
             if (!empty($mainUserInfo['openarea'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyPersonalOpenArea').'</strong></div><div>'.$mainUserInfo['openarea'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyPersonalOpenArea').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['openarea']).'</div>';
             }
             //    MY COMPETENCES
             if (!empty($mainUserInfo['competences'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyCompetences').'</strong></div><div>'.$mainUserInfo['competences'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyCompetences').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['competences']).'</div>';
             }
             //    MY DIPLOMAS
             if (!empty($mainUserInfo['diplomas'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyDiplomas').'</strong></div><div>'.$mainUserInfo['diplomas'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyDiplomas').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['diplomas']).'</div>';
             }
             // WHAT I AM ABLE TO TEACH
             if (!empty($mainUserInfo['teach'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyTeach').'</strong></div><div>'.$mainUserInfo['teach'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyTeach').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['teach']).'</div>';
             }
             //    MY PRODUCTIONS
             if (!empty($mainUserInfo['competences'])) {
@@ -403,19 +403,19 @@ if ($displayMode == "viewDefEdit") {
         if (api_get_setting('extended_profile') == 'true') {
             //    MY PERSONAL OPEN AREA
             if (!empty($mainUserInfo['openarea'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyPersonalOpenArea').'</strong></div><div>'.$mainUserInfo['openarea'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyPersonalOpenArea').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['openarea']).'</div>';
             }
             //    MY COMPETENCES
             if (!empty($mainUserInfo['competences'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyCompetences').'</strong></div><div>'.$mainUserInfo['competences'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyCompetences').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['competences']).'</div>';
             }
             //    MY DIPLOMAS
             if (!empty($mainUserInfo['diplomas'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyDiplomas').'</strong></div><div>'.$mainUserInfo['diplomas'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyDiplomas').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['diplomas']).'</div>';
             }
             // WHAT I AM ABLE TO TEACH
             if (!empty($mainUserInfo['teach'])) {
-                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyTeach').'</strong></div><div>'.$mainUserInfo['teach'].'</div>';
+                echo '<div style="margin-top:10px;" class="actions-message"><strong>'.get_lang('MyTeach').'</strong></div><div>'.Security::remove_XSS($mainUserInfo['teach']).'</div>';
             }
             //    MY PRODUCTIONS
             if (!empty($mainUserInfo['competences'])) {

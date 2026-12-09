@@ -1474,22 +1474,22 @@ class SocialManager extends UserManager
             //    MY PERSONAL OPEN AREA
             if ($user_object->openarea) {
                 $html .= Display::page_subheader(get_lang('MyPersonalOpenArea'));
-                $html .= '<p>'.$user_object->openarea.'</p>';
+                $html .= '<p>'.Security::remove_XSS($user_object->openarea).'</p>';
             }
             //    MY COMPETENCES
             if ($user_object->competences) {
                 $html .= Display::page_subheader(get_lang('MyCompetences'));
-                $html .= '<p>'.$user_object->competences.'</p>';
+                $html .= '<p>'.Security::remove_XSS($user_object->competences).'</p>';
             }
             //    MY DIPLOMAS
             if ($user_object->diplomas) {
                 $html .= Display::page_subheader(get_lang('MyDiplomas'));
-                $html .= '<p>'.$user_object->diplomas.'</p>';
+                $html .= '<p>'.Security::remove_XSS($user_object->diplomas).'</p>';
             }
             // WHAT I AM ABLE TO TEACH
             if ($user_object->teach) {
                 $html .= Display::page_subheader(get_lang('MyTeach'));
-                $html .= '<p>'.$user_object->teach.'</p>';
+                $html .= '<p>'.Security::remove_XSS($user_object->teach).'</p>';
             }
             //    MY PRODUCTIONS
             self::display_productions($user_object->user_id);
@@ -2557,19 +2557,19 @@ class SocialManager extends UserManager
             //    MY PERSONAL OPEN AREA
             if (!empty($user_info['openarea'])) {
                 $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyPersonalOpenArea').'</strong></div>';
-                $more_info .= '<div class="social-profile-extended">'.$user_info['openarea'].'</div>';
+                $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['openarea']).'</div>';
                 $more_info .= '<br />';
             }
             //    MY COMPETENCES
             if (!empty($user_info['competences'])) {
                 $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyCompetences').'</strong></div>';
-                $more_info .= '<div class="social-profile-extended">'.$user_info['competences'].'</div>';
+                $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['competences']).'</div>';
                 $more_info .= '<br />';
             }
             //    MY DIPLOMAS
             if (!empty($user_info['diplomas'])) {
                 $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyDiplomas').'</strong></div>';
-                $more_info .= '<div class="social-profile-extended">'.$user_info['diplomas'].'</div>';
+                $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['diplomas']).'</div>';
                 $more_info .= '<br />';
             }
             //    MY PRODUCTIONS
@@ -2581,7 +2581,7 @@ class SocialManager extends UserManager
             // WHAT I AM ABLE TO TEACH
             if (!empty($user_info['teach'])) {
                 $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyTeach').'</strong></div>';
-                $more_info .= '<div class="social-profile-extended">'.$user_info['teach'].'</div>';
+                $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['teach']).'</div>';
                 $more_info .= '<br />';
             }
         }

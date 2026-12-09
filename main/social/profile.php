@@ -250,19 +250,19 @@ if ($show_full_profile) {
         //    MY PERSONAL OPEN AREA
         if (!empty($user_info['openarea'])) {
             $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyPersonalOpenArea').'</strong></div>';
-            $more_info .= '<div class="social-profile-extended">'.$user_info['openarea'].'</div>';
+            $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['openarea']).'</div>';
             $more_info .= '<br />';
         }
         //    MY COMPETENCES
         if (!empty($user_info['competences'])) {
             $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyCompetences').'</strong></div>';
-            $more_info .= '<div class="social-profile-extended">'.$user_info['competences'].'</div>';
+            $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['competences']).'</div>';
             $more_info .= '<br />';
         }
         //    MY DIPLOMAS
         if (!empty($user_info['diplomas'])) {
             $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyDiplomas').'</strong></div>';
-            $more_info .= '<div class="social-profile-extended">'.$user_info['diplomas'].'</div>';
+            $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['diplomas']).'</div>';
             $more_info .= '<br />';
         }
         //    MY PRODUCTIONS
@@ -271,7 +271,7 @@ if ($show_full_profile) {
         // WHAT I AM ABLE TO TEACH
         if (!empty($user_info['teach'])) {
             $more_info .= '<div class="social-actions-message"><strong>'.get_lang('MyTeach').'</strong></div>';
-            $more_info .= '<div class="social-profile-extended">'.$user_info['teach'].'</div>';
+            $more_info .= '<div class="social-profile-extended">'.Security::remove_XSS($user_info['teach']).'</div>';
             $more_info .= '<br />';
         }
         $socialRightInformation .= SocialManager::social_wrapper_div($more_info, 4);

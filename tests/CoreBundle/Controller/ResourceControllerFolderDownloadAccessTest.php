@@ -71,6 +71,20 @@ class ResourceControllerFolderDownloadAccessTest extends WebTestCase
         $this->assertContains(self::HIDDEN_FILE, $names);
     }
 
+    public function testFolderDownloadWithoutAnyAllowedFileIsNotFound(): void
+    {
+        $client = static::createClient();
+        [$course, $student] = $this->createCourseWithDocuments();
+
+        $client->loginUser($student);
+        $client->request(
+            'GET',
+            '/r/dropbox/dropbox/'.$course->getResourceNode()->getUuid()->toRfc4122().'/download?cid='.$course->getId().'&sid=0'
+        );
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     /**
      * @return array{Course, User, CDocument}
      */

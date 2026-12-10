@@ -382,12 +382,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         if ([] === $files) {
-            $params = $this->getResourceParams($request);
-            $params['id'] = $id;
-
-            $this->addFlash('warning', $this->trans('No files'));
-
-            return $this->redirectToRoute('chamilo_core_resource_list', $params);
+            throw $this->createNotFoundException($this->trans('No files'));
         }
 
         $response = new StreamedResponse(

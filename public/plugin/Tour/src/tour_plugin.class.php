@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
@@ -218,7 +219,7 @@ class Tour extends Plugin
         $table->addOption('engine', 'InnoDB');
         // The collation is the server's default for the character set, as it was before.
         $table->addOption('charset', 'utf8mb4');
-        $schemaManager->createTable($table);
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     private function uninstallDatabase(): void

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -59,6 +60,50 @@ final class CourseCreationTemplateAccessTest extends WebTestCase
 
         self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
         self::assertTrue($this->json($client)['success']);
+    }
+
+    /**
+     * The picker offers what the voter allows, as the legacy picker does: the model-category courses to a
+     * teacher (not the closed ones), and every course of the URL to an admin. Narrowing the list to the
+     * courses a user teaches must not take those away.
+     */
+    public function testPickerOffersModelCoursesAndEveryCourseToTheAdmin(): void
+    {
+        $client = self::createClient();
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        [$teacher, $ownCourse, $foreignCourse] = $this->createFixtures($suffix);
+
+        $em = self::getContainer()->get('doctrine.orm.entity_manager');
+        $modelCategory = (new CourseCategory())
+            ->setCode('TPLMODEL'.$suffix)
+            ->setTitle('Model '.$suffix)
+            ->setTreePos(1)
+            ->setChildrenCount(0)
+            ->setAuthCourseChild('TRUE')
+        ;
+        $em->persist($modelCategory);
+        $modelCourse = $this->createCourse('Model '.$suffix);
+        $modelCourse->addCategory($modelCategory);
+        $closedModelCourse = $this->createCourse('Closed model '.$suffix);
+        $closedModelCourse->setVisibility(Course::CLOSED);
+        $closedModelCourse->addCategory($modelCategory);
+        $em->flush();
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('course.course_category_code_to_use_as_model', 'TPLMODEL'.$suffix)
+        ;
+
+        $client->loginUser($teacher);
+        $client->request('GET', '/course/search_templates', ['search' => $suffix]);
+        $offered = array_column($this->json($client)['items'], 'id');
+        self::assertContains($ownCourse->getId(), $offered);
+        self::assertContains($modelCourse->getId(), $offered, 'The picker must offer the model-category courses.');
+        self::assertNotContains($closedModelCourse->getId(), $offered, 'A closed model course is no template.');
+        self::assertNotContains($foreignCourse->getId(), $offered);
+
+        $client->loginUser($this->getAdmin());
+        $client->request('GET', '/course/search_templates', ['search' => $suffix]);
+        $offered = array_column($this->json($client)['items'], 'id');
+        self::assertContains($foreignCourse->getId(), $offered, 'An admin may use any course of the URL as template.');
     }
 
     /**

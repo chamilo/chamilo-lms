@@ -555,6 +555,39 @@ class CourseRepository extends ResourceRepository
         ;
     }
 
+    /**
+     * Courses of the access URL whose title or code contains the keyword, optionally only those of one category.
+     *
+     * @return Course[]
+     */
+    public function findByAccessUrlAndKeyword(AccessUrl $url, string $keyword = '', ?string $categoryCode = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->innerJoin('c.urls', 'u')
+            ->where('u.url = :url')
+            ->setParameter('url', (int) $url->getId())
+            ->orderBy('c.title', 'ASC')
+        ;
+
+        if ('' !== $keyword) {
+            $qb->andWhere($qb->expr()->orX(
+                $qb->expr()->like('c.title', ':keyword'),
+                $qb->expr()->like('c.code', ':keyword')
+            ))
+                ->setParameter('keyword', '%'.$keyword.'%')
+            ;
+        }
+
+        if (null !== $categoryCode) {
+            $qb->innerJoin('c.categories', 'cat')
+                ->andWhere('cat.code = :categoryCode')
+                ->setParameter('categoryCode', $categoryCode)
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
     public function getUsersByCourse(Course $course): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();

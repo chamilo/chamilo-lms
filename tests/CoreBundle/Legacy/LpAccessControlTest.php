@@ -561,6 +561,64 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertStringContainsString('learnpath::lpBelongsToCurrentCourse($lpId) ? $lpRepo->find($lpId) : null', $code);
     }
 
+    /**
+     * api_protect_course_script() checks the course of the query string; a cid or sid of the body would make the
+     * course check of the learning path run against a course the user was never checked for.
+     */
+    #[DataProvider('pagesBoundToTheCheckedCourse')]
+    public function testCourseAndSessionComeFromTheCheckedContext(string $path): void
+    {
+        $code = $this->source($path);
+        $this->assertDoesNotMatchRegularExpression('/\$_(REQUEST|POST)\[\'(cid|sid)\'\]/', $code, $path);
+        $this->assertStringContainsString('= api_get_course_int_id();', $code, $path);
+        $this->assertStringContainsString('= api_get_session_id();', $code, $path);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function pagesBoundToTheCheckedCourse(): array
+    {
+        return [
+            'lp_controller' => ['public/main/lp/lp_controller.php'],
+            'lp_view' => ['public/main/lp/lp_view.php'],
+        ];
+    }
+
+    /**
+     * The controller checks lp_id of $_REQUEST (the body wins); the included pages read the query string, the body or
+     * both. A request naming two learning paths must be refused before the lookup.
+     */
+    public function testControllerRefusesTwoDifferentLearningPathIds(): void
+    {
+        $code = $this->source('public/main/lp/lp_controller.php');
+        $guard = strpos($code, "if (isset(\$_GET['lp_id'], \$_POST['lp_id']) && (int) \$_GET['lp_id'] !== (int) \$_POST['lp_id']) {\n    api_not_allowed(true);");
+        $this->assertNotFalse($guard);
+        $this->assertLessThan(strpos($code, 'lpBelongsToCurrentCourse($lpId)'), $guard);
+    }
+
+    public function testPlayerPageOnlyLoadsLearningPathsOfTheCurrentCourse(): void
+    {
+        $this->assertStringContainsString(
+            'learnpath::lpBelongsToCurrentCourse($lp_id) ? $lpRepo->find($lp_id) : null',
+            $this->source('public/main/lp/lp_view.php')
+        );
+    }
+
+    /**
+     * The settings form saves the learning path the controller checked, never one loaded again from a request id, and
+     * only a category the form offered (those of the current course).
+     */
+    public function testSettingsFormSavesTheCheckedLearningPathAndACategoryOfTheCourse(): void
+    {
+        $code = $this->source('public/main/lp/lp_edit.php');
+        $this->assertStringNotContainsString("getInt('lp_id')", $code);
+        $this->assertStringNotContainsString('$lpRepo->find(', $code);
+        $this->assertMatchesRegularExpression('/if \(!isset\(\$lp\) \|\| !\$lp instanceof CLp\) \{\s*api_not_allowed\(true\);/', $code);
+        $this->assertStringContainsString('$lpId = (int) $lp->getIid();', $code);
+        $this->assertStringContainsString('if ($categoryId > 0 && isset($items[$categoryId])) {', $code);
+    }
+
     public function testRequestValuesAreNotEchoedRawInTheSearchLinks(): void
     {
         $code = $this->source('public/main/lp/lp_list_search.php');

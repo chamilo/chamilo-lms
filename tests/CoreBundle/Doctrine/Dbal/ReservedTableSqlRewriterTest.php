@@ -89,6 +89,37 @@ final class ReservedTableSqlRewriterTest extends TestCase
         yield 'already quoted' => ['SELECT 1 AS "userId"', 'SELECT 1 AS "userId"'];
     }
 
+    #[DataProvider('likeProvider')]
+    public function testLikeBecomesIlikeBecausePostgreSqlIsCaseSensitive(string $sql, string $expected): void
+    {
+        self::assertSame($expected, ReservedTableSqlRewriter::rewrite($sql));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function likeProvider(): iterable
+    {
+        yield 'positional' => ['SELECT 1 FROM t WHERE a LIKE ?', 'SELECT 1 FROM t WHERE a ILIKE ?'];
+
+        yield 'not like named' => ['SELECT 1 FROM t WHERE a NOT LIKE :p', 'SELECT 1 FROM t WHERE a NOT ILIKE :p'];
+
+        yield 'lower case' => ['select 1 from t where x like y', 'select 1 from t where x ilike y'];
+
+        yield 'escape clause' => ["SELECT 1 FROM t WHERE a LIKE '%\\_%' ESCAPE '\\'", "SELECT 1 FROM t WHERE a ILIKE '%\\_%' ESCAPE '\\'"];
+
+        yield 'several, with the user table' => [
+            "SELECT 1 FROM user u WHERE u.username LIKE ? OR u.email LIKE '%a%'",
+            "SELECT 1 FROM \"user\" u WHERE u.username ILIKE ? OR u.email ILIKE '%a%'",
+        ];
+
+        yield 'multi line' => ["WHERE a\nLIKE ?", "WHERE a\nILIKE ?"];
+
+        yield 'doctrine generated' => ['SELECT u0_.id FROM t u0_ WHERE u0_.title LIKE ? AND u0_.x NOT LIKE ?', 'SELECT u0_.id FROM t u0_ WHERE u0_.title ILIKE ? AND u0_.x NOT ILIKE ?'];
+
+        yield 'create table like is not the operator' => ['CREATE TABLE a (LIKE b INCLUDING ALL)', 'CREATE TABLE a (LIKE b INCLUDING ALL)'];
+    }
+
     #[DataProvider('untouchedProvider')]
     public function testLeavesLiteralsCommentsColumnsAndOtherNamesAlone(string $sql): void
     {
@@ -117,6 +148,18 @@ final class ReservedTableSqlRewriterTest extends TestCase
         yield 'block comment' => ['SELECT 1 /* FROM user */ FROM t'];
 
         yield 'no user at all' => ['SELECT 1'];
+
+        yield 'like in a literal' => ["SELECT 'a LIKE b' FROM t"];
+
+        yield 'like in comments' => ["SELECT 1 /* LIKE x */ -- a LIKE b\nFROM t"];
+
+        yield 'already ilike' => ['SELECT 1 FROM t WHERE a ILIKE ? AND b NOT ILIKE ?'];
+
+        yield 'identifier containing like' => ['SELECT like_count, unlike, liked FROM t WHERE like_count > 1'];
+
+        yield 'quoted identifier' => ['SELECT "like" FROM t'];
+
+        yield 'qualified column' => ['SELECT t.like FROM t'];
     }
 
     public function testOnlyThePostgreSqlDriverIsWrapped(): void

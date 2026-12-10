@@ -19,6 +19,10 @@ namespace Chamilo\CoreBundle\Doctrine\Dbal;
  * the rows by that exact key ("AS totalScore" then $row['totalScore']). A camelCase word (not a function call, not a
  * named parameter) is therefore quoted wherever it appears: no column of the schema has an upper case letter, so
  * only aliases are concerned.
+ *
+ * LIKE is case-insensitive on MySQL/MariaDB (utf8mb4_unicode_ci) and case-sensitive on PostgreSQL: the operator is
+ * written ILIKE (NOT LIKE becomes NOT ILIKE) so that a search finds "Smith" with "smith" on both. The ESCAPE clause
+ * and the pattern are untouched.
  */
 final class ReservedTableSqlRewriter
 {
@@ -33,9 +37,10 @@ final class ReservedTableSqlRewriter
 
     public static function rewrite(string $sql): string
     {
-        // Cheap exit: nothing named user and no camelCase alias in the statement.
+        // Cheap exit: nothing named user, no LIKE and no camelCase alias in the statement.
         $hasUser = false !== stripos($sql, 'user') && 1 === preg_match('/(?<![A-Za-z0-9_$])user(?![A-Za-z0-9_$])/i', $sql);
-        if (!$hasUser && 0 === preg_match(self::CAMEL_CASE, $sql)) {
+        $hasLike = false !== stripos($sql, 'like') && 1 === preg_match('/(?<![A-Za-z0-9_$])like(?![A-Za-z0-9_$])/i', $sql);
+        if (!$hasUser && !$hasLike && 0 === preg_match(self::CAMEL_CASE, $sql)) {
             return $sql;
         }
 
@@ -92,6 +97,14 @@ final class ReservedTableSqlRewriter
                     // so the camelCase aliases of the legacy queries are quoted to keep the key they ask for.
                     $out .= '"'.$word.'"';
                     $previous = 'QUOTED';
+
+                    continue;
+                }
+
+                if ('LIKE' === $upper && '(' !== $previous && '.' !== ($sql[$start - 1] ?? '')) {
+                    // CREATE TABLE t (LIKE other) is a table clause, not the operator.
+                    $out .= ctype_upper($word) ? 'ILIKE' : 'ilike';
+                    $previous = 'ILIKE';
 
                     continue;
                 }

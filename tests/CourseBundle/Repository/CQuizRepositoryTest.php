@@ -280,4 +280,32 @@ class CQuizRepositoryTest extends AbstractApiTest
         $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $sessionLink->getVisibility());
         $this->assertCount(2, $exercise->getResourceNode()->getResourceLinks());
     }
+
+    /**
+     * A test of one session is not base content: a visibility change from another session of the
+     * same course must not show it there.
+     */
+    public function testVisibilityChangeInSessionDoesNotAttachTheQuizOfAnotherSession(): void
+    {
+        $repo = self::getContainer()->get(CQuizRepository::class);
+
+        $course = $this->createCourse('shared course');
+        $ownSession = $this->createSession('own session');
+        $otherSession = $this->createSession('other session');
+        $teacher = $this->createUser('teacher');
+
+        $exercise = (new CQuiz())
+            ->setTitle('exercise of another session')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->addCourseLink($course, $otherSession)
+        ;
+        $repo->create($exercise);
+
+        $repo->setVisibilityPublished($exercise, $course, $ownSession);
+
+        $this->assertNull($exercise->getFirstResourceLinkFromCourseSession($course, $ownSession));
+        $this->assertCount(1, $exercise->getResourceNode()->getResourceLinks());
+        $this->assertNull($repo->findInCourseContext((int) $exercise->getIid(), $course, $ownSession));
+    }
 }

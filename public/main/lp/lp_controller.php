@@ -28,9 +28,14 @@ $oLP = null;
 $debug = false;
 $current_course_tool = TOOL_LEARNPATH;
 $lpItemId = (int) ($_REQUEST['id'] ?? $_REQUEST['lp_item_id'] ?? $_REQUEST['item_id'] ?? 0);
+// The included pages read lp_id from the query string, the body or both: they must name the same learning path.
+if (isset($_GET['lp_id'], $_POST['lp_id']) && (int) $_GET['lp_id'] !== (int) $_POST['lp_id']) {
+    api_not_allowed(true);
+}
 $lpId = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : 0;
-$courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-$sessionId = isset($_REQUEST['sid']) ? (int) $_REQUEST['sid'] : api_get_session_id();
+// The course and session that api_protect_course_script() checked, never a cid or sid of the body.
+$courseId = api_get_course_int_id();
+$sessionId = api_get_session_id();
 $lpRepo = Container::getLpRepository();
 $lpItemRepo = Container::getLpItemRepository();
 $courseInfo = api_get_course_info_by_id($courseId);
@@ -157,12 +162,9 @@ if (!empty($lpItemId)) {
 }
 
 if ($lpId) {
-    /** @var CLp $lp */
-    $lp = $lpRepo->find($lpId);
     // Ignore a learning path that is not linked to the current course.
-    if ($lp && (null === $course || null === $lp->getFirstResourceLinkFromCourseSession($course))) {
-        $lp = null;
-    }
+    /** @var CLp|null $lp */
+    $lp = learnpath::lpBelongsToCurrentCourse($lpId) ? $lpRepo->find($lpId) : null;
     // Regenerate a new lp object? Not always as some pages don't need the object (like upload?)
     if ($lp) {
         $logInfo = [

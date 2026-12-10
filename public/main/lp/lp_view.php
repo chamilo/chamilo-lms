@@ -43,8 +43,9 @@ if (empty($lp_id)) {
     api_not_allowed();
 }
 
-$course_id = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-$sessionId = isset($_REQUEST['sid']) ? (int) $_REQUEST['sid'] : api_get_session_id();
+// The course and session that api_protect_course_script() checked, never a cid or sid of the body.
+$course_id = api_get_course_int_id();
+$sessionId = api_get_session_id();
 
 $courseInfo = api_get_course_info_by_id($course_id);
 $course_code = $courseInfo['code'];
@@ -52,7 +53,7 @@ $user_id = api_get_user_id();
 $course = api_get_course_entity($course_id);
 $session = api_get_session_entity($sessionId);
 $lpRepo = Container::getLpRepository();
-$lp = $lpRepo->find($lp_id);
+$lp = learnpath::lpBelongsToCurrentCourse($lp_id) ? $lpRepo->find($lp_id) : null;
 if (!$lp) {
     api_not_allowed(true);
 }

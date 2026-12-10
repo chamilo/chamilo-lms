@@ -558,7 +558,7 @@ final class LpAccessControlTest extends KernelTestCase
     {
         // Pre-existing guard (89b1e7aeb04): the controller ignores a lp_id not linked to the current course.
         $code = $this->source('public/main/lp/lp_controller.php');
-        $this->assertStringContainsString('getFirstResourceLinkFromCourseSession($course)', $code);
+        $this->assertStringContainsString('learnpath::lpBelongsToCurrentCourse($lpId) ? $lpRepo->find($lpId) : null', $code);
     }
 
     public function testRequestValuesAreNotEchoedRawInTheSearchLinks(): void

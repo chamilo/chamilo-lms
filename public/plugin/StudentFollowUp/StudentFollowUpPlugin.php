@@ -4,6 +4,7 @@
 
 declare(strict_types=1);
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\PluginBundle\StudentFollowUp\Entity\CarePost;
 use Doctrine\DBAL\ArrayParameterType;
@@ -73,7 +74,7 @@ class StudentFollowUpPlugin extends Plugin
         $table->addOption('charset', 'utf8');
         $table->addOption('collate', 'utf8_unicode_ci');
 
-        $schema->createTable($table);
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     public function uninstall(): void

@@ -20,6 +20,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 
+/**
+ * @psalm-type UserRow = array{id: int|string, username: string, email: string, status: int|string, roles: string|null}
+ */
 #[AsCommand(
     name: 'user:pseudonymize-all',
     description: 'Pseudonymize every user account except administrators and technical accounts, e.g. to refresh a validation copy of a production database.'
@@ -49,7 +52,7 @@ final class PseudonymizeAllUsersCommand extends Command
     /**
      * Why a user row must be left alone, or null when it has to be pseudonymized.
      *
-     * @param array{id: int|string, username: string, email: string, status: int|string, roles: string|null} $row
+     * @param UserRow $row
      */
     public static function getSkipReason(array $row): ?string
     {
@@ -71,7 +74,7 @@ final class PseudonymizeAllUsersCommand extends Command
     /**
      * Platform administrator (ROLE_ADMIN or ROLE_GLOBAL_ADMIN).
      *
-     * @param array{roles: string|null} $row
+     * @param UserRow $row
      */
     public static function isAdmin(array $row): bool
     {
@@ -81,7 +84,7 @@ final class PseudonymizeAllUsersCommand extends Command
     /**
      * Technical account: the anonymous user, the fallback user or any ROLE_ANONYMOUS account.
      *
-     * @param array{status: int|string, roles: string|null} $row
+     * @param UserRow $row
      */
     public static function isTechnical(array $row): bool
     {
@@ -92,7 +95,7 @@ final class PseudonymizeAllUsersCommand extends Command
     /**
      * Whether the account already carries the username/email pair written by the pseudonymization service.
      *
-     * @param array{username: string, email: string} $row
+     * @param UserRow $row
      */
     public static function isPseudonymized(array $row): bool
     {
@@ -278,7 +281,7 @@ final class PseudonymizeAllUsersCommand extends Command
      * Reads the minimal columns of every user, one batch at a time by increasing id (keyset pagination: memory-safe and
      * not disturbed by the updates done while iterating).
      *
-     * @return Generator<int, list<array{id: int|string, username: string, email: string, status: int|string, roles: string|null}>>
+     * @return Generator<int, list<UserRow>>
      */
     private function iterateUserRowBatches(int $batchSize): Generator
     {

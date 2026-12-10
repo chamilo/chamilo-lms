@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
 use DateTimeInterface;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
@@ -548,7 +549,9 @@ final class AdminPageQueryHelper
             ;
             // An empty status means any status: "LIKE ''" would match nothing.
             if ('' !== (string) ($criteria['status'] ?? '')) {
-                $qb->andWhere('u.status LIKE :status')->setParameter('status', (string) $criteria['status']);
+                // PostgreSQL has no LIKE on a number: the status is compared as text there.
+                $statusExpression = $qb->getEntityManager()->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform ? "CONCAT(u.status, '')" : 'u.status';
+                $qb->andWhere($statusExpression.' LIKE :status')->setParameter('status', (string) $criteria['status']);
             }
             if (!empty($criteria['officialcode'])) {
                 $qb->andWhere('u.officialCode LIKE :officialcode')

@@ -2542,11 +2542,8 @@ class UserGroupModel extends Model
 
                     // A reader has role 0 like "no relation": look for the row itself.
                     if (!$this->usergroupRelUserExists($group_id, $user_id)) {
-                        $sql = "INSERT INTO $table_url_rel_group
-		               			SET
-		               			    user_id = $user_id ,
-		               			    usergroup_id = $group_id ,
-		               			    relation_type = $relation_type ";
+                        $sql = "INSERT INTO $table_url_rel_group (user_id, usergroup_id, relation_type)
+		               			VALUES ($user_id, $group_id, $relation_type)";
 
                         // usergroup_rel_user is UNIQUE(usergroup_id, user_id): a concurrent request that
                         // inserted the same pair after the check above is a no-op, not an error.

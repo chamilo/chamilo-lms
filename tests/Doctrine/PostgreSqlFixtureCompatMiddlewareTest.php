@@ -35,6 +35,8 @@ final class PostgreSqlFixtureCompatMiddlewareTest extends TestCase
             PostgreSqlFixtureCompatMiddleware::translate('INSERT INTO c_survey_answer (survey_id, value, user, c_lp_item_id) VALUES (?, 1, ?, 0)')
         );
         $this->assertSame('INSERT INTO c_other (user_id) VALUES (1)', PostgreSqlFixtureCompatMiddleware::translate('INSERT INTO c_other (user_id) VALUES (1)'));
+        $this->assertSame('SELECT "user" FROM c_survey_answer WHERE survey_id = ?', PostgreSqlFixtureCompatMiddleware::translate('SELECT user FROM c_survey_answer WHERE survey_id = ?'));
+        $this->assertSame("SELECT 'user' FROM c_survey_answer a WHERE a.user = 'it''s user'", PostgreSqlFixtureCompatMiddleware::translate("SELECT 'user' FROM c_survey_answer a WHERE a.user = 'it''s user'"));
     }
 
     public function testBinaryUuidParametersBecomeTheirTextForm(): void

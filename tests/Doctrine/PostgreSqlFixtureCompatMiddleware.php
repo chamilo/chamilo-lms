@@ -20,6 +20,8 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use SensitiveParameter;
 use Symfony\Component\Uid\Uuid;
 
+use const PREG_SPLIT_DELIM_CAPTURE;
+
 /**
  * TEST ENVIRONMENT ONLY (registered in config/services_test.yaml). Many characterization tests build their
  * fixtures with raw MySQL statements. When the test suite runs against PostgreSQL (beta), this middleware translates
@@ -81,6 +83,23 @@ final class PostgreSqlFixtureCompatMiddleware implements Middleware
         return $value;
     }
 
+    /**
+     * c_survey_answer has a column named "user", a reserved word of PostgreSQL that the fixtures write bare
+     * (INSERT column lists, SELECT user, WHERE user = ?): every bare word user outside a string literal is quoted,
+     * which is also right for the table of the same name.
+     */
+    private static function quoteUser(string $sql): string
+    {
+        $parts = (array) preg_split("/('(?:[^'\\\\]|\\\\.|'')*')/", $sql, -1, PREG_SPLIT_DELIM_CAPTURE);
+        foreach ($parts as $i => $part) {
+            if (0 === $i % 2) {
+                $parts[$i] = (string) preg_replace('/(?<![\w".])user(?![\w"])/i', '"user"', (string) $part);
+            }
+        }
+
+        return implode('', $parts);
+    }
+
     public static function translate(string $sql): string
     {
         if (1 === preg_match('/\A\s*SET\s+FOREIGN_KEY_CHECKS\s*=\s*([01])\s*;?\s*\z/i', $sql, $m)) {
@@ -90,12 +109,9 @@ final class PostgreSqlFixtureCompatMiddleware implements Middleware
         $sql = (string) preg_replace('/\b(?:GET_LOCK|RELEASE_LOCK)\([^()]*\)/i', '1', $sql);
         $sql = (string) preg_replace('/\bDATABASE\(\)/i', 'current_schema()', $sql);
 
-        // c_survey_answer has a column named "user", a reserved word that the fixtures write bare in a column list.
-        $sql = (string) preg_replace_callback(
-            '/(INSERT\s+INTO\s+c_survey_answer\s*\()([^)]*)\)/i',
-            static fn (array $m): string => $m[1].(string) preg_replace('/(?<![\w"])user(?![\w"])/i', '"user"', $m[2]).')',
-            $sql
-        );
+        if (false !== stripos($sql, 'c_survey_answer')) {
+            $sql = self::quoteUser($sql);
+        }
 
         return (string) preg_replace('/`(\w+)`/', '"$1"', $sql);
     }

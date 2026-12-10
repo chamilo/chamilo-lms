@@ -586,15 +586,51 @@ final class LpAccessControlTest extends KernelTestCase
     }
 
     /**
-     * The controller checks lp_id of $_REQUEST (the body wins); the included pages read the query string, the body or
-     * both. A request naming two learning paths must be refused before the lookup.
+     * The controller checks lp_id of $_REQUEST (the body or a cookie wins); the included pages read the query string,
+     * the body or $_REQUEST. A request naming two learning paths must be refused before the lookup.
      */
     public function testControllerRefusesTwoDifferentLearningPathIds(): void
     {
         $code = $this->source('public/main/lp/lp_controller.php');
-        $guard = strpos($code, "if (isset(\$_GET['lp_id'], \$_POST['lp_id']) && (int) \$_GET['lp_id'] !== (int) \$_POST['lp_id']) {\n    api_not_allowed(true);");
+        $guard = strpos($code, "[\$_GET['lp_id'] ?? null, \$_POST['lp_id'] ?? null, \$_REQUEST['lp_id'] ?? null]");
         $this->assertNotFalse($guard);
+        $this->assertStringContainsString("if (count(array_unique(array_map('intval', \$lpIdSources))) > 1) {\n    api_not_allowed(true);", $code);
         $this->assertLessThan(strpos($code, 'lpBelongsToCurrentCourse($lpId)'), $guard);
+    }
+
+    /**
+     * A refused lp_id must not fall back to the learning path cached in the session, and an item id of the request
+     * (shown by the item preview) must belong to the checked learning path.
+     */
+    public function testControllerDropsTheSessionPathAndForeignItems(): void
+    {
+        $code = $this->source('public/main/lp/lp_controller.php');
+        $this->assertMatchesRegularExpression('/\} else \{\s*\/\/[^\n]*\n\s*\$lp_found = false;\s*\$oLP = null;/', $code);
+        $this->assertStringContainsString(
+            'if ($lpItem && (null === $lp || (int) $lpItem->getLp()->getIid() !== (int) $lp->getIid())) {',
+            $code
+        );
+    }
+
+    /**
+     * The player renders the learning path object of the session: it must be the one checked for the course. The
+     * exercise score is written on an item id of the request: it must belong to that learning path.
+     */
+    public function testPlayerUsesTheCheckedLearningPathAndItsItems(): void
+    {
+        $code = $this->source('public/main/lp/lp_view.php');
+        $this->assertStringContainsString(
+            'if (!$oLP instanceof learnpath || (int) $oLP->get_id() !== (int) $lp->getIid()) {',
+            $code
+        );
+        $this->assertStringContainsString('learnpath::lpItemBelongsToLp($safe_item_id, $safe_id)', $code);
+    }
+
+    public function testCreationFormOnlyAcceptsACategoryOfTheCourse(): void
+    {
+        $code = $this->source('public/main/lp/lp_add.php');
+        $this->assertStringContainsString('if (!isset($items[$categoryId])) {', $code);
+        $this->assertStringNotContainsString("\$request->request->get('category_id')", $code);
     }
 
     public function testPlayerPageOnlyLoadsLearningPathsOfTheCurrentCourse(): void

@@ -2593,7 +2593,7 @@ class GroupManager
                 if (api_get_configuration_value('extra')) {
                     $group_name2 = '<a
                         href="group_space_tracking.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'">'.
-                        '...'.stripslashes($group->getTitle()).'</a>';
+                        '...'.Security::remove_XSS(stripslashes($group->getTitle())).'</a>';
                 }
 
                 /*
@@ -2608,12 +2608,12 @@ class GroupManager
                 }
                 $group_name .= $session_img;*/
 
-                $row[] = $group_name.$group_name2.'<br />'.stripslashes(trim($group->getDescription()));
+                $row[] = $group_name.$group_name2.'<br />'.Security::remove_XSS(stripslashes(trim((string) $group->getDescription())));
             } else {
                 if ('true' === $hideGroup) {
                     continue;
                 }
-                $row[] = $group->getTitle().'<br />'.stripslashes(trim($group->getDescription()));
+                $row[] = Security::remove_XSS($group->getTitle()).'<br />'.Security::remove_XSS(stripslashes(trim((string) $group->getDescription())));
             }
 
             // Tutor name

@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CoreBundle\Repository\TrackEDownloadsRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Html\TranslateHtmlLanguageService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -32,7 +33,6 @@ use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CToolRepository;
 use Chamilo\LtiBundle\Entity\ExternalTool;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
@@ -368,10 +368,20 @@ class ResourceController extends AbstractResourceController implements CourseCon
             ->addCriteria($criteria)
         ;
 
-        /** @var ArrayCollection|ResourceNode[] $children */
+        /** @var ResourceNode[] $children */
         $children = $qb->getQuery()->getResult();
-        $count = \count($children);
-        if (0 === $count) {
+
+        // Access to the requested folder does not extend to its descendants: each file is checked on its own.
+        $files = [];
+        foreach ($children as $node) {
+            $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($node);
+
+            if ($resourceFile && $this->isGranted(ResourceFileVoter::DOWNLOAD, $resourceFile)) {
+                $files[] = [$node, $resourceFile];
+            }
+        }
+
+        if ([] === $files) {
             $params = $this->getResourceParams($request);
             $params['id'] = $id;
 
@@ -381,22 +391,16 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         $response = new StreamedResponse(
-            function () use ($zipName, $children, $resourceFileHelper, $resourceNodeRepository): void {
+            function () use ($zipName, $files, $resourceNodeRepository): void {
                 // Define suitable options for ZipStream Archive.
                 $options = new Archive();
                 $options->setContentType('application/octet-stream');
                 // initialise zipstream with output zip filename and options.
                 $zip = new ZipStream($zipName, $options);
 
-                /** @var ResourceNode $node */
-                foreach ($children as $node) {
-                    $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($node);
-
-                    if ($resourceFile) {
-                        $stream = $resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
-                        $fileName = $resourceFile->getOriginalName();
-                        $zip->addFileFromStream($fileName, $stream);
-                    }
+                foreach ($files as [$node, $resourceFile]) {
+                    $stream = $resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
+                    $zip->addFileFromStream($resourceFile->getOriginalName(), $stream);
                 }
                 $zip->finish();
             }

@@ -85,6 +85,10 @@ const base = {
   copyResources: (node) => `/course_maintenance/${node}/copy/resources`,
   copyExecute: (node) => `/course_maintenance/${node}/copy/execute`,
 
+  // Copy of the session course to another session (session coaches)
+  sessionCopyOptions: (node) => `/course_maintenance/${node}/session_copy/options`,
+  sessionCopyExecute: (node) => `/course_maintenance/${node}/session_copy/execute`,
+
   // Export Moodle (.mbz)
   moodleExportOptions: (node) => `/course_maintenance/${node}/moodle/export/options`,
   moodleExportResources: (node) => `/course_maintenance/${node}/moodle/export/resources`,
@@ -145,6 +149,25 @@ async function fetchCopyResources(node = resolveNodeFromPath(), sourceCourseId) 
 /** Execute course copy into current course */
 async function copyFromCourse(node = resolveNodeFromPath(), payload) {
   return baseService.post(base.copyExecute(node), payload, {}, { params: withCourseParams() })
+}
+
+/**
+ * Return the current session course and the sessions it can be copied to.
+ * @param {number} node
+ * @returns {Promise<{origin: Object, sessions: Array<{id: number, title: string}>}>}
+ */
+async function getSessionCopyOptions(node = resolveNodeFromPath()) {
+  return baseService.get(base.sessionCopyOptions(node), withCourseParams())
+}
+
+/**
+ * Copy the current session course to the same course in another session.
+ * @param {number} node
+ * @param {number} destinationSessionId
+ * @returns {Promise<Object>}
+ */
+async function copyToSession(node = resolveNodeFromPath(), destinationSessionId) {
+  return baseService.post(base.sessionCopyExecute(node), { destinationSessionId }, {}, { params: withCourseParams() })
 }
 
 /* =========================
@@ -300,6 +323,8 @@ export default {
   fetchCopyResources,
   copyFromCourse,
   copyCourse,
+  getSessionCopyOptions,
+  copyToSession,
 
   // Recycle
   getRecycleOptions,

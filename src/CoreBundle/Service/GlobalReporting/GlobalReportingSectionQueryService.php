@@ -5767,11 +5767,11 @@ final readonly class GlobalReportingSectionQueryService
         return array_values(array_unique(array_map(
             static fn (mixed $sessionId): int => (int) $sessionId,
             $this->connection->fetchFirstColumn(
-                'SELECT session_user.session_id
-                   FROM session_rel_user session_user
+                'SELECT session_learner.session_id
+                   FROM session_rel_user session_learner
                    INNER JOIN access_url_rel_session access_session
-                       ON access_session.session_id = session_user.session_id
-                  WHERE session_user.user_id IN (:studentIds)
+                       ON access_session.session_id = session_learner.session_id
+                  WHERE session_learner.user_id IN (:studentIds)
                     AND access_session.access_url_id = :accessUrlId
                   UNION
                  SELECT session_course.session_id
@@ -6831,9 +6831,9 @@ final readonly class GlobalReportingSectionQueryService
                 )
                 OR EXISTS (
                     SELECT 1
-                      FROM session_rel_course_rel_user session_user
-                     WHERE session_user.user_id = usr.id
-                       AND session_user.c_id = :courseId
+                      FROM session_rel_course_rel_user session_learner
+                     WHERE session_learner.user_id = usr.id
+                       AND session_learner.c_id = :courseId
                 )
             )';
             $parameters['courseId'] = $courseId;
@@ -6842,9 +6842,9 @@ final readonly class GlobalReportingSectionQueryService
         if ($sessionId > 0) {
             $where[] = 'EXISTS (
                 SELECT 1
-                  FROM session_rel_course_rel_user session_user
-                 WHERE session_user.user_id = usr.id
-                   AND session_user.session_id = :sessionId
+                  FROM session_rel_course_rel_user session_learner
+                 WHERE session_learner.user_id = usr.id
+                   AND session_learner.session_id = :sessionId
             )';
             $parameters['sessionId'] = $sessionId;
             $types['sessionId'] = Types::INTEGER;

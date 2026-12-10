@@ -592,5 +592,9 @@ final class AdminStatisticsUserSystemTest extends KernelTestCase
         $this->assertSame($ids, array_values(array_intersect($order, $ids)));
         $this->assertCount(min(5, $total), $page1['table']['items']);
         $this->assertSame('/main/admin/user_information.php?user_id='.$order[0], $all['table']['items'][0]['detailsUrl']);
+        // The second page continues where the first stopped (LIMIT count OFFSET start).
+        $page2 = $this->report('users_online', ['itemsPerPage' => 5, 'page' => 2]);
+        $this->assertSame(\array_slice($order, 5, 5), array_column($page2['table']['items'], 'id'));
+        $this->assertSame(\array_slice($order, 0, 5), array_column($page1['table']['items'], 'id'));
     }
 }

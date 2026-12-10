@@ -1886,7 +1886,7 @@ final readonly class AdminStatisticsUserSystemQueryService
             .'WHERE '.$whereSql.' '
             .'GROUP BY u.id, u.firstname, u.lastname, u.username '
             .'ORDER BY last_activity DESC, u.id ASC '
-            .'LIMIT '.max(0, ($page - 1) * $itemsPerPage).', '.$itemsPerPage,
+            .'LIMIT '.$itemsPerPage.' OFFSET '.max(0, ($page - 1) * $itemsPerPage),
             $params,
             $types
         )->fetchAllAssociative();

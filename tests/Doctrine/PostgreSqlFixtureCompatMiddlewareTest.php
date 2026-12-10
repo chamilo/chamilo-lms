@@ -25,6 +25,7 @@ final class PostgreSqlFixtureCompatMiddlewareTest extends TestCase
         );
         $this->assertSame('SELECT 1', PostgreSqlFixtureCompatMiddleware::translate("SELECT GET_LOCK('chamilo_test', 300)"));
         $this->assertSame('SELECT 1', PostgreSqlFixtureCompatMiddleware::translate("SELECT RELEASE_LOCK('chamilo_test')"));
+        $this->assertSame('WHERE table_schema = current_schema()', PostgreSqlFixtureCompatMiddleware::translate('WHERE table_schema = DATABASE()'));
     }
 
     public function testBinaryUuidParametersBecomeTheirTextForm(): void

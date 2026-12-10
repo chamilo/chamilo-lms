@@ -28,8 +28,8 @@ use Symfony\Component\Uid\Uuid;
  * MySQL/MariaDB (the driver is returned as it is).
  *
  * Translated: SET FOREIGN_KEY_CHECKS (fixtures create rows without their parents), UNHEX(REPLACE(UUID(), '-', ''))
- * (the binary uuid of a row), GET_LOCK()/RELEASE_LOCK() (a cross-suite lock that a single process does not need) and
- * backticked identifiers, and the binary uuid parameters.
+ * (the binary uuid of a row), GET_LOCK()/RELEASE_LOCK() (a cross-suite lock that a single process does not need),
+ * DATABASE() (the schema name read from information_schema) and backticked identifiers, and the binary uuid parameters.
  */
 #[AsMiddleware(priority: 50)]
 final class PostgreSqlFixtureCompatMiddleware implements Middleware
@@ -88,6 +88,7 @@ final class PostgreSqlFixtureCompatMiddleware implements Middleware
         }
         $sql = (string) preg_replace("/UNHEX\\(\\s*REPLACE\\(\\s*UUID\\(\\)\\s*,\\s*'-'\\s*,\\s*''\\s*\\)\\s*\\)/i", 'gen_random_uuid()', $sql);
         $sql = (string) preg_replace('/\b(?:GET_LOCK|RELEASE_LOCK)\([^()]*\)/i', '1', $sql);
+        $sql = (string) preg_replace('/\bDATABASE\(\)/i', 'current_schema()', $sql);
 
         return (string) preg_replace('/`(\w+)`/', '"$1"', $sql);
     }

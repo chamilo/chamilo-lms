@@ -541,13 +541,15 @@ final class AdminPageQueryHelper
                 ->andWhere('u.lastname LIKE :lastname')
                 ->andWhere('u.username LIKE :username')
                 ->andWhere('u.email LIKE :email')
-                ->andWhere('u.status LIKE :status')
                 ->setParameter('firstname', '%'.($criteria['firstname'] ?? '').'%')
                 ->setParameter('lastname', '%'.($criteria['lastname'] ?? '').'%')
                 ->setParameter('username', '%'.($criteria['username'] ?? '').'%')
                 ->setParameter('email', '%'.($criteria['email'] ?? '').'%')
-                ->setParameter('status', (string) ($criteria['status'] ?? ''))
             ;
+            // An empty status means any status: "LIKE ''" would match nothing.
+            if ('' !== (string) ($criteria['status'] ?? '')) {
+                $qb->andWhere('u.status LIKE :status')->setParameter('status', (string) $criteria['status']);
+            }
             if (!empty($criteria['officialcode'])) {
                 $qb->andWhere('u.officialCode LIKE :officialcode')
                     ->setParameter('officialcode', '%'.$criteria['officialcode'].'%')

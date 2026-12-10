@@ -353,7 +353,9 @@ final class W6AdminPagesQueriesTest extends KernelTestCase
 
         $adv = ['advanced' => true, 'status' => '%', 'firstname' => 'Bo'];
         $this->assertSame([(int) $bob->getId()], array_column($rows($adv), 0));
-        $this->assertSame(0, $count(['advanced' => true, 'status' => '', 'firstname' => 'Bo']), 'an empty status pattern matches nothing');
+        $this->assertSame(1, $count(['advanced' => true, 'status' => '', 'firstname' => 'Bo']), 'an empty status means any status');
+        $this->assertSame(1, $count(['advanced' => true, 'firstname' => 'Bo']), 'no status given means any status');
+        $this->assertSame(0, $count(['advanced' => true, 'status' => '5', 'firstname' => 'Bo']), 'a given status still filters');
         $this->assertSame([(int) $alice->getId()], array_column($rows(['advanced' => true, 'status' => '%', 'active' => true]), 0));
         $this->assertSame([(int) $bob->getId()], array_column($rows(['advanced' => true, 'status' => '%', 'inactive' => true]), 0));
         $this->assertSame(2, $count(['advanced' => true, 'status' => '%', 'active' => true, 'inactive' => true]));

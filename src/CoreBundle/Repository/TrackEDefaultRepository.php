@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Entity\TrackEDefault;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\ValidationToken;
+use Chamilo\CoreBundle\EventListener\TemporaryLoginCodeListener;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -101,5 +103,54 @@ class TrackEDefaultRepository extends ServiceEntityRepository
 
         $this->getEntityManager()->persist($event);
         $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Records that a user logged in with a temporary password instead of their own.
+     */
+    public function registerTemporaryLoginCodeLogin(User $user, string $ip): void
+    {
+        $event = new TrackEDefault();
+        $event->setDefaultUserId((int) $user->getId());
+        $event->setCId(null);
+        $event->setDefaultDate(new DateTime());
+        $event->setDefaultEventType(TemporaryLoginCodeListener::EVENT_TYPE);
+        $event->setDefaultValueType('user_id');
+        $event->setDefaultValue(json_encode(['username' => $user->getUsername(), 'ip' => $ip]));
+        $event->setSessionId(null);
+
+        $this->getEntityManager()->persist($event);
+        $this->getEntityManager()->flush();
+    }
+
+    /**
+     * The latest logins made with a temporary password, most recent first, in the same shape as
+     * the failed login attempts listed next to them (the date as stored).
+     *
+     * @return array<int, array{login_date: string, user_ip: string, username: string}>
+     */
+    public function findTemporaryLoginCodeLogins(int $limit = 100): array
+    {
+        /** @var TrackEDefault[] $events */
+        $events = $this->createQueryBuilder('e')
+            ->where('e.defaultEventType = :type')
+            ->setParameter('type', TemporaryLoginCodeListener::EVENT_TYPE)
+            ->orderBy('e.defaultDate', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult()
+        ;
+
+        $rows = [];
+        foreach ($events as $event) {
+            $value = json_decode((string) $event->getDefaultValue(), true);
+            $rows[] = [
+                'login_date' => $event->getDefaultDate()->format('Y-m-d H:i:s'),
+                'user_ip' => (string) ($value['ip'] ?? ''),
+                'username' => (string) ($value['username'] ?? ''),
+            ];
+        }
+
+        return $rows;
     }
 }

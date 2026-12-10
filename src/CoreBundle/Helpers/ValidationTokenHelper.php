@@ -18,6 +18,9 @@ class ValidationTokenHelper
     public const int TYPE_USER = 2;
     public const int TYPE_REMEMBER_ME = 3;
     public const int TYPE_COURSE_INVITATION = 4;
+    // A temporary password: the hash is the code itself. It is not listed in getTypeId() and
+    // getTypeString() on purpose, so the public validation link can never use one.
+    public const int TYPE_USER_TEMP_PASSWORD = 5;
 
     public function __construct(
         private readonly ValidationTokenRepository $tokenRepository,

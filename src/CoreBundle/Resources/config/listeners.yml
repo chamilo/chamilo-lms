@@ -166,6 +166,12 @@ services:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\CheckPassportEvent
 
+    # Temporary passwords are only accepted on the login page, before CheckCredentialsListener (priority 0)
+    Chamilo\CoreBundle\EventListener\TemporaryLoginCodeListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkPassport, dispatcher: security.event_dispatcher.main, priority: 10 }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\LoginSuccessEvent, method: onLoginSuccess, dispatcher: security.event_dispatcher.main }
+
     Chamilo\CoreBundle\EventListener\ApiPasswordLoginMfaListener:
         tags:
             - name: kernel.event_listener

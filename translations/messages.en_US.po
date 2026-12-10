@@ -41750,3 +41750,14 @@ msgstr "Default visibility for new tests"
 
 msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
 msgstr "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgid "Temporary password"
+msgstr "Temporary password"
+
+msgid "Temporary password valid until %s"
+msgstr "Temporary password valid until %s"
+
+msgid "The temporary password could not be generated."
+msgstr "The temporary password could not be generated."
+
+msgid "Logins with a temporary password"
+msgstr "Logins with a temporary password"

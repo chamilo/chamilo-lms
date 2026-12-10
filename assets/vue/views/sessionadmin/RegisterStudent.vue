@@ -115,9 +115,15 @@
           <thead class="bg-gray-20 text-gray-90 font-medium">
             <tr>
               <th class="px-4 py-2 text-left">{{ t("Full name") }}</th>
-              <th class="px-4 py-2 text-left">{{ t("E-mail") }}</th>
+              <th class="px-4 py-2 text-left">{{ t("Username") }}</th>
               <th class="px-4 py-2 text-left">{{ t("Active") }}</th>
               <th class="px-4 py-2 text-left">{{ t("Local user") }}</th>
+              <th
+                v-if="tempPasswordEnabled"
+                class="px-4 py-2 text-left"
+              >
+                {{ t("Temporary password") }}
+              </th>
               <th class="px-4 py-2 text-right"></th>
             </tr>
           </thead>
@@ -131,7 +137,7 @@
                 {{ user.fullname }}
               </td>
               <td class="px-4 py-2 text-gray-90">
-                {{ user.email }}
+                {{ user.username }}
               </td>
               <td class="px-4 py-2">
                 <span
@@ -145,6 +151,27 @@
                 <span :class="user.hasLocalAccess ? 'text-green-600' : 'text-yellow-600'">
                   {{ user.hasLocalAccess ? t("Local user") : t("External user") }}
                 </span>
+              </td>
+              <td
+                v-if="tempPasswordEnabled"
+                class="px-4 py-2"
+              >
+                <span
+                  v-if="user.tempPasswordCode"
+                  class="font-mono font-semibold tracking-wider text-gray-90"
+                  :title="t('Temporary password valid until {0}', [formatDateTime(user.tempPasswordExpiresAt)])"
+                >
+                  {{ user.tempPasswordCode }}
+                </span>
+                <BaseButton
+                  v-else-if="user.tempPasswordAllowed"
+                  :label="t('Generate')"
+                  :disabled="generatingCodeFor === user.id"
+                  icon="account-key"
+                  size="small"
+                  type="success"
+                  @click="generateTemporaryPassword(user)"
+                />
               </td>
               <td class="px-4 py-2 text-right">
                 <Button
@@ -352,6 +379,8 @@ const student = ref(null)
 const searchAttempted = ref(false)
 const showCreateModal = ref(false)
 const matches = ref([])
+const tempPasswordEnabled = ref(false)
+const generatingCodeFor = ref(null)
 
 async function searchStudent() {
   searchAttempted.value = false
@@ -372,6 +401,7 @@ async function searchStudent() {
   try {
     const response = await userService.findUsersForSessionAdmin(filters)
     const items = response.items
+    tempPasswordEnabled.value = true === response.tempPasswordEnabled
 
     if (items && items.length > 0) {
       matches.value = items
@@ -382,6 +412,24 @@ async function searchStudent() {
     console.error("[RegisterStudent] search error:", e)
     searchAttempted.value = true
   }
+}
+
+async function generateTemporaryPassword(user) {
+  generatingCodeFor.value = user.id
+  try {
+    const { code, expiresAt } = await userService.generateTemporaryPassword(user.id)
+    user.tempPasswordCode = code
+    user.tempPasswordExpiresAt = expiresAt
+  } catch (e) {
+    console.error("[RegisterStudent] temporary password error:", e)
+    showErrorNotification(t("The temporary password could not be generated."))
+  } finally {
+    generatingCodeFor.value = null
+  }
+}
+
+function formatDateTime(iso) {
+  return iso ? new Date(iso).toLocaleString() : ""
 }
 
 async function sendCourseTo(user) {

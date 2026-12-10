@@ -4265,5 +4265,8 @@
     "Start test": "Start test",
     "Proceed with the test": "Proceed with the test",
     "Default visibility for new learning paths": "Default visibility for new learning paths",
-    "Default visibility for new tests": "Default visibility for new tests"
+    "Default visibility for new tests": "Default visibility for new tests",
+    "Temporary password": "Temporary password",
+    "Temporary password valid until {0}": "Temporary password valid until {0}",
+    "The temporary password could not be generated.": "The temporary password could not be generated."
 }

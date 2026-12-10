@@ -36,6 +36,16 @@ final class CGroupRepository extends ResourceRepository
         return $qb;
     }
 
+    /**
+     * The group with this id, only when it belongs to the given course.
+     */
+    public function findOneInCourse(int $groupId, Course $course): ?CGroup
+    {
+        $group = $this->find($groupId);
+
+        return $group instanceof CGroup && $group->isDirectChildOfCourse($course) ? $group : null;
+    }
+
     public function findOneByTitle(string $name): ?CGroup
     {
         return $this->findOneBy(

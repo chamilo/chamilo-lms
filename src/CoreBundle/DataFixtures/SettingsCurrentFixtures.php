@@ -2992,6 +2992,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Posts required to complete a forum thread',
                     'comment' => 'Show learners a progress bar in each forum thread, which reaches 100% once they have posted this number of messages in it. Posts waiting for moderation are counted. Set to 0 to hide the progress bar.',
                 ],
+                [
+                    'name' => 'share_forums_in_sessions',
+                    'title' => 'Show the base course forum threads in sessions',
+                    'comment' => 'Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course.',
+                ],
             ],
             'gradebook' => [
                 [

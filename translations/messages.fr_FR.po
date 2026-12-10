@@ -45366,3 +45366,9 @@ msgstr "Test rapide : document"
 
 msgid "Temporary password"
 msgstr "Mot de passe temporaire"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "Afficher les fils de forum du cours de base dans les sessions"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "Dans une session, afficher aussi les fils des forums du cours de base et les messages qui y ont été postés depuis le cours de base. Les apprenants peuvent y répondre : une réponse postée depuis une session n'est visible que dans cette session. Ces fils ne peuvent être modifiés, supprimés, verrouillés, déplacés ou notés que depuis le cours de base."

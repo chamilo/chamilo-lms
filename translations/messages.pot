@@ -44832,3 +44832,9 @@ msgstr ""
 
 msgid "Logins with a temporary password"
 msgstr ""
+
+msgid "Show the base course forum threads in sessions"
+msgstr ""
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr ""

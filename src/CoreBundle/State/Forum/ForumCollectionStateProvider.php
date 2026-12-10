@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -48,6 +49,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
         private readonly CidReqHelper $cidReqHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     /**
@@ -281,7 +283,8 @@ final class ForumCollectionStateProvider implements ProviderInterface
             ->setParameter('forumIds', $forumIds)
             ->groupBy('thread.forum')
         ;
-        $this->addThreadContextCondition($threadQueryBuilder, 'thread', $course, $session);
+        $includeBaseCourse = $this->forumSessionSharing->includesBaseCourse($session);
+        $this->addThreadContextCondition($threadQueryBuilder, 'thread', $course, $session, $includeBaseCourse);
         $threadRows = $threadQueryBuilder->getQuery()->getArrayResult();
 
         foreach ($threadRows as $row) {
@@ -299,7 +302,8 @@ final class ForumCollectionStateProvider implements ProviderInterface
             ->setParameter('forumIds', $forumIds)
             ->groupBy('thread.forum')
         ;
-        $this->addThreadContextCondition($postQueryBuilder, 'thread', $course, $session);
+        $this->addThreadContextCondition($postQueryBuilder, 'thread', $course, $session, $includeBaseCourse);
+        $this->addPostContextCondition($postQueryBuilder, 'post', $course, $session, $includeBaseCourse);
         $postRows = $postQueryBuilder->getQuery()->getArrayResult();
 
         foreach ($postRows as $row) {

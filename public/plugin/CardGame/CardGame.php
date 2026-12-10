@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
@@ -48,7 +49,7 @@ class CardGame extends Plugin
         $table->addOption('charset', 'utf8mb4');
 
         if (!$schemaManager->tablesExist([self::TABLE])) {
-            $schemaManager->createTable($table);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
 
             return;
         }

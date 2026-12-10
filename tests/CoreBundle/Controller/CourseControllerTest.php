@@ -202,6 +202,60 @@ class CourseControllerTest extends WebTestCase
         ]);
     }
 
+    /**
+     * The cid of the request grants the teacher role on its own course only, so it must not
+     * open the settings of the course named in the route.
+     */
+    public function testUpdateSettingsIsDeniedToTheTeacherOfAnotherCourse(): void
+    {
+        $client = static::createClient();
+
+        $ownCourse = $this->createCourse('own course');
+        $otherCourse = $this->createCourse('other course');
+        $teacher = $this->createUser('teacher');
+        $ownCourse->addUserAsTeacher($teacher);
+
+        $em = $this->getEntityManager();
+        $em->persist($ownCourse);
+        $em->flush();
+
+        $client->loginUser($teacher);
+
+        $settingsUrl = '/course/'.$otherCourse->getId().'/settings/announcement';
+
+        $client->request('GET', $settingsUrl.'?cid='.$ownCourse->getId());
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $client->request(
+            'POST',
+            $settingsUrl.'?cid='.$ownCourse->getId(),
+            ['form' => ['enabled' => '0']],
+        );
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $client->request('GET', $settingsUrl);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testUpdateSettingsIsAllowedToTheTeacherOfTheCourse(): void
+    {
+        $client = static::createClient();
+
+        $course = $this->createCourse('own course');
+        $teacher = $this->createUser('teacher');
+        $course->addUserAsTeacher($teacher);
+
+        $em = $this->getEntityManager();
+        $em->persist($course);
+        $em->flush();
+
+        $client->loginUser($teacher);
+
+        $client->request('GET', '/course/'.$course->getId().'/settings/announcement?cid='.$course->getId());
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Allow user edit announcement', $client->getResponse()->getContent());
+    }
+
     public function testListSettings(): void
     {
         $client = static::createClient();

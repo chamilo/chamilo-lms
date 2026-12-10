@@ -50,7 +50,7 @@ export const useCidReqStore = defineStore("cidReq", () => {
     courseSettingsStore.resetCourseSettings()
   }
 
-  const setCourseByIri = async (cId, sid = 0, force = false) => {
+  const setCourseByIri = async (cId, sid = 0, force = false, sessionLoaded = null) => {
     const courseIri = `/api/courses/${cId}`
 
     if (!force && course.value && courseIri === course.value["@id"]) {
@@ -66,7 +66,9 @@ export const useCidReqStore = defineStore("cidReq", () => {
     const courseSettingsPromise = courseSettingsStore.loadCourseSettings(cId, sid)
 
     try {
-      const [loadedCourse] = await Promise.all([coursePromise, courseSettingsPromise])
+      // Publish the course only once its session is in the store too: a component watching the course would
+      // otherwise read it without its session and query the base course, which a session-only learner may not reach.
+      const [loadedCourse] = await Promise.all([coursePromise, courseSettingsPromise, sessionLoaded])
       course.value = loadedCourse
       loadedCourseContextKey = courseContextKey(cId, sid)
       if (sameUserRoles(loadingUser, getCurrentUserIdentity())) {
@@ -105,13 +107,12 @@ export const useCidReqStore = defineStore("cidReq", () => {
       return Promise.resolve()
     }
 
-    const coursePromise = setCourseByIri(cId, sId)
-
     if (!sId) {
-      return coursePromise
+      return setCourseByIri(cId, sId)
     }
 
     const sessionPromise = setSessionByIri(sId, useBasic)
+    const coursePromise = setCourseByIri(cId, sId, false, sessionPromise)
 
     return Promise.all([coursePromise, sessionPromise])
   }

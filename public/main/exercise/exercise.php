@@ -4,7 +4,6 @@
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
-use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 
 /**
@@ -87,8 +86,8 @@ if ($is_allowedToEdit && !empty($action)) {
         api_not_allowed(true);
     }
     $objExerciseTmp = new Exercise();
-    $isBulk = in_array($action, ['delete','enable','disable','visible','invisible'], true)
-        && !empty($_POST['id']);
+    // Delete is the only bulk action of the list; any other action acts on exerciseId only.
+    $isBulk = 'delete' === $action && !empty($_POST['id']);
 
     if (!$isBulk) {
         // Exercise::read() does not scope by course: the test must belong to the current course (and session).
@@ -151,30 +150,21 @@ if ($is_allowedToEdit && !empty($action)) {
             ));
             header('Location: '.$currentUrl); exit;
         case 'enable':
+            if ($limitTeacherAccess && !api_is_platform_admin()) {
+                // Teacher change exercise
+                break;
+            }
+            $exerciseRepo->setVisibilityPublished($exerciseEntity, $courseEntity, $sessionEntity);
+            Display::addFlash(Display::return_message(get_lang('The visibility has been changed.'), 'confirmation'));
+
+            break;
         case 'disable':
-        case 'visible': // Bulk "Activate" of the list
-        case 'invisible': // Bulk "Deactivate" of the list
             if ($limitTeacherAccess && !api_is_platform_admin()) {
                 // Teacher change exercise
                 break;
             }
 
-            // The posted selection of a bulk action, or the single test: only tests of the current course (and session).
-            $quizzes = [$exerciseEntity];
-            if ($isBulk) {
-                $quizzes = array_map(
-                    static fn ($id): ?CQuiz => $exerciseRepo->findInCourseContext((int) $id, $courseEntity, $sessionEntity),
-                    (array) $_POST['id']
-                );
-            }
-
-            foreach (array_filter($quizzes) as $quiz) {
-                if ('enable' === $action || 'visible' === $action) {
-                    $exerciseRepo->setVisibilityPublished($quiz, $courseEntity, $sessionEntity);
-                } else {
-                    $exerciseRepo->setVisibilityDraft($quiz, $courseEntity, $sessionEntity);
-                }
-            }
+            $exerciseRepo->setVisibilityDraft($exerciseEntity, $courseEntity, $sessionEntity);
             Display::addFlash(Display::return_message(get_lang('The visibility has been changed.'), 'confirmation'));
 
             break;

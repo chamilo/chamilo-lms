@@ -87,7 +87,7 @@ class CourseVoter extends Voter
     {
         $user = $token->getUser();
 
-        // Before the admin shortcut: a copy never takes content from another access URL.
+        // Before the admin shortcut: only a global admin copies content from another access URL.
         if (self::COPY_CONTENT === $attribute || self::USE_AS_TEMPLATE === $attribute) {
             return $this->canCopyContent($attribute, $subject, $token);
         }
@@ -191,6 +191,10 @@ class CourseVoter extends Voter
 
     private function canCopyContent(string $attribute, Course $course, TokenInterface $token): bool
     {
+        if ($this->accessDecisionManager->decide($token, ['ROLE_GLOBAL_ADMIN'])) {
+            return true;
+        }
+
         $accessUrl = $this->accessUrlHelper->getCurrent();
         if (null === $accessUrl || !$this->belongsToAccessUrl($course, $accessUrl)) {
             return false;

@@ -6,10 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -104,6 +106,48 @@ final class CourseCreationTemplateAccessTest extends WebTestCase
         $client->request('GET', '/course/search_templates', ['search' => $suffix]);
         $offered = array_column($this->json($client)['items'], 'id');
         self::assertContains($foreignCourse->getId(), $offered, 'An admin may use any course of the URL as template.');
+    }
+
+    /**
+     * The admin of one URL manages that URL only: they may not copy a course of another URL. A global admin
+     * manages every URL, so they may.
+     */
+    public function testOnlyTheGlobalAdminUsesACourseOfAnotherUrlAsTemplate(): void
+    {
+        $client = self::createClient();
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $this->createFixtures($suffix);
+
+        // The fixture admin is a global admin.
+        $globalAdmin = $this->getAdmin();
+        $urlAdmin = $this->createUser('tpl_url_admin_'.$suffix, '', '', 'ROLE_ADMIN');
+
+        $otherUrl = (new AccessUrl())
+            ->setUrl('https://tpl-'.strtolower($suffix).'.example.org/')
+            ->setActive(1)
+            ->setCreator($globalAdmin)
+            ->setSuperior($this->getAccessUrl())
+        ;
+        self::getContainer()->get(AccessUrlRepository::class)->create($otherUrl);
+        $otherUrlCourse = (new Course())
+            ->setTitle('Other URL '.$suffix)
+            ->addAccessUrl($otherUrl)
+            ->setCreator($globalAdmin)
+            ->setVisibility(Course::OPEN_PLATFORM)
+        ;
+        self::getContainer()->get(CourseRepository::class)->create($otherUrlCourse);
+
+        $client->loginUser($urlAdmin);
+        $client->request('GET', '/course/search_templates', ['search' => $suffix]);
+        self::assertNotContains($otherUrlCourse->getId(), array_column($this->json($client)['items'], 'id'));
+        $this->createCourseWithTemplate($client, 'TPLURL'.$suffix, $otherUrlCourse);
+        self::assertSame(403, $client->getResponse()->getStatusCode());
+
+        $client->loginUser($globalAdmin);
+        $client->request('GET', '/course/search_templates', ['search' => $suffix]);
+        self::assertContains($otherUrlCourse->getId(), array_column($this->json($client)['items'], 'id'));
+        $this->createCourseWithTemplate($client, 'TPLGLOB'.$suffix, $otherUrlCourse);
+        self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
     }
 
     /**

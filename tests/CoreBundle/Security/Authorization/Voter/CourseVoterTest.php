@@ -103,7 +103,7 @@ class CourseVoterTest extends WebTestCase
     /**
      * Copying a course (as the template of a new course, for instance) hands over everything in it,
      * unpublished documents and test answers included. Being able to see the course is not enough:
-     * only its teachers and the administrators may copy it, never from another access URL. The
+     * only its teachers and the administrators may copy it, and only a global admin from another access URL. The
      * courses of the model category are templates for everybody, unless they are closed or hidden.
      */
     public function testCopyContentAndUseAsTemplate(): void
@@ -113,7 +113,9 @@ class CourseVoterTest extends WebTestCase
         $settingsManager = $this->getContainer()->get(SettingsManager::class);
         $suffix = bin2hex(random_bytes(4));
 
+        // The fixture admin is a global admin.
         $admin = $this->getAdmin();
+        $urlAdmin = $this->createUser('copy_url_admin_'.$suffix, '', '', 'ROLE_ADMIN');
         $outsider = $this->createUser('copy_outsider_'.$suffix, '', '', 'ROLE_TEACHER');
         $teacher = $this->createUser('copy_teacher_'.$suffix, '', '', 'ROLE_TEACHER');
         $learner = $this->createUser('copy_learner_'.$suffix, '', '', 'ROLE_STUDENT');
@@ -171,7 +173,8 @@ class CourseVoterTest extends WebTestCase
             'outsider, model course' => [$outsider, $modelCourse, $denied, $granted],
             'outsider, closed model course' => [$outsider, $closedModelCourse, $denied, $denied],
             'teacher, course of another URL' => [$teacher, $otherUrlCourse, $denied, $denied],
-            'admin, course of another URL' => [$admin, $otherUrlCourse, $denied, $denied],
+            'admin of the URL, course of another URL' => [$urlAdmin, $otherUrlCourse, $denied, $denied],
+            'global admin, course of another URL' => [$admin, $otherUrlCourse, $granted, $granted],
         ];
 
         $voter = $this->createVoter($this->getMockedRequestStack());

@@ -1357,15 +1357,17 @@ class CourseController extends ToolBaseController
 
         $user = $this->userHelper->getCurrent();
 
-        // The courses CourseVoter::USE_AS_TEMPLATE allows, as the legacy course picker lists them: every course
-        // of the URL for an admin; the courses they teach and those of the model category for anybody else.
+        // The courses CourseVoter::USE_AS_TEMPLATE allows: every course for a global admin; every course of the
+        // URL for an admin; the courses they teach and those of the model category for anybody else.
         $toRow = static fn (Course $course): array => [
             'id' => $course->getId(),
             'title' => $course->getTitle(),
             'code' => $course->getCode(),
         ];
 
-        if ($this->isGranted('ROLE_ADMIN')) {
+        if ($this->isGranted('ROLE_GLOBAL_ADMIN')) {
+            $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword(null, $searchTerm));
+        } elseif ($this->isGranted('ROLE_ADMIN')) {
             $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword($accessUrl, $searchTerm));
         } else {
             $courseList = $courseRepository->getCoursesInfoByUser($user, $accessUrl, 1, $searchTerm);

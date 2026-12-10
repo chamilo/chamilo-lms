@@ -556,18 +556,23 @@ class CourseRepository extends ResourceRepository
     }
 
     /**
-     * Courses of the access URL whose title or code contains the keyword, optionally only those of one category.
+     * Courses of the access URL (of every URL when null) whose title or code contains the keyword, optionally only
+     * those of one category.
      *
      * @return Course[]
      */
-    public function findByAccessUrlAndKeyword(AccessUrl $url, string $keyword = '', ?string $categoryCode = null): array
+    public function findByAccessUrlAndKeyword(?AccessUrl $url, string $keyword = '', ?string $categoryCode = null): array
     {
         $qb = $this->createQueryBuilder('c')
-            ->innerJoin('c.urls', 'u')
-            ->where('u.url = :url')
-            ->setParameter('url', (int) $url->getId())
             ->orderBy('c.title', 'ASC')
         ;
+
+        if (null !== $url) {
+            $qb->innerJoin('c.urls', 'u')
+                ->andWhere('u.url = :url')
+                ->setParameter('url', (int) $url->getId())
+            ;
+        }
 
         if ('' !== $keyword) {
             $qb->andWhere($qb->expr()->orX(

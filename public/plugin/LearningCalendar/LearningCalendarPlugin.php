@@ -2,6 +2,7 @@
 
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookResult;
@@ -137,7 +138,7 @@ class LearningCalendarPlugin extends Plugin
 
         foreach ($tables as $table) {
             if (!$schemaManager->tablesExist([$table->getName()])) {
-                $schemaManager->createTable($table);
+                PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
             }
         }
 

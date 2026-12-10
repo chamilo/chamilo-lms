@@ -9797,8 +9797,6 @@ class Exercise
 
             if ($is_allowedToEdit) {
                 $formActions = [];
-                $formActions['visible'] = get_lang('Activate');
-                $formActions['invisible'] = get_lang('Deactivate');
                 $formActions['delete'] = get_lang('Delete');
                 $table->set_form_actions($formActions);
             }

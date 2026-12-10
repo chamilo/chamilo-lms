@@ -12,6 +12,8 @@ use RuntimeException;
 
 use const FILTER_VALIDATE_URL;
 
+require_once __DIR__.'/CampusConnectSchema.php';
+
 /** Durable outbound requests. ECS delivery is not evidence of remote enrolment. */
 final class RemoteEnrolment
 {
@@ -24,7 +26,7 @@ final class RemoteEnrolment
 
     public function install(): void
     {
-        $this->db->executeStatement((string) file_get_contents(__DIR__.'/remote_enrolment_schema.sql'));
+        CampusConnectSchema::createRemoteEnrolmentTable($this->db);
     }
 
     public function available(): bool

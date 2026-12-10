@@ -172,6 +172,8 @@
         "src/CoreBundle/Controller/Api/SurveyQuestionController.php",
         "src/CoreBundle/State/LpCollectionStateProvider.php",
         "src/CourseBundle/Entity/CLpCategoryRelUserGroup.php",
-        "src/CourseBundle/Entity/CLpRelUserGroup.php"
+        "src/CourseBundle/Entity/CLpRelUserGroup.php",
+        "public/plugin/CampusConnect/src/assignment_schema.sql",
+        "public/plugin/CampusConnect/src/remote_enrolment_schema.sql"
     ]
 }

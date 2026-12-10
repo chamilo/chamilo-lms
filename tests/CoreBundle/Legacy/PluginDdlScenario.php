@@ -59,6 +59,8 @@ const PLUGIN_TABLES = [
     'c_item_property',
     'plugin_positioning_exercise',
     'plugin_user_remote_service',
+    'plugin_campusconnect_remote_enrolment',
+    'plugin_campusconnect_assignment',
 ];
 
 function dropTables(Connection $connection, array $tables): void
@@ -1008,6 +1010,65 @@ switch ($scenario) {
         if (isset($installer['cleanup'])) {
             $installer['cleanup']($connection);
         }
+
+        break;
+
+    case 'campus_connect_install':
+    case 'campus_connect_install_twice':
+    case 'campus_connect_uninstall':
+        // The two stores of CampusConnect, which create their tables when the plugin is installed (there is no uninstaller:
+        // the tables are dropped here). The column character sets are part of the schema (the ascii_bin identifiers).
+        plugin('CampusConnect/src/CampusConnectPlugin.php');
+        $ccTables = ['plugin_campusconnect_remote_enrolment', 'plugin_campusconnect_assignment'];
+        dropTables($connection, $ccTables);
+        $ccSnapshot = static function () use ($connection, $ccTables): array {
+            $out = [];
+            foreach (array_reverse($ccTables) as $t) {
+                $out[$t] = snapshot($connection, $t);
+                if ($out[$t]['exists']) {
+                    // What the server really holds (the schema manager adds an index per foreign key that it does not find).
+                    $out[$t]['realIndexes'] = array_map(
+                        static fn (array $i): string => implode('|', array_map('strval', array_values($i))),
+                        $connection->fetchAllAssociative(
+                            'SELECT index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS cols, non_unique FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ? GROUP BY index_name, non_unique ORDER BY index_name',
+                            [$t]
+                        )
+                    );
+                    $out[$t]['charsets'] = array_map(
+                        static fn (array $c): string => implode('|', array_map('strval', array_values($c))),
+                        $connection->fetchAllAssociative(
+                            'SELECT column_name, character_set_name, collation_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND character_set_name IS NOT NULL ORDER BY ordinal_position',
+                            [$t]
+                        )
+                    );
+                }
+            }
+
+            return $out;
+        };
+        CampusConnectPlugin::create()->install();
+        $result['tables'] = $ccSnapshot();
+        if ('campus_connect_install_twice' === $scenario) {
+            $portal = (int) $connection->fetchOne('SELECT MIN(id) FROM access_url');
+            $student = (int) $connection->fetchOne('SELECT MIN(id) FROM user');
+            $connection->insert('plugin_campusconnect_assignment', ['access_url_id' => $portal, 'student_id' => $student, 'assigned_by' => null, 'ecs_scope' => str_repeat('a', 64), 'resource_id' => '1', 'owner_pid' => 5, 'course_key_hash' => str_repeat('b', 64), 'course_name' => 'c', 'institution_name' => 'i', 'assigned_at' => '2030-01-02 03:04:05']);
+            $connection->insert('plugin_campusconnect_remote_enrolment', ['assignment_id' => 1, 'access_url_id' => $portal, 'student_id' => $student, 'ecs_scope' => str_repeat('a', 64), 'owner_pid' => 5, 'catalogue_id' => '1', 'cms_id' => '1', 'lecture_id' => 'l', 'sender_mid' => 1, 'receiver_mid' => 2, 'community_id' => 3, 'person_id' => 'p', 'membership_id' => null, 'state' => 's', 'updated_at' => '2030-01-02 03:04:05']);
+            CampusConnectPlugin::create()->install();
+            $result['rows'] = [(int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_campusconnect_assignment'), (int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_campusconnect_remote_enrolment')];
+            $result['tablesAfterSecondInstall'] = $ccSnapshot();
+            // The unique key and the foreign keys work: a duplicate is refused, and removing the student removes the assignment.
+            try {
+                $connection->insert('plugin_campusconnect_assignment', ['access_url_id' => $portal, 'student_id' => $student, 'assigned_by' => null, 'ecs_scope' => str_repeat('a', 64), 'resource_id' => '1', 'owner_pid' => 5, 'course_key_hash' => str_repeat('b', 64), 'course_name' => 'c', 'institution_name' => 'i', 'assigned_at' => '2030-01-02 03:04:05']);
+                $result['duplicate'] = 'accepted';
+            } catch (Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+                $result['duplicate'] = 'refused';
+            }
+        }
+        if ('campus_connect_uninstall' === $scenario) {
+            $result['before'] = array_values(array_filter($ccTables, static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
+        }
+        dropTables($connection, $ccTables);
+        $result['after'] = array_values(array_filter($ccTables, static fn (string $t): bool => $connection->createSchemaManager()->tablesExist([$t])));
 
         break;
 

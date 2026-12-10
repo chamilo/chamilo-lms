@@ -13,6 +13,8 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use RuntimeException;
 
+require_once __DIR__.'/CampusConnectSchema.php';
+
 /** Local academic assignments only; not remote enrolments or access grants. */
 final class AssignmentStore
 {
@@ -24,7 +26,7 @@ final class AssignmentStore
 
     public function install(): void
     {
-        $this->db->executeStatement((string) file_get_contents(__DIR__.'/assignment_schema.sql'));
+        CampusConnectSchema::createAssignmentTable($this->db);
     }
 
     public function available(): bool

@@ -485,8 +485,6 @@ class Exercise
     }
 
     /**
-     * @param string $text
-     *
      * @author hubert borderiou 28-11-11
      */
     public function setTextWhenFinished(string $text): void
@@ -509,7 +507,6 @@ class Exercise
 
     /**
      * Set the text to display when the user has succeeded in the test
-     * @param string $text
      */
     public function setTextWhenFinishedFailure(string $text): void
     {
@@ -654,9 +651,6 @@ class Exercise
         return $this->hideQuestionTitle;
     }
 
-    /**
-     * @param $value
-     */
     public function setHideQuestionTitle($value)
     {
         $this->hideQuestionTitle = (int) $value;
@@ -1326,9 +1320,6 @@ class Exercise
         $this->expired_time = $expired_time;
     }
 
-    /**
-     * @param $value
-     */
     public function updatePropagateNegative($value)
     {
         $this->propagate_neg = $value;
@@ -1342,17 +1333,11 @@ class Exercise
         $this->saveCorrectAnswers = (int) $value;
     }
 
-    /**
-     * @param $value
-     */
     public function updateReviewAnswers($value)
     {
         $this->review_answers = isset($value) && $value ? true : false;
     }
 
-    /**
-     * @param $value
-     */
     public function updatePassPercentage($value)
     {
         $this->pass_percentage = $value;
@@ -1406,9 +1391,6 @@ class Exercise
         $this->onFailedMessage = $value;
     }
 
-    /**
-     * @param $value
-     */
     public function setModelType($value)
     {
         $this->modelType = (int) $value;
@@ -8370,10 +8352,6 @@ class Exercise
     }
 
     /**
-     * @param $exeId
-     * @param $exercise_stat_info
-     * @param $remindList
-     * @param $currentQuestion
      *
      * @return int|null
      */
@@ -8453,7 +8431,6 @@ class Exercise
     /**
      * Gets the position of a questionId in the question list.
      *
-     * @param $questionId
      *
      * @return int
      */
@@ -11357,8 +11334,6 @@ class Exercise
 
     /**
      * Return the text to display, based on the score and the max score.
-     * @param int|float $score
-     * @param int|float $maxScore
      * @return string
      */
     public function getFinishText(int|float $score, int|float $maxScore): string

@@ -399,8 +399,6 @@ function cleanZipFilesNoRename($p_event, &$p_header)
 /**
  * Allow .htaccess file.
  *
- * @param $p_event
- * @param $p_header
  *
  * @return int
  */

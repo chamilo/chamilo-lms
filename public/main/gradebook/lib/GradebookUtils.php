@@ -28,7 +28,6 @@ class GradebookUtils
     /**
      * Adds a resource to the unique gradebook of a given course.
      *
-     * @param int
      * @param int $courseId Course ID
      * @param int     Resource type (use constants defined in linkfactory.class.php)
      * @param int     Resource ID in the corresponding tool
@@ -38,9 +37,7 @@ class GradebookUtils
      * @param string  Resource description
      * @param int     Visibility (0 hidden, 1 shown)
      * @param int     Session ID (optional or 0 if not defined)
-     * @param int
      * @param int $resource_type
-     *
      * @return bool True on success, false on failure
      * @throws Exception
      */
@@ -94,8 +91,6 @@ class GradebookUtils
      * Update a resource weight.
      *
      * @param int   $link_id Link/Resource ID
-     * @param int   $courseId
-     * @param float $weight
      *
      * @return bool false on error, true on success
      * @throws Exception
@@ -705,8 +700,6 @@ class GradebookUtils
     }
 
     /**
-     * @param $type
-     *
      * @return string
      */
     public static function get_table_type_course($type)
@@ -722,10 +715,6 @@ class GradebookUtils
 
     /**
      * @param Category $cat
-     * @param $users
-     * @param $alleval
-     * @param $alllinks
-     * @param $params
      * @param null $mainCourseCategory
      *
      * @return array
@@ -915,9 +904,6 @@ class GradebookUtils
 
     /**
      * Gets the content of an HTML document with placeholders replaced
-     * @param int    $user_id
-     * @param int    $courseId
-     * @param int    $sessionId
      * @param bool   $is_preview
      * @param bool   $hide_print_button
      *
@@ -980,8 +966,6 @@ class GradebookUtils
 
     /**
      * Create a gradebook in the given course if no gradebook exists yet
-     * @param ?int $courseId
-     * @param ?int $gradebook_model_id
      *
      * @return int 0 on failure, gradebook ID otherwise
      * @throws Exception
@@ -1091,9 +1075,6 @@ class GradebookUtils
     /**
      * @param FlatViewTable $flatviewtable
      * @param array         $cat
-     * @param               $users
-     * @param               $alleval
-     * @param               $alllinks
      * @param array         $params
      * @param null          $mainCourseCategory
      */
@@ -1261,7 +1242,6 @@ class GradebookUtils
     /**
      * returns users within a course given by param.
      *
-     * @param ?int $courseId
      *
      * @return array
      * @throws Exception

@@ -39,7 +39,6 @@ class OnlyofficeSettingsFormBuilder
     /**
      * Build OnlyOffice plugin settings form.
      *
-     * @param OnlyofficeAppsettings $settingsManager
      *
      * @return FormValidator
      */
@@ -174,7 +173,6 @@ class OnlyofficeSettingsFormBuilder
      * - configure_plugin.php will persist the final form values after this method returns.
      * - This method must remain non-destructive on normal save.
      *
-     * @param OnlyofficeAppsettings $settingsManager
      *
      * @return OnlyofficePlugin
      */
@@ -254,7 +252,6 @@ class OnlyofficeSettingsFormBuilder
     /**
      * Run a minimal self-test using the existing request service.
      *
-     * @param OnlyofficeAppsettings $settings
      *
      * @return array{ok: bool, message: string}
      */
@@ -297,7 +294,6 @@ class OnlyofficeSettingsFormBuilder
     /**
      * Perform a safe connection check against the Document Server.
      *
-     * @param OnlyofficeAppsettings $settings
      *
      * @return array{ok: bool, message: string, version: string|null}
      */
@@ -385,9 +381,7 @@ class OnlyofficeSettingsFormBuilder
     /**
      * Remove reserved keys from submitted values.
      *
-     * @param array         $values
      * @param FormValidator $form
-     *
      * @return array
      */
     private static function sanitizeSubmittedValues(array $values, $form): array
@@ -434,8 +428,6 @@ class OnlyofficeSettingsFormBuilder
      * Translate a plugin key with a safe fallback.
      *
      * @param Plugin $plugin
-     * @param string $key
-     * @param string $fallback
      *
      * @return string
      */

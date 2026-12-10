@@ -3035,8 +3035,6 @@ HOTSPOT;
     }
 
     /**
-     * @param $score
-     * @param $weight
      *
      * @return array
      */
@@ -3319,8 +3317,6 @@ HOTSPOT;
 
     /**
      * @param string $name
-     * @param $weight
-     * @param $selected
      *
      * @return bool
      */
@@ -3440,7 +3436,6 @@ EOT;
      * Return true if pass_pourcentage activated (we use the pass pourcentage feature
      * return false if pass_percentage = 0 (we don't use the pass pourcentage feature.
      *
-     * @param $value
      *
      * @return bool
      *              In this version, pass_percentage and show_success_message are disabled if
@@ -3454,7 +3449,6 @@ EOT;
     /**
      * Converts a numeric value in a percentage example 0.66666 to 66.67 %.
      *
-     * @param $value
      *
      * @return float Converted number
      */
@@ -5230,9 +5224,6 @@ EOT;
      * If $returnUrls is true, returns an array of URLs.
      * Otherwise returns the HTML string with <audio> players.
      *
-     * @param int  $trackExerciseId
-     * @param int  $questionId
-     * @param bool $returnUrls
      *
      * @return array|string
      */
@@ -5415,9 +5406,6 @@ EOT;
      * If $returnUrls is true, returns an array of URLs.
      * Otherwise returns a simple HTML list of links.
      *
-     * @param int  $trackExerciseId
-     * @param int  $questionId
-     * @param bool $returnUrls
      *
      * @return array|string
      */
@@ -6847,9 +6835,7 @@ EOT;
      * Returns an empty string when the node is null or when the underlying
      * file/route cannot be resolved (we do not want to break the exercise view).
      *
-     * @param ResourceNode|null $resourceNode
      * @param array                                        $extraParams
-     *
      * @return string
      */
     public static function getPublicUrlForResourceNode(?ResourceNode $resourceNode): string
@@ -6886,9 +6872,7 @@ EOT;
      * - When random questions are enabled ($objExercise->random > 0),
      *   ensure we have exactly N answerable questions by topping up from the exercise pool.
      *
-     * @param Exercise $objExercise
      * @param int[]    $ids
-     *
      * @return int[]
      */
     public static function normalizeAttemptQuestionList(Exercise $objExercise, array $ids): array
@@ -6963,9 +6947,7 @@ EOT;
     /**
      * Persist corrected data_tracking back to DB so the attempt stays stable.
      *
-     * @param int   $exeId
      * @param int[] $questionList
-     * @param array $exerciseStatInfo
      */
     public static function updateAttemptDataTrackingIfNeeded(int $exeId, array $questionList, array &$exerciseStatInfo): void
     {

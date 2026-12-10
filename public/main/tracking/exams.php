@@ -545,11 +545,9 @@ function export_complete_report_xls($filename, $array)
  *
  * @param int   $filter_score
  * @param bool  $global
- * @param CQuiz $exercise
  * @param array $courseInfo
  * @param int   $sessionId
  * @param array $newSessionList
- *
  * @return array{html:string, export_array_global:array, total_students:int}
  */
 function processStudentList(

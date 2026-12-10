@@ -517,9 +517,6 @@ class AppPlugin
         return false;
     }
 
-    /**
-     * @param int $courseId
-     */
     public function install_course_plugins(int $courseId): void
     {
         $pluginList = $this->getInstalledPluginListObject();

@@ -57,8 +57,6 @@ function msort($array, $id = 'id', $order = 'asc')
 }
 
 /**
- * @param $array
- *
  * @return mixed
  */
 function utf8_sort($array)
@@ -118,7 +116,6 @@ function array_flatten(array $array)
 /**
  * Shuffles an array keeping the associations.
  *
- * @param $array
  *
  * @return bool
  */

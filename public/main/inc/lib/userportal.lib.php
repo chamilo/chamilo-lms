@@ -611,8 +611,6 @@ class IndexManager
     /**
      * @todo use the template system
      *
-     * @param $title
-     * @param $content
      * @param string $id
      * @param array  $params
      * @param string $idAccordion
@@ -1653,8 +1651,6 @@ class IndexManager
     }
 
     /**
-     * @param $listA
-     * @param $listB
      *
      * @return int
      */
@@ -1671,10 +1667,6 @@ class IndexManager
         return -1;
     }
 
-    /**
-     * @param $view
-     * @param $userId
-     */
     public static function setDefaultMyCourseView($view, $userId)
     {
         //setcookie('defaultMyCourseView'.$userId, $view);
@@ -1710,7 +1702,6 @@ class IndexManager
     /**
      * Set grade book dependency progress bar see BT#13099.
      *
-     * @param $userId
      *
      * @return bool
      */
@@ -1873,8 +1864,6 @@ class IndexManager
     /**
      * Return HTML code for personal user course category.
      *
-     * @param $id
-     * @param $title
      *
      * @return string
      */
@@ -1898,9 +1887,7 @@ class IndexManager
      * return HTML code for course display in session view.
      *
      * @param array $courseInfo
-     * @param $userCategoryId
      * @param bool $displayButton
-     * @param $loadDirs
      *
      * @return string
      */
@@ -1978,8 +1965,6 @@ class IndexManager
     /**
      * return HTML code for session category.
      *
-     * @param $id
-     * @param $title
      *
      * @return string
      */
@@ -2041,8 +2026,6 @@ class IndexManager
     }
 
     /**
-     * @param $listA
-     * @param $listB
      *
      * @return int
      */

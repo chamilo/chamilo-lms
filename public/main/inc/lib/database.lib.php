@@ -449,10 +449,8 @@ class Database
      * @param array  $attributes      Values to updates
      *                                Example: $params['name'] = 'Julio'; $params['lastname'] = 'Montoya';
      * @param array  $whereConditions where conditions i.e. array('id = ?' =>'4')
-     * @param bool   $showQuery
      *
      * @throws Exception
-     *
      * @return bool|int
      */
     public static function update(

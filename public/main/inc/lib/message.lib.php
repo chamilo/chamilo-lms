@@ -919,8 +919,6 @@ class MessageManager
     /**
      * Displays messages of a group with nested view.
      *
-     * @param $groupId
-     * @param $topic_id
      *
      * @return string
      */
@@ -1701,9 +1699,7 @@ class MessageManager
     /**
      * @param string $subject
      * @param string $message
-     * @param Course $course
      * @param int    $sessionId
-     *
      * @return bool
      */
     public static function sendMessageToAllUsersInCourse($subject, $message, Course $course, $sessionId = 0)

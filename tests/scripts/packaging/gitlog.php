@@ -190,7 +190,6 @@ echo "Printed $i commits of $number requested (others were minor)".PHP_EOL;
 /**
  * Get a message string and replace prefixes that do not match specs
  * in /documentation/changelog.html#terminology with prefixes that do
- * @param string $message
  * @return string The modified log message
  */
 function sanitizeCategory(string $message): string {

@@ -221,9 +221,7 @@ class TestCategory
      * Return the category name for question with question_id = $questionId
      * In this version, a question has only 1 category.
      *
-     * @param $questionId
      * @param int $courseId
-     *
      * @return string
      */
     public static function getCategoryNameForQuestion($questionId, $courseId = 0)
@@ -1092,8 +1090,6 @@ class TestCategory
     }
 
     /**
-     * @param int $courseId
-     * @param int $sessionId
      *
      * @return CQuizQuestionCategory[]
      */

@@ -700,7 +700,6 @@ function get_week_from_day($date)
  * Example: "Test example of a long string"
  * substrwords(5) = Test ... *.
  *
- * @param string $text
  * @param int    $maxchar the max number of character
  * @param string $end     how the string will be ended
  */

@@ -627,10 +627,8 @@ class Display
     /**
      * Returns a div html string with.
      *
-     * @param string $message
      * @param string $type    Example: confirm, normal, warning, error
      * @param bool $filter  Whether to XSS-filter or not
-     *
      * @return string Message wrapped into an HTML div
      */
     public static function return_message(string $message, string $type = 'normal', bool $filter = true): string
@@ -995,9 +993,6 @@ class Display
     /**
      * Creates a URL anchor.
      *
-     * @param string $name
-     * @param ?string $url
-     * @param ?array  $attributes
      *
      * @return string
      */
@@ -1015,8 +1010,6 @@ class Display
     /**
      * Creates a div tag.
      *
-     * @param string $content
-     * @param ?array  $attributes
      *
      * @return string
      */
@@ -1166,8 +1159,6 @@ HTML;
     }
 
     /**
-     * @param $name
-     * @param $value
      * @param array $attributes
      *
      * @return string
@@ -1301,9 +1292,7 @@ HTML;
     }
 
     /**
-     * @param $headers
      * @param null $selected
-     *
      * @return string
      */
     public static function tabsOnlyLink($headers, $selected = null, string $tabList = '')
@@ -2227,10 +2216,6 @@ HTML;
     }
 
     /**
-     * @param $url
-     * @param $currentPage
-     * @param $pagesCount
-     * @param $totalItems
      *
      * @return string
      */
@@ -2560,7 +2545,6 @@ HTML;
 
     /**
      * Get a full HTML <i> tag for an icon from the Material Design Icons set
-     * @param string|ActionIcon|ToolIcon|ObjectIcon|StateIcon $name
      * @param string|null                                     $additionalClass
      * @param string|null                                     $style
      * @param int|null                                        $pixelSize
@@ -2868,8 +2852,6 @@ HTML;
     }
 
     /**
-     * @param $id
-     *
      * @return array|mixed
      */
     public static function randomColor($id)

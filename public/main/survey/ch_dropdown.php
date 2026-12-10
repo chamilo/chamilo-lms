@@ -8,7 +8,6 @@ class ch_dropdown extends survey_question
 {
     /**
      * @param array $surveyData
-     * @param $formData
      */
     public function createForm($surveyData, $formData)
     {

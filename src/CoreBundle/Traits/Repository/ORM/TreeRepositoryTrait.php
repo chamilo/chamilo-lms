@@ -92,8 +92,6 @@ trait TreeRepositoryTrait
 
     /**
      * Sets the RepositoryUtilsInterface instance
-     *
-     * @param \Gedmo\Tree\RepositoryUtilsInterface $repoUtils
      */
     public function setRepoUtils(RepositoryUtilsInterface $repoUtils)
     {

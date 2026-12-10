@@ -25,13 +25,6 @@ class FlatViewDataGenerator
     private $evals_links;
     private $mainCourseCategory;
 
-    /**
-     * @param ?array         $users
-     * @param ?array         $evals
-     * @param ?array         $links
-     * @param ?array         $params
-     * @param ?Category $mainCourseCategory
-     */
     public function __construct(
         ?array $users = [],
         ?array $evals = [],
@@ -1117,8 +1110,6 @@ class FlatViewDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -1128,8 +1119,6 @@ class FlatViewDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */

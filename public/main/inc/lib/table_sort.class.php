@@ -60,9 +60,6 @@ class TableSort
     }
 
     /**
-     * @param $type
-     * @param $direction
-     * @param $column
      *
      * @return Closure
      */

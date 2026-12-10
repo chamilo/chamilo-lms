@@ -909,9 +909,6 @@ EOT;
     }
 
     /**
-     * @param $name
-     * @param $label
-     * @param $collection
      * @param array $attributes
      * @param bool $addNoneOption
      * @param string $textCallable set a function getStringValue() by default __toString()
@@ -1181,8 +1178,6 @@ EOT;
     /**
      * Adds a Google Maps Geolocalization field to the form.
      *
-     * @param      $name
-     * @param      $label
      * @param bool $hideGeoLocalizationDetails
      */
     public function addGeoLocationMapField($name, $label, $dataValue, $hideGeoLocalizationDetails = false)
@@ -1475,7 +1470,6 @@ EOT;
 
     /**
      * @param string $name
-     * @param $label
      * @param bool $required
      * @param array $attributes
      * @param bool $allowNegative
@@ -1650,7 +1644,6 @@ EOT;
     }
 
     /**
-     * @param string $url
      * @param string $urlToRedirect after upload redirect to this page
      */
     public function addMultipleUpload(string $url, string $urlToRedirect = ''): void

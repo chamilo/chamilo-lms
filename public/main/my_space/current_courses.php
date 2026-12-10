@@ -66,8 +66,6 @@ $columns = [
 /**
  * Build report rows for current courses.
  *
- * @param int $userId
- * @param int $sessionId
  *
  * @return array<int, array<string, mixed>>
  */

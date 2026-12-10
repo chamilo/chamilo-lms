@@ -14,7 +14,6 @@ require_once __DIR__.'/../inc/global.inc.php';
 /**
  * Validate the imported data.
  *
- * @param $skills
  *
  * @return array
  */

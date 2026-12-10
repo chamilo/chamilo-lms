@@ -19,8 +19,6 @@ class LoadMessage extends Message
 
     /**
      * LoadMessage constructor.
-     *
-     * @param $incomingData
      */
     public function __construct($incomingData, Throwable $previous = null)
     {

@@ -192,11 +192,9 @@ class CoursesAndSessionsCatalog
     }
 
     /**
-     * @param string $categoryCode
      * @param int    $randomValue
      * @param array  $limit        will be used if $randomValue is not set.
      *                             This array should contain 'start' and 'length' keys
-     *
      * @return array
      */
     public static function getCoursesInCategory(string $categoryCode, $randomValue = null, $limit = [])
@@ -1082,7 +1080,6 @@ class CoursesAndSessionsCatalog
     /**
      * Display the already registerd text in a course in the course catalog.
      *
-     * @param $status
      *
      * @return string HTML string
      */
@@ -1112,10 +1109,6 @@ class CoursesAndSessionsCatalog
     /**
      * Display the register button of a course in the course catalog.
      *
-     * @param $course
-     * @param $stok
-     * @param $categoryCode
-     * @param $search_term
      *
      * @return string
      */
@@ -1753,8 +1746,6 @@ class CoursesAndSessionsCatalog
     /**
      * Get li HTML of page number.
      *
-     * @param $pageNumber
-     * @param $pageLength
      * @param array  $liAttributes
      * @param string $content
      * @param string $categoryCode

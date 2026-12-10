@@ -604,7 +604,6 @@ class GroupManager
 
 
     /**
-     * @param int $usergroupId
      * @return array
      * @throws \Doctrine\ORM\Exception\NotSupported
      */
@@ -1320,18 +1319,6 @@ class GroupManager
      * @param int    $id
      * @param string $title
      * @param string $description
-     * @param $doc_state
-     * @param $work_state
-     * @param $calendar_state
-     * @param $announcements_state
-     * @param $forum_state
-     * @param $wiki_state
-     * @param $chat_state
-     * @param $selfRegistrationAllowed
-     * @param $selfUnRegistrationAllowed
-     * @param $maximum_number_of_students
-     * @param $groups_per_user
-     * @param $documentAccess
      */
     public static function update_category(
         $id,
@@ -1490,8 +1477,6 @@ class GroupManager
      * @param int  $limit
      * @param bool $getCount
      * @param int  $courseId
-     * @param $column
-     * @param $direction
      *
      * @return array list of user id
      */
@@ -2045,9 +2030,7 @@ class GroupManager
      * Subscribe user(s) to a specified group in current course (as a student).
      *
      * @param mixed  $userList  Can be an array with user-id's or a single user-id
-     * @param CGroup $group
      * @param int    $course_id
-     *
      * @return bool
      */
     public static function subscribeUsers($userList, CGroup $group = null, $course_id = null)
@@ -2083,9 +2066,7 @@ class GroupManager
      * Subscribe tutor(s) to a specified group in current course.
      *
      * @param mixed $userList  Can be an array with user-id's or a single user-id
-     * @param CGroup $group
      * @param int   $course_id
-     *
      * @return bool
      */
     public static function subscribeTutors($userList, CGroup $group = null, $course_id = 0)
@@ -2300,10 +2281,8 @@ class GroupManager
      * Check if a user has access to a certain group tool.
      *
      * @param int    $user_id The user id
-     * @param CGroup $group
      * @param string $tool    The tool to check the access rights. This should be
      *                        one of constants: GROUP_TOOL_DOCUMENTS
-     *
      * @return bool true if the given user has access to the given tool in the
      *              given course
      */

@@ -26,8 +26,6 @@ use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 class SurveyManager
 {
     /**
-     * @param $code
-     *
      * @return string
      */
     public static function generate_unique_code(string $code, ?int $surveyId = null)
@@ -1547,10 +1545,6 @@ class SurveyManager
     }
 
     /**
-     * @param int $survey_id
-     * @param int $course_id
-     * @param int $session_id
-     * @param int $group_id
      *
      * @return string
      */

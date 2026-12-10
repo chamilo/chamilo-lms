@@ -511,7 +511,6 @@ class CheckExtraFieldAuthorsCompanyPlugin extends Plugin
      *
      * @param string $handler
      * @param string $variable
-     * @param array  $fallback
      *
      * @return array
      */
@@ -532,7 +531,6 @@ class CheckExtraFieldAuthorsCompanyPlugin extends Plugin
      *
      * @param string $handler
      * @param string $variable
-     * @param array  $definition
      *
      * @return array
      */

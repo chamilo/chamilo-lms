@@ -1164,7 +1164,6 @@ class MoodleImport
     /**
      * get All files associated with a question.
      *
-     * @param $filesXml
      *
      * @return array
      */
@@ -1221,9 +1220,6 @@ class MoodleImport
 
     /**
      * Litle utility to delete the unuseful tags.
-     *
-     * @param $array
-     * @param $keys
      */
     public function traverseArray(&$array, $keys)
     {

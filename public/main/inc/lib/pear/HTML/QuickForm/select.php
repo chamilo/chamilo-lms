@@ -535,9 +535,6 @@ class HTML_QuickForm_select extends HTML_QuickForm_element
         return parent::onQuickFormEvent($event, $arg, $caller);
     }
 
-    /**
-     * @param FormValidator $form
-     */
     public function updateSelectWithSelectedOption(FormValidator $form)
     {
         $id = $this->getAttribute('id');

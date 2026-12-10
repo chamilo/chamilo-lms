@@ -585,8 +585,6 @@ class Link extends Model
 
     /**
      * @param int $categoryId
-     * @param $courseId
-     * @param $sessionId
      * @param bool $withBaseContent
      *
      * @return array<int, CLink>|null

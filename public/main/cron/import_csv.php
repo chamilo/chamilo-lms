@@ -297,7 +297,6 @@ class ImportCsv
     }
 
     /**
-     * @param $file
      * @param bool $moveFile
      */
     public function importCare($file, $moveFile = false)
@@ -1942,7 +1941,6 @@ class ImportCsv
     }
 
     /**
-     * @param $file
      * @param bool $moveFile
      */
     private function importUnsubSessionsExtIdStatic($file, $moveFile = true)
@@ -2342,7 +2340,6 @@ class ImportCsv
     }
 
     /**
-     * @param $file
      * @param bool  $moveFile
      * @param array $teacherBackup
      * @param array $groupBackup
@@ -2475,7 +2472,6 @@ class ImportCsv
     }
 
     /**
-     * @param $file
      * @param bool $moveFile
      */
     private function importSubscribeUserToCourse($file, $moveFile = false, &$teacherBackup = [])
@@ -2545,7 +2541,6 @@ class ImportCsv
     /**
      * 23/4/2017 to datetime.
      *
-     * @param $string
      *
      * @return mixed
      */
@@ -2564,11 +2559,9 @@ class ImportCsv
     }
 
     /**
-     * @param $file
      * @param bool  $moveFile
      * @param array $teacherBackup
      * @param array $groupBackup
-     *
      * @return bool
      */
     private function importCareers(
@@ -2667,7 +2660,6 @@ class ImportCsv
     }
 
     /**
-     * @param $file
      * @param bool  $moveFile
      * @param array $teacherBackup
      * @param array $groupBackup
@@ -2806,7 +2798,6 @@ class ImportCsv
     }
 
     /**
-     * @param $file
      * @param bool  $moveFile
      * @param array $teacherBackup
      * @param array $groupBackup

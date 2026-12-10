@@ -879,9 +879,6 @@ class CourseCategory
     /**
      * Get Pagination HTML div.
      *
-     * @param $pageCurrent
-     * @param $pageLength
-     * @param $pageTotal
      *
      * @return string
      */
@@ -942,8 +939,6 @@ class CourseCategory
     /**
      * Get li HTML of page number.
      *
-     * @param        $pageNumber
-     * @param        $pageLength
      * @param array  $liAttributes
      * @param string $content
      *

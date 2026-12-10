@@ -1203,7 +1203,6 @@ class UrlManager
      * @author Julio Montoya
      *
      * @param array $userGroupList user list
-     * @param int   $urlId
      * */
     public static function update_urls_rel_usergroup(array $userGroupList, int $urlId): void
     {
@@ -1421,8 +1420,6 @@ class UrlManager
     }
 
     /**
-     * @param $sessionId
-     *
      * @return array
      */
     public static function get_access_url_from_session($sessionId)

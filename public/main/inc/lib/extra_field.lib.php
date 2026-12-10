@@ -245,8 +245,6 @@ class ExtraField extends Model
     }
 
     /**
-     * @param $string
-     *
      * @return array
      */
     public static function tripleSelectConvertStringToArray($string)
@@ -2337,8 +2335,6 @@ class ExtraField extends Model
     }
 
     /**
-     * @param $id
-     *
      * @return bool
      */
     public function delete($id)
@@ -2360,10 +2356,6 @@ class ExtraField extends Model
         return parent::delete($id);
     }
 
-    /**
-     * @param $breadcrumb
-     * @param $action
-     */
     public function setupBreadcrumb(&$breadcrumb, $action)
     {
         if ('add' === $action) {
@@ -2681,8 +2673,6 @@ class ExtraField extends Model
     }
 
     /**
-     * @param $token
-     *
      * @return string
      */
     public function getJqgridActionLinks($token)
@@ -2907,9 +2897,7 @@ class ExtraField extends Model
     }
 
     /**
-     * @param $filters
      * @param string $stringToSearch
-     *
      * @return array
      */
     public function getExtraFieldRules($filters, $stringToSearch = 'extra_', $condition = 'OR')
@@ -3021,10 +3009,6 @@ class ExtraField extends Model
     }
 
     /**
-     * @param $col
-     * @param $oper
-     * @param $val
-     * @param $conditionBetweenOptions
      *
      * @return string
      */
@@ -3480,7 +3464,6 @@ class ExtraField extends Model
     }
 
     /**
-     * @param \FormValidator $form
      * @param int            $defaultValueId
      * @param bool           $freezeElement
      */
@@ -3574,11 +3557,9 @@ class ExtraField extends Model
     }
 
     /**
-     * @param \FormValidator $form
      * @param array          $fieldDetails
      * @param array          $extraData
      * @param bool           $freezeElement
-     *
      * @return string JavaScript code
      */
     private function addDoubleSelectElement(FormValidator $form, $fieldDetails, $extraData, $freezeElement = false)
@@ -3672,9 +3653,7 @@ class ExtraField extends Model
     }
 
     /**
-     * @param \FormValidator $form
      * @param bool           $freezeElement Optional
-     *
      * @return string JavaScript code
      */
     private function addSelectWithTextFieldElement(
@@ -3741,9 +3720,7 @@ class ExtraField extends Model
     }
 
     /**
-     * @param \FormValidator $form
      * @param bool           $freezeElement
-     *
      * @return string
      */
     private function addTripleSelectElement(

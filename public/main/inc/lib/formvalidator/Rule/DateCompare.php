@@ -12,7 +12,6 @@ class HTML_QuickForm_Rule_DateCompare extends HTML_QuickForm_Rule_Compare
      * Validate 2 dates.
      *
      * @param array $values array with the 2 dates
-     * @param $operator
      *
      * @return bool true if the 2 given dates match the operator
      */

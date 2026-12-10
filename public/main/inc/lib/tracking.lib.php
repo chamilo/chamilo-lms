@@ -2463,8 +2463,6 @@ class Tracking
     /**
      * Gets the score average from all tests in a course by student.
      *
-     * @param $student_id
-     * @param $course_code
      * @param int  $exercise_id
      * @param null $sessionId
      * @param int  $active_filter 2 for consider all tests
@@ -6917,9 +6915,6 @@ class Tracking
     /**
      * Get the HTML code for show a block with the achieved user skill on course/session.
      *
-     * @param int  $userId
-     * @param ?int  $courseId
-     * @param ?int  $sessionId
      * @param ?bool $forceView forces the view of the skills, not checking for deeper access
      *
      * @return string
@@ -6937,9 +6932,6 @@ class Tracking
     /**
      * Return time spent by the given user in the given course/session, from the track_e_access_complete table, and
      * breakdown time items in different array elements
-     * @param int $userId
-     * @param int $courseId
-     * @param int $sessionId
      *
      * @return array
      * @throws \Doctrine\DBAL\Exception
@@ -7143,9 +7135,6 @@ class Tracking
     }
 
     /**
-     * @param int   $userId
-     * @param array $courseInfo
-     * @param ?int   $sessionId
      *
      * @return array
      */
@@ -8232,9 +8221,6 @@ class Tracking
     /**
      * Counts the number of student publications for a given course, session, and group.
      *
-     * @param int $courseId
-     * @param int|null $sessionId
-     * @param int|null $groupId
      *
      * @return int The number of student publications.
      */
@@ -8255,9 +8241,6 @@ class Tracking
     /**
      * Counts the number of forum posts for a given course, session, and group.
      *
-     * @param int $courseId
-     * @param int|null $sessionId
-     * @param int|null $groupId
      *
      * @return int The number of forum posts.
      */

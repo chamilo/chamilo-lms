@@ -43,7 +43,6 @@ function check_max_number_of_members($value)
 /**
  * Function to check the number of groups per user.
  *
- * @param $value
  *
  * @return bool
  */

@@ -2251,7 +2251,6 @@ function api_get_session_entity($id = 0): ?SessionEntity
 }
 
 /**
- * @param ?int $id
  * @return CGroup|null
  */
 function api_get_group_entity(?int $id = null): ?CGroup
@@ -5422,7 +5421,6 @@ function api_get_current_access_url_id(): int
  *
  * @author Julio Montoya <gugli100@gmail.com>
  *
- * @param int $user_id
  *
  * @return array
  * @throws Exception
@@ -7760,8 +7758,6 @@ function api_get_permission(string $permissionSlug, array $roles): bool
 /**
  * Calculate the percentage of change between two numbers.
  *
- * @param int $newValue
- * @param int $oldValue
  * @return string
  */
 function api_calculate_increment_percent(int $newValue, int $oldValue): string

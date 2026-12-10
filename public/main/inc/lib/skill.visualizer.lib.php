@@ -25,7 +25,6 @@ class SkillVisualizer
     /**
      * SkillVisualizer constructor.
      *
-     * @param $skills
      * @param string $type
      */
     public function __construct($skills, $type = 'read')
@@ -35,11 +34,6 @@ class SkillVisualizer
         $this->center_x = intval($this->offset_x + $this->canvas_x / 2 - $this->block_size / 2);
     }
 
-    /**
-     * @param $skill
-     * @param $position
-     * @param $class
-     */
     public function prepare_skill_box($skill, $position, $class)
     {
         $block_id = $skill['id'];

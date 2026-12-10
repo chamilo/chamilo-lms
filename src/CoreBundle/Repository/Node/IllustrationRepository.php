@@ -44,9 +44,6 @@ final class IllustrationRepository extends ResourceRepository
      * return $qb;
      * }*/
 
-    /**
-     * @param ResourceInterface|User $resource
-     */
     public function addIllustration(
         ResourceInterface $resource,
         User $creator,

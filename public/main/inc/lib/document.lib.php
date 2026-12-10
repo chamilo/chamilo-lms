@@ -819,10 +819,8 @@ class DocumentManager
      * @param bool   $load_parents  load folder parents
      * @param int    $session_id    The session ID,
      *                              0 if requires context *out of* session, and null to use global context
-     * @param bool   $ignoreDeleted
      *
      * @deprecated  use $repo->find()
-     *
      * @return array document content
      */
     public static function get_document_data_by_id(
@@ -2058,7 +2056,6 @@ class DocumentManager
      * @param int    $folderId
      * @param bool   $addCloseButton
      * @param bool   $addAudioPreview
-     * @param array  $filterByExtension
      *
      * @return string
      */

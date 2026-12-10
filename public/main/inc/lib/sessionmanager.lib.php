@@ -959,10 +959,8 @@ class SessionManager
     /**
      * Get the count of users by language and session
      *
-     * @param $sid
      * @param int $urlId
      * @param null $status
-     *
      * @return array A list of ISO lang of users registered in the session , ex: FR 6
      */
     public static function getCountUsersLangBySession(
@@ -4781,8 +4779,6 @@ class SessionManager
     /**
      * Gets the list of courses by session filtered by access_url.
      *
-     * @param $userId
-     * @param $sessionId
      * @param null   $from
      * @param null   $limit
      * @param null   $column
@@ -5160,7 +5156,6 @@ class SessionManager
      *
      * @param int  $id                         Session ID
      * @param bool $copy_courses               Whether to copy the relationship with courses
-     * @param bool $copyTeachersAndDrh
      * @param bool $create_new_courses         New courses will be created
      * @param bool $set_exercises_lp_invisible Set exercises and LPs in the new session to invisible by default
      * @param bool $copyWithSessionContent     Copy course session content into the courses
@@ -5168,7 +5163,6 @@ class SessionManager
      * @return int The new session ID on success, 0 otherwise
      *
      * @see subscribe_sessions_to_promotions() for that.
-     *
      * @todo make sure the extra session fields are copied too
      */
     public static function copy(
@@ -5694,8 +5688,6 @@ class SessionManager
     }
 
     /**
-     * @param $id
-     *
      * @return bool
      */
     public static function protect_teacher_session_edit($id)
@@ -9180,7 +9172,6 @@ class SessionManager
      *
      * @param int    $sessionId
      * @param array  $file
-     * @param string $crop
      *
      * @return false
      */
@@ -9213,8 +9204,6 @@ class SessionManager
 
     /**
      * Deletes de session picture as asset.
-     *
-     * @param int $sessionId
      */
     public static function deleteAsset(int $sessionId): void
     {
@@ -9233,7 +9222,6 @@ class SessionManager
     /**
      * Get the session picture url.
      *
-     * @param Session $session
      * @return string
      */
     public static function getSessionPictureUrl(Session $session): string
@@ -9778,7 +9766,6 @@ class SessionManager
      * Return an associative array 'id_course' => [id_session1, id_session2...]
      * where course id_course is in sessions id_session1, id_session2.
      *
-     * @param $userId
      *
      * @return array
      */
@@ -9809,7 +9796,6 @@ class SessionManager
     /**
      * Return an array of course_id used in session $sessionId.
      *
-     * @param $sessionId
      *
      * @return array
      */

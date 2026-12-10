@@ -12,8 +12,6 @@ class VM
 
     /**
      * VM constructor.
-     *
-     * @param $config
      */
     public function __construct($config)
     {

@@ -387,7 +387,6 @@ class AddCourse
      *
      * @param Course $course The course object into which the example content will be inserted.
      * @param int $authorId The ID of the user who will be listed as the author of the inserted content.
-     * @param GradebookCategory|null $gradebook
      *
      * @return void
      * @throws Exception

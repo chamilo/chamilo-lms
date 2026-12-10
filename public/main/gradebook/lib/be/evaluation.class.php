@@ -878,9 +878,6 @@ class Evaluation implements GradebookItem
         return $this->studentList;
     }
 
-    /**
-     * @param $list
-     */
     public function setStudentList($list)
     {
         $this->studentList = $list;

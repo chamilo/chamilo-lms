@@ -1798,8 +1798,6 @@ function installProfileSettings($installationProfile = '')
 
 /**
  * Quick function to remove a directory with its subdirectories.
- *
- * @param $dir
  */
 function rrmdir($dir)
 {

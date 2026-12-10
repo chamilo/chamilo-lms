@@ -140,10 +140,6 @@ class ExerciseShowFunctions
      * This method now relies on getUploadAnswerFiles() which already resolves
      * ResourceNode → ResourceFile → public URL.
      *
-     * @param string $feedbackType
-     * @param string $answer
-     * @param int    $exeId
-     * @param int    $questionId
      * @param mixed  $questionScore
      * @param int    $resultsDisabled
      *

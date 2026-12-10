@@ -1501,12 +1501,6 @@ function getAllWorkListStudent(
 }
 
 /**
- * @param int    $start
- * @param int    $limit
- * @param ?string $column
- * @param ?string $direction
- * @param ?string $where_condition
- * @param ?bool   $getCount
  *
  * @return int|array
  * @throws Exception
@@ -3282,7 +3276,6 @@ function getWorkComments(CStudentPublication $work)
 /**
  * Get total score from a work list.
  *
- * @param $workList
  *
  * @return int|null
  */
@@ -5295,7 +5288,6 @@ function showStudentList($workId)
  * @param int    $limit
  * @param string $sidx
  * @param string $sord
- * @param $getCount
  *
  * @return array|int
  */
@@ -5849,9 +5841,7 @@ function downloadAllFilesPerUser($userId, $courseInfo)
 }
 
 /**
- * @param $p_event
  * @param array $p_header
- *
  * @return int
  */
 function preAddAllWorkStudentCallback($p_event, &$p_header)

@@ -18,8 +18,6 @@ interface ImsAnswerInterface
     public function imsExportResponses($questionIdent, $questionStatment, $questionDesc = '', $questionMedia = '');
 
     /**
-     * @param $questionIdent
-     *
      * @return mixed
      */
     public function imsExportResponsesDeclaration($questionIdent, Question $question = null);

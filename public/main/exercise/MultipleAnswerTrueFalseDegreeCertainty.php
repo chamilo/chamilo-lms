@@ -578,8 +578,6 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
     /**
      * Return HTML code for the $scoreList of MultipleAnswerTrueFalseDegreeCertainty questions.
      *
-     * @param        $scoreList
-     * @param        $widthTable
      * @param string $title
      * @param int    $sizeRatio
      * @param int    $minHeight
@@ -730,8 +728,6 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
     /**
      * Return HTML code for the $scoreList of MultipleAnswerTrueFalseDegreeCertainty questions.
      *
-     * @param        $scoreList
-     * @param        $widthTable
      * @param string $title
      * @param int    $sizeRatio
      * @param int    $minHeight
@@ -917,7 +913,6 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
     /**
      * return previous attempt id for this test for student, 0 if no previous attempt.
      *
-     * @param $exeId
      *
      * @return int
      */
@@ -977,7 +972,6 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
      * e.g.
      * [LEVEL_DARKGREEN => 3, LEVEL_LIGHTGREEN => 0, LEVEL_WHITE => 5, LEVEL_LIGHTRED => 12, LEVEL_DARKTRED => 0].
      *
-     * @param $exeId
      *
      * @return array
      */
@@ -1057,9 +1051,6 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
     /**
      * Return true if answer of $exeId, $questionId, $position is correct, otherwise return false.
      *
-     * @param $exeId
-     * @param $questionId
-     * @param $position
      *
      * @return int
      */
@@ -1128,7 +1119,6 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
     /**
      * Return the position of certitude %age choose by student.
      *
-     * @param $optionId
      *
      * @return int
      */
@@ -1154,7 +1144,6 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
     /**
      * return the correct id from c_quiz_question_option for question idAuto.
      *
-     * @param $idAuto
      *
      * @return int
      */

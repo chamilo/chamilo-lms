@@ -183,8 +183,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -198,8 +196,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -216,8 +212,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -232,8 +226,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -243,8 +235,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -257,8 +247,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -271,8 +259,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item1
-     * @param $item2
      *
      * @return int
      */
@@ -285,8 +271,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $score1
-     * @param $score2
      *
      * @return int
      */
@@ -304,8 +288,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item
-     *
      * @return string
      */
     private function build_course_name($item)
@@ -314,8 +296,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item
-     *
      * @return string
      */
     private function build_category_name($item)
@@ -326,8 +306,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item
-     * @param $ignore_score_color
      *
      * @return string
      */
@@ -345,8 +323,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item
-     * @param $ignore_score_color
      *
      * @return string
      */
@@ -367,8 +343,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $item
-     * @param $ignore_score_color
      *
      * @return string
      */
@@ -389,8 +363,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param string $courseCode
-     *
      * @return string
      */
     private function get_course_name_from_code_cached(string $courseCode): string
@@ -407,9 +379,6 @@ class UserDataGenerator
         }
     }
 
-    /**
-     * @param int $category_id
-     */
     private function get_category_cached(int $category_id)
     {
         if (isset($this->categorycache) &&
@@ -429,8 +398,6 @@ class UserDataGenerator
     }
 
     /**
-     * @param $cat
-     *
      * @return string
      */
     private function get_category_name_to_display($cat)

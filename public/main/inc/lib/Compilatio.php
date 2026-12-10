@@ -248,11 +248,6 @@ class Compilatio
     /**
      * Method for the file load.
      *
-     * @param $title
-     * @param $description
-     * @param $filename
-     * @param $mimeType
-     * @param $content
      *
      * @return string
      */
@@ -282,7 +277,6 @@ class Compilatio
     /**
      * Method for recover a document's information.
      *
-     * @param $compiHash
      *
      * @return string
      */
@@ -303,7 +297,6 @@ class Compilatio
     /**
      * method for recover an url document's report.
      *
-     * @param $compiHash
      *
      * @return string
      */
@@ -324,7 +317,6 @@ class Compilatio
     /**
      *  Method for deleting a Compialtio's account document.
      *
-     * @param $compiHash
      *
      * @return string
      */
@@ -344,7 +336,6 @@ class Compilatio
     /**
      * Method for start the analysis for a document.
      *
-     * @param $compiHash
      *
      * @return string
      */
@@ -383,7 +374,6 @@ class Compilatio
     /**
      * Method for identify a file extension and the possibility that the document can be managed by Compilatio.
      *
-     * @param $filename
      *
      * @return bool
      */
@@ -428,9 +418,6 @@ class Compilatio
     /**
      * Method for display the PomprseuilmankBar (% de plagiat).
      *
-     * @param $index
-     * @param $weakThreshold
-     * @param $highThreshold
      *
      * @return string
      */

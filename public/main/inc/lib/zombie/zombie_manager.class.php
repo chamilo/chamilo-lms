@@ -179,9 +179,6 @@ class ZombieManager
         return $items;
     }
 
-    /**
-     * @param $ceiling
-     */
     public static function deactivate_zombies($ceiling)
     {
         $zombies = self::listZombies($ceiling);

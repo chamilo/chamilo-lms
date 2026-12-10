@@ -1018,8 +1018,6 @@ class Bbb
     /**
      * Save a participant in a meeting room
      *
-     * @param int $meetingId
-     * @param int $participantId
      *
      * @return false|int The last inserted ID. Otherwise return false
      */
@@ -1371,9 +1369,6 @@ class Bbb
     }
 
     /**
-     * @param int $meetingId
-     * @param string $formatType
-     * @param string $resourceUrl
      *
      * @return bool|int
      */
@@ -1786,8 +1781,6 @@ class Bbb
     }
 
     /**
-     * @param int    $meetingId
-     * @param string $videoUrl
      *
      * @return bool|int
      */
@@ -2438,7 +2431,6 @@ class Bbb
     /**
      * Get the meeting info from DB by its name
      *
-     * @param string $name
      *
      * @return array
      */
@@ -2472,7 +2464,6 @@ class Bbb
     /**
      * Get the meeting info from DB by its name
      *
-     * @param int $id
      *
      * @return array
      */
@@ -2498,8 +2489,6 @@ class Bbb
     }
 
     /**
-     * @param int $meetingId
-     *
      * @return array
      */
     public function findConnectedMeetingParticipants(int $meetingId): array
@@ -2547,7 +2536,6 @@ class Bbb
     /**
      * Check if the meeting has a capture.m4v video file. If exists then the has_video_m4v field is updated
      *
-     * @param int $meetingId
      *
      * @return bool
      */

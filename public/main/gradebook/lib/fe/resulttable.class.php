@@ -20,12 +20,6 @@ class ResultTable extends SortableTable
 
     /**
      * ResultTable constructor.
-     *
-     * @param Evaluation   $evaluation
-     * @param ?array       $results
-     * @param ?string      $iscourse
-     * @param ?array       $addparams
-     * @param ?bool        $forprint
      */
     public function __construct(
         Evaluation $evaluation,

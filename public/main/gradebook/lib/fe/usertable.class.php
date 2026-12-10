@@ -107,8 +107,6 @@ class UserTable extends SortableTable
     }
 
     /**
-     * @param $item
-     *
      * @return string
      */
     private function build_type_column($item)
@@ -117,8 +115,6 @@ class UserTable extends SortableTable
     }
 
     /**
-     * @param $item
-     *
      * @return string
      */
     private function build_name_link($item)

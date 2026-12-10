@@ -385,7 +385,6 @@ function getLastPostOfThread(int $threadId): array
  * @param string $content                   Type of content forum category, forum, thread, post
  * @param int    $id                        the id of the content we want to make invisible
  * @param int    $current_visibility_status what is the current status of the visibility (0 = invisible, 1 = visible)
- * @param array  $additional_url_parameters
  *
  * @return string HTML
  */
@@ -428,7 +427,6 @@ function returnVisibleInvisibleIcon(
  * @param string $content                   Type of content forum category, forum, thread, post
  * @param int    $id                        the id of the content we want to make invisible
  * @param int    $current_lock_status what is the current status of the visibility (0 = unlocked, 1 = locked)
- * @param array  $additional_url_parameters
  */
 function returnLockUnlockIcon(
     string $content,
@@ -562,7 +560,6 @@ function get_forums_in_category(int $categoryId, int $courseId = 0, int $session
  * will be two or more forums that have forum_order=1, ...
  *
  * @param bool $includeGroupsForum
- * @param int  $sessionId
  *
  * @return CForum[]
  */
@@ -3603,7 +3600,6 @@ function get_thread_user_post(Course $course, $thread_id, $user_id)
 /**
  * This function get the name of an thread by id.
  *
- * @param int $threadId
  *
  * @return string
  *
@@ -3626,8 +3622,6 @@ function get_name_thread_by_id(int $threadId): string
 /**
  * This function gets all the post written by an user.
  *
- * @param int $user_id
- * @param int $courseId
  *
  * @return string
  */
@@ -3803,8 +3797,6 @@ function calculate_children($rows)
 }
 
 /**
- * @param $rows
- * @param $threads
  * @param int $seed
  * @param int $indent
  */
@@ -4149,7 +4141,6 @@ function getCountPostsWithStatus($status, $forum, $threadId = null)
 /**
  * Student editability guard that accepts either an entity or the array shape used in views.
  *
- * @param CForum              $forum
  * @param CForumPost|array    $post
  */
 function postIsEditableByStudent(CForum $forum, $post): bool

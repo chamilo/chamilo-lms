@@ -1632,9 +1632,7 @@ class Attendance
      *
      * @param int $attendanceId
      * @param int $groupId
-     * @param $done_attendance
      * @param int $userId
-     *
      * @return int number of dates in attendance calendar
      */
     public static function get_number_of_attendance_calendar(
@@ -2303,8 +2301,6 @@ class Attendance
     /**
      * Return all course for a student between dates and order by key date (Y-m-d).
      *
-     * @param \DateTime $startDate
-     * @param \DateTime $endDate
      * @param bool      $orderDesc
      *
      * @return array

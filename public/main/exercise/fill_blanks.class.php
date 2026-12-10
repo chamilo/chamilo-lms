@@ -948,11 +948,9 @@ class FillBlanks extends Question
      *
      * @param int $testId
      * @param int $questionId
-     * @param $studentsIdList
      * @param string $startDate
      * @param string $endDate
      * @param bool   $useLastAnsweredAttempt
-     *
      * @return array
      *               (
      *               [student_id] => Array

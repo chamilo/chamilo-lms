@@ -403,8 +403,6 @@ class learnpath
     }
 
     /**
-     * @param $course_id
-     *
      * @return int
      */
     public function set_course_int_id($course_id)
@@ -1695,9 +1693,7 @@ class learnpath
     /**
      * @param int    $studentId
      * @param int    $prerequisite
-     * @param Course $course
      * @param int    $sessionId
-     *
      * @return bool
      */
     public static function isBlockedByPrerequisite(
@@ -2575,9 +2571,7 @@ class learnpath
      * Gets a flat list of item IDs ordered for display (level by level ordered by order_display)
      * This method can be used as abstract and is recursive.
      *
-     * @param CLp $lp
      * @param int $parent    Parent ID of the items to look for
-     *
      * @return array Ordered list of item IDs (empty array on error)
      */
     public static function get_flat_ordered_items_list(CLp $lp, $parent = 0, $withExportFlag = false)
@@ -8134,9 +8128,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /**
-     * @param int   $courseId
-     * @param int   $lpId
-     * @param int   $user_id
      *
      * @return learnpath
      */
@@ -10106,7 +10097,6 @@ document.addEventListener("DOMContentLoaded", function () {
      * Returns the video player HTML for a video-type document LP item.
      *
      * @param int $lpItemId
-     * @param string $autostart
      *
      * @return string
      */

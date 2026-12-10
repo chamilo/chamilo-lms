@@ -174,8 +174,6 @@ function user_is_online($user_id)
  * picture_uri (the last one only outside the friends mode, where the user table is not joined). Any other
  * value is replaced by the default column (picture_uri, or login_date in friends mode).
  *
- * @param $from
- * @param $number_of_items
  * @param null $column
  * @param null $direction
  * @param null $time_limit

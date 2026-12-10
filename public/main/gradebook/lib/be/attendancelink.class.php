@@ -87,8 +87,6 @@ class AttendanceLink extends AbstractLink
     }
 
     /**
-     * @param ?int $studentId
-     * @param ?string $type
      * @return array
      * @throws Exception
      */

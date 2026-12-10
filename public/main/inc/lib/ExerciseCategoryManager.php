@@ -76,12 +76,6 @@ class ExerciseCategoryManager extends Model
         return true;
     }
 
-    /**
-     * @param                                                   $primaryKeys
-     * @param                                                   $allPrimaryKeys
-     * @param \Symfony\Component\HttpFoundation\Session\Session $session
-     * @param                                                   $parameters
-     */
     public function deleteResource(
         $primaryKeys,
         $allPrimaryKeys,
@@ -170,8 +164,6 @@ class ExerciseCategoryManager extends Model
     }
 
     /**
-     * @param $token
-     *
      * @return string
      */
     public function getJqgridActionLinks($token)

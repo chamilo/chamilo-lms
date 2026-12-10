@@ -502,8 +502,6 @@ class FlatViewTable extends SortableTable
     }
 
     /**
-     * @param $userId
-     * @param $name
      *
      * @return string
      */

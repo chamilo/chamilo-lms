@@ -512,8 +512,6 @@ class CourseManager
     }
 
     /**
-     * @param int $courseId
-     * @param int $status
      *
      * @return bool
      */
@@ -753,7 +751,6 @@ class CourseManager
      * @param int  $sessionId
      * @param int  $userCourseCategoryId
      * @param bool $checkTeacherPermission
-     * @param array $options
      *
      * @return bool|array True on success, false on failure, or a structured result array
      */
@@ -1505,23 +1502,12 @@ class CourseManager
      * This only returns the users that are registered in this actual course, not linked courses.
      *
      * @param ?int    $courseCode Course ID is allowed to be null if we want all users
-     * @param ?int    $sessionId
-     * @param ?string $limit
      * @param ?string $order_by the field to order the users by.
      *                                    Valid values are 'lastname', 'firstname', 'username', 'email',
      *                                    'official_code' OR a part of a SQL statement that starts with ORDER BY ...
      * @param ?int    $filter_by_status if using the session_id: 0 or 2 (student, coach),
      *                                    if using session_id = 0 STUDENT or COURSEMANAGER
-     * @param ?bool   $return_count
-     * @param ?bool   $add_reports
-     * @param ?bool   $resumed_report
-     * @param ?array  $extra_field
      * @param ?array  $courseCodeList
-     * @param ?array  $userIdList
-     * @param ?bool   $filterByActive
-     * @param ?array  $sessionIdList
-     * @param ?string $searchByKeyword
-     * @param ?array
      *
      * @return array|int
      * @throws Exception
@@ -2827,7 +2813,6 @@ class CourseManager
      * These are the files that will become completely unused once the course
      * is deleted, and are candidates for physical deletion.
      *
-     * @param Course $course
      *
      * @return ResourceFile[]
      */
@@ -4525,7 +4510,6 @@ class CourseManager
      * @param int source session id
      * @param int destination session id
      * @param array $params
-     * @param bool  $copySessionContent
      *
      * @return Course|null
      */
@@ -5922,7 +5906,6 @@ class CourseManager
      * this function gets all the users of the course,
      * including users from linked courses.
      *
-     * @param $filterByActive
      *
      * @return array
      */
@@ -6363,9 +6346,7 @@ class CourseManager
      * Check visibility, right, and notification icons, and load_dirs option
      * get html course params.
      *
-     * @param $courseId
      * @param bool $loadDirs
-     *
      * @return array with keys ['right_actions'] ['teachers'] ['notifications']
      */
     public static function getCourseParamsForDisplay($courseId, $loadDirs = false)
@@ -7010,9 +6991,7 @@ class CourseManager
     /**
      * Fill course with all necessary items.
      *
-     * @param Course $course
      * @param array $params Parameters from the course creation form
-     * @param ?int  $authorId
      *
      * @throws Exception
      */
@@ -7231,7 +7210,6 @@ class CourseManager
     /**
      * Check if subscribing the given users would exceed the effective users-per-course limit.
      *
-     * @param int   $courseId
      * @param int[] $userIds
      */
     public static function wouldOperationExceedUsersPerCourseLimit(int $courseId, array $userIds): bool
@@ -7347,7 +7325,6 @@ class CourseManager
     /**
      * Backward-compatible wrapper.
      *
-     * @param int   $courseId
      * @param int[] $userIds
      */
     public static function wouldOperationExceedGlobalLimit(int $courseId, array $userIds): bool

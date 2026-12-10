@@ -1501,7 +1501,6 @@ class UserGroupModel extends Model
     /**
      * @deprecated Use UsergroupRepository::getByTitleInUrl().
      *
-     * @param string $title
      *
      * @return bool
      * @throws Exception
@@ -1748,9 +1747,7 @@ class UserGroupModel extends Model
     }
 
     /**
-     * @param $params
      * @param bool $showQuery
-     *
      * @return bool|int
      */
     public function save($params, $showQuery = false)
@@ -1946,8 +1943,6 @@ class UserGroupModel extends Model
     }
 
     /**
-     * @param $needle
-     *
      * @return xajaxResponse
      */
     public static function searchUserGroupAjax($needle)

@@ -164,10 +164,8 @@ class PENSServer extends PENSController
     /**
      * Collects the package onto the local server.
      *
-     * @param  PENSRequest  $request
      *
      * @return string Path to the package on the hard drive
-     *
      * @throws PENSException if an exception occurred
      */
     protected function collectPackage(PENSRequest $request): string

@@ -95,11 +95,9 @@ function show_compose_to_user($receiver_id, $tpl)
 }
 
 /**
- * @param          $default
  * @param null     $select_from_user_list
  * @param string   $sent_to
  * @param Template $tpl
- *
  * @return string
  */
 function manageForm($default, $select_from_user_list = null, $sent_to = '', $tpl = null)

@@ -23,8 +23,6 @@ use PhpZip\ZipFile;
 /**
  * Read a ZIP entry content as string with best-effort compatibility across PhpZip versions.
  *
- * @param ZipFile $zipFile
- * @param string  $entryName
  *
  * @return string
  */
@@ -64,9 +62,7 @@ function getZipEntryContent(ZipFile $zipFile, string $entryName): string
 /**
  * Resolve the saved question ID (iid) in a defensive way.
  *
- * @param object     $question
  * @param int|string $saveResult
- *
  * @return int
  */
 function resolveSavedQuestionId(object $question, mixed $saveResult = null): int

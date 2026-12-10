@@ -176,7 +176,6 @@ class BigBlueButtonBN
     /**
      * Create a meeting and return the XML response as an array.
      *
-     * @param array $p
      * @return array
      */
     public function createMeetingWithXmlResponseArray(array $p): array
@@ -306,7 +305,6 @@ class BigBlueButtonBN
     /**
      * Call endMeeting and return XML response as array.
      *
-     * @param array $p
      * @return array
      */
     public function endMeetingWithXmlResponseArray(array $p): array

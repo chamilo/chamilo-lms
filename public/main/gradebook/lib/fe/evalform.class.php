@@ -750,10 +750,6 @@ class EvalForm extends FormValidator
     }
 
     /**
-     * @param $id
-     * @param $username
-     * @param $lastname
-     * @param $firstname
      *
      * @return string
      */

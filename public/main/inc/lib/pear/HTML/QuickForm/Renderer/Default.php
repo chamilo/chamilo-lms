@@ -268,7 +268,6 @@ class HTML_QuickForm_Renderer_Default extends HTML_QuickForm_Renderer
    /**
     * Helper method for renderElement
     *
-    * @param    HTML_QuickForm_element $element
     * @param    bool        Whether an element is required
     * @param    string      $required Error message associated with the element
     * @param    string      $error Label for ID

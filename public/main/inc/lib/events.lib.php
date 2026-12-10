@@ -37,7 +37,6 @@ class Event
 {
     /**
      * Record information for login event when a user identifies himself with username & password
-     * @param int $userId
      *
      * @return bool
      *
@@ -91,7 +90,6 @@ class Event
 
     /**
      * Check if we need to log a session access (based on visibility and extra field 'disable_log_after_session_ends')
-     * @param int $sessionId
      *
      * @return bool
      */
@@ -250,7 +248,6 @@ class Event
      * Record information for download event (when a user clicks to d/l a
      * document).
      *
-     * @param string $documentUrl
      *
      * @return int
      *
@@ -340,19 +337,6 @@ class Event
      * Update the TRACK_E_EXERCICES exercises.
      * Record result of user when an exercise was done.
      *
-     * @param int    $exeId
-     * @param int    $exoId
-     * @param float  $score
-     * @param int    $weighting
-     * @param int    $sessionId
-     * @param ?int    $learnpathId
-     * @param ?int    $learnpathItemId
-     * @param ?int    $learnpathItemViewId
-     * @param ?int    $duration
-     * @param ?array  $questionsList
-     * @param ?string $status
-     * @param ?array  $remindList
-     * @param ?string   $endDate
      *
      * @return bool
      *
@@ -453,14 +437,10 @@ class Event
 
     /**
      * Record an event for this attempt at answering an exercise.
-     * @param Exercise $exercise
      * @param float  $score Score achieved
      * @param string $answer Answer given
-     * @param int    $question_id
      * @param int    $exe_id Exercise attempt ID a.k.a exe_id (from track_e_exercise)
-     * @param int    $position
      * @param ?int    $exercise_id From c_quiz
-     * @param ?bool   $updateResults
      * @param ?int    $questionDuration Time spent in seconds
      * @param ?string $fileName Filename (for audio answers - using nanogong)
      * @param ?int    $user_id The user who's going to get this score.
@@ -657,16 +637,10 @@ class Event
     /**
      * Record a hotspot spot for this attempt at answering a hotspot question.
      *
-     * @param Exercise $exercise
-     * @param int      $exeId
      * @param int      $questionId Question ID
      * @param int      $answerId Answer ID
-     * @param int      $correct
      * @param string   $coords Coordinates of this point (e.g. 123;324)
-     * @param bool     $updateResults
      * @param ?int     $exerciseId Deprecated param
-     * @param ?int     $lpId
-     * @param ?int     $lpItemId
      *
      * @return int Result of the insert query, or 0 on error
      *
@@ -858,7 +832,6 @@ class Event
     /**
      * Gets the last attempt of an exercise based in the exe_id.
      *
-     * @param int $exeId
      *
      * @return string
      * @throws \Doctrine\DBAL\Exception
@@ -881,7 +854,6 @@ class Event
     /**
      * Gets the last attempt of an exercise based in the exe_id.
      *
-     * @param int $exeId
      *
      * @return int
      * @throws \Doctrine\DBAL\Exception
@@ -909,11 +881,6 @@ class Event
     /**
      * Gets how many attempts exists by user, exercise, learning path.
      *
-     * @param int $user_id
-     * @param int $exerciseId
-     * @param int $lp_id
-     * @param int $lp_item_id
-     * @param int $lp_item_view_id
      *
      * @return int
      * @throws \Doctrine\DBAL\Exception
@@ -952,11 +919,6 @@ class Event
     /**
      * Find the order (not the count) of the given attempt in the queue of attempts
      * @param int $exeId The attempt ID from track_e_exercises
-     * @param int $user_id
-     * @param int $exerciseId
-     * @param int $lp_id
-     * @param int $lp_item_id
-     * @param int $lp_item_view_id
      *
      * @return int The 1-based position, or 0 if the attempt is not in the queue
      * @throws \Doctrine\DBAL\Exception
@@ -1005,13 +967,8 @@ class Event
     }
 
     /**
-     * @param int   $user_id
-     * @param int   $lp_id
-     * @param array $course
-     * @param int   $session_id
      * @param ?bool $disconnectExerciseResultsFromLp (Replace orig_lp_* variables by 0, the "not from a learning
      *                                               path" value: the columns are NOT NULL)
-     *
      * @return bool
      * @throws Exception
      * @throws \Doctrine\DBAL\Exception
@@ -1185,10 +1142,6 @@ class Event
     /**
      * Delete all exercise attempts (included in LP or not).
      *
-     * @param int  $user_id
-     * @param int  $exercise_id
-     * @param int  $course_id
-     * @param ?int $session_id
      * @throws ORMException
      * @throws Exception
      */
@@ -1235,11 +1188,6 @@ class Event
     /**
      * Gets all exercise results (NO Exercises in LPs ) from a given exercise id, course, session.
      *
-     * @param int $exercise_id
-     * @param int $courseId
-     * @param ?int $session_id
-     * @param ?bool $load_question_list
-     * @param ?int $user_id
      *
      * @return array with the results
      * @throws \Doctrine\DBAL\Exception
@@ -1285,9 +1233,6 @@ class Event
     /**
      * Gets all exercise results (NO Exercises in LPs ) from a given exercise id, course, session.
      *
-     * @param int   $courseId
-     * @param ?int  $session_id
-     * @param ?bool $get_count
      *
      * @return mixed Array with the results or count if $get_count == true
      * @throws \Doctrine\DBAL\Exception
@@ -1331,9 +1276,6 @@ class Event
     /**
      * Gets all exercise results (NO Exercises in LPs) from a given exercise id, course, session.
      *
-     * @param int  $user_id
-     * @param int  $courseId
-     * @param ?int $session_id
      *
      * @return array with the results
      * @throws \Doctrine\DBAL\Exception
@@ -1373,7 +1315,6 @@ class Event
      * Gets exercise results (NO Exercises in LPs) from a given exercise id, course, session.
      *
      * @param int    $exe_id attempt id
-     * @param ?string $status
      *
      * @return array with the results
      * @throws \Doctrine\DBAL\Exception
@@ -1407,12 +1348,6 @@ class Event
     /**
      * Gets exercise results (NO Exercises in LPs) from a given user, exercise id, course, session, lp_id, lp_item_id.
      *
-     * @param int     $user_id
-     * @param int     $exercise_id
-     * @param int     $courseId
-     * @param ?int    $session_id
-     * @param ?int    $lp_id
-     * @param ?int    $lp_item_id
      * @param ?string $order asc or desc
      *
      * @return array with the results
@@ -1474,10 +1409,6 @@ class Event
     /**
      * Count exercise attempts (NO Exercises in LPs ) from a given exercise id, course, session.
      *
-     * @param int $user_id
-     * @param int $exercise_id
-     * @param int $courseId
-     * @param int $session_id
      *
      * @return int with the results
      * @throws \Doctrine\DBAL\Exception
@@ -1511,10 +1442,6 @@ class Event
      * Gets all exercise BEST results attempts (NO Exercises in LPs)
      * from a given exercise id, course, session per user.
      *
-     * @param int  $exercise_id
-     * @param int  $courseId
-     * @param ?int $session_id
-     * @param ?int $userId
      *
      * @return array with the results
      *
@@ -1575,11 +1502,6 @@ class Event
     /**
      * Get the last best result from all attempts in exercises per user (out of learning paths).
      *
-     * @param int  $user_id
-     * @param int  $exercise_id
-     * @param int  $courseId
-     * @param ?int  $session_id
-     * @param ?bool $skipLpResults
      *
      * @return array
      * @throws Exception
@@ -1634,9 +1556,6 @@ class Event
     /**
      * Gets all exercise events from a Learning Path within a Course    nd Session.
      *
-     * @param int $exercise_id
-     * @param int $courseId
-     * @param ?int $session_id
      *
      * @return array
      * @throws Exception
@@ -1675,7 +1594,6 @@ class Event
     /**
      * Get a list of all the exercises in a given learning path.
      *
-     * @param int $lp_id
      *
      * @return array
      * @throws \Doctrine\DBAL\Exception
@@ -1736,8 +1654,6 @@ class Event
     /**
      * This function gets the comments of an exercise.
      *
-     * @param int $exe_id
-     * @param int $question_id
      *
      * @return string the comment
      * @throws \Doctrine\DBAL\Exception
@@ -1784,8 +1700,6 @@ class Event
 
     /**
      * Get a question attempt from track_e_attempt based on en exe_id and question_id
-     * @param int $exeId
-     * @param int $questionId
      * @return array
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
@@ -1845,11 +1759,6 @@ class Event
      * Delete one record from the track_e_hotspot table based on a given
      * track_e_exercises.exe_id.
      *
-     * @param int $exeId
-     * @param int $user_id
-     * @param int $courseId
-     * @param int $question_id
-     * @param ?int $sessionId
      * @throws ORMException
      * @throws Exception
      */
@@ -1938,10 +1847,6 @@ class Event
     /**
      * Updates the user - course - session every X minutes
      *
-     * @param int $courseId
-     * @param int $userId
-     * @param int $sessionId
-     * @param ?int $minutes
      *
      * @return bool
      * @throws \Doctrine\DBAL\Exception
@@ -2205,7 +2110,6 @@ class Event
      * @param int    $sessionId The session in which to add the time (if any)
      * @param string $virtualTime The amount of time to be added, in a hh:mm:ss format. If int, we consider it is
      *                            expressed in hours.
-     * @param int $workId
      *
      * @return bool true on successful removal, false otherwise
      * @throws \Doctrine\DBAL\Exception
@@ -2396,8 +2300,6 @@ class Event
 
     /**
      * Get the remaining time to answer a question when there is question-based timing in place ('time' field exists for question items)
-     * @param int $exeId
-     * @param int $questionId
      * @return int
      * @throws \Doctrine\DBAL\Exception
      */
@@ -2429,8 +2331,6 @@ class Event
 
     /**
      * Wrapper to addEvent with event LOG_SUBSCRIBE_USER_TO_COURSE
-     * @param User         $subscribedUser
-     * @param CourseEntity $course
      * @return void
      * @throws ORMException
      */
@@ -2463,9 +2363,6 @@ class Event
 
     /**
      * Wrapper to addEvent with event LOG_SESSION_ADD_USER_COURSE and LOG_SUBSCRIBE_USER_TO_COURSE
-     * @param User          $userSubscribed
-     * @param CourseEntity  $course
-     * @param SessionEntity $session
      * @return void
      * @throws ORMException
      */

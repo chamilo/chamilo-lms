@@ -11,10 +11,8 @@ namespace Chamilo\PluginBundle\MigrationMoodle\Traits;
 trait FileFinderTrait
 {
     /**
-     * @param $contentHash
      *
      * @throws \Exception
-     *
      * @return string
      */
     protected function findFilePath($contentHash)

@@ -188,11 +188,6 @@ class ReadingComprehension extends UniqueAnswer
         return $this;
     }
 
-    /**
-     * @param $wordsCount
-     * @param $turns
-     * @param $text
-     */
     private function displayReading($wordsCount, $turns, $text)
     {
         $view = new Template('', false, false, false, true, false, false);

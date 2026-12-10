@@ -1171,8 +1171,6 @@ class GradebookTable extends SortableTable
     }
 
     /**
-     * @param $item
-     *
      * @return mixed
      */
     private function build_certificate_min_score($item)
@@ -1181,8 +1179,6 @@ class GradebookTable extends SortableTable
     }
 
     /**
-     * @param $item
-     *
      * @return mixed
      */
     private function build_weight($item)
@@ -1191,8 +1187,6 @@ class GradebookTable extends SortableTable
     }
 
     /**
-     * @param $item
-     *
      * @return mixed
      */
     private function build_course_code($item)
@@ -1201,8 +1195,6 @@ class GradebookTable extends SortableTable
     }
 
     /**
-     * @param $item
-     *
      * @return string
      */
     private function build_id_column($item)
@@ -1221,9 +1213,7 @@ class GradebookTable extends SortableTable
     }
 
     /**
-     * @param $item
      * @param string $style
-     *
      * @return string
      */
     private function build_type_column($item, $style = null)

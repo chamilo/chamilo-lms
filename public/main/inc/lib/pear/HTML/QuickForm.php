@@ -1918,9 +1918,6 @@ class HTML_QuickForm extends HTML_Common
         return isset($errorMessages[$value]) ? $errorMessages[$value] : $errorMessages[QUICKFORM_ERROR];
     }
 
-    /**
-     * @param HTML_QuickForm_element $element
-     */
     public function setRequired(HTML_QuickForm_element $element)
     {
         $this->addRule(

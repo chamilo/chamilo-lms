@@ -89,9 +89,6 @@ class OnlyofficeAppsettings extends SettingsManager
 
     /**
      * Constructor.
-     *
-     * @param Plugin     $plugin
-     * @param array|null $newSettings
      */
     public function __construct(Plugin $plugin, ?array $newSettings = null)
     {
@@ -348,7 +345,6 @@ class OnlyofficeAppsettings extends SettingsManager
     /**
      * Map OnlyOffice setting keys between legacy and short names, both directions.
      *
-     * @param string $key
      *
      * @return array<string>
      */

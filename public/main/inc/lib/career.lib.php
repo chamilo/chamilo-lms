@@ -804,11 +804,6 @@ class Career extends Model
     }
 
     /**
-     * @param $groupCourseList
-     * @param $columnList
-     * @param $graph
-     * @param $connections
-     * @param $userResult
      *
      * @return string
      */
@@ -1164,7 +1159,6 @@ class Career extends Model
      * @param string $groupLabel
      * @param bool   $showGroupLine
      * @param array  $subGroupList
-     * @param $widthGroup
      *
      * @return string
      */

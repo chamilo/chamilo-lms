@@ -84,10 +84,8 @@ class LtiTokenRequest
     }
 
     /**
-     * @param $clientAssertion
      *
      * @throws Exception
-     *
      * @return object
      */
     public function decodeJwt($clientAssertion)

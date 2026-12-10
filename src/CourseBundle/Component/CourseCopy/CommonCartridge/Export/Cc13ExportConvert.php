@@ -39,8 +39,6 @@ class Cc13ExportConvert
     }
 
     /**
-     * @param $backupDir
-     * @param $objCourse
      *
      * @throws Exception
      *

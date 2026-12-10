@@ -138,8 +138,6 @@ class LinkForm extends FormValidator
     }
 
     /**
-     * @param int  $link
-     * @param ?int $courseId
      *
      * @return AttendanceLink|DropboxLink|ExerciseLink|ForumThreadLink|LearnpathLink|StudentPublicationLink|SurveyLink|null
      */

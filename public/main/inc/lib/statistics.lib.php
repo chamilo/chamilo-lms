@@ -33,7 +33,6 @@ class Statistics
     /**
      * Converts a number of bytes in a formatted string.
      *
-     * @param int $size
      *
      * @return string Formatted file size or empty string if no match
      */
@@ -232,8 +231,6 @@ class Statistics
 
     /**
      * Get courses IDs from courses with some access_date between the two given dates
-     * @param string $startDate
-     * @param string $endDate
      *
      * @return array
      * @throws Exception
@@ -316,12 +313,7 @@ class Statistics
     /**
      * Get activities data to display.
      *
-     * @param int    $from
-     * @param int    $numberOfItems
-     * @param int    $column
-     * @param string $direction
      * @param ?int   $courseId
-     * @param ?int   $sessionId
      *
      * @return array
      * @throws Exception
@@ -465,9 +457,6 @@ class Statistics
      * Show statistics.
      *
      * @param string $title      The title
-     * @param array  $stats
-     * @param ?bool   $showTotal
-     * @param ?bool   $isFileSize
      *
      * @return string HTML table
      */
@@ -1865,7 +1854,6 @@ class Statistics
 
     /**
      * Return HTML table for the student boss role, for the given user ID
-     * @param int $bossId
      * @return string
      */
     public static function getBossTable(int $bossId): string
@@ -1914,9 +1902,6 @@ class Statistics
     }
 
     /**
-     * @param string $startDate
-     * @param string $endDate
-     *
      * @return array
      * @throws Exception
      */

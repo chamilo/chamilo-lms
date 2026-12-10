@@ -192,10 +192,6 @@ class DisplayGradebook
 
     /**
      * Displays the header for the flatview page containing filters.
-     *
-     * @param $catobj
-     * @param $showeval
-     * @param $showlink
      */
     public static function display_header_reduce_flatview($catobj, $showeval, $showlink, $simple_search_form)
     {
@@ -375,7 +371,6 @@ JAVASCRIPT;
      *
      * @param Category      $catobj
      * @param int           $showtree               '1' will show the browse tree and naviation buttons
-     * @param               $selectcat
      * @param bool          $is_course_admin
      * @param bool          $is_platform_admin
      * @param FormValidator $simple_search_form
@@ -709,9 +704,6 @@ JAVASCRIPT;
 
     /**
      * @param Category $catobj
-     * @param $is_course_admin
-     * @param $is_platform_admin
-     * @param $simple_search_form
      * @param bool $show_add_qualification
      * @param bool $show_add_link
      */

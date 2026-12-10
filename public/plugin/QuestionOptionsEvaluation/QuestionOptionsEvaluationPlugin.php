@@ -163,7 +163,6 @@ class QuestionOptionsEvaluationPlugin extends Plugin
      * Persist the selected formula for a given Exercise.
      *
      * @param int      $formula
-     * @param Exercise $exercise
      */
     public function saveFormulaForExercise($formula, Exercise $exercise)
     {

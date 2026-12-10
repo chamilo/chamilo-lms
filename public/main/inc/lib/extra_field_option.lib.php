@@ -774,8 +774,6 @@ class ExtraFieldOption extends Model
     }
 
     /**
-     * @param $priority
-     *
      * @return string|null
      */
     public function getPriorityMessageType($priority)

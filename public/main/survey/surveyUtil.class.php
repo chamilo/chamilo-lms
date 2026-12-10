@@ -2361,11 +2361,6 @@ class SurveyUtil
     /**
      * This function gets all the survey data that is to be displayed in the sortable table.
      *
-     * @param int    $from
-     * @param int    $number_of_items
-     * @param int    $column
-     * @param string $direction
-     * @param bool   $isDrh
      *
      * @return array
      *
@@ -2518,10 +2513,6 @@ class SurveyUtil
     }
 
     /**
-     * @param $from
-     * @param $number_of_items
-     * @param $column
-     * @param $direction
      *
      * @return array
      */
@@ -3108,7 +3099,6 @@ class SurveyUtil
     /**
      * Check if the current survey has answers.
      *
-     * @param int $surveyId
      *
      * @return bool return true if the survey has answers, false otherwise
      */

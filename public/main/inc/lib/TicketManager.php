@@ -114,10 +114,6 @@ class TicketManager
     }
 
     /**
-     * @param $from
-     * @param $numberItems
-     * @param $column
-     * @param $direction
      *
      * @return array
      */
@@ -902,8 +898,6 @@ class TicketManager
      *
      * @param int $from
      * @param int $number_of_items
-     * @param $column
-     * @param $direction
      *
      * @return array
      */
@@ -1898,10 +1892,6 @@ class TicketManager
     }
 
     /**
-     * @param $from
-     * @param $number_of_items
-     * @param $column
-     * @param $direction
      * @param null $userId
      *
      * @return array
@@ -2427,8 +2417,6 @@ class TicketManager
     }
 
     /**
-     * @param $id
-     *
      * @return TicketProject
      */
     public static function getStatus($id)
@@ -2541,8 +2529,6 @@ class TicketManager
     }
 
     /**
-     * @param $id
-     *
      * @return TicketPriority
      */
     public static function getPriority($id)

@@ -198,8 +198,6 @@ class GradeModel extends Model
     }
 
     /**
-     * @param $id
-     *
      * @return array|null
      */
     public function get_components($id)
@@ -273,9 +271,7 @@ class GradeModel extends Model
     }
 
     /**
-     * @param $form
      * @param string $name
-     * @param int|null   $default_value
      *
      * @return bool
      */

@@ -678,9 +678,7 @@ class SocialManager extends UserManager
 
     /**
      * @param int $user_id
-     * @param $link_shared
      * @param bool $showLinkToChat
-     *
      * @return string
      */
     public static function listMyFriendsBlock($user_id, $link_shared = '', $showLinkToChat = false)

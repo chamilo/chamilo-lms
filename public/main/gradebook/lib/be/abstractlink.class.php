@@ -250,7 +250,6 @@ abstract class AbstractLink implements GradebookItem
 
     /**
      * Set course ID and course code. If ID is empty, set both to null
-     * @param ?int $courseId
      */
     public function setCourseId(?int $courseId = null): AbstractLink {
         $courseInfo = api_get_course_info_by_id($courseId);
@@ -308,9 +307,6 @@ abstract class AbstractLink implements GradebookItem
         $this->session_id = $id;
     }
 
-    /**
-     * @param $locked
-     */
     public function set_locked($locked)
     {
         $this->locked = $locked;
@@ -332,10 +328,8 @@ abstract class AbstractLink implements GradebookItem
      * @param int    $type
      * @param int    $ref_id
      * @param int    $user_id
-     * @param ?int    $courseId
      * @param int    $category_id
      * @param int    $visible
-     *
      * @return array
      */
     public static function load(
@@ -778,9 +772,6 @@ abstract class AbstractLink implements GradebookItem
     }
 
     /**
-     * @param int $itemId
-     * @param int $linkType
-     * @param int $courseId
      * @param int $sessionId
      *
      * @return array

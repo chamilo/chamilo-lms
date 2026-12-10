@@ -537,7 +537,6 @@ function formatExerciseQtiDescription($text)
 /**
  * Clean titles.
  *
- * @param $text
  *
  * @return string
  */

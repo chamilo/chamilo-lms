@@ -900,7 +900,6 @@ class UserManager
     /**
      * Build the “profile” HTML (core + dynamic extra fields) for the admin email, located in $adminLocale.
      *
-     * @param User $user
      * @param array $extraParams Raw POST values from registration (keys: "extra_*").
      * @param string $adminLocale e.g. "es_ES", "fr_FR".
      * @param array $visibleCoreFields Visible core names (email, firstname, status, date_of_birth, etc.)
@@ -3876,7 +3875,6 @@ class UserManager
      *
      * @param ?int $status Status of users to be counted
      * @param ?int $access_url_id Access URL ID (optional)
-     * @param ?int $active
      *
      * @return mixed Number of users or false on error
      * @throws \Doctrine\DBAL\Exception
@@ -3934,7 +3932,6 @@ class UserManager
      * @param string $tag
      * @param int    $field_id      field_id
      * @param string $return_format how we are going to result value in array or in a string (json)
-     * @param $limit
      *
      * @return mixed
      */
@@ -5083,7 +5080,6 @@ class UserManager
     /**
      * This function checks if a user is followed by provided human resources managers.
      *
-     * @param int $user_id
      * @param int $hr_dept_id Human resources manager
      *
      * @return bool
@@ -5119,7 +5115,6 @@ class UserManager
     /**
      * Return the user id of teacher or session administrator.
      *
-     * @param array $courseInfo
      *
      * @return int The user id (lowest id among the course teachers, or among the coaches of the session course), or 0 if there is none or the session ID was negative
      * @throws Exception
@@ -5637,7 +5632,6 @@ class UserManager
     /**
      * Get the boss user ID from a followed user id.
      *
-     * @param $userId
      *
      * @return bool
      */
@@ -5906,8 +5900,6 @@ class UserManager
     /**
      * Check if user is teacher of a student based in their courses.
      *
-     * @param $teacherId
-     * @param $studentId
      *
      * @return array
      */

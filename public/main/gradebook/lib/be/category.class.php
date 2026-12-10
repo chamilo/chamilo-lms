@@ -240,17 +240,11 @@ class Category implements GradebookItem
         $this->session_id = (int) $session_id;
     }
 
-    /**
-     * @param $weight
-     */
     public function set_weight($weight)
     {
         $this->weight = $weight;
     }
 
-    /**
-     * @param $visible
-     */
     public function set_visible($visible)
     {
         $this->visible = $visible;
@@ -264,9 +258,6 @@ class Category implements GradebookItem
         $this->grade_model_id = $id;
     }
 
-    /**
-     * @param $locked
-     */
     public function set_locked($locked)
     {
         $this->locked = $locked;
@@ -282,9 +273,6 @@ class Category implements GradebookItem
         $this->isRequirement = $isRequirement;
     }
 
-    /**
-     * @param $value
-     */
     public function setCourseListDependency($value)
     {
         $this->courseDependency = [];
@@ -796,7 +784,6 @@ class Category implements GradebookItem
 
     /**
      * Return an HTML span block if the given resource has been deleted
-     * @param ?int $courseId
      *
      * @return string
      * @throws \Doctrine\DBAL\Exception
@@ -828,7 +815,6 @@ class Category implements GradebookItem
     /**
      * Shows all information of a category.
      *
-     * @param int $categoryId
      *
      * @return array
      * @throws \Doctrine\DBAL\Exception
@@ -1295,9 +1281,6 @@ class Category implements GradebookItem
     /**
      * Return array of Category objects where a student is subscribed to.
      *
-     * @param int $stud_id
-     * @param int $courseId
-     * @param int $session_id
      *
      * @return array
      * @throws \Doctrine\DBAL\Exception
@@ -1600,7 +1583,6 @@ class Category implements GradebookItem
     /**
      * Generate an array of all courses that a teacher is admin of.
      *
-     * @param int $user_id
      *
      * @return array 2-dimensional array - every element contains 2 sub-elements (code, title)
      * @throws Exception
@@ -1860,8 +1842,6 @@ class Category implements GradebookItem
      *
      * @param ?int  $studentId student id (default: all students)
      * @param ?bool $recursive process subcategories (default: no recursion)
-     * @param ?int  $courseId
-     * @param ?int  $sessionId
      *
      * @return array
      * @throws \Doctrine\DBAL\Exception
@@ -1967,8 +1947,6 @@ class Category implements GradebookItem
      *
      * @param ?int    $studentId   student id (default: all students)
      * @param ?bool   $recursive   process subcategories (default: no recursion)
-     * @param ?int $courseId
-     * @param ?int    $sessionId
      *
      * @return array
      */
@@ -2106,7 +2084,6 @@ class Category implements GradebookItem
     }
 
     /**
-     * @param $locked
      * @throws \Doctrine\ORM\Exception\ORMException
      * @throws Exception
      */
@@ -2798,7 +2775,6 @@ class Category implements GradebookItem
 
     /**
      * Sets both the course ID and course code. If course ID is empty, set both to null;
-     * @param ?int $courseId
      *
      * @return Category
      */
@@ -2837,7 +2813,6 @@ class Category implements GradebookItem
     }
 
     /**
-     * @param ?Doctrine\DBAL\Result $result
      *
      * @return array
      * @throws \Doctrine\DBAL\Exception

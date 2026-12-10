@@ -11,7 +11,6 @@
 class ScoreDisplayForm extends FormValidator
 {
     /**
-     * @param $form_name
      * @param null $action
      */
     public function __construct($form_name, $action = null)

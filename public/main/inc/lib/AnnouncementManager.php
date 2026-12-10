@@ -1400,8 +1400,6 @@ class AnnouncementManager
     }
 
     /**
-     * @param $stok
-     * @param $announcement_number
      * @param int $courseId
      * @param int $sessionId
      *

@@ -1591,8 +1591,6 @@ abstract class Question
 
     /**
      * Displays the menu of question types.
-     *
-     * @param Exercise $objExercise
      */
     public static function displayTypeMenu(Exercise $objExercise)
     {
@@ -2327,7 +2325,6 @@ abstract class Question
     /**
      * Add adaptive scenario selector fields (success/failure) to the question form.
      *
-     * @param FormValidator $form
      * @param array         $questionList List of question IDs from the exercise.
      */
     protected function addAdaptiveScenarioFields(FormValidator $form, array $questionList): void
@@ -2431,9 +2428,6 @@ abstract class Question
      * This stores the "destination" JSON in TABLE_QUIZ_TEST_QUESTION for the
      * current (question, exercise) pair. It is intended to be called from
      * processAnswersCreation() implementations.
-     *
-     * @param FormValidator $form
-     * @param Exercise      $exercise
      */
     public function saveAdaptiveScenario(FormValidator $form, Exercise $exercise): void
     {

@@ -90,6 +90,7 @@ final class PortableSqlTripwireTest extends TestCase
         'src/CoreBundle/Security/TwoFactor/TwoFactorPolicy.php' => ['CURDATE/NOW' => 'The SQL is portable (bound timestamp parameter); only the PHP clock->now() call matches.'],
         'src/CoreBundle/Service/StudentSuccess/StudentSuccessAnalysisStorage.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Repository/SessionRepository.php' => ['DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'DQL built-in DATE_SUB(date, n, \'DAY\'), which Doctrine translates for each platform; not native SQL.'],
+        'src/CoreBundle/Helpers/RowLock.php' => ['FOR UPDATE' => 'The per-platform row lock helper itself: the MySQL and PostgreSQL branches of the clause.'],
         'src/CoreBundle/Service/Reporting/ReportSqlDialect.php' => [
             'DATE_FORMAT/STR_TO_DATE' => 'The dialect class itself: the MySQL branch of a per-platform SQL fragment builder.',
             'DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'The dialect class itself: the MySQL branch of a per-platform SQL fragment builder.',

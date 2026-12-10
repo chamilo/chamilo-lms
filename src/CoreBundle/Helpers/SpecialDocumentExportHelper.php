@@ -23,6 +23,8 @@ use ZipStream\ZipStream;
  */
 final class SpecialDocumentExportHelper
 {
+    public const DRAFT_MARKER = ' (#)';
+
     public function __construct(
         private readonly CDocumentRepository $documentRepository,
         private readonly ResourceNodeRepository $resourceNodeRepository,
@@ -56,6 +58,25 @@ final class SpecialDocumentExportHelper
         }
 
         return implode('/', $segments);
+    }
+
+    /**
+     * Marks the file of a "a/b/c.ext" path as a draft: "a/b/c (#).ext" ("a/b/c (#)" without
+     * extension). Only the last segment changes. Call it on the sanitised path and before
+     * uniquePath(), so a draft never takes the name of a published file and a duplicate becomes
+     * "c (#) (2).ext".
+     */
+    public static function markDraft(string $path): string
+    {
+        $slash = strrpos($path, '/');
+        $directory = false === $slash ? '' : substr($path, 0, $slash + 1);
+        $name = false === $slash ? $path : substr($path, $slash + 1);
+        $dot = strrpos($name, '.');
+        if (false === $dot || 0 === $dot) {
+            return $directory.$name.self::DRAFT_MARKER;
+        }
+
+        return $directory.substr($name, 0, $dot).self::DRAFT_MARKER.substr($name, $dot);
     }
 
     /**
@@ -112,7 +133,7 @@ final class SpecialDocumentExportHelper
 
             foreach ($this->documentRepository->findCourseFilesForExport($course) as $file) {
                 $entries[] = [
-                    'zipPath' => self::uniquePath($directory.'/'.self::sanitizePath($file['path']), $used),
+                    'zipPath' => self::entryPath($directory, $file, $used),
                     'nodeId' => $file['nodeId'],
                 ];
             }
@@ -130,7 +151,7 @@ final class SpecialDocumentExportHelper
                 $sessionDirectory = $directory.'/'.self::sanitizeSegment($sessionTitle);
                 foreach ($this->documentRepository->findCourseFilesForExport($course, $session) as $file) {
                     $entries[] = [
-                        'zipPath' => self::uniquePath($sessionDirectory.'/'.self::sanitizePath($file['path']), $used),
+                        'zipPath' => self::entryPath($sessionDirectory, $file, $used),
                         'nodeId' => $file['nodeId'],
                     ];
                 }
@@ -138,6 +159,22 @@ final class SpecialDocumentExportHelper
         }
 
         return $entries;
+    }
+
+    /**
+     * Zip path of one listed file below $prefix (the course or session folder).
+     *
+     * @param array{nodeId: int, path: string, draft: bool} $file
+     * @param array<string, true>                           $used
+     */
+    private static function entryPath(string $prefix, array $file, array &$used): string
+    {
+        $path = self::sanitizePath($file['path']);
+        if ($file['draft']) {
+            $path = self::markDraft($path);
+        }
+
+        return self::uniquePath($prefix.'/'.$path, $used);
     }
 
     /**

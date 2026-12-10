@@ -6397,6 +6397,9 @@ msgstr ""
 msgid "Special let me select items"
 msgstr ""
 
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr ""
+
 msgid "Allow coaches to edit inside course sessions"
 msgstr ""
 

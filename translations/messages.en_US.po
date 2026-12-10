@@ -6401,6 +6401,9 @@ msgstr "Special create full backup"
 msgid "Special let me select items"
 msgstr "Special let me select items"
 
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Allow coaches to edit inside course sessions"
 

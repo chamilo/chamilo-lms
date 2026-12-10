@@ -171,6 +171,77 @@ final class SpecialDocumentExportHelperTest extends AbstractApiTest
         $this->assertCount(2, $helper->collectEntries($courses, null));
     }
 
+    public function testDraftAndPendingFilesGetTheMarkerBeforeTheExtensionAndPublishedOnesDoNot(): void
+    {
+        $course = $this->createCourse('Export drafts');
+        $this->file($course, 'a', 'a.pdf', '1', null, null, ResourceLink::VISIBILITY_PUBLISHED);
+        $this->file($course, 'a draft', 'a.pdf', '2', null, null, ResourceLink::VISIBILITY_DRAFT);
+        $this->file($course, 'pending', 'wait.txt', '3', null, null, ResourceLink::VISIBILITY_PENDING);
+        $this->file($course, 'bare', 'README', '4', null, null, ResourceLink::VISIBILITY_DRAFT);
+        $this->file($course, 'hidden', '.htaccess', '5', null, null, ResourceLink::VISIBILITY_DRAFT);
+        $this->file($course, 'multi', 'a.tar.gz', '6', null, null, ResourceLink::VISIBILITY_DRAFT);
+
+        $names = $this->zipNames($course);
+
+        $this->assertSame(
+            ['.htaccess (#)', 'README (#)', 'a (#).pdf', 'a.pdf', 'a.tar (#).gz', 'wait (#).txt'],
+            $names,
+            'Drafts and pending files carry " (#)" before the extension; the published a.pdf stays unmarked and distinct.'
+        );
+    }
+
+    public function testMarkerIsOnTheLeafOnlyNotOnFilesInADraftFolder(): void
+    {
+        $course = $this->createCourse('Export draft folder');
+        $draftFolder = (new CDocument())
+            ->setTitle('Hidden folder')
+            ->setFiletype('folder')
+            ->setParent($course)
+            ->setCreator($this->getAdmin())
+            ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_DRAFT)
+        ;
+        self::getContainer()->get(CDocumentRepository::class)->create($draftFolder);
+        $this->file($course, 'in draft folder', 'in.txt', 'x', $draftFolder, null, ResourceLink::VISIBILITY_PUBLISHED);
+        $this->file($course, 'draft in draft folder', 'both.txt', 'y', $draftFolder, null, ResourceLink::VISIBILITY_DRAFT);
+
+        $this->assertSame(['Hidden folder/both (#).txt', 'Hidden folder/in.txt'], $this->zipNames($course));
+    }
+
+    public function testMarkerFollowsTheLinkOfTheExportedContext(): void
+    {
+        $course = $this->createCourse('Export draft contexts');
+        $session = $this->createSession('Ctx');
+        $document = $this->file($course, 'shared', 'shared.txt', 's', null, null, ResourceLink::VISIBILITY_PUBLISHED);
+        $document->addCourseLink($course, $session, null, ResourceLink::VISIBILITY_DRAFT);
+        $this->getEntityManager()->flush();
+
+        $this->assertSame(['shared.txt'], $this->zipNames($course));
+        $this->assertSame(['shared (#).txt'], $this->zipNames($course, $session));
+    }
+
+    public function testMarkerComesBeforeTheDuplicateSuffixAndSurvivesSanitising(): void
+    {
+        $course = $this->createCourse('Export draft dupes');
+        $this->file($course, 'one', 'same.txt', '1', null, null, ResourceLink::VISIBILITY_DRAFT);
+        $this->file($course, 'two', 'same.txt', '2', null, null, ResourceLink::VISIBILITY_DRAFT);
+        $this->file($course, 'three', 'same.txt', '3', null, null, ResourceLink::VISIBILITY_PUBLISHED);
+        $dots = $this->folder($course, '..', $course);
+        $this->file($course, 'evil', 'evil.txt', '4', $dots, null, ResourceLink::VISIBILITY_DRAFT);
+
+        $this->assertSame(
+            ['_/evil (#).txt', 'same (#) (2).txt', 'same (#).txt', 'same.txt'],
+            $this->zipNames($course)
+        );
+    }
+
+    public function testMarkDraftIsAPureLeafTransformation(): void
+    {
+        $this->assertSame('d.e/f (#).txt', SpecialDocumentExportHelper::markDraft('d.e/f.txt'));
+        $this->assertSame('d.e/f (#)', SpecialDocumentExportHelper::markDraft('d.e/f'));
+        $this->assertSame('f (#)', SpecialDocumentExportHelper::markDraft('f'));
+        $this->assertSame('_ (#)', SpecialDocumentExportHelper::markDraft(SpecialDocumentExportHelper::sanitizeSegment('..')));
+    }
+
     public function testEntryNameSanitisation(): void
     {
         $this->assertSame('_', SpecialDocumentExportHelper::sanitizeSegment('..'));
@@ -184,6 +255,47 @@ final class SpecialDocumentExportHelperTest extends AbstractApiTest
         $this->assertSame('d/f (3).txt', SpecialDocumentExportHelper::uniquePath('d/f.txt', $used));
         $this->assertSame('noext', SpecialDocumentExportHelper::uniquePath('noext', $used));
         $this->assertSame('noext (2)', SpecialDocumentExportHelper::uniquePath('noext', $used));
+    }
+
+    /**
+     * Zip entry names of the course (or session) with the course folder removed, sorted.
+     *
+     * @return list<string>
+     */
+    private function zipNames(Course $course, ?Session $session = null): array
+    {
+        $helper = self::getContainer()->get(SpecialDocumentExportHelper::class);
+        $sessions = [];
+        if ($session instanceof Session) {
+            $sessions[(int) $session->getId()] = (string) $session->getTitle();
+        }
+        $courses = [(int) $course->getId() => [
+            'id' => (int) $course->getId(),
+            'title' => (string) $course->getTitle(),
+            'code' => (string) $course->getCode(),
+            'directory' => '',
+            'sessions' => $sessions,
+        ]];
+        $selection = [(int) $course->getId() => array_keys($sessions)];
+
+        $names = [];
+        foreach ($helper->collectEntries($courses, $selection) as $entry) {
+            $parts = explode('/', $entry['zipPath']);
+            array_shift($parts);
+            if ($session instanceof Session) {
+                // Session entries live below the session folder; base entries are skipped here.
+                if (\count($parts) < 2) {
+                    continue;
+                }
+                array_shift($parts);
+            } elseif ([] !== $sessions) {
+                continue;
+            }
+            $names[] = implode('/', $parts);
+        }
+        sort($names);
+
+        return $names;
     }
 
     /**

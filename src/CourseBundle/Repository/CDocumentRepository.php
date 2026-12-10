@@ -1278,9 +1278,12 @@ final class CDocumentRepository extends ResourceRepository
      * Lists the document FILES of one course context, for the special export: base content of the
      * course ($session null) or content added in one session. Group documents are left out, as are
      * deleted links and learning path system folders. Each entry carries the path relative to the
-     * course (folder titles, then the file's original name), never the stored hashed name.
+     * course (folder titles, then the file's original name), never the stored hashed name. "draft" is
+     * true when the document is not published in this context (draft or pending link, as
+     * ResourceLink::isPublished()); only the link of the context being listed counts, not the one of
+     * a parent folder.
      *
-     * @return list<array{nodeId: int, path: string}>
+     * @return list<array{nodeId: int, path: string, draft: bool}>
      */
     public function findCourseFilesForExport(Course $course, ?Session $session = null): array
     {
@@ -1289,7 +1292,7 @@ final class CDocumentRepository extends ResourceRepository
 
         $qb = $this->em()->createQueryBuilder()
             ->select('rn.id AS nodeId', 'rn.title AS nodeTitle', 'IDENTITY(rn.parent) AS parentId')
-            ->addSelect('rf.originalName AS fileName', 'rf.metadata AS fileMetadata', 'IDENTITY(rf.accessUrl) AS fileUrlId')
+            ->addSelect('rl.visibility AS linkVisibility', 'rf.originalName AS fileName', 'rf.metadata AS fileMetadata', 'IDENTITY(rf.accessUrl) AS fileUrlId')
             ->from(CDocument::class, 'd')
             ->innerJoin('d.resourceNode', 'rn')
             ->innerJoin('rn.resourceFiles', 'rf')
@@ -1313,6 +1316,7 @@ final class CDocumentRepository extends ResourceRepository
         // One entry per node: the file without access URL wins over a URL-specific copy, and the
         // alternative formats generated from a document are not documents of their own.
         $files = [];
+        $published = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
             $metadata = $row['fileMetadata'] ?? [];
             if (\is_array($metadata) && isset($metadata['chamilo_document_format']['source_id'])) {
@@ -1320,6 +1324,8 @@ final class CDocumentRepository extends ResourceRepository
             }
 
             $nodeId = (int) $row['nodeId'];
+            $published[$nodeId] = ($published[$nodeId] ?? false)
+                || ResourceLink::VISIBILITY_PUBLISHED === (int) $row['linkVisibility'];
             if (isset($files[$nodeId]) && null === $files[$nodeId]['urlId']) {
                 continue;
             }
@@ -1361,7 +1367,7 @@ final class CDocumentRepository extends ResourceRepository
             }
 
             $segments[] = $file['name'];
-            $entries[] = ['nodeId' => $nodeId, 'path' => implode('/', $segments)];
+            $entries[] = ['nodeId' => $nodeId, 'path' => implode('/', $segments), 'draft' => !($published[$nodeId] ?? false)];
         }
 
         return $entries;

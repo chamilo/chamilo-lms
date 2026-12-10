@@ -1129,16 +1129,18 @@ const TINYMCE_MOUNT_TIMEOUT = 20_000
 
 // Wait for a specific TinyMCE editor, failing FAST and by name. `whatFor`
 // should say which step is waiting, since the editor id alone is rarely enough
-// to locate the culprit in a long scenario.
+// to locate the culprit in a long scenario. tinymce.get() returns the editor
+// before it initialises, and init reloads its content (tinymce-vue from the
+// v-model, legacy pages from the textarea), so wait for `initialized`.
 async function waitForTinymceEditor(page: Page, editorId: string, whatFor: string): Promise<void> {
   try {
-    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {
     throw new Error(
       `TinyMCE editor "#${editorId}" never mounted within ${TINYMCE_MOUNT_TIMEOUT}ms (${whatFor}). ` +
-        `The element exists but tinymce.get("${editorId}") stayed undefined — usually the page ` +
+        `The element exists but tinymce.get("${editorId}") never finished initialising — usually the page ` +
         `navigated away/redirected before the editor initialised, or the legacy_app bundle that ` +
         `boots TinyMCE never loaded on this page. Current URL: ${page.url()}`,
     )
@@ -1326,7 +1328,7 @@ When(
       await page.locator(`#${fieldId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
 
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), fieldId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), fieldId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1394,7 +1396,7 @@ When(
       await fillReliably(page.locator("#forum-title"), title)
       await page.locator(`#${editorId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1503,8 +1505,10 @@ When(
 Then("I fill in the active tinymce editor with {string}", async ({ page }, value: string) => {
   // Bounded for the same reason as waitForTinymceEditor() — see its comment.
   // Unbounded, this inherits the test timeout (15 minutes on an @long-scenario).
+  // Wait for `initialized`, not just activeEditor: TinyMCE sets activeEditor before its
+  // plugins load, and tinymce-vue resets the content to the v-model on `init`.
   try {
-    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor), undefined, {
+    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor?.initialized), undefined, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {

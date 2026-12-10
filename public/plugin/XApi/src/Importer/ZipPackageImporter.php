@@ -99,7 +99,7 @@ class ZipPackageImporter extends PackageImporter
      */
     protected function validateEnoughSpace(int $packageSize): void
     {
-        $freeSpace = @disk_free_space(Container::getCacheDir());
+        $freeSpace = \function_exists('disk_free_space') ? @disk_free_space(Container::getCacheDir()) : false;
 
         if (false !== $freeSpace && $packageSize > $freeSpace) {
             throw new Exception('Not enough disk space to store package.');

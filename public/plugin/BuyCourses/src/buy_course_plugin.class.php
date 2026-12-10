@@ -3,6 +3,7 @@
 declare(strict_types=1);
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Course;
@@ -1141,7 +1142,7 @@ class BuyCoursesPlugin extends Plugin
             return;
         }
 
-        $schemaManager->createTable($table);
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
         // hasPluginTable() may have answered "no" for it earlier in this process.
         unset(self::$tableExists[$table->getName()]);
     }

@@ -821,7 +821,7 @@ foreach ($pluginSchema->getTables() as $pluginTable) {
     $pluginTable->addOption('collation', 'utf8mb4_unicode_ci');
 }
 
-$queries = $pluginSchema->toSql($platform);
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
     $connection->executeStatement($query);

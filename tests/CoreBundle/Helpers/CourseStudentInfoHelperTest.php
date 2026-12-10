@@ -144,6 +144,23 @@ final class CourseStudentInfoHelperTest extends KernelTestCase
         $this->assertCount(1, $this->helper->getNewContentToolsForCourse($u, $this->course(), 0, 1), 'Limit');
     }
 
+    /**
+     * The last change of a content is the later of its link and its node: a node edited after it was published must
+     * surface, even though its link is older.
+     */
+    public function testLastChangeIsTheLaterOfTheLinkAndTheNode(): void
+    {
+        $u = $this->rawUser('learner');
+        $this->access($u, 'document', '2020-02-01 00:00:00');
+        $this->link($this->fileNodes[0], '2020-06-01 00:00:00');
+        $this->conn()->executeStatement("UPDATE resource_node SET updated_at = '2020-08-09 10:11:12' WHERE id = ".$this->fileNodes[0]);
+
+        $tools = $this->helper->getNewContentToolsForCourse($u, $this->course());
+
+        $this->assertSame(['documents:1'], $this->keys($tools));
+        $this->assertSame('2020-08-09 10:11:12', $tools[0]['lastChange']);
+    }
+
     public function testContentOfTheSameToolIsCountedOncePerNode(): void
     {
         $u = $this->rawUser('learner');

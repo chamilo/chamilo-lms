@@ -55,6 +55,29 @@ class ReportSqlDialectTest extends TestCase
         $this->assertSame('MIN(MAX(x, 0), 60)', $d->clamp('x', 0, 60));
     }
 
+    /**
+     * MySQL's GREATEST(a, b) is NULL when one argument is NULL; PostgreSQL's ignores NULLs, so it is guarded to give
+     * the same answer, and SQLite's scalar MAX(a, b) is already NULL for a NULL argument.
+     */
+    public function testGreatestKeepsTheMySqlNullSemanticsOnEveryPlatform(): void
+    {
+        $this->assertSame(
+            'GREATEST(COALESCE(a.x, a.y), b.z)',
+            (new ReportSqlDialect(new MySQLPlatform()))->greatest('COALESCE(a.x, a.y)', 'b.z')
+        );
+        $this->assertSame(
+            'CASE WHEN a.x IS NULL OR b.z IS NULL THEN NULL ELSE GREATEST(a.x, b.z) END',
+            (new ReportSqlDialect(new PostgreSQLPlatform()))->greatest('a.x', 'b.z')
+        );
+        $this->assertSame('MAX(a.x, b.z)', (new ReportSqlDialect(new SqlitePlatform()))->greatest('a.x', 'b.z'));
+    }
+
+    public function testGreatestRejectsAnUnexpectedExpression(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new ReportSqlDialect(new MySQLPlatform()))->greatest('a.x', '1); DROP TABLE x; --');
+    }
+
     public function testNameJoinUnixTimeAndGroupConcatExpressions(): void
     {
         $mysql = new ReportSqlDialect(new MySQLPlatform());

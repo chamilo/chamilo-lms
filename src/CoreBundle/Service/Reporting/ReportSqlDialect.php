@@ -107,6 +107,28 @@ final readonly class ReportSqlDialect
     }
 
     /**
+     * The larger of two values, NULL as soon as one of them is NULL (MySQL's GREATEST(a, b)). PostgreSQL's GREATEST()
+     * ignores NULLs, so it is guarded; SQLite's scalar MAX(a, b) already returns NULL for a NULL argument.
+     */
+    public function greatest(string $first, string $second): string
+    {
+        $this->assertColumn($first);
+        $this->assertColumn($second);
+
+        if ($this->platform instanceof MySQLPlatform) {
+            return "GREATEST($first, $second)";
+        }
+        if ($this->platform instanceof PostgreSQLPlatform) {
+            return "CASE WHEN $first IS NULL OR $second IS NULL THEN NULL ELSE GREATEST($first, $second) END";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "MAX($first, $second)";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
      * The two columns joined by a space, a NULL one skipped (MySQL's CONCAT_WS(' ', a, b)): "First Last", "Last" or "First".
      */
     public function concatWords(string $first, string $second): string

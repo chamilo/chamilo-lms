@@ -8,6 +8,7 @@ use Category;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
@@ -1578,10 +1579,7 @@ final class CourseStudentInfoHelper
             COALESCE(rt.tool_id, -1) AS tool_id,
             COALESCE(t.title, \'\') AS tool_title,
             COALESCE(rt.title, \'\') AS type_title,
-            MAX(GREATEST(
-                COALESCE(rl.updated_at, rl.created_at),
-                COALESCE(rn.updated_at, rn.created_at)
-            )) AS last_change
+            '.$this->lastChangeSql().' AS last_change
         FROM '.self::RESOURCE_LINK_TABLE.' rl
         INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
         LEFT JOIN resource_type rt ON rt.id = rn.resource_type_id
@@ -1639,10 +1637,7 @@ final class CourseStudentInfoHelper
 
         $sql = 'SELECT
             COUNT(DISTINCT rn.id) AS cnt,
-            MAX(GREATEST(
-                COALESCE(rl.updated_at, rl.created_at),
-                COALESCE(rn.updated_at, rn.created_at)
-            )) AS last_change
+            '.$this->lastChangeSql().' AS last_change
         FROM '.self::RESOURCE_LINK_TABLE.' rl
         INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
         LEFT JOIN resource_type rt ON rt.id = rn.resource_type_id
@@ -1789,10 +1784,7 @@ final class CourseStudentInfoHelper
             COALESCE(rt.tool_id, -1) AS tool_id,
             COALESCE(t.title, \'\') AS tool_title,
             COALESCE(rt.title, \'\') AS type_title,
-            MAX(GREATEST(
-                COALESCE(rl.updated_at, rl.created_at),
-                COALESCE(rn.updated_at, rn.created_at)
-            )) AS last_change
+            '.$this->lastChangeSql().' AS last_change
         FROM '.self::RESOURCE_LINK_TABLE.' rl
         INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
         LEFT JOIN resource_type rt ON rt.id = rn.resource_type_id
@@ -2241,5 +2233,16 @@ final class CourseStudentInfoHelper
 
             return [];
         }
+    }
+
+    /**
+     * The date of the last change of a visible resource link or of its node, aggregated per group.
+     */
+    private function lastChangeSql(): string
+    {
+        return 'MAX('.ReportSqlDialect::fromConnection($this->connection)->greatest(
+            'COALESCE(rl.updated_at, rl.created_at)',
+            'COALESCE(rn.updated_at, rn.created_at)',
+        ).')';
     }
 }

@@ -168,6 +168,31 @@ class CourseRepositoryTest extends AbstractApiTest
         $this->assertCount(1, $courses);
     }
 
+    /**
+     * The course template picker, the question pool and the "My space" reports use this list as "the
+     * courses this user teaches". A teacher must not get the other courses of the portal from it.
+     */
+    public function testGetCoursesInfoByUserOnlyListsTheCoursesOfTheUser(): void
+    {
+        /** @var CourseRepository $courseRepo */
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+        $suffix = bin2hex(random_bytes(4));
+
+        $teacher = $this->createUser('info_teacher_'.$suffix, '', '', 'ROLE_TEACHER');
+        $ownCourse = $this->createCourse('Own course '.$suffix);
+        $ownCourse->addSubscriptionForUser($teacher, 0, '', CourseRelUser::TEACHER);
+        $courseRepo->update($ownCourse);
+        $otherCourse = $this->createCourse('Other course '.$suffix);
+
+        $ids = array_column(
+            $courseRepo->getCoursesInfoByUser($teacher, $this->getAccessUrl(), CourseRelUser::TEACHER, $suffix),
+            'id'
+        );
+
+        $this->assertSame([$ownCourse->getId()], $ids);
+        $this->assertNotContains($otherCourse->getId(), $ids);
+    }
+
     public function testGetSubscribedUsers(): void
     {
         /** @var CourseRepository $courseRepo */

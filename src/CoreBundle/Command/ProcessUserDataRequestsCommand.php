@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Command;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFlagSql;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Database;
@@ -99,7 +100,7 @@ class ProcessUserDataRequestsCommand extends Command
             FROM user AS u
             INNER JOIN extra_field_values AS v ON u.id = v.item_id
             WHERE (v.field_id IN (:deleteLegal, :deleteAccount))
-            AND v.field_value = 1
+            AND '.ExtraFieldFlagSql::isOne($this->connection, 'v.field_value').'
             AND u.active <> :userSoftDeleted
             AND v.updated_at < :dateToString
         ';

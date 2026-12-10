@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFlagSql;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Doctrine\ORM\Query;
@@ -99,7 +100,7 @@ class CoursesAndSessionsCatalog
             ->innerJoin('tcfv.field', 'tcf')
             ->where('tcf.itemType = :itemType')
             ->andWhere('tcf.variable = :variable')
-            ->andWhere('tcfv.fieldValue = 1')
+            ->andWhere(ExtraFieldFlagSql::isOne(Database::getManager()->getConnection(), 'tcfv.fieldValue'))
             ->setParameter('itemType', ExtraField::COURSE_FIELD_TYPE)
             ->setParameter('variable', 'hide_from_catalog')
             ->getQuery()
@@ -711,7 +712,7 @@ class CoursesAndSessionsCatalog
                         ->where(
                             $qb->expr()->eq('fv.field', $extraFieldInfo['id'])
                         )->andWhere(
-                            $qb->expr()->eq('fv.fieldValue ', 1)
+                            ExtraFieldFlagSql::isOne(Database::getManager()->getConnection(), 'fv.fieldValue')
                         )
                         ->getDQL()
                 )

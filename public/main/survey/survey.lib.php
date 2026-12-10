@@ -391,7 +391,8 @@ class SurveyManager
                     'u.id AS user_id'
                 )
                 ->from(CSurveyAnswer::class, 'a')
-                ->leftJoin(User::class, 'u', 'WITH', 'a.user = u.id')
+                // The answer stores the user id as a string: PostgreSQL has no varchar = integer operator.
+                ->leftJoin(User::class, 'u', 'WITH', "a.user = CONCAT(u.id, '')")
                 ->where('a.survey = :surveyId')
                 ->setParameter('surveyId', $survey_id);
             if (api_sort_by_first_name()) {

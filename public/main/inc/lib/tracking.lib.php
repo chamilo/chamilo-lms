@@ -2608,7 +2608,7 @@ class Tracking
                 if (0 == $into_lp) {
                     $qbScore->andWhere('orig_lp_id = 0')->andWhere('orig_lp_item_id = 0');
                 } else {
-                    $qbScore->addSelect('orig_lp_id AS lp_id');
+                    $qbScore->addSelect('MIN(orig_lp_id) AS lp_id');
                 }
 
                 $row = $qbScore->executeQuery()->fetchAssociative();

@@ -27,6 +27,7 @@ use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestionCategory;
 use ChamiloSession as Session;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 
@@ -8895,14 +8896,17 @@ class Exercise
 
         $length = (int) $length;
 
-        $rows = $this->quizQuestionsQueryBuilder((int) $this->getId())
+        $qb = $this->quizQuestionsQueryBuilder((int) $this->getId())
             ->select('IDENTITY(e.question) AS question_id')
             ->distinct()
             ->orderBy('e.questionOrder', 'ASC')
             ->setFirstResult($start)
-            ->setMaxResults($length)
-            ->getQuery()
-            ->getArrayResult();
+            ->setMaxResults($length);
+        if (!Container::getEntityManager()->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+            // SELECT DISTINCT only sorts on selected columns (PostgreSQL).
+            $qb->addSelect('e.questionOrder AS question_order');
+        }
+        $rows = $qb->getQuery()->getArrayResult();
         $questionList = [];
         foreach ($rows as $object) {
             $questionList[] = $object['question_id'];

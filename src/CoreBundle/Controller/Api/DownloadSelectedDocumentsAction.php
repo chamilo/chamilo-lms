@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ResourceFileHelper;
@@ -107,7 +108,7 @@ class DownloadSelectedDocumentsAction
             throw new NotAllowedException("You're not allowed in this session");
         }
 
-        if ($group && !$this->security->isGranted(GroupVoter::VIEW, $group)) {
+        if ($group && !$this->security->isGranted(GroupVoter::viewToolAttribute(CourseGroupTool::DOCUMENTS), $group)) {
             throw new NotAllowedException("You're not allowed in this group");
         }
 

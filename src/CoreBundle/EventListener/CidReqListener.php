@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseAccessActivityHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\RequestExpectsJsonHelper;
 use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -82,6 +83,7 @@ class CidReqListener
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly CourseAccessActivityHelper $courseAccessActivityHelper,
         private readonly SessionManagerApiScope $sessionManagerApiScope,
+        private readonly CourseGroupToolFromRequestHelper $groupToolFromRequest,
     ) {}
 
     /**
@@ -293,7 +295,11 @@ class CidReqListener
 
                 $group->setParent($course);
 
-                if (false === $checker->isGranted(GroupVoter::VIEW, $group)) {
+                // The tool the request works in decides, as each tool of the group has its own state.
+                $groupTool = $this->groupToolFromRequest->getTool($request);
+                $groupAttribute = null === $groupTool ? GroupVoter::VIEW : GroupVoter::viewToolAttribute($groupTool);
+
+                if (false === $checker->isGranted($groupAttribute, $group)) {
                     $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this group"));
 
                     return;

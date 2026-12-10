@@ -1165,6 +1165,11 @@ abstract class ResourceRepository extends ServiceEntityRepository
             $link = $resource->getFirstResourceLinkFromCourseSession($course, $session);
 
             if (!$link) {
+                // A visibility change may add the session link of a base course resource, but never
+                // attach the resource to a course it does not belong to.
+                if (null === $resource->getFirstResourceLinkFromCourseSession($course)) {
+                    return false;
+                }
                 $resource->parentResource = $course;
                 $resource->addCourseLink($course, $session);
             }

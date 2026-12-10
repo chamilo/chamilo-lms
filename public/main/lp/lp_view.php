@@ -59,6 +59,10 @@ if (!$lp) {
 }
 /** @var learnpath $oLP */
 $oLP = Session::read('oLP');
+// The player shows the session object: it must be the learning path checked above.
+if (!$oLP instanceof learnpath || (int) $oLP->get_id() !== (int) $lp->getIid()) {
+    api_not_allowed(true);
+}
 // Check if the learning path is visible for student - (LP requisites).
 if (!api_is_allowed_to_create_course()) {
     $canEditLp = api_is_allowed_to_edit(null, true, false, false);
@@ -427,7 +431,8 @@ if (!empty($_REQUEST['exeId']) &&
     $safe_id = $lp_id;
     $safe_exe_id = (int) $_REQUEST['exeId'];
 
-    if (!empty($safe_id) && !empty($safe_item_id)) {
+    // The item comes from the request: only an item of the learning path checked above.
+    if (!empty($safe_id) && learnpath::lpItemBelongsToLp($safe_item_id, $safe_id)) {
         Exercise::saveExerciseInLp($safe_item_id, $safe_exe_id, $course_id);
     }
     if (EXERCISE_FEEDBACK_TYPE_END != intval($_GET['fb_type'])) {

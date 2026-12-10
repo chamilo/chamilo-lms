@@ -5,8 +5,10 @@
   >
     <!-- Title -->
     <BaseInputTextWithVuelidate
+      id="attendance_title"
       v-model="formData.title"
       :label="t('Title')"
+      name="title"
       :vuelidate-property="v$.title"
       required
     />

@@ -2251,7 +2251,7 @@ registerTextSettingsGuard("@settings-courseCatalogue", "/admin/settings/catalog"
 // explicit "wait for the page..." steps to take over; the value of this
 // helper is the interrupt-retry, not a second settle strategy.
 // Tracks the last navigation's HTTP response, for "the response status code
-// should be ..." below — module-scoped like lastCreatedAttendanceId elsewhere
+// should be ..." below — module-scoped like lastFriendUserId elsewhere
 // in this file, since step definitions don't share a return value with each
 // other otherwise.
 let lastNavigationResponse: import("@playwright/test").Response | null = null
@@ -3825,11 +3825,9 @@ When(
 // action, the diagnostic-finalization message link) are only reachable with
 // the LEARNER's real numeric id in the URL/query string — never "67" or any
 // other literal, which is only ever true by coincidence of one specific
-// historical seed run (same reasoning as lastFriendUserId/
-// lastCreatedAttendanceId elsewhere in this file). Resolved once via
-// find_users and remembered module-scoped, same "USER_ID" placeholder-
-// substitution pattern "I am on the attendance page ..." already uses for
-// ATTENDANCE_ID.
+// historical seed run (same reasoning as lastFriendUserId elsewhere in this
+// file). Resolved once via find_users and remembered module-scoped, then
+// substituted for a "USER_ID" placeholder in the path.
 let lastResolvedUserId: string | null = null
 
 // find_users only returns every user to an administrator (or when the platform allows sending messages to all users):
@@ -4381,39 +4379,6 @@ When("I select {string} from the multiselect {string}", async ({ page }, optionT
     },
     { leftSelector, rightSelector, optionText, fieldName },
   )
-})
-
-// Not ported — new, for toolAttendance.feature. attendance_add's own success
-// redirect appends a real `attendance_id=<id>` query param (public/main/
-// attendance/index.php: `header('Location: '.$currentUrl.'&action=
-// calendar_add&attendance_id='.$attendanceId)`) — same "capture the real id
-// instead of assuming 1" pattern already established for socialGroup's
-// created-group id, needed here because `c_attendance.iid` is a single
-// GLOBAL AUTO_INCREMENT shared across every course on the platform (not
-// scoped per-course), so a fresh install's first-ever attendance is NOT
-// guaranteed to land on id=1 the way a fresh course does.
-let lastCreatedAttendanceId: string | null = null
-
-Then("I remember the created attendance id", async ({ page }) => {
-  const match = page.url().match(/[?&]attendance_id=(\d+)/)
-  if (!match) {
-    throw new Error(`Could not find an attendance_id in the current URL: ${page.url()}`)
-  }
-  lastCreatedAttendanceId = match[1]
-})
-
-// Not ported — new. Substitutes the id remembered by the step above into a
-// path containing the literal placeholder "ATTENDANCE_ID", then navigates —
-// avoids hardcoding attendance_id=1 (see gotcha above) while keeping the
-// Gherkin readable (a plain "I am on {string}" with the placeholder baked
-// into the string, resolved here instead of at authoring time).
-Given("I am on the attendance page {string}", async ({ page }, pathTemplate: string) => {
-  if (!lastCreatedAttendanceId) {
-    throw new Error(
-      'No attendance id remembered — run "I remember the created attendance id" right after creating it first.',
-    )
-  }
-  await gotoReliably(page, pathTemplate.replace("ATTENDANCE_ID", lastCreatedAttendanceId))
 })
 
 // Ported from FeatureContext::saveCurrentUrlWithName() / visitUrlSavedWithName().

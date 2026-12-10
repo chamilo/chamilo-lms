@@ -5971,6 +5971,7 @@ EOT;
             ->andWhere('te.quiz = :exerciseId')
             ->andWhere("te.status <> 'incomplete'")
             ->groupBy('q.iid')
+            ->addGroupBy('t.questionId')
             ->orderBy('COUNT(q.iid)', 'DESC')
             ->setMaxResults($limit)
             ->setParameter('courseId', $courseId)

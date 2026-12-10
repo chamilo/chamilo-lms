@@ -440,7 +440,7 @@ function getUniqueStudentAttempts(
     }
 
     // One row per (user, folder): the number of such pairs is the number of unique attempts.
-    $qb->groupBy('u.id')->addGroupBy('w.publicationParent');
+    $qb->groupBy('w.user')->addGroupBy('w.publicationParent');
 
     return count($qb->getQuery()->getArrayResult());
 }

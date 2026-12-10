@@ -1301,6 +1301,7 @@ class Statistics
                     ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
                     ->innerJoin(User::class, 'u', 'WITH', 'm.sender = u')
                     ->groupBy('m.sender')
+                    ->addGroupBy('u.id')
                     ->setParameter('receiverType', MessageRelUser::TYPE_SENDER)
                 ;
                 break;
@@ -1309,6 +1310,7 @@ class Statistics
                     ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
                     ->innerJoin(User::class, 'u', 'WITH', 'mru.receiver = u')
                     ->groupBy('mru.receiver')
+                    ->addGroupBy('u.id')
                     ->setParameter('receiverType', MessageRelUser::TYPE_TO)
                 ;
                 break;
@@ -1363,6 +1365,7 @@ class Statistics
             ->setParameter('softDeleted', USER_SOFT_DELETED)
             ->setParameter('rrhh', UserRelUser::USER_RELATION_TYPE_RRHH)
             ->groupBy('uf.user')
+            ->addGroupBy('u.id')
             ->orderBy('COUNT(uf.friend)', 'DESC')
         ;
         if ($accessUrlUtil->isMultiple()) {
@@ -2009,6 +2012,7 @@ class Statistics
             ->setParameter('startDate', $startDate)
             ->setParameter('endDate', $endDate)
             ->groupBy('u.creatorId')
+            ->addGroupBy('c.id')
             ->getQuery()
             ->getArrayResult()
         ;

@@ -111,10 +111,7 @@ class CourseRepository extends ResourceRepository
         $qb
             ->select('courseRelUser')
             ->from(Course::class, 'c')
-            // A join without a condition is a syntax error on PostgreSQL. The condition keeps the historical result of
-            // MySQL (every course of the URL paired with every course subscription of the user): the join probably
-            // meant "courseRelUser.course = c", which would change the result.
-            ->innerJoin(CourseRelUser::class, 'courseRelUser', 'WITH', '1 = 1')
+            ->innerJoin(CourseRelUser::class, 'courseRelUser', 'WITH', 'courseRelUser.course = c')
             // ->innerJoin('c.users', 'courseRelUser')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('courseRelUser.user = :user')

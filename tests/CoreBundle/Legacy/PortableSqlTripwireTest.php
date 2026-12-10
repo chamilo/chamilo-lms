@@ -43,6 +43,8 @@ final class PortableSqlTripwireTest extends TestCase
         'CURDATE/NOW' => '/\bCURDATE\(|\bNOW\(\)/i',
         'MONTH()/YEAR() DQL' => '/\b(?:MONTH|YEAR)\s*\(/i',
         'backtick identifiers in SQL' => '/`\w+`/',
+        'FOR UPDATE' => '/\bFOR UPDATE\b/',
+        'GREATEST/LEAST' => '/\b(?:GREATEST|LEAST)\(/',
     ];
 
     private const JS_NOW = 'Not SQL: JavaScript Date.now() inside an inline script.';
@@ -94,8 +96,12 @@ final class PortableSqlTripwireTest extends TestCase
             'FIND_IN_SET/CONCAT_WS' => 'The dialect class itself: the MySQL branch of a per-platform SQL fragment builder.',
             'FROM_UNIXTIME/UNIX_TIMESTAMP' => 'The dialect class itself: the MySQL branch of a per-platform SQL fragment builder.',
             'GROUP_CONCAT' => 'The dialect class itself: the MySQL branch of a per-platform SQL fragment builder.',
+            'GREATEST/LEAST' => 'The dialect class itself: the MySQL and PostgreSQL branches of a per-platform SQL fragment builder.',
         ],
-        'src/CoreBundle/Service/Reporting/SessionTimeLimit.php' => ['DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.'],
+        'src/CoreBundle/Service/Reporting/SessionTimeLimit.php' => [
+            'DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',
+            'GREATEST/LEAST' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',
+        ],
         'src/CourseBundle/Entity/CSurveyAnswer.php' => ['ON UPDATE CURRENT_TIMESTAMP' => 'A MySQL-only column definition that PortableSchemaListener rewrites for the other platforms.'],
     ];
 

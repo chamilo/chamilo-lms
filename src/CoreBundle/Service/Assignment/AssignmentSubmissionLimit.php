@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Assignment;
 
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Doctrine\DBAL\Connection;
@@ -46,20 +47,20 @@ final readonly class AssignmentSubmissionLimit
         return $this->entityManager->getConnection()->transactional(
             static function (Connection $connection) use ($assignmentId, $userId, $single, $persist): mixed {
                 if (false === $connection->fetchOne(
-                    "SELECT iid FROM c_student_publication WHERE iid = ? AND filetype = 'folder' FOR UPDATE",
+                    "SELECT iid FROM c_student_publication WHERE iid = ? AND filetype = 'folder'".RowLock::forUpdate($connection),
                     [$assignmentId]
                 )) {
                     throw new NotFoundHttpException('Assignment not found.');
                 }
 
                 $configuredLimit = (int) $connection->fetchOne(
-                    'SELECT max_submissions FROM c_student_publication_assignment WHERE publication_id = ? FOR UPDATE',
+                    'SELECT max_submissions FROM c_student_publication_assignment WHERE publication_id = ?'.RowLock::forUpdate($connection),
                     [$assignmentId]
                 );
                 $limit = self::effectiveLimit($configuredLimit, $single);
                 if ($limit > 0) {
                     $ids = $connection->fetchFirstColumn(
-                        "SELECT iid FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file' AND active IN (0, 1) FOR UPDATE",
+                        "SELECT iid FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file' AND active IN (0, 1)".RowLock::forUpdate($connection),
                         [$assignmentId, $userId]
                     );
                     if (\count($ids) >= $limit) {

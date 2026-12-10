@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\LearningPath;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptRecycleBin;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptRecycleSnapshotCodec;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -74,7 +75,7 @@ final readonly class LearningPathTrackingRecycleBin
             }
             $tables = [];
             $tables['c_lp_view'] = $connection->fetchAllAssociative(
-                'SELECT * FROM c_lp_view WHERE lp_id = :lp AND c_id = :course AND user_id = :user AND '.$sessionWhere.' FOR UPDATE',
+                'SELECT * FROM c_lp_view WHERE lp_id = :lp AND c_id = :course AND user_id = :user AND '.$sessionWhere.RowLock::forUpdate($connection),
                 $context,
             );
             $viewIds = array_map(static fn (array $row): int => (int) $row['iid'], $tables['c_lp_view']);
@@ -86,7 +87,7 @@ final readonly class LearningPathTrackingRecycleBin
                     : [];
             }
             $tables['track_e_access_complete'] = $deleteAccessCompletion ? $connection->fetchAllAssociative(
-                'SELECT * FROM track_e_access_complete WHERE tool = :tool AND tool_id = :lp AND c_id = :course AND session_id = :session AND user_id = :user FOR UPDATE',
+                'SELECT * FROM track_e_access_complete WHERE tool = :tool AND tool_id = :lp AND c_id = :course AND session_id = :session AND user_id = :user'.RowLock::forUpdate($connection),
                 ['tool' => 'learnpath', 'lp' => $lpId, 'course' => $courseId, 'session' => $sessionId ?? 0, 'user' => $userId],
             ) : [];
 
@@ -96,7 +97,7 @@ final readonly class LearningPathTrackingRecycleBin
             }
             $linkedAttempts = $connection->fetchAllAssociative(
                 'SELECT exe_id, exe_exo_id, orig_lp_id, orig_lp_item_id, orig_lp_item_view_id FROM track_e_exercises '
-                .'WHERE orig_lp_id = :lp AND c_id = :course AND exe_user_id = :user AND '.$sessionWhere.' FOR UPDATE',
+                .'WHERE orig_lp_id = :lp AND c_id = :course AND exe_user_id = :user AND '.$sessionWhere.RowLock::forUpdate($connection),
                 $exerciseContext,
             );
             $tables['__exercise_links'] = $deleteExerciseAttempts ? [] : $linkedAttempts;
@@ -213,7 +214,7 @@ final readonly class LearningPathTrackingRecycleBin
 
         $connection->transactional(function (Connection $connection) use ($archiveId, $lpId, $course, $session, $courseId, $sessionId, $actorId): void {
             $row = $connection->fetchAssociative(
-                'SELECT * FROM learning_path_tracking_recycle_bin WHERE id = :id AND lp_id = :lp AND course_id = :course FOR UPDATE',
+                'SELECT * FROM learning_path_tracking_recycle_bin WHERE id = :id AND lp_id = :lp AND course_id = :course'.RowLock::forUpdate($connection),
                 ['id' => $archiveId, 'lp' => $lpId, 'course' => $courseId],
             );
             if (false === $row || null !== $row['restored_at']
@@ -322,7 +323,7 @@ final readonly class LearningPathTrackingRecycleBin
                 $this->assertQuizNotLocked($course, $session, $exerciseId);
                 $archiveRow = $connection->fetchAssociative(
                     'SELECT attempt_id, user_id, course_id, session_id, exercise_id, restored_at '
-                    .'FROM exercise_attempt_recycle_bin WHERE id = :id FOR UPDATE',
+                    .'FROM exercise_attempt_recycle_bin WHERE id = :id'.RowLock::forUpdate($connection),
                     ['id' => $exerciseArchiveId],
                 );
                 if (false === $archiveRow || null !== $archiveRow['restored_at']
@@ -354,7 +355,7 @@ final readonly class LearningPathTrackingRecycleBin
         }
 
         return $connection->executeQuery(
-            'SELECT * FROM '.$table.' WHERE '.$column.' IN (:ids) FOR UPDATE',
+            'SELECT * FROM '.$table.' WHERE '.$column.' IN (:ids)'.RowLock::forUpdate($connection),
             ['ids' => $ids],
             ['ids' => ArrayParameterType::INTEGER],
         )->fetchAllAssociative();

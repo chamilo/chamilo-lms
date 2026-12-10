@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Exercise;
 
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -68,7 +69,7 @@ final readonly class ExerciseAttemptRecycleBin
             foreach ($attempts as $attempt) {
                 $attemptId = (int) $attempt->getExeId();
                 $root = $connection->fetchAssociative(
-                    'SELECT exe_id, exe_user_id, c_id, session_id, exe_exo_id FROM track_e_exercises WHERE exe_id = :id FOR UPDATE',
+                    'SELECT exe_id, exe_user_id, c_id, session_id, exe_exo_id FROM track_e_exercises WHERE exe_id = :id'.RowLock::forUpdate($connection),
                     ['id' => $attemptId],
                     ['id' => Types::INTEGER],
                 );
@@ -142,7 +143,7 @@ final readonly class ExerciseAttemptRecycleBin
 
         $connection->transactional(function (Connection $connection) use ($archiveId, $courseId, $sessionId, $exerciseId, $actorId, $columns, $learningPathArchiveId): void {
             $row = $connection->fetchAssociative(
-                'SELECT * FROM exercise_attempt_recycle_bin WHERE id = :id AND course_id = :course AND exercise_id = :exercise FOR UPDATE',
+                'SELECT * FROM exercise_attempt_recycle_bin WHERE id = :id AND course_id = :course AND exercise_id = :exercise'.RowLock::forUpdate($connection),
                 ['id' => $archiveId, 'course' => $courseId, 'exercise' => $exerciseId],
             );
             if (false === $row || (null === $sessionId ? null !== $row['session_id'] : $sessionId !== (int) $row['session_id'])) {

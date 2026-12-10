@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -805,7 +806,7 @@ final class RepairQuizRelationsFromLegacyCommand extends Command
             $lockedIds = array_map(
                 'intval',
                 $this->connection->executeQuery(
-                    'SELECT iid FROM c_quiz WHERE iid IN (:quizIds) FOR UPDATE',
+                    'SELECT iid FROM c_quiz WHERE iid IN (:quizIds)'.RowLock::forUpdate($this->connection),
                     ['quizIds' => $repairQuizIds],
                     ['quizIds' => ArrayParameterType::INTEGER]
                 )->fetchFirstColumn()

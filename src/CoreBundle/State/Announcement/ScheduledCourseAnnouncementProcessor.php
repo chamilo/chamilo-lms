@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\State\Announcement;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Repository\CAnnouncementRepository;
 use DateTimeImmutable;
@@ -83,8 +84,7 @@ final readonly class ScheduledCourseAnnouncementProcessor
                     WHERE a.iid = :announcementId
                     ORDER BY rl.id ASC
                     LIMIT 1
-                    FOR UPDATE
-                    SQL,
+                    SQL.RowLock::forUpdate($connection),
                 [
                     'accessUrlId' => $accessUrlId,
                     'announcementId' => $announcementId,

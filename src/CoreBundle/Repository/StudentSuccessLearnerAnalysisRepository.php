@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Helpers\InsertIfAbsentHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Service\StudentSuccess\LearnerCoachPromptFactory;
 use Chamilo\CoreBundle\Service\StudentSuccess\LearnerQuotaWindow;
 use Chamilo\CoreBundle\Service\StudentSuccess\LearnerSelfServiceSettings;
@@ -87,7 +88,7 @@ final readonly class StudentSuccessLearnerAnalysisRepository
     {
         return $this->db->transactional(function () use ($context, $settings, $prompt, $now): array {
             // Serialize the short check-and-insert transaction across every worker for this URL.
-            if (!$this->db->fetchOne('SELECT id FROM access_url WHERE id = ? FOR UPDATE', [$context['url']])) {
+            if (!$this->db->fetchOne('SELECT id FROM access_url WHERE id = ?'.RowLock::forUpdate($this->db), [$context['url']])) {
                 throw new RuntimeException('Invalid portal context.');
             }
             $quota = $this->quota($context, $settings, $now);

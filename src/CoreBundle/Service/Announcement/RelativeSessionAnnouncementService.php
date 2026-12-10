@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -188,8 +189,7 @@ final readonly class RelativeSessionAnnouncementService
                     JOIN user u ON u.id = sr.user_id AND u.active = 1
                     JOIN access_url_rel_user pu ON pu.user_id = u.id AND pu.access_url_id = r.access_url_id
                     WHERE r.id = :rule AND sr.id = :subscription AND r.access_url_id = :portal
-                    FOR UPDATE
-                    SQL,
+                    SQL.RowLock::forUpdate($connection),
                 ['student' => Session::STUDENT, 'rule' => $ruleId, 'subscription' => $subscriptionId, 'portal' => $portalId],
             );
             $utc = new DateTimeZone('UTC');

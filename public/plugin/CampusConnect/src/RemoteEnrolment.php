@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\PluginBundle\CampusConnect;
 
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Doctrine\DBAL\Connection;
 use RuntimeException;
 
@@ -139,7 +140,7 @@ final class RemoteEnrolment
         // Probe the authorised endpoint before recording a write intent.
         $client->sentMemberships();
         $this->db->transactional(function () use ($assignment, $route, $portal, $id): void {
-            $current = $this->db->fetchAssociative('SELECT * FROM '.AssignmentStore::TABLE.' WHERE access_url_id = ? AND id = ? FOR UPDATE', [$portal, $id]);
+            $current = $this->db->fetchAssociative('SELECT * FROM '.AssignmentStore::TABLE.' WHERE access_url_id = ? AND id = ?'.RowLock::forUpdate($this->db), [$portal, $id]);
             if (false === $current || $current !== $assignment || null !== $this->find($portal, $id)) {
                 throw new RuntimeException('Assignment changed or already has a remote request.');
             }

@@ -16,6 +16,7 @@ use Chamilo\CourseBundle\Entity\CItemProperty;
 use Chamilo\PluginBundle\StudentFollowUp\Entity\CarePost;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\AbstractQuery;
 use Fhaculty\Graph\Graph;
 use Monolog\Handler\BufferHandler;
@@ -3163,6 +3164,10 @@ class ImportCsv
      * Truncates the given tables that still exist (the 1.11 tables of the list that Chamilo 2
      * dropped are skipped instead of failing the whole reset).
      *
+     * MySQL/MariaDB refuse to TRUNCATE a table that a foreign key references, so on those platforms the foreign
+     * key checks are off while the tables are emptied (and back on afterwards, even on failure). The other
+     * platforms keep the plain TRUNCATE statements, as before.
+     *
      * @param string[] $tables
      *
      * @return string[] the tables that were truncated
@@ -3172,14 +3177,25 @@ class ImportCsv
         $connection ??= Database::getManager()->getConnection();
         $schemaManager = $connection->createSchemaManager();
         $platform = $connection->getDatabasePlatform();
+        $isMySql = $platform instanceof AbstractMySQLPlatform;
 
         $truncated = [];
-        foreach (array_unique($tables) as $table) {
-            if (!$schemaManager->tablesExist([$table])) {
-                continue;
+        if ($isMySql) {
+            $connection->executeStatement('SET FOREIGN_KEY_CHECKS=0');
+        }
+
+        try {
+            foreach (array_unique($tables) as $table) {
+                if (!$schemaManager->tablesExist([$table])) {
+                    continue;
+                }
+                $connection->executeStatement($platform->getTruncateTableSQL($connection->quoteIdentifier($table)));
+                $truncated[] = $table;
             }
-            $connection->executeStatement($platform->getTruncateTableSQL($connection->quoteIdentifier($table)));
-            $truncated[] = $table;
+        } finally {
+            if ($isMySql) {
+                $connection->executeStatement('SET FOREIGN_KEY_CHECKS=1');
+            }
         }
 
         return $truncated;

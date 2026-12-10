@@ -186,6 +186,33 @@ final class ImportCsvQueriesTest extends KernelTestCase
         }
     }
 
+    public function testTruncateEmptiesATableThatAForeignKeyReferencesAndRestoresTheChecks(): void
+    {
+        // The reset of --dump empties the parent and the child tables in one list, in any order: the server refuses to
+        // TRUNCATE a referenced table unless the foreign key checks are off.
+        $own = DriverManager::getConnection($this->conn()->getParams());
+        $parent = 'zz_import_csv_parent';
+        $child = 'zz_import_csv_child';
+        $own->executeStatement("DROP TABLE IF EXISTS $child");
+        $own->executeStatement("DROP TABLE IF EXISTS $parent");
+        $own->executeStatement("CREATE TABLE $parent (id INT NOT NULL PRIMARY KEY) ENGINE=InnoDB");
+        $own->executeStatement("CREATE TABLE $child (id INT NOT NULL PRIMARY KEY, parent_id INT NOT NULL, CONSTRAINT zz_import_csv_fk FOREIGN KEY (parent_id) REFERENCES $parent (id)) ENGINE=InnoDB");
+        $own->executeStatement("INSERT INTO $parent (id) VALUES (1)");
+        $own->executeStatement("INSERT INTO $child (id, parent_id) VALUES (1, 1)");
+
+        try {
+            $truncated = $this->call('truncateExistingTables', [$parent, $child], $own);
+
+            $this->assertSame([$parent, $child], $truncated);
+            $this->assertSame(0, (int) $own->fetchOne("SELECT COUNT(*) FROM $parent"));
+            $this->assertSame(0, (int) $own->fetchOne("SELECT COUNT(*) FROM $child"));
+            $this->assertSame(1, (int) $own->fetchOne('SELECT @@FOREIGN_KEY_CHECKS'), 'the checks are back on');
+        } finally {
+            $own->executeStatement("DROP TABLE IF EXISTS $child");
+            $own->executeStatement("DROP TABLE IF EXISTS $parent");
+        }
+    }
+
     private function event(object $course, string $title): CCalendarEvent
     {
         $em = $this->getEntityManager();

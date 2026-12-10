@@ -110,7 +110,7 @@ class teachdoc_hub extends Plugin
         }
 
         if ([] !== $added) {
-            $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables($current, $desired));
         }
 
         return $added;
@@ -151,7 +151,7 @@ class teachdoc_hub extends Plugin
 
         $desired = clone $current;
         $desired->addColumn('result', Types::BOOLEAN, ['default' => false]);
-        $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+        PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables($current, $desired));
 
         return ['created' => false, 'resultAdded' => true];
     }

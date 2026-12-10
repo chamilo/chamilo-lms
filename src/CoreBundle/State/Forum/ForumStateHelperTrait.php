@@ -97,9 +97,8 @@ trait ForumStateHelperTrait
     }
 
     /**
-     * GroupVoter decides group tool privacy by matching the request URI against the /main/ and
-     * /resources/ paths, so no /api/ call ever reaches it and the group forum setting was never
-     * applied. Enforce it here, where every forum endpoint resolves its group.
+     * CidReqListener checks the group forum setting on the gid of the request. Check it again here,
+     * where every forum endpoint resolves its group.
      */
     private function getGroup(EntityManagerInterface $entityManager, CidReqHelper $cidReqHelper, Security $security): ?CGroup
     {

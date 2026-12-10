@@ -3,6 +3,7 @@
 declare(strict_types=1);
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
@@ -56,7 +57,7 @@ class teachdoc_hub extends Plugin
             $table->addColumn('options', Types::TEXT, ['length' => self::LONGTEXT]);
             $table->setPrimaryKey(['id']);
             $this->setTableOptions($table);
-            $schemaManager->createTable($table);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
         }
 
         $this->ensureTokenTable();
@@ -78,7 +79,7 @@ class teachdoc_hub extends Plugin
         $table->addColumn('token', Types::STRING, ['length' => 50, 'notnull' => false]);
         $table->setPrimaryKey(['id']);
         $this->setTableOptions($table);
-        $schemaManager->createTable($table);
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     /**
@@ -138,7 +139,7 @@ class teachdoc_hub extends Plugin
             $table->addColumn('send_xapi', Types::BOOLEAN, ['notnull' => false]);
             $table->setPrimaryKey(['id']);
             $this->setTableOptions($table);
-            $schemaManager->createTable($table);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
 
             return ['created' => true, 'resultAdded' => false];
         }

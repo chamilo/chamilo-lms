@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Installer;
 
+use Doctrine\DBAL\Connection;
 use InvalidArgumentException;
 use PDO;
 use Throwable;
@@ -114,6 +115,40 @@ final class InstallerDatabase
             $extension,
             self::packageHint($type, $phpVersion)
         );
+    }
+
+    /**
+     * PostgreSQL compares text case-sensitively. The identity columns (username, e-mail, course code...) use the
+     * citext extension to behave like MySQL/MariaDB, where "Admin" and "admin" are the same login.
+     */
+    public static function citextRequiredMessage(string $detail = ''): string
+    {
+        return 'The citext extension is required: ask your database administrator to run CREATE EXTENSION citext in the database '
+            .'(it is part of the postgresql-contrib package on some systems).'
+            .('' !== $detail ? ' Server answer: '.$detail : '');
+    }
+
+    /**
+     * Whether the server ships the citext extension (installed or not), on a PostgreSQL connection.
+     */
+    public static function isCitextAvailable(Connection $connection): bool
+    {
+        return false !== $connection->fetchOne("SELECT 1 FROM pg_available_extensions WHERE name = 'citext'");
+    }
+
+    /**
+     * Creates the citext extension in the database the connection points to (a trusted extension since
+     * PostgreSQL 13: the owner of the database may create it). Returns the message to show, null when it is there.
+     */
+    public static function createCitextExtension(Connection $connection): ?string
+    {
+        try {
+            $connection->executeStatement('CREATE EXTENSION IF NOT EXISTS citext');
+        } catch (Throwable $e) {
+            return self::citextRequiredMessage($e->getMessage());
+        }
+
+        return null;
     }
 
     /**

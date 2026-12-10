@@ -890,7 +890,19 @@ if (isset($_POST['step2'])) {
             } catch (\Throwable $e) {
                 error_log('Database cleanup check failed (continuing): ' . $e->getMessage());
             }
+        }
 
+        // PostgreSQL: the identity columns (username, e-mail, codes) are case-insensitive thanks to the citext
+        // extension. It is created after the cleanup above, which may have recreated the public schema.
+        if (empty($result) && $platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform) {
+            $citextError = InstallerDatabase::createCitextExtension($conn);
+            if (null !== $citextError) {
+                error_log('ERROR: '.$citextError);
+                $result = 1;
+            }
+        }
+
+        if (empty($result)) {
             // Create .env file
             $envFile = api_get_path(SYMFONY_SYS_PATH) . '.env';
             $distFile = api_get_path(SYMFONY_SYS_PATH) . '.env.dist';

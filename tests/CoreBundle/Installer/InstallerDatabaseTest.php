@@ -7,11 +7,13 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Installer;
 
 use Chamilo\CoreBundle\Installer\InstallerDatabase;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Tools\DsnParser;
 use InvalidArgumentException;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * The installer lets the administrator pick MySQL/MariaDB (default), SQLite or PostgreSQL (both beta).
@@ -372,5 +374,43 @@ final class InstallerDatabaseTest extends TestCase
             return;
         }
         unlink($path);
+    }
+
+    public function testCitextMessageTellsTheAdministratorWhatToRun(): void
+    {
+        $message = InstallerDatabase::citextRequiredMessage('permission denied');
+
+        $this->assertStringContainsString('CREATE EXTENSION citext', $message);
+        $this->assertStringContainsString('permission denied', $message);
+        $this->assertStringNotContainsString('Server answer', InstallerDatabase::citextRequiredMessage());
+    }
+
+    public function testCreatingCitextReportsTheServerRefusal(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->expects($this->once())->method('executeStatement')
+            ->with('CREATE EXTENSION IF NOT EXISTS citext')
+            ->willThrowException(new RuntimeException('permission denied to create extension'))
+        ;
+
+        $message = InstallerDatabase::createCitextExtension($connection);
+
+        $this->assertStringContainsString('CREATE EXTENSION citext', (string) $message);
+        $this->assertStringContainsString('permission denied to create extension', (string) $message);
+
+        $ok = $this->createStub(Connection::class);
+        $ok->method('executeStatement')->willReturn(0);
+        $this->assertNull(InstallerDatabase::createCitextExtension($ok));
+    }
+
+    public function testCitextAvailabilityIsReadFromTheServerCatalogue(): void
+    {
+        $without = $this->createStub(Connection::class);
+        $without->method('fetchOne')->willReturn(false);
+        $with = $this->createStub(Connection::class);
+        $with->method('fetchOne')->willReturn(1);
+
+        $this->assertFalse(InstallerDatabase::isCitextAvailable($without));
+        $this->assertTrue(InstallerDatabase::isCitextAvailable($with));
     }
 }

@@ -1220,6 +1220,10 @@ function display_database_settings_form(
             $schemaManager = $manager->getConnection()->createSchemaManager();
             $databases = $schemaManager->listDatabases();
             $databaseExists = in_array($dbNameForm, $databases);
+
+            if (InstallerDatabase::POSTGRESQL === $dbDriverForm && !InstallerDatabase::isCitextAvailable($manager->getConnection())) {
+                throw new Exception(InstallerDatabase::citextRequiredMessage());
+            }
         }
     } catch (Exception $e) {
         $databaseConnectionError = $e->getMessage();

@@ -136,7 +136,7 @@ final readonly class UpdatePreflightChecker
         array &$warnings
     ): void {
         $diskPath = $this->findExistingDiskPath($updateDirectory, $projectDir);
-        $freeSpace = \function_exists('disk_free_space') ? @disk_free_space(Container::getCacheDir()) : false;
+        $freeSpace = \function_exists('disk_free_space') ? disk_free_space($diskPath) : false;
 
         if (false === $freeSpace) {
             $message = $this->translator->trans('Unable to determine free disk space for update preflight.');

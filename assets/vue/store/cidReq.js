@@ -27,9 +27,16 @@ export const useCidReqStore = defineStore("cidReq", () => {
   const courseSettingsStore = useCourseSettings()
   const securityStore = useSecurityStore()
 
+  /**
+   * Returns the current user's id and personal roles. The contextual ROLE_CURRENT_COURSE_* roles are left out:
+   * the router publishes them only after the course has loaded, so they would never match the identity recorded then.
+   * @returns {{id: number, roles: string[]}|null}
+   */
   function getCurrentUserIdentity() {
     const user = securityStore.user
-    return user?.id && Array.isArray(user.roles) ? { id: user.id, roles: [...user.roles] } : null
+    return user?.id && Array.isArray(user.roles)
+      ? { id: user.id, roles: user.roles.filter((role) => !role.startsWith("ROLE_CURRENT_COURSE_")) }
+      : null
   }
 
   const resetCid = () => {
@@ -62,7 +69,7 @@ export const useCidReqStore = defineStore("cidReq", () => {
       const [loadedCourse] = await Promise.all([coursePromise, courseSettingsPromise])
       course.value = loadedCourse
       loadedCourseContextKey = courseContextKey(cId, sid)
-      if (sameUserRoles(loadingUser, securityStore.user)) {
+      if (sameUserRoles(loadingUser, getCurrentUserIdentity())) {
         loadedCourseUser = loadingUser
       }
     } catch (error) {
@@ -85,7 +92,7 @@ export const useCidReqStore = defineStore("cidReq", () => {
     const loadingUser = getCurrentUserIdentity()
     try {
       session.value = await sessionService.find(sessionIri, useBasic)
-      if (sameUserRoles(loadingUser, securityStore.user)) {
+      if (sameUserRoles(loadingUser, getCurrentUserIdentity())) {
         loadedSessionUser = loadingUser
       }
     } catch (error) {
@@ -115,13 +122,13 @@ export const useCidReqStore = defineStore("cidReq", () => {
     if (
       !isCourseLoaded.value ||
       loadedCourseContextKey !== key ||
-      !sameUserRoles(loadedCourseUser, securityStore.user) ||
+      !sameUserRoles(loadedCourseUser, getCurrentUserIdentity()) ||
       Number(course.value?.id) !== Number(cid) ||
       course.value?.["@id"] !== `/api/courses/${cid}` ||
       (sid > 0 && (
         Number(session.value?.id) !== Number(sid) ||
         session.value?.["@id"] !== `/api/sessions/${sid}` ||
-        !sameUserRoles(loadedSessionUser, securityStore.user)
+        !sameUserRoles(loadedSessionUser, getCurrentUserIdentity())
       )) ||
       !courseSettings
     ) {

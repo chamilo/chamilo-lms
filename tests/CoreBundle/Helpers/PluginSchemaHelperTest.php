@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\Comparator;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\BooleanType;
@@ -74,6 +75,24 @@ final class PluginSchemaHelperTest extends TestCase
         $this->assertSame(['idx_plugin_b_idx_user'], $this->indexNames($schemaManager->introspectTable('plugin_b')));
         $connection->executeStatement('INSERT INTO plugin_a (user_id) VALUES (3)');
         $this->assertSame(['0', '1'], array_map('strval', array_values($connection->fetchAssociative('SELECT active, shared FROM plugin_a'))));
+    }
+
+    public function testAColumnAddedLaterGetsTheZeroOneBooleanDefaultOnPostgreSql(): void
+    {
+        Type::overrideType(Types::BOOLEAN, PostgreSqlBooleanType::class);
+        $platform = $this->connection('pdo_pgsql')->getDatabasePlatform();
+        $current = $this->table('plugin_a');
+        $wanted = $this->table('plugin_a');
+        $wanted->addColumn('recent_save', Types::BOOLEAN, ['default' => false]);
+        $wanted->getColumn('shared')->setDefault(false);
+        $diff = (new Comparator($platform))->compareTables($current, $wanted);
+
+        PluginSchemaHelper::adaptDiff($diff);
+
+        $ddl = implode(";\n", $platform->getAlterTableSQL($diff));
+        // Written as false, the default was written as nothing at all ("ADD recent_save SMALLINT DEFAULT  NOT NULL").
+        $this->assertStringContainsString('ADD recent_save SMALLINT DEFAULT 0 NOT NULL', $ddl);
+        $this->assertStringContainsString('shared SET DEFAULT 0', $ddl);
     }
 
     public function testTheSessionTableOfTheSessionHandlerIsNeverCreatedNorDropped(): void

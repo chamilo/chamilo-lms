@@ -7,9 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Doctrine\Schema\PortableSchemaListener;
+use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Schema\TableDiff;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -73,6 +76,26 @@ final class PluginSchemaHelper
     }
 
     /**
+     * Applies the changes of a table (columns added or redefined, found by comparing the table with the one wanted) after
+     * giving the boolean columns the default PostgreSQL needs (0/1: a default written as false was written as nothing).
+     */
+    public static function alterTable(Connection $connection, TableDiff $diff): void
+    {
+        self::adaptDiff($diff);
+        $connection->createSchemaManager()->alterTable($diff);
+    }
+
+    public static function adaptDiff(TableDiff $diff): void
+    {
+        foreach ($diff->getAddedColumns() as $column) {
+            self::writeBooleanDefaultAsNumber($column);
+        }
+        foreach ($diff->getModifiedColumns() as $columnDiff) {
+            self::writeBooleanDefaultAsNumber($columnDiff->column);
+        }
+    }
+
+    /**
      * The statements that create the tables of a hand-written schema, for the platform of the connection.
      *
      * @return string[]
@@ -96,6 +119,15 @@ final class PluginSchemaHelper
             $statements,
             static fn (string $statement): bool => !str_contains($statement, self::SESSION_TABLE)
         ));
+    }
+
+    private static function writeBooleanDefaultAsNumber(Column $column): void
+    {
+        $default = $column->getDefault();
+        if (!$column->getType() instanceof PostgreSqlBooleanType || null === $default || \is_int($default)) {
+            return;
+        }
+        $column->setDefault(\in_array($default, [true, 'true', '1', 1], true) ? 1 : 0);
     }
 
     /**

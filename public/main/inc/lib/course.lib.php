@@ -38,6 +38,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use ChamiloSession as Session;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Doctrine\ORM\QueryBuilder as OrmQueryBuilder;
 
@@ -3406,16 +3407,17 @@ class CourseManager
                 $specialCourseIds = array_map('intval', self::get_special_course_list());
 
                 if (!empty($specialCourseIds)) {
+                    // One row per course: grouped by every selected column (PostgreSQL), sorted by the smallest sort value.
                     $specialQuery = $connection->createQueryBuilder()
-                        ->select('DISTINCT course.code', 'course.id AS real_id', 'course.title')
+                        ->select('course.code', 'course.id AS real_id', 'course.title')
                         ->from($tbl_course_user, 'course_rel_user')
                         ->leftJoin('course_rel_user', $tbl_course, 'course', 'course.id = course_rel_user.c_id')
                         ->innerJoin('course', $tableCourseUrl, 'url', 'course.id = url.c_id')
                         ->where('url.access_url_id = :urlId')
                         ->andWhere('course.id IN (:specialIds)')
-                        ->groupBy('course.code')
+                        ->groupBy('course.code', 'course.id', 'course.title')
                         ->orderBy('course.title')
-                        ->addOrderBy('course_rel_user.sort', 'ASC')
+                        ->addOrderBy('MIN(course_rel_user.sort)', 'ASC')
                         ->setParameter('urlId', (int) $urlId)
                         ->setParameter('specialIds', $specialCourseIds, ArrayParameterType::INTEGER);
                     $applyLanguageFilter($specialQuery);
@@ -4123,7 +4125,12 @@ class CourseManager
             }
             $tableSessionRelCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
             $tableSessionRelCourseRelUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-            $qb->orderBy('position');
+            if (Database::getManager()->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+                $qb->orderBy('position');
+            } elseif (!$getCount) {
+                // SELECT DISTINCT only sorts on selected columns (PostgreSQL), and a count has nothing to sort.
+                $qb->addSelect('src.position AS position')->orderBy('position');
+            }
             $sessionUserJoinType = 'innerJoin';
             $sessionUserJoinCondition = 'src.session_id = srcru.session_id AND srcru.c_id = src.c_id';
             if (COURSEMANAGER == $status) {
@@ -4229,7 +4236,7 @@ class CourseManager
             ->select('id', 'code', 'subscribe AS subscr', 'unsubscribe AS unsubscr')
             ->from($table)
             ->where('id IN (:specialIds)')
-            ->groupBy('code')
+            ->groupBy('id', 'code')
             ->setParameter('specialIds', array_map('intval', $specialCourseList), ArrayParameterType::INTEGER);
 
         // Filter by language
@@ -5188,6 +5195,7 @@ class CourseManager
             ->andWhere('visibility <> :closed')
             ->andWhere('visibility <> :hidden')
             ->groupBy('a.c_id')
+            ->addGroupBy('visibility')
             ->orderBy('COUNT(course_access_id)', 'DESC')
             ->setMaxResults($limit)
             ->setParameter('urlId', (int) $urlId)

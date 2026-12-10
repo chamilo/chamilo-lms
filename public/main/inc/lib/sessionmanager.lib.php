@@ -5216,11 +5216,14 @@ class SessionManager
             );
         }
 
-        $qb->orderBy('su.relation_type');
-        if (api_sort_by_first_name()) {
-            $qb->addOrderBy('u.firstname')->addOrderBy('u.lastname');
-        } else {
-            $qb->addOrderBy('u.lastname')->addOrderBy('u.firstname');
+        if (!$getCount) {
+            // A count has no row to sort (and PostgreSQL refuses to sort an aggregate by a plain column).
+            $qb->orderBy('su.relation_type');
+            if (api_sort_by_first_name()) {
+                $qb->addOrderBy('u.firstname')->addOrderBy('u.lastname');
+            } else {
+                $qb->addOrderBy('u.lastname')->addOrderBy('u.firstname');
+            }
         }
 
         if ($getCount) {
@@ -8994,7 +8997,7 @@ class SessionManager
         }
 
         $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
-            ->select('COUNT(u.id) AS count', 'u.id', 'scu.status AS status_in_session', 'u.status AS user_status')
+            ->select('COUNT(u.id) AS count', 'u.id', 'MIN(scu.status) AS status_in_session', 'u.status AS user_status')
             ->from('session_rel_course_rel_user', 'scu')
             ->innerJoin('scu', 'user', 'u', 'scu.user_id = u.id')
             ->where('scu.session_id = :sessionId')

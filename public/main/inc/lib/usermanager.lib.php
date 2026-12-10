@@ -4396,10 +4396,13 @@ class UserManager
             ->andWhere('u.active = 1')
             ->andWhere('u.status <> 6')
             ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
-            ->orderBy('u.username', 'ASC')
             ->setFirstResult($from)
             ->setMaxResults($number_of_items)
         ;
+        if (!$getCount) {
+            // A count has no row to sort (and PostgreSQL refuses to sort an aggregate by a plain column).
+            $qb->orderBy('u.username', 'ASC');
+        }
 
         $rows = $qb->executeQuery()->fetchAllAssociative();
         $return = [];

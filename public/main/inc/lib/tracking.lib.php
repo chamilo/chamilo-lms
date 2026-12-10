@@ -2594,8 +2594,7 @@ class Tracking
                     )
                     ->andWhere("status IN ('', 'completed')")
                     ->andWhere('c_id = :courseId')
-                    ->setParameter('courseId', (int) $course_info['real_id'])
-                    ->orderBy('exe_date', 'DESC');
+                    ->setParameter('courseId', (int) $course_info['real_id']);
                 if (is_array($student_id)) {
                     $qbScore->andWhere('exe_user_id IN (:studentIds)')
                         ->setParameter('studentIds', $student_id, ArrayParameterType::INTEGER);
@@ -4098,10 +4097,10 @@ class Tracking
             ->innerJoin(
                 'session',
                 $tblSessionRelUser,
-                'session_user',
-                'session.id = session_user.session_id'
-                .' AND session_user.user_id = :coachId'
-                .' AND session_user.relation_type = :generalCoach'
+                'session_general_coach',
+                'session.id = session_general_coach.session_id'
+                .' AND session_general_coach.user_id = :coachId'
+                .' AND session_general_coach.relation_type = :generalCoach'
             )
             ->innerJoin('session_course', $tbl_course, 'course', 'course.id = session_course.c_id')
             ->setParameter('coachId', $coach_id)
@@ -4897,7 +4896,7 @@ class Tracking
         $session_id = intval($session_id);
         $qb = self::dbalQueryBuilder()
             ->select(
-                't.resource_link_id AS lid',
+                'MIN(t.resource_link_id) AS lid',
                 'n.path AS npath',
                 'n.title AS ntitle',
                 'n.uuid AS uuid',
@@ -4913,7 +4912,7 @@ class Tracking
             $qb->andWhere('l.session_id = :sessionId')
                 ->setParameter('sessionId', $session_id);
         }
-        $qb->groupBy('nid')->orderBy('count_down', 'DESC');
+        $qb->groupBy('n.id')->orderBy('count_down', 'DESC');
         // A limit of 0 (the default) means "without limit".
         if ((int) $limit > 0) {
             $qb->setMaxResults((int) $limit);

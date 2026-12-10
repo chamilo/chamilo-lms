@@ -920,6 +920,19 @@ final class LearnpathRemainderCharacterizationTest extends KernelTestCase
         $this->assertSame('', $rl($unknown), 'unknown item types have no link');
     }
 
+    public function testReadoutTextLinkNamesItsItem(): void
+    {
+        $lpId = $this->newLpRow('l2_rl_readout');
+        $item = $this->addItem($lpId, 'l2_readout', 'readout_text', 1, null, 57);
+
+        // readout_text.php asks ResourceNodeVoter for VIEW, which only lets a learner read a document hidden
+        // in its tool when the request names the item holding it: without it the page denies the item.
+        $this->assertStringContainsString(
+            "lp/readout_text.php?&id=57&lp_id=$lpId&lp_item_id=$item&",
+            learnpath::rl_get_resource_link_for_learnpath(self::COURSE_ID, $lpId, $item, 0)
+        );
+    }
+
     public function testResourceLinkOfAnItemOfAnotherPathFails(): void
     {
         $mine = $this->newLpRow('l2_rl_mine');

@@ -291,9 +291,11 @@ class CidReqListener
                     throw new NotFoundHttpException($this->translator->trans('Group not found'));
                 }
 
-                $group->setParent($course);
-
-                if (false === $checker->isGranted(GroupVoter::VIEW, $group)) {
+                // A gid only has a meaning for a group of that course. GroupVoter checks the
+                // user's role in the group's own course, not in the requested one.
+                if (!$group->isDirectChildOfCourse($course)
+                    || false === $checker->isGranted(GroupVoter::VIEW, $group)
+                ) {
                     $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this group"));
 
                     return;

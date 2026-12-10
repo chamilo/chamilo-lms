@@ -28,8 +28,13 @@ $oLP = null;
 $debug = false;
 $current_course_tool = TOOL_LEARNPATH;
 $lpItemId = (int) ($_REQUEST['id'] ?? $_REQUEST['lp_item_id'] ?? $_REQUEST['item_id'] ?? 0);
-// The included pages read lp_id from the query string, the body or both: they must name the same learning path.
-if (isset($_GET['lp_id'], $_POST['lp_id']) && (int) $_GET['lp_id'] !== (int) $_POST['lp_id']) {
+// The included pages read lp_id from the query string, the body or $_REQUEST (which can hold a cookie): all of them
+// must name the same learning path.
+$lpIdSources = array_filter(
+    [$_GET['lp_id'] ?? null, $_POST['lp_id'] ?? null, $_REQUEST['lp_id'] ?? null],
+    static fn (mixed $value): bool => null !== $value
+);
+if (count(array_unique(array_map('intval', $lpIdSources))) > 1) {
     api_not_allowed(true);
 }
 $lpId = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : 0;
@@ -190,7 +195,15 @@ if ($lpId) {
                 break;
         }
         Session::write('oLP', $oLP);
+    } else {
+        // Never fall back to the learning path cached in the session for a lp_id that was refused.
+        $lp_found = false;
+        $oLP = null;
     }
+}
+// An item id of the request is only used with the learning path checked above.
+if ($lpItem && (null === $lp || (int) $lpItem->getLp()->getIid() !== (int) $lp->getIid())) {
+    $lpItem = null;
 }
 
 $is_allowed_to_edit = api_is_allowed_to_edit(false, true, false, false);

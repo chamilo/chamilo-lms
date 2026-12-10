@@ -1512,17 +1512,18 @@ final class CourseReportingQueryService
         }
 
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT user AS user_id, COUNT(DISTINCT survey_id) AS completed
-               FROM c_survey_answer
-              WHERE user IN (:userIds)
-                AND survey_id IN (:surveyIds)
-              GROUP BY user',
+            // "user" is a reserved word: qualified by the alias, and the column is a string (the user id of a named survey).
+            'SELECT answer.user AS user_id, COUNT(DISTINCT answer.survey_id) AS completed
+               FROM c_survey_answer answer
+              WHERE answer.user IN (:userIds)
+                AND answer.survey_id IN (:surveyIds)
+              GROUP BY answer.user',
             [
-                'userIds' => $userIds,
+                'userIds' => array_map('strval', $userIds),
                 'surveyIds' => $surveyIds,
             ],
             [
-                'userIds' => ArrayParameterType::INTEGER,
+                'userIds' => ArrayParameterType::STRING,
                 'surveyIds' => ArrayParameterType::INTEGER,
             ]
         );

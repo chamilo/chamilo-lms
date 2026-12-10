@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -1003,16 +1004,26 @@ final class UserMergeHelper
      */
     private function mergeSurveyAnswers(Connection $conn, int $sourceId, int $targetId): void
     {
-        $affected = $conn->executeStatement(
-            'UPDATE c_survey_answer a
+        if ($conn->getDatabasePlatform() instanceof MySQLPlatform) {
+            $sql = 'UPDATE c_survey_answer a
              SET a.user = :targetId
              WHERE a.user = :sourceId
                AND NOT EXISTS (
                    SELECT 1 FROM (SELECT survey_id FROM c_survey_answer WHERE user = :targetId) t
                    WHERE t.survey_id <=> a.survey_id
-               )',
-            ['targetId' => (string) $targetId, 'sourceId' => (string) $sourceId]
-        );
+               )';
+        } else {
+            // No UPDATE alias, no <=>, and "user" is a reserved word: the standard form of the same statement.
+            $user = $conn->quoteIdentifier('user');
+            $sql = 'UPDATE c_survey_answer
+             SET '.$user.' = :targetId
+             WHERE '.$user.' = :sourceId
+               AND NOT EXISTS (
+                   SELECT 1 FROM c_survey_answer t
+                   WHERE t.'.$user.' = :targetId AND t.survey_id IS NOT DISTINCT FROM c_survey_answer.survey_id
+               )';
+        }
+        $affected = $conn->executeStatement($sql, ['targetId' => (string) $targetId, 'sourceId' => (string) $sourceId]);
         $this->log(LogLevel::ERROR, 'Merged c_survey_answer.user.', ['affected' => $affected]);
     }
 

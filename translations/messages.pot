@@ -44820,3 +44820,15 @@ msgstr ""
 
 msgid "%s conferences"
 msgstr ""
+
+msgid "Temporary password"
+msgstr ""
+
+msgid "Temporary password valid until %s"
+msgstr ""
+
+msgid "The temporary password could not be generated."
+msgstr ""
+
+msgid "Logins with a temporary password"
+msgstr ""

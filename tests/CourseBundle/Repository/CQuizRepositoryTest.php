@@ -224,4 +224,88 @@ class CQuizRepositoryTest extends AbstractApiTest
         $this->assertCount(1, $result);
         $this->assertSame($exercise->getIid(), $result[0]->getIid());
     }
+
+    /**
+     * Changing the visibility of a test from another course must not attach it to that course:
+     * every course check (findInCourseContext() and the legacy ones) would then accept it there.
+     */
+    public function testVisibilityChangeDoesNotAttachTheQuizToAnotherCourse(): void
+    {
+        $repo = self::getContainer()->get(CQuizRepository::class);
+
+        $ownCourse = $this->createCourse('own course');
+        $otherCourse = $this->createCourse('other course');
+        $teacher = $this->createUser('teacher');
+
+        $exercise = (new CQuiz())
+            ->setTitle('exercise of another course')
+            ->setParent($ownCourse)
+            ->setCreator($teacher)
+            ->addCourseLink($ownCourse)
+        ;
+        $repo->create($exercise);
+
+        $repo->setVisibilityPublished($exercise, $otherCourse);
+        $repo->setVisibilityDraft($exercise, $otherCourse);
+
+        $this->assertNull($exercise->getFirstResourceLinkFromCourseSession($otherCourse));
+        $this->assertCount(1, $exercise->getResourceNode()->getResourceLinks());
+        $this->assertNull($repo->findInCourseContext((int) $exercise->getIid(), $otherCourse, null));
+        $this->assertNotNull($repo->findInCourseContext((int) $exercise->getIid(), $ownCourse, null));
+    }
+
+    /**
+     * Inside a session, a visibility change of a base course test still adds its session link.
+     */
+    public function testVisibilityChangeInSessionAddsTheSessionLinkOfABaseCourseQuiz(): void
+    {
+        $repo = self::getContainer()->get(CQuizRepository::class);
+
+        $course = $this->createCourse('base course');
+        $session = $this->createSession('session');
+        $teacher = $this->createUser('teacher');
+
+        $exercise = (new CQuiz())
+            ->setTitle('base course exercise')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->addCourseLink($course)
+        ;
+        $repo->create($exercise);
+
+        $repo->setVisibilityDraft($exercise, $course, $session);
+
+        $sessionLink = $exercise->getFirstResourceLinkFromCourseSession($course, $session);
+        $this->assertNotNull($sessionLink);
+        $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $sessionLink->getVisibility());
+        $this->assertCount(2, $exercise->getResourceNode()->getResourceLinks());
+    }
+
+    /**
+     * A test of one session is not base content: a visibility change from another session of the
+     * same course must not show it there.
+     */
+    public function testVisibilityChangeInSessionDoesNotAttachTheQuizOfAnotherSession(): void
+    {
+        $repo = self::getContainer()->get(CQuizRepository::class);
+
+        $course = $this->createCourse('shared course');
+        $ownSession = $this->createSession('own session');
+        $otherSession = $this->createSession('other session');
+        $teacher = $this->createUser('teacher');
+
+        $exercise = (new CQuiz())
+            ->setTitle('exercise of another session')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->addCourseLink($course, $otherSession)
+        ;
+        $repo->create($exercise);
+
+        $repo->setVisibilityPublished($exercise, $course, $ownSession);
+
+        $this->assertNull($exercise->getFirstResourceLinkFromCourseSession($course, $ownSession));
+        $this->assertCount(1, $exercise->getResourceNode()->getResourceLinks());
+        $this->assertNull($repo->findInCourseContext((int) $exercise->getIid(), $course, $ownSession));
+    }
 }

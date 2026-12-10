@@ -209,6 +209,7 @@ class PlatformConfigurationController extends AbstractController
                 'course.course_validation',
                 'course.student_view_enabled',
                 'session.allow_edit_tool_visibility_in_session',
+                'session.allow_session_course_copy_for_teachers',
                 'session.limit_session_admin_role',
                 'session.allow_session_admin_read_careers',
                 'session.limit_session_admin_list_users',

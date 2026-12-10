@@ -396,6 +396,20 @@ final class RegistrationControllerTest extends WebTestCase
         $this->assertNull($this->extraValue($this->findUser('hidden_ok'), 'reg_hidden_x'), 'A field hidden from its owner is never stored from the form.');
     }
 
+    public function testSingleCheckboxExtraFieldIsStoredFromTheVueForm(): void
+    {
+        // A checkbox without options is a switch: the Vue form posts "1", not the legacy array. Reading it as an
+        // array threw a 400 on every registration that offered one (a required terms checkbox blocked everyone).
+        $this->openRegistration();
+        $this->createUserExtraField('reg_switch_x', 'Switch X', valueType: ExtraField::FIELD_TYPE_CHECKBOX);
+        $this->setting('registration.required_extra_fields_in_inscription', 'reg_switch_x');
+        $client = $this->anonymousClient();
+
+        $this->submit($client, $this->payload('switch_on', ['extra_reg_switch_x' => '1']));
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('1', $this->extraValue($this->findUser('switch_on'), 'reg_switch_x'));
+    }
+
     public function testConditionsMustBeAcceptedAndAreStored(): void
     {
         $this->openRegistration();

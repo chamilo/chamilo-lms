@@ -242,6 +242,14 @@ class UserExtraFieldFormService
 
             // FIELD_TYPE_TAG's values are submitted as an array too (one entry per chip the user committed):
             // only the array form creates one tag per entry.
+            // A checkbox without options is a single on/off switch: the form posts "1" or "0", and
+            // ExtraFieldValue::saveFieldValues() stores 1 only for the legacy [extra_<var> => 1] shape.
+            if (ExtraField::FIELD_TYPE_CHECKBOX === $valueType && \is_scalar($payload->all()[$key] ?? null)) {
+                $extra[$key] = '1' === (string) $payload->get($key) ? [$key => 1] : [];
+
+                continue;
+            }
+
             if (\in_array($valueType, self::MULTIPLE_VALUE_TYPES, true)) {
                 $values = $payload->all($key);
                 if ([] !== $values) {

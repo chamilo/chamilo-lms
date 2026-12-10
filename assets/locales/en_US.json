@@ -5158,5 +5158,9 @@
     "Minimum score": "Minimum score",
     "Test report": "Test report",
     "Fail": "Fail",
-    "No attempts": "No attempts"
+    "No attempts": "No attempts",
+    "Copy from course in session to another session": "Copy from course in session to another session",
+    "Copy only session items": "Copy only session items",
+    "Copying is finished": "Copying is finished",
+    "Destination session": "Destination session"
 }

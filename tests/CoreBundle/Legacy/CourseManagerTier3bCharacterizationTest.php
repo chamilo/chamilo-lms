@@ -256,7 +256,7 @@ final class CourseManagerTier3bCharacterizationTest extends KernelTestCase
             $db->executeStatement('INSERT INTO track_e_downloads (down_date, resource_link_id) VALUES (NOW(), ?)', [$linkOfCourse]);
             $db->executeStatement('INSERT INTO track_e_links (links_date, c_id, links_link_id, session_id) VALUES (NOW(), ?, 1, 0)', [$c]);
             $db->executeStatement('INSERT INTO track_e_uploads (upload_date, upload_work_id, session_id, c_id) VALUES (NOW(), 1, 0, ?)', [$c]);
-            $db->executeStatement("INSERT INTO ticket_ticket (code, subject, personal_email, total_messages, sys_insert_user_id, sys_insert_datetime, course_id) VALUES (CONCAT('cm3b', ?), 's', 'a@b.c', 0, ?, NOW(), ?)", [$c, $uid, $c]);
+            $db->executeStatement("INSERT INTO ticket_ticket (code, subject, personal_email, total_messages, sys_insert_user_id, sys_insert_datetime, course_id) VALUES (?, 's', 'a@b.c', 0, ?, NOW(), ?)", ['cm3b'.$c, $uid, $c]);
             $db->executeStatement('INSERT INTO usergroup_rel_course (usergroup_id, course_id) VALUES (1, ?)', [$c]);
             $db->executeStatement("INSERT INTO skill_rel_user (user_id, skill_id, acquired_skill_at, validation_status, argumentation, argumentation_author_id, course_id, session_id) VALUES (?, 1, NOW(), 0, 'orig', ?, ?, ?)", [$uid, $uid, $c, $sid]);
         }

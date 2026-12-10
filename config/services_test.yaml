@@ -11,3 +11,7 @@ services:
     # aliases are prefixed with test. For example:
     #
     # test.App\Service\MyService: '@App\Service\MyService'
+
+    # Translates the MySQL-only statements of the raw SQL fixtures when the tests run on PostgreSQL (does nothing on MySQL).
+    Chamilo\Tests\Doctrine\PostgreSqlFixtureCompatMiddleware:
+        autoconfigure: true

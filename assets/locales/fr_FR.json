@@ -2301,7 +2301,7 @@
     "Remove sticky": "Supprimer l'\u00e9pinglage",
     "Make sticky": "\u00c9pingler",
     "Open thread": "Ouvrir le fil",
-    "Close thread": "Fermer le fil",
+    "Close thread": "Verrouiller le fil",
     "Delete thread": "Supprimer le fil",
     "This thread is hidden from learners.": "Ce fil est masqu\u00e9 pour les apprenants.",
     "Revision requested": "R\u00e9vision demand\u00e9e",
@@ -4890,5 +4890,14 @@
     "What I can teach": "Mes comp\u00e9tences professionnelles",
     "What do you want to do?": "Que souhaitez-vous faire\u202f?",
     "You confirm that you really want to subscribe to this platform.": "Vous confirmez que vous souhaitez vraiment vous inscrire \u00e0 cette plateforme.",
-    "Your login can only contain letters, numbers and _.-": "Votre nom d'utilisateur ne peut contenir que les lettres, des chiffres et les signes _ . -"
+    "Your login can only contain letters, numbers and _.-": "Votre nom d'utilisateur ne peut contenir que les lettres, des chiffres et les signes _ . -",
+    "Temporary password": "Mot de passe temporaire",
+    "Course activity statistics": "Statistiques d\u2019activit\u00e9 du cours",
+    "Group reporting": "Suivi par groupe",
+    "Total time spent in the course": "Temps total pass\u00e9 dans le cours",
+    "Learner list": "Liste des apprenants",
+    "Minimum score": "Score minimum",
+    "Test report": "Rapport d'examens",
+    "Fail": "\u00c9chou\u00e9",
+    "No attempts": "Aucune tentative"
 }

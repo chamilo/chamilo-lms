@@ -2992,6 +2992,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Posts required to complete a forum thread',
                     'comment' => 'Show learners a progress bar in each forum thread, which reaches 100% once they have posted this number of messages in it. Posts waiting for moderation are counted. Set to 0 to hide the progress bar.',
                 ],
+                [
+                    'name' => 'share_forums_in_sessions',
+                    'title' => 'Show the base course forum threads in sessions',
+                    'comment' => 'Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course.',
+                ],
             ],
             'gradebook' => [
                 [
@@ -3774,6 +3779,16 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'on_user_creation_automatically_add_access_to_login_only_url',
                     'title' => 'Give new users access to the login-only URL',
                     'comment' => 'When enabled, a user created from the user creation page or from the session admin registration page also gets access to the login-only URL, in addition to the current URL, so they can log in there.',
+                ],
+                [
+                    'name' => 'user_temp_password',
+                    'title' => 'Temporary passwords',
+                    'comment' => 'When enabled, the session admin registration page shows a Temporary password column with a Generate button that creates a temporary password for a learner: an 8-character code made of capital letters and digits that are easy to tell apart. The learner logs in with their username and this code instead of their usual password, which does not change. The code works once and expires after the lifetime set in user_temp_password_limit. Logins made with a code are listed in Administration > Security > Login attempts.',
+                ],
+                [
+                    'name' => 'user_temp_password_limit',
+                    'title' => 'Temporary password lifetime (seconds)',
+                    'comment' => 'The number of seconds a temporary password (see user_temp_password) can be used after it is generated. Leave empty or set to 0 to use the default of 1800 seconds (30 minutes).',
                 ],
             ],
             'work' => [

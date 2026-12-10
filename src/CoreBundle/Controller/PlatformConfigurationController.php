@@ -196,6 +196,7 @@ class PlatformConfigurationController extends AbstractController
                 'editor.enable_uploadimage_editor',
                 'editor.video_context_menu_hidden',
                 'display.accessibility_font_resize',
+                'display.enable_help_link',
                 'registration.allow_terms_conditions',
                 'agenda.allow_personal_agenda',
                 'agenda.personal_calendar_show_sessions_occupation',

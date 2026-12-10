@@ -197,16 +197,16 @@ final class LearnpathRemainderCharacterizationTest extends KernelTestCase
         $this->assertFalse(learnpath::toggleVisibility(999999999, 1), 'unknown lp');
     }
 
-    public function testToggleVisibilityOfAPathNotLinkedToTheCourseAddsALinkToTheCurrentCourse(): void
+    public function testToggleVisibilityOfAPathNotLinkedToTheCourseDoesNotLinkItToTheCurrentCourse(): void
     {
         $lpId = $this->newLpRow('l2_vis_unlinked');
         $node = $this->newNode('l2_vis_unlinked');
         $this->conn()->executeStatement('UPDATE c_lp SET resource_node_id = ? WHERE iid = ?', [$node, $lpId]);
 
-        // PINNED QUIRK: the repository creates the missing link for the current course instead of refusing
-        // (lp_controller guards the call itself with its "lp linked to the current course" check).
+        // A visibility change never attaches a resource to a course it does not belong to.
+        // PINNED QUIRK: toggleVisibility() still reports success, as it ignores the repository result.
         $this->assertTrue(learnpath::toggleVisibility($lpId, 1));
-        $this->assertSame(2, $this->linkVisibility($node));
+        $this->assertNull($this->linkVisibility($node));
     }
 
     public function testToggleCategoryVisibilityChangesTheLinkButAlwaysReturnsFalse(): void

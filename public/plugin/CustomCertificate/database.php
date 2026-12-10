@@ -60,7 +60,7 @@ $certificateTable->addColumn('certificate_default', 'integer', ['unsigned' => tr
 $certificateTable->addIndex(['c_id', 'session_id']);
 $certificateTable->setPrimaryKey(['id']);
 
-$queries = $pluginSchema->toSql($platform);
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
     $connection->executeStatement($query);

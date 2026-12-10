@@ -1,6 +1,7 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Configuration;
@@ -346,7 +347,7 @@ class MigrationMoodlePlugin extends Plugin
             $task->addColumn('name', Types::STRING, ['length' => 255]);
             $task->setPrimaryKey(['id']);
             $this->setTableOptions($task);
-            $schemaManager->createTable($task);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $task);
         }
 
         if (!$schemaManager->tablesExist(['plugin_migrationmoodle_item'])) {
@@ -362,7 +363,7 @@ class MigrationMoodlePlugin extends Plugin
             $item->addIndex(['task_id'], 'IDX_TASK');
             $item->setPrimaryKey(['id']);
             $this->setTableOptions($item);
-            $schemaManager->createTable($item);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $item);
         }
 
         if (!$this->migrationMoodleForeignKeyExists()) {

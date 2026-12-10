@@ -2,6 +2,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CourseBundle\Entity\CDocument;
 
 /**
@@ -37,6 +38,11 @@ $document = $documentRepo->find($id);
 if (null === $document) {
     Display::return_message(get_lang('The file was not found'), 'error');
     exit;
+}
+
+// Same rule as the document file route: link in the current context, visibility, LP item.
+if (!Container::getAuthorizationChecker()->isGranted(ResourceNodeVoter::VIEW, $document->getResourceNode())) {
+    api_not_allowed(true);
 }
 
 $documentText = $documentRepo->getResourceFileContent($document);

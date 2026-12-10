@@ -8954,7 +8954,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     .$row['forum_id'].'&lp=true&'.$extraParams;
             case TOOL_READOUT_TEXT:
                 return api_get_path(WEB_CODE_PATH).
-                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&'.$extraParams;
+                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&lp_item_id='.$id_in_path.'&'.$extraParams;
             case TOOL_DOCUMENT:
             case 'video':
                 $repo = Container::getDocumentRepository();

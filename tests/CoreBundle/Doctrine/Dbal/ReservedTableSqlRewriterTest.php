@@ -55,6 +55,40 @@ final class ReservedTableSqlRewriterTest extends TestCase
         yield 'subquery' => ['SELECT (SELECT COUNT(*) FROM user) AS n', 'SELECT (SELECT COUNT(*) FROM "user") AS n'];
     }
 
+    /**
+     * PostgreSQL folds an unquoted alias to lower case; the legacy code reads rows by the exact key it wrote.
+     */
+    #[DataProvider('camelCaseProvider')]
+    public function testQuotesTheCamelCaseAliasesWherePostgreSqlFoldsThem(string $sql, string $expected): void
+    {
+        self::assertSame($expected, ReservedTableSqlRewriter::rewrite($sql));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function camelCaseProvider(): iterable
+    {
+        yield 'alias and its use' => [
+            'SELECT SUM(vote) AS totalScore FROM t ORDER BY totalScore DESC',
+            'SELECT SUM(vote) AS "totalScore" FROM t ORDER BY "totalScore" DESC',
+        ];
+
+        yield 'qualified alias of a derived table' => ['SELECT d.userId FROM (SELECT 1 AS userId) d', 'SELECT d."userId" FROM (SELECT 1 AS "userId") d'];
+
+        yield 'with the user table' => ['SELECT u.id AS userId FROM user u', 'SELECT u.id AS "userId" FROM "user" u'];
+
+        yield 'a function call is not an alias' => ['SELECT myFunc(1), COALESCE(a, 0) AS total_score FROM t', 'SELECT myFunc(1), COALESCE(a, 0) AS total_score FROM t'];
+
+        yield 'a named parameter is left alone' => ['SELECT 1 AS aliasName FROM t WHERE a = :userId AND b = ?', 'SELECT 1 AS "aliasName" FROM t WHERE a = :userId AND b = ?'];
+
+        yield 'a literal and a comment are left alone' => ["SELECT 'totalScore' /* userId */ -- courseId\n FROM t", "SELECT 'totalScore' /* userId */ -- courseId\n FROM t"];
+
+        yield 'upper case words are keywords, not aliases' => ['SELECT COUNT(*) AS N FROM t GROUP BY Id', 'SELECT COUNT(*) AS N FROM t GROUP BY Id'];
+
+        yield 'already quoted' => ['SELECT 1 AS "userId"', 'SELECT 1 AS "userId"'];
+    }
+
     #[DataProvider('untouchedProvider')]
     public function testLeavesLiteralsCommentsColumnsAndOtherNamesAlone(string $sql): void
     {

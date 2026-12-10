@@ -14,17 +14,28 @@ namespace Chamilo\CoreBundle\Doctrine\Dbal;
  * Only the places where a table can appear are touched: after FROM, JOIN, INTO, UPDATE, TABLE, TRUNCATE,
  * REFERENCES, in a FROM list after a comma, and as a "user." qualifier. Anything inside a string literal,
  * a quoted identifier or a comment is left alone, and so is a "user" column (u.user, SELECT user).
+ *
+ * PostgreSQL also folds an unquoted alias to lower case, while MySQL and SQLite keep it and the legacy code reads
+ * the rows by that exact key ("AS totalScore" then $row['totalScore']). A camelCase word (not a function call, not a
+ * named parameter) is therefore quoted wherever it appears: no column of the schema has an upper case letter, so
+ * only aliases are concerned.
  */
 final class ReservedTableSqlRewriter
 {
     private const TABLE_KEYWORDS = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE', 'TRUNCATE', 'REFERENCES', 'ONLY'];
 
+    // A word that starts in lower case and has an upper case letter later: userId, totalScore (never a keyword).
+    private const CAMEL_CASE_WORD = '/\A[a-z_][a-z0-9_]*[A-Z][A-Za-z0-9_]*\z/';
+
+    private const CAMEL_CASE = '/(?<![A-Za-z0-9_$:])[a-z_][a-z0-9_]*[A-Z]/';
+
     private const CLAUSE_KEYWORDS = ['SELECT', 'FROM', 'WHERE', 'GROUP', 'ORDER', 'HAVING', 'SET', 'ON', 'VALUES', 'LIMIT', 'USING', 'RETURNING', 'UNION'];
 
     public static function rewrite(string $sql): string
     {
-        // Cheap exit: nothing named user in the statement.
-        if (false === stripos($sql, 'user') || 0 === preg_match('/(?<![A-Za-z0-9_$])user(?![A-Za-z0-9_$])/i', $sql)) {
+        // Cheap exit: nothing named user and no camelCase alias in the statement.
+        $hasUser = false !== stripos($sql, 'user') && 1 === preg_match('/(?<![A-Za-z0-9_$])user(?![A-Za-z0-9_$])/i', $sql);
+        if (!$hasUser && 0 === preg_match(self::CAMEL_CASE, $sql)) {
             return $sql;
         }
 
@@ -76,6 +87,15 @@ final class ReservedTableSqlRewriter
                 $word = substr($sql, $start, $i - $start);
                 $upper = strtoupper($word);
 
+                if (1 === preg_match(self::CAMEL_CASE_WORD, $word) && ':' !== ($sql[$start - 1] ?? '') && '(' !== self::nextSignificant($sql, $i)) {
+                    // PostgreSQL folds an unquoted alias to lower case ("AS totalScore" is read back as "totalscore"),
+                    // so the camelCase aliases of the legacy queries are quoted to keep the key they ask for.
+                    $out .= '"'.$word.'"';
+                    $previous = 'QUOTED';
+
+                    continue;
+                }
+
                 if ('USER' === $upper) {
                     $isTable = \in_array($previous, self::TABLE_KEYWORDS, true)
                         || (',' === $previous && 'FROM' === $clause)
@@ -112,6 +132,19 @@ final class ReservedTableSqlRewriter
         }
 
         return $out;
+    }
+
+    /**
+     * The first character after $position that is not white space ('' at the end).
+     */
+    private static function nextSignificant(string $sql, int $position): string
+    {
+        $length = \strlen($sql);
+        while ($position < $length && ctype_space($sql[$position])) {
+            ++$position;
+        }
+
+        return $sql[$position] ?? '';
     }
 
     /**

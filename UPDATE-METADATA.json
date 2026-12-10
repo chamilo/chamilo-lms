@@ -44,6 +44,7 @@
         "public/main/forum/viewforumcategory.php",
         "public/main/glossary/index.php",
         "public/main/gradebook/certificate_report.php",
+        "public/main/group/example.csv",
         "public/main/inc/ajax/agenda.ajax.php",
         "public/main/inc/ajax/dropbox.ajax.php",
         "public/main/inc/ajax/forum.ajax.php",

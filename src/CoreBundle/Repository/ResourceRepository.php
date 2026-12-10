@@ -1166,8 +1166,8 @@ abstract class ResourceRepository extends ServiceEntityRepository
 
             if (!$link) {
                 // A visibility change may add the session link of a base course resource, but never
-                // attach the resource to a course it does not belong to.
-                if (null === $resource->getFirstResourceLinkFromCourseSession($course)) {
+                // attach the resource to a course or a session it does not belong to.
+                if (null === $session || !$this->hasBaseCourseLink($resource, $course)) {
                     return false;
                 }
                 $resource->parentResource = $course;
@@ -1200,6 +1200,20 @@ abstract class ResourceRepository extends ServiceEntityRepository
         $em->flush();
 
         return true;
+    }
+
+    /**
+     * Whether the resource is base content of the course: a live link to the course outside any session.
+     */
+    private function hasBaseCourseLink(AbstractResource $resource, Course $course): bool
+    {
+        foreach ($resource->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ($link->getCourse() === $course && null === $link->getSession() && null === $link->getDeletedAt()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function findByTitleAndParentResourceNode(string $title, int $parentResourceNodeId): ?AbstractResource

@@ -88,6 +88,27 @@ final class CourseGroupToolPrivacyTest extends AbstractApiTest
     }
 
     /**
+     * The assignment pages are not API Platform operations: their group context must still
+     * follow the state of the assignments tool, not the one of another tool of the group.
+     */
+    public function testAPublicToolDoesNotListThePrivateAssignmentsOfTheGroup(): void
+    {
+        $ctx = $this->bootstrapScenario('assignment_list');
+        $ctx['group']->setForumState(CGroup::TOOL_PUBLIC);
+        $this->getEntityManager()->flush();
+        $url = '/assignments/student?'.$this->groupQuery($ctx);
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['outsider']))->request('GET', $url);
+        $this->assertResponseStatusCodeSame(403);
+
+        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['member']))
+            ->request('GET', $url)
+        ;
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString($ctx['assignment']->getTitle(), $response->getContent());
+    }
+
+    /**
      * Without a group in the request, the course context alone must not open a group assignment.
      */
     public function testANonMemberCannotReadAPrivateGroupAssignmentOutsideTheGroup(): void

@@ -46,6 +46,7 @@ final class CourseGroupToolFromRequestHelperTest extends KernelTestCase
     {
         $this->assertSame(CourseGroupTool::FORUM, $this->helper()->getTool(Request::create('/main/forum/viewforum.php')));
         $this->assertSame(CourseGroupTool::WORK, $this->helper()->getTool(Request::create('/resources/assignment/12/')));
+        $this->assertSame(CourseGroupTool::WORK, $this->helper()->getTool(Request::create('/assignments/student')));
     }
 
     public function testTheQueryStringDoesNotChooseTheTool(): void

@@ -29,6 +29,7 @@ final class CourseGroupToolFromRequestHelper
         '/resources/announcement/' => CourseGroupTool::ANNOUNCEMENTS,
         '/main/work/' => CourseGroupTool::WORK,
         '/resources/assignment/' => CourseGroupTool::WORK,
+        '/assignments/' => CourseGroupTool::WORK,
         '/main/wiki/' => CourseGroupTool::WIKI,
         '/resources/wiki/' => CourseGroupTool::WIKI,
         '/main/chat/' => CourseGroupTool::CHAT,

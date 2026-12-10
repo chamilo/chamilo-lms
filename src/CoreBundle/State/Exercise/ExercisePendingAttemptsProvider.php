@@ -435,8 +435,9 @@ SQL;
 
     private function qualificationDateSelectSql(): string
     {
+        // No COALESCE(..., ''): PostgreSQL cannot mix a timestamp with '', and formatDateValue() already turns NULL into ''.
         return <<<'SQL'
-COALESCE((
+(
     SELECT taq.insert_date
     FROM track_e_attempt_qualify taq
     WHERE taq.exe_id = te.exe_id
@@ -444,7 +445,7 @@ COALESCE((
       AND taq.final = 1
     ORDER BY taq.insert_date DESC
     LIMIT 1
-), '')
+)
 SQL;
     }
 

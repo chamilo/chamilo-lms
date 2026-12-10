@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Schema\Table;
@@ -611,7 +612,7 @@ class CourseLegalPlugin extends Plugin
         $table->addColumn('filename', Types::STRING, ['length' => 255, 'notnull' => false]);
         $table->setPrimaryKey(['id']);
         if (!$schemaManager->tablesExist([$table->getName()])) {
-            $schemaManager->createTable($table);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
         }
 
         $table = $this->newTable(Database::get_main_table('session_rel_course_rel_user_legal'));
@@ -626,7 +627,7 @@ class CourseLegalPlugin extends Plugin
         $table->addColumn('mail_agreement_link', Types::STRING, ['length' => 255, 'notnull' => false]);
         $table->setPrimaryKey(['id']);
         if (!$schemaManager->tablesExist([$table->getName()])) {
-            $schemaManager->createTable($table);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
         }
     }
 

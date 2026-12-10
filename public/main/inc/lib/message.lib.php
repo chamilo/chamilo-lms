@@ -1764,8 +1764,6 @@ class MessageManager
     /**
      * @param int $messageId
      * @param int $userId
-     *
-     * @return array
      */
     public static function countLikesAndDislikes($messageId, $userId): array
     {

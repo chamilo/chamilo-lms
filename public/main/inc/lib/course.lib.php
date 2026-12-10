@@ -514,8 +514,6 @@ class CourseManager
     /**
      * @param int $courseId
      * @param int $status
-     *
-     * @return bool
      */
     public static function autoSubscribeToCourse(int $courseId, int $status = STUDENT): bool
     {
@@ -6543,7 +6541,6 @@ class CourseManager
      *
      * @param int $modelId  The gradebook model ID
      * @param int $courseId Course ID
-     * @return void
      * @throws Exception
      */
     public static function createDefaultGradebook(int $modelId, int $courseId): void

@@ -1503,7 +1503,6 @@ class UserGroupModel extends Model
      *
      * @param string $title
      *
-     * @return bool
      * @throws Exception
      */
     public function usergroup_exists(string $title): bool

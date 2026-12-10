@@ -250,7 +250,6 @@ class OnlyofficeAppsettings extends SettingsManager
      * @param mixed  $value
      * @param bool   $createSetting
      *
-     * @return void
      *
      * @throws OptimisticLockException
      * @throws NotSupported

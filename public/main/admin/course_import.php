@@ -17,8 +17,6 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
  * Validates imported data.
  *
  * @param array $courses
- *
- * @return array
  */
 function validate_courses_data(array $courses): array
 {

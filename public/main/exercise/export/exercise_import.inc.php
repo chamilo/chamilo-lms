@@ -25,8 +25,6 @@ use PhpZip\ZipFile;
  *
  * @param ZipFile $zipFile
  * @param string  $entryName
- *
- * @return string
  */
 function getZipEntryContent(ZipFile $zipFile, string $entryName): string
 {
@@ -66,8 +64,6 @@ function getZipEntryContent(ZipFile $zipFile, string $entryName): string
  *
  * @param object     $question
  * @param int|string $saveResult
- *
- * @return int
  */
 function resolveSavedQuestionId(object $question, mixed $saveResult = null): int
 {

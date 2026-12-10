@@ -3605,7 +3605,6 @@ function get_thread_user_post(Course $course, $thread_id, $user_id)
  *
  * @param int $threadId
  *
- * @return string
  *
  * @author Christian Fasanando
  * @author Julio Montoya <gugli100@gmail.com> Adding security
@@ -3628,8 +3627,6 @@ function get_name_thread_by_id(int $threadId): string
  *
  * @param int $user_id
  * @param int $courseId
- *
- * @return string
  */
 function get_all_post_from_user(int $user_id, int $courseId): string
 {

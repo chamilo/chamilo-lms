@@ -783,7 +783,6 @@ abstract class AbstractLink implements GradebookItem
      * @param int $courseId
      * @param int $sessionId
      *
-     * @return array
      * @throws Exception
      */
     public static function getGradebookLinksFromItem(

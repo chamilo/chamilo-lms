@@ -452,8 +452,6 @@ class Database
      * @param bool   $showQuery
      *
      * @throws Exception
-     *
-     * @return bool|int
      */
     public static function update(
         string $tableName,

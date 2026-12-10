@@ -387,8 +387,6 @@ class OnlyofficeSettingsFormBuilder
      *
      * @param array         $values
      * @param FormValidator $form
-     *
-     * @return array
      */
     private static function sanitizeSubmittedValues(array $values, $form): array
     {
@@ -436,8 +434,6 @@ class OnlyofficeSettingsFormBuilder
      * @param Plugin $plugin
      * @param string $key
      * @param string $fallback
-     *
-     * @return string
      */
     private static function t($plugin, string $key, string $fallback): string
     {
@@ -459,8 +455,6 @@ class OnlyofficeSettingsFormBuilder
      * Convert common checkbox-like values to boolean.
      *
      * @param mixed $value
-     *
-     * @return bool
      */
     private static function toBool($value): bool
     {
@@ -485,8 +479,6 @@ class OnlyofficeSettingsFormBuilder
      * Convert a mixed value to string.
      *
      * @param mixed $value
-     *
-     * @return string
      */
     private static function stringifyValue($value): string
     {
@@ -509,8 +501,6 @@ class OnlyofficeSettingsFormBuilder
      * Convert a mixed value to nullable string.
      *
      * @param mixed $value
-     *
-     * @return string|null
      */
     private static function stringifyNullableValue($value): ?string
     {

@@ -956,8 +956,6 @@ EOT;
  * @param array  $targetParsed       Parsed target file (headerRaw, singular, singularRaw, pluralRaw)
  * @param array  $targetTranslations Final msgstr for singular entries [msgid => msgstr]
  * @param array  $keepRawSingular    [msgid => true] for entries whose raw form must be preserved
- *
- * @return string
  */
 function buildTargetPoContent(
     array $baseEntries,

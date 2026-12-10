@@ -278,8 +278,6 @@ class SubLanguageManager
 
     /**
      * @param int $language_id
-     *
-     * @return bool
      */
     public static function check_if_language_is_used(int $language_id): bool
     {

@@ -915,8 +915,6 @@ class Plugin
 
     /**
      * Returns true if the plugin is installed and active for the current access URL.
-     *
-     * @return bool
      */
     public function isEnabled(): bool
     {

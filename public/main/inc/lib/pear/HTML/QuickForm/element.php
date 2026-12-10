@@ -223,9 +223,6 @@ class HTML_QuickForm_element extends HTML_Common
         return null;
     }
 
-    /**
-     * @return string
-     */
     public function getCleanValue(): string
     {
         return $this->cleanValueFromParameter($this->getValue());

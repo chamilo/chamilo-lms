@@ -2852,8 +2852,6 @@ function searchSetting($search)
  * @param FormValidator $form The form where the elements group has to be added
  * @param string $elementName
  * @param array $values Values to browse through
- *
- * @return array
  */
 function formGenerateElementsGroup(FormValidator $form, string $elementName, array $values = []): array
 {

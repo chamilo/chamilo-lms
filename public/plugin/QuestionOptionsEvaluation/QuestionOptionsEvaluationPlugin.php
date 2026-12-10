@@ -199,8 +199,6 @@ class QuestionOptionsEvaluationPlugin extends Plugin
      * Read formula for an Exercise
      *
      * @param int $exerciseId
-     *
-     * @return int
      */
     public function getStoredFormulaForExercise($exerciseId): int
     {

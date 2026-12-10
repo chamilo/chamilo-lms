@@ -235,7 +235,6 @@ class Statistics
      * @param string $startDate
      * @param string $endDate
      *
-     * @return array
      * @throws Exception
      */
     public static function getCoursesWithActivity(string $startDate, string $endDate): array
@@ -323,7 +322,6 @@ class Statistics
      * @param ?int   $courseId
      * @param ?int   $sessionId
      *
-     * @return array
      * @throws Exception
      */
     public static function getActivitiesData(
@@ -765,8 +763,6 @@ class Statistics
      * @param ?bool $completeMissingDays Whether to fill the daily gaps (if any) when getting a list of logins
      *
      * @throws Exception
-     *
-     * @return array
      */
     public static function getRecentLoginStats(?bool $distinct = false, ?int $sessionDuration = 0, ?bool $completeMissingDays = true): array
     {
@@ -1866,7 +1862,6 @@ class Statistics
     /**
      * Return HTML table for the student boss role, for the given user ID
      * @param int $bossId
-     * @return string
      */
     public static function getBossTable(int $bossId): string
     {
@@ -1917,7 +1912,6 @@ class Statistics
      * @param string $startDate
      * @param string $endDate
      *
-     * @return array
      * @throws Exception
      */
     public static function getLoginsByDate(string $startDate, string $endDate): array

@@ -293,7 +293,6 @@ class AddCourse
      *
      * @param Course $course The course object to which the settings will be applied.
      *
-     * @return void
      * @throws Exception
      */
     private static function insertCourseSettings(Course $course): void
@@ -361,8 +360,6 @@ class AddCourse
      * better management and classification of course participants.
      *
      * @param Course $course The course object for which the default group category is created.
-     *
-     * @return void
      */
     private static function createGroupCategory(Course $course): void
     {
@@ -389,7 +386,6 @@ class AddCourse
      * @param int $authorId The ID of the user who will be listed as the author of the inserted content.
      * @param GradebookCategory|null $gradebook
      *
-     * @return void
      * @throws Exception
      */
     private static function insertExampleContent(Course $course, int $authorId, ?GradebookCategory $gradebook): void
@@ -600,8 +596,6 @@ class AddCourse
      *
      * @param Course $course The course entity for which the gradebook structure will be created.
      * @param int $refId  The reference ID of the course activity to link in the gradebook.
-     *
-     * @return void
      */
     private static function createExampleGradebookContent(Course $course, GradebookCategory $parentCategory, int $refId): void
     {
@@ -689,8 +683,6 @@ class AddCourse
      * tools that are not part of the core Chamilo platform.
      *
      * @param int $courseId The ID of the course for which the plugins will be installed.
-     *
-     * @return void
      */
     private static function installCoursePlugins(int $courseId): void
     {
@@ -752,8 +744,6 @@ class AddCourse
      * @param array $params Course details (see code for details).
      *
      * @throws Exception
-     *
-     * @return Course|null
      */
     public static function register_course(array $params): ?Course
     {

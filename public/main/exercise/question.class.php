@@ -1196,9 +1196,6 @@ abstract class Question
         return $newQuestionId;
     }
 
-    /**
-     * @return string
-     */
     public function get_question_type_name(): string
     {
         $labelKey = trim((string) $this->explanationLangVar);
@@ -1229,9 +1226,6 @@ abstract class Question
         return self::$questionTypes[$type];
     }
 
-    /**
-     * @return array
-     */
     public static function getQuestionTypeList(): array
     {
         $list = self::$questionTypes;
@@ -2028,8 +2022,6 @@ abstract class Question
 
     /**
      * @param int $course_id
-     *
-     * @return array
      */
     public static function prepare_course_media_select(int $quizId): array
     {

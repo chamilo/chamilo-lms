@@ -922,7 +922,6 @@ class Display
      * @param ?array  $additional_attributes (for instance, height, width, onclick, ...)
      * @param ?bool   $filterPath            Optional. Whether filter the image path. Default is true
      *
-     * @return string
      *
      * @author Julio Montoya 2010
      */
@@ -998,8 +997,6 @@ class Display
      * @param string $name
      * @param ?string $url
      * @param ?array  $attributes
-     *
-     * @return string
      */
     public static function url(string $name, ?string $url, ?array $attributes = []): string
     {
@@ -1017,8 +1014,6 @@ class Display
      *
      * @param string $content
      * @param ?array  $attributes
-     *
-     * @return string
      */
     public static function div(string $content, ?array $attributes = []): string
     {
@@ -2496,7 +2491,6 @@ HTML;
      * @param int|null $size The icon size
      * @param string|null $additionalClass Additional CSS class to add to the icon
      * @param string|null $title A title for the icon
-     * @return string
      * @throws InvalidArgumentException
      * @throws ReflectionException
      */
@@ -2520,7 +2514,6 @@ HTML;
      * @param int|null $size The icon size
      * @param string|null $additionalClass Additional CSS class to add to the icon
      * @param string|null $title A title for the icon
-     * @return string
      * @throws InvalidArgumentException
      * @throws ReflectionException
      */
@@ -2566,7 +2559,6 @@ HTML;
      * @param int|null                                        $pixelSize
      * @param string|null                                     $title
      * @param array|null                                      $additionalAttributes
-     * @return string
      */
     public static function getMdiIcon(string|ActionIcon|ToolIcon|ObjectIcon|StateIcon $name, string $additionalClass = null, string $style = null, int $pixelSize = null, string $title = null, array $additionalAttributes = null): string
     {
@@ -2767,8 +2759,6 @@ HTML;
      * @param string|DateTime $dateTime in UTC or a DateTime in UTC
      *
      * @throws Exception
-     *
-     * @return string
      */
     public static function dateToStringAgoAndLongDate(string|DateTime $dateTime): string
     {

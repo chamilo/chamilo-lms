@@ -39,7 +39,6 @@ class Event
      * Record information for login event when a user identifies himself with username & password
      * @param int $userId
      *
-     * @return bool
      *
      * @throws Exception
      * @author Julio Montoya
@@ -92,8 +91,6 @@ class Event
     /**
      * Check if we need to log a session access (based on visibility and extra field 'disable_log_after_session_ends')
      * @param int $sessionId
-     *
-     * @return bool
      */
     public static function isSessionLogNeedToBeSave(int $sessionId): bool
     {
@@ -118,7 +115,6 @@ class Event
      * Record information for access event for tools
      * @param string $tool name of the tool
      *
-     * @return bool
      * @throws \Doctrine\DBAL\Exception
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
@@ -252,7 +248,6 @@ class Event
      *
      * @param string $documentUrl
      *
-     * @return int
      *
      * @throws NotSupported
      * @author Evie Embrechts
@@ -277,7 +272,6 @@ class Event
      * Used in the works tool to record information when a user uploads 1 work.
      * @param int $documentId of document (id in mainDb.document table)
      *
-     * @return int
      * @throws Exception
      * @author Sebastien Piraux <piraux_seb@hotmail.com>
      */
@@ -309,7 +303,6 @@ class Event
      *
      * @param int $linkId (id in c_link table)
      *
-     * @return int
      *
      * @throws Exception
      * @author Sebastien Piraux <piraux_seb@hotmail.com>
@@ -354,7 +347,6 @@ class Event
      * @param ?array  $remindList
      * @param ?string   $endDate
      *
-     * @return bool
      *
      * @throws Exception
      * @author Sebastien Piraux <piraux_seb@hotmail.com>
@@ -769,7 +761,6 @@ class Event
      * @param ?int    $course_id Course ID (defaults to null)
      * @param ?int    $sessionId Session ID
      *
-     * @return bool
      * @assert ('','','') === false
      * @throws ORMException
      * @throws Exception
@@ -860,7 +851,6 @@ class Event
      *
      * @param int $exeId
      *
-     * @return string
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -883,7 +873,6 @@ class Event
      *
      * @param int $exeId
      *
-     * @return int
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -915,7 +904,6 @@ class Event
      * @param int $lp_item_id
      * @param int $lp_item_view_id
      *
-     * @return int
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -1012,7 +1000,6 @@ class Event
      * @param ?bool $disconnectExerciseResultsFromLp (Replace orig_lp_* variables by 0, the "not from a learning
      *                                               path" value: the columns are NOT NULL)
      *
-     * @return bool
      * @throws Exception
      * @throws \Doctrine\DBAL\Exception
      * @throws ORMException
@@ -1581,7 +1568,6 @@ class Event
      * @param ?int  $session_id
      * @param ?bool $skipLpResults
      *
-     * @return array
      * @throws Exception
      * @throws \Doctrine\DBAL\Exception
      */
@@ -1638,7 +1624,6 @@ class Event
      * @param int $courseId
      * @param ?int $session_id
      *
-     * @return array
      * @throws Exception
      * @throws \Doctrine\DBAL\Exception
      */
@@ -1677,7 +1662,6 @@ class Event
      *
      * @param int $lp_id
      *
-     * @return array
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -1786,7 +1770,6 @@ class Event
      * Get a question attempt from track_e_attempt based on en exe_id and question_id
      * @param int $exeId
      * @param int $questionId
-     * @return array
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -1896,7 +1879,6 @@ class Event
      * @param int $user_id ID of the user
      * @param int $sessionId ID of the session (if any)
      *
-     * @return bool
      * @throws Exception
      */
     public static function eventCourseLogin(int $courseId, int $user_id, int $sessionId): bool
@@ -1943,7 +1925,6 @@ class Event
      * @param int $sessionId
      * @param ?int $minutes
      *
-     * @return bool
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -2010,7 +1991,6 @@ class Event
      * @param array $logoutInfo Information stored by local.inc.php
      *                          before new context ['uid'=> x, 'cid'=>y, 'sid'=>z]
      *
-     * @return bool
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -2342,7 +2322,6 @@ class Event
      *
      * @param array $logInfo Information stored by local.inc.php
      *
-     * @return bool
      * @throws \Doctrine\DBAL\Exception
      */
     public static function registerLog(array $logInfo): bool
@@ -2398,7 +2377,6 @@ class Event
      * Get the remaining time to answer a question when there is question-based timing in place ('time' field exists for question items)
      * @param int $exeId
      * @param int $questionId
-     * @return int
      * @throws \Doctrine\DBAL\Exception
      */
     public static function getAttemptQuestionDuration(int $exeId, int $questionId): int
@@ -2431,7 +2409,6 @@ class Event
      * Wrapper to addEvent with event LOG_SUBSCRIBE_USER_TO_COURSE
      * @param User         $subscribedUser
      * @param CourseEntity $course
-     * @return void
      * @throws ORMException
      */
     public static function logSubscribedUserInCourse(
@@ -2466,7 +2443,6 @@ class Event
      * @param User          $userSubscribed
      * @param CourseEntity  $course
      * @param SessionEntity $session
-     * @return void
      * @throws ORMException
      */
     public static function logUserSubscribedInCourseSession(

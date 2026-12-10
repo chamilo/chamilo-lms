@@ -1772,8 +1772,6 @@ class Bbb
     /**
      * @param array $meeting
      * @param array $record
-     *
-     * @return string
      */
     public function addToCalendarUrl($meeting, $record = []): string
     {
@@ -1788,8 +1786,6 @@ class Bbb
     /**
      * @param int    $meetingId
      * @param string $videoUrl
-     *
-     * @return bool|int
      */
     public function updateMeetingVideoUrl(int $meetingId, string $videoUrl): void
     {
@@ -2499,8 +2495,6 @@ class Bbb
 
     /**
      * @param int $meetingId
-     *
-     * @return array
      */
     public function findConnectedMeetingParticipants(int $meetingId): array
     {
@@ -2548,8 +2542,6 @@ class Bbb
      * Check if the meeting has a capture.m4v video file. If exists then the has_video_m4v field is updated
      *
      * @param int $meetingId
-     *
-     * @return bool
      */
     public function checkDirectMeetingVideoUrl(int $meetingId): bool
     {

@@ -1551,8 +1551,6 @@ class SurveyManager
      * @param int $course_id
      * @param int $session_id
      * @param int $group_id
-     *
-     * @return string
      */
     public static function generate_survey_hash(int $survey_id, int $course_id, int $session_id, int $group_id): string
     {

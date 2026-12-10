@@ -379,8 +379,6 @@ class Course
 
     /**
      * Unserialize the course with the best serializer available.
-     *
-     * @return Course
      */
     public static function unserialize($course): Course
     {

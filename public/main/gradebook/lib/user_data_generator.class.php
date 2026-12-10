@@ -390,8 +390,6 @@ class UserDataGenerator
 
     /**
      * @param string $courseCode
-     *
-     * @return string
      */
     private function get_course_name_from_code_cached(string $courseCode): string
     {

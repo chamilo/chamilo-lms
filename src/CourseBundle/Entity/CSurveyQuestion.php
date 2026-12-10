@@ -204,8 +204,6 @@ class CSurveyQuestion
 
     /**
      * Set surveyGroupPri.
-     *
-     * @return CSurveyQuestion
      */
     public function setSurveyGroupPri(int $surveyGroupPri): static
     {
@@ -224,8 +222,6 @@ class CSurveyQuestion
 
     /**
      * Set surveyGroupSec1.
-     *
-     * @return CSurveyQuestion
      */
     public function setSurveyGroupSec1(int $surveyGroupSec1): static
     {
@@ -244,8 +240,6 @@ class CSurveyQuestion
 
     /**
      * Set surveyGroupSec2.
-     *
-     * @return CSurveyQuestion
      */
     public function setSurveyGroupSec2(int $surveyGroupSec2): static
     {

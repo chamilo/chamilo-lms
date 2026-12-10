@@ -82,7 +82,6 @@ function isAlreadyInstalledSystem()
  *                              If not, mention it's present but not enabled. For example, for opcache, this should be
  *                              'opcache.enable'
  *
- * @return array
  *
  * @author  Christophe Gesch??
  * @author  Patrick Cool <patrick.cool@UGent.be>, Ghent University
@@ -427,8 +426,6 @@ function get_config_param_from_db($param = '')
  *
  * @throws \Doctrine\DBAL\Exception
  * @throws \Doctrine\ORM\ORMException
- *
- * @return void
  */
 function connectToDatabase(
     $host,

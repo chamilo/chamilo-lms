@@ -677,8 +677,6 @@ class Template
 
     /**
      * The theme that will be used if the database is not working.
-     *
-     * @return string
      */
     public static function getThemeFallback(): string
     {

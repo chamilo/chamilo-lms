@@ -182,8 +182,6 @@ class AppPlugin
      * Returns a list of all official (delivered with the Chamilo package)
      * plugins. This list is maintained manually and updated with every new
      * release to avoid hacking.
-     *
-     * @return array
      */
     public static function getOfficialPlugins(): array
     {

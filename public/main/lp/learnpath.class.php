@@ -8496,8 +8496,6 @@ document.addEventListener("DOMContentLoaded", function () {
      *
      * @throws Exception
      *
-     *
-     * @return string
      */
     public function getFinalItemForm(): string
     {
@@ -8877,8 +8875,6 @@ document.addEventListener("DOMContentLoaded", function () {
      * @param int $learningPathId The learning path ID (in lp table)
      * @param int $id_in_path     the unique index in the items table
      * @param int $lpViewId
-     *
-     * @return string
      */
     private static function buildVueForumLearningPathUrl(
         int $courseId,
@@ -9998,8 +9994,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /**
      * Get the LP Final Item Url.
-     *
-     * @return string
      */
     private function getSavedFinalItem(): string
     {
@@ -10107,8 +10101,6 @@ document.addEventListener("DOMContentLoaded", function () {
      *
      * @param int $lpItemId
      * @param string $autostart
-     *
-     * @return string
      */
     public function getVideoPlayer(CDocument $document, string $autostart = 'true'): string
     {

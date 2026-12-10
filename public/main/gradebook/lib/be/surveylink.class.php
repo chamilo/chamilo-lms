@@ -128,8 +128,6 @@ class SurveyLink extends AbstractLink
      *
      * @param int    $studentId
      * @param string $type      Type of result we want (best|average|ranking)
-     *
-     * @return array|null
      */
     public function calc_score($studentId = null, $type = null): ?array
     {

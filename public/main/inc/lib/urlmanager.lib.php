@@ -594,7 +594,6 @@ class UrlManager
      * @param  array of user_ids
      * @param  array of url_ids
      *
-     * @return array
      *
      * @throws Exception
      */
@@ -717,8 +716,6 @@ class UrlManager
      *
      * @param array $userGroupList List of user group IDs
      * @param array $urlList       List of access_url IDs
-     *
-     * @return void
      */
     public static function removeUserGroupListFromUrl(array $userGroupList, array $urlList): void
     {

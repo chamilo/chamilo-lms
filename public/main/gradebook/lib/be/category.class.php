@@ -798,7 +798,6 @@ class Category implements GradebookItem
      * Return an HTML span block if the given resource has been deleted
      * @param ?int $courseId
      *
-     * @return string
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -830,7 +829,6 @@ class Category implements GradebookItem
      *
      * @param int $categoryId
      *
-     * @return array
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
@@ -1863,7 +1861,6 @@ class Category implements GradebookItem
      * @param ?int  $courseId
      * @param ?int  $sessionId
      *
-     * @return array
      * @throws \Doctrine\DBAL\Exception
      */
     public function get_evaluations(
@@ -1969,8 +1966,6 @@ class Category implements GradebookItem
      * @param ?bool   $recursive   process subcategories (default: no recursion)
      * @param ?int $courseId
      * @param ?int    $sessionId
-     *
-     * @return array
      */
     public function get_links(
         ?int $studentId = null,
@@ -2088,7 +2083,6 @@ class Category implements GradebookItem
      *
      * @param int $locked locked = 1, unlocked = 0
      *
-     * @return void
      *
      * @throws Exception
      */
@@ -2799,8 +2793,6 @@ class Category implements GradebookItem
     /**
      * Sets both the course ID and course code. If course ID is empty, set both to null;
      * @param ?int $courseId
-     *
-     * @return Category
      */
     public function setCourseId(?int $courseId = null): Category
     {

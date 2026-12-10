@@ -2426,8 +2426,6 @@ class SessionManager
 
     /**
      * @param int $id promotion id
-     *
-     * @return bool
      */
     public static function clear_session_ref_promotion(int $promotionId): bool
     {
@@ -9234,7 +9232,6 @@ class SessionManager
      * Get the session picture url.
      *
      * @param Session $session
-     * @return string
      */
     public static function getSessionPictureUrl(Session $session): string
     {
@@ -10089,9 +10086,6 @@ class SessionManager
         return $default;
     }
 
-    /**
-     * @return string
-     */
     public static function getSessionListTabs($listType): string
     {
         $tabs = [

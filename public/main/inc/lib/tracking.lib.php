@@ -6921,8 +6921,6 @@ class Tracking
      * @param ?int  $courseId
      * @param ?int  $sessionId
      * @param ?bool $forceView forces the view of the skills, not checking for deeper access
-     *
-     * @return string
      */
     public static function displayUserSkills(int $userId, ?int $courseId = 0, ?int $sessionId = 0, ?bool $forceView = false): string
     {
@@ -6941,7 +6939,6 @@ class Tracking
      * @param int $courseId
      * @param int $sessionId
      *
-     * @return array
      * @throws \Doctrine\DBAL\Exception
      */
     public static function getCalculateTime(int $userId, int $courseId, int $sessionId): array
@@ -7146,8 +7143,6 @@ class Tracking
      * @param int   $userId
      * @param array $courseInfo
      * @param ?int   $sessionId
-     *
-     * @return array
      */
     public static function getToolInformation(
         int $userId,
@@ -8363,7 +8358,6 @@ class Tracking
      *
      * @param int|null $maxTimeSpent cap of each access in hours; null uses tracking.max_time_spent_per_session_threshold
      *
-     * @return int
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */

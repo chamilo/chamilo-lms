@@ -88,8 +88,6 @@ class TrackEAttemptQualify
 
     /**
      * Set exeId.
-     *
-     * @return TrackEAttemptQualify
      */
     public function setTrackExercise(?TrackEExercise $trackExercise): static
     {
@@ -105,8 +103,6 @@ class TrackEAttemptQualify
 
     /**
      * Set questionId.
-     *
-     * @return TrackEAttemptQualify
      */
     public function setQuestionId(int $questionId): static
     {
@@ -152,8 +148,6 @@ class TrackEAttemptQualify
 
     /**
      * Set author.
-     *
-     * @return TrackEAttemptQualify
      */
     public function setAuthor(int $author): static
     {
@@ -181,8 +175,6 @@ class TrackEAttemptQualify
 
     /**
      * Set sessionId.
-     *
-     * @return TrackEAttemptQualify
      */
     public function setSessionId(int $sessionId): static
     {

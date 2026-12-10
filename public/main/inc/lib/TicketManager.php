@@ -2478,9 +2478,6 @@ class TicketManager
         return $form;
     }
 
-    /**
-     * @return array
-     */
     public static function getPriorityAdminList(): array
     {
         $accessUrl = Container::getAccessUrlUtil()->getCurrent();
@@ -2596,8 +2593,6 @@ class TicketManager
      * Returns a list of menu elements for the tickets system's configuration.
      *
      * @param ?string $exclude The element to exclude from the list
-     *
-     * @return array
      */
     public static function getSettingsMenuItems(?string $exclude = null): array
     {

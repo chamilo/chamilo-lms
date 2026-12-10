@@ -20,6 +20,7 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -128,6 +129,23 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
 
         $this->assertReadStatus($ctx['sessionLearner'], $document, $query, 403);
         $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$itemId['lp'].'&lp_item_id='.$itemId['item'], 200);
+    }
+
+    /**
+     * The item only opens the document while the learner may open its learning path: a hidden or
+     * expired path must not turn its items into a way around the document's own visibility.
+     */
+    public function testDraftDocumentOfClosedLearningPathStaysHidden(): void
+    {
+        $ctx = $this->bootstrapScenario('lp_closed');
+        $query = '?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId();
+
+        $document = $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT, $ctx['session']);
+        $hidden = $this->createLearningPathItem($ctx['course'], $ctx['session'], $document, ResourceLink::VISIBILITY_DRAFT);
+        $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$hidden['lp'].'&lp_item_id='.$hidden['item'], 403);
+
+        $expired = $this->createLearningPathItem($ctx['course'], $ctx['session'], $document, ResourceLink::VISIBILITY_PUBLISHED, new DateTime('-1 day'));
+        $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$expired['lp'].'&lp_item_id='.$expired['item'], 403);
     }
 
     /**
@@ -291,8 +309,13 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
     /**
      * @return array{lp: int, item: int}
      */
-    private function createLearningPathItem(Course $course, Session $session, int $documentId): array
-    {
+    private function createLearningPathItem(
+        Course $course,
+        Session $session,
+        int $documentId,
+        int $visibility = ResourceLink::VISIBILITY_PUBLISHED,
+        ?DateTime $expiredOn = null
+    ): array {
         // The HTTP requests of the scenario detach the entities created before them.
         $em = $this->getEntityManager();
         $course = $em->getRepository(Course::class)->find($course->getId());
@@ -303,7 +326,8 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
             ->setLpType(CLp::LP_TYPE)
             ->setParent($course)
             ->setCreator($this->getAdmin())
-            ->addCourseLink($course, $session)
+            ->setExpiredOn($expiredOn)
+            ->addCourseLink($course, $session, null, $visibility)
         ;
         $em->persist($lp);
         $em->flush();

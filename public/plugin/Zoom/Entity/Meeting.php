@@ -51,7 +51,6 @@ class Meeting
     /** @var string meeting formatted duration */
     public string $formattedDuration = '';
 
-    /** @var string */
     public string $statusName = '';
 
     #[ORM\Column(type: 'integer')]

@@ -15,7 +15,6 @@ use Chamilo\CourseBundle\Entity\CAttendanceSheet;
  */
 class AttendanceLink extends AbstractLink
 {
-    /** @var array|null */
     private ?array $attendance_data = null;
 
     public function __construct()

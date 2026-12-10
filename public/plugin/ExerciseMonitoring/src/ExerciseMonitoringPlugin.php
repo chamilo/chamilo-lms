@@ -6,7 +6,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\PluginBundle\ExerciseMonitoring\Entity\Log;
 use Doctrine\DBAL\ParameterType;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Doctrine\ORM\Tools\ToolsException;
 
 class ExerciseMonitoringPlugin extends Plugin
@@ -85,12 +85,9 @@ class ExerciseMonitoringPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->createSchema(
-            [
-                $em->getClassMetadata(Log::class),
-            ]
-        );
+        PluginSchemaHelper::create($em, [
+            $em->getClassMetadata(Log::class),
+        ]);
 
         $fs = Container::getPluginsFileSystem();
 
@@ -120,12 +117,9 @@ class ExerciseMonitoringPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema(
-            [
-                $em->getClassMetadata(Log::class),
-            ]
-        );
+        PluginSchemaHelper::drop($em, [
+            $em->getClassMetadata(Log::class),
+        ]);
 
         $objField = new ExtraField('exercise');
         $extraFieldInfo = $objField->get_handler_field_info_by_field_variable(self::FIELD_SELECTED);

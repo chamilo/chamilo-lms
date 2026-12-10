@@ -3,7 +3,6 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 
 /**
@@ -65,8 +64,8 @@ $keyword = isset($_REQUEST['keyword']) ? Security::remove_XSS($_REQUEST['keyword
 $exerciseRepo = Container::getQuizRepository();
 $exerciseEntity = null;
 if (!empty($exerciseId)) {
-    /** @var CQuiz $exerciseEntity */
-    $exerciseEntity = $exerciseRepo->find($exerciseId);
+    // Only a test of the current course (and session): an id of another course resolves to null.
+    $exerciseEntity = $exerciseRepo->findInCourseContext((int) $exerciseId, $courseEntity, $sessionEntity);
 }
 
 if (api_is_in_gradebook()) {
@@ -80,8 +79,8 @@ $nameTools = get_lang('Tests');
 // Simple actions
 if ($is_allowedToEdit && !empty($action)) {
     $objExerciseTmp = new Exercise();
-    $isBulk = in_array($action, ['delete','enable','disable','visible','invisible'], true)
-        && !empty($_POST['id']);
+    // Delete is the only bulk action of the list; any other action acts on exerciseId only.
+    $isBulk = 'delete' === $action && !empty($_POST['id']);
 
     if (!$isBulk) {
         // Exercise::read() does not scope by course: the test must belong to the current course (and session).

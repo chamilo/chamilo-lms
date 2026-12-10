@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
+use Chamilo\CoreBundle\Doctrine\Type\CitextType;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsMiddleware;
 use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\AbstractPostgreSQLDriver;
@@ -21,7 +22,7 @@ use SensitiveParameter;
 
 /**
  * PostgreSQL (beta) only: quotes the reserved table name "user" in the raw SQL of the legacy code
- * (see ReservedTableSqlRewriter) and makes the platform write boolean literals as 1/0, as the innermost middleware so that it still sees the PostgreSQL driver. Every other driver is returned as it is, so MySQL/MariaDB and SQLite
+ * (see ReservedTableSqlRewriter), turns LIKE into ILIKE (the MySQL collation is case-insensitive) and makes the platform write boolean literals as 1/0, as the innermost middleware so that it still sees the PostgreSQL driver. Every other driver is returned as it is, so MySQL/MariaDB and SQLite
  * run exactly the SQL they were given.
  */
 #[AsMiddleware(priority: 100)]
@@ -51,6 +52,9 @@ final class PostgreSqlReservedTableMiddleware implements Middleware
             {
                 if ($platform instanceof PostgreSQLPlatform) {
                     $platform->setUseBooleanTrueFalseStrings(false);
+                    // So that the schema tool recognises the CITEXT columns and sees no difference with the entities.
+                    CitextType::register();
+                    $platform->registerDoctrineTypeMapping('citext', CitextType::NAME);
                 }
 
                 return $platform;

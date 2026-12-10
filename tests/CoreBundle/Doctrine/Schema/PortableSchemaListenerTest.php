@@ -127,6 +127,60 @@ final class PortableSchemaListenerTest extends KernelTestCase
         return ['PostgreSQL' => ['pdo_pgsql'], 'SQLite' => ['pdo_sqlite']];
     }
 
+    /**
+     * MySQL/MariaDB compare "Admin" and "admin" as equal, in "=", LIKE and UNIQUE: PostgreSQL gets the same with
+     * CITEXT, on exactly the identity columns the listener names (a duplicate account differing by case, or a course
+     * code found with another case, would be a bug there).
+     */
+    public function testIdentityColumnsAreCitextOnPostgreSql(): void
+    {
+        $statements = $this->createSchemaSql($this->portableEntityManager('pdo_pgsql'));
+
+        foreach (PortableSchemaListener::CASE_INSENSITIVE_COLUMNS as $table => $columns) {
+            $ddl = $this->statementFor($statements, $table);
+            foreach ($columns as $column) {
+                self::assertMatchesRegularExpression('/[ (,]'.$column.' CITEXT\b/', $ddl, $table.'.'.$column.' must be CITEXT.');
+            }
+        }
+
+        // Independent of the constant: the columns whose duplicates by case are an impersonation or a wrong lookup.
+        foreach ([['user', 'username'], ['user', 'email'], ['user', 'username_canonical'], ['user', 'email_canonical'], ['course', 'code'], ['course_category', 'code'], ['session', 'title'], ['access_url', 'url'], ['extra_field', 'variable'], ['course', 'visual_code'], ['course_request', 'code'], ['user', 'official_code']] as [$table, $column]) {
+            self::assertMatchesRegularExpression('/[ (,]'.$column.' CITEXT\b/', $this->statementFor($statements, $table), $table.'.'.$column);
+        }
+
+        $user = $this->statementFor($statements, 'user');
+        self::assertStringNotContainsString('api_token CITEXT', $user, 'A token is case-sensitive: it stays a plain string.');
+        self::assertMatchesRegularExpression('/\bfirstname VARCHAR\(\d+\)/', $user);
+        self::assertStringContainsString('CREATE UNIQUE INDEX', implode(';', $statements));
+    }
+
+    public function testIdentityColumnsAreNoCaseOnSqlite(): void
+    {
+        $statements = $this->createSchemaSql($this->portableEntityManager('pdo_sqlite'));
+
+        foreach (PortableSchemaListener::CASE_INSENSITIVE_COLUMNS as $table => $columns) {
+            $ddl = $this->statementFor($statements, $table);
+            foreach ($columns as $column) {
+                self::assertMatchesRegularExpression('/[ (,"]'.$column.'"? [A-Z]+(\(\d+\))? [^,]*COLLATE "?NOCASE"?/i', $ddl, $table.'.'.$column.' must collate NOCASE.');
+            }
+        }
+
+        foreach ([['user', 'username'], ['user', 'email'], ['course', 'code']] as [$table, $column]) {
+            self::assertMatchesRegularExpression('/[ (,"]'.$column.'"? [^,]*COLLATE "?NOCASE"?/i', $this->statementFor($statements, $table), $table.'.'.$column);
+        }
+
+        self::assertStringNotContainsString('CITEXT', implode(';', $statements));
+        self::assertDoesNotMatchRegularExpression('/api_token [^,]*NOCASE/i', $this->statementFor($statements, 'user'));
+    }
+
+    public function testMySqlDdlHasNoCaseInsensitiveColumnTypes(): void
+    {
+        $ddl = implode(";\n", $this->createSchemaSql($this->mysqlEntityManager()));
+
+        self::assertStringNotContainsString('CITEXT', $ddl);
+        self::assertStringNotContainsString('NOCASE', $ddl);
+    }
+
     public function testPortableIndexNameIsPrefixedAndShortenedDeterministically(): void
     {
         self::assertSame('idx_c_lp_session_id', PortableSchemaListener::portableIndexName('c_lp', 'session_id', 63));

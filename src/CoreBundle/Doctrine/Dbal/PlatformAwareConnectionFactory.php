@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
+use Chamilo\CoreBundle\Doctrine\Type\CitextType;
 use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\Bundle\DoctrineBundle\ConnectionFactory;
 use Doctrine\Common\EventManager;
@@ -58,6 +59,8 @@ final class PlatformAwareConnectionFactory
         if (self::isPostgreSql($params, $this->dsnParser)) {
             // PostgreSQL (beta): booleans are 0/1 SMALLINT, as the code (DQL and raw SQL) compares them with 1 and 0.
             Type::overrideType(Types::BOOLEAN, PostgreSqlBooleanType::class);
+            // Case-insensitive identity columns (username, email, codes): see PortableSchemaListener.
+            CitextType::register();
         }
 
         return $this->inner->createConnection(self::adaptParameters($params, $this->dsnParser), $config, $eventManager, $mappingTypes);

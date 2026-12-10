@@ -22,7 +22,8 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
     {
         $source = $this->source(CourseRepository::class);
 
-        self::assertStringContainsString("->innerJoin(CourseRelUser::class, 'courseRelUser', 'WITH', '1 = 1')", $source);
+        self::assertStringContainsString("->innerJoin(CourseRelUser::class, 'courseRelUser', 'WITH', 'courseRelUser.course = c')", $source);
+        self::assertStringNotContainsString("'WITH', '1 = 1'", $source, 'A cross join returned the subscriptions to the courses of other URLs.');
     }
 
     public function testRoomCountsGroupByTheSelectedBranch(): void

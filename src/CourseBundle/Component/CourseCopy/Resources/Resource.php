@@ -281,7 +281,6 @@ class Resource
                     return (is_object($obj) && isset($obj->{$prop})) ? $obj->{$prop} : $default;
                 };
 
-                /** @var CalendarEvent $newResource */
                 $newResource = new CalendarEvent(
                     $get($resource, 'source_id', 0),
                     $get($resource, 'title', ''),

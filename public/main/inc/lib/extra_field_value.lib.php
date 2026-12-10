@@ -34,7 +34,6 @@ class ExtraFieldValue extends Model
         'created_at',
         'updated_at',
     ];
-    /** @var ExtraField */
     public ExtraField $extraField;
 
     private string $table_handler_field;

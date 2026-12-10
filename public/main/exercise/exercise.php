@@ -68,8 +68,8 @@ $keyword = isset($_REQUEST['keyword']) ? Security::remove_XSS($_REQUEST['keyword
 $exerciseRepo = Container::getQuizRepository();
 $exerciseEntity = null;
 if (!empty($exerciseId)) {
-    /** @var CQuiz $exerciseEntity */
-    $exerciseEntity = $exerciseRepo->find($exerciseId);
+    // Only a test of the current course (and session): an id of another course resolves to null.
+    $exerciseEntity = $exerciseRepo->findInCourseContext((int) $exerciseId, $courseEntity, $sessionEntity);
 }
 
 if (api_is_in_gradebook()) {
@@ -151,21 +151,28 @@ if ($is_allowedToEdit && !empty($action)) {
             ));
             header('Location: '.$currentUrl); exit;
         case 'enable':
-            if ($limitTeacherAccess && !api_is_platform_admin()) {
-                // Teacher change exercise
-                break;
-            }
-            $exerciseRepo->setVisibilityPublished($exerciseEntity, $courseEntity, $sessionEntity);
-            Display::addFlash(Display::return_message(get_lang('The visibility has been changed.'), 'confirmation'));
-
-            break;
         case 'disable':
             if ($limitTeacherAccess && !api_is_platform_admin()) {
                 // Teacher change exercise
                 break;
             }
 
-            $exerciseRepo->setVisibilityDraft($exerciseEntity, $courseEntity, $sessionEntity);
+            // The posted selection of a bulk action, or the single test: only tests of the current course (and session).
+            $quizzes = [$exerciseEntity];
+            if ($isBulk) {
+                $quizzes = array_map(
+                    static fn ($id): ?CQuiz => $exerciseRepo->findInCourseContext((int) $id, $courseEntity, $sessionEntity),
+                    (array) $_POST['id']
+                );
+            }
+
+            foreach (array_filter($quizzes) as $quiz) {
+                if ('enable' === $action) {
+                    $exerciseRepo->setVisibilityPublished($quiz, $courseEntity, $sessionEntity);
+                } else {
+                    $exerciseRepo->setVisibilityDraft($quiz, $courseEntity, $sessionEntity);
+                }
+            }
             Display::addFlash(Display::return_message(get_lang('The visibility has been changed.'), 'confirmation'));
 
             break;

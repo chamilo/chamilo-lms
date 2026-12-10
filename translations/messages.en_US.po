@@ -44847,3 +44847,12 @@ msgstr "Show the base course forum threads in sessions"
 
 msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
 msgstr "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+
+msgid "Test report"
+msgstr "Test report"
+
+msgid "%s through %s"
+msgstr "%s through %s"
+
+msgid "through"
+msgstr "through"

@@ -5150,5 +5150,13 @@
     "What I can teach": "What I can teach",
     "What do you want to do?": "What do you want to do?",
     "You confirm that you really want to subscribe to this platform.": "You confirm that you really want to subscribe to this platform.",
-    "Your login can only contain letters, numbers and _.-": "Your login can only contain letters, numbers and _.-"
+    "Your login can only contain letters, numbers and _.-": "Your login can only contain letters, numbers and _.-",
+    "Course activity statistics": "Course activity statistics",
+    "Group reporting": "Group reporting",
+    "Total time spent in the course": "Total time spent in the course",
+    "Learner list": "Learner list",
+    "Minimum score": "Minimum score",
+    "Test report": "Test report",
+    "Fail": "Fail",
+    "No attempts": "No attempts"
 }

@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
@@ -570,7 +571,7 @@ class ExerciseSignaturePlugin extends Plugin
         $newTable->modifyColumn('field_value', ['type' => Type::getType(Types::TEXT), 'length' => 4294967295, 'notnull' => false, 'default' => null]);
         $diff = $schemaManager->createComparator()->compareTables($currentTable, $newTable);
         if (!$diff->isEmpty()) {
-            $schemaManager->alterTable($diff);
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $diff);
         }
     }
 

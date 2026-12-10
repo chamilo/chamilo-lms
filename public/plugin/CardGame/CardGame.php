@@ -56,7 +56,7 @@ class CardGame extends Plugin
 
         // A table of an older install: bring its columns to the current definitions.
         try {
-            $schemaManager->alterTable($schemaManager->createComparator()->compareTables(
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables(
                 $schemaManager->introspectTable(self::TABLE),
                 $table
             ));

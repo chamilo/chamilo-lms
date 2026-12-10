@@ -8,10 +8,15 @@ namespace Chamilo\Tests\CoreBundle\EventListener;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\EventListener\CidReqListener;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * A gid only has a meaning for a group of the requested course. Every tool reads the group
@@ -36,6 +41,26 @@ final class CidReqListenerGroupContextTest extends AbstractApiTest
 
         $this->requestGroups($ctx, $ctx['foreignGroup']);
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * Tools read the group entity from the session, not the gid: leaving the course context
+     * must drop the group too, or a group checked for one course follows the user elsewhere.
+     */
+    public function testLeavingTheCourseContextDropsTheGroup(): void
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $session->set('gid', 1);
+        $session->set('group', new CGroup());
+
+        $request = new Request();
+        $request->setSession($session);
+        self::getContainer()->get(RequestStack::class)->push($request);
+
+        self::getContainer()->get(CidReqListener::class)->cleanSessionHandler($request);
+
+        $this->assertFalse($session->has('gid'));
+        $this->assertFalse($session->has('group'));
     }
 
     /**

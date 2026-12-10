@@ -12,7 +12,7 @@ use Chamilo\LtiBundle\Entity\Platform;
 use Chamilo\LtiBundle\Entity\Token;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Firebase\JWT\JWK;
 
 /**
@@ -750,8 +750,7 @@ class ImsLtiPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->updateSchema($metadata, true);
+        PluginSchemaHelper::update($em, $metadata);
     }
 
     /**
@@ -771,8 +770,7 @@ class ImsLtiPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema($metadata);
+        PluginSchemaHelper::drop($em, $metadata);
     }
 
     /**

@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ConditionOptionsAdapter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\ORM\QueryBuilder;
 
 class ExtraField extends Model
@@ -3113,10 +3114,10 @@ class ExtraField extends Model
         if ('cn' === $oper || 'nc' === $oper || 'in' === $oper || 'ni' === $oper) {
             if (is_array($val)) {
                 $escaped = array_map(static fn ($item) => Database::escape_string(trim($item)), $val);
-                $result = '"%'.implode(';', $escaped).'%"';
+                $result = "'%".implode(';', $escaped)."%'";
                 foreach ($val as $item) {
                     $item = Database::escape_string(trim($item));
-                    $result .= ' '.$conditionBetweenOptions.' '.$col.' LIKE "%'.$item.'%"';
+                    $result .= ' '.$conditionBetweenOptions.' '.$col." LIKE '%".$item."%'";
                 }
                 $val = $result;
 
@@ -3250,7 +3251,7 @@ class ExtraField extends Model
                                 foreach ($extra_info['data'] as $data) {
                                     $data = Database::escape_string($data);
                                     $key = $counter.$newCounter;
-                                    $whereTag[] = ' tag'.$key.'.tag LIKE "%'.$data.'%" ';
+                                    $whereTag[] = ' tag'.$key.".tag LIKE '%".$data."%' ";
                                     $inject_joins .= "
                                         INNER JOIN $this->table_field_rel_tag tag_rel$key
                                         ON (
@@ -3507,7 +3508,7 @@ class ExtraField extends Model
             return [];
         }
 
-        return Container::getEntityManager()->createQueryBuilder()
+        $qb = Container::getEntityManager()->createQueryBuilder()
             ->select(
                 't.id AS id',
                 'IDENTITY(t.field) AS field_id',
@@ -3537,9 +3538,13 @@ class ExtraField extends Model
             ->setParameter('values', array_values($cleanOptions))
             ->orderBy('o.optionOrder')
             ->addOrderBy('t.tag')
-            ->getQuery()
-            ->getArrayResult()
         ;
+        if (!Container::getEntityManager()->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+            // SELECT DISTINCT only sorts on selected columns (PostgreSQL).
+            $qb->addSelect('o.optionOrder AS option_order');
+        }
+
+        return $qb->getQuery()->getArrayResult();
     }
 
     public static function getExtraFieldTypesWithFiles(): array

@@ -832,7 +832,7 @@ if ($globalConfigNeedsInfoEmailExtra) {
     $currentGlobalTable = $sm->introspectTable($globalTableName);
     $newGlobalTable = clone $currentGlobalTable;
     $newGlobalTable->addColumn('info_email_extra', Types::TEXT, ['length' => 65535, 'notnull' => false]);
-    $sm->alterTable($sm->createComparator()->compareTables($currentGlobalTable, $newGlobalTable));
+    \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::alterTable($connection, $sm->createComparator()->compareTables($currentGlobalTable, $newGlobalTable));
 }
 
 // Insert data

@@ -1089,7 +1089,7 @@ class BuyCoursesPlugin extends Plugin
 
             $diff = $schemaManager->createComparator()->compareTables($current, $desired);
             if (!$diff->isEmpty()) {
-                $schemaManager->alterTable($diff);
+                PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $diff);
             }
 
             $tableCollation = (string) $current->getOption('collation');
@@ -1166,7 +1166,7 @@ class BuyCoursesPlugin extends Plugin
         }
 
         if ($changed) {
-            $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables($current, $desired));
         }
     }
 
@@ -1207,7 +1207,7 @@ class BuyCoursesPlugin extends Plugin
         $desired->getColumn($column)
             ->setType(Type::getType($type))
             ->setOptions($options + ['length' => null, 'precision' => 10, 'scale' => 0, 'unsigned' => false, 'fixed' => false, 'notnull' => true, 'default' => null]);
-        $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+        PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables($current, $desired));
     }
 
     /**
@@ -14170,7 +14170,7 @@ class BuyCoursesPlugin extends Plugin
         if (!$current->hasIndex('idx_buycourses_coupon_restricted_sale')) {
             $desired = clone $current;
             $desired->addIndex(['restricted_sale_kind', 'restricted_sale_id'], 'idx_buycourses_coupon_restricted_sale');
-            $schemaManager->alterTable($schemaManager->createComparator()->compareTables($current, $desired));
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables($current, $desired));
         }
 
         $this->addMissingColumns(Database::get_main_table(self::TABLE_GLOBAL_CONFIG), [

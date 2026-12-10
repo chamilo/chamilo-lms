@@ -5147,5 +5147,9 @@
     "What I can teach": "What I can teach",
     "What do you want to do?": "What do you want to do?",
     "You confirm that you really want to subscribe to this platform.": "You confirm that you really want to subscribe to this platform.",
-    "Your login can only contain letters, numbers and _.-": "Your login can only contain letters, numbers and _.-"
+    "Your login can only contain letters, numbers and _.-": "Your login can only contain letters, numbers and _.-",
+    "Copy from course in session to another session": "Copy from course in session to another session",
+    "Copy only session items": "Copy only session items",
+    "Copying is finished": "Copying is finished",
+    "Destination session": "Destination session"
 }

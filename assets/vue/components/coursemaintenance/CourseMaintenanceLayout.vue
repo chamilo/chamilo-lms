@@ -31,7 +31,7 @@
       <!-- Tabs (preserve query context) -->
       <nav class="px-6 pb-3">
         <ul class="flex flex-wrap gap-3 text-body-2">
-          <li>
+          <li v-if="isTeacher">
             <BaseButton
               :label="t('Import backup')"
               icon="import"
@@ -39,7 +39,7 @@
               :route="tabTo('CMImportBackup')"
             />
           </li>
-          <li>
+          <li v-if="isTeacher">
             <BaseButton
               :label="t('Create a backup')"
               icon="save"
@@ -47,7 +47,7 @@
               :route="tabTo('CMCreateBackup')"
             />
           </li>
-          <li>
+          <li v-if="isTeacher">
             <BaseButton
               :label="t('Copy course')"
               icon="copy"
@@ -55,7 +55,15 @@
               :route="tabTo('CMCopyCourse')"
             />
           </li>
-          <li>
+          <li v-if="canCopyToSession">
+            <BaseButton
+              :label="t('Copy from course in session to another session')"
+              icon="copy"
+              :type="isActive('CMSessionCopy') ? 'primary-alternative' : 'tertiary-alternative-text'"
+              :route="tabTo('CMSessionCopy')"
+            />
+          </li>
+          <li v-if="isTeacher">
             <BaseButton
               label="IMS CC 1.3"
               icon="package"
@@ -63,7 +71,7 @@
               :route="tabTo('CMCc13')"
             />
           </li>
-          <li>
+          <li v-if="isTeacher">
             <BaseButton
               :label="t('Recycle course')"
               icon="delete"
@@ -71,7 +79,7 @@
               :route="tabTo('CMRecycle')"
             />
           </li>
-          <li>
+          <li v-if="isTeacher">
             <BaseButton
               :label="t('Completely delete this course')"
               icon="delete-forever"
@@ -91,11 +99,13 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue"
+import { computed, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { storeToRefs } from "pinia"
 import { useCidReqStore } from "../../store/cidReq"
+import { useSecurityStore } from "../../store/securityStore"
+import { usePlatformConfig } from "../../store/platformConfig"
 import BaseButton from "../basecomponents/BaseButton.vue"
 
 const { t } = useI18n()
@@ -106,6 +116,18 @@ const node = Number(route.params.node)
 
 const cidReq = useCidReqStore()
 const { course, session, group } = storeToRefs(cidReq)
+
+const securityStore = useSecurityStore()
+const platformConfigStore = usePlatformConfig()
+
+// Same gates as the route guards in router/coursemaintenance.js.
+const isTeacher = computed(() => securityStore.isCurrentCourseTeacher)
+const canCopyToSession = computed(
+  () =>
+    Number(route.query.sid || 0) > 0 &&
+    securityStore.isCurrentCourseSessionTeacher &&
+    "true" === platformConfigStore.getSetting("session.allow_session_course_copy_for_teachers"),
+)
 
 /** Build tab links preserving query context */
 function tabTo(name) {

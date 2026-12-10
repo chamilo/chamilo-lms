@@ -28,6 +28,15 @@ final class PostgreSqlFixtureCompatMiddlewareTest extends TestCase
         $this->assertSame('WHERE table_schema = current_schema()', PostgreSqlFixtureCompatMiddleware::translate('WHERE table_schema = DATABASE()'));
     }
 
+    public function testTheBareUserColumnOfTheSurveyAnswersIsQuoted(): void
+    {
+        $this->assertSame(
+            'INSERT INTO c_survey_answer (survey_id, value, "user", c_lp_item_id) VALUES (?, 1, ?, 0)',
+            PostgreSqlFixtureCompatMiddleware::translate('INSERT INTO c_survey_answer (survey_id, value, user, c_lp_item_id) VALUES (?, 1, ?, 0)')
+        );
+        $this->assertSame('INSERT INTO c_other (user_id) VALUES (1)', PostgreSqlFixtureCompatMiddleware::translate('INSERT INTO c_other (user_id) VALUES (1)'));
+    }
+
     public function testBinaryUuidParametersBecomeTheirTextForm(): void
     {
         $uuid = Uuid::v4();

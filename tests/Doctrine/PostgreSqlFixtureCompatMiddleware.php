@@ -90,6 +90,13 @@ final class PostgreSqlFixtureCompatMiddleware implements Middleware
         $sql = (string) preg_replace('/\b(?:GET_LOCK|RELEASE_LOCK)\([^()]*\)/i', '1', $sql);
         $sql = (string) preg_replace('/\bDATABASE\(\)/i', 'current_schema()', $sql);
 
+        // c_survey_answer has a column named "user", a reserved word that the fixtures write bare in a column list.
+        $sql = (string) preg_replace_callback(
+            '/(INSERT\s+INTO\s+c_survey_answer\s*\()([^)]*)\)/i',
+            static fn (array $m): string => $m[1].(string) preg_replace('/(?<![\w"])user(?![\w"])/i', '"user"', $m[2]).')',
+            $sql
+        );
+
         return (string) preg_replace('/`(\w+)`/', '"$1"', $sql);
     }
 }

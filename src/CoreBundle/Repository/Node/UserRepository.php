@@ -499,19 +499,17 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         // Attachments first: once the sender is NULLed the messages of this user can no longer be told apart
         // from the ones that never had a sender.
         $connection->executeStatement(
-            'DELETE ma
-         FROM message_attachment ma
-         INNER JOIN message m ON ma.message_id = m.id
-         WHERE m.user_sender_id = :userId',
+            'DELETE FROM message_attachment
+         WHERE message_id IN (SELECT id FROM message WHERE user_sender_id = :userId)',
             [
                 'userId' => $user->getId(),
             ]
         );
 
         $connection->executeStatement(
-            'UPDATE message m
-         SET m.content = :content, m.user_sender_id = NULL
-         WHERE m.user_sender_id = :userId',
+            'UPDATE message
+         SET content = :content, user_sender_id = NULL
+         WHERE user_sender_id = :userId',
             [
                 'content' => $updatedContent,
                 'userId' => $user->getId(),

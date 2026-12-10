@@ -152,6 +152,8 @@ if ($is_allowedToEdit && !empty($action)) {
             header('Location: '.$currentUrl); exit;
         case 'enable':
         case 'disable':
+        case 'visible': // Bulk "Activate" of the list
+        case 'invisible': // Bulk "Deactivate" of the list
             if ($limitTeacherAccess && !api_is_platform_admin()) {
                 // Teacher change exercise
                 break;
@@ -167,7 +169,7 @@ if ($is_allowedToEdit && !empty($action)) {
             }
 
             foreach (array_filter($quizzes) as $quiz) {
-                if ('enable' === $action) {
+                if ('enable' === $action || 'visible' === $action) {
                     $exerciseRepo->setVisibilityPublished($quiz, $courseEntity, $sessionEntity);
                 } else {
                     $exerciseRepo->setVisibilityDraft($quiz, $courseEntity, $sessionEntity);

@@ -843,14 +843,20 @@ switch ($scenario) {
                 'ALTER TABLE plugin_buycourses_subscription_rel_sale MODIFY discount_amount DECIMAL(10,0) NOT NULL',
                 'ALTER TABLE plugin_buycourses_coupon MODIFY discount_amount INT NOT NULL',
                 'ALTER TABLE plugin_buycourses_currency MODIFY iso_code VARCHAR(4) NULL',
+                'ALTER TABLE plugin_buycourses_coupon MODIFY delivered VARCHAR(255) NOT NULL',
             ] as $statement) {
                 $connection->executeStatement($statement);
+            }
+            // The coupons of an old install: a counter, and a value that is not a number.
+            foreach (['3', 'x'] as $i => $delivered) {
+                $connection->insert('plugin_buycourses_coupon', ['code' => 'OLD'.$i, 'discount_type' => 1, 'discount_amount' => '1.00', 'valid_start' => '2030-01-02 03:04:05', 'valid_end' => '2030-02-02 03:04:05', 'delivered' => $delivered, 'active' => 1]);
             }
         }
         $result['before'] = buyCoursesSnapshotAll($connection);
         (new BuyCoursesPlugin())->update();
         $result['tables'] = buyCoursesSnapshotAll($connection);
         $result['rows'] = buyCoursesRowCounts($connection);
+        $result['delivered'] = $connection->fetchAllKeyValue("SELECT code, delivered FROM plugin_buycourses_coupon WHERE code LIKE 'OLD%'");
 
         break;
 

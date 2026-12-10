@@ -122,6 +122,39 @@ final class BuyCoursesDdlTest extends TestCase
         );
     }
 
+    public function testUpdateConvertsTheDeliveredCounterOfAnOlderInstallToAnInteger(): void
+    {
+        $result = self::runDdlScenario('buycourses_upgrade_legacy_types');
+
+        $this->assertStringStartsWith('varchar', self::deliveredOf($result['before']), 'the starting point is the old VARCHAR column');
+        $this->assertSame('int(11)', self::deliveredOf($result['tables']));
+        // The stored counter survives the conversion, a value that is not a number counts as nothing delivered.
+        $this->assertEquals(['OLD0' => 3, 'OLD1' => 0], $result['delivered']);
+    }
+
+    public function testTheSchemaOfTheClassDeclaresTheDeliveredCounterAsAnInteger(): void
+    {
+        // The coupon table is created by database.php (INT); the declaration of the class must say the same.
+        $source = (string) file_get_contents(__DIR__.'/../../../public/plugin/BuyCourses/src/buy_course_plugin.class.php');
+
+        $this->assertStringContainsString("'delivered' => [Types::INTEGER, []],", $source);
+        $this->assertStringNotContainsString("'delivered' => self::stringColumn", $source);
+    }
+
+    /**
+     * @param array<string, array{raw: list<string>}> $tables
+     */
+    private static function deliveredOf(array $tables): string
+    {
+        foreach ($tables['plugin_buycourses_coupon']['raw'] as $line) {
+            if (str_starts_with($line, 'delivered|')) {
+                return explode('|', $line)[1];
+            }
+        }
+
+        return '';
+    }
+
     public function testUpdateConvertsTheUtf8mb3TablesOfAnOlderInstallToUtf8mb4(): void
     {
         $result = self::runDdlScenario('buycourses_upgrade_utf8mb3');

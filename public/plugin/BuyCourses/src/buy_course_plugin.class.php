@@ -25,6 +25,7 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\DecimalType;
 use Doctrine\DBAL\Types\IntegerType;
+use Doctrine\DBAL\Types\StringType;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
@@ -817,7 +818,7 @@ class BuyCoursesPlugin extends Plugin
                 'times_applied' => self::unsignedIntColumn(['default' => 0]),
                 'valid_start' => [Types::DATETIME_MUTABLE, []],
                 'valid_end' => [Types::DATETIME_MUTABLE, []],
-                'delivered' => self::stringColumn(255),
+                'delivered' => [Types::INTEGER, []],
                 // Declared tinyint (width 4) before: a boolean column is tinyint(1), the same storage.
                 'active' => [Types::BOOLEAN, []],
             ],
@@ -1029,6 +1030,19 @@ class BuyCoursesPlugin extends Plugin
         $column = $this->getColumnOrNull($couponTable, 'discount_amount');
         if ($column instanceof Column && $column->getType() instanceof IntegerType) {
             $this->redefineColumn($couponTable, 'discount_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => true]);
+        }
+
+        // "delivered" was created as a VARCHAR(255) by the older installers (database.php declares it INT, as does the
+        // schema above) although it is a counter incremented by updateCouponDelivered() and compared with times_applied.
+        $column = $this->getColumnOrNull($couponTable, 'delivered');
+        if ($column instanceof Column && $column->getType() instanceof StringType) {
+            // Anything that is not a plain number cannot be converted: such a coupon has delivered nothing.
+            foreach (Database::select('id, delivered', $couponTable) as $coupon) {
+                if (!ctype_digit((string) $coupon['delivered'])) {
+                    Database::update($couponTable, ['delivered' => 0], ['id = ?' => (int) $coupon['id']]);
+                }
+            }
+            $this->redefineColumn($couponTable, 'delivered', Types::INTEGER, ['notnull' => true]);
         }
 
         // Last, so that the tables created above (already utf8mb4) are skipped and the columns added to older ones are converted too.

@@ -10,8 +10,6 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CGroup;
-use Chamilo\CourseBundle\Repository\CGroupRepository;
-use Doctrine\ORM\EntityManager;
 use GroupManager;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -31,19 +29,16 @@ class GroupVoter extends Voter
 
     private AccessDecisionManagerInterface $accessDecisionManager;
     private RequestStack $requestStack;
+    private CourseRepository $courseRepository;
 
     public function __construct(
-        // EntityManager $entityManager,
-        // CourseRepository $courseManager,
-        // CGroupRepository $groupManager,
         RequestStack $requestStack,
-        AccessDecisionManagerInterface $accessDecisionManager
+        AccessDecisionManagerInterface $accessDecisionManager,
+        CourseRepository $courseRepository
     ) {
-        // $this->entityManager = $entityManager;
-        // $this->courseManager = $courseManager;
-        // $this->groupManager = $groupManager;
         $this->accessDecisionManager = $accessDecisionManager;
         $this->requestStack = $requestStack;
+        $this->courseRepository = $courseRepository;
     }
 
     protected function supports(string $attribute, $subject): bool
@@ -79,11 +74,10 @@ class GroupVoter extends Voter
         /** @var CGroup $group */
         $group = $subject;
 
-        // The group's parent is the course.
-        /** @var Course $course */
-        $course = $group->getParent();
+        // The group's own course, from the stored tree: the transient parent can be set to any course.
+        $course = $this->findCourseOfGroup($group);
 
-        if ($course->isHidden()) {
+        if (null === $course || $course->isHidden()) {
             return false;
         }
 
@@ -196,5 +190,15 @@ class GroupVoter extends Voter
         // dump("You don't have access to this group!!");
 
         return false;
+    }
+
+    private function findCourseOfGroup(CGroup $group): ?Course
+    {
+        $courseNode = $group->getResourceNode()?->getParent();
+        if (null === $courseNode) {
+            return null;
+        }
+
+        return $this->courseRepository->findOneBy(['resourceNode' => $courseNode]);
     }
 }

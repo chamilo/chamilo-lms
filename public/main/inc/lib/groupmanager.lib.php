@@ -1200,6 +1200,15 @@ class GroupManager
         }
 
         $cat_id = (int) $cat_id;
+        $category = Database::getManager()->getRepository(CGroupCategory::class)->find($cat_id);
+        if (null === $category) {
+            return true;
+        }
+
+        if (!$category->isDirectChildOfCourse(api_get_course_entity($course_info['real_id']))) {
+            return false;
+        }
+
         // Delete all groups in category is disabled: set the category to NULL to avoid losing groups in sessions.
         Container::getEntityManager()->createQueryBuilder()
             ->update(CGroup::class, 'g')
@@ -1210,11 +1219,8 @@ class GroupManager
             ->execute()
         ;
 
-        $category = Database::getManager()->getRepository(CGroupCategory::class)->find($cat_id);
-        if ($category) {
-            Database::getManager()->remove($category);
-            Database::getManager()->flush();
-        }
+        Database::getManager()->remove($category);
+        Database::getManager()->flush();
 
         /*$sql = "DELETE FROM $table_group_cat
                 WHERE iid='".$cat_id."'";

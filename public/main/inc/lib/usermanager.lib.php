@@ -4519,6 +4519,8 @@ class UserManager
         $qb = Database::getManager()->getConnection()->createQueryBuilder()
             ->select('u.id')
             ->from(Database::get_main_table(TABLE_MAIN_USER), 'u')
+            ->where('u.active <> :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED)
             ->orderBy('u.id');
         foreach ($filters as $index => $filter) {
             $qb->andWhere(ExtraFieldFilterApplier::predicate($qb, $filter, 'u.id', 'pickerfx'.$index));
@@ -4550,6 +4552,8 @@ class UserManager
             ->from(User::class, 'u')
             ->where('u.id <> 2')
             ->andWhere('u.lastname LIKE :letter')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED)
             ->setParameter('letter', addcslashes($firstLetter, '%_\\').'%');
 
         if (-1 !== $accessUrlId) {

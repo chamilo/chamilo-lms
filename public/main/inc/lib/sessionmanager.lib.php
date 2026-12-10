@@ -11394,7 +11394,9 @@ class SessionManager
             ->from(User::class, 'u')
             ->where('u.status <> 6')
             ->andWhere('u.status <> :drh')
+            ->andWhere('u.active <> :softDeleted')
             ->setParameter('drh', DRH)
+            ->setParameter('softDeleted', User::SOFT_DELETED)
         ;
 
         if (-1 !== $accessUrlId) {

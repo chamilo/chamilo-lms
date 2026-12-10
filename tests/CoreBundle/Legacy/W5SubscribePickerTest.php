@@ -91,6 +91,16 @@ final class W5SubscribePickerTest extends AbstractApiTest
         $this->assertSame([$c, $a, $b], $this->ids(UserManager::getSubscribePickerUsers('Zq7', null, [$c], false)));
     }
 
+    public function testSoftDeletedUsersAreNotOffered(): void
+    {
+        $a = $this->user('w5pi', 'Zq10aa');
+        $b = $this->user('w5pj', 'Zq10bb');
+        $this->getEntityManager()->getConnection()->executeStatement('UPDATE user SET active = -2 WHERE id = ?', [$b]);
+
+        $this->assertSame([$a], $this->ids(UserManager::getSubscribePickerUsers('Zq10', null, [], false)));
+        $this->assertSame([], UserManager::getSubscribePickerUsers('Zq10', [$b], [], false));
+    }
+
     public function testTheAccessUrlScopeKeepsOnlyItsUsers(): void
     {
         $a = $this->user('w5ph', 'Zq8aa');

@@ -164,6 +164,16 @@ class UserPickerExtraFieldsTest extends AbstractApiTest
         $this->assertSame([], UserManager::getPickerExtraFieldUserIds($this->request(['a' => 'nothing'])));
     }
 
+    public function testSoftDeletedUsersAreNotSelected(): void
+    {
+        $this->fixtures();
+        $this->assertContains($this->u['u1'], UserManager::getPickerExtraFieldUserIds($this->request(['a' => 'a1'])));
+
+        $this->conn()->executeStatement('UPDATE user SET active = -2 WHERE id = ?', [$this->u['u1']]);
+
+        $this->assertNotContains($this->u['u1'], UserManager::getPickerExtraFieldUserIds($this->request(['a' => 'a1'])));
+    }
+
     // ------------------------------------------------------------------------------------------ helpers
 
     private function conn(): Connection

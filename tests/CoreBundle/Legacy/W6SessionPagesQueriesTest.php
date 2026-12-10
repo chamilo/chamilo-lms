@@ -257,6 +257,25 @@ final class W6SessionPagesQueriesTest extends KernelTestCase
         self::assertSame([], SessionManager::getUsersWithSessionSubscription($session->getId(), self::OTHER_URL, false, null));
     }
 
+    public function testPickerListsLeaveSoftDeletedUsersOut(): void
+    {
+        $course = $this->createCourse('w6s_softdel_course');
+        $session = $this->createSession('w6s_softdel_sess');
+        $kept = $this->person('w6s_softdel_kept', 'Aaa', 'W6sSoft');
+        $gone = $this->person('w6s_softdel_gone', 'Bbb', 'W6sSoft');
+        foreach ([$kept, $gone] as $user) {
+            $this->subscribe($session, $user, 0);
+            $this->register($session, $course, $user);
+        }
+        $this->conn()->executeStatement('UPDATE user SET active = -2 WHERE id = ?', [$gone->getId()]);
+
+        $registered = SessionManager::getSessionCourseStudentsForPicker($session->getId(), $course->getId(), self::NO_URL, false);
+        self::assertSame(['w6s_softdel_kept'], array_values(array_intersect(self::usernames($registered), ['w6s_softdel_kept', 'w6s_softdel_gone'])));
+        $all = SessionManager::getUsersWithSessionSubscription($session->getId(), self::NO_URL, false, null);
+        self::assertSame(['w6s_softdel_kept'], array_values(array_intersect(self::usernames($all), ['w6s_softdel_kept', 'w6s_softdel_gone'])));
+        self::assertSame([], SessionManager::getUsersWithSessionSubscription($session->getId(), self::NO_URL, false, [$gone->getId()]));
+    }
+
     public function testExportRowsAreOnePerGeneralCoachWithFormattedDatesAndScopedToTheUrl(): void
     {
         $coach = $this->person('w6s_exp_coach', 'Aaa', 'Qqq');

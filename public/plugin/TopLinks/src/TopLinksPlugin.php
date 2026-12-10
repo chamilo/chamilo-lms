@@ -11,7 +11,7 @@ use Chamilo\PluginBundle\TopLinks\Entity\TopLinkRelTool;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 
 require_once __DIR__.'/Entity/Repository/TopLinkRelShortcutRepository.php';
 require_once __DIR__.'/Entity/TopLinkRelShortcut.php';
@@ -190,8 +190,7 @@ class TopLinksPlugin extends Plugin
         }
 
         if ([] !== $missingMetadata) {
-            $schemaTool = new SchemaTool($em);
-            $schemaTool->createSchema($missingMetadata);
+            PluginSchemaHelper::create($em, $missingMetadata);
         }
 
         $this->ensureShortcutRelationTable();
@@ -274,7 +273,7 @@ class TopLinksPlugin extends Plugin
         $table->addOption('charset', 'utf8mb4');
         $table->addOption('collate', 'utf8mb4_unicode_ci');
 
-        $schemaManager->createTable($table);
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     private function dropPluginTables(): void

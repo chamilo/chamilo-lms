@@ -892,7 +892,12 @@ class UserGroupModel extends Model
         }
 
         if (null !== $filterByType) {
-            $where['where'][' AND g.group_type = ?'] = (int) $filterByType;
+            if (0 === (int) $filterByType) {
+                // Database::select() writes a falsy value as '' and PostgreSQL has no integer = '': the 0 is written out.
+                $where['where'][' AND g.group_type = 0'] = [];
+            } else {
+                $where['where'][' AND g.group_type = ?'] = (int) $filterByType;
+            }
         }
 
         $results = Database::select(

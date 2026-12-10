@@ -1232,7 +1232,11 @@ class GroupManager
 
         $cat_id = (int) $cat_id;
         $category = Database::getManager()->getRepository(CGroupCategory::class)->find($cat_id);
-        if (null === $category || !$category->isDirectChildOfCourse(api_get_course_entity($course_info['real_id']))) {
+        if (null === $category) {
+            return true;
+        }
+
+        if (!$category->isDirectChildOfCourse(api_get_course_entity($course_info['real_id']))) {
             return false;
         }
 

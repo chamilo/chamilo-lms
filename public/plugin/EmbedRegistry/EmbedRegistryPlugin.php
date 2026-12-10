@@ -8,7 +8,7 @@ use Chamilo\CourseBundle\Entity\CShortcut;
 use Chamilo\PluginBundle\EmbedRegistry\Entity\Embed;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 
 /**
  * Class EmbedRegistryPlugin.
@@ -127,8 +127,7 @@ class EmbedRegistryPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema([
+        PluginSchemaHelper::drop($em, [
             $em->getClassMetadata(Embed::class),
         ]);
     }
@@ -159,8 +158,7 @@ class EmbedRegistryPlugin extends Plugin
         $schemaManager = $connection->createSchemaManager();
 
         if (!$schemaManager->tablesExist([self::TBL_EMBED])) {
-            $schemaTool = new SchemaTool($em);
-            $schemaTool->createSchema([
+            PluginSchemaHelper::create($em, [
                 $em->getClassMetadata(Embed::class),
             ]);
         }
@@ -181,7 +179,7 @@ class EmbedRegistryPlugin extends Plugin
         $table->addOption('engine', 'InnoDB');
         $table->addOption('charset', 'utf8mb4');
         $table->addOption('collate', 'utf8mb4_unicode_ci');
-        $schemaManager->createTable($table);
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     /**

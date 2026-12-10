@@ -183,6 +183,9 @@ final class ExerciseRuntimeCorrection
     #[Groups(['exercise_runtime_correction:read', 'exercise_runtime_correction:write'])]
     public string $teacherComment = '';
 
+    #[Groups(['exercise_runtime_correction:write'])]
+    public bool $aiAssisted = false;
+
     /**
      * Whether this correction is final (validated) or a draft save.
      *

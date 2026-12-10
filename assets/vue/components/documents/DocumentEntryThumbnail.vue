@@ -1,6 +1,7 @@
 <template>
   <span
-    class="me-2 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded border border-gray-10 bg-white"
+    class="me-2 flex w-8 shrink-0 items-center justify-center overflow-hidden rounded border border-gray-10 bg-white"
+    :class="compactIcon && !showThumbnail ? 'h-6' : 'h-8'"
   >
     <img
       v-if="showThumbnail"
@@ -31,6 +32,10 @@ const props = defineProps({
   title: {
     type: String,
     default: "",
+  },
+  compactIcon: {
+    type: Boolean,
+    default: false,
   },
 })
 

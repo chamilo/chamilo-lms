@@ -414,6 +414,11 @@ class BaseResourceFileAction
         return $contentData;
     }
 
+    /**
+     * @template T of object
+     *
+     * @param ResourceRepository<T> $resourceRepository
+     */
     public function handleCreateCommentRequest(
         AbstractResource $resource,
         ResourceRepository $resourceRepository,

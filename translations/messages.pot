@@ -32898,6 +32898,12 @@ msgstr ""
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr ""
 
+msgid "%d/%d items match your search."
+msgstr ""
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr ""
+
 msgid "Showing %d accessible result(s) for %s."
 msgstr ""
 
@@ -43365,6 +43371,9 @@ msgstr ""
 msgid "The import finished, but some content could not be restored: %s"
 msgstr ""
 
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr ""
+
 msgid "Number of users by language"
 msgstr ""
 
@@ -44688,6 +44697,16 @@ msgstr ""
 msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
 msgstr ""
 
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr ""
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr ""
+
+msgid "This file type is not allowed."
+msgstr ""
+
+msgid "The file is too large."
 msgid "A valid start and end date are required."
 msgstr ""
 
@@ -44800,4 +44819,31 @@ msgid "%s conference"
 msgstr ""
 
 msgid "%s conferences"
+msgstr ""
+
+msgid "Temporary password"
+msgstr ""
+
+msgid "Temporary password valid until %s"
+msgstr ""
+
+msgid "The temporary password could not be generated."
+msgstr ""
+
+msgid "Logins with a temporary password"
+msgstr ""
+
+msgid "Show the base course forum threads in sessions"
+msgstr ""
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr ""
+
+msgid "Test report"
+msgstr ""
+
+msgid "%s through %s"
+msgstr ""
+
+msgid "through"
 msgstr ""

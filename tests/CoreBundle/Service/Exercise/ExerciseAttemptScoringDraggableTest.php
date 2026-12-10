@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
@@ -33,9 +34,8 @@ final class ExerciseAttemptScoringDraggableTest extends TestCase
 
     /**
      * @param array<int, int> $order selected position by item iid
-     *
-     * @dataProvider orderProvider
      */
+    #[DataProvider('orderProvider')]
     public function testOrderScore(bool $legacyFormat, array $order, float $expected): void
     {
         $answers = $this->answers($legacyFormat);

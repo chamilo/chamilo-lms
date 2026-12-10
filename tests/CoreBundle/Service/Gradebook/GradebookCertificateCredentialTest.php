@@ -36,7 +36,7 @@ final class GradebookCertificateCredentialTest extends TestCase
 
     public function testSignedSnapshotCanBeVerifiedAndRevoked(): void
     {
-        $certificate = $this->createMock(GradebookCertificate::class);
+        $certificate = $this->createStub(GradebookCertificate::class);
         $payload = '{"format":"chamilo-certificate-credential-v1","subject":"QA Student"}';
         $pair = sodium_crypto_sign_keypair();
         $secret = sodium_crypto_sign_secretkey($pair);
@@ -59,14 +59,14 @@ final class GradebookCertificateCredentialTest extends TestCase
         file_put_contents($root.'/var/certificate-issuer/ed25519.seed', bin2hex(substr(sodium_crypto_sign_secretkey($keypair), 0, SODIUM_CRYPTO_SIGN_SEEDBYTES)));
 
         return new GradebookCertificateCredentialSigner(
-            new IssuerSigningKey($root.'/var/certificate-issuer', $this->createMock(EntityManagerInterface::class)),
-            $this->createMock(GradebookCertificateRepository::class)
+            new IssuerSigningKey($root.'/var/certificate-issuer', $this->createStub(EntityManagerInterface::class)),
+            $this->createStub(GradebookCertificateRepository::class)
         );
     }
 
     public function testTamperedSnapshotFailsVerification(): void
     {
-        $certificate = $this->createMock(GradebookCertificate::class);
+        $certificate = $this->createStub(GradebookCertificate::class);
         $pair = sodium_crypto_sign_keypair();
         $credential = new GradebookCertificateCredential(
             $certificate,

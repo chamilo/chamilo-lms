@@ -18,6 +18,7 @@ use Chamilo\CourseBundle\Repository\CQuizQuestionCategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -53,9 +54,7 @@ final class ExerciseQti2ImportServiceTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider provideResponseDeclarations
-     */
+    #[DataProvider('provideResponseDeclarations')]
     public function testImportsMatchingQuestionWithOptionsAssociationsAndScores(string $cardinality, string $baseType): void
     {
         $xml = $this->wrapItems($this->buildLegacyMatchingItem($cardinality, $baseType));
@@ -338,7 +337,7 @@ final class ExerciseQti2ImportServiceTest extends TestCase
 
     private function createImportService(): ExerciseQti2ImportService
     {
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             $this->persisted[] = $entity;
         });
@@ -353,7 +352,7 @@ final class ExerciseQti2ImportServiceTest extends TestCase
 
         return new ExerciseQti2ImportService(
             $entityManager,
-            new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class)),
+            new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class)),
         );
     }
 

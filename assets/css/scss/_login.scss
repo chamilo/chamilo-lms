@@ -2,6 +2,11 @@
   @apply flex justify-center flex-col;
   min-height: calc(100vh - 4.5rem - 2rem - 1px);
 
+  // Inside the session-lost dialog the form is not a full page to centre: keep it as tall as its content.
+  &--embedded {
+    min-height: 0;
+  }
+
   .p-inputtext {
     @apply h-auto border-none py-4 ps-4 text-support-3;
 

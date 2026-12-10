@@ -127,7 +127,7 @@ final class PortfolioForm
     public array $tagIds = [];
 
     /**
-     * @var array<string, mixed>
+     * @var array<int|string, mixed>
      */
     #[Groups(['portfolio_form:read'])]
     public array $extraValues = [];

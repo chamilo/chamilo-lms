@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
 use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -32,9 +33,8 @@ final class LoginRedirectResolverTest extends TestCase
     /**
      * An administrator writes this setting, but the result goes into a Location header:
      * only a local path of the user's own profile may come out, else the home page.
-     *
-     * @dataProvider redirectProvider
      */
+    #[DataProvider('redirectProvider')]
     public function testOnlyConfiguredLocalProfileDestinationsAreUsed(array $roles, mixed $setting, string $expected): void
     {
         $user = (new User())->setRoles($roles);
@@ -118,29 +118,29 @@ final class LoginRedirectResolverTest extends TestCase
 
     private function createResolver(mixed $redirectSetting, string $goToCourse, array $courses): LoginRedirectResolver
     {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturnMap([
             ['registration.redirect_after_login', true, $redirectSetting],
             ['workflows.go_to_course_after_login', false, $goToCourse],
         ]);
 
-        $router = $this->createMock(RouterInterface::class);
+        $router = $this->createStub(RouterInterface::class);
         $router->method('generate')->willReturnCallback(
             static fn (string $name, array $parameters = []): string => 'index' === $name
                 ? '/'
                 : '/course/'.$parameters['cid'].'/home?sid='.$parameters['sid']
         );
 
-        $courseRepository = $this->createMock(CourseRepository::class);
+        $courseRepository = $this->createStub(CourseRepository::class);
         $courseRepository->method('getPersonalSessionCourses')->willReturn($courses);
 
         // Both helpers are readonly classes PHPUnit 9 cannot double, so they are built for real.
         // Under the CLI SAPI the current access URL is the first one.
-        $accessUrlRepository = $this->createMock(AccessUrlRepository::class);
+        $accessUrlRepository = $this->createStub(AccessUrlRepository::class);
         $accessUrlRepository->method('getFirstId')->willReturn(1);
         $accessUrlRepository->method('find')->willReturn(new AccessUrl());
 
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
 
         return new LoginRedirectResolver(
             $settings,
@@ -151,12 +151,12 @@ final class LoginRedirectResolverTest extends TestCase
                 $settings,
                 $security,
                 new RequestStack(),
-                $this->createMock(CidReqHelper::class),
-                new SessionVisibilityHelper($this->createMock(TrackECourseAccessRepository::class), $settings),
-                $this->createMock(StudentViewHelper::class),
+                $this->createStub(CidReqHelper::class),
+                new SessionVisibilityHelper($this->createStub(TrackECourseAccessRepository::class), $settings),
+                $this->createStub(StudentViewHelper::class),
                 new UserHelper($security),
-                $this->createMock(ExtraFieldValuesRepository::class),
-                $this->createMock(PermissionHelper::class),
+                $this->createStub(ExtraFieldValuesRepository::class),
+                $this->createStub(PermissionHelper::class),
             ),
         );
     }

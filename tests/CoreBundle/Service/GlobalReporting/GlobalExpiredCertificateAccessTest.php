@@ -38,7 +38,7 @@ final class GlobalExpiredCertificateAccessTest extends TestCase
     private function context(bool $isAdministrator): GlobalReportingContext
     {
         return new GlobalReportingContext(
-            $this->createMock(User::class),
+            $this->createStub(User::class),
             1,
             $isAdministrator,
             false,

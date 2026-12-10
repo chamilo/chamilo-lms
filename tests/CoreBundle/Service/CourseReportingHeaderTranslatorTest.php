@@ -19,7 +19,7 @@ final class CourseReportingHeaderTranslatorTest extends TestCase
         file_put_contents($root.'/assets/locales/fr_FR.json', json_encode(['Last name' => 'Nom', 'First name' => 'Prénom']));
 
         try {
-            $translator = $this->createMock(TranslatorInterface::class);
+            $translator = $this->createStub(TranslatorInterface::class);
             $translator->method('trans')->willReturnCallback(static fn (string $label): string => $label);
             $service = new CourseReportingHeaderTranslator($translator, $root);
 
@@ -37,7 +37,7 @@ final class CourseReportingHeaderTranslatorTest extends TestCase
 
     public function testPrefersExistingSymfonyTranslation(): void
     {
-        $translator = $this->createMock(TranslatorInterface::class);
+        $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturn('Nom traduit côté serveur');
         $service = new CourseReportingHeaderTranslator($translator, sys_get_temp_dir());
 

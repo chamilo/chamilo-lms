@@ -187,6 +187,10 @@ export default defineConfig({
   retries: 1,
   use: {
     baseURL: process.env.BASE_URL || "http://my.chamilo.net",
+    // App.vue registers /service-worker.js, which fetches every non-/api/ GET itself, and
+    // page.route() never sees a request a service worker handles: the mocks of
+    // toolExerciseScratch, attendanceReport5730 and lpVideoResume reached the real server.
+    serviceWorkers: "block",
     // "on-first-retry", NOT "retain-on-failure" — this is the half that removes
     // the CAUSE rather than absorbing the symptom.
     //

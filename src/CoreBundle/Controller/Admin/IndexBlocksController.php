@@ -557,7 +557,7 @@ class IndexBlocksController extends BaseController
         */
         $items[] = [
             'class' => 'item-registration-page',
-            'url' => '/main/auth/registration.php?'.http_build_query(['create_intro_page' => 1]),
+            'url' => '/register?'.http_build_query(['create_intro_page' => 1]),
             'label' => $this->translator->trans('Setting the registration page'),
         ];
         if (api_get_configuration_value('chamilo_cms')) {

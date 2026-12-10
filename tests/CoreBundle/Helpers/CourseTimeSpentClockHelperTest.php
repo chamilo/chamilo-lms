@@ -61,13 +61,13 @@ class CourseTimeSpentClockHelperTest extends TestCase
 
     private function helper(string $platformValue, string $canBeModifiedInCourse, ?string $courseValue): CourseTimeSpentClockHelper
     {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager->method('getSetting')->willReturnMap([
             ['course.'.CourseTimeSpentClockHelper::SETTING, true, $platformValue],
             ['course.'.CourseTimeSpentClockHelper::COURSE_OVERRIDE, true, $canBeModifiedInCourse],
         ]);
 
-        $repository = $this->createMock(CCourseSettingRepository::class);
+        $repository = $this->createStub(CCourseSettingRepository::class);
         $repository->method('findOneBy')->willReturn(
             null === $courseValue ? null : (new CCourseSetting())->setValue($courseValue),
         );
@@ -77,7 +77,7 @@ class CourseTimeSpentClockHelperTest extends TestCase
 
     private function course(): Course
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getId')->willReturn(1);
 
         return $course;

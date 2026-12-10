@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SessionManager;
 
@@ -62,10 +63,9 @@ final class SessionGeneralCoachTrackingAccessTest extends TestCase
     }
 
     /**
-     * @dataProvider trackingPages
-     *
      * @param list<string> $needles
      */
+    #[DataProvider('trackingPages')]
     public function testTheTrackingPagesKeepTheGeneralCoachGrant(string $file, array $needles): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../../'.$file);

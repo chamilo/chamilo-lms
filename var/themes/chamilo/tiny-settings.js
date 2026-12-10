@@ -695,12 +695,25 @@
       localExternalPlugins.translatehtml = editorBaseUrl + "/tinymce_plugins/translatehtml/plugin.js?v=buycourses_chamilo_iso_span_20260703_3"
     }
 
+    if (pluginNames.has("mapping")) {
+      const editorBaseUrl = String(merged.base_url || base.base_url || BASE_URL_TINYMCE).replace(/\/$/, "")
+      localExternalPlugins.mapping = editorBaseUrl + "/tinymce_plugins/mapping/plugin.js?v=1559_3"
+    }
+
     merged.external_plugins = Object.assign({}, base.external_plugins || {}, localExternalPlugins)
 
     if (TOOLBAR_POLICY === "base" && base.toolbar) {
       merged.toolbar = base.toolbar
     } else if (base.toolbar && localConfig.toolbar) {
       merged.toolbar = dedupeToolbar(base.toolbar, localConfig.toolbar)
+    }
+
+    // An editor may ask for its own toolbar layout (e.g. the compact one of the registration form) through
+    // chamiloToolbar. The commands appended below (translatehtml, mathjax, ...) still apply to it.
+    // chamiloToolbarApplied tells the caller that this theme honoured the request.
+    if (typeof localConfig.chamiloToolbar === "string" && localConfig.chamiloToolbar.trim()) {
+      merged.toolbar = localConfig.chamiloToolbar.trim()
+      merged.chamiloToolbarApplied = true
     }
 
     // Vue forms own persistence. TinyMCE's stock save plugin calls form.submit()
@@ -733,6 +746,20 @@
       merged.extended_valid_elements,
       "span[lang|class|style],div[lang|class|style]",
     )
+
+    // Existing maps must survive editing even when the authoring setting is off.
+    merged.extended_valid_elements = appendExtendedValidElements(
+      merged.extended_valid_elements,
+      "map[id|name|accesskey|class|dir|lang|style|tabindex|title|role|contenteditable|contextmenu|draggable|dropzone|hidden|spellcheck|translate|xml\\:lang|data-chamilo-map-width|data-chamilo-map-height]",
+    )
+    // Vue supplies its own img rule, which would otherwise override the native usemap attribute.
+    // Leave TinyMCE's full native img schema untouched in legacy editors without an override.
+    if (parseExtendedValidElementEntries(merged.extended_valid_elements).some((entry) => entry.tag === "img")) {
+      merged.extended_valid_elements = appendExtendedValidElements(merged.extended_valid_elements, "img[usemap]")
+    }
+    if (pluginNames.has("mapping")) {
+      merged.toolbar = appendToolbarCommand(merged.toolbar, "mapping")
+    }
 
     if (pluginNames.has("translatehtml")) {
       merged.toolbar = appendToolbarCommand(merged.toolbar || localConfig.toolbar || base.toolbar || "", "translatehtml")

@@ -29,7 +29,7 @@ final class ResourceAclHelperTest extends TestCase
      */
     public function testDoesNotThrowWhenUserHasRoleNotRegisteredInAcl(): void
     {
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getRoles')->willReturn([
             'ROLE_SESSION_MANAGER',
             'ROLE_PREVIOUS_ADMIN',
@@ -38,9 +38,9 @@ final class ResourceAclHelperTest extends TestCase
             'ROLE_STUDENT',
         ]);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
 
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $security->method('getToken')->willReturn($token);
         $security->method('getUser')->willReturn($user);
 

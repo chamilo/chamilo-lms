@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Repository\Node;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -20,9 +21,7 @@ final class UsergroupRepositoryFriendsTest extends KernelTestCase
 {
     use ChamiloTestTrait;
 
-    /**
-     * @dataProvider relationProvider
-     */
+    #[DataProvider('relationProvider')]
     public function testOnlyConfirmedFriendshipsCount(int $relationType, bool $isFriend): void
     {
         self::bootKernel();

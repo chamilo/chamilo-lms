@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State\Forum;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CourseBundle\Entity\CForumPost;
@@ -38,19 +39,27 @@ trait ForumThreadParticipationHelperTrait
     }
 
     /**
-     * Posts waiting for moderation count too: the user did take part in the thread.
+     * Posts waiting for moderation count too: the user did take part in the thread. Only the posts
+     * seen in the current context count (see ForumStateHelperTrait::addPostContextCondition()).
      */
-    private function countUserPostsInThread(EntityManagerInterface $entityManager, CForumThread $thread, User $user): int
-    {
-        return (int) $entityManager->createQueryBuilder()
+    private function countUserPostsInThread(
+        EntityManagerInterface $entityManager,
+        CForumThread $thread,
+        User $user,
+        Course $course,
+        ?Session $session,
+        bool $includeBaseCourse,
+    ): int {
+        $queryBuilder = $entityManager->createQueryBuilder()
             ->select('COUNT(p.iid)')
             ->from(CForumPost::class, 'p')
             ->andWhere('IDENTITY(p.thread) = :threadId')
             ->andWhere('IDENTITY(p.user) = :userId')
             ->setParameter('threadId', $thread->getIid(), Types::INTEGER)
             ->setParameter('userId', $user->getId(), Types::INTEGER)
-            ->getQuery()
-            ->getSingleScalarResult()
         ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $includeBaseCourse);
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
     }
 }

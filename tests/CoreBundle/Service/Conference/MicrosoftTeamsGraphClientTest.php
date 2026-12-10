@@ -154,7 +154,7 @@ final class MicrosoftTeamsGraphClientTest extends TestCase
     public function testRejectsInvalidMeetingDateRangeBeforeGraphCall(): void
     {
         $httpClient = new MockHttpClient(
-            static function (): MockResponse {
+            static function (): never {
                 self::fail('No HTTP request should be sent for an invalid date range.');
             }
         );

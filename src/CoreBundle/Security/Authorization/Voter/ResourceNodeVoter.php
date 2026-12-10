@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\AttemptFeedback;
+use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -124,6 +126,11 @@ class ResourceNodeVoter extends Voter
         $resourceNode = $subject;
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
+        // Removing a course node would skip CourseHelper::deleteCourse() and its cleanup.
+        if (self::DELETE === $attribute && 'courses' === $resourceTypeName) {
+            return false;
+        }
+
         $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
 
         if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
@@ -151,9 +158,9 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        // Courses are also a Resource but courses are protected using the CourseVoter, not by ResourceNodeVoter.
-        if ('courses' === $resourceTypeName) {
-            return true;
+        // A course's own node follows the CourseVoter rules for the course it belongs to.
+        if ('courses' === $resourceTypeName && !$isAdmin) {
+            return $this->canAccessCourseNode($attribute, $resourceNode, $token);
         }
 
         // Checking admin role.
@@ -182,9 +189,7 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        // Special case: allow quiz attempt feedback audio files to be played by
-        // authorized users (student/teacher) when opened from exercise/LP views.
-        if (self::VIEW === $attribute && $this->isQuizAttemptFeedbackVisibleForCurrentRequest($resourceNode, $token)) {
+        if (self::VIEW === $attribute && $this->canViewExerciseAttemptFile($resourceNode, $token)) {
             return true;
         }
 
@@ -567,6 +572,26 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
+     * Reading a course node needs VIEW on the course; changing or adding to it needs EDIT.
+     * A course node without its course is admin-only.
+     */
+    private function canAccessCourseNode(string $attribute, ResourceNode $resourceNode, TokenInterface $token): bool
+    {
+        $course = $this->entityManager->getRepository(Course::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+        if (!$course instanceof Course) {
+            return false;
+        }
+
+        $courseAttribute = match ($attribute) {
+            self::VIEW, self::EXPORT => CourseVoter::VIEW,
+            default => CourseVoter::EDIT,
+        };
+
+        return $this->accessDecisionManager->decide($token, [$courseAttribute], $course);
+    }
+
+    /**
      * Checks if the current request is viewing a document file that is embedded
      * inside a visible system announcement, delegating the heavy logic to PageHelper.
      */
@@ -608,50 +633,34 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
-     * Allows access to quiz attempt feedback audio files for authenticated users.
-     *
-     * This is a narrow compatibility exception for:
-     * /r/quiz/attempt_feedback/{uuid}/view
-     *
-     * It avoids depending on cid/sid contextual roles, which are often missing
-     * on direct /r/... resource requests.
+     * The files of an exercise attempt (the learner's answer files and the teacher's recorded
+     * comments) have no resource link: whoever may read the attempt may read its files.
      */
-    private function isQuizAttemptFeedbackVisibleForCurrentRequest(ResourceNode $resourceNode, TokenInterface $token): bool
+    private function canViewExerciseAttemptFile(ResourceNode $resourceNode, TokenInterface $token): bool
     {
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
+        $entityClass = match ($resourceNode->getResourceType()?->getTitle()) {
+            'attempt_feedback' => AttemptFeedback::class,
+            'attempt_file' => AttemptFile::class,
+            default => null,
+        };
+
+        if (null === $entityClass) {
             return false;
         }
 
-        $pathInfo = (string) $request->getPathInfo();
-        if ('' === $pathInfo) {
-            return false;
+        $attachments = $this->entityManager
+            ->getRepository($entityClass)
+            ->findBy(['resourceNode' => $resourceNode])
+        ;
+
+        foreach ($attachments as $attachment) {
+            $attempt = $attachment->getAttempt()->getTrackEExercise();
+            if ($this->accessDecisionManager->decide($token, [TrackEExerciseVoter::VIEW], $attempt)) {
+                return true;
+            }
         }
 
-        // Match only:
-        // /r/quiz/attempt_feedback/{uuid}/view
-        // /r/quiz/attempt_file/{uuid}/view
-        if (!preg_match('#^/r/quiz/(attempt_feedback|attempt_file)/[0-9a-fA-F-]{36}/view$#', $pathInfo)) {
-            return false;
-        }
-
-        $user = $token->getUser();
-        if (!$user instanceof UserInterface) {
-            return false;
-        }
-
-        // Reject explicit cross-site requests when headers are present.
-        if ($this->hasCrossSiteHeaderMismatch($request)) {
-            return false;
-        }
-
-        // Keep the exception scoped to expected resource types.
-        $type = strtolower((string) ($resourceNode->getResourceType()?->getTitle() ?? ''));
-        if (!\in_array($type, ['files', 'quiz', 'attempt_feedback', 'attempt_file'], true)) {
-            return false;
-        }
-
-        return true;
+        return false;
     }
 
     /**

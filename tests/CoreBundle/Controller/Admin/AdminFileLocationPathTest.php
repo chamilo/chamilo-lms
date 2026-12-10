@@ -66,7 +66,7 @@ class AdminFileLocationPathTest extends TestCase
 
     private function node(int $id, string $title, ?ResourceNode $parent = null): ResourceNode
     {
-        $node = $this->createMock(ResourceNode::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getId')->willReturn($id);
         $node->method('getTitle')->willReturn($title);
         $node->method('getParent')->willReturn($parent);
@@ -76,7 +76,7 @@ class AdminFileLocationPathTest extends TestCase
 
     private function link(int $id, ResourceNode $node, ?ResourceLink $parent = null): ResourceLink
     {
-        $link = $this->createMock(ResourceLink::class);
+        $link = $this->createStub(ResourceLink::class);
         $link->method('getId')->willReturn($id);
         $link->method('getResourceNode')->willReturn($node);
         $link->method('getParent')->willReturn($parent);

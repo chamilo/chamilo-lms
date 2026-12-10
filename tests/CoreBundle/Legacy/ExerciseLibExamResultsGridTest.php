@@ -16,6 +16,7 @@ use ChamiloSession;
 use Doctrine\DBAL\Connection;
 use ExerciseLib;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -319,10 +320,9 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
     // ---------------------------------------------------------------- operators
 
     /**
-     * @dataProvider operatorProvider
-     *
      * @param int[] $expected indexes of the attempts of trio(), in exe_id order
      */
+    #[DataProvider('operatorProvider')]
     public function testEverySearchOperator(string $field, string $operator, string $value, array $expected): void
     {
         $t = $this->trio();
@@ -415,10 +415,9 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
     // ---------------------------------------------------------------- sort and paging
 
     /**
-     * @dataProvider sortProvider
-     *
      * @param int[] $ascending indexes of the attempts of trio(), sorted ascending by the column
      */
+    #[DataProvider('sortProvider')]
     public function testSortColumns(string $column, array $ascending): void
     {
         $t = $this->trio();

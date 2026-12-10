@@ -863,6 +863,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $content = $this->injectGlossaryJs($request, $content, $resourceNode);
                     $content = $this->appendLearningPathContextToEmbeddedDocumentUrls($content, $request);
                     $content = $this->injectMathJaxRenderer($content);
+                    if ('document' === $request->attributes->get('tool')) {
+                        $content = $this->injectImageMapRenderer($content);
+                    }
 
                     $response = new Response();
                     $disposition = $response->headers->makeDisposition(
@@ -1139,6 +1142,25 @@ class ResourceController extends AbstractResourceController implements CourseCon
         if (false !== stripos($content, '</head>')) {
             return str_ireplace('</head>', $script.'</head>', $content);
         }
+
+        if (false !== stripos($content, '</body>')) {
+            return str_ireplace('</body>', $script.'</body>', $content);
+        }
+
+        return $content.$script;
+    }
+
+    /**
+     * Resize image maps in the displayed document, including LP document frames.
+     * Authoring can be disabled without disabling previously saved content.
+     */
+    private function injectImageMapRenderer(string $content): string
+    {
+        if (false === stripos($content, 'usemap') || false === stripos($content, '<map')) {
+            return $content;
+        }
+
+        $script = $this->renderView('@ChamiloCore/Editor/image_map_render.html.twig');
 
         if (false !== stripos($content, '</body>')) {
             return str_ireplace('</body>', $script.'</body>', $content);

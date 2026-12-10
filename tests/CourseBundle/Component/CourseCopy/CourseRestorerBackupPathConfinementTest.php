@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CourseBundle\Component\CourseCopy;
 
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -59,9 +60,7 @@ final class CourseRestorerBackupPathConfinementTest extends TestCase
         $this->assertSame(realpath($directory), $this->call('resolveInsideBackup', $directory));
     }
 
-    /**
-     * @dataProvider escapingPathProvider
-     */
+    #[DataProvider('escapingPathProvider')]
     public function testAPathThatEscapesTheBackupIsRejected(string $candidate): void
     {
         $this->assertNull($this->call('resolveFileInsideBackup', $candidate));
@@ -81,9 +80,7 @@ final class CourseRestorerBackupPathConfinementTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider assetPathProvider
-     */
+    #[DataProvider('assetPathProvider')]
     public function testTheDestinationOfAnAssetStaysInTheExpectedSubTrees(string $path, ?string $expected): void
     {
         $this->assertSame($expected, $this->call('getSafeAssetPath', $path));

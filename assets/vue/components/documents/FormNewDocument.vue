@@ -25,7 +25,6 @@
         class="chamilo-document-tinymce"
       >
         <BaseTinyEditor
-          id="item_content"
           v-model="item.contentFile"
           :full-page="fullPage"
           :title="t('Content')"

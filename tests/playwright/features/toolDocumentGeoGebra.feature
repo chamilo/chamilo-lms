@@ -1,7 +1,9 @@
-@common @tools @settings-geogebra @geogebra
+@common @tools @settings-geogebra @geogebra @slow-scenario
 Feature: Insert public GeoGebra materials in course documents
   The GeoGebra helper must insert only a canonical, sandboxed public material iframe and a fallback link.
 
+  # @slow-scenario: each example logs in up to three times and saves the editor settings,
+  # which does not fit the default 90s budget on CI.
   Background:
     Given I am a platform administrator
     And I am on "/admin/settings/editor"
@@ -10,11 +12,8 @@ Feature: Insert public GeoGebra materials in course documents
     And I press "Save settings"
     And I wait for the page to be loaded
     And I am on course "TEMP" homepage
-    And I open the GeoGebra fixture enrollment for "mmosquera" with status 1
-    And I follow "Register" if it is visible
-    And I am on course "TEMP" homepage
-    And I open the GeoGebra fixture enrollment for "acostea" with status 5
-    And I follow "Register" if it is visible
+    And I enroll "mmosquera" in the GeoGebra fixture course with status 1
+    And I enroll "acostea" in the GeoGebra fixture course with status 5
 
   Scenario Outline: Authors create, read, update and delete a GeoGebra document
     Given <login>

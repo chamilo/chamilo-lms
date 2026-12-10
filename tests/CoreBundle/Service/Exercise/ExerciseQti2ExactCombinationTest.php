@@ -303,13 +303,13 @@ final class ExerciseQti2ExactCombinationTest extends KernelTestCase
      */
     private function importWithApiService(string $xml): array
     {
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(function (object $entity): void {
             $this->persisted[] = $entity;
         });
         $importService = new ExerciseQti2ImportService(
             $entityManager,
-            new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class)),
+            new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class)),
         );
 
         $result = $importService->import($this->createZip($xml), new Course(), null);

@@ -18,7 +18,7 @@ final class TotpVerifierTest extends TestCase
 
     public function testOnlyTheCurrentTimeStepIsAccepted(): void
     {
-        $clock = $this->createMock(ClockInterface::class);
+        $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturn(new DateTimeImmutable('@59'));
         $verifier = new TotpVerifier($clock);
         // Six-digit variants of the RFC 6238 vectors at 59 and 1111111109 seconds.
@@ -27,14 +27,14 @@ final class TotpVerifierTest extends TestCase
         self::assertFalse($verifier->verifyAgainstSecret(self::SECRET, '287083'));
         self::assertFalse($verifier->verifyAgainstSecret(self::SECRET, '081804'));
 
-        $nextClock = $this->createMock(ClockInterface::class);
+        $nextClock = $this->createStub(ClockInterface::class);
         $nextClock->method('now')->willReturn(new DateTimeImmutable('@60'));
         self::assertFalse((new TotpVerifier($nextClock))->verifyAgainstSecret(self::SECRET, '287082'));
     }
 
     public function testMatchingStepReturnsTheAcceptedPeriodForReplayProtection(): void
     {
-        $clock = $this->createMock(ClockInterface::class);
+        $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturn(new DateTimeImmutable('@60'));
         $verifier = new TotpVerifier($clock);
         self::assertSame(30, $verifier->matchingStep(self::SECRET, '287082'));
@@ -43,7 +43,7 @@ final class TotpVerifierTest extends TestCase
 
     public function testLeadingZeroCodeRemainsValid(): void
     {
-        $clock = $this->createMock(ClockInterface::class);
+        $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturn(new DateTimeImmutable('@1111111109'));
         $verifier = new TotpVerifier($clock);
         self::assertTrue($verifier->verifyAgainstSecret(self::SECRET, '081804'));
@@ -52,7 +52,7 @@ final class TotpVerifierTest extends TestCase
 
     public function testMalformedInputFailsClosed(): void
     {
-        $clock = $this->createMock(ClockInterface::class);
+        $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturn(new DateTimeImmutable('@59'));
         $verifier = new TotpVerifier($clock);
         foreach ([null, '', '28708', '2870820', '28708a', ' 287082', ['287082'], true, 287082.0] as $code) {

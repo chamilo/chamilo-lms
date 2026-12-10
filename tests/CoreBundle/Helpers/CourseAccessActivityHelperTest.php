@@ -19,7 +19,7 @@ class CourseAccessActivityHelperTest extends TestCase
      */
     public function testChatPollingIsNotCourseActivity(): void
     {
-        $helper = new CourseAccessActivityHelper($this->createMock(SettingsManager::class));
+        $helper = new CourseAccessActivityHelper($this->createStub(SettingsManager::class));
 
         foreach ([
             'chamilo_core_chat_api_contacts',
@@ -36,7 +36,7 @@ class CourseAccessActivityHelperTest extends TestCase
      */
     public function testChatActionsStillCountAsCourseActivity(): void
     {
-        $helper = new CourseAccessActivityHelper($this->createMock(SettingsManager::class));
+        $helper = new CourseAccessActivityHelper($this->createStub(SettingsManager::class));
 
         $this->assertFalse($helper->isBackgroundRequest($this->requestForRoute('chamilo_core_chat_api_send')));
         $this->assertFalse($helper->isBackgroundRequest($this->requestForRoute('chamilo_core_chat_api_ack')));
@@ -48,7 +48,7 @@ class CourseAccessActivityHelperTest extends TestCase
      */
     public function testTimeSpentClockRefreshIsNotCourseActivity(): void
     {
-        $helper = new CourseAccessActivityHelper($this->createMock(SettingsManager::class));
+        $helper = new CourseAccessActivityHelper($this->createStub(SettingsManager::class));
 
         $this->assertTrue($helper->isBackgroundRequest($this->requestForRoute('chamilo_core_course_time_spent_clock')));
     }

@@ -553,7 +553,7 @@ final readonly class SurveyAnswerProvider implements ProviderInterface
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int|string, mixed>
      */
     private function getExistingAnswers(CSurvey $survey, string $answerUserKey, Request $request): array
     {

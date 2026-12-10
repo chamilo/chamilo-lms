@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authenticator\OAuth2;
 
+use Chamilo\CoreBundle\Controller\SecurityController;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
@@ -42,7 +43,7 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
     /**
      * Session key holding a login that still has to pass the TOTP step.
      *
-     * @see \Chamilo\CoreBundle\Controller\SecurityController::loginTwoFactor()
+     * @see SecurityController::loginTwoFactor()
      */
     public const string PENDING_2FA_SESSION_KEY = '_chamilo_oauth2_pending_2fa';
 

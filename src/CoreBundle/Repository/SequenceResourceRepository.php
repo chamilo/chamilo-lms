@@ -20,6 +20,9 @@ use Fhaculty\Graph\Set\Vertices;
 use Fhaculty\Graph\Vertex;
 use SessionManager;
 
+/**
+ * @extends ServiceEntityRepository<SequenceResource>
+ */
 class SequenceResourceRepository extends ServiceEntityRepository
 {
     public function __construct(

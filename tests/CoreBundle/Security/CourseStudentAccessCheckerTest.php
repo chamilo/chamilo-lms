@@ -65,7 +65,7 @@ final class CourseStudentAccessCheckerTest extends TestCase
     {
         [$course, $student] = $this->createSubscription(CourseRelUser::STUDENT, 0);
         $course->setVisibility(Course::OPEN_WORLD);
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturn('true');
         $checker = new CourseStudentAccessChecker($settings);
         $resolver = new CourseAccessResolver($settings, $checker);
@@ -89,7 +89,7 @@ final class CourseStudentAccessCheckerTest extends TestCase
 
     private function checker(string $value): CourseStudentAccessChecker
     {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturn($value);
 
         return new CourseStudentAccessChecker($settings);

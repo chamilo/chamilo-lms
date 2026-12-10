@@ -8,15 +8,14 @@ namespace Chamilo\Tests\CoreBundle\Service;
 
 use Chamilo\CoreBundle\Service\ShortUrlTarget;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ShortUrlTargetTest extends TestCase
 {
     private const BASE = 'https://portal.example/';
 
-    /**
-     * @dataProvider validLinks
-     */
+    #[DataProvider('validLinks')]
     public function testValidLinksKeepTheirParameters(string $url, string $expected): void
     {
         self::assertSame($expected, ShortUrlTarget::normalize($url, self::BASE));
@@ -33,9 +32,7 @@ final class ShortUrlTargetTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider invalidLinks
-     */
+    #[DataProvider('invalidLinks')]
     public function testUnsafeOrAmbiguousDestinationsAreRejected(string $url): void
     {
         $this->expectException(InvalidArgumentException::class);

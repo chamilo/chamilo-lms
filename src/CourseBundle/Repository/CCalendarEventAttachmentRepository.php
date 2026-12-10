@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CCalendarEventAttachment;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CCalendarEventAttachment>
+ */
 final class CCalendarEventAttachmentRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

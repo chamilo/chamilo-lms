@@ -114,7 +114,7 @@ final class CourseManagerTier3dCharacterizationTest extends KernelTestCase
         $this->conn()->executeStatement('UPDATE user SET active = ? WHERE id = ?', [USER_SOFT_DELETED, $gone->getId()]);
 
         $all = CourseManager::get_student_list_from_course_code($course->getCode());
-        $this->assertEqualsCanonicalizing(array_map(static fn ($u) => $u->getId(), $users), array_keys($all));
+        $this->assertEqualsCanonicalizing(array_values(array_map(static fn ($u) => $u->getId(), $users)), array_keys($all));
         $this->assertSame(3, CourseManager::get_student_list_from_course_code($course->getCode(), false, 0, null, null, true, 0, true));
 
         $this->assertCount(2, CourseManager::get_student_list_from_course_code($course->getCode(), false, 0, null, null, true, 0, false, 0, 2));

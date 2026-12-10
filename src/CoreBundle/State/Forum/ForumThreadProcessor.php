@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -71,6 +72,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         private readonly CidReqHelper $cidReqHelper,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
         private readonly ForumParticipationSettingsHelper $participationSettings,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -472,7 +474,8 @@ final class ForumThreadProcessor implements ProcessorInterface
         if (!$data instanceof CForumThread) {
             throw new NotFoundHttpException('Forum thread not found.');
         }
-        $this->assertThreadInCurrentContext($data);
+        // A learner of a session also subscribes to a thread of the base course shown there.
+        $this->assertThreadInCurrentContext($data, true);
 
         $forum = $data->getForum();
         if (!$forum instanceof CForum) {
@@ -597,13 +600,16 @@ final class ForumThreadProcessor implements ProcessorInterface
 
     /**
      * A thread can only be managed from the context it was created in (base course or one session).
+     * $readOnly accepts a thread of the base course shown in a session (forum.share_forums_in_sessions),
+     * for an action that does not change the thread.
      */
-    private function assertThreadInCurrentContext(CForumThread $thread): void
+    private function assertThreadInCurrentContext(CForumThread $thread, bool $readOnly = false): void
     {
         $course = $this->getCourse($this->cidReqHelper);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $includeBaseCourse = $readOnly && $this->forumSessionSharing->includesBaseCourse($session);
 
-        if (!$this->isThreadInCurrentContext($thread, $course, $session)) {
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $includeBaseCourse)) {
             throw new NotFoundHttpException('Forum thread not found.');
         }
     }

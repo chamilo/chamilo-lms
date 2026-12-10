@@ -12,6 +12,9 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CWiki>
+ */
 final class CWikiRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

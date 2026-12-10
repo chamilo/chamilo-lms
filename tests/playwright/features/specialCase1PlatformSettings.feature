@@ -640,7 +640,7 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     Then I should see "Sign up"
     When I follow "Sign up"
     And I wait for the page to be loaded
-    Then I am on "main/auth/registration.php"
+    Then the URL should contain "/register"
     And I should not see an error
     Given I am not logged
     And I am logged as "admin"
@@ -653,7 +653,7 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     And I wait for the page to be loaded
 
     Given I am not logged
-    And I am on "/main/auth/registration.php"
+    And I am on "/register"
     And I wait for the page to be loaded
     Then I should not see "Follow courses"
     And I should not see "Teach courses"

@@ -214,7 +214,7 @@ final readonly class ExerciseSpecialQuestionReportCounterService
             }
 
             $sourceAnswer = $this->findMatchingSourceAnswer($answer, $answersByPosition);
-            $selectedCount = (int) ($selectedCounts[(string) $answerId] ?? 0);
+            $selectedCount = (int) ($selectedCounts[$answerId] ?? 0);
             $totalSelections += $selectedCount;
             $rows[] = [
                 'id' => $answerId,
@@ -354,7 +354,7 @@ final readonly class ExerciseSpecialQuestionReportCounterService
     }
 
     /**
-     * @return array<string, int>
+     * @return array<int|string, int> keyed by answer value; numeric values become int keys
      */
     private function getAnswerValueCounts(CQuiz $quiz, Course $course, ?Session $session, int $questionId): array
     {

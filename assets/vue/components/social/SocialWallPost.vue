@@ -66,7 +66,7 @@
           <img
             v-if="isImageAttachment(attachment)"
             :alt="attachment.filename"
-            :src="attachment.path"
+            :src="attachment.contentUrl"
           />
 
           <video
@@ -74,7 +74,7 @@
             controls
           >
             <source
-              :src="attachment.path"
+              :src="attachment.contentUrl"
               :type="attachment.mimeType"
             />
           </video>

@@ -1297,6 +1297,8 @@ switch ($action) {
                 $node = new ResourceNode();
                 $node->setTitle($originalName);
                 $node->setResourceType($resourceType);
+                // The uploader reads the file back until it is attached to the attempt.
+                $node->setCreator(api_get_user_entity($currentUserId));
                 $em->persist($node);
 
                 $resourceFile = new ResourceFile();

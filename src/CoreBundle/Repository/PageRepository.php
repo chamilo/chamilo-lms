@@ -12,6 +12,8 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ServiceEntityRepository<Page>
+ *
  * Custom queries for Page visibility in the public top bar.
  */
 final class PageRepository extends ServiceEntityRepository
@@ -34,7 +36,7 @@ final class PageRepository extends ServiceEntityRepository
             ->andWhere('c.title = :category')
             ->andWhere('(p.locale = :locale OR p.locale = :allLocale)')
             ->setParameter('enabled', true)
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->setParameter('category', $categoryTitle)
             ->setParameter('locale', $locale)
             ->setParameter('allLocale', 'all')
@@ -56,7 +58,7 @@ final class PageRepository extends ServiceEntityRepository
             ->andWhere('c.title = :category')
             ->andWhere('p.locale LIKE :prefix')
             ->setParameter('enabled', true)
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->setParameter('category', $categoryTitle)
             ->setParameter('prefix', $localePrefix.'%')
         ;
@@ -76,7 +78,7 @@ final class PageRepository extends ServiceEntityRepository
             ->andWhere('p.url = :url')
             ->andWhere('c.title = :category')
             ->setParameter('enabled', true)
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->setParameter('category', $categoryTitle)
             ->setMaxResults(1)
         ;
@@ -115,7 +117,7 @@ final class PageRepository extends ServiceEntityRepository
                 ->andWhere('p.url = :url')
                 ->andWhere('c.title = :cat')
                 ->andWhere('(p.locale = :loc OR p.locale = :allLocale)')
-                ->setParameter('url', $accessUrl)
+                ->setParameter('url', (int) $accessUrl->getId())
                 ->setParameter('cat', $categoryTitle)
                 ->setParameter('loc', $locale)
                 ->setParameter('allLocale', 'all')
@@ -138,7 +140,7 @@ final class PageRepository extends ServiceEntityRepository
                 ->andWhere('p.url = :url')
                 ->andWhere('c.title = :cat')
                 ->andWhere('(p.locale LIKE :prefix OR p.locale = :allLocale)')
-                ->setParameter('url', $accessUrl)
+                ->setParameter('url', (int) $accessUrl->getId())
                 ->setParameter('cat', $categoryTitle)
                 ->setParameter('prefix', $prefix.'%')
                 ->setParameter('allLocale', 'all')
@@ -159,7 +161,7 @@ final class PageRepository extends ServiceEntityRepository
             ->andWhere('p.enabled = true')
             ->andWhere('p.url = :url')
             ->andWhere('c.title = :cat')
-            ->setParameter('url', $accessUrl)
+            ->setParameter('url', (int) $accessUrl->getId())
             ->setParameter('cat', $categoryTitle)
             ->orderBy('p.title', 'ASC')
             ->getQuery()
@@ -186,14 +188,16 @@ final class PageRepository extends ServiceEntityRepository
         AccessUrl $accessUrl,
         string $categoryTitle,
         ?string $locale = null,
-        ?string $defaultLocale = null
+        ?string $defaultLocale = null,
+        bool $allowAnyLanguage = true
     ): ?Page {
         return $this->findEnabledPageWithLocaleFallback(
             $accessUrl,
             null,
             $categoryTitle,
             $locale,
-            $defaultLocale
+            $defaultLocale,
+            $allowAnyLanguage
         );
     }
 
@@ -202,14 +206,15 @@ final class PageRepository extends ServiceEntityRepository
         ?string $slug,
         ?string $categoryTitle,
         ?string $locale,
-        ?string $defaultLocale
+        ?string $defaultLocale,
+        bool $allowAnyLanguage = true
     ): ?Page {
         foreach ($this->buildLocaleFallbackCandidates($locale, $defaultLocale) as $candidate) {
             $qb = $this->createQueryBuilder('p')
                 ->andWhere('p.enabled = :enabled')
                 ->andWhere('p.url = :url')
                 ->setParameter('enabled', true)
-                ->setParameter('url', $accessUrl)
+                ->setParameter('url', (int) $accessUrl->getId())
                 ->orderBy('p.position', 'ASC')
                 ->addOrderBy('p.id', 'ASC')
                 ->setMaxResults(1)
@@ -254,6 +259,10 @@ final class PageRepository extends ServiceEntityRepository
             }
         }
 
+        if (!$allowAnyLanguage) {
+            return null;
+        }
+
         /*
          * Final fallback: keep the page available even if no locale matches.
          */
@@ -261,7 +270,7 @@ final class PageRepository extends ServiceEntityRepository
             ->andWhere('p.enabled = :enabled')
             ->andWhere('p.url = :url')
             ->setParameter('enabled', true)
-            ->setParameter('url', $accessUrl)
+            ->setParameter('url', (int) $accessUrl->getId())
             ->orderBy('p.position', 'ASC')
             ->addOrderBy('p.id', 'ASC')
             ->setMaxResults(1)

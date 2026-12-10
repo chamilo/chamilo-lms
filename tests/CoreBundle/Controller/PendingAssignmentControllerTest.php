@@ -234,7 +234,7 @@ final class PendingAssignmentControllerTest extends AbstractApiTest
     }
 
     /**
-     * @param array<string, int|string> $query
+     * @param array<string, null|int|string> $query
      *
      * @return array<string, mixed>
      */

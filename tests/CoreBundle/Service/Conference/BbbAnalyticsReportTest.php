@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Service\Conference;
 
 use Chamilo\CoreBundle\Service\Conference\BbbAnalyticsReport;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -49,9 +50,7 @@ final class BbbAnalyticsReportTest extends TestCase
         self::assertSame([], BbbAnalyticsReport::parse(json_encode($payload, JSON_THROW_ON_ERROR), 'remote-123', 'internal-456')['attendees']);
     }
 
-    /**
-     * @dataProvider invalidReports
-     */
+    #[DataProvider('invalidReports')]
     public function testRejectsInvalidReport(string $variant): void
     {
         $payload = self::payload();

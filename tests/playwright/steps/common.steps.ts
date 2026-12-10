@@ -4,7 +4,7 @@ import path from "node:path"
 import { expect, Page, Response, Route, test } from "@playwright/test"
 import { createBdd, DataTable } from "playwright-bdd"
 
-const { Given, When, Then, BeforeAll, AfterAll, Before } = createBdd()
+const { Given, When, Then, BeforeAll, AfterAll, Before, After } = createBdd()
 
 // Not ported — new. specialCase1PlatformSettings.feature's own scenarios are
 // far larger than anything else in this suite (dozens of settings toggles
@@ -1129,16 +1129,18 @@ const TINYMCE_MOUNT_TIMEOUT = 20_000
 
 // Wait for a specific TinyMCE editor, failing FAST and by name. `whatFor`
 // should say which step is waiting, since the editor id alone is rarely enough
-// to locate the culprit in a long scenario.
+// to locate the culprit in a long scenario. tinymce.get() returns the editor
+// before it initialises, and init reloads its content (tinymce-vue from the
+// v-model, legacy pages from the textarea), so wait for `initialized`.
 async function waitForTinymceEditor(page: Page, editorId: string, whatFor: string): Promise<void> {
   try {
-    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {
     throw new Error(
       `TinyMCE editor "#${editorId}" never mounted within ${TINYMCE_MOUNT_TIMEOUT}ms (${whatFor}). ` +
-        `The element exists but tinymce.get("${editorId}") stayed undefined — usually the page ` +
+        `The element exists but tinymce.get("${editorId}") never finished initialising — usually the page ` +
         `navigated away/redirected before the editor initialised, or the legacy_app bundle that ` +
         `boots TinyMCE never loaded on this page. Current URL: ${page.url()}`,
     )
@@ -1326,7 +1328,7 @@ When(
       await page.locator(`#${fieldId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
 
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), fieldId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), fieldId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1394,7 +1396,7 @@ When(
       await fillReliably(page.locator("#forum-title"), title)
       await page.locator(`#${editorId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1503,8 +1505,10 @@ When(
 Then("I fill in the active tinymce editor with {string}", async ({ page }, value: string) => {
   // Bounded for the same reason as waitForTinymceEditor() — see its comment.
   // Unbounded, this inherits the test timeout (15 minutes on an @long-scenario).
+  // Wait for `initialized`, not just activeEditor: TinyMCE sets activeEditor before its
+  // plugins load, and tinymce-vue resets the content to the v-model on `init`.
   try {
-    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor), undefined, {
+    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor?.initialized), undefined, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {
@@ -2079,6 +2083,11 @@ registerSettingsGuard("@settings-relativeSessionAnnouncement", [
   },
 ])
 
+// forumShareInSessions.feature turns forum.share_forums_in_sessions on, then off again.
+registerSettingsGuard("@settings-forumShareInSessions", [
+  { path: "/admin/settings/forum", field: "form_share_forums_in_sessions" },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
@@ -2247,7 +2256,7 @@ registerTextSettingsGuard("@settings-courseCatalogue", "/admin/settings/catalog"
 // explicit "wait for the page..." steps to take over; the value of this
 // helper is the interrupt-retry, not a second settle strategy.
 // Tracks the last navigation's HTTP response, for "the response status code
-// should be ..." below — module-scoped like lastCreatedAttendanceId elsewhere
+// should be ..." below — module-scoped like lastFriendUserId elsewhere
 // in this file, since step definitions don't share a return value with each
 // other otherwise.
 let lastNavigationResponse: import("@playwright/test").Response | null = null
@@ -2786,6 +2795,18 @@ Then("I click the {string} element", async ({ page }, selector: string) => {
   await page.locator(`${selector}:visible`).first().click()
 })
 
+// Typing into a PrimeVue DatePicker leaves its panel open over the fields below it, and the
+// panel intercepts every later click (specialCase2Registration's date of birth on /register).
+// Escape only when the panel is open: inside a PrimeVue Dialog, Escape also closes the dialog.
+When("I close the date picker", async ({ page }) => {
+  const panel = page.locator(".p-datepicker-panel:visible")
+  if ((await panel.count()) === 0) {
+    return
+  }
+  await page.keyboard.press("Escape")
+  await expect(panel).toHaveCount(0)
+})
+
 // For inputs whose id depends on the data (e.g. one autocomplete per student
 // boss, id="student-boss-<id>-learner") and that have no name: "I fill in"
 // only resolves fields by id or name. Typed key by key so autocompletes fire
@@ -3071,6 +3092,25 @@ Then("the label of question {int} should show its type", async ({ page }, positi
 
 Then("the label of question {int} should not show its type", async ({ page }, position: number) => {
   await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
+})
+
+Then("the question text should be at least as large as the answers", async ({ page }) => {
+  const question = page.locator("article").filter({ has: page.locator(".exercise-question-label") })
+  const title = question.locator("h2.exercise-runtime-html")
+  const description = question.locator("h2.exercise-runtime-html + div.exercise-runtime-html p")
+  const answers = question.locator("label:has(input[type='radio']) > .exercise-runtime-html")
+
+  await expect(title).toBeVisible()
+  await expect(description).toHaveText("Read the question carefully.")
+  await expect(answers).toHaveCount(2)
+
+  const fontSize = (element: Element) => Number.parseFloat(getComputedStyle(element).fontSize)
+  const bodyFontSize = await page.locator("body").evaluate(fontSize)
+  const answerFontSize = await answers.first().evaluate(fontSize)
+
+  expect(answerFontSize).toBe(bodyFontSize)
+  expect(await title.evaluate(fontSize)).toBeGreaterThanOrEqual(answerFontSize)
+  expect(await description.evaluate(fontSize)).toBe(answerFontSize)
 })
 
 // Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
@@ -3790,11 +3830,9 @@ When(
 // action, the diagnostic-finalization message link) are only reachable with
 // the LEARNER's real numeric id in the URL/query string — never "67" or any
 // other literal, which is only ever true by coincidence of one specific
-// historical seed run (same reasoning as lastFriendUserId/
-// lastCreatedAttendanceId elsewhere in this file). Resolved once via
-// find_users and remembered module-scoped, same "USER_ID" placeholder-
-// substitution pattern "I am on the attendance page ..." already uses for
-// ATTENDANCE_ID.
+// historical seed run (same reasoning as lastFriendUserId elsewhere in this
+// file). Resolved once via find_users and remembered module-scoped, then
+// substituted for a "USER_ID" placeholder in the path.
 let lastResolvedUserId: string | null = null
 
 // find_users only returns every user to an administrator (or when the platform allows sending messages to all users):
@@ -4346,39 +4384,6 @@ When("I select {string} from the multiselect {string}", async ({ page }, optionT
     },
     { leftSelector, rightSelector, optionText, fieldName },
   )
-})
-
-// Not ported — new, for toolAttendance.feature. attendance_add's own success
-// redirect appends a real `attendance_id=<id>` query param (public/main/
-// attendance/index.php: `header('Location: '.$currentUrl.'&action=
-// calendar_add&attendance_id='.$attendanceId)`) — same "capture the real id
-// instead of assuming 1" pattern already established for socialGroup's
-// created-group id, needed here because `c_attendance.iid` is a single
-// GLOBAL AUTO_INCREMENT shared across every course on the platform (not
-// scoped per-course), so a fresh install's first-ever attendance is NOT
-// guaranteed to land on id=1 the way a fresh course does.
-let lastCreatedAttendanceId: string | null = null
-
-Then("I remember the created attendance id", async ({ page }) => {
-  const match = page.url().match(/[?&]attendance_id=(\d+)/)
-  if (!match) {
-    throw new Error(`Could not find an attendance_id in the current URL: ${page.url()}`)
-  }
-  lastCreatedAttendanceId = match[1]
-})
-
-// Not ported — new. Substitutes the id remembered by the step above into a
-// path containing the literal placeholder "ATTENDANCE_ID", then navigates —
-// avoids hardcoding attendance_id=1 (see gotcha above) while keeping the
-// Gherkin readable (a plain "I am on {string}" with the placeholder baked
-// into the string, resolved here instead of at authoring time).
-Given("I am on the attendance page {string}", async ({ page }, pathTemplate: string) => {
-  if (!lastCreatedAttendanceId) {
-    throw new Error(
-      'No attendance id remembered — run "I remember the created attendance id" right after creating it first.',
-    )
-  }
-  await gotoReliably(page, pathTemplate.replace("ATTENDANCE_ID", lastCreatedAttendanceId))
 })
 
 // Ported from FeatureContext::saveCurrentUrlWithName() / visitUrlSavedWithName().
@@ -4951,6 +4956,36 @@ When("I download the file from the link {string}", async ({ page }, title: strin
   await expect(link).toBeVisible()
   const [download] = await Promise.all([page.waitForEvent("download"), link.click()])
   lastDownloadPath = await download.path()
+})
+
+// Restore the server type even if the configuration dump scenario fails.
+const configurationDumpServerTypes = new WeakMap<Page, string>()
+
+Given("I enable the configuration dump for this scenario", async ({ page }) => {
+  const field = await resolveField(page, "form_server_type")
+  const original = await field.inputValue()
+  configurationDumpServerTypes.set(page, original)
+  if ("test" !== original) {
+    await field.selectOption({ value: "test" })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue("test")
+  }
+})
+
+After({ tags: "@configuration-dump-server-type" }, async ({ page }) => {
+  const original = configurationDumpServerTypes.get(page)
+  if (undefined === original) return
+
+  await gotoReliably(page, "/admin/settings/platform")
+  const field = await resolveField(page, "form_server_type")
+  if ((await field.inputValue()) !== original) {
+    await field.selectOption({ value: original })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue(original)
+  }
+  configurationDumpServerTypes.delete(page)
 })
 
 // Binary formats store their strings as-is (Latin-1) or as UTF-16LE (the
@@ -5657,4 +5692,258 @@ When("I enable the menu entries {string} in the field {string}", async ({ page }
     config.menu[key] = true
   }
   await fillReliably(locator, JSON.stringify(config))
+})
+
+// #1559: use the existing course fixture, with a deterministic in-browser image response.
+// The fixture is not uploaded to the server and never creates a personal file.
+const imageMap1559State = new WeakMap<Page, { original: string; listUrl?: string; title?: string }>()
+const imageMap1559Image = "iVBORw0KGgoAAAANSUhEUgAAAUAAAACgCAIAAADywSLLAAABa0lEQVR42u3TQQ0AMAgAsTH/ZtCCBYQgghdJK+GSi6x+wE1fAjAwYGDAwGBgwMCAgQEDg4EBAwMGBgMDBgYMDBgYDAwYGDAwYGAwMGBgwMBgYMDAgIEBA4OBAQMDBgYMDAYGDAwYGAwMGBgwMGBgMDBgYMDAYGDAwICBAQODgQEDAwYGDAwGBgwMGBgMDBgYMDBgYDAwYGDAwICBwcCAgQEDg4EBAwMGBgwMBgYMDBgYMDAYGDAwYGAwMGBgwMCAgcHAgIEBA4OBAQMDBgYMDAYGDAwYGDAwGBgwMGBgMDBgYMDAgIHBwICBAQMDBgYDAwYGDAwGBgwMGBgwMBgYMDBgYMDAYGDAwICBwcCAgQEDAwYGAwMGBgwMBgYMDBgYMDAYGDAwYGDAwGBgwMCAgcHAgIEBAwMGBgMDBgYMDBgYDAwYGDAwGBgwMGBgwMBgYMDAgIHBwICBAQMDBgYDAwYGDAwYGAwMGBjYGWNuA6hFo0Y/AAAAAElFTkSuQmCC"
+const imageMap1559Path = "/img/chamilo-image-map-1559-fixture.png"
+const imageMap1559Editor = "item_content"
+
+Given("I remember the original image map setting", async ({ page }) => {
+  await page.goto("/admin/settings/editor")
+  const field = await resolveField(page, "form_enabled_imgmap")
+  imageMap1559State.set(page, { original: await field.inputValue() })
+})
+
+Given("I set image map authoring to {string}", async ({ page }, value: string) => {
+  await page.goto("/admin/settings/editor")
+  const field = await resolveField(page, "form_enabled_imgmap")
+  await field.selectOption({ value })
+  await pressButton(page, "Save settings")
+  await page.waitForLoadState("domcontentloaded")
+  await expect.poll(async () => (await resolveField(page, "form_enabled_imgmap")).inputValue()).toBe(value)
+})
+
+When("I open the image map fixture enrollment for {string} with status {int}", async ({ page }, username: string, status: number) => {
+  const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
+  if (!match || ![1, 5].includes(status)) throw new Error("Invalid image map fixture course context.")
+  await page.goto(`/main/user/subscribe_user.php?keyword=${encodeURIComponent(username)}&type=${status}&cid=${match[1]}`)
+})
+
+async function imageMap1559Html(page: Page) {
+  return page.evaluate((id) => (window as any).tinymce?.get(id)?.getContent() || "", imageMap1559Editor)
+}
+
+async function imageMap1559Ready(page: Page) {
+  await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), imageMap1559Editor)
+}
+
+When("I prepare the image map document {string}", async ({ page }, title: string) => {
+  await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
+  const state = imageMap1559State.get(page)
+  if (!state) throw new Error("The image map setting was not recorded.")
+  state.listUrl = page.url()
+  state.title = title
+  await page.context().route(`**${imageMap1559Path}`, (route) =>
+    route.fulfill({ contentType: "image/png", body: Buffer.from(imageMap1559Image, "base64") }),
+  )
+  const url = new URL(page.url())
+  url.pathname = `${url.pathname.replace(/\/$/, "")}/create`
+  await page.goto(url.toString())
+  await expect(page.locator("#title")).toBeVisible()
+  await page.locator("#title").fill(title)
+  await imageMap1559Ready(page)
+  await page.evaluate(({ id, src }) => {
+    const editor = (window as any).tinymce.get(id)
+    editor.setContent(`<p><img src="${src}" width="320" height="160" alt="Image map fixture" style="max-width:100%;height:auto"></p><p id="map-target">Target</p>`)
+    editor.fire("change")
+  }, { id: imageMap1559Editor, src: imageMap1559Path })
+})
+
+async function openImageMap1559(page: Page) {
+  await imageMap1559Ready(page)
+  await page.waitForFunction((id) => {
+    const editor = (window as any).tinymce?.get(id)
+    const image = editor?.getBody()?.querySelector('img[alt="Image map fixture"]')
+    return Boolean(image?.naturalWidth)
+  }, imageMap1559Editor)
+  await page.evaluate((id) => {
+    const editor = (window as any).tinymce.get(id)
+    editor.focus()
+    editor.selection.select(editor.getBody().querySelector('img[alt="Image map fixture"]'))
+    editor.nodeChanged()
+  }, imageMap1559Editor)
+  const toolbar = page.locator(".tox-tinymce").getByRole("button", { name: "Image map", exact: true })
+  await expect(toolbar).toBeVisible()
+  await toolbar.click()
+  const dialog = page.getByRole("dialog").filter({ hasText: "Image map editor" })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+When("I author three image map areas", async ({ page }) => {
+  const dialog = await openImageMap1559(page)
+  const canvas = dialog.locator("canvas")
+  const box = await canvas.boundingBox()
+  if (!box) throw new Error("The image map preview is missing.")
+  await canvas.click({ position: { x: box.width / 16, y: box.height / 8 } })
+  await canvas.click({ position: { x: box.width * 5 / 16, y: box.height / 2 } })
+  await expect(dialog.getByLabel("Coordinates")).toHaveValue(/^\d+,\d+,\d+,\d+$/)
+  await dialog.getByLabel("Coordinates").fill("20,20,100,80")
+  await dialog.getByLabel("URL", { exact: true }).fill("javascript:alert(1)")
+  await dialog.getByLabel("Alternative text").fill("Rectangle")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  await expect(dialog.getByRole("alert")).toHaveText("Enter a valid URL.")
+  await dialog.getByLabel("URL", { exact: true }).fill("#map-target")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  for (const [shape, coords, label] of [["circle", "160,80,20", "Circle"], ["poly", "200,20,280,20,260,100", "Polygon"]]) {
+    await dialog.getByRole("button", { name: "New area", exact: true }).click()
+    await dialog.getByLabel("Shape").selectOption(shape)
+    await dialog.getByLabel("Coordinates").fill(coords)
+    await dialog.getByLabel("URL", { exact: true }).fill("#map-target")
+    await dialog.getByLabel("Alternative text").fill(label)
+    await dialog.getByRole("button", { name: "Add or update area" }).click()
+  }
+  await dialog.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+})
+
+Then("the image map editor should contain {int} areas", async ({ page }, count: number) => {
+  await imageMap1559Ready(page)
+  await expect.poll(async () => {
+    const html = await imageMap1559Html(page)
+    return (html.match(/<area\b/gi) || []).length
+  }).toBe(count)
+  expect(await imageMap1559Html(page)).toContain("usemap=")
+})
+
+When("I update and remove image map areas", async ({ page }) => {
+  const dialog = await openImageMap1559(page)
+  await dialog.getByLabel("Areas").selectOption("1")
+  await dialog.getByLabel("Alternative text").fill("Updated circle")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  await dialog.getByLabel("Areas").selectOption("2")
+  await dialog.getByRole("button", { name: "Remove area" }).click()
+  await dialog.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(await imageMap1559Html(page)).toContain("Updated circle")
+})
+
+Then("image map authoring is unavailable", async ({ page }) => {
+  await imageMap1559Ready(page)
+  await expect(page.locator(".tox-tinymce").getByRole("button", { name: "Image map", exact: true })).toHaveCount(0)
+})
+
+async function imageMap1559DocumentUrl(page: Page, title: string) {
+  await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
+  const row = page.locator(".p-datatable tbody tr").filter({ hasText: title })
+  const link = row.getByRole("link", { name: title, exact: true })
+  await expect(link).toBeVisible()
+  const href = await link.getAttribute("href")
+  if (!href) throw new Error("Missing saved image map document URL.")
+  const url = new URL(href, page.url())
+  if (url.origin !== new URL(page.url()).origin) throw new Error("Unexpected external document URL.")
+  return url.toString()
+}
+
+Then("the saved image map document {string} should contain {int} areas", async ({ page }, title: string, count: number) => {
+  const response = await page.request.get(await imageMap1559DocumentUrl(page, title))
+  expect(response.ok()).toBeTruthy()
+  const html = await response.text()
+  expect((html.match(/<area\b/gi) || []).length).toBe(count)
+  expect(html).toContain("usemap=")
+  expect(html).toContain("data-chamilo-map-width")
+  expect(html).not.toContain("javascript:alert(1)")
+  if (count === 2) expect(html).toContain("Updated circle")
+})
+
+Then("the learner can click a resized image map in {string}", async ({ page }, title: string) => {
+  const url = await imageMap1559DocumentUrl(page, title)
+  const row = page.locator(".p-datatable tbody tr").filter({ hasText: title })
+  await expect(row.getByTitle("Edit")).toHaveCount(0)
+  const viewer = await page.context().newPage()
+  try {
+    await viewer.goto(url)
+    const image = viewer.locator('img[alt="Image map fixture"]')
+    await expect(image).toBeVisible()
+    await image.evaluate((node: HTMLImageElement) => {
+      node.style.width = "160px"
+      node.style.height = "80px"
+    })
+    await expect(viewer.locator('area[shape="rect"]')).toHaveAttribute("coords", "10,10,50,40")
+    await image.click({ position: { x: 20, y: 20 } })
+    await expect.poll(() => new URL(viewer.url()).hash).toBe("#map-target")
+  } finally {
+    await viewer.close()
+  }
+})
+
+After({ tags: "@image-map-1559" }, async ({ page }) => {
+  const state = imageMap1559State.get(page)
+  if (!state) return
+  await loginAs(page, process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin", process.env.PLAYWRIGHT_ADMIN_PASSWORD || process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin")
+  try {
+    if (state.title && state.listUrl) {
+      await page.goto(state.listUrl)
+      const row = page.locator(".p-datatable tbody tr").filter({ hasText: state.title })
+      await page.locator(".p-datatable").waitFor({ state: "visible" })
+      if (await row.count()) {
+        await row.getByTitle("Delete").click()
+        await page.getByRole("button", { name: "Yes", exact: true }).click()
+        await expect(row).toHaveCount(0)
+      }
+    }
+  } finally {
+    await page.goto("/admin/settings/editor")
+    const field = await resolveField(page, "form_enabled_imgmap")
+    if ((await field.inputValue()) !== state.original) {
+      await field.selectOption({ value: state.original })
+      await pressButton(page, "Save settings")
+    }
+    imageMap1559State.delete(page)
+  }
+})
+
+// --- Session-lost dialog (SessionReloginDialog.vue) ---------------------------------------------
+//
+// The server session is killed by dropping its cookie, exactly what an expired or garbage-collected
+// session looks like to the browser, and WITHOUT navigating: the point of the dialog is the page the
+// user is already on. The SPA only notices on its next API call, so wake its presence heartbeat the
+// way coming back to a hidden tab does (SessionExpirationWarning.vue runs it on `visibilitychange`).
+When("my server session expires while I stay on the page", async ({ page }) => {
+  await page.context().clearCookies({ name: "chamilo2" })
+  await page.context().clearCookies({ name: "ch_remember_me" })
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")))
+})
+
+// Scoped to the dialog: the page behind it may render its own inputs with the same ids.
+When(
+  "I sign back in from the session dialog as {string} with password {string}",
+  async ({ page }, username: string, password: string) => {
+    const dialog = page.locator(".p-dialog:visible")
+    await dialog.locator("#login").fill(username)
+    await dialog.locator("input#password").fill(password)
+    await dialog.locator("button[type='submit']").click()
+  },
+)
+
+Then("the session dialog should be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toBeVisible({ timeout: 15_000 })
+})
+
+Then("the session dialog should not be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toHaveCount(0, { timeout: 15_000 })
+})
+
+// /account/home embeds `"username":"<user>"` only for an authenticated session (see loginAs()).
+Then("the server session should belong to {string}", async ({ page }, username: string) => {
+  await expect
+    .poll(
+      async () => {
+        const response = await page.request.get("/account/home")
+        const body = response.ok() ? await response.text() : ""
+
+        return body.match(/"username":"([^"]+)"/)?.[1] ?? null
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(username)
+})
+
+// Absence needs a waiting period: the follow-up denial of a dead session arrives after the dialog.
+Then("I should not see {string} within {int} seconds", async ({ page }, text: string, seconds: number) => {
+  await page.waitForTimeout(seconds * 1000)
+  await expect(page.getByText(text, { exact: false })).toHaveCount(0)
 })

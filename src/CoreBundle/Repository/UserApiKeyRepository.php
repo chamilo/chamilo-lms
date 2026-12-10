@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\UserApiKey;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -52,7 +53,7 @@ final class UserApiKeyRepository extends ServiceEntityRepository
             ->setParameter('hash', $hash)
             ->setParameter('accessUrlId', $accessUrlId)
             ->setParameter('service', $service)
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult()
@@ -70,7 +71,7 @@ final class UserApiKeyRepository extends ServiceEntityRepository
             ->update()
             ->set('apiKey.lastUsedAt', ':now')
             ->andWhere('apiKey.id = :id')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('id', $apiKey->getId())
             ->getQuery()
             ->execute()

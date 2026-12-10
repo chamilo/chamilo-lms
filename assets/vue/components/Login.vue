@@ -1,9 +1,15 @@
 <template>
   <div
     v-if="showLoginForm"
+    :class="{ 'login-section--embedded': embedded }"
     class="login-section"
   >
-    <h2 class="login-section__title">{{ t("Sign in") }}</h2>
+    <h2
+      v-if="!embedded"
+      class="login-section__title"
+    >
+      {{ t("Sign in") }}
+    </h2>
 
     <form
       v-if="[null, 'ldap'].includes(platformConfigStore.forcedLoginMethod)"
@@ -121,9 +127,9 @@
         />
 
         <a
-          v-if="allowRegistration"
+          v-if="allowRegistration && !embedded"
           class="btn btn--primary-outline"
-          href="/registration"
+          href="/register"
           tabindex="3"
           v-text="t('Sign up')"
         />
@@ -140,8 +146,11 @@
       </div>
     </form>
 
-    <LoginOAuth2Buttons />
-    <div class="mt-3">
+    <LoginOAuth2Buttons v-if="!embedded" />
+    <div
+      v-if="!embedded"
+      class="mt-3"
+    >
       <CategoryLinks category="menu_links" />
       <CategoryLinks category="menu_public_links" />
     </div>
@@ -165,7 +174,15 @@ import VirtualKeyboard from "./login/VirtualKeyboard.vue"
 const useVirtualKeyboard = computed(() => {
   return "true" === platformConfigStore.getSetting("platform.use_virtual_keyboard")
 })
-const isInIframe = window.self !== window.top
+const props = defineProps({
+  // Shown inside the session-lost dialog: the user signs back in without leaving the current page.
+  embedded: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const isInIframe = !props.embedded && window.self !== window.top
 const isHttps = window.location.protocol === "https:"
 const showLoginForm = ref(!isInIframe)
 
@@ -221,7 +238,7 @@ const {
   refreshCaptcha,
   loadCaptchaStatus,
   updateCaptchaStatus,
-} = useLogin()
+} = useLogin({ inPlace: props.embedded })
 
 const ldapAuth = ref(false)
 const login = ref("")
@@ -277,7 +294,10 @@ async function onSubmitLoginForm() {
 }
 
 onMounted(async () => {
-  await redirectNotAuthenticated()
+  if (!props.embedded) {
+    await redirectNotAuthenticated()
+  }
+
   await loadCaptchaStatus(login.value)
 })
 </script>

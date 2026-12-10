@@ -429,7 +429,91 @@ class ChamiloHelper
      */
     public static function getRegistrationUrl(): string
     {
-        return api_get_path(WEB_PATH).'main/auth/registration.php';
+        return api_get_path(WEB_PATH).'register';
+    }
+
+    /**
+     * Terms and conditions the registration form must show, as data for the Vue form (the QuickForm variant of
+     * this is addLegalTermsFields()). Returns null when terms are disabled, there is no usable legal content for
+     * the current (or default) language, or when nothing readable would be displayed.
+     *
+     * @return array{acceptType: string, legalInfo: string, sections: list<array{title: string, content: string}>, hideAccept: bool}|null
+     */
+    public static function getRegistrationLegalTerms(): ?array
+    {
+        if (!self::isTermsConditionsEnabled()) {
+            return null;
+        }
+
+        $termPreview = self::getLastConditionForCurrentOrDefaultLanguage();
+        if (!$termPreview) {
+            return null;
+        }
+
+        $version = (int) ($termPreview['version'] ?? 0);
+        $langId = (int) ($termPreview['language_id'] ?? 0);
+
+        // ALL legal records of the same version + language (includes the GDPR sections).
+        $rows = Database::select(
+            '*',
+            Database::get_main_table(TABLE_MAIN_LEGAL),
+            [
+                'where' => [
+                    'language_id = ? AND version = ?' => [$langId, $version],
+                ],
+                'order' => 'type ASC, id ASC',
+            ]
+        );
+
+        if (!\is_array($rows) || empty($rows)) {
+            return null;
+        }
+
+        $sectionTitles = [
+            1 => 'Personal data collection',
+            2 => 'Personal data recording',
+            3 => 'Personal data organization',
+            4 => 'Personal data structure',
+            5 => 'Personal data conservation',
+            6 => 'Personal data adaptation or modification',
+            7 => 'Personal data extraction',
+            8 => 'Personal data queries',
+            9 => 'Personal data use',
+            10 => 'Personal data communication and sharing',
+            11 => 'Personal data interconnection',
+            12 => 'Personal data limitation',
+            13 => 'Personal data deletion',
+            14 => 'Personal data destruction',
+            15 => 'Personal data profiling',
+        ];
+
+        $sections = [];
+        $hasText = false;
+        foreach ($rows as $row) {
+            $content = trim((string) ($row['content'] ?? ''));
+            if ('' === $content) {
+                continue;
+            }
+
+            $dbTitle = trim((string) ($row['title'] ?? ($row['name'] ?? '')));
+            $sections[] = [
+                'title' => '' !== $dbTitle ? $dbTitle : (string) ($sectionTitles[(int) ($row['type'] ?? 0)] ?? ''),
+                // Content may contain HTML (kept as-is by design: it is authored by platform administrators).
+                'content' => $content,
+            ];
+            $hasText = $hasText || '' !== trim(strip_tags($content));
+        }
+
+        if (!$hasText) {
+            return null;
+        }
+
+        return [
+            'acceptType' => $version.':'.$langId,
+            'legalInfo' => ((int) ($termPreview['id'] ?? 0)).':'.$langId,
+            'sections' => $sections,
+            'hideAccept' => 'true' === api_get_setting('registration.hide_legal_accept_checkbox'),
+        ];
     }
 
     /**

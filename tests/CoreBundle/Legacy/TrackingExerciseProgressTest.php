@@ -18,6 +18,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -409,9 +410,7 @@ final class TrackingExerciseProgressTest extends KernelTestCase
         self::assertSame('Write something', $rows[0]['question'], 'The question text does not depend on the question having answers.');
     }
 
-    /**
-     * @dataProvider operatorProvider
-     */
+    #[DataProvider('operatorProvider')]
     public function testEveryGridOperator(string $field, string $operator, string $value, array $expectedTitles): void
     {
         $c = $this->classroom('epg_op');
@@ -479,10 +478,9 @@ final class TrackingExerciseProgressTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider sortProvider
-     *
      * @param list<string> $ascending the values of the column, once sorted ascending
      */
+    #[DataProvider('sortProvider')]
     public function testSortColumnsAndDirection(string $column, string $valueKey, array $ascending): void
     {
         $c = $this->classroom('epg_sort');

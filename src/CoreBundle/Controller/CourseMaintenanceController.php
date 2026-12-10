@@ -354,6 +354,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 'redirectUrl' => $redirectUrl,
                 // The errors themselves are in the PHP error log (COURSE_RESTORE), not sent to the browser.
                 'failedTools' => $restorer->getFailedTools(),
+                'scormImportDisabled' => $restorer->isScormImportDisabled(),
             ]);
         } catch (Throwable $e) {
             $this->logDebug('[importRestore] exception', [

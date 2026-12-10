@@ -816,8 +816,8 @@ class Version20170904145500 extends AbstractMigrationChamilo
     }
 
     /**
-     * @param array<string, int>  $questionMap
-     * @param array<string, bool> $normalizedQuestionIds
+     * @param array<int|string, int>  $questionMap
+     * @param array<int|string, bool> $normalizedQuestionIds
      */
     private function remapQuestionIdList(
         string $value,

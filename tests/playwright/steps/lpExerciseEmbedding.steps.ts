@@ -5,8 +5,12 @@ const { When, Then } = createBdd()
 const records = new WeakMap<Page, { requests: { url: URL; navigation: boolean }[]; listener: (request: Request) => void }>()
 
 const exerciseFrame = (page: Page) => page.frameLocator("iframe.lp-runtime-iframe")
+// The buttons' MDI icon is part of their accessible name, so match their text instead.
 const startButton = (page: Page) =>
-  exerciseFrame(page).getByRole("button", { name: /^(Start test|Proceed with the test)$/ }).first()
+  exerciseFrame(page)
+    .locator("button")
+    .filter({ hasText: /^\s*(Start test|Proceed with the test)\s*$/ })
+    .first()
 
 When("I record embedded exercise startup requests", async ({ page }) => {
   const requests: { url: URL; navigation: boolean }[] = []
@@ -66,7 +70,10 @@ When("I answer {string} with {string} inside the frame", async ({ page }, questi
 })
 
 When("I finish the exercise inside the learning path frame", async ({ page }) => {
-  await exerciseFrame(page).getByRole("button", { name: "Finish test", exact: true }).click()
+  await exerciseFrame(page)
+    .locator("button")
+    .filter({ hasText: /^\s*Finish test\s*$/ })
+    .click()
 })
 
 Then("the learning path frame should show {string}", async ({ page }, message: string) => {

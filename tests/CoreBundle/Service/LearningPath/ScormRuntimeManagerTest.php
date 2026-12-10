@@ -28,14 +28,14 @@ final class ScormRuntimeManagerTest extends TestCase
     public function testToolboxItemUsesScorm12CompatibleRuntimeInRegularLearningPath(): void
     {
         $manager = new ScormRuntimeManager(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(AssetRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(AssetRepository::class),
             new ScormManifestParser(),
             new ArticulateRiseSuspendDataDecoder(),
-            $this->createMock(SettingsManager::class),
-            $this->createMock(UrlGeneratorInterface::class),
-            $this->createMock(ExtraFieldRepository::class),
-            $this->createMock(ExtraFieldValuesRepository::class),
+            $this->createStub(SettingsManager::class),
+            $this->createStub(UrlGeneratorInterface::class),
+            $this->createStub(ExtraFieldRepository::class),
+            $this->createStub(ExtraFieldValuesRepository::class),
         );
         $lp = (new CLp())->setLpType(CLp::LP_TYPE);
         $toolboxItem = (new CLpItem())->setItemType('toolbox');
@@ -236,6 +236,67 @@ final class ScormRuntimeManagerTest extends TestCase
     }
 
     /**
+     * Many SCOs set "incomplete" again as soon as they start. With a single attempt allowed, reopening
+     * a finished SCO resumes that attempt: it must stay completed, or the learning path progress falls
+     * back to 0% as soon as the learner looks at it again.
+     */
+    public function testReopeningAFinishedScoDoesNotMakeItIncompleteAgain(): void
+    {
+        $itemView = (new CLpItemView())->setStatus('completed')->setTotalTime(600);
+
+        $this->applyScorm12Values(
+            $itemView,
+            [
+                'cmi.core.lesson_status' => 'incomplete',
+                'cmi.core.session_time' => '00:00:30',
+            ],
+            ['cmi.core.lesson_status', 'cmi.core.session_time'],
+            false,
+            'commit',
+            false,
+        );
+
+        self::assertSame('completed', $itemView->getStatus());
+        self::assertSame(600, $itemView->getTotalTime());
+    }
+
+    public function testAFinishedScoStillMovesBetweenFinishedStatuses(): void
+    {
+        $itemView = (new CLpItemView())->setStatus('completed');
+
+        $this->applyScorm12Values(
+            $itemView,
+            ['cmi.core.lesson_status' => 'passed'],
+            ['cmi.core.lesson_status'],
+            false,
+            'commit',
+            false,
+        );
+
+        self::assertSame('passed', $itemView->getStatus());
+    }
+
+    /**
+     * When the learning path allows several attempts, the SCO's own status is followed.
+     */
+    public function testAFinishedScoCanBecomeIncompleteWhenSeveralAttemptsAreAllowed(): void
+    {
+        $itemView = (new CLpItemView())->setStatus('completed');
+
+        $this->applyScorm12Values(
+            $itemView,
+            ['cmi.core.lesson_status' => 'incomplete'],
+            ['cmi.core.lesson_status'],
+            false,
+            'commit',
+            false,
+            preventReinit: false,
+        );
+
+        self::assertSame('incomplete', $itemView->getStatus());
+    }
+
+    /**
      * @param array<string, string> $values
      * @param array<int, string>    $changedKeys
      */
@@ -248,29 +309,30 @@ final class ScormRuntimeManagerTest extends TestCase
         bool $completeOnLeaveWhenIncomplete,
         string $contentMaker = '',
         string $itemType = '',
+        bool $preventReinit = true,
     ): void {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager
             ->method('getSetting')
             ->willReturn($completeOnLeaveWhenIncomplete ? 'true' : 'false')
         ;
 
         $manager = new ScormRuntimeManager(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(AssetRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(AssetRepository::class),
             new ScormManifestParser(),
             new ArticulateRiseSuspendDataDecoder(),
             $settingsManager,
-            $this->createMock(UrlGeneratorInterface::class),
-            $this->createMock(ExtraFieldRepository::class),
-            $this->createMock(ExtraFieldValuesRepository::class),
+            $this->createStub(UrlGeneratorInterface::class),
+            $this->createStub(ExtraFieldRepository::class),
+            $this->createStub(ExtraFieldValuesRepository::class),
         );
         $user = (new ReflectionClass(User::class))->newInstanceWithoutConstructor();
         $method = new ReflectionMethod(ScormRuntimeManager::class, 'applyCommonValues');
 
         $method->invoke(
             $manager,
-            (new CLp())->setContentMaker($contentMaker),
+            (new CLp())->setContentMaker($contentMaker)->setPreventReinit($preventReinit),
             (new CLpItem())->setItemType($itemType),
             $itemView,
             $user,

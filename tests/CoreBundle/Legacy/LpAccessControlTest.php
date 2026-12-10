@@ -15,12 +15,15 @@ use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
 use learnpath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
+
+use const PREG_OFFSET_CAPTURE;
 
 /**
  * The legacy learning path pages (lp_controller.php, lp_add_category.php, lp_stats.php, lp.ajax.php) take learning
@@ -412,17 +415,14 @@ final class LpAccessControlTest extends KernelTestCase
     /**
      * Legacy pages are outside CsrfProtectionListener and these actions are plain GET links: they must carry the
      * session token (checked, never regenerated, so the player and the other tabs keep working).
-     *
-     * @dataProvider stateChangingActions
      */
+    #[DataProvider('stateChangingActions')]
     public function testStateChangingControllerActionChecksTheToken(string $case): void
     {
         $this->assertStringContainsString('$requireToken()', $this->caseBlock($case), "$case must check the token");
     }
 
-    /**
-     * @dataProvider stateChangingActions
-     */
+    #[DataProvider('stateChangingActions')]
     public function testStateChangingControllerActionIsTeacherOnly(string $case): void
     {
         $this->assertStringContainsString('$is_allowed_to_edit', $this->caseBlock($case), "$case must be teacher only");
@@ -477,9 +477,8 @@ final class LpAccessControlTest extends KernelTestCase
     /**
      * These pages still process a POST reaching them directly (the controller only redirects their GET): a FormValidator
      * checks its token only when protect() was called.
-     *
-     * @dataProvider legacyFormPages
      */
+    #[DataProvider('legacyFormPages')]
     public function testLegacyFormPagesProtectTheirForms(string $path, int $forms): void
     {
         $code = $this->source($path);
@@ -499,12 +498,35 @@ final class LpAccessControlTest extends KernelTestCase
         ];
     }
 
-    public function testScormUpdatePageChecksTheFormToken(): void
+    public function testScormPackageIsOnlyReplacedThroughTheApi(): void
     {
-        // It processes the upload even when validate() fails, so validate()'s own token check is not enough.
-        $code = $this->source('public/main/lp/lp_update_scorm.php');
-        $this->assertStringContainsString('$form->protect();', $code);
-        $this->assertStringContainsString("Security::check_token('form', \$form)", $code);
+        // The legacy page replaced the package of any learning path id; the API processor checks it is in the course.
+        $page = 'public/main/lp/lp_update_scorm.php';
+        $this->assertFileDoesNotExist(__DIR__.'/../../../'.$page);
+        $this->assertContains($page, json_decode($this->source('UPDATE-METADATA.json'), true)['remove']);
+    }
+
+    /**
+     * The subscription pages load the path or category by the id of the request: the course guard has to deny the
+     * request before the first write.
+     */
+    #[DataProvider('subscriptionPages')]
+    public function testSubscriptionPagesOnlyChangeResourcesOfTheCurrentCourse(string $path, string $guard): void
+    {
+        $code = $this->source($path);
+        $this->assertSame(1, preg_match('/if \(!'.preg_quote($guard, '/').'\) \{\s*api_not_allowed\(true\);/', $code, $match, PREG_OFFSET_CAPTURE), $path);
+        $this->assertLessThan(strpos($code, '->flush('), $match[0][1], $path);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function subscriptionPages(): array
+    {
+        return [
+            'lp_subscribe_users' => ['public/main/lp/lp_subscribe_users.php', 'learnpath::lpBelongsToCurrentCourse($lpId)'],
+            'lp_subscribe_users_to_category' => ['public/main/lp/lp_subscribe_users_to_category.php', 'learnpath::categoryBelongsToCurrentCourse($categoryId)'],
+        ];
     }
 
     public function testAudioActionChecksTheItemBelongsToThePath(): void

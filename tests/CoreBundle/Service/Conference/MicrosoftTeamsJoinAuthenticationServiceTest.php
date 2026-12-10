@@ -103,7 +103,7 @@ final class MicrosoftTeamsJoinAuthenticationServiceTest extends TestCase
     public function testRejectsInvalidStateWithoutCallingMicrosoft(): void
     {
         $httpClient = new MockHttpClient(
-            static function (): MockResponse {
+            static function (): never {
                 self::fail('No Microsoft request should be sent when OAuth state is invalid.');
             }
         );

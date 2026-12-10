@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Helpers\GridOrder;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,10 +32,9 @@ final class GridFilterApplierTest extends TestCase
     }
 
     /**
-     * @dataProvider cases
-     *
      * @param int[] $expected
      */
+    #[DataProvider('cases')]
     public function testOperator(string $field, string $operator, string $value, array $expected): void
     {
         $qb = $this->connection->createQueryBuilder()->select('id')->from('u')->orderBy('id');

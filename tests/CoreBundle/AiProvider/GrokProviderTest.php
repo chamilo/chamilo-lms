@@ -50,7 +50,7 @@ final class GrokProviderTest extends TestCase
 
     public function testVideoModelDefaultsToAnExistingXaiModelWhenNotConfigured(): void
     {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturn([
             'grok' => [
                 'api_key' => 'test-key',
@@ -60,10 +60,10 @@ final class GrokProviderTest extends TestCase
         ]);
 
         $provider = new GrokProvider(
-            $this->createMock(HttpClientInterface::class),
+            $this->createStub(HttpClientInterface::class),
             $settings,
-            $this->createMock(AiRequestsRepository::class),
-            $this->createMock(Security::class)
+            $this->createStub(AiRequestsRepository::class),
+            $this->createStub(Security::class)
         );
 
         $property = new ReflectionProperty(GrokProvider::class, 'videoModel');

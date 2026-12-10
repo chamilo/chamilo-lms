@@ -1,0 +1,427 @@
+<?xml version="1.0"?>
+<files version="1">
+ <file path="../public/main/exercise/answer.class.php">
+  <line number="133" hash="8852b80148ed40d2031a669032ec53ad1da207cf">
+   <issue><![CDATA[Creation of dynamic property Answer::$id is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/exercise/export/qti2/ImsAnswerMultipleChoice.php">
+  <line number="58" hash="e28af97a4d172ff948a87fcb515be2f726be3638">
+   <issue><![CDATA[Creation of dynamic property ImsAnswerMultipleChoice@anonymous::$answerList is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/gradebook/lib/be/abstractlink.class.php">
+  <line number="316" hash="69dec27fef6819ffffa32a14c2bb8c1a096ce067">
+   <issue><![CDATA[Creation of dynamic property AttendanceLink::$locked is deprecated]]></issue>
+   <issue><![CDATA[Creation of dynamic property ExerciseLink::$locked is deprecated]]></issue>
+   <issue><![CDATA[Creation of dynamic property ForumThreadLink::$locked is deprecated]]></issue>
+   <issue><![CDATA[Creation of dynamic property StudentPublicationLink::$locked is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/gradebook/lib/be/forumthreadlink.class.php">
+  <line number="360" hash="c76e55b7dd383df5b4505a2d91043c1dee9247de">
+   <issue><![CDATA[Creation of dynamic property ForumThreadLink::$exercise_data is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/inc/lib/TicketManager.php">
+  <line number="2071" hash="f85b504e8419b7bda9cc8408eb9c3d669bae7619">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2072" hash="6a3bd602ac2cefafa7eb6c01d6cfc6cf88f4fce1">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2073" hash="88a243addb1405abc67b53e0bd63577cf00aed81">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2074" hash="e8658eaed6f530d06b95afb464170263a02fc44a">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2075" hash="1077b6276decde53607a8476a3b9d5512dec43da">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2076" hash="09db68ec50768cebb0ed34b8b4b6e1aa4d853884">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2077" hash="499feab68e456f8e31c8981b50041137de097f10">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2078" hash="9cfa55cb0bc758f7bce732618db9a89456f09161">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2079" hash="1bfc5ddb7e67b0e6de08df60578b30d426266f26">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2097" hash="549315c3c318362e6e7a415317443ad9e01200a7">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2098" hash="59facf98598db0c2bf68b6935645c58fac5e0b9a">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2099" hash="73f6666743c69c18bc79fc801f487ad3fefcae2c">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+  </line>
+  <line number="2100" hash="4b2dad4586324be2a588e407a35594bab9a76672">
+   <issue><![CDATA[Function utf8_decode() is deprecated]]></issue>
+   <issue><![CDATA[utf8_decode(): Passing null to parameter #1 ($string) of type string is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/inc/lib/agenda.lib.php">
+  <line number="140" hash="bb646989ec8b5128ced35dca0fe3b5634d368e0e">
+   <issue><![CDATA[Creation of dynamic property Agenda::$event_platform_color is deprecated]]></issue>
+  </line>
+  <line number="141" hash="716b71315882ba167c79b70bbf2b6b1b58169f3b">
+   <issue><![CDATA[Creation of dynamic property Agenda::$event_course_color is deprecated]]></issue>
+  </line>
+  <line number="142" hash="6cf45843baeb76a0ab21dec3bb865d3562a2002f">
+   <issue><![CDATA[Creation of dynamic property Agenda::$event_group_color is deprecated]]></issue>
+  </line>
+  <line number="143" hash="03dca7c8acc0250d06d85a5ac5cfc780673f35b5">
+   <issue><![CDATA[Creation of dynamic property Agenda::$event_session_color is deprecated]]></issue>
+  </line>
+  <line number="144" hash="8f616b34f8f1b299d3a5b5604da7f48740e60624">
+   <issue><![CDATA[Creation of dynamic property Agenda::$eventOtherSessionColor is deprecated]]></issue>
+  </line>
+  <line number="145" hash="742268532649cf8bb53888bb261dde87d746a7da">
+   <issue><![CDATA[Creation of dynamic property Agenda::$event_personal_color is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/inc/lib/internationalization.lib.php">
+  <line number="541" hash="1d162a64ab9d4adc0cf1a5f6703d0f1abf571bc3">
+   <issue><![CDATA[IntlDateFormatter::__construct(): Passing null to parameter #2 ($dateType) of type int is deprecated]]></issue>
+   <issue><![CDATA[IntlDateFormatter::__construct(): Passing null to parameter #3 ($timeType) of type int is deprecated]]></issue>
+  </line>
+  <line number="1622" hash="4dac1550d4500c3a26b9ffd471dc26894c9542a6">
+   <issue><![CDATA[preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/inc/lib/sortable_table.class.php">
+  <line number="201" hash="ff9338ee83b63090531be8362a4584271cdb2cc3">
+   <issue><![CDATA[strtoupper(): Passing null to parameter #1 ($string) of type string is deprecated]]></issue>
+  </line>
+  <line number="1004" hash="0fd822149c8679b2a85cf6aeb2127b58b6e2bc46">
+   <issue><![CDATA[urlencode(): Passing null to parameter #1 ($string) of type string is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/inc/lib/table_sort.class.php">
+  <line number="57" hash="6ff0393c99c9ca83f27c66a7668f4580d2f8f6d9">
+   <issue><![CDATA[usort(): Returning bool from comparison function is deprecated, return an integer less than, equal to, or greater than zero]]></issue>
+  </line>
+  <line number="240" hash="c00b1c1d553da5566e6a6dd02377da4466780c07">
+   <issue><![CDATA[usort(): Returning bool from comparison function is deprecated, return an integer less than, equal to, or greater than zero]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/inc/lib/thematic.lib.php">
+  <line number="659" hash="1f7789007cb4274d65a75f96ef6d2b10edc07c94">
+   <issue><![CDATA[Optional parameter $offset declared before required parameter $course is implicitly treated as a required parameter]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/lp/learnpath.class.php">
+  <line number="3107" hash="bf37b067655ac864186d641a46d4c0cb8b642406">
+   <issue><![CDATA[explode(): Passing null to parameter #2 ($string) of type string is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/lp/learnpathItem.class.php">
+  <line number="932" hash="33fbe7fb06b6e3c409aba53ef47413ca69bc2ed6">
+   <issue><![CDATA[Creation of dynamic property learnpathItem::$error is deprecated]]></issue>
+  </line>
+  <line number="977" hash="479e327d1e75a435c4b874242b9975461d72e180">
+   <issue><![CDATA[Creation of dynamic property learnpathItem::$error is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/lp/learnpathList.class.php">
+  <line number="145" hash="a365341ff9c223de82567a2e78a3a92e227e0e39">
+   <issue><![CDATA[stripslashes(): Passing null to parameter #1 ($string) of type string is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../public/main/survey/surveyUtil.class.php">
+  <line number="810" hash="bdf11ce4142432a68598caee441d82eb85639622">
+   <issue><![CDATA[strip_tags(): Passing null to parameter #1 ($string) of type string is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/api-platform/core/src/Symfony/Bundle/DependencyInjection/ApiPlatformExtension.php">
+  <line number="725" hash="b83d9c7c4f5d86bb271166e017e6d9f7ec94699d">
+   <issue><![CDATA[Since api-platform/core 4.4: Not setting "api_platform.jsonapi.use_iri_as_id" explicitly is deprecated. Its default value will change from "true" to "false" in API Platform 5.0. Set it to "true" to keep the current behavior or to "false" to use entity identifiers as the "id" field, and silence this deprecation.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/api-platform/core/src/Symfony/Bundle/DependencyInjection/Compiler/AttributeFilterPass.php">
+  <line number="60" hash="8001ad8a808628ce0a018b7798041837c9d07aa1">
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\AccessUrl" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Branch" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Course" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\CourseCategory" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\CourseRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\ExtraField" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\ExtraFieldValues" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\GradebookCategory" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\GradebookLink" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Language" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Legal" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Message" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\MessageRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\MessageTag" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Page" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\PersonalFile" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\PushSubscription" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\ResourceFile" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\ResourceNode" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Room" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\SearchEngineField" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\SearchEngineFieldValue" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\SessionRelCourseRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\SessionRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\Skill" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\SkillRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\SocialPost" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\ThirdPartyDataExchange" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\TrackEAttempt" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\TrackEAttemptQualify" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\TrackEExercise" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\User" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\UserRelCourseVote" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CoreBundle\Entity\UserRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CAttendance" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CAttendanceCalendar" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlog" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlogAttachment" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlogComment" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlogPost" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlogRating" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlogRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlogTask" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CBlogTaskRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CCalendarEvent" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CDocument" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CForum" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CForumAttachment" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CForumCategory" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CForumPost" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CForumThread" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CGlossary" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CGroup" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CLink" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CLinkCategory" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CLp" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CLpCategory" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublication" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublicationComment" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublicationRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CTool" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CToolIntro" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/collections/src/Criteria.php">
+  <line number="78" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[Not enabling raw field value access for the Criteria matching API in Doctrine\Common\Collections\Criteria is deprecated. Raw field access will be the only supported method in 3.0 (Criteria.php:78 called by Criteria.php:47, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+   <issue><![CDATA[Not enabling raw field value access for the Criteria matching API in Doctrine\Common\Collections\Criteria is deprecated. Raw field access will be the only supported method in 3.0 (Criteria.php:78 called by learnpath.class.php:257, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+   <issue><![CDATA[Not enabling raw field value access for the Criteria matching API in Doctrine\Common\Collections\Criteria is deprecated. Raw field access will be the only supported method in 3.0 (Criteria.php:78 called by learnpath.class.php:2598, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+  </line>
+  <line number="228" hash="342287e838ea17e651e841db77baf06ecc21848f">
+   <issue><![CDATA[Passing non-Order enum values to Doctrine\Common\Collections\Criteria::orderBy() is deprecated. Pass Order enum values instead. (Criteria.php:228 called by native code:0, https://github.com/doctrine/collections/pull/389, package doctrine/collections)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/collections/src/Expr/ClosureExpressionVisitor.php">
+  <line number="76" hash="313ccb988028ecf865c6e90905de06527ddb418c">
+   <issue><![CDATA[Not enabling raw field value access for Doctrine\Common\Collections\Expr\ClosureExpressionVisitor::getObjectFieldValue is deprecated. Raw field access will be the only supported method in 3.0 (ClosureExpressionVisitor.php:76 called by ClosureExpressionVisitor.php:170, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+   <issue><![CDATA[Not enabling raw field value access for Doctrine\Common\Collections\Expr\ClosureExpressionVisitor::getObjectFieldValue is deprecated. Raw field access will be the only supported method in 3.0 (ClosureExpressionVisitor.php:76 called by ClosureExpressionVisitor.php:171, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+   <issue><![CDATA[Not enabling raw field value access for Doctrine\Common\Collections\Expr\ClosureExpressionVisitor::getObjectFieldValue is deprecated. Raw field access will be the only supported method in 3.0 (ClosureExpressionVisitor.php:76 called by ClosureExpressionVisitor.php:190, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+   <issue><![CDATA[Not enabling raw field value access for Doctrine\Common\Collections\Expr\ClosureExpressionVisitor::getObjectFieldValue is deprecated. Raw field access will be the only supported method in 3.0 (ClosureExpressionVisitor.php:76 called by ClosureExpressionVisitor.php:191, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+  </line>
+  <line number="157" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[Not enabling raw field value access for Doctrine\Common\Collections\Expr\ClosureExpressionVisitor::sortByField is deprecated. Raw field access will be the only supported method in 3.0 (ClosureExpressionVisitor.php:157 called by ArrayCollection.php:470, https://github.com/doctrine/collections/pull/472, package doctrine/collections)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/dbal/src/Connection.php">
+  <line number="227" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[Not configuring a schema manager factory is deprecated. Use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory which is going to be the default in DBAL 4. (Connection.php:227 called by DriverManager.php:197, https://github.com/doctrine/dbal/issues/5812, package doctrine/dbal)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/dbal/src/Driver/PDO/Connection.php">
+  <line number="89" hash="e2b6a90293e730bf687d2a4740ddffd4526157a1">
+   <issue><![CDATA[PDO::quote(): Passing null to parameter #1 ($string) of type string is deprecated]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/dbal/src/Driver/PDO/Statement.php">
+  <line number="121" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[Passing $params to Statement::execute() is deprecated. Bind parameters using Statement::bindParam() or Statement::bindValue() instead. (Statement.php:121 called by AbstractStatementMiddleware.php:69, https://github.com/doctrine/dbal/pull/5556, package doctrine/dbal)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/dbal/src/Query/QueryBuilder.php">
+  <line number="206" hash="313ccb988028ecf865c6e90905de06527ddb418c">
+   <issue><![CDATA[Doctrine\DBAL\Query\QueryBuilder::getConnection is deprecated. Use the connection used to instantiate the builder instead. (QueryBuilder.php:206 called by GradebookUtils.php:230, https://github.com/doctrine/dbal/pull/5780, package doctrine/dbal)]]></issue>
+   <issue><![CDATA[Doctrine\DBAL\Query\QueryBuilder::getConnection is deprecated. Use the connection used to instantiate the builder instead. (QueryBuilder.php:206 called by statistics.lib.php:2927, https://github.com/doctrine/dbal/pull/5780, package doctrine/dbal)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/dbal/src/Schema/AbstractSchemaManager.php">
+  <line number="315" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[The usage of a string $tableNames in AbstractSchemaManager::tablesExist() is deprecated. Pass a one-element array instead. (AbstractSchemaManager.php:315 called by TicketManager.php:2705, https://github.com/doctrine/dbal/issues/3580, package doctrine/dbal)]]></issue>
+   <issue><![CDATA[The usage of a string $tableNames in AbstractSchemaManager::tablesExist() is deprecated. Pass a one-element array instead. (AbstractSchemaManager.php:315 called by TicketManager.php:2716, https://github.com/doctrine/dbal/issues/3580, package doctrine/dbal)]]></issue>
+   <issue><![CDATA[The usage of a string $tableNames in AbstractSchemaManager::tablesExist() is deprecated. Pass a one-element array instead. (AbstractSchemaManager.php:315 called by buy_course_plugin.class.php:3418, https://github.com/doctrine/dbal/issues/3580, package doctrine/dbal)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/dbal/src/Statement.php">
+  <line number="212" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[Passing $params to Statement::executeQuery() is deprecated. Bind parameters using Statement::bindParam() or Statement::bindValue() instead. (Statement.php:212 called by database.lib.php:323, https://github.com/doctrine/dbal/pull/5556, package doctrine/dbal)]]></issue>
+   <issue><![CDATA[Passing $params to Statement::executeQuery() is deprecated. Bind parameters using Statement::bindParam() or Statement::bindValue() instead. (Statement.php:212 called by database.lib.php:486, https://github.com/doctrine/dbal/pull/5556, package doctrine/dbal)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/dbal/src/Types/DateTimeType.php">
+  <line number="51" hash="e1775a0601ea0c5994fde4c7c3b9a218d97c864a">
+   <issue><![CDATA[Passing an instance of DateTimeImmutable is deprecated, use Doctrine\DBAL\Types\DateTimeImmutableType::convertToDatabaseValue() instead. (DateTimeType.php:51 called by UTCDateTimeType.php:33, https://github.com/doctrine/dbal/pull/6017, package doctrine/dbal)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/doctrine-bundle/src/DependencyInjection/Configuration.php">
+  <line number="743" hash="f933ca0e049744d01de08164f542cc84e684b59b">
+   <issue><![CDATA[The "report_fields_where_declared" configuration option is deprecated and will be removed in DoctrineBundle 3.0. When using ORM 3, report_fields_where_declared will always be true. (Configuration.php:743 called by ExprBuilder.php:271, https://github.com/doctrine/DoctrineBundle/pull/1962, package doctrine/doctrine-bundle)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/doctrine-bundle/src/DependencyInjection/DoctrineExtension.php">
+  <line number="934" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[The default value of "doctrine.orm.controller_resolver.auto_mapping" will be changed from `true` to `false`. Explicitly configure `true` to keep existing behaviour. (DoctrineExtension.php:934 called by DoctrineExtension.php:544, https://github.com/doctrine/DoctrineBundle/pull/1762, package doctrine/doctrine-bundle)]]></issue>
+  </line>
+  <line number="943" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[Enabling the controller resolver automapping feature has been deprecated. Symfony Mapped Route Parameters should be used as replacement. (DoctrineExtension.php:943 called by DoctrineExtension.php:544, https://github.com/doctrine/DoctrineBundle/pull/1804, package doctrine/doctrine-bundle)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/orm/src/Mapping/ArrayAccessImplementation.php">
+  <line number="31" hash="313ccb988028ecf865c6e90905de06527ddb418c">
+   <issue><![CDATA[Using ArrayAccess on Doctrine\ORM\Mapping\JoinColumnMapping is deprecated and will not be possible in Doctrine ORM 4.0. Use the corresponding property instead. (ArrayAccessImplementation.php:31 called by exercise.class.php:8296, https://github.com/doctrine/orm/pull/11211, package doctrine/orm)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/orm/src/Mapping/ClassMetadata.php">
+  <line number="2791" hash="d8b98b6f89add6bbbc3fd1e2b177d43daf96bb0e">
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\AccessUrl::children : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\AiTutorConversation::messages : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\Branch::children : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\ResourceComment::children : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\ResourceNode::children : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\ResourceNode::resourceFiles : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\Session::courses : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\SkillLevelProfile::levels : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\SupportBotConversation::steps : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\SupportBotNode::options : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CoreBundle\Entity\SupportBotTree::nodes : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CourseBundle\Entity\CSurvey::options : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CourseBundle\Entity\CSurveyTemplate::questions : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CourseBundle\Entity\CSurveyTemplateQuestion::options : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CourseBundle\Entity\CThematic::advances : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CourseBundle\Entity\CToolbox::versions : Using "DESC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Chamilo\CourseBundle\Entity\CWikiCategory::children : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/orm/src/Mapping/Table.php">
+  <line number="26" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
+   <issue><![CDATA[Providing the property $indexes on Doctrine\ORM\Mapping\Table does not have any effect and will be removed in Doctrine ORM 4.0. Please use the Doctrine\ORM\Mapping\Index attribute instead. (Table.php:26 called by AiRequests.php:15, https://github.com/doctrine/orm/pull/11357, package doctrine/orm)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/orm/src/Mapping/ToOneOwningSideMapping.php">
+  <line number="136" hash="342287e838ea17e651e841db77baf06ecc21848f">
+   <issue><![CDATA[Specifying the "nullable" attribute for join columns in to-one associations (here, Chamilo\CoreBundle\Entity\CourseRelClass::$course) that are part of the identifier is a no-op.
+The ORM will always set it to false.
+Doing so is deprecated and will be an error in 4.0. (ToOneOwningSideMapping.php:136 called by ClassMetadata.php:1454, https://github.com/doctrine/orm/pull/12126, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Specifying the "nullable" attribute for join columns in to-one associations (here, Chamilo\CoreBundle\Entity\UserTwoFactorRequirement::$user) that are part of the identifier is a no-op.
+The ORM will always set it to false.
+Doing so is deprecated and will be an error in 4.0. (ToOneOwningSideMapping.php:136 called by ClassMetadata.php:1454, https://github.com/doctrine/orm/pull/12126, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Specifying the "nullable" attribute for join columns in to-one associations (here, Chamilo\CourseBundle\Entity\CGroupCategoryRelUser::$groupCategory) that are part of the identifier is a no-op.
+The ORM will always set it to false.
+Doing so is deprecated and will be an error in 4.0. (ToOneOwningSideMapping.php:136 called by ClassMetadata.php:1454, https://github.com/doctrine/orm/pull/12126, package doctrine/orm)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/orm/src/Query/Parser.php">
+  <line number="1677" hash="639d72bc17e17fe1d5d49fdf7cfabcee20fd35e9">
+   <issue><![CDATA[Using WITH for the join condition of arbitrary joins is deprecated. Use ON instead. (Parser.php:1677 called by Parser.php:1549, https://github.com/doctrine/orm/issues/12192, package doctrine/orm)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/doctrine/orm/src/QueryBuilder.php">
+  <line number="1538" hash="313ccb988028ecf865c6e90905de06527ddb418c">
+   <issue><![CDATA[Passing string as $order to Doctrine\ORM\QueryBuilder::addOrderBy() is deprecated, use an instance of SortDirection instead. (QueryBuilder.php:1538 called by QueryBuilder.php:1274, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+   <issue><![CDATA[Passing string as $order to Doctrine\ORM\QueryBuilder::orderBy() is deprecated, use an instance of SortDirection instead. (QueryBuilder.php:1538 called by QueryBuilder.php:1255, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Spreadsheet.php">
+  <line number="486" hash="4182429d8d00738c92d653a2cc2b75d01ab32545">
+   <issue><![CDATA[This branch of PhpSpreadsheet is deprecated. Please migrate to release 5 or later ASAP.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/dependency-injection/Compiler/ResolveClassPass.php">
+  <line number="59" hash="e1315f417f2a82e0b7b7ba7b1ffdd9a3e894eb49">
+   <issue><![CDATA[Since symfony/dependency-injection 7.4: Service id "Chamilo\CoreBundle\AiProvider\DeepSeekAiProvider" looks like a FQCN but no corresponding class or interface exists. To resolve this ambiguity, please rename this service to a non-FQCN (e.g. using dots), or create the missing class or interface.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/dependency-injection/Compiler/ResolveReferencesToAliasesPass.php">
+  <line number="68" hash="cc2b4b4d17bc4526de13ecc1cbb8a6f49e2bb093">
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $externalApiAuthenticationLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Security\Authenticator\ExternalApiKeyAuthenticator" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $mcpAuthenticationLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Security\Authenticator\McpBearerAuthenticator" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $oauthAuthorizationLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Controller\OAuthServer\OAuthAuthorizeController" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $oauthRegistrationLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Controller\OAuthServer\OAuthRegistrationController" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $oauthRevocationLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Controller\OAuthServer\OAuthRevocationController" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $oauthTokenLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Controller\OAuthServer\OAuthTokenController" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $opengraphFetchLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Controller\OpenGraphController" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $personalDataExportPasswordLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Service\PersonalDataExport\PersonalDataExportPasswordGuard" service.]]></issue>
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: The "Symfony\Component\RateLimiter\RateLimiterFactory $surveyExternalInvitationsLimiter" autowiring alias is deprecated and will be removed in 8.0, use "RateLimiterFactoryInterface" instead. It is being referenced by the "Chamilo\CoreBundle\Service\Survey\SurveyInvitationDelivery" service.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/dependency-injection/Loader/XmlFileLoader.php">
+  <line number="48" hash="a45c8fb3ad1a5ff9b2d968024c281cf2eed30802">
+   <issue><![CDATA[Since symfony/dependency-injection 7.4: XML configuration format is deprecated, use YAML or PHP instead.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/doctrine-bridge/ArgumentResolver/EntityValueResolver.php">
+  <line number="193" hash="ede60450392bc63166bf96d28ae9826951c90073">
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $calendarEvent of "Chamilo\CoreBundle\Controller\Api\UpdateCCalendarEventAction::__invoke": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $course of "Chamilo\CoreBundle\Controller\CoursesController::documentRedirect": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $course of "Chamilo\CoreBundle\Controller\CoursesController::homeRedirect": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $document of "Chamilo\CoreBundle\Controller\Api\MoveDocumentAction::__invoke": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $document of "Chamilo\CoreBundle\Controller\Api\UpdateDocumentFileAction::__invoke": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $document of "Chamilo\CoreBundle\Controller\Api\UpdateVisibilityDocument::__invoke": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $link of "Chamilo\CoreBundle\Controller\Api\UpdateCLinkAction::__invoke": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+   <issue><![CDATA[Since symfony/doctrine-bridge 7.1: Relying on auto-mapping for Doctrine entities is deprecated for argument $linkCategory of "Chamilo\CoreBundle\Controller\Api\UpdateCLinkCategoryAction::__invoke": declare the mapping using either the #[MapEntity] attribute or mapped route parameters.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/error-handler/DebugClassLoader.php">
+  <line number="363" hash="fa7c41d0a475fe381404d497814e227243716c10">
+   <issue><![CDATA[Method "HTML_Common::toHtml()" might add "string" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_select" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_Common::toHtml()" might add "string" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_textarea" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_element::exportValue()" might add "mixed" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_checkbox" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_element::exportValue()" might add "mixed" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_group" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_element::exportValue()" might add "mixed" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_input" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_element::exportValue()" might add "mixed" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_select" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_element::exportValue()" might add "mixed" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_static" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_element::getFrozenHtml()" might add "string" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_textarea" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_input::setValue()" might add "void" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_file" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[Method "HTML_QuickForm_input::toHtml()" might add "string" as a native return type declaration in the future. Do the same in child class "HTML_QuickForm_text" now to avoid errors or add an explicit @return annotation to suppress this message.]]></issue>
+   <issue><![CDATA[The "Chamilo\CoreBundle\Filter\SocialWallFilter" class extends "ApiPlatform\Doctrine\Orm\Filter\AbstractFilter" that is deprecated since API Platform 4.4, implement {@see MetadataFilterInterface} directly together with {@see BackwardCompatibleFilterDescriptionTrait} and the canonical QueryParameter-based filters (ExactFilter, PartialSearchFilter, EndSearchFilter, ComparisonFilter, OrFilter, …) instead; this class is removed in 6.0.]]></issue>
+   <issue><![CDATA[The "Symfony\Component\HttpKernel\DependencyInjection\Extension" class is considered internal since Symfony 7.1, to be deprecated in 8.1; use Symfony\Component\DependencyInjection\Extension\Extension instead. It may change without further notice. You should not use it from "A2lix\AutoFormBundle\DependencyInjection\A2lixAutoFormExtension".]]></issue>
+   <issue><![CDATA[The "Symfony\Component\HttpKernel\DependencyInjection\Extension" class is considered internal since Symfony 7.1, to be deprecated in 8.1; use Symfony\Component\DependencyInjection\Extension\Extension instead. It may change without further notice. You should not use it from "A2lix\TranslationFormBundle\DependencyInjection\A2lixTranslationFormExtension".]]></issue>
+   <issue><![CDATA[The "Symfony\Component\HttpKernel\DependencyInjection\Extension" class is considered internal since Symfony 7.1, to be deprecated in 8.1; use Symfony\Component\DependencyInjection\Extension\Extension instead. It may change without further notice. You should not use it from "Lexik\Bundle\JWTAuthenticationBundle\DependencyInjection\LexikJWTAuthenticationExtension".]]></issue>
+   <issue><![CDATA[The "Symfony\Component\HttpKernel\DependencyInjection\Extension" class is considered internal since Symfony 7.1, to be deprecated in 8.1; use Symfony\Component\DependencyInjection\Extension\Extension instead. It may change without further notice. You should not use it from "Oh\GoogleMapFormTypeBundle\DependencyInjection\OhGoogleMapFormTypeExtension".]]></issue>
+   <issue><![CDATA[The "Symfony\Component\HttpKernel\DependencyInjection\Extension" class is considered internal since Symfony 7.1, to be deprecated in 8.1; use Symfony\Component\DependencyInjection\Extension\Extension instead. It may change without further notice. You should not use it from "Sonata\Exporter\Bridge\Symfony\DependencyInjection\SonataExporterExtension".]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/form/Extension/Core/Type/UrlType.php">
+  <line number="43" hash="85850526f22fed869776589f424a77aba1171883">
+   <issue><![CDATA[Since symfony/form 7.1: Not configuring the "default_protocol" option when using the UrlType is deprecated. It will default to "null" in 8.0.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/framework-bundle/DependencyInjection/FrameworkExtension.php">
+  <line number="1099" hash="650824f13fdb106c9a05a0276aba9180a2899f81">
+   <issue><![CDATA[Since symfony/framework-bundle 7.3: Not setting the "framework.profiler.collect_serializer_data" config option to "true" is deprecated.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/http-foundation/Request.php">
+  <line number="777" hash="d3fabcdea99ab6cbf6fcf89611c734b5998067bf">
+   <issue><![CDATA[Since symfony/http-foundation 7.4: Request::get() is deprecated, use properties ->attributes, query or request directly instead.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/symfony/security-http/Authentication/AuthenticatorManager.php">
+  <line number="323" hash="4527d20d1f60601f72ba20e64059bfcca0de78ff">
+   <issue><![CDATA[Since symfony/security-http 7.3: Implementing "Chamilo\CoreBundle\Entity\User::eraseCredentials()" is deprecated since Symfony 7.3; add the #[\Deprecated] attribute on the method to signal its either empty or that you moved the logic elsewhere, typically to the "__serialize()" method.]]></issue>
+   <issue><![CDATA[Since symfony/security-http 7.3: Implementing "Proxies\__CG__\Chamilo\CoreBundle\Entity\User::eraseCredentials()" is deprecated since Symfony 7.3; add the #[\Deprecated] attribute on the method to signal its either empty or that you moved the logic elsewhere, typically to the "__serialize()" method.]]></issue>
+  </line>
+ </file>
+ <file path="../vendor/webit/eval-math/src/EvalMath.php">
+  <line number="334" hash="7766e02d2f21561d0e37bd25e9ff5c445a5357a7">
+   <issue><![CDATA[division by zero]]></issue>
+  </line>
+ </file>
+</files>

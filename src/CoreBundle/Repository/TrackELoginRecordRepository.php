@@ -12,6 +12,9 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use PDO;
 
+/**
+ * @extends ServiceEntityRepository<TrackELoginRecord>
+ */
 final class TrackELoginRecordRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

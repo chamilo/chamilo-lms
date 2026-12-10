@@ -29,6 +29,12 @@ class UserRemoteService
     #[ORM\Column(name: 'roles', type: 'text', nullable: true)]
     protected ?string $roles = null;
 
+    /**
+     * MDI class shown before the title in the sidebar menu (e.g. "mdi-web"); null for the default one.
+     */
+    #[ORM\Column(name: 'icon', type: 'string', length: 100, nullable: true)]
+    protected ?string $icon = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -82,6 +88,18 @@ class UserRemoteService
     {
         $roles = array_values(array_unique($roles));
         $this->roles = [] === $roles ? null : json_encode($roles);
+
+        return $this;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    public function setIcon(?string $icon): self
+    {
+        $this->icon = $icon;
 
         return $this;
     }

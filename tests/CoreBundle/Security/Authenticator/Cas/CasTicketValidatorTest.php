@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Security\Authenticator\Cas;
 
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasTicketValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -51,9 +52,7 @@ final class CasTicketValidatorTest extends TestCase
         self::assertSame('cas_student', CasTicketValidator::parse($body)['username']);
     }
 
-    /**
-     * @dataProvider invalidResponses
-     */
+    #[DataProvider('invalidResponses')]
     public function testInvalidResponsesNeverAuthenticate(string $body, bool $legacy): void
     {
         $this->expectException(CustomUserMessageAuthenticationException::class);

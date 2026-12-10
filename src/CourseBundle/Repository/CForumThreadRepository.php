@@ -14,6 +14,9 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CForumThread>
+ */
 class CForumThreadRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

@@ -41,6 +41,9 @@ class RegistrationSettingsSchema extends AbstractSettingsSchema
                 'user_hide_never_expire_option' => 'false',
                 'allow_invitation_registration' => 'false',
                 'firstname_required' => 'true',
+                'on_user_creation_automatically_add_access_to_login_only_url' => 'false',
+                'user_temp_password' => 'false',
+                'user_temp_password_limit' => '1800',
             ])
             ->setTransformer('required_profile_fields', new ArrayToIdentifierTransformer())
             ->setTransformer('extendedprofile_registration', new ArrayToIdentifierTransformer())
@@ -113,6 +116,9 @@ class RegistrationSettingsSchema extends AbstractSettingsSchema
             ->add('user_hide_never_expire_option', YesNoType::class)
             ->add('allow_invitation_registration', YesNoType::class)
             ->add('firstname_required', YesNoType::class)
+            ->add('on_user_creation_automatically_add_access_to_login_only_url', YesNoType::class)
+            ->add('user_temp_password', YesNoType::class)
+            ->add('user_temp_password_limit')
         ;
 
         $this->updateFormFieldsFromSettingsInfo($builder);

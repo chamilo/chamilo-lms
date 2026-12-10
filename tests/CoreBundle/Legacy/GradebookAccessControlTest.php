@@ -13,6 +13,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
 use GradebookUtils;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -64,7 +65,7 @@ final class GradebookAccessControlTest extends KernelTestCase
         parent::tearDown();
     }
 
-    private function cat(int $courseId): int
+    private function cat(int $courseId, int $sessionId = 0): int
     {
         $this->conn->insert('gradebook_category', [
             'title' => 'ga_cat_'.(++$this->seq),
@@ -72,7 +73,7 @@ final class GradebookAccessControlTest extends KernelTestCase
             'user_id' => 1,
             'c_id' => $courseId,
             'parent_id' => null,
-            'session_id' => null,
+            'session_id' => $sessionId ?: null,
             'weight' => 100,
             'visible' => 1,
             'locked' => 0,
@@ -112,6 +113,16 @@ final class GradebookAccessControlTest extends KernelTestCase
             'visible' => 1,
             'locked' => 0,
         ]);
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    private function session(): int
+    {
+        $this->conn->executeStatement(
+            'INSERT INTO session (title, nbr_courses, nbr_users, nbr_classes, visibility, status) VALUES (?, 0, 0, 0, 1, 0)',
+            ['ga_session_'.(++$this->seq)]
+        );
 
         return (int) $this->conn->lastInsertId();
     }
@@ -170,6 +181,87 @@ final class GradebookAccessControlTest extends KernelTestCase
         }
     }
 
+    public function testProtectElementInCurrentCourseStopsTheRequestForElementsOfAnotherSession(): void
+    {
+        // A session coach may edit the course inside its session (allow_coach_to_edit_course_session), but only
+        // the gradebook of that session: never the one of the base course nor the one of another session.
+        $sessionA = $this->session();
+        $sessionB = $this->session();
+        $baseCat = $this->cat(1);
+        $catA = $this->cat(1, $sessionA);
+        $catB = $this->cat(1, $sessionB);
+        ChamiloSession::write('_real_cid', 1);
+        ChamiloSession::write('sid', $sessionA);
+
+        try {
+            GradebookUtils::protectElementInCurrentCourse('CATE', $catA);
+            GradebookUtils::protectElementInCurrentCourse('EVAL', $this->evaluation($catA, 1));
+            GradebookUtils::protectElementInCurrentCourse('LINK', $this->link($catA, 1));
+
+            foreach ([['CATE', $baseCat], ['CATE', $catB], ['EVAL', $this->evaluation($baseCat, 1)], ['LINK', $this->link($catB, 1)]] as [$kind, $id]) {
+                try {
+                    GradebookUtils::protectElementInCurrentCourse($kind, $id);
+                    $this->fail($kind.' '.$id.' of another session must be refused');
+                } catch (NotAllowedException) {
+                    $this->addToAssertionCount(1);
+                }
+            }
+        } finally {
+            ChamiloSession::erase('_real_cid');
+            ChamiloSession::erase('sid');
+        }
+    }
+
+    public function testGuardsMatchTheSessionOfTheCategory(): void
+    {
+        // Same rule as the API (GradebookContextResolver::sameCategoryContext()): same course and same session,
+        // 0 being the base course, which does not reach the categories of its sessions either.
+        $sessionA = $this->session();
+        $sessionB = $this->session();
+        $baseCat = $this->cat(1);
+        $catA = $this->cat(1, $sessionA);
+        $evalA = $this->evaluation($catA, 1);
+        $linkA = $this->link($catA, 1);
+        $this->conn->insert('gradebook_result', [
+            'evaluation_id' => $evalA,
+            'user_id' => 1,
+            'score' => 12,
+            'created_at' => '2020-01-01 00:00:00',
+        ]);
+        $resultA = (int) $this->conn->lastInsertId();
+        $certificates = [];
+        foreach ([$baseCat, $catA] as $categoryId) {
+            $this->conn->insert('gradebook_certificate', [
+                'cat_id' => $categoryId,
+                'user_id' => 1,
+                'score_certificate' => 50,
+                'created_at' => '2020-01-01 00:00:00',
+                'publish' => 0,
+            ]);
+            $certificates[$categoryId] = (int) $this->conn->lastInsertId();
+        }
+
+        $this->assertTrue(GradebookUtils::categoryBelongsToCourse($catA, 1, $sessionA));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($catA, 1, $sessionB), 'another session');
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($catA, 1, 0), 'the base course does not reach a session category');
+        $this->assertTrue(GradebookUtils::categoryBelongsToCourse($baseCat, 1, 0));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($baseCat, 1, $sessionA), 'a session does not reach the base course');
+
+        $this->assertTrue(GradebookUtils::evaluationBelongsToCourse($evalA, 1, $sessionA));
+        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($evalA, 1, $sessionB));
+        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($evalA, 1, 0));
+        $this->assertTrue(GradebookUtils::linkBelongsToCourse($linkA, 1, $sessionA));
+        $this->assertFalse(GradebookUtils::linkBelongsToCourse($linkA, 1, 0));
+        $this->assertTrue(GradebookUtils::resultBelongsToCourse($resultA, 1, $sessionA));
+        $this->assertFalse(GradebookUtils::resultBelongsToCourse($resultA, 1, 0));
+
+        // The certificate page deletes by id: a coach of session A must not delete one of the base course.
+        $this->assertTrue(GradebookUtils::certificateBelongsToCourse($certificates[$catA], 1, $sessionA));
+        $this->assertFalse(GradebookUtils::certificateBelongsToCourse($certificates[$catA], 1, $sessionB));
+        $this->assertTrue(GradebookUtils::certificateBelongsToCourse($certificates[$baseCat], 1, 0));
+        $this->assertFalse(GradebookUtils::certificateBelongsToCourse($certificates[$baseCat], 1, $sessionA), 'a session coach cannot delete a base course certificate');
+    }
+
     public function testProtectElementInCurrentCourseDoesNotRestrictAPlatformAdministrator(): void
     {
         $admin = $this->getUser('admin');
@@ -190,10 +282,10 @@ final class GradebookAccessControlTest extends KernelTestCase
         $inOne = $this->cat(1);
         $inTwo = $this->cat(2);
 
-        $this->assertTrue(GradebookUtils::categoryBelongsToCourse($inOne, 1));
-        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($inOne, 2), 'a teacher of course 2 must not reach it');
-        $this->assertTrue(GradebookUtils::categoryBelongsToCourse($inTwo, 2));
-        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($inTwo, 1));
+        $this->assertTrue(GradebookUtils::categoryBelongsToCourse($inOne, 1, 0));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($inOne, 2, 0), 'a teacher of course 2 must not reach it');
+        $this->assertTrue(GradebookUtils::categoryBelongsToCourse($inTwo, 2, 0));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($inTwo, 1, 0));
     }
 
     public function testNoGuardAcceptsAnEmptyIdOrAnEmptyCourse(): void
@@ -202,12 +294,12 @@ final class GradebookAccessControlTest extends KernelTestCase
         $eval = $this->evaluation($cat, 1);
         $link = $this->link($cat, 1);
 
-        $this->assertFalse(GradebookUtils::categoryBelongsToCourse(0, 1));
-        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($cat, 0), 'no course context is never a match');
-        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($eval, 0));
-        $this->assertFalse(GradebookUtils::linkBelongsToCourse($link, 0));
-        $this->assertFalse(GradebookUtils::categoryBelongsToCourse(2000000000, 1));
-        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse(-3, 1));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse(0, 1, 0));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse($cat, 0, 0), 'no course context is never a match');
+        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($eval, 0, 0));
+        $this->assertFalse(GradebookUtils::linkBelongsToCourse($link, 0, 0));
+        $this->assertFalse(GradebookUtils::categoryBelongsToCourse(2000000000, 1, 0));
+        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse(-3, 1, 0));
     }
 
     public function testEvaluationAndLinkBelongToTheCourseTheyWereCreatedIn(): void
@@ -218,14 +310,14 @@ final class GradebookAccessControlTest extends KernelTestCase
         $link = $this->link($cat, 1);
         $foreignLink = $this->link($cat, 2);
 
-        $this->assertTrue(GradebookUtils::evaluationBelongsToCourse($eval, 1));
-        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($eval, 2));
-        $this->assertTrue(GradebookUtils::evaluationBelongsToCourse($foreignEval, 2));
-        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($foreignEval, 1));
-        $this->assertTrue(GradebookUtils::linkBelongsToCourse($link, 1));
-        $this->assertFalse(GradebookUtils::linkBelongsToCourse($link, 2));
-        $this->assertTrue(GradebookUtils::linkBelongsToCourse($foreignLink, 2));
-        $this->assertFalse(GradebookUtils::linkBelongsToCourse($foreignLink, 1));
+        $this->assertTrue(GradebookUtils::evaluationBelongsToCourse($eval, 1, 0));
+        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($eval, 2, 0));
+        $this->assertTrue(GradebookUtils::evaluationBelongsToCourse($foreignEval, 2, 0));
+        $this->assertFalse(GradebookUtils::evaluationBelongsToCourse($foreignEval, 1, 0));
+        $this->assertTrue(GradebookUtils::linkBelongsToCourse($link, 1, 0));
+        $this->assertFalse(GradebookUtils::linkBelongsToCourse($link, 2, 0));
+        $this->assertTrue(GradebookUtils::linkBelongsToCourse($foreignLink, 2, 0));
+        $this->assertFalse(GradebookUtils::linkBelongsToCourse($foreignLink, 1, 0));
     }
 
     public function testResultBelongsToTheCourseOfItsEvaluation(): void
@@ -240,9 +332,9 @@ final class GradebookAccessControlTest extends KernelTestCase
         ]);
         $resultId = (int) $this->conn->lastInsertId();
 
-        $this->assertTrue(GradebookUtils::resultBelongsToCourse($resultId, 1));
-        $this->assertFalse(GradebookUtils::resultBelongsToCourse($resultId, 2));
-        $this->assertFalse(GradebookUtils::resultBelongsToCourse(0, 1));
+        $this->assertTrue(GradebookUtils::resultBelongsToCourse($resultId, 1, 0));
+        $this->assertFalse(GradebookUtils::resultBelongsToCourse($resultId, 2, 0));
+        $this->assertFalse(GradebookUtils::resultBelongsToCourse(0, 1, 0));
     }
 
     public function testCertificateBelongsToTheCourseOfItsCategory(): void
@@ -257,9 +349,9 @@ final class GradebookAccessControlTest extends KernelTestCase
         ]);
         $certificateId = (int) $this->conn->lastInsertId();
 
-        $this->assertTrue(GradebookUtils::certificateBelongsToCourse($certificateId, 1));
-        $this->assertFalse(GradebookUtils::certificateBelongsToCourse($certificateId, 2), 'teacher of another course cannot delete it');
-        $this->assertFalse(GradebookUtils::certificateBelongsToCourse($certificateId, 0));
+        $this->assertTrue(GradebookUtils::certificateBelongsToCourse($certificateId, 1, 0));
+        $this->assertFalse(GradebookUtils::certificateBelongsToCourse($certificateId, 2, 0), 'teacher of another course cannot delete it');
+        $this->assertFalse(GradebookUtils::certificateBelongsToCourse($certificateId, 0, 0));
     }
 
     public function testApplyTaughtCoursesKeepsOnlyTaughtOrCoachedCourses(): void
@@ -319,10 +411,9 @@ final class GradebookAccessControlTest extends KernelTestCase
     }
 
     /**
-     * @dataProvider pageGuards
-     *
      * @param string[] $needles
      */
+    #[DataProvider('pageGuards')]
     public function testPagesGuardTheIdsOfTheRequest(string $page, array $needles): void
     {
         $source = (string) file_get_contents(self::GRADEBOOK_DIR.$page);

@@ -10,13 +10,12 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\Announcement\RelativeSessionAnnouncementService;
 use DateTime;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RelativeSessionAnnouncementTimingTest extends TestCase
 {
-    /**
-     * @dataProvider timingCases
-     */
+    #[DataProvider('timingCases')]
     public function testDueDateIsRelativeToEachRegistration(string $registered, int $days, string $created, string $now, bool $expected): void
     {
         self::assertSame($expected, RelativeSessionAnnouncementService::isDue(

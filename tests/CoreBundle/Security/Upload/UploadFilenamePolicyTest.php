@@ -82,7 +82,7 @@ final class UploadFilenamePolicyTest extends TestCase
      */
     private function settingsManager(array $values): SettingsManager
     {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager
             ->method('getSetting')
             ->willReturnCallback(

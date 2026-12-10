@@ -32987,6 +32987,12 @@ msgstr "By accepting this invitation, you will become linked to the requesting u
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Showing %d of approximately %d result(s) for %s."
 
+msgid "%d/%d items match your search."
+msgstr "%d/%d items match your search."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Showing %d of %d result(s) for %s."
+
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Showing %d accessible result(s) for %s."
 
@@ -43436,6 +43442,9 @@ msgstr "Post-apply actions are blocked because the release package readiness che
 msgid "The import finished, but some content could not be restored: %s"
 msgstr "The import finished, but some content could not be restored: %s"
 
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+
 msgid "Number of users by language"
 msgstr "Number of users by language"
 
@@ -44696,6 +44705,17 @@ msgstr "Messages deleted: %s"
 msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
 msgstr "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
 
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "Too many registration attempts from your network. Please try again later."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "This value is too long. It should have %s characters or less."
+
+msgid "This file type is not allowed."
+msgstr "This file type is not allowed."
+
+msgid "The file is too large."
+msgstr "The file is too large."
 msgid "A valid start and end date are required."
 msgstr "A valid start and end date are required."
 
@@ -44809,3 +44829,30 @@ msgstr "%s conference"
 
 msgid "%s conferences"
 msgstr "%s conferences"
+
+msgid "Temporary password"
+msgstr "Temporary password"
+
+msgid "Temporary password valid until %s"
+msgstr "Temporary password valid until %s"
+
+msgid "The temporary password could not be generated."
+msgstr "The temporary password could not be generated."
+
+msgid "Logins with a temporary password"
+msgstr "Logins with a temporary password"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "Show the base course forum threads in sessions"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+
+msgid "Test report"
+msgstr "Test report"
+
+msgid "%s through %s"
+msgstr "%s through %s"
+
+msgid "through"
+msgstr "through"

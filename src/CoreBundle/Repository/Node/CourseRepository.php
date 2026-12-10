@@ -109,9 +109,8 @@ class CourseRepository extends ResourceRepository
 
         $qb
             ->select('courseRelUser')
-            ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser')
-            // ->innerJoin('c.users', 'courseRelUser')
+            ->from(CourseRelUser::class, 'courseRelUser')
+            ->innerJoin('courseRelUser.course', 'c')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('courseRelUser.user = :user')
             ->andWhere('accessUrlRelCourse.url = :url')
@@ -138,7 +137,7 @@ class CourseRepository extends ResourceRepository
 
         $qb->select('DISTINCT c.id, c.title, c.code')
             ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser')
+            ->innerJoin('c.users', 'courseRelUser')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('accessUrlRelCourse.url = :url')
             ->andWhere('courseRelUser.user = :user')

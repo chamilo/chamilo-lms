@@ -2083,6 +2083,11 @@ registerSettingsGuard("@settings-relativeSessionAnnouncement", [
   },
 ])
 
+// forumShareInSessions.feature turns forum.share_forums_in_sessions on, then off again.
+registerSettingsGuard("@settings-forumShareInSessions", [
+  { path: "/admin/settings/forum", field: "form_share_forums_in_sessions" },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])

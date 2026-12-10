@@ -283,6 +283,7 @@ class CidReqListener
 
             if (empty($groupId)) {
                 $sessionHandler->remove('gid');
+                $sessionHandler->remove('group');
                 ChamiloSession::erase('gid');
             } else {
                 $group = $this->entityManager->getRepository(CGroup::class)->find($groupId);
@@ -430,6 +431,7 @@ class CidReqListener
         $sessionHandler->remove('cid');
         $sessionHandler->remove('sid');
         $sessionHandler->remove('gid');
+        $sessionHandler->remove('group');
         $sessionHandler->remove('is_allowed_in_course');
         $sessionHandler->remove('_real_cid');
         $sessionHandler->remove('_course');

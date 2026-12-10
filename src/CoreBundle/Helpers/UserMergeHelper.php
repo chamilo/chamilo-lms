@@ -521,13 +521,23 @@ final class UserMergeHelper
             $pairs[] = "t.{$mc} <=> s.{$mc}";
         }
 
-        $conn->executeStatement(
-            "UPDATE {$table} s
+        if ($conn->getDatabasePlatform() instanceof MySQLPlatform) {
+            $sql = "UPDATE {$table} s
              LEFT JOIN {$table} t ON ".implode(' AND ', $pairs)."
              SET s.{$userField} = :targetId
-             WHERE s.{$userField} = :sourceId AND t.{$userField} IS NULL",
-            ['sourceId' => $sourceId, 'targetId' => $targetId]
-        );
+             WHERE s.{$userField} = :sourceId AND t.{$userField} IS NULL";
+        } else {
+            // The standard form: no UPDATE ... JOIN and no <=>, and the same rows (no target row matches the source row).
+            $standardPairs = ["t.{$userField} = :targetId"];
+            foreach ($matchColumns as $mc) {
+                $standardPairs[] = "t.{$mc} IS NOT DISTINCT FROM {$table}.{$mc}";
+            }
+            $sql = "UPDATE {$table}
+             SET {$userField} = :targetId
+             WHERE {$userField} = :sourceId
+               AND NOT EXISTS (SELECT 1 FROM {$table} t WHERE ".implode(' AND ', $standardPairs).')';
+        }
+        $conn->executeStatement($sql, ['sourceId' => $sourceId, 'targetId' => $targetId]);
 
         if ($deleteConflicts) {
             $conn->executeStatement(
@@ -648,7 +658,8 @@ final class UserMergeHelper
 
         $selectExpr = [];
         foreach ($insertCols as $c) {
-            $selectExpr[] = ($c === $itemCol) ? (':targetId AS '.$itemCol) : ($alias.'.'.$c);
+            // The id is an int: written as a literal, a parameter in a SELECT list has no type on PostgreSQL.
+            $selectExpr[] = ($c === $itemCol) ? ($targetId.' AS '.$itemCol) : ($alias.'.'.$c);
         }
         $selectSql = implode(', ', $selectExpr);
 
@@ -675,10 +686,9 @@ final class UserMergeHelper
 
         $deleted = $conn->executeStatement(
             "
-            DELETE {$alias} FROM {$table} {$alias}
-            INNER JOIN extra_field f ON f.id = {$alias}.{$fieldCol}
-            WHERE f.item_type = :userType
-              AND {$alias}.{$itemCol} = :sourceId
+            DELETE FROM {$table}
+            WHERE {$fieldCol} IN (SELECT f.id FROM extra_field f WHERE f.item_type = :userType)
+              AND {$itemCol} = :sourceId
             ",
             [
                 'sourceId' => $sourceId,
@@ -721,7 +731,8 @@ final class UserMergeHelper
 
         $selectExpr = [];
         foreach ($insertCols as $c) {
-            $selectExpr[] = ($c === $itemCol) ? (':targetId AS '.$itemCol) : ($alias.'.'.$c);
+            // The id is an int: written as a literal, a parameter in a SELECT list has no type on PostgreSQL.
+            $selectExpr[] = ($c === $itemCol) ? ($targetId.' AS '.$itemCol) : ($alias.'.'.$c);
         }
         $selectSql = implode(', ', $selectExpr);
 
@@ -749,10 +760,9 @@ final class UserMergeHelper
 
         $deleted = $conn->executeStatement(
             "
-            DELETE {$alias} FROM {$table} {$alias}
-            INNER JOIN extra_field f ON f.id = {$alias}.{$fieldCol}
-            WHERE f.item_type = :userType
-              AND {$alias}.{$itemCol} = :sourceId
+            DELETE FROM {$table}
+            WHERE {$fieldCol} IN (SELECT f.id FROM extra_field f WHERE f.item_type = :userType)
+              AND {$itemCol} = :sourceId
             ",
             [
                 'sourceId' => $sourceId,
@@ -780,14 +790,13 @@ final class UserMergeHelper
             "
             UPDATE user
             SET active = :softDeleted,
-                username = LEFT(CONCAT('merged_', id, '_into_', :targetId), 50),
-                email = LEFT(CONCAT('merged_', id, '_into_', :targetId, '@invalid.local'), 190)
+                username = LEFT(CONCAT('merged_', id, '_into_', {$targetId}), 50),
+                email = LEFT(CONCAT('merged_', id, '_into_', {$targetId}, '@invalid.local'), 190)
             WHERE id = :sourceId
             ",
             [
                 'softDeleted' => User::SOFT_DELETED,
                 'sourceId' => $sourceId,
-                'targetId' => $targetId,
             ]
         );
 

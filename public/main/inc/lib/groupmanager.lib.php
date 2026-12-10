@@ -454,8 +454,6 @@ class GroupManager
      * Create a group for every class subscribed to the current course.
      *
      * @param int $categoryId The category in which the groups should be created
-     *
-     * @return array
      */
     public static function create_class_groups(int $categoryId, array $classIds = []): array
     {
@@ -584,7 +582,6 @@ class GroupManager
      * @author Esteban Ristich <esteban.ristich@protonmail.com>
      *
      * @param CGroup $groupId
-     * @return Usergroup|null
      */
     public static function get_usergroup_link(CGroup $group): ?Usergroup
     {
@@ -604,7 +601,6 @@ class GroupManager
 
 
     /**
-     * @return array
      * @throws \Doctrine\ORM\Exception\NotSupported
      */
     public static function getGroupsLinkedToUsergroup(int $usergroupId): array

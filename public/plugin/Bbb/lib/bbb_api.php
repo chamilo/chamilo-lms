@@ -175,8 +175,6 @@ class BigBlueButtonBN
 
     /**
      * Create a meeting and return the XML response as an array.
-     *
-     * @return array
      */
     public function createMeetingWithXmlResponseArray(array $p): array
     {
@@ -252,7 +250,6 @@ class BigBlueButtonBN
      * Generate a join meeting URL.
      *
      * @param array $p  meetingId, username, password, moderatorPw, userID, webVoiceConf
-     * @return string
      */
     public function getJoinMeetingURL(array $p): string
     {
@@ -292,7 +289,6 @@ class BigBlueButtonBN
      * Generate an end meeting URL.
      *
      * @param array $p  meetingId, password
-     * @return string
      */
     public function getEndMeetingURL(array $p): string
     {
@@ -304,8 +300,6 @@ class BigBlueButtonBN
 
     /**
      * Call endMeeting and return XML response as array.
-     *
-     * @return array
      */
     public function endMeetingWithXmlResponseArray(array $p): array
     {

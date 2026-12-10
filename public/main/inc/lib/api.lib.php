@@ -1909,8 +1909,6 @@ function api_get_course_id()
  * Returns the current course id (integer).
  *
  * @param ?string $code Optional course code
- *
- * @return int
  */
 function api_get_course_int_id(?string $code = null): int
 {
@@ -2250,9 +2248,6 @@ function api_get_session_entity($id = 0): ?SessionEntity
     return Container::getSessionRepository()->find($id);
 }
 
-/**
- * @return CGroup|null
- */
 function api_get_group_entity(?int $id = null): ?CGroup
 {
     if (empty($id)) {
@@ -5422,7 +5417,6 @@ function api_get_current_access_url_id(): int
  * @author Julio Montoya <gugli100@gmail.com>
  *
  *
- * @return array
  * @throws Exception
  */
 function api_get_access_url_from_user(int $user_id): array
@@ -5447,7 +5441,6 @@ function api_get_access_url_from_user(int $user_id): array
 /**
  * Checks whether the current admin user in all access urls.
  *
- * @return bool
  * @throws Exception
  */
 function api_is_admin_in_all_active_urls(): bool
@@ -5470,7 +5463,6 @@ function api_is_admin_in_all_active_urls(): bool
 /**
  * Gets all the access urls in the database.
  *
- * @return array
  * @throws Exception
  */
 function api_get_active_urls(): array
@@ -5521,7 +5513,6 @@ function api_get_active_urls(): array
  * @param ?int $groupIdParam       The group id - optional (takes it from session if not given)
  * @param ?string $courseCodeParam       The course code - optional (no additional check by course if course code is not given)
  *
- * @return bool
  *
  * @author Ivan Tcholakov
  */
@@ -6912,8 +6903,6 @@ function api_get_user_blocked_by_captcha($username)
 
 /**
  * If true, the drh can access all content (courses, users) inside a session.
- *
- * @return bool
  */
 function api_hrm_can_access_all_session_content(): bool
 {
@@ -7553,9 +7542,6 @@ function api_protect_session_admin_list_users()
     }
 }
 
-/**
- * @return bool
- */
 function api_is_student_view_active(): bool
 {
     $studentView = Session::read('studentview');
@@ -7757,8 +7743,6 @@ function api_get_permission(string $permissionSlug, array $roles): bool
 
 /**
  * Calculate the percentage of change between two numbers.
- *
- * @return string
  */
 function api_calculate_increment_percent(int $newValue, int $oldValue): string
 {

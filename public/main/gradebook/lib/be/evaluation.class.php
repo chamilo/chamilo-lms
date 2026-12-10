@@ -462,7 +462,6 @@ class Evaluation implements GradebookItem
      * Are there any results for this evaluation yet ?
      * The 'max' property should not be changed then.
      *
-     * @return bool
      * @throws Exception
      */
     public function has_results(): bool
@@ -727,7 +726,6 @@ class Evaluation implements GradebookItem
      * @param int  $stud_id student id
      * @param ?int $cat_id parent category (use 'null' to retrieve them in all categories)
      *
-     * @return array
      * @throws Exception
      */
     public static function get_evaluations_with_result_for_student(int $stud_id, ?int $cat_id = null): array
@@ -929,8 +927,6 @@ class Evaluation implements GradebookItem
     /**
      *
      * @param int $courseId
-     *
-     * @return Evaluation
      */
     public function setCourseId(?int $courseId = null): Evaluation
     {

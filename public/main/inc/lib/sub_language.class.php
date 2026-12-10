@@ -276,9 +276,6 @@ class SubLanguageManager
         return 1 === (int) $count;
     }
 
-    /**
-     * @return bool
-     */
     public static function check_if_language_is_used(int $language_id): bool
     {
         $language_info = self::get_all_information_of_language($language_id);

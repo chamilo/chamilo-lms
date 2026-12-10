@@ -24,17 +24,11 @@ class AttendanceLink extends AbstractLink
         $this->set_type(LINK_ATTENDANCE);
     }
 
-    /**
-     * @return string
-     */
     public function get_type_name(): string
     {
         return get_lang('Attendance');
     }
 
-    /**
-     * @return bool
-     */
     public function is_allowed_to_change_name(): bool
     {
         return false;
@@ -87,7 +81,6 @@ class AttendanceLink extends AbstractLink
     }
 
     /**
-     * @return array
      * @throws Exception
      */
     public function calc_score(?int $studentId = null, ?string $type = null): array
@@ -326,7 +319,6 @@ class AttendanceLink extends AbstractLink
     }
 
     /**
-     * @return string
      * @throws \Doctrine\DBAL\Exception
      */
     public function get_name(): string
@@ -341,9 +333,6 @@ class AttendanceLink extends AbstractLink
         }
     }
 
-    /**
-     * @return string
-     */
     public function get_description(): string
     {
         return '';
@@ -387,16 +376,12 @@ class AttendanceLink extends AbstractLink
             api_get_cidreq_params($this->getCourseId(), $sessionId);
     }
 
-    /**
-     * @return string
-     */
     public function get_icon_name(): string
     {
         return 'attendance';
     }
 
     /**
-     * @return array
      * @throws \Doctrine\DBAL\Exception
      */
     private function get_attendance_data(): array

@@ -20,8 +20,6 @@ class CourseCategory
      * Get category details from a simple category code.
      *
      * @param string|null $categoryCode The literal category code
-     *
-     * @return array
      */
     public static function getCategory(string $categoryCode = null): array
     {
@@ -299,8 +297,6 @@ class CourseCategory
      * @param string $code
      * @param int    $tree_pos
      * @param string $parent_id
-     *
-     * @return bool
      */
     public static function moveNodeUp($categoryId, $treePos, $parentId): bool
     {

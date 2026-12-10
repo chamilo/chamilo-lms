@@ -906,8 +906,6 @@ class GradebookUtils
      * Gets the content of an HTML document with placeholders replaced
      * @param bool   $is_preview
      * @param bool   $hide_print_button
-     *
-     * @return array
      */
     public static function get_user_certificate_content(
         int $user_id,
@@ -1333,7 +1331,6 @@ class GradebookUtils
      * @param array $evals
      * @param array $links
      *
-     * @return array
      * @throws Exception
      */
     public static function get_all_users($evals = [], $links = []): array

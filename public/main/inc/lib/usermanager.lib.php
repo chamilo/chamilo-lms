@@ -5082,7 +5082,6 @@ class UserManager
      *
      * @param int $hr_dept_id Human resources manager
      *
-     * @return bool
      * @throws Exception
      * @throws \Doctrine\DBAL\Exception
      */

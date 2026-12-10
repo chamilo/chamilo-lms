@@ -11334,7 +11334,6 @@ class Exercise
 
     /**
      * Return the text to display, based on the score and the max score.
-     * @return string
      */
     public function getFinishText(int|float $score, int|float $maxScore): string
     {

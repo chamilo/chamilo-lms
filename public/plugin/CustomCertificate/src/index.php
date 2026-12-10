@@ -1032,8 +1032,6 @@ function customcertificate_close_section(): string
  * @param array  $file
  * @param int    $certificateId
  * @param string $field
- *
- * @return string|null
  */
 
 function customcertificate_normalize_datetime(string $value): string

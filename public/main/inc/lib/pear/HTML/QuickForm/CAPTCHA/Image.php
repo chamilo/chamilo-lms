@@ -96,8 +96,6 @@ class HTML_QuickForm_CAPTCHA_Image extends HTML_QuickForm_CAPTCHA
      * Code based in HTML_QuickForm_text::getTemplate()
      * To correctly render the captcha in different layouts
      * @param string $layout
-     *
-     * @return string
      */
     public function getTemplate($layout): string
     {

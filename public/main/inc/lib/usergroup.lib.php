@@ -1502,7 +1502,6 @@ class UserGroupModel extends Model
      * @deprecated Use UsergroupRepository::getByTitleInUrl().
      *
      *
-     * @return bool
      * @throws Exception
      */
     public function usergroup_exists(string $title): bool

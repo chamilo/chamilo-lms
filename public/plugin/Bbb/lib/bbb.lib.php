@@ -1767,8 +1767,6 @@ class Bbb
     /**
      * @param array $meeting
      * @param array $record
-     *
-     * @return string
      */
     public function addToCalendarUrl($meeting, $record = []): string
     {
@@ -1780,10 +1778,6 @@ class Bbb
         );
     }
 
-    /**
-     *
-     * @return bool|int
-     */
     public function updateMeetingVideoUrl(int $meetingId, string $videoUrl): void
     {
         $em = Database::getManager();
@@ -2488,9 +2482,6 @@ class Bbb
         return $meeting instanceof ConferenceMeeting ? $this->normalizeMeetingEntity($meeting) : null;
     }
 
-    /**
-     * @return array
-     */
     public function findConnectedMeetingParticipants(int $meetingId): array
     {
         $em = Database::getManager();
@@ -2536,8 +2527,6 @@ class Bbb
     /**
      * Check if the meeting has a capture.m4v video file. If exists then the has_video_m4v field is updated
      *
-     *
-     * @return bool
      */
     public function checkDirectMeetingVideoUrl(int $meetingId): bool
     {

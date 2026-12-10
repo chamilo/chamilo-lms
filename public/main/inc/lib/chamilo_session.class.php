@@ -108,8 +108,6 @@ class ChamiloSession implements \ArrayAccess
      * Returns true if session has variable set up, false otherwise.
      *
      * @param string $variable
-     *
-     * @return bool
      */
     public static function has($variable): bool
     {
@@ -147,8 +145,6 @@ class ChamiloSession implements \ArrayAccess
      * If offset does not exist returns null. Do not trigger a warning.
      *
      * @param string $offset
-     *
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {

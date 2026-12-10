@@ -47,7 +47,6 @@ class NotificationEvent extends Model
 
     /**
      * Get a prepared FormValidator form (passed as first param) with the justification fields
-     * @return FormValidator
      * @throws Exception
      */
     public function getForm(FormValidator $form, array $data = []): FormValidator
@@ -80,7 +79,6 @@ class NotificationEvent extends Model
 
     /**
      * Get addition form for the justification notification
-     * @return FormValidator
      * @throws Exception
      */
     public function getAddForm(FormValidator $form): FormValidator
@@ -120,7 +118,6 @@ class NotificationEvent extends Model
 
     /**
      * Get notification-related user's extra field value
-     * @return string
      */
     public function getUserExtraData(int $userId): string
     {
@@ -224,7 +221,6 @@ class NotificationEvent extends Model
 
     /**
      * Returns whether a notification has already been read by the user or not
-     * @return bool
      */
     public function isRead(int $id, string $extraData): bool
     {
@@ -250,7 +246,6 @@ class NotificationEvent extends Model
 
     /**
      * Mark a notification as read by the user
-     * @return bool
      */
     public function markAsRead(int $id): bool
     {
@@ -274,7 +269,6 @@ class NotificationEvent extends Model
 
     /**
      * Returns whether to show some notification or not based on dates
-     * @return bool
      * @throws Exception
      */
     public function showNotification(string $date, int $dayDiff): bool

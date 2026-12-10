@@ -1402,8 +1402,6 @@ class AnnouncementManager
     /**
      * @param int $courseId
      * @param int $sessionId
-     *
-     * @return array
      */
     public static function getAnnouncements(
         $stok,
@@ -1669,9 +1667,6 @@ class AnnouncementManager
         return $results;
     }
 
-    /**
-     * @return int
-     */
     public static function getNumberAnnouncements(?int $courseId = null, ?int $sessionId = null, ?int $groupId = null): int
     {
         if (null === $courseId) {

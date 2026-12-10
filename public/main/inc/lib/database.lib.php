@@ -451,7 +451,6 @@ class Database
      * @param array  $whereConditions where conditions i.e. array('id = ?' =>'4')
      *
      * @throws Exception
-     * @return bool|int
      */
     public static function update(
         string $tableName,

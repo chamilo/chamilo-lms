@@ -2362,11 +2362,9 @@ class SurveyUtil
      * This function gets all the survey data that is to be displayed in the sortable table.
      *
      *
-     * @return array
      *
      * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
      * @author Julio Montoya <gugli100@gmail.com>, Beeznest - Adding intvals
-     *
      * @version January 2007
      */
     public static function get_survey_data(

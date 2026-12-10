@@ -20,7 +20,6 @@ class MySpace
 {
     /**
      * Generate the list of admin actions to be shown
-     * @return array
      */
     public static function generateAdminActionLinks(): array
     {
@@ -1101,8 +1100,6 @@ class MySpace
      * @param string|null $activeDisplay            Report key used in ?display=... (admin_view)
      * @param string|null $currentScript            Current PHP script name (e.g. "tc_report.php")
      * @param bool        $includeCurrentReportNote Append the "Current report" helper text
-     *
-     * @return string
      */
     public static function renderAdminReportCardsSection(
         ?string $activeDisplay = null,

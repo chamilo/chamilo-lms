@@ -1502,7 +1502,6 @@ function getAllWorkListStudent(
 
 /**
  *
- * @return int|array
  * @throws Exception
  */
 function getWorkListTeacher(

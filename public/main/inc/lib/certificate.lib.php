@@ -225,8 +225,6 @@ class Certificate extends Model
      * the original version wa flawed.
      *
      * @param bool $force_delete
-     *
-     * @return bool
      */
     public function deleteCertificate(): bool
     {
@@ -710,8 +708,6 @@ class Certificate extends Model
      *
      * @param string $text Text to be added in the QR code
      * @param string $path file path of the image
-     *
-     * @return bool
      */
     public function generateQRImage($text, $path): bool
     {
@@ -905,9 +901,6 @@ class Certificate extends Model
         }
     }
 
-    /**
-     * @return string
-     */
     public function generateCustomCertificate(string $fileName = ''): string
     {
         $userInfo = api_get_user_info($this->user_id);

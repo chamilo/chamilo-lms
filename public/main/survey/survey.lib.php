@@ -1544,10 +1544,6 @@ class SurveyManager
         return false;
     }
 
-    /**
-     *
-     * @return string
-     */
     public static function generate_survey_hash(int $survey_id, int $course_id, int $session_id, int $group_id): string
     {
         $securityKey = api_get_env_variable('kernel.secret');

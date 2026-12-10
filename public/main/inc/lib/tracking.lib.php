@@ -6916,8 +6916,6 @@ class Tracking
      * Get the HTML code for show a block with the achieved user skill on course/session.
      *
      * @param ?bool $forceView forces the view of the skills, not checking for deeper access
-     *
-     * @return string
      */
     public static function displayUserSkills(int $userId, ?int $courseId = 0, ?int $sessionId = 0, ?bool $forceView = false): string
     {
@@ -6933,7 +6931,6 @@ class Tracking
      * Return time spent by the given user in the given course/session, from the track_e_access_complete table, and
      * breakdown time items in different array elements
      *
-     * @return array
      * @throws \Doctrine\DBAL\Exception
      */
     public static function getCalculateTime(int $userId, int $courseId, int $sessionId): array
@@ -7134,10 +7131,6 @@ class Tracking
         return $ip;
     }
 
-    /**
-     *
-     * @return array
-     */
     public static function getToolInformation(
         int $userId,
         array $courseInfo,
@@ -8346,7 +8339,6 @@ class Tracking
      *
      * @param int|null $maxTimeSpent cap of each access in hours; null uses tracking.max_time_spent_per_session_threshold
      *
-     * @return int
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */

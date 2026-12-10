@@ -3254,9 +3254,6 @@ HOTSPOT;
         return get_lang($value);
     }
 
-    /**
-     * @return array
-     */
     public static function getCourseScoreModel(): array
     {
         $modelList = self::getScoreModels();
@@ -6836,7 +6833,6 @@ EOT;
      * file/route cannot be resolved (we do not want to break the exercise view).
      *
      * @param array                                        $extraParams
-     * @return string
      */
     public static function getPublicUrlForResourceNode(?ResourceNode $resourceNode): string
     {

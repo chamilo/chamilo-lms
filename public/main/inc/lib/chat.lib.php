@@ -92,9 +92,6 @@ class Chat extends Model
         return array_reverse($items);
     }
 
-    /**
-     * @return string
-     */
     public function getContacts(): string
     {
         $html = (string) SocialManager::listMyFriendsBlock(api_get_user_id(), '', true);

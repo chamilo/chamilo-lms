@@ -2,6 +2,8 @@
 
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+
 /**
  * Plugin class for the NotebookTeacher plugin.
  *
@@ -120,7 +122,7 @@ class NotebookTeacherPlugin extends Plugin
             // The default makes the existing rows get 0 on every platform.
             $newTable = clone $currentTable;
             $newTable->addColumn('student_id', 'integer', ['unsigned' => true, 'notnull' => true, 'default' => 0]);
-            $schemaManager->alterTable($schemaManager->createComparator()->compareTables($currentTable, $newTable));
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables($currentTable, $newTable));
         }
 
         $srcfile1 = __DIR__.'/../resources/img/64/notebookteacher.png';

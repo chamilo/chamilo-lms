@@ -1,6 +1,7 @@
 <?php
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Entity\JustificationDocument;
 use Chamilo\CoreBundle\Entity\JustificationDocumentRelUsers;
 use Chamilo\CoreBundle\Framework\Container;
@@ -481,7 +482,7 @@ class Justification extends Plugin
         $table->addColumn('date_manual_on', Types::INTEGER, ['notnull' => false]);
         $table->setPrimaryKey(['id']);
         if (!$schemaManager->tablesExist([$table->getName()])) {
-            $schemaManager->createTable($table);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
         }
 
         $table = $this->newTable(self::TABLE_DOCUMENT_REL_USER);
@@ -492,7 +493,7 @@ class Justification extends Plugin
         $table->addColumn('date_validity', Types::DATE_MUTABLE, ['notnull' => false]);
         $table->setPrimaryKey(['id']);
         if (!$schemaManager->tablesExist([$table->getName()])) {
-            $schemaManager->createTable($table);
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
         }
     }
 

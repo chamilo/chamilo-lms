@@ -153,6 +153,7 @@
         "public/main/user/class.php",
         "public/main/user/subscribe_user.php",
         "public/main/user/user.php",
+        "public/main/user/user_import.php",
         "public/main/wiki/diff.inc.php",
         "public/main/wiki/wiki.inc.php",
         "public/plugin/LtiProvider/src/LtiProviderLegacyContext.php",

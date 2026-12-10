@@ -270,12 +270,12 @@ if (0 === $session->getNbrCourses()) {
         );
         $courseActions .= Display::url(
             Display::getMdiIcon('archive-arrow-up', 'ch-tool-icon', null, 22, get_lang('Import users list')),
-            $codePath."user/user_import.php?action=import&cid=$courseId&sid=$sessionId",
+            CourseManager::getCourseUsersUrl((int) $courseId, (int) $sessionId, 'import'),
             ['class' => 'inline-flex items-center']
         );
         $courseActions .= Display::url(
             Display::getMdiIcon('archive-arrow-down', 'ch-tool-icon', null, 22, get_lang('Export users of a course')),
-            $codePath."user/user_export.php?file_type=csv&course_session=$courseCode:$sessionId&addcsvheader=1",
+            CourseManager::getCourseUsersUrl((int) $courseId, (int) $sessionId),
             ['class' => 'inline-flex items-center']
         );
         $courseReportingUrl = api_get_path(WEB_PATH).'resources/course-reporting/?'.http_build_query([

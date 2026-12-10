@@ -1231,6 +1231,15 @@ class GroupManager
         }
 
         $cat_id = (int) $cat_id;
+        $category = Database::getManager()->getRepository(CGroupCategory::class)->find($cat_id);
+        if (null === $category) {
+            return true;
+        }
+
+        if (!$category->isDirectChildOfCourse(api_get_course_entity($course_info['real_id']))) {
+            return false;
+        }
+
         // Delete all groups in category is disabled: set the category to NULL to avoid losing groups in sessions.
         Container::getEntityManager()->createQueryBuilder()
             ->update(CGroup::class, 'g')
@@ -1241,11 +1250,8 @@ class GroupManager
             ->execute()
         ;
 
-        $category = Database::getManager()->getRepository(CGroupCategory::class)->find($cat_id);
-        if ($category) {
-            Database::getManager()->remove($category);
-            Database::getManager()->flush();
-        }
+        Database::getManager()->remove($category);
+        Database::getManager()->flush();
 
         /*$sql = "DELETE FROM $table_group_cat
                 WHERE iid='".$cat_id."'";
@@ -2591,7 +2597,7 @@ class GroupManager
                 if (api_get_configuration_value('extra')) {
                     $group_name2 = '<a
                         href="group_space_tracking.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'">'.
-                        '...'.stripslashes($group->getTitle()).'</a>';
+                        '...'.Security::remove_XSS(stripslashes($group->getTitle())).'</a>';
                 }
 
                 /*
@@ -2606,12 +2612,12 @@ class GroupManager
                 }
                 $group_name .= $session_img;*/
 
-                $row[] = $group_name.$group_name2.'<br />'.stripslashes(trim($group->getDescription()));
+                $row[] = $group_name.$group_name2.'<br />'.Security::remove_XSS(stripslashes(trim((string) $group->getDescription())));
             } else {
                 if ('true' === $hideGroup) {
                     continue;
                 }
-                $row[] = $group->getTitle().'<br />'.stripslashes(trim($group->getDescription()));
+                $row[] = Security::remove_XSS($group->getTitle()).'<br />'.Security::remove_XSS(stripslashes(trim((string) $group->getDescription())));
             }
 
             // Tutor name

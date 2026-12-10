@@ -371,9 +371,15 @@ class ResourceController extends AbstractResourceController implements CourseCon
         /** @var ResourceNode[] $children */
         $children = $qb->getQuery()->getResult();
 
-        // Access to the requested folder does not extend to its descendants: each file is checked on its own.
+        // Access to the requested folder does not extend to its descendants: each file is checked on its own,
+        // and so is every folder between them, as hiding a folder leaves the visibility of its files unchanged.
         $files = [];
+        $viewableFolders = [$resourceNode->getId() => true];
         foreach ($children as $node) {
+            if (!$this->canViewFoldersAbove($node, $viewableFolders)) {
+                continue;
+            }
+
             $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($node);
 
             if ($resourceFile && $this->isGranted(ResourceFileVoter::DOWNLOAD, $resourceFile)) {
@@ -725,6 +731,29 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $em->flush();
 
         return $this->json(['success' => true]);
+    }
+
+    /**
+     * Whether the user may view every folder between a downloaded folder and one of its descendants.
+     *
+     * @param array<int, bool> $viewableFolders verdicts already known, seeded with the downloaded folder
+     */
+    private function canViewFoldersAbove(ResourceNode $node, array &$viewableFolders): bool
+    {
+        $unchecked = [];
+        $parent = $node->getParent();
+        while (null !== $parent && !isset($viewableFolders[$parent->getId()])) {
+            $unchecked[] = $parent;
+            $parent = $parent->getParent();
+        }
+
+        $allowed = null !== $parent && $viewableFolders[$parent->getId()];
+        foreach (array_reverse($unchecked) as $folder) {
+            $allowed = $allowed && $this->isGranted(ResourceNodeVoter::VIEW, $folder);
+            $viewableFolders[$folder->getId()] = $allowed;
+        }
+
+        return $allowed;
     }
 
     private function processFile(Request $request, ResourceNode $resourceNode, ResourceFile $resourceFile, string $mode = 'show', string $filter = '', ?array $allUserInfo = null): mixed

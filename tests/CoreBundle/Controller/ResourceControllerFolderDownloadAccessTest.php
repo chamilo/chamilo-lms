@@ -28,6 +28,7 @@ class ResourceControllerFolderDownloadAccessTest extends WebTestCase
 
     private const string VISIBLE_FILE = 'published-notes.txt';
     private const string HIDDEN_FILE = 'hidden-exam-answers.txt';
+    private const string FILE_IN_HIDDEN_FOLDER = 'published-in-hidden-folder.txt';
 
     public function testLearnerZipOfTheCourseLeavesOutHiddenDocuments(): void
     {
@@ -41,6 +42,30 @@ class ResourceControllerFolderDownloadAccessTest extends WebTestCase
         $names = $this->zipEntryNames($client);
         $this->assertContains(self::VISIBLE_FILE, $names);
         $this->assertNotContains(self::HIDDEN_FILE, $names, 'A hidden document must not reach a learner through the course ZIP.');
+    }
+
+    public function testLearnerZipOfTheCourseLeavesOutTheFilesOfAHiddenFolder(): void
+    {
+        $client = static::createClient();
+        [$course, $student] = $this->createCourseWithDocuments();
+
+        // Hiding a folder does not change the visibility of the files it holds.
+        $folder = $this->createDocument($course, $this->getUser('admin'), 'exam', ResourceLink::VISIBILITY_DRAFT, 'folder');
+        $this->createDocument($course, $this->getUser('admin'), self::FILE_IN_HIDDEN_FOLDER, ResourceLink::VISIBILITY_PUBLISHED, 'file', $folder);
+
+        $client->loginUser($student);
+        $client->request('GET', $this->courseZipUrl($course));
+
+        $this->assertResponseIsSuccessful();
+        $names = $this->zipEntryNames($client);
+        $this->assertContains(self::VISIBLE_FILE, $names);
+        $this->assertNotContains(self::FILE_IN_HIDDEN_FOLDER, $names, 'A learner must not get the files of a hidden folder through the course ZIP.');
+
+        $client->loginUser($this->getUser('admin'));
+        $client->request('GET', $this->courseZipUrl($course));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertContains(self::FILE_IN_HIDDEN_FOLDER, $this->zipEntryNames($client));
     }
 
     public function testLearnerCannotDownloadTheHiddenDocumentDirectly(): void
@@ -106,19 +131,28 @@ class ResourceControllerFolderDownloadAccessTest extends WebTestCase
         return [$course, $student, $hidden];
     }
 
-    private function createDocument(Course $course, User $creator, string $fileName, int $visibility): CDocument
-    {
+    private function createDocument(
+        Course $course,
+        User $creator,
+        string $fileName,
+        int $visibility,
+        string $filetype = 'file',
+        ?CDocument $parent = null,
+    ): CDocument {
         $documentRepo = self::getContainer()->get(CDocumentRepository::class);
 
         $document = (new CDocument())
-            ->setFiletype('file')
+            ->setFiletype($filetype)
             ->setTitle($fileName)
-            ->setParent($course)
+            ->setParent($parent ?? $course)
             ->setCreator($creator)
             ->addCourseLink($course, null, null, $visibility)
         ;
         $documentRepo->create($document);
-        $documentRepo->addFileFromString($document, $fileName, 'text/plain', 'content of '.$fileName, true);
+
+        if ('file' === $filetype) {
+            $documentRepo->addFileFromString($document, $fileName, 'text/plain', 'content of '.$fileName, true);
+        }
 
         return $document;
     }

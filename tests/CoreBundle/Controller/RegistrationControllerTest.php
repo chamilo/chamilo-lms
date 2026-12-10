@@ -134,7 +134,7 @@ final class RegistrationControllerTest extends WebTestCase
 
         $response = $this->submit($client, $this->payload('tch_on', ['status' => '1']));
         $this->assertSame(1, $this->findUser('tch_on')?->getStatus());
-        $this->assertSame('/main/create_course/add_course.php', $response['after']['primary']['url']);
+        $this->assertSame('/resources/courses/new', $response['after']['primary']['url']);
 
         // Still only learner/teacher: a human resources manager is never self-service.
         $this->submit($client, $this->payload('drh_on', ['status' => '4']));

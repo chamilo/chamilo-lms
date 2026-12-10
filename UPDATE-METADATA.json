@@ -1,6 +1,8 @@
 {
     "format": 1,
     "remove": [
+        "public/main/course_copy/copy_course_session_selected.php",
+        "public/main/course_info/maintenance_coach.php",
         "public/main/lp/lp_add_audio.php",
         "public/main/lp/lp_add_author.php",
         "public/main/lp/lp_add_item.php",

@@ -1355,8 +1355,8 @@ class GroupManager
             ->setParameter('wikiState', (string) $wiki_state)
             ->setParameter('chatState', (string) $chat_state)
             ->setParameter('groupsPerUser', (string) $groups_per_user)
-            ->setParameter('selfRegAllowed', (string) $selfRegistrationAllowed)
-            ->setParameter('selfUnregAllowed', (string) $selfUnRegistrationAllowed)
+            ->setParameter('selfRegAllowed', (int) $selfRegistrationAllowed)
+            ->setParameter('selfUnregAllowed', (int) $selfUnRegistrationAllowed)
             ->setParameter('maxStudent', intval($maximum_number_of_students))
             ->setParameter('id', $id)
         ;

@@ -103,7 +103,14 @@ final class OpenBadge3Test extends TestCase
     {
         $encoded = OpenBadge3StatusList::encode([0, 7, 8, 131071]);
         self::assertStringStartsWith('u', $encoded);
-        $raw = gzdecode(base64_decode(strtr(substr($encoded, 1), '-_', '+/'), true));
+        $compressed = base64_decode(strtr(substr($encoded, 1), '-_', '+/'), true);
+        if (false === $compressed) {
+            self::fail('The encoded status list must contain valid base64url data.');
+        }
+        $raw = gzdecode($compressed);
+        if (false === $raw) {
+            self::fail('The compressed status list must contain valid gzip data.');
+        }
         self::assertSame(16384, \strlen($raw));
         self::assertSame(0x81, \ord($raw[0]));
         self::assertSame(0x80, \ord($raw[1]));

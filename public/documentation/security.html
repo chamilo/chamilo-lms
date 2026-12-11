@@ -40,6 +40,7 @@
     <li><a href="#session-cookies">Session cookies</a></li>
     <li><a href="#platform-features">Security features of the platform</a></li>
     <li><a href="#template-files">Restricting access to template files</a></li>
+    <li><a href="#sqlite-database">Placing the SQLite database file (beta)</a></li>
 </ol>
 
 <h2><a id="web-root"></a>1. Pointing the web root to public/</h2>
@@ -347,6 +348,50 @@ default. Keep it enabled and check the administration page regularly.
     deny all;
   }
     </pre>
+
+<h2><a id="sqlite-database"></a>14. Placing the SQLite database file (beta)</h2>
+    <p>This section only concerns installations that use the experimental SQLite database system (see the
+    installation wizard). MySQL, MariaDB and PostgreSQL installations are not affected. SQLite is a beta option and
+    is not meant for production.</p>
+    <p>The installation wizard only accepts a database file inside the <code>var/</code> directory (default
+    <code>var/data/chamilo.sqlite</code>). This is on purpose: the wizard runs without authentication, so it must
+    not be able to create a file anywhere on the server. The directory is not served over HTTP (the web root is
+    <code>public/</code>), but <code>var/</code> is the directory the web server may write to, so it is the one an
+    intruder who controls the web server process would also be able to write to.</p>
+    <p>The database holds all the data of the platform, including the password hashes. After the installation, move
+    it to a directory of its own, outside of the Chamilo directory:</p>
+    <ol>
+      <li>Create the directory and give it to the web server user only. SQLite needs write access to the
+        <em>directory</em>, not only to the file, because it creates temporary journal files (<code>-journal</code>,
+        <code>-wal</code>, <code>-shm</code>) next to the database:
+        <pre>
+  sudo mkdir -p /var/lib/chamilo
+  sudo chown www-data:www-data /var/lib/chamilo
+  sudo chmod 700 /var/lib/chamilo
+        </pre>
+        (replace <code>www-data</code> with the user your web server or PHP-FPM pool runs as).</li>
+      <li>Stop the web server (or put the platform in maintenance) so that nobody writes to the database during the
+        move, then move the file and every file next to it:
+        <pre>
+  sudo mv /var/www/chamilo/var/data/chamilo.sqlite* /var/lib/chamilo/
+  sudo chmod 600 /var/lib/chamilo/chamilo.sqlite
+        </pre></li>
+      <li>Edit the <code>DATABASE_URL</code> line of the <em>.env</em> file (it takes precedence over the
+        <code>DATABASE_*</code> variables) and use the absolute path. The URL starts with <code>sqlite:///</code>
+        followed by the path, which begins with its own slash, hence four slashes:
+        <pre>
+  DATABASE_URL='sqlite:////var/lib/chamilo/chamilo.sqlite'
+        </pre>
+        If you set <code>DATABASE_URL</code> in the web server configuration (<code>SetEnv</code>, a PHP-FPM
+        pool <code>env[]</code> or a systemd unit) change it there too.</li>
+      <li>Clear the application cache and restart the web server. If <code>open_basedir</code> is set for PHP,
+        add the new directory to it.</li>
+      <li>Check that the platform works, then make sure that no copy of the database remains in
+        <code>var/data/</code>.</li>
+    </ol>
+    <p>Back the file up with the same care as a database dump: it contains everything. Copy it while the web
+    server is stopped, or use <code>sqlite3 chamilo.sqlite ".backup backup.sqlite"</code>, because a plain copy of a
+    database that is being written to can be inconsistent.</p>
 
 <hr />
 <h2>Authors</h2>

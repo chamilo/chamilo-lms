@@ -89,8 +89,12 @@ function isAllowedToDownloadMyFile($ownerId, $relativePath)
 $allowAccessForAll = true === api_get_configuration_value('restore_access_my_file_for_all');
 
 // Personal files are private: anonymous access is not allowed.
-if (!$allowAccessForAll) {
-    api_block_anonymous_users();
+// Answer with a plain 403 instead of the "not allowed" login page: that page stores the
+// requested URL as the redirection after login, so a my_files image embedded in a public
+// page (e.g. the homepage) would send users to this file after an SSO login.
+if (!$allowAccessForAll && api_is_anonymous()) {
+    http_response_code(403);
+    exit;
 }
 
 $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : 0;

@@ -21,6 +21,11 @@ use Symfony\Component\Validator\Constraints\Range;
 
 class SecuritySettingsSchema extends AbstractSettingsSchema
 {
+    // These settings are deliberately not inherited by secondary access URLs.
+    public const array OPEN_BADGES3_DEFAULTS = [
+        'open_badges3_self_service' => 'false',
+    ];
+
     public function buildSettings(AbstractSettingsBuilder $builder): void
     {
         $builder->setDefaults([
@@ -67,6 +72,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             'file_integrity_check_notify_admins' => '',
             'oauth_server_enabled' => 'false',
             'dynamic_client_registration' => 'false',
+            ...self::OPEN_BADGES3_DEFAULTS,
             'mcp_enabled' => 'false',
             'mcp_allowed_roles' => '{"ADMIN":true,"COURSEMANAGER":true,"STUDENT":false,"HRM":false,"SESSIONADMIN":false,"STUDENT_BOSS":false,"INVITEE":false}',
             'external_api_enabled' => 'false',
@@ -144,6 +150,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             ->add('file_integrity_check_notify_admins', TextareaType::class)
             ->add('oauth_server_enabled', YesNoType::class)
             ->add('dynamic_client_registration', YesNoType::class)
+            ->add('open_badges3_self_service', YesNoType::class)
             ->add('mcp_enabled', YesNoType::class)
             ->add('mcp_allowed_roles', TextareaType::class, [
                 'constraints' => [new Json()],

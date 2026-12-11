@@ -69,7 +69,7 @@ class CourseModulesScormLoader implements LoaderInterface
             Container::setSession(new Session(new MockArraySessionStorage()));
         }
 
-        $tokenStorage = Container::$container->get('security.token_storage');
+        $tokenStorage = Container::getTokenStorage();
         $previousToken = $tokenStorage->getToken();
 
         try {

@@ -534,6 +534,21 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertStringContainsString('lpItemBelongsToLp', $this->caseBlock('add_audio'));
     }
 
+    /**
+     * The audio of an item is stored by the builder. The legacy upload used to answer "File upload succeeded!"
+     * while storing nothing (addAudio() could never create the document), so the page must no longer write
+     * anything: it only checks the item and sends the teacher to the builder.
+     */
+    public function testAudioActionStoresNothingAndDoesNotClaimSuccess(): void
+    {
+        $block = $this->caseBlock('add_audio');
+        foreach (['File upload succeeded', 'addAudio', 'removeAudio', 'add_audio_from_documents', '$_FILES'] as $needle) {
+            $this->assertStringNotContainsString($needle, $block, $needle);
+        }
+        $this->assertStringContainsString('redirectToModernTeacherPage', $block);
+        $this->assertStringNotContainsString('function addAudio', $this->source('public/main/lp/learnpathItem.class.php'));
+    }
+
     public function testStatsOfAnotherUserAreForTeachersOnly(): void
     {
         $code = $this->source('public/main/lp/lp_stats.php');

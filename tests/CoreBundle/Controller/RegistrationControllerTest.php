@@ -134,7 +134,7 @@ final class RegistrationControllerTest extends WebTestCase
 
         $response = $this->submit($client, $this->payload('tch_on', ['status' => '1']));
         $this->assertSame(1, $this->findUser('tch_on')?->getStatus());
-        $this->assertSame('/main/create_course/add_course.php', $response['after']['primary']['url']);
+        $this->assertSame('/resources/courses/new', $response['after']['primary']['url']);
 
         // Still only learner/teacher: a human resources manager is never self-service.
         $this->submit($client, $this->payload('drh_on', ['status' => '4']));
@@ -378,6 +378,36 @@ final class RegistrationControllerTest extends WebTestCase
         $client = $this->anonymousClient();
 
         $this->assertNotContains('reg_locked_x', array_column($this->getJson($client, '/register-data')['extraFields'], 'variable'));
+    }
+
+    public function testRequiredExtraFieldHiddenFromItsOwnerIsNeitherShownNorEnforced(): void
+    {
+        // Like the core "gdpr" field: listing a field hidden from its owner as required must not block every visitor
+        // on a field he can never see (the legacy form skipped it too).
+        $this->openRegistration();
+        $this->createUserExtraField('reg_hidden_x', 'Hidden X', visibleToSelf: 0);
+        $this->setting('registration.required_extra_fields_in_inscription', 'reg_hidden_x');
+        $client = $this->anonymousClient();
+
+        $this->assertNotContains('reg_hidden_x', array_column($this->getJson($client, '/register-data')['extraFields'], 'variable'));
+
+        $this->submit($client, $this->payload('hidden_ok', ['extra_reg_hidden_x' => 'forged']));
+        $this->assertResponseIsSuccessful();
+        $this->assertNull($this->extraValue($this->findUser('hidden_ok'), 'reg_hidden_x'), 'A field hidden from its owner is never stored from the form.');
+    }
+
+    public function testSingleCheckboxExtraFieldIsStoredFromTheVueForm(): void
+    {
+        // A checkbox without options is a switch: the Vue form posts "1", not the legacy array. Reading it as an
+        // array threw a 400 on every registration that offered one (a required terms checkbox blocked everyone).
+        $this->openRegistration();
+        $this->createUserExtraField('reg_switch_x', 'Switch X', valueType: ExtraField::FIELD_TYPE_CHECKBOX);
+        $this->setting('registration.required_extra_fields_in_inscription', 'reg_switch_x');
+        $client = $this->anonymousClient();
+
+        $this->submit($client, $this->payload('switch_on', ['extra_reg_switch_x' => '1']));
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('1', $this->extraValue($this->findUser('switch_on'), 'reg_switch_x'));
     }
 
     public function testConditionsMustBeAcceptedAndAreStored(): void
@@ -855,14 +885,14 @@ final class RegistrationControllerTest extends WebTestCase
         return $em->getRepository(User::class)->findOneBy(['username' => $username]);
     }
 
-    private function createUserExtraField(string $variable, string $label, int $changeable = 1, int $valueType = ExtraField::FIELD_TYPE_TEXT): void
+    private function createUserExtraField(string $variable, string $label, int $changeable = 1, int $valueType = ExtraField::FIELD_TYPE_TEXT, int $visibleToSelf = 1): void
     {
         (new ExtraField('user'))->save([
             'value_type' => $valueType,
             'variable' => $variable,
             'display_text' => $label,
             'default_value' => '',
-            'visible_to_self' => 1,
+            'visible_to_self' => $visibleToSelf,
             'visible_to_others' => 0,
             'changeable' => $changeable,
             'filter' => 0,

@@ -8,6 +8,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 $cidReset = true;
@@ -17,7 +18,6 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 api_protect_admin_script();
 
-$course_table = Database::get_main_table(TABLE_MAIN_COURSE);
 $em = Database::getManager();
 $courseCategoriesRepo = Container::getCourseCategoryRepository();
 $illustrationRepo = Container::getIllustrationRepository();
@@ -42,69 +42,43 @@ $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')
 $interbreadcrumb[] = ['url' => '/admin/course-list', 'name' => get_lang('Course list')];
 
 // Get all course categories
-$table_user = Database::get_main_table(TABLE_MAIN_USER);
 $course_code = $courseInfo['code'];
 $courseId = $courseInfo['real_id'];
 $courseEntityForDefaults = api_get_course_entity($courseId);
 
 // Get course teachers
-$table_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-$order_clause = api_sort_by_first_name() ? ' ORDER BY firstname, lastname' : ' ORDER BY lastname, firstname';
-$sql = "SELECT user.id as user_id,lastname,firstname
-        FROM
-            $table_user as user,
-            $table_course_user as course_user
-        WHERE
-            course_user.status='1' AND
-            course_user.user_id=user.id AND
-            course_user.c_id ='".$courseId."'".
-        $order_clause;
-$res = Database::query($sql);
-$course_teachers = [];
-while ($obj = Database::fetch_object($res)) {
-    $course_teachers[] = $obj->user_id;
-}
+$firstNameFirst = api_sort_by_first_name();
+$course_teachers = AdminPageQueryHelper::getCourseTeacherIds($em, (int) $courseId, $firstNameFirst);
 
 // Get all possible teachers without the course teachers
-if (api_is_multiple_url_enabled()) {
-    $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-    $sql = "SELECT u.id as user_id,lastname,firstname
-            FROM $table_user as u
-            INNER JOIN $access_url_rel_user_table url_rel_user
-            ON (u.id=url_rel_user.user_id)
-            WHERE
-                url_rel_user.access_url_id = $urlId AND
-                status = 1".$order_clause;
-} else {
-    $sql = "SELECT id as user_id, lastname, firstname
-            FROM $table_user WHERE status='1'".$order_clause;
-}
+$platformTeacherRows = AdminPageQueryHelper::getPlatformTeachers(
+    $em,
+    api_is_multiple_url_enabled() ? (int) $urlId : null,
+    $firstNameFirst
+);
 $courseInfo['tutor_name'] = null;
 
-$res = Database::query($sql);
 $teachers = [];
 $allTeachers = [];
 $platform_teachers[0] = '-- '.get_lang('No administrator').' --';
-while ($obj = Database::fetch_object($res)) {
-    $allTeachers[$obj->user_id] = api_get_person_name($obj->firstname, $obj->lastname);
-    if (!array_key_exists($obj->user_id, $course_teachers)) {
-        $teachers[$obj->user_id] = api_get_person_name($obj->firstname, $obj->lastname);
+foreach ($platformTeacherRows as $obj) {
+    $allTeachers[$obj['user_id']] = api_get_person_name($obj['firstname'], $obj['lastname']);
+    if (!array_key_exists($obj['user_id'], $course_teachers)) {
+        $teachers[$obj['user_id']] = api_get_person_name($obj['firstname'], $obj['lastname']);
     }
 
-    if (isset($course_teachers[$obj->user_id]) &&
-        $courseInfo['tutor_name'] == $course_teachers[$obj->user_id]
+    if (isset($course_teachers[$obj['user_id']]) &&
+        $courseInfo['tutor_name'] == $course_teachers[$obj['user_id']]
     ) {
-        $courseInfo['tutor_name'] = $obj->user_id;
+        $courseInfo['tutor_name'] = $obj['user_id'];
     }
     // We add in the array platform teachers
-    $platform_teachers[$obj->user_id] = api_get_person_name($obj->firstname, $obj->lastname);
+    $platform_teachers[$obj['user_id']] = api_get_person_name($obj['firstname'], $obj['lastname']);
 }
 
 // Case where there is no teacher in the course
 if (0 == count($course_teachers)) {
-    $sql = 'SELECT tutor_name FROM '.$course_table.' WHERE code="'.$course_code.'"';
-    $res = Database::query($sql);
-    $tutor_name = Database::result($res, 0, 0);
+    $tutor_name = AdminPageQueryHelper::getCourseTutorName($em, (string) $course_code);
     $courseInfo['tutor_name'] = array_search($tutor_name, $platform_teachers);
 }
 
@@ -930,10 +904,7 @@ if ($form->validate()) {
     }
 
     if (array_key_exists('add_teachers_to_sessions_courses', $courseInfo)) {
-        $sql = "UPDATE $course_table SET
-                add_teachers_to_sessions_courses = '$addTeacherToSessionCourses'
-                WHERE id = ".$courseInfo['real_id'];
-        Database::query($sql);
+        AdminPageQueryHelper::setAddTeachersToSessionsCourses($em, (int) $courseInfo['real_id'], (bool) $addTeacherToSessionCourses);
     }
 
     $courseInfo = api_get_course_info($courseInfo['code']);

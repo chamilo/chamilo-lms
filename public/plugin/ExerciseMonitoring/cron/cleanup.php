@@ -39,7 +39,7 @@ logging(
 
 $pluginsFilesystem = Container::getPluginsFileSystem();
 
-$logs = findLogsBeforeThan($timeLimit);
+$logs = $plugin->findLogsBeforeThan($timeLimit);
 
 foreach ($logs as $log) {
     if (!$pluginsFilesystem->fileExists($log['image_filename'])) {
@@ -66,25 +66,6 @@ foreach ($logs as $log) {
             $log['created_at']
         )
     );
-}
-
-function findLogsBeforeThan(DateTime $timeLimit): array
-{
-    $sql = "SELECT tee.exe_id, l.id AS log_id, l.image_filename, tee.exe_user_id
-        FROM plugin_exercisemonitoring_log l
-        INNER JOIN chamilo.track_e_exercises tee on l.exe_id = tee.exe_id
-        WHERE l.created_at <= '".$timeLimit->format('Y-m-d H:i:s')."'
-            AND l.removed IS FALSE";
-
-    $result = Database::query($sql);
-
-    $rows = [];
-
-    while ($row = Database::fetch_assoc($result)) {
-        $rows[] = $row;
-    }
-
-    return $rows;
 }
 
 function logging(string $message): void

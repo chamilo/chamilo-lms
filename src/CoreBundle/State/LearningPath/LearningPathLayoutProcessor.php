@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\LearningPath\LearningPathLayoutInput;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -216,8 +217,7 @@ final readonly class LearningPathLayoutProcessor implements ProcessorInterface
                   AND link.user_id IS NULL
                   AND link.deleted_at IS NULL
                 ORDER BY link.display_order, category.iid
-                FOR UPDATE
-                SQL,
+                SQL.RowLock::forUpdate($connection),
             ['courseId' => $courseId],
             ['courseId' => ParameterType::INTEGER],
         );
@@ -246,8 +246,7 @@ final readonly class LearningPathLayoutProcessor implements ProcessorInterface
                   AND link.user_id IS NULL
                   AND link.deleted_at IS NULL
                 ORDER BY link.display_order, learning_path.iid
-                FOR UPDATE
-                SQL,
+                SQL.RowLock::forUpdate($connection),
             ['courseId' => $courseId],
             ['courseId' => ParameterType::INTEGER],
         );

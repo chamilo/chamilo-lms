@@ -55,6 +55,15 @@ export function useRegistrationExtraFields() {
         continue
       }
 
+      // The server reads a checkbox through InputBag::all(), which rejects a scalar with a 400: send an entry
+      // only when it is ticked ("1"), the single-checkbox component binds "1"/"0".
+      if (13 === field.valueType && !Array.isArray(value)) {
+        if ("1" === value) {
+          payload.append(`${key}[]`, value)
+        }
+        continue
+      }
+
       if (Array.isArray(value)) {
         value.forEach((v) => payload.append(`${key}[]`, v))
       } else if (value) {

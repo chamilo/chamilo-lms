@@ -290,7 +290,7 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
             ->innerJoin('lp.resourceNode', 'lpNode')
             ->innerJoin('lpNode.resourceLinks', 'lpLink')
             ->andWhere('lpItem.itemType = :lpItemType')
-            ->andWhere('lpItem.path = resource.iid')
+            ->andWhere("lpItem.path = CONCAT(resource.iid, '')")
             ->andWhere('IDENTITY(lpLink.course) = :lpCourseId')
             ->andWhere('lpLink.deletedAt IS NULL')
         ;

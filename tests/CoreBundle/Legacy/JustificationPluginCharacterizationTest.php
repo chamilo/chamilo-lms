@@ -233,6 +233,77 @@ final class JustificationPluginCharacterizationTest extends PluginCharacterizati
         $this->assertSame(date('Y-m-d'), $this->validity([], null));
     }
 
+    // ---------------------------------------------------------------- date and row of a user (auth/justification.php)
+
+    public function testTheValidityDateOfARowIsChangedForAnyOwnerWhenNoUserIsGiven(): void
+    {
+        $user = $this->rawUser('ju_sd');
+        $other = $this->rawUser('ju_sd2');
+        $doc = $this->document('sd', 'JU_SD');
+        $mine = $this->justification($user, $doc, 'user_'.$user.'/a.pdf', '2026-12-31');
+        $theirs = $this->justification($other, $doc, 'user_'.$other.'/a.pdf', '2026-12-31');
+
+        $this->plugin->setUserJustificationDate($mine, '2031-05-06');
+
+        $this->assertSame('2031-05-06', $this->plugin->getUserJustification($mine)['date_validity']);
+        $this->assertSame('2026-12-31', $this->plugin->getUserJustification($theirs)['date_validity']);
+    }
+
+    public function testTheValidityDateIsOnlyChangedWhenTheRowBelongsToTheGivenUser(): void
+    {
+        $user = $this->rawUser('ju_so');
+        $other = $this->rawUser('ju_so2');
+        $doc = $this->document('so', 'JU_SO');
+        $mine = $this->justification($user, $doc, 'user_'.$user.'/a.pdf', '2026-12-31');
+
+        $this->plugin->setUserJustificationDate($mine, '2031-05-06', $other);
+        $this->assertSame('2026-12-31', $this->plugin->getUserJustification($mine)['date_validity']);
+
+        $this->plugin->setUserJustificationDate($mine, '2031-05-06', $user);
+        $this->assertSame('2031-05-06', $this->plugin->getUserJustification($mine)['date_validity']);
+    }
+
+    public function testADateWithATimeKeepsItsDayAndAQuoteIsHarmless(): void
+    {
+        $user = $this->rawUser('ju_st');
+        $doc = $this->document('st', 'JU_ST');
+        $row = $this->justification($user, $doc, 'user_'.$user.'/a.pdf', '2026-12-31');
+
+        $this->plugin->setUserJustificationDate($row, '2032-01-02 13:00:00');
+        $this->assertSame('2032-01-02', $this->plugin->getUserJustification($row)['date_validity']);
+    }
+
+    public function testAnInvalidDateLeavesTheRowUnchanged(): void
+    {
+        $user = $this->rawUser('ju_sv');
+        $doc = $this->document('sv', 'JU_SV');
+        $row = $this->justification($user, $doc, 'user_'.$user.'/a.pdf', '2026-12-31');
+
+        // The SQL UPDATE failed on strict MySQL with an error page; no row is touched now and nothing breaks.
+        $this->plugin->setUserJustificationDate($row, 'not a date');
+        $this->plugin->setUserJustificationDate($row, '');
+        $this->plugin->setUserJustificationDate($row, '2031-02-31');
+
+        $this->assertSame('2026-12-31', $this->plugin->getUserJustification($row)['date_validity']);
+    }
+
+    public function testAUserRowIsDeletedOnlyForItsOwner(): void
+    {
+        $user = $this->rawUser('ju_dr');
+        $other = $this->rawUser('ju_dr2');
+        $doc = $this->document('dr', 'JU_DR');
+        $doc2 = $this->document('dr2', 'JU_DR2');
+        $mine = $this->justification($user, $doc, 'user_'.$user.'/a.pdf');
+        $same = $this->justification($user, $doc2, 'user_'.$user.'/b.pdf');
+
+        $this->plugin->deleteUserJustificationRowOfUser($mine, $other);
+        $this->assertNotFalse($this->plugin->getUserJustification($mine));
+
+        $this->plugin->deleteUserJustificationRowOfUser($mine, $user);
+        $this->assertFalse($this->plugin->getUserJustification($mine));
+        $this->assertNotFalse($this->plugin->getUserJustification($same));
+    }
+
     // ---------------------------------------------------------------- settings
 
     public function testDefaultCourseIdComesFromThePluginSetting(): void

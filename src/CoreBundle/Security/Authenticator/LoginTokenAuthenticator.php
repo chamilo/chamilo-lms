@@ -8,8 +8,10 @@ namespace Chamilo\CoreBundle\Security\Authenticator;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Exception;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
@@ -28,6 +30,7 @@ class LoginTokenAuthenticator extends AbstractAuthenticator
         protected readonly UserRepository $userRepository,
         protected readonly RouterInterface $router,
         protected readonly JWTTokenManagerInterface $jwtManager,
+        protected readonly LoginRedirectResolver $loginRedirectResolver,
     ) {}
 
     public function supports(Request $request): ?bool
@@ -80,7 +83,13 @@ class LoginTokenAuthenticator extends AbstractAuthenticator
         // Returning a response stops the authenticator chain: otherwise the firewall's JWT
         // authenticator would also handle this bearer token and re-check the user's auth
         // source without the login-token exemption (see UserAuthSourceListener).
-        return new Response(null, Response::HTTP_NO_CONTENT);
+        $user = $token->getUser();
+
+        // The login-only URL sends the user to this portal: tell it where to land, from this portal's own
+        // settings (registration.redirect_after_login, workflows.go_to_course_after_login), as a direct login does.
+        return new JsonResponse([
+            'afterLogin' => $user instanceof User ? $this->loginRedirectResolver->resolve($user) : null,
+        ]);
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response

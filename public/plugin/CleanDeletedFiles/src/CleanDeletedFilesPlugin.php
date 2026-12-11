@@ -625,7 +625,7 @@ class CleanDeletedFilesPlugin extends Plugin
             }
 
             $rows = $connection->fetchAllAssociative(
-                'SELECT id, title FROM resource_file WHERE title IS NOT NULL AND title <> ""'
+                'SELECT id, title FROM resource_file WHERE title IS NOT NULL AND title <> \'\''
             );
 
             foreach ($rows as $row) {
@@ -669,7 +669,7 @@ class CleanDeletedFilesPlugin extends Plugin
             }
 
             $rows = $connection->fetchAllAssociative(
-                'SELECT id, title, category FROM asset WHERE title IS NOT NULL AND title <> ""'
+                'SELECT id, title, category FROM asset WHERE title IS NOT NULL AND title <> \'\''
             );
 
             foreach ($rows as $row) {

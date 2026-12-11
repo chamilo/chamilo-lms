@@ -1215,68 +1215,7 @@ SQL,
                     FROM track_e_exercises attempt
                     WHERE attempt.c_id = :attemptCourseId
                       AND attempt.exe_exo_id = quiz.iid
-                ) AS attempt_rows,
-                (
-                    SELECT COUNT(*)
-                    FROM c_lp_item item
-                    INNER JOIN c_lp learning_path
-                        ON learning_path.iid = item.lp_id
-                    INNER JOIN resource_link learning_path_link
-                        ON learning_path_link.resource_node_id = learning_path.resource_node_id
-                       AND learning_path_link.c_id = :learningPathCourseId
-                       AND learning_path_link.deleted_at IS NULL
-                       AND learning_path_link.session_id IS NULL
-                       AND learning_path_link.usergroup_id IS NULL
-                       AND learning_path_link.group_id IS NULL
-                       AND learning_path_link.user_id IS NULL
-                    WHERE item.item_type = 'quiz'
-                      AND TRIM(item.path) REGEXP '^[0-9]+$'
-                      AND CAST(TRIM(item.path) AS UNSIGNED) = quiz.iid
-                ) AS learning_path_items,
-                (
-                    SELECT COUNT(*)
-                    FROM c_lp_item item
-                    INNER JOIN c_lp learning_path
-                        ON learning_path.iid = item.lp_id
-                    INNER JOIN resource_link learning_path_link
-                        ON learning_path_link.resource_node_id = learning_path.resource_node_id
-                       AND learning_path_link.c_id = :midtermCourseId
-                       AND learning_path_link.deleted_at IS NULL
-                       AND learning_path_link.session_id IS NULL
-                       AND learning_path_link.usergroup_id IS NULL
-                       AND learning_path_link.group_id IS NULL
-                       AND learning_path_link.user_id IS NULL
-                    WHERE item.item_type = 'quiz'
-                      AND TRIM(item.path) REGEXP '^[0-9]+$'
-                      AND CAST(TRIM(item.path) AS UNSIGNED) = quiz.iid
-                      AND (
-                          LOWER(TRIM(item.title)) LIKE '%midterm%'
-                          OR LOWER(TRIM(learning_path.title)) LIKE '%midterm%'
-                          OR LOWER(TRIM(item.title)) LIKE '%mid term%'
-                          OR LOWER(TRIM(learning_path.title)) LIKE '%mid term%'
-                      )
-                ) AS midterm_lp_matches,
-                (
-                    SELECT COUNT(*)
-                    FROM c_lp_item item
-                    INNER JOIN c_lp learning_path
-                        ON learning_path.iid = item.lp_id
-                    INNER JOIN resource_link learning_path_link
-                        ON learning_path_link.resource_node_id = learning_path.resource_node_id
-                       AND learning_path_link.c_id = :finalCourseId
-                       AND learning_path_link.deleted_at IS NULL
-                       AND learning_path_link.session_id IS NULL
-                       AND learning_path_link.usergroup_id IS NULL
-                       AND learning_path_link.group_id IS NULL
-                       AND learning_path_link.user_id IS NULL
-                    WHERE item.item_type = 'quiz'
-                      AND TRIM(item.path) REGEXP '^[0-9]+$'
-                      AND CAST(TRIM(item.path) AS UNSIGNED) = quiz.iid
-                      AND (
-                          LOWER(TRIM(item.title)) LIKE '%final%'
-                          OR LOWER(TRIM(learning_path.title)) LIKE '%final%'
-                      )
-                ) AS final_lp_matches
+                ) AS attempt_rows
             FROM c_quiz quiz
             INNER JOIN resource_link course_link
                 ON course_link.resource_node_id = quiz.resource_node_id
@@ -1291,14 +1230,12 @@ SQL,
                 'courseId' => $courseId,
                 'gradebookCourseId' => $courseId,
                 'attemptCourseId' => $courseId,
-                'learningPathCourseId' => $courseId,
-                'midtermCourseId' => $courseId,
-                'finalCourseId' => $courseId,
             ]
         );
+        $learningPathItems = $this->countLearningPathQuizItems($courseId);
 
         return array_map(
-            static fn (array $row): array => [
+            fn (array $row): array => [
                 'exercise_id' => (int) $row['exercise_id'],
                 'title' => (string) $row['title'],
                 'max_attempt' => (int) $row['max_attempt'],
@@ -1311,12 +1248,72 @@ SQL,
                 'question_count' => (int) $row['question_count'],
                 'gradebook_links' => (int) $row['gradebook_links'],
                 'attempt_rows' => (int) $row['attempt_rows'],
-                'learning_path_items' => (int) $row['learning_path_items'],
-                'midterm_lp_matches' => (int) $row['midterm_lp_matches'],
-                'final_lp_matches' => (int) $row['final_lp_matches'],
+                'learning_path_items' => $learningPathItems[(int) $row['exercise_id']]['items'] ?? 0,
+                'midterm_lp_matches' => $learningPathItems[(int) $row['exercise_id']]['midterm'] ?? 0,
+                'final_lp_matches' => $learningPathItems[(int) $row['exercise_id']]['final'] ?? 0,
             ],
             $rows
         );
+    }
+
+    /**
+     * The quiz items of the visible learning paths of the course, per exercise id: how many there are, and how many
+     * carry "midterm"/"mid term" or "final" in their own or their learning path's title. Counted here because a
+     * regular expression and a cast of a text path to a number are not portable SQL.
+     *
+     * @return array<int, array{items: int, midterm: int, final: int}>
+     */
+    private function countLearningPathQuizItems(int $courseId): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT item.path, item.title AS item_title, learning_path.title AS learning_path_title
+            FROM c_lp_item item
+            INNER JOIN c_lp learning_path
+                ON learning_path.iid = item.lp_id
+            INNER JOIN resource_link learning_path_link
+                ON learning_path_link.resource_node_id = learning_path.resource_node_id
+               AND learning_path_link.c_id = :courseId
+               AND learning_path_link.deleted_at IS NULL
+               AND learning_path_link.session_id IS NULL
+               AND learning_path_link.usergroup_id IS NULL
+               AND learning_path_link.group_id IS NULL
+               AND learning_path_link.user_id IS NULL
+            WHERE item.item_type = 'quiz'",
+            ['courseId' => $courseId]
+        );
+        $contains = static function (array $titles, array $needles): bool {
+            foreach ($titles as $title) {
+                if (null === $title) {
+                    continue;
+                }
+                foreach ($needles as $needle) {
+                    if (str_contains(mb_strtolower(trim((string) $title, ' ')), $needle)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        };
+        $counts = [];
+        foreach ($rows as $row) {
+            $path = trim((string) $row['path'], ' ');
+            if (1 !== preg_match('/^[0-9]+$/D', $path)) {
+                continue;
+            }
+            $exerciseId = (int) $path;
+            $counts[$exerciseId] ??= ['items' => 0, 'midterm' => 0, 'final' => 0];
+            ++$counts[$exerciseId]['items'];
+            $titles = [$row['item_title'], $row['learning_path_title']];
+            if ($contains($titles, ['midterm', 'mid term'])) {
+                ++$counts[$exerciseId]['midterm'];
+            }
+            if ($contains($titles, ['final'])) {
+                ++$counts[$exerciseId]['final'];
+            }
+        }
+
+        return $counts;
     }
 
     /**

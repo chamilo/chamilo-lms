@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CourseBundle\Repository;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
@@ -45,13 +46,15 @@ final class CCourseDescriptionRepository extends ResourceRepository
     }
 
     /**
-     * Returns all course descriptions without visibility filtering.
-     * Used by the public catalogue where course descriptions should be
-     * visible to any visitor regardless of their role.
+     * Returns the published base-course descriptions only; no role bypass.
+     * Used by the public catalogue, where the descriptions are shown to any visitor:
+     * a draft, pending or deleted description is never listed, whoever asks.
      */
     public function findAllInCourseForCatalogue(Course $course): array
     {
         $qb = $this->getResourcesByCourseIgnoreVisibility($course)
+            ->andWhere('links.visibility = :catalogueVisibility')
+            ->setParameter('catalogueVisibility', ResourceLink::VISIBILITY_PUBLISHED)
             ->orderBy('links.displayOrder', 'ASC')
             ->addOrderBy('resource.iid', 'ASC')
         ;

@@ -476,7 +476,7 @@ $sessions = SessionManager::getSessionsFollowedByUser(
     false,
     false,
     false,
-    'ORDER BY s.access_end_date'
+    ['access_end_date', 'ASC']
 );
 
 $startDate = '';

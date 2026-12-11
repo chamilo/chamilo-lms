@@ -12,6 +12,7 @@
  */
 
 use Chamilo\CoreBundle\Enums\ObjectIcon;
+use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
@@ -26,7 +27,6 @@ $courses = [];
 $users = [];
 
 $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-$tbl_user = Database::get_main_table(TABLE_MAIN_USER);
 
 /* Header */
 $tool_name = get_lang('Add users to course');
@@ -85,8 +85,8 @@ if (isset($_POST['form_sent']) && $_POST['form_sent']) {
     $users = isset($_POST['UserList']) && is_array($_POST['UserList']) ? $_POST['UserList'] : [];
     $courses = isset($_POST['CourseList']) && is_array($_POST['CourseList']) ? $_POST['CourseList'] : [];
     $courses = array_values(array_filter($courses, 'is_string'));
-    $first_letter_user = Database::escape_string($_POST['firstLetterUser']);
-    $first_letter_course = Database::escape_string($_POST['firstLetterCourse']);
+    $first_letter_user = (string) $_POST['firstLetterUser'];
+    $first_letter_course = (string) $_POST['firstLetterCourse'];
 
     foreach ($users as $key => $value) {
         $users[$key] = intval($value);
@@ -182,137 +182,27 @@ if (isset($_POST['form_sent']) && $_POST['form_sent']) {
 
 /* Display GUI */
 if (empty($first_letter_user)) {
-    $sql = "SELECT count(*) as nb_users FROM $tbl_user";
-    $result = Database::query($sql);
-    $num_row = Database::fetch_array($result);
-    if ($num_row['nb_users'] > 1000) {
+    if (AdminPageQueryHelper::countUsers(Database::getManager()) > 1000) {
         //if there are too much users to gracefully handle with the HTML select list,
         // assign a default filter on users names
         $first_letter_user = 'A';
     }
-    unset($result);
 }
 
-$where_filter = null;
-$extra_field_result = [];
-//Filter by Extra Fields
-$use_extra_fields = false;
-if (is_array($extra_field_list)) {
-    if (is_array($new_field_list) && count($new_field_list) > 0) {
-        $result_list = [];
-        foreach ($new_field_list as $new_field) {
-            $varname = 'field_'.$new_field['variable'];
-            $fieldtype = $new_field['type'];
-            if (UserManager::is_extra_field_available($new_field['variable'])) {
-                if (isset($_POST[$varname]) && '0' != $_POST[$varname]) {
-                    $use_extra_fields = true;
-                    if (ExtraField::FIELD_TYPE_TAG == $fieldtype) {
-                        $extra_field_result[] = UserManager::get_extra_user_data_by_tags(
-                            intval($_POST['field_id']),
-                            $_POST[$varname]
-                        );
-                    } else {
-                        $extra_field_result[] = UserManager::get_extra_user_data_by_value(
-                            $new_field['variable'],
-                            $_POST[$varname]
-                        );
-                    }
-                }
-            }
-        }
-    }
-}
+//Filter by Extra Fields: the users must satisfy all the selected fields
+$final_result = UserManager::getPickerExtraFieldUserIds($_POST);
 
-if ($use_extra_fields) {
-    $final_result = [];
-    if (count($extra_field_result) > 1) {
-        for ($i = 0; $i < count($extra_field_result) - 1; $i++) {
-            if (is_array($extra_field_result[$i + 1])) {
-                $final_result = array_intersect($extra_field_result[$i], $extra_field_result[$i + 1]);
-            }
-        }
-    } else {
-        $final_result = $extra_field_result[0];
-    }
+$showOfficialCode = 'true' === api_get_setting('display.order_user_list_by_official_code');
+$accessUrlId = api_is_multiple_url_enabled() ? api_get_current_access_url_id() : -1;
 
-    if (api_is_multiple_url_enabled()) {
-        if (is_array($final_result) && count($final_result) > 0) {
-            $where_filter = " AND u.id IN  ('".implode("','", $final_result)."') ";
-        } else {
-            //no results
-            $where_filter = " AND u.id  = -1";
-        }
-    } else {
-        if (is_array($final_result) && count($final_result) > 0) {
-            $where_filter = " AND id IN  ('".implode("','", $final_result)."') ";
-        } else {
-            //no results
-            $where_filter = " AND id  = -1";
-        }
-    }
-}
-
-$target_name = 'lastname';
-$orderBy = $target_name;
-$showOfficialCode = false;
-$orderListByOfficialCode = api_get_setting('display.order_user_list_by_official_code');
-if ('true' === $orderListByOfficialCode) {
-    $showOfficialCode = true;
-    $orderBy = " official_code, lastname, firstname";
-}
-
-$sql = "SELECT id as user_id, lastname, firstname, username, official_code
-        FROM $tbl_user
-        WHERE id <>2 AND ".$target_name." LIKE '".$first_letter_user."%' $where_filter
-        ORDER BY ".(count($users) > 0 ? "(id IN(".implode(',', $users).")) DESC," : "")." ".$orderBy;
-
-if (api_is_multiple_url_enabled()) {
-    $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-    $access_url_id = api_get_current_access_url_id();
-    if (-1 != $access_url_id) {
-        $sql = "SELECT u.id as user_id,lastname,firstname,username, official_code
-                FROM $tbl_user u
-                INNER JOIN $tbl_user_rel_access_url user_rel_url
-                ON (user_rel_url.user_id = u.id)
-                WHERE
-                    u.id <> 2 AND
-                    access_url_id =  $access_url_id AND
-                    (".$target_name." LIKE '".$first_letter_user."%' )
-                    $where_filter
-                ORDER BY ".(count($users) > 0 ? "(u.id IN(".implode(',', $users).")) DESC," : "")." ".$orderBy;
-    }
-}
-
-$result = Database::query($sql);
-$db_users = Database::store_result($result);
-unset($result);
-
-$courseCodesIn = implode("','", array_map('Database::escape_string', $courses));
-
-$sql = "SELECT code,visual_code,title
-        FROM $tbl_course
-        WHERE visual_code LIKE '".$first_letter_course."%'
-        AND deleted_at IS NULL
-        ORDER BY ".(count($courses) > 0 ? "(code IN('".$courseCodesIn."')) DESC," : "")." visual_code";
-
-if (api_is_multiple_url_enabled()) {
-    $tbl_course_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
-    $access_url_id = api_get_current_access_url_id();
-    if (-1 != $access_url_id) {
-        $sql = "SELECT code, visual_code, title
-                FROM $tbl_course as course
-                INNER JOIN $tbl_course_rel_access_url course_rel_url
-                ON (course_rel_url.c_id = course.id)
-                WHERE
-                    access_url_id =  $access_url_id  AND
-                    (visual_code LIKE '".$first_letter_course."%' )
-                ORDER BY ".(count($courses) > 0 ? "(code IN('".$courseCodesIn."')) DESC," : "")." visual_code";
-    }
-}
-
-$result = Database::query($sql);
-$db_courses = Database::store_result($result);
-unset($result);
+$db_users = UserManager::getSubscribePickerUsers(
+    $first_letter_user,
+    $final_result,
+    $users,
+    $showOfficialCode,
+    $accessUrlId
+);
+$db_courses = CourseManager::getSubscribePickerCourses($first_letter_course, $courses, $accessUrlId);
 ?>
 <form name="formulaire" method="post" action="<?php echo api_get_self(); ?>" style="margin:0px;">
 <?php

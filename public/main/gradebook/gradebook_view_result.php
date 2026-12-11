@@ -82,11 +82,9 @@ if (isset($_GET['action'])) {
                 /** @var Result $result */
                 $result = $result[0];
                 $url = api_get_self().'?selecteval='.$select_eval.'&'.api_get_cidreq().'&editres='.$result->get_id();
-                $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT_ATTEMPT);
                 if (isset($_GET['result_attempt_id'])) {
                     $attemptId = (int) $_GET['result_attempt_id'];
-                    $sql = "DELETE FROM $table WHERE result_id = ".$result->get_id()." AND id = $attemptId";
-                    Database::query($sql);
+                    Result::deleteAttempt((int) $result->get_id(), $attemptId);
                     Display::addFlash(Display::return_message(get_lang('Deleted')));
                 }
 

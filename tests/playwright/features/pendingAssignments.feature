@@ -28,10 +28,7 @@ Feature: Pending assignments across courses
   # acostea must belong to TEMP: idempotent, as in toolWork.feature.
   Scenario: Subscribe acostea to TEMP so she can send work
     Given I am a platform administrator
-    And I am on "/main/user/subscribe_user.php?keyword=acostea&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait very long for the page to be loaded
+    And I make sure "acostea" is subscribed to the course with id 3 with status 5
 
   Scenario: The learner sends work to the assignment
     Given I am not logged

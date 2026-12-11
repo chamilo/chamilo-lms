@@ -192,8 +192,6 @@ $logInfo = [
 ];
 Event::registerLog($logInfo);
 
-$tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-$tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 $tbl_grade_links = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
 $filter_confirm_msg = true;
 $filter_warning_msg = true;
@@ -453,20 +451,11 @@ if (isset($_GET['deletelink'])) {
             $resourceId = $link[0]->get_ref_id();
 
             if (LINK_FORUM_THREAD == $link[0]->get_type()) {
-                $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                            thread_qualify_max = 0,
-                            thread_weight = 0,
-                            thread_title_qualify = ""
-                        WHERE iid = '.$resourceId;
-                Database::query($sql);
+                GradebookUtils::resetForumThreadQualification((int) $resourceId);
             }
 
             if (LINK_ATTENDANCE == $link[0]->get_type()) {
-                $sql = 'UPDATE '.$tbl_attendance.' SET
-                            attendance_weight = 0,
-                            attendance_qualify_title = ""
-                        WHERE iid = '.$resourceId;
-                Database::query($sql);
+                GradebookUtils::resetAttendanceQualification((int) $resourceId);
             }
 
             $link[0]->delete();

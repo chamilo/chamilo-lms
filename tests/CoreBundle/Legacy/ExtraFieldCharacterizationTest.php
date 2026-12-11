@@ -520,15 +520,15 @@ class ExtraFieldCharacterizationTest extends AbstractApiTest
         $extraField = new ExtraField('user');
 
         $this->assertSame(
-            ' v LIKE "%a;b%" OR v LIKE "%a%" OR v LIKE "%b%" ',
+            " v LIKE '%a;b%' OR v LIKE '%a%' OR v LIKE '%b%' ",
             $extraField->get_where_clause('v', 'cn', ['a', 'b'])
         );
         $this->assertSame(
-            ' v LIKE "%a;b%" AND v LIKE "%a%" AND v LIKE "%b%" ',
+            " v LIKE '%a;b%' AND v LIKE '%a%' AND v LIKE '%b%' ",
             $extraField->get_where_clause('v', 'cn', ['a', 'b'], 'AND')
         );
         $this->assertSame(
-            ' v LIKE "%a%" OR v LIKE "%a%" ',
+            " v LIKE '%a%' OR v LIKE '%a%' ",
             $extraField->get_where_clause('v', 'cn', ['a'], 'DROP TABLE'),
             'An unknown connector falls back to OR.'
         );

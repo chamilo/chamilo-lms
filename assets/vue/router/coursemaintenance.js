@@ -1,40 +1,100 @@
 import { useCidReqStore } from "../store/cidReq"
+import { useSecurityStore } from "../store/securityStore"
+import { usePlatformConfig } from "../store/platformConfig"
+import securityService from "../services/securityService"
 import { checkIsAllowedToEdit } from "../composables/userPermissions"
 
 /**
- * Course Maintenance is a teacher-only course tool (admin category): students
- * and teachers of other courses must not reach any of its pages.
+ * Resolve what the current user may do in Course Maintenance for the course context of the route.
  *
- * Runs as beforeEnter (before beforeResolve), so the course context is loaded
- * here first, then edit permission is resolved for the current cid/sid. Mirrors
- * the backend gate (ROLE_CURRENT_COURSE_TEACHER / platform admin), so course
- * teachers and admins pass while everyone else is redirected away.
+ * Runs from beforeEnter (before beforeResolve), so it loads the course context and its contextual
+ * roles first. Mirrors the backend gates: the maintenance tabs need ROLE_CURRENT_COURSE_TEACHER
+ * (CourseMaintenanceController); the copy to another session needs ROLE_CURRENT_COURSE_SESSION_TEACHER
+ * and the session.allow_session_course_copy_for_teachers setting (SessionCourseCopyController).
  *
  * @param {import('vue-router').RouteLocationNormalized} to
- * @returns {Promise<boolean|import('vue-router').RouteLocationRaw>}
+ * @returns {Promise<{courseId: number, sessionId: number, isTeacher: boolean, canCopyToSession: boolean}|null>}
  */
-async function courseMaintenanceBeforeEnter(to) {
+async function resolveMaintenanceAccess(to) {
   const courseId = parseInt(to.query?.cid ?? 0)
   const sessionId = parseInt(to.query?.sid ?? 0)
 
   if (!courseId) {
-    return { name: "Home", replace: true }
+    return null
   }
 
   const cidReqStore = useCidReqStore()
   await cidReqStore.setCourseAndSessionById(courseId, sessionId)
 
   if (!cidReqStore.course) {
+    return null
+  }
+
+  const securityStore = useSecurityStore()
+  securityStore.setContextRoles(await securityService.getCourseContextRoles({ cid: courseId, sid: sessionId }))
+
+  const isAllowedToEdit = await checkIsAllowedToEdit()
+  const isCopyEnabled = "true" === usePlatformConfig().getSetting("session.allow_session_course_copy_for_teachers")
+
+  return {
+    courseId,
+    sessionId,
+    isTeacher: isAllowedToEdit && securityStore.isCurrentCourseTeacher,
+    canCopyToSession: isAllowedToEdit && sessionId > 0 && isCopyEnabled && securityStore.isCurrentCourseSessionTeacher,
+  }
+}
+
+/**
+ * Route back to the course home of the given context.
+ * @param {number} courseId
+ * @param {number} sessionId
+ * @returns {import('vue-router').RouteLocationRaw}
+ */
+function courseHomeRoute(courseId, sessionId) {
+  return { name: "CourseHome", params: { id: courseId }, query: sessionId ? { sid: sessionId } : {} }
+}
+
+/**
+ * Course Maintenance is a teacher-only course tool (admin category): students and teachers of other
+ * courses must not reach its pages. A session coach allowed to copy the course to another session is
+ * sent to that page instead, as the 1.11.x coach maintenance page only offered that action.
+ *
+ * @param {import('vue-router').RouteLocationNormalized} to
+ * @returns {Promise<boolean|import('vue-router').RouteLocationRaw>}
+ */
+async function courseMaintenanceBeforeEnter(to) {
+  const access = await resolveMaintenanceAccess(to)
+
+  if (!access) {
     return { name: "Home", replace: true }
   }
 
-  const isAllowedToEdit = await checkIsAllowedToEdit()
-
-  if (!isAllowedToEdit) {
-    return { name: "CourseHome", params: { id: courseId }, query: sessionId ? { sid: sessionId } : {} }
+  if (access.isTeacher) {
+    return true
   }
 
-  return true
+  if (access.canCopyToSession) {
+    return { name: "CMSessionCopy", params: to.params, query: to.query, replace: true }
+  }
+
+  return courseHomeRoute(access.courseId, access.sessionId)
+}
+
+/**
+ * Copy of the session course to another session: session coaches (and admins) inside a session,
+ * when the platform setting allows it.
+ *
+ * @param {import('vue-router').RouteLocationNormalized} to
+ * @returns {Promise<boolean|import('vue-router').RouteLocationRaw>}
+ */
+async function sessionCopyBeforeEnter(to) {
+  const access = await resolveMaintenanceAccess(to)
+
+  if (!access) {
+    return { name: "Home", replace: true }
+  }
+
+  return access.canCopyToSession ? true : courseHomeRoute(access.courseId, access.sessionId)
 }
 
 export default {
@@ -78,6 +138,13 @@ export default {
       beforeEnter: courseMaintenanceBeforeEnter,
       component: () => import("../views/coursemaintenance/RecycleCourse.vue"),
       meta: { breadcrumb: "Recycle course" },
+    },
+    {
+      name: "CMSessionCopy",
+      path: "session-copy",
+      beforeEnter: sessionCopyBeforeEnter,
+      component: () => import("../views/coursemaintenance/SessionCopy.vue"),
+      meta: { breadcrumb: "Copy from course in session to another session" },
     },
     {
       name: "CMDelete",

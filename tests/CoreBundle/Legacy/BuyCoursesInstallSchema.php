@@ -38,5 +38,8 @@ $request->setLocale('en_US');
 Container::setRequest($request);
 
 require_once api_get_path(SYS_PLUGIN_PATH).'BuyCourses/src/buy_course_plugin.class.php';
-(new BuyCoursesPlugin())->install();
+$plugin = new BuyCoursesPlugin();
+$plugin->install();
+// Created on demand by the recurring IPN endpoint, not by install().
+$plugin->ensureRecurringIpnLogTable();
 echo "BuyCourses schema ready\n";

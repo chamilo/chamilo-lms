@@ -319,7 +319,7 @@ final readonly class AdminStatisticsQueryService
         $connection = $this->entityManager->getConnection();
         $queryBuilder = $connection->createQueryBuilder();
         $queryBuilder
-            ->select('last_access.*')
+            ->select('last_access.c_id', 'MAX(last_access.access_date) AS last_access_date')
             ->from('track_e_lastaccess', 'last_access')
         ;
 
@@ -341,11 +341,12 @@ final readonly class AdminStatisticsQueryService
 
         $queryBuilder
             ->groupBy('last_access.c_id')
-            ->having("last_access.c_id <> ''")
-            ->andHaving('DATEDIFF(:utcNow, last_access.access_date) >= :dateDiff')
-            ->setParameter('utcNow', (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s'), Types::STRING)
-            ->setParameter('dateDiff', $dateDiff, Types::INTEGER)
-            ->orderBy(['last_access.c_id', 'last_access.c_id', 'last_access.access_date'][$column], $direction)
+            ->having('last_access.c_id <> 0')
+            // DATEDIFF(today, latest access) >= N whole calendar days (UTC): the latest access is before the start of
+            // the day N - 1 days ago. Computed here because date functions on columns are not portable SQL.
+            ->andHaving('MAX(last_access.access_date) < :limit')
+            ->setParameter('limit', (new DateTimeImmutable('today', new DateTimeZone('UTC')))->modify('-'.($dateDiff - 1).' days')->format('Y-m-d H:i:s'), Types::STRING)
+            ->orderBy(['last_access.c_id', 'last_access.c_id', 'last_access_date'][$column], $direction)
         ;
 
         $countQueryBuilder = clone $queryBuilder;
@@ -378,7 +379,7 @@ final readonly class AdminStatisticsQueryService
             $items[] = [
                 'courseId' => $courseId,
                 'courseTitle' => $courseTitles[$courseId] ?? '',
-                'lastAccess' => (string) ($row['access_date'] ?? ''),
+                'lastAccess' => (string) ($row['last_access_date'] ?? ''),
             ];
         }
 

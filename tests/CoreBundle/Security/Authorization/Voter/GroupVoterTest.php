@@ -34,6 +34,38 @@ class GroupVoterTest extends WebTestCase
         }
     }
 
+    /**
+     * setParent() only sets a transient value that any caller can point to any course. The
+     * voter must judge the user against the course the group belongs to, or a teacher of one
+     * course is a teacher of every group on the platform.
+     */
+    public function testVoteUsesTheCourseOfTheGroupNotItsTransientParent(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+
+        $teacher = $this->createUser('teacher_of_other_course', '', '', 'ROLE_TEACHER');
+        $teacherCourse = $this->createCourse('teacher_course');
+        $teacherCourse->addSubscriptionForUser($teacher, 0, null, CourseRelUser::TEACHER);
+        $em->persist($teacherCourse);
+
+        $groupCourse = $this->createCourse('group_course');
+        $groupCourse->setVisibility(Course::REGISTERED);
+        $em->persist($groupCourse);
+        $em->flush();
+
+        $group = $this->createGroup('Group of another course', $groupCourse);
+        $group->setParent($teacherCourse);
+
+        $client->loginUser($teacher);
+        $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+        $voter = $this->getContainer()->get(GroupVoter::class);
+
+        foreach (['VIEW', 'EDIT', 'DELETE'] as $attribute) {
+            $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $group, [$attribute]), $attribute);
+        }
+    }
+
     public function provideVoteTests()
     {
         $em = $this->getEntityManager();

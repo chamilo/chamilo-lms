@@ -34,8 +34,6 @@ echo '<a class="btn btn--plain" href="'.htmlspecialchars($backUrl, ENT_QUOTES, '
     '</a>';
 echo '</div>';
 
-$t_user = Database::get_main_table(TABLE_MAIN_USER);
-$t_link_log = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINKEVAL_LOG);
 $evalEdit = $visibleLink > 0 ? EvalLink::load($visibleLink) : [];
 $link = $evalEdit[0] ?? null;
 
@@ -50,17 +48,7 @@ if (
     exit;
 }
 
-$sql = "SELECT lk.title, lk.description, lk.weight, lk.visible, lk.type, lk.created_at, us.username
-        FROM ".$t_link_log." lk
-        INNER JOIN ".$t_user." us
-            ON lk.user_id_log = us.id
-        WHERE lk.id_linkeval_log = ".$link->get_id()."
-          AND lk.type = 'link'";
-$result = Database::query($sql);
-$list_info = [];
-while ($row = Database::fetch_row($result)) {
-    $list_info[] = $row;
-}
+$list_info = GradebookUtils::getLinkEvalLogRows((int) $link->get_id(), 'link');
 
 foreach ($list_info as $key => $info_log) {
     $list_info[$key][5] = ($info_log[5]) ? api_convert_and_format_date($info_log[5]) : 'N/A';

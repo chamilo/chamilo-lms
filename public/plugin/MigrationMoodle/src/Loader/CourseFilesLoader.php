@@ -31,35 +31,29 @@ class CourseFilesLoader implements LoaderInterface
 
         $filePath = $this->findFilePath($incomingData['contenthash']);
 
-        $file = [
-            'file' => [
-                'name' => $incomingData['filename'],
-                'tmp_name' => $filePath,
-                'type' => $incomingData['mimetype'],
-                'size' => $incomingData['filesize'],
-                'error' => 0,
-                'from_file' => true,
-                'move_file' => true,
-            ],
-        ];
-
-        $_POST['language'] = $courseInfo['language'];
-
-        $fileData = \DocumentManager::upload_document(
-            $file,
-            '/',
+        // The file is copied: the Moodle data stays as it was.
+        $document = \DocumentManager::addDocument(
+            $courseInfo,
+            null,
+            'file',
+            $incomingData['filesize'],
             $incomingData['filename'],
             '',
+            0,
             null,
-            null,
-            true,
-            false,
-            'file',
-            false,
+            0,
+            0,
             $userId,
-            $courseInfo
+            false,
+            '',
+            0,
+            $filePath
         );
 
-        return $fileData['iid'];
+        if (!$document) {
+            throw new \Exception("The file \"{$incomingData['filename']}\" could not be stored in the course.");
+        }
+
+        return $document->getIid();
     }
 }

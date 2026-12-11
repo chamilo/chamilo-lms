@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -82,6 +83,11 @@ class DownloadAllDocumentsAction
         $cid = (int) ($query['cid'] ?? 0);
         $sid = (int) ($query['sid'] ?? 0);
         $gid = (int) ($query['gid'] ?? 0);
+
+        $rootNode = $this->entityManager->getRepository(ResourceNode::class)->find($rootNodeId);
+        if ($rootNode instanceof ResourceNode && !$this->security->isGranted(ResourceNodeVoter::VIEW, $rootNode)) {
+            throw new NotAllowedException("You're not allowed to download this folder");
+        }
 
         $requestedFiletypes = ['file', 'folder', 'video'];
         $zipName = 'all_documents.zip';
@@ -358,6 +364,11 @@ class DownloadAllDocumentsAction
         if ('folder' === $filetype
             || \in_array($filetype, ['user_folder', 'user_folder_ses', 'media_folder', 'chat_folder', 'cert_folder'], true)
         ) {
+            // Hiding a folder leaves the visibility of its files unchanged, so the folder is checked on its own.
+            if (!$this->security->isGranted(ResourceNodeVoter::VIEW, $node)) {
+                return;
+            }
+
             $relativePath = $currentPath.$node->getTitle().'/';
             $zip->addFile($relativePath, '');
             $hasEntries = true;

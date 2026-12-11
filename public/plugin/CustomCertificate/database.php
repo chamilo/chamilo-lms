@@ -19,7 +19,8 @@ $pluginSchema = new \Doctrine\DBAL\Schema\Schema();
 $connection = $entityManager->getConnection();
 $platform = $connection->getDatabasePlatform();
 
-if ($pluginSchema->hasTable(CustomCertificatePlugin::TABLE_CUSTOMCERTIFICATE)) {
+// $pluginSchema is a fresh empty Schema: only the schema manager sees the tables that already exist.
+if ($connection->createSchemaManager()->tablesExist([CustomCertificatePlugin::TABLE_CUSTOMCERTIFICATE])) {
     return;
 }
 
@@ -59,8 +60,8 @@ $certificateTable->addColumn('certificate_default', 'integer', ['unsigned' => tr
 $certificateTable->addIndex(['c_id', 'session_id']);
 $certificateTable->setPrimaryKey(['id']);
 
-$queries = $pluginSchema->toSql($platform);
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }

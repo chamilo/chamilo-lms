@@ -524,52 +524,6 @@ class learnpath
         if ($new_item_id) {
             // @todo fix upload audio.
             // Upload audio.
-            /*if (!empty($_FILES['mp3']['name'])) {
-                // Create the audio folder if it does not exist yet.
-                $filepath = api_get_path(SYS_COURSE_PATH).$_course['path'].'/document/';
-                if (!is_dir($filepath.'audio')) {
-                    mkdir(
-                        $filepath.'audio',
-                        api_get_permissions_for_new_directories()
-                    );
-                    DocumentManager::addDocument(
-                        $_course,
-                        '/audio',
-                        'folder',
-                        0,
-                        'audio',
-                        '',
-                        0,
-                        true,
-                        null,
-                        $sessionId,
-                        $userId
-                    );
-                }
-
-                $file_path = handle_uploaded_document(
-                    $_course,
-                    $_FILES['mp3'],
-                    api_get_path(SYS_COURSE_PATH).$_course['path'].'/document',
-                    '/audio',
-                    $userId,
-                    '',
-                    '',
-                    '',
-                    '',
-                    false
-                );
-
-                // Getting the filename only.
-                $file_components = explode('/', $file_path);
-                $file = $file_components[count($file_components) - 1];
-
-                // Store the mp3 file in the lp_item table.
-                $sql = "UPDATE $tbl_lp_item SET
-                          audio = '".Database::escape_string($file)."'
-                        WHERE iid = '".intval($new_item_id)."'";
-                Database::query($sql);
-            }*/
         }
 
         return $new_item_id;
@@ -647,15 +601,6 @@ class learnpath
                 break;
             case 'manual':
             default:
-                /*$get_max = "SELECT MAX(display_order)
-                            FROM $tbl_lp WHERE c_id = $course_id";
-                $res_max = Database::query($get_max);
-                if (Database::num_rows($res_max) < 1) {
-                    $dsp = 1;
-                } else {
-                    $row = Database::fetch_array($res_max);
-                    $dsp = $row[0] + 1;
-                }*/
 
                 $category = null;
                 if (!empty($categoryId)) {
@@ -1574,26 +1519,12 @@ class learnpath
             return '';
         }
 
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $tbl_lp_item_view = Database::get_course_table(TABLE_LP_ITEM_VIEW);
         $itemViewId = (int) ($item->db_item_view_id ?? 0);
         $row = [];
 
         if ($itemViewId > 0) {
             // Getting all the information about the item.
-            $sql = "SELECT lp_view.status
-                    FROM $tbl_lp_item as lpi
-                    INNER JOIN $tbl_lp_item_view as lp_view
-                    ON (lpi.iid = lp_view.lp_item_id)
-                    WHERE
-                        lp_view.iid = $itemViewId AND
-                        lpi.iid = $lpItemId
-                    ";
-            $result = Database::query($sql);
-            $row = Database::fetch_assoc($result);
-            if (!is_array($row)) {
-                $row = [];
-            }
+            $row = self::getItemViewRow($itemViewId, $lpItemId);
         }
 
         $output = '';
@@ -2407,6 +2338,63 @@ class learnpath
             ->setParameter('lpIvId', $lp_iv_id)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * Tells whether at least one item of the learning path has an audio file (audio player of lp_view.php).
+     */
+    public static function hasAudioItem(int $lpId): bool
+    {
+        // PHP's empty() also treats the string "0" as empty: keep it out as before (NULL never matches NOT IN).
+        $count = (int) Database::getManager()->createQueryBuilder()
+            ->select('COUNT(i.iid)')
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->andWhere('i.audio NOT IN (:emptyAudio)')
+            ->setParameter('lpId', $lpId)
+            ->setParameter('emptyAudio', ['', '0'])
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return $count > 0;
+    }
+
+    /**
+     * Return the objectives of an item view as the rows the SCORM API initialization script sends to the browser:
+     * [objective_id, status, score_raw, score_max, score_min], in creation order.
+     *
+     * @param int $lpItemViewId Learnpath Item View ID
+     * @param int $courseId     Course ID
+     *
+     * @return array<int, array>
+     */
+    public static function getItemViewObjectiveRows($lpItemViewId, $courseId): array
+    {
+        $phpobjectives = [];
+        if (!empty($lpItemViewId)) {
+            $rows = Container::getEntityManager()->createQueryBuilder()
+                ->select(
+                    'o.objectiveId AS objective_id',
+                    'o.status AS status',
+                    'o.scoreRaw AS score_raw',
+                    'o.scoreMax AS score_max',
+                    'o.scoreMin AS score_min'
+                )
+                ->from(CLpIvObjective::class, 'o')
+                ->where('o.lpIvId = :lpIvId')
+                ->andWhere('o.cId = :courseId')
+                ->setParameter('lpIvId', (int) $lpItemViewId)
+                ->setParameter('courseId', (int) $courseId)
+                ->orderBy('o.iid', 'ASC')
+                ->getQuery()
+                ->getArrayResult();
+            foreach ($rows as $row) {
+                $phpobjectives[] = array_values($row);
+            }
+        }
+
+        return $phpobjectives;
     }
 
     /**
@@ -5161,18 +5149,7 @@ class learnpath
             $new_title = $originalTitle;
 
             if ($new_comment || $new_title) {
-                $tbl_doc = Database::get_course_table(TABLE_DOCUMENT);
-                $ct = '';
-                if ($new_comment) {
-                    $ct .= ", comment='".Database::escape_string($new_comment)."'";
-                }
-                if ($new_title) {
-                    $ct .= ", title='".Database::escape_string($new_title)."' ";
-                }
-
-                $sql = "UPDATE $tbl_doc SET ".substr($ct, 1)."
-                        WHERE iid = $document_id ";
-                Database::query($sql);
+                self::updateDocumentTitleAndComment((int) $document_id, (string) $new_comment, (string) $new_title);
             }
         }
 
@@ -6066,26 +6043,6 @@ document.addEventListener("DOMContentLoaded", function () {
             $url.'&action=delete_item'
         );
 
-        /*if (in_array($itemType, [TOOL_DOCUMENT, TOOL_LP_FINAL_ITEM, TOOL_HOTPOTATOES])) {
-            $documentData = DocumentManager::get_document_data_by_id($path, $course_code);
-            if (empty($documentData)) {
-                // Try with iid
-                $table = Database::get_course_table(TABLE_DOCUMENT);
-                $sql = "SELECT path FROM $table
-                        WHERE
-                              c_id = ".api_get_course_int_id()." AND
-                              iid = ".$path." AND
-                              path NOT LIKE '%_DELETED_%'";
-                $result = Database::query($sql);
-                $documentData = Database::fetch_array($result);
-                if ($documentData) {
-                    $documentData['absolute_path_from_document'] = '/document'.$documentData['path'];
-                }
-            }
-            if (isset($documentData['absolute_path_from_document'])) {
-                $return .= get_lang('File').': '.$documentData['absolute_path_from_document'];
-            }
-        }*/
 
         if (!empty($audio_player)) {
             $return .= $audio_player;
@@ -6413,11 +6370,6 @@ document.addEventListener("DOMContentLoaded", function () {
         $lps = $qb->getQuery()->getResult();
 
         //$session_id = api_get_session_id();
-        /*$session_condition = api_get_session_condition($session_id, true, true);
-        $sql = "SELECT * FROM $tbl_lp
-                WHERE c_id = $course_id $session_condition
-                ORDER BY display_order ";
-        $rs = Database::query($sql);*/
 
         $items = [get_lang('none')];
         foreach ($lps as $lp) {
@@ -8504,7 +8456,6 @@ document.addEventListener("DOMContentLoaded", function () {
         $finalItem = $this->getFinalItem();
 
         $lpId = (int) $this->lp_id;
-        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
 
         $finalItemIid = 0;
         $title = '';
@@ -8729,17 +8680,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     $finalItemIid = (int) $created;
                 } else {
                     // Fallback: re-fetch iid
-                    $sqlIid = "SELECT iid
-                       FROM $tableLpItem
-                       WHERE lp_id = $lpId
-                         AND item_type = '".Database::escape_string(TOOL_LP_FINAL_ITEM)."'
-                       ORDER BY iid DESC
-                       LIMIT 1";
-                    $resIid = Database::query($sqlIid);
-                    if ($resIid && Database::num_rows($resIid) > 0) {
-                        $rowIid = Database::fetch_array($resIid);
-                        $finalItemIid = isset($rowIid['iid']) ? (int) $rowIid['iid'] : 0;
-                    }
+                    $finalItemIid = self::getLastItemIidOfType($lpId, TOOL_LP_FINAL_ITEM);
                 }
 
                 Display::addFlash(Display::return_message(get_lang('Added'), 'confirmation', false));
@@ -8770,8 +8711,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 // Update LP item title
                 if ($finalItemIid > 0) {
-                    $safeTitle = Database::escape_string($newTitle);
-                    Database::query("UPDATE $tableLpItem SET title = '$safeTitle' WHERE iid = $finalItemIid");
+                    self::setLpItemTitle($finalItemIid, (string) $newTitle);
                 }
 
                 Display::addFlash(Display::return_message(get_lang('Update successful'), 'confirmation', false));
@@ -8779,11 +8719,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Persist ref in c_lp_item.ref for THIS item
             if (api_is_allowed_to_edit(null, true) && $finalItemIid > 0) {
-                if ($selectedRef > 0) {
-                    Database::query("UPDATE $tableLpItem SET ref = $selectedRef WHERE iid = $finalItemIid");
-                } else {
-                    Database::query("UPDATE $tableLpItem SET ref = NULL WHERE iid = $finalItemIid");
-                }
+                self::setLpItemRef($finalItemIid, $selectedRef);
             }
 
             // Redirect back to the final item form (same action), so the UI doesn't "disappear"
@@ -9177,7 +9113,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return $postUrl;
             case TOOL_READOUT_TEXT:
                 return api_get_path(WEB_CODE_PATH).
-                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&'.$extraParams;
+                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&lp_item_id='.$id_in_path.'&'.$extraParams;
             case TOOL_DOCUMENT:
             case 'video':
                 $repo = Container::getDocumentRepository();
@@ -9210,13 +9146,7 @@ document.addEventListener("DOMContentLoaded", function () {
             case TOOL_GROUP:
                 return $main_dir_path.'group/group.php?'.$extraParams;
             case TOOL_USER:
-                $course = $em->getRepository(Course::class)->find((int) $course_id);
-                if ($course instanceof Course && $course->hasResourceNode()) {
-                    return api_get_path(WEB_PATH).'resources/course-users/'.
-                        $course->getResourceNode()->getId().'/?'.$extraParams;
-                }
-
-                return $main_dir_path.'user/user.php?'.$extraParams;
+                return CourseManager::getCourseUsersUrl((int) $course_id, (int) $session_id);
             case TOOL_STUDENTPUBLICATION:
                 $repo = Container::getStudentPublicationRepository();
                 $publication = $repo->find($rowItem->getPath());
@@ -10140,5 +10070,94 @@ document.addEventListener("DOMContentLoaded", function () {
         </video>';
 
         return $html;
+    }
+
+    /**
+     * The view row ('status') of an LP item view, only when it belongs to the given LP item. [] when none.
+     */
+    public static function getItemViewRow(int $itemViewId, int $lpItemId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('iv.status AS status')
+            ->from(CLpItemView::class, 'iv')
+            ->innerJoin('iv.item', 'i')
+            ->where('iv.iid = :itemViewId')
+            ->andWhere('i.iid = :lpItemId')
+            ->setParameter('itemViewId', $itemViewId)
+            ->setParameter('lpItemId', $lpItemId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows[0] ?? [];
+    }
+
+    /**
+     * Sets the comment and/or the title of a document row; an empty value (or "0") is left untouched.
+     */
+    public static function updateDocumentTitleAndComment(int $documentId, string $comment, string $title): void
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->update(CDocument::class, 'd')
+            ->where('d.iid = :documentId')
+            ->setParameter('documentId', $documentId);
+        if ($comment) {
+            $qb->set('d.comment', ':comment')->setParameter('comment', $comment);
+        }
+        if ($title) {
+            $qb->set('d.title', ':title')->setParameter('title', $title);
+        }
+        if (!$comment && !$title) {
+            return;
+        }
+
+        $qb->getQuery()->execute();
+    }
+
+    /**
+     * The highest iid of the items of the given type in an LP, 0 when none.
+     */
+    public static function getLastItemIidOfType(int $lpId, string $itemType): int
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('i.iid AS iid')
+            ->from(CLpItem::class, 'i')
+            ->where('i.lp = :lpId')
+            ->andWhere('i.itemType = :itemType')
+            ->orderBy('i.iid', 'DESC')
+            ->setParameter('lpId', $lpId)
+            ->setParameter('itemType', $itemType)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+
+        return (int) ($rows[0]['iid'] ?? 0);
+    }
+
+    public static function setLpItemTitle(int $itemId, string $title): void
+    {
+        Database::getManager()->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.title', ':title')
+            ->where('i.iid = :itemId')
+            ->setParameter('title', $title)
+            ->setParameter('itemId', $itemId)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
+     * Stores the ref of an LP item; a ref <= 0 clears it (the column is NOT NULL: the empty string).
+     */
+    public static function setLpItemRef(int $itemId, int $ref): void
+    {
+        Database::getManager()->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.ref', ':ref')
+            ->where('i.iid = :itemId')
+            ->setParameter('ref', $ref > 0 ? (string) $ref : '')
+            ->setParameter('itemId', $itemId)
+            ->getQuery()
+            ->execute();
     }
 }

@@ -500,21 +500,7 @@ if ($isLtiEmbeddable) {
 
 $mediaplayer = $oLP->get_mediaplayer($oLP->current, $autostart);
 
-$tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-// Getting all the information about the item.
-$sql = "SELECT audio FROM $tbl_lp_item
-        WHERE lp_id = ".$lp->getIid();
-$res_media = Database::query($sql);
-
-$show_audioplayer = false;
-if (Database::num_rows($res_media) > 0) {
-    while ($row_media = Database::fetch_array($res_media)) {
-        if (!empty($row_media['audio'])) {
-            $show_audioplayer = true;
-            break;
-        }
-    }
-}
+$show_audioplayer = learnpath::hasAudioItem((int) $lp->getIid());
 
 $is_allowed_to_edit = api_is_allowed_to_edit(false, true, true, false);
 

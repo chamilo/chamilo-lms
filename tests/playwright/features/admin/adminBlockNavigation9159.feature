@@ -63,7 +63,6 @@ Feature: Administration block navigation and breadcrumbs
     Examples:
       | path | section |
       | /main/admin/course_export.php | /admin/courses |
-      | /main/admin/user_export.php | /admin/users |
       | /main/admin/languages.php | /admin/platform |
       | /main/mail_template/list.php | /admin/platform |
       | /main/admin/reports_catalog.php | /admin/analytics |

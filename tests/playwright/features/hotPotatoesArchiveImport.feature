@@ -6,10 +6,7 @@ Feature: Hot Potatoes in Exercises
   # ("Register" is not shown when she already is), and she stays subscribed for the other features.
   Scenario: Subscribe the teacher to TEMP
     Given I am a platform administrator
-    And I am on "/main/user/subscribe_user.php?keyword=mmosquera&type=1&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait very long for the page to be loaded
+    And I make sure "mmosquera" is subscribed to the course with id 3 with status 1
 
   Scenario: Teacher can open the Hot Potatoes import form
     Given I am a teacher

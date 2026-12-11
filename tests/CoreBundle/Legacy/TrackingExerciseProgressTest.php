@@ -25,6 +25,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Tracking;
 
+use const SORT_NUMERIC;
+
 /**
  * Tracking::get_exercise_progress(), the data of the exercise progress grid (model.ajax.php get_exercise_progress).
  *
@@ -557,6 +559,90 @@ final class TrackingExerciseProgressTest extends KernelTestCase
         self::assertSame([], $page(3, 2));
         self::assertSame(['2026-01-10 10:00:00'], $page(-5, 1), 'A negative offset is 0.');
         self::assertSame([], $page(0, -1), 'A negative count is 0.');
+    }
+
+    /**
+     * The classroom plus a second course of the session with one quiz ("Gamma quiz"), attempted on 2026-01-11 11:30
+     * and, for its second row, on 2026-01-13 13:00: the rows of the two courses interleave when sorted by time.
+     *
+     * @return array<string, mixed>
+     */
+    private function twoCourses(string $tag): array
+    {
+        $c = $this->classroom($tag);
+        $course2 = $this->createCourse($tag.'_course2');
+        $this->sessionCourse($c['session'], $course2);
+        $quiz2 = $this->quiz($course2, 'Gamma quiz', [$c['session']]);
+        $q3 = $this->question($quiz2, 'Colour of the sky?', 'sky');
+        $blue = $this->answer($q3, 'Blue', 1);
+        $this->attempt($c['ann'], $course2, $c['session'], $quiz2, $q3, $blue, '2026-01-11 11:30:00');
+        $this->attempt($c['bob'], $course2, $c['session'], $quiz2, $q3, $blue, '2026-01-13 13:00:00');
+
+        return $c;
+    }
+
+    public function testTheOrderAndThePageApplyToTheRowsOfAllTheCoursesMerged(): void
+    {
+        $c = $this->twoCourses('epg_merge');
+        $page = fn (array $options): array => $this->column(
+            Tracking::get_exercise_progress($c['session']->getId(), 0, 0, null, null, $options),
+            'time'
+        );
+
+        $all = [
+            '2026-01-10 10:00:00',
+            '2026-01-11 11:00:00',
+            '2026-01-11 11:30:00',
+            '2026-01-12 12:00:00',
+            '2026-01-13 13:00:00',
+        ];
+        self::assertSame($all, $page($this->gridOptions(order: ['time', 'ASC'])), 'sorted across the courses');
+        self::assertSame(array_reverse($all), $page($this->gridOptions(order: ['time', 'DESC'])));
+        self::assertSame(['2026-01-11 11:00:00', '2026-01-11 11:30:00'], $page($this->gridOptions(order: ['time', 'ASC'], limit: [1, 2])), 'a page spans the courses');
+        self::assertSame(['2026-01-13 13:00:00', '2026-01-12 12:00:00'], $page($this->gridOptions(order: ['time', 'DESC'], limit: [0, 2])));
+        self::assertSame(['2026-01-13 13:00:00'], $page($this->gridOptions(order: ['time', 'ASC'], limit: [4, 10])));
+        self::assertSame([], $page($this->gridOptions(order: ['time', 'ASC'], limit: [5, 10])));
+        self::assertCount(5, $page($this->gridOptions(order: ['time', 'ASC'])), 'the count of model.ajax.php (no limit) is the total of the pages');
+    }
+
+    public function testTheMergedOrderFollowsTheColumnAndFallsBackToTheQuizTitle(): void
+    {
+        $c = $this->twoCourses('epg_mergecol');
+        $titles = fn (array $order): array => $this->column(
+            Tracking::get_exercise_progress($c['session']->getId(), 0, 0, null, null, $this->gridOptions(order: $order)),
+            'quiz_title'
+        );
+
+        self::assertSame(['Alpha quiz', 'Alpha quiz', 'Beta quiz', 'Gamma quiz', 'Gamma quiz'], $titles(['quiz_title', 'ASC']));
+        self::assertSame(['Gamma quiz', 'Gamma quiz', 'Beta quiz', 'Alpha quiz', 'Alpha quiz'], $titles(['quiz_title', 'DESC']));
+        self::assertSame(['Alpha quiz', 'Alpha quiz', 'Beta quiz', 'Gamma quiz', 'Gamma quiz'], $titles(['correct', 'sideways']), 'unknown column: quiz title, bad direction: ascending');
+
+        $lastnames = $this->column(
+            Tracking::get_exercise_progress($c['session']->getId(), 0, 0, null, null, $this->gridOptions(order: ['lastname', 'ASC'])),
+            'lastname'
+        );
+        self::assertSame(['Yan', 'Yan', 'Zed', 'Zed', 'Zed'], $lastnames);
+
+        $ids = $this->column(
+            Tracking::get_exercise_progress($c['session']->getId(), 0, 0, null, null, $this->gridOptions(order: ['question_id', 'DESC'])),
+            'question_id'
+        );
+        $sorted = $ids;
+        rsort($sorted, SORT_NUMERIC);
+        self::assertSame($sorted, $ids, 'numeric columns sort as numbers');
+    }
+
+    public function testPagingSkipsTheQuizzesThatAreNotVisibleInsteadOfShorteningThePage(): void
+    {
+        $c = $this->classroom('epg_pagevis');
+        $hidden = $this->quiz($c['course'], 'Hidden quiz', [$c['session']], ResourceLink::VISIBILITY_DRAFT);
+        $q = $this->question($hidden, 'Hidden?', 'h');
+        $a = $this->answer($q, 'Yes', 1);
+        $this->attempt($c['ann'], $c['course'], $c['session'], $hidden, $q, $a, '2026-01-09 09:00:00');
+
+        $rows = $this->progress($c, $this->gridOptions(order: ['time', 'ASC'], limit: [0, 2]));
+
+        self::assertSame(['2026-01-10 10:00:00', '2026-01-11 11:00:00'], $this->column($rows, 'time'), 'the hidden attempt does not use a place of the page');
     }
 
     public function testAFreeFormSqlFragmentIsRefused(): void

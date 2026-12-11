@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -84,6 +85,7 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
         private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly TranslatorInterface $translator,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -145,7 +147,9 @@ final class ForumPostProcessor implements ProcessorInterface
             $group,
             'The selected forum does not belong to this context.',
         );
-        if (!$this->isThreadInCurrentContext($thread, $course, $session)) {
+        // A learner replies from a session to a thread of the base course when it is shared; the reply
+        // is linked to the session, so it is only seen there.
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))) {
             throw new AccessDeniedHttpException('The selected thread does not belong to this context.');
         }
         $user = $this->security->getUser();
@@ -157,7 +161,7 @@ final class ForumPostProcessor implements ProcessorInterface
         $this->assertReplyWordMinimum($text, $forum, $thread, $user);
 
         // After the word count, so that a learner gets told what their reply misses first
-        $parentPost = $this->findParentPost($data, $forum, $thread);
+        $parentPost = $this->findParentPost($data, $forum, $thread, $course, $session);
 
         $now = new DateTime('now', new DateTimeZone('UTC'));
         $visible = !$this->requiresModeration($forum, $isTeacher);
@@ -737,7 +741,9 @@ final class ForumPostProcessor implements ProcessorInterface
      * @return array{0: CForum, 1: CForumThread}
      */
     /**
-     * A post can only be acted on from the context (base course or one session) its thread belongs to.
+     * A post can only be acted on from the context (base course or one session) it was posted from,
+     * in a thread seen in that context: a post of the base course shown in a session, through
+     * forum.share_forums_in_sessions, is only managed from the base course.
      */
     private function getPostContext(CForumPost $post): array
     {
@@ -748,7 +754,10 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         $course = $this->getCourse($this->cidReqHelper);
-        if (!$this->isThreadInCurrentContext($thread, $course, $this->cidReqHelper->getDoctrineSessionEntity())) {
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))
+            || !$this->isPostInCurrentContext($post, $course, $session)
+        ) {
             throw new NotFoundHttpException('Forum post not found.');
         }
 
@@ -782,7 +791,7 @@ final class ForumPostProcessor implements ProcessorInterface
     /**
      * @param array<string, mixed> $data
      */
-    private function findParentPost(array $data, CForum $forum, CForumThread $thread): ?CForumPost
+    private function findParentPost(array $data, CForum $forum, CForumThread $thread, Course $course, ?Session $session): ?CForumPost
     {
         $parentPostId = (int) ($data['parentPostId'] ?? $data['postParentId'] ?? $data['post_parent_id'] ?? 0);
         if ($parentPostId <= 0) {
@@ -793,6 +802,7 @@ final class ForumPostProcessor implements ProcessorInterface
         if (!$parentPost instanceof CForumPost
             || $parentPost->getThread()?->getIid() !== $thread->getIid()
             || $parentPost->getForum()?->getIid() !== $forum->getIid()
+            || !$this->isPostInCurrentContext($parentPost, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))
         ) {
             throw new NotFoundHttpException('Parent forum post not found.');
         }

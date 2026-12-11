@@ -1,6 +1,8 @@
 <?php
 
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\SearchEngineField;
+use Chamilo\CoreBundle\Entity\SearchEngineFieldValue;
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
@@ -160,4 +162,92 @@ function get_specific_field_code_from_name($name)
     }
 
     return false;
+}
+
+/**
+ * Search the specific field values containing a term, as the full-text search suggestions need them.
+ * When a course id is given, only the values of the resources linked to that course are returned.
+ *
+ * @return array<int, array{resourceNodeId: int, fieldId: int, value: string}> ordered by resource node then field
+ */
+function search_specific_field_values(string $term, int $courseId = 0): array
+{
+    $qb = Container::getEntityManager()->createQueryBuilder()
+        ->select('IDENTITY(v.resourceNode) AS resourceNodeId', 'IDENTITY(v.field) AS fieldId', 'v.value AS value')
+        ->from(SearchEngineFieldValue::class, 'v')
+        ->where('v.value LIKE :term')
+        ->setParameter('term', '%'.addcslashes($term, '\\%_').'%')
+        ->orderBy('v.resourceNode', 'ASC')
+        ->addOrderBy('v.field', 'ASC')
+    ;
+    if ($courseId > 0) {
+        $qb->andWhere(
+            'EXISTS (SELECT 1 FROM '.ResourceLink::class.' rl WHERE rl.resourceNode = v.resourceNode AND rl.course = :courseId)'
+        )->setParameter('courseId', $courseId);
+    }
+
+    return array_map(
+        static fn (array $row): array => [
+            'resourceNodeId' => (int) $row['resourceNodeId'],
+            'fieldId' => (int) $row['fieldId'],
+            'value' => (string) $row['value'],
+        ],
+        $qb->getQuery()->getArrayResult()
+    );
+}
+
+/**
+ * All the specific field values of one resource node, ordered by field.
+ *
+ * @return array<int, string> field id => value
+ */
+function get_specific_field_values_of_resource_node(int $resourceNodeId): array
+{
+    $rows = Container::getEntityManager()->createQueryBuilder()
+        ->select('IDENTITY(v.field) AS fieldId', 'v.value AS value')
+        ->from(SearchEngineFieldValue::class, 'v')
+        ->where('v.resourceNode = :node')
+        ->setParameter('node', $resourceNodeId)
+        ->orderBy('v.field', 'ASC')
+        ->getQuery()
+        ->getArrayResult()
+    ;
+    $values = [];
+    foreach ($rows as $row) {
+        $values[(int) $row['fieldId']] = (string) $row['value'];
+    }
+
+    return $values;
+}
+
+/**
+ * Suggestions for the full-text search autocompletion: every specific field value containing the term, then, for the
+ * first 20 matching values, the combination of all the values of the same resource ("v1 - v2 - v3") when it contains the
+ * term too.
+ *
+ * @return string[]
+ */
+function get_specific_field_suggestions(string $term, int $courseId = 0): array
+{
+    $suggestions = [];
+    $nodeIds = [];
+    foreach (search_specific_field_values($term, $courseId) as $i => $row) {
+        $suggestions[] = $row['value'];
+        if ($i < 20) {
+            $nodeIds[$row['resourceNodeId']] = true;
+        }
+    }
+
+    $combinations = [];
+    foreach (array_keys($nodeIds) as $nodeId) {
+        $combination = implode(' - ', get_specific_field_values_of_resource_node($nodeId));
+        if (false === api_stristr($combination, $term)) {
+            continue;
+        }
+        if (!in_array($combination, $combinations, true)) {
+            $combinations[] = $combination;
+        }
+    }
+
+    return array_merge($suggestions, $combinations);
 }

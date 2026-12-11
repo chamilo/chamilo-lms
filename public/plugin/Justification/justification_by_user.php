@@ -126,11 +126,7 @@ switch ($action) {
 
         if ($form->validate()) {
             $values = $form->getSubmitValues();
-            $date = Database::escape_string($values['date_validity']);
-            $sql = "UPDATE ".Justification::TABLE_DOCUMENT_REL_USER."
-                    SET date_validity = '$date'
-                    WHERE id = $id";
-            Database::query($sql);
+            $plugin->setUserJustificationDate((int) $id, (string) $values['date_validity']);
             Display::addFlash(Display::return_message(get_lang('Updated')));
             header('Location: '.api_get_self().'?user_id='.$userId);
             exit;

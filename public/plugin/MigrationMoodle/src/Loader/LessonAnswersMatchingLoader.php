@@ -39,8 +39,7 @@ class LessonAnswersMatchingLoader implements LoaderInterface
                 $questionsAnswer['ponderation'],
                 $questionsAnswer['position'],
                 $questionsAnswer['hotspot_coordinates'],
-                $questionsAnswer['hotspot_type'],
-                $questionsAnswer['destination']
+                $questionsAnswer['hotspot_type']
             );
         }
 

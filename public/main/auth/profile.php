@@ -91,7 +91,6 @@ EOF;
 }
 
 $tool_name = get_lang('View my e-portfolio');
-$table_user = Database::get_main_table(TABLE_MAIN_USER);
 
 /*
  * Get initial values for all fields.
@@ -582,8 +581,8 @@ if ($form->validate()) {
         ['competences', 'diplomas', 'openarea', 'teach', 'openid', 'address']
     );
 
-    // build SQL query
-    $sql = "UPDATE $table_user SET";
+    // Collect the columns to update.
+    $changes = [];
     unset($user_data['api_key_generate']);
 
     foreach ($user_data as $key => $value) {
@@ -592,7 +591,7 @@ if ($form->validate()) {
         } elseif (false !== strpos($key, 'remove_extra_')) {
         } else {
             if (in_array($key, $available_values_to_modify)) {
-                $sql .= " $key = '".Database::escape_string($value)."',";
+                $changes[$key] = $value;
             }
         }
     }
@@ -601,25 +600,24 @@ if ($form->validate()) {
     // Change email
     if ($allow_users_to_change_email_with_no_password) {
         if (isset($changeemail) && in_array('email', $available_values_to_modify)) {
-            $sql .= " email = '".Database::escape_string($changeemail)."' ";
+            $changes['email'] = $changeemail;
         }
         if (isset($password) && in_array('password', $available_values_to_modify)) {
             $changePassword = true;
         }
     } else {
         if (isset($changeemail) && !isset($password) && in_array('email', $available_values_to_modify)) {
-            $sql .= " email = '".Database::escape_string($changeemail)."'";
+            $changes['email'] = $changeemail;
         } else {
             if (isset($password) && in_array('password', $available_values_to_modify)) {
                 if (isset($changeemail) && in_array('email', $available_values_to_modify)) {
-                    $sql .= " email = '".Database::escape_string($changeemail)."' ";
+                    $changes['email'] = $changeemail;
                 }
                 $changePassword = true;
             }
         }
     }
 
-    $sql = rtrim($sql, ',');
     if ($changePassword && !empty($password)) {
         UserManager::updatePassword(api_get_user_id(), $password);
     }
@@ -627,11 +625,10 @@ if ($form->validate()) {
     if (!in_array('officialcode', $profileList) &&
         isset($user_data['official_code'])
     ) {
-        $sql .= ", official_code = '".Database::escape_string($user_data['official_code'])."'";
+        $changes['official_code'] = $user_data['official_code'];
     }
 
-    $sql .= " WHERE id  = '".api_get_user_id()."'";
-    Database::query($sql);
+    UserManager::updateOwnProfileFields((int) api_get_user_id(), $changes);
 
     if (isset($user_data['language']) && !empty($user_data['language'])) {
         // _locale_user is set in the UserLocaleListener during login

@@ -6,22 +6,15 @@ const editorId = "item_content"
 const sourceFor = (id: string) =>
   `https://www.geogebra.org/material/iframe/id/${id}/width/800/height/500/border/888888/sdz/true`
 
-// Use the shared TEMP fixture and its existing seeded users, as other course-tool tests do.
-When("I open the GeoGebra fixture enrollment for {string} with status {int}", async ({ page }, username: string, status: number) => {
-  const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
-  if (!match || ![1, 5].includes(status)) throw new Error("Invalid GeoGebra fixture course context.")
-  await page.goto(`/main/user/subscribe_user.php?keyword=${encodeURIComponent(username)}&type=${status}&cid=${match[1]}`)
-})
-
 When("I open the GeoGebra document creation form", async ({ page }) => {
   await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
   // Keep automated tests independent of the third-party service.
   await page.route("https://www.geogebra.org/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<p>GeoGebra test material</p>" }),
   )
-  const url = new URL(page.url())
-  url.pathname = `${url.pathname.replace(/\/$/, "")}/create`
-  await page.goto(url.toString())
+  // Client-side navigation, as a user would: a full reload boots the whole SPA again.
+  await page.getByRole("button", { name: "New document", exact: true }).click()
+  await page.waitForURL((url) => /^\/resources\/document\/\d+\/create$/.test(url.pathname))
   await expect(page.locator("#title")).toBeVisible()
   await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId)
 })
@@ -79,7 +72,8 @@ async function expectMaterial(page: Page, html: string, id: string) {
 }
 
 Then("the GeoGebra editor should contain material {string}", async ({ page }, id: string) => {
-  await expect.poll(() => editorHtml(page)).toContain(sourceFor(id))
+  // Also covers the edit page, whose document fetch can outlast the default timeout.
+  await expect.poll(() => editorHtml(page), { timeout: 60_000 }).toContain(sourceFor(id))
   await expectMaterial(page, await editorHtml(page), id)
   const editorFrame = page.frameLocator(`#${editorId}_ifr`)
   const placeholder = editorFrame.locator(`img[data-mce-object="iframe"][data-mce-p-src="${sourceFor(id)}"]`)
@@ -90,7 +84,8 @@ Then("the GeoGebra editor should contain material {string}", async ({ page }, id
 Then("the saved GeoGebra document {string} should contain material {string}", async ({ page }, title: string, id: string) => {
   await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
   const link = page.locator(".p-datatable tbody tr").filter({ hasText: title }).getByRole("link", { name: title })
-  await expect(link).toBeVisible()
+  // The list reloads after the save redirect; on a cold server that takes longer than the default.
+  await expect(link).toBeVisible({ timeout: 60_000 })
   const href = await link.getAttribute("href")
   if (!href) throw new Error("Missing saved document URL.")
   const url = new URL(href, page.url())
@@ -130,9 +125,10 @@ Then("the learner should not have edit access to the GeoGebra document {string}"
 
 When("I delete the GeoGebra document {string}", async ({ page }, title: string) => {
   const row = page.locator(".p-datatable tbody tr").filter({ hasText: title })
-  await expect(row).toBeVisible()
+  await expect(row).toBeVisible({ timeout: 60_000 })
   await row.getByTitle("Delete").click()
-  await page.getByRole("button", { name: "Yes", exact: true }).click()
+  // The button's accessible name starts with its icon glyph, so "Yes" cannot be matched exactly.
+  await page.getByRole("dialog").filter({ hasText: title }).getByRole("button", { name: /\bYes$/ }).click()
   await expect(row).toHaveCount(0)
 })
 

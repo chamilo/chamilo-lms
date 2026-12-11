@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -313,7 +314,7 @@ final class RepairQuizRelationsFromLegacyCommand extends Command
     private function printTargetOnlyAudit(array $audit, array $quizFilter, SymfonyStyle $io): void
     {
         $summary = $audit['summary'];
-        $targetDatabase = (string) $this->connection->fetchOne('SELECT DATABASE()');
+        $targetDatabase = (string) $this->connection->getDatabase();
 
         $io->definitionList(
             ['Target database' => $targetDatabase],
@@ -805,7 +806,7 @@ final class RepairQuizRelationsFromLegacyCommand extends Command
             $lockedIds = array_map(
                 'intval',
                 $this->connection->executeQuery(
-                    'SELECT iid FROM c_quiz WHERE iid IN (:quizIds) FOR UPDATE',
+                    'SELECT iid FROM c_quiz WHERE iid IN (:quizIds)'.RowLock::forUpdate($this->connection),
                     ['quizIds' => $repairQuizIds],
                     ['quizIds' => ArrayParameterType::INTEGER]
                 )->fetchFirstColumn()
@@ -892,7 +893,7 @@ final class RepairQuizRelationsFromLegacyCommand extends Command
 
     private function assertSourceDatabaseIsUsable(string $database): void
     {
-        $targetDatabase = (string) $this->connection->fetchOne('SELECT DATABASE()');
+        $targetDatabase = (string) $this->connection->getDatabase();
         if ($database === $targetDatabase) {
             throw new RuntimeException('Source and target databases must be different.');
         }
@@ -917,7 +918,7 @@ final class RepairQuizRelationsFromLegacyCommand extends Command
 
     private function assertTargetDatabaseIsUsable(): void
     {
-        $targetDatabase = (string) $this->connection->fetchOne('SELECT DATABASE()');
+        $targetDatabase = (string) $this->connection->getDatabase();
         if ('' === $targetDatabase) {
             throw new RuntimeException('No target database is selected by the Chamilo connection.');
         }

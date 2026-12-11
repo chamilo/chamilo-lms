@@ -549,10 +549,10 @@ final class CourseManagerCharacterizationTest extends KernelTestCase
             $this->sub($users[$suffix], $course);
         }
 
-        $desc = CourseManager::get_user_list_from_course_code($course->getCode(), 0, null, 'user.username DESC');
+        $desc = CourseManager::get_user_list_from_course_code($course->getCode(), 0, null, ['username' => 'DESC']);
         $this->assertSame(['cm_ulf_c', 'cm_ulf_b', 'cm_ulf_a'], $this->col($desc, 'username'));
 
-        $limited = CourseManager::get_user_list_from_course_code($course->getCode(), 0, 'LIMIT 1, 1', 'user.username ASC');
+        $limited = CourseManager::get_user_list_from_course_code($course->getCode(), 0, [1, 1], ['username' => 'ASC']);
         $this->assertSame(['cm_ulf_b'], $this->col($limited, 'username'));
 
         $byId = CourseManager::get_user_list_from_course_code($course->getCode(), 0, null, null, null, null, false, false, [], [], [$users['c']->getId()]);

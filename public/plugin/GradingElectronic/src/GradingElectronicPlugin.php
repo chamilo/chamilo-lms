@@ -1103,18 +1103,31 @@ class GradingElectronicPlugin extends Plugin
             return false;
         }
 
-        $sql = sprintf(
-            'SELECT id FROM %s WHERE field_id = %d AND item_id = %d LIMIT 1',
-            $table,
-            $fieldId,
-            $itemId
-        );
-        $result = Database::query($sql);
-        $row = $result ? Database::fetch_assoc($result) : false;
+        // extra_field_values has NOT NULL timestamps in Chamilo 2: without them the insert is refused.
+        $now = api_get_utc_datetime();
+        $timestamps = [];
+        foreach (['created_at', 'updated_at'] as $timestampColumn) {
+            if (isset($columns[$timestampColumn])) {
+                $timestamps[$timestampColumn] = $now;
+            }
+        }
+
+        $row = Database::getConnection()->createQueryBuilder()
+            ->select('id')
+            ->from($table)
+            ->where('field_id = :field')
+            ->andWhere('item_id = :item')
+            ->setMaxResults(1)
+            ->setParameter('field', (int) $fieldId)
+            ->setParameter('item', (int) $itemId)
+            ->executeQuery()
+            ->fetchAssociative();
 
         if (!empty($row['id'])) {
             $updateAttributes = $attributes;
             unset($updateAttributes['field_id'], $updateAttributes['item_id']);
+            unset($timestamps['created_at']);
+            $updateAttributes += $timestamps;
 
             return false !== Database::update(
                 $table,
@@ -1123,22 +1136,20 @@ class GradingElectronicPlugin extends Plugin
             );
         }
 
-        return false !== Database::insert($table, $attributes);
+        return false !== Database::insert($table, $attributes + $timestamps);
     }
 
     private function getTableColumns(string $table): array
     {
         $columns = [];
-        $result = Database::query('SHOW COLUMNS FROM '.$table);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
 
-        if (!$result) {
+        if (!$schemaManager->tablesExist([$table])) {
             return $columns;
         }
 
-        while ($row = Database::fetch_assoc($result)) {
-            if (!empty($row['Field'])) {
-                $columns[$row['Field']] = true;
-            }
+        foreach ($schemaManager->introspectTable($table)->getColumns() as $column) {
+            $columns[$column->getName()] = true;
         }
 
         return $columns;

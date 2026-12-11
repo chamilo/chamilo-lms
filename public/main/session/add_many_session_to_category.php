@@ -21,7 +21,6 @@ $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Sessio
 
 // Database Table Definitions
 $tbl_session_rel_course_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
 $tbl_session_category = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
 $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
 $tbl_session_rel_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
@@ -102,23 +101,12 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
 
     if (0 != $categoryId && $categoryIsKnown && count($sessionCategoryList) > 0) {
         // Only sessions the user manages are moved out of, or into, the category.
-        $inCategory = [];
-        $result = Database::query("SELECT id FROM $tbl_session WHERE session_category_id = ".(int) $categoryId);
-        while ($row = Database::fetch_assoc($result)) {
-            $inCategory[] = (int) $row['id'];
-        }
+        $inCategory = array_column(SessionManager::getSessionsOfCategory((int) $categoryId), 'id');
         $inCategory = SessionManager::filterManageableSessionIds($inCategory);
-        if (!empty($inCategory)) {
-            Database::query(
-                "UPDATE $tbl_session SET session_category_id = NULL WHERE id IN (".implode(',', $inCategory).')'
-            );
-        }
+        SessionManager::setSessionsCategory($inCategory, null);
         // Adding new
         $sessionCategoryList = SessionManager::filterManageableSessionIds($sessionCategoryList);
-        if (!empty($sessionCategoryList)) {
-            $session_id = join(',', $sessionCategoryList);
-            Database::query("UPDATE $tbl_session SET session_category_id = ".(int) $categoryId." WHERE id in ($session_id) ");
-        }
+        SessionManager::setSessionsCategory($sessionCategoryList, (int) $categoryId);
         header('Location: add_many_session_to_category.php?id_category='.(int) $categoryId.'&msg=ok');
         exit;
     } else {
@@ -143,14 +131,11 @@ $page = isset($_GET['page']) ? Security::remove_XSS($_GET['page']) : null;
 
 Display::display_header($tool_name);
 
-$where = '';
 $rows_category_session = [];
-if ((isset($_POST['CategorySessionId']) && 0 == $_POST['formSent']) || isset($_GET['id_category'])) {
-    $where = 'WHERE session_category_id != '.$categoryId.' OR session_category_id IS NULL';
-    $sql = 'SELECT id, title  FROM '.$tbl_session.' WHERE session_category_id = '.$categoryId.' ORDER BY title';
-    $result = Database::query($sql);
+$hasCategory = (isset($_POST['CategorySessionId']) && 0 == $_POST['formSent']) || isset($_GET['id_category']);
+if ($hasCategory) {
     $rows_category_session = array_values(array_filter(
-        Database::store_result($result),
+        SessionManager::getSessionsOfCategory((int) $categoryId),
         static fn (array $row): bool => SessionManager::canManageSessionId((int) $row['id'])
     ));
 }
@@ -162,16 +147,11 @@ if (empty($rows_session_category)) {
     exit;
 }
 
-if (api_get_multiple_access_url()) {
-    $table_access_url_rel_session = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-    $access_url_id = api_get_current_access_url_id();
-    $sql = "SELECT s.id, s.title  FROM $tbl_session s INNER JOIN $table_access_url_rel_session u ON s.id = u.session_id $where AND u.access_url_id = $access_url_id ORDER BY title";
-} else {
-    $sql = "SELECT id, title  FROM $tbl_session $where ORDER BY title";
-}
-$result = Database::query($sql);
 $rows_session = array_values(array_filter(
-    Database::store_result($result),
+    SessionManager::getSessionsOutsideCategory(
+        $hasCategory ? (int) $categoryId : null,
+        api_get_multiple_access_url() ? (int) api_get_current_access_url_id() : null
+    ),
     static fn (array $row): bool => SessionManager::canManageSessionId((int) $row['id'])
 ));
 ?>

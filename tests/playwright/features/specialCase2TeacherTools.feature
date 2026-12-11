@@ -30,46 +30,22 @@
 # Learner"/id 67) — that file tears its own fixtures down, so nothing here
 # can depend on them still existing.
 #
-# Confirmed live/via source before writing (public/main/survey/*.php is all
-# still live legacy code, unchanged from the Behat era):
-# - Two distinct create links exist on survey_list.php, one per survey kind
-#   — "Create survey" (icon mdi-form-dropdown) and "Create surveyDoodle"
-#   (icon mdi-calendar-multiselect). The Behat source used
-#   "i.mdi-calendar-multiselect" for BOTH its regular-survey AND its Doodle
-#   section — already wrong for the regular one even at the time it was
-#   written; this port uses the correct icon for each.
-# - "survey_title" (create_new_survey.php) — Behat's own "survey_survey_title"
-#   for the same field was already stale/wrong. It's also a TinyMCE
-#   html_editor field, not a plain text input (confirmed live: the plain "I
-#   fill in ..." step resolved a real element — the TinyMCE-hidden backing
-#   `<textarea aria-hidden="true">` — but could never actually fill it,
-#   since that element is never visible/editable itself), so it needs the
-#   existing "I fill in tinymce field ... with ..." step instead. A separate,
-#   REQUIRED "survey_code" plain text field also exists on this page and
-#   isn't in the Behat source at all (an omission there, not a drift since —
-#   confirmed via the form's own addRule('survey_code', ..., 'required')).
-# - start_date/end_date render as a flatpickr `DateTimePicker` with
-#   `altInput: true`, which turns the ORIGINAL `name="start_date"` input into
-#   `type="hidden"` and shows a separate, non-typable display input instead —
-#   the exact same shape specialCase1Sessions.feature's session date fields
-#   already have a step for ("I set hidden field ... to ..."), reused here
-#   rather than inventing a flatpickr-specific step.
-# - create_meeting.php's time_1/time_2/time_3 fields are a DateRangePicker
-#   (same underlying widget as toolAgenda.feature's own "date_range" field —
-#   a real, directly-fillable VISIBLE text input, "YYYY-MM-DD HH:mm /
-#   YYYY-MM-DD HH:mm" — not the hidden-field kind above), so these use the
-#   plain existing "I fill in ... with ..." step, same convention as that
-#   file.
-# - Both create_new_survey.php and create_meeting.php share the exact same
-#   submit button label, "Create survey" (FormValidator::addButtonCreate()).
-# - survey.php (the page shown right after creating a survey) links straight
-#   to survey_invite.php via an ICON-ONLY `<a>` (title/aria-label "Publish",
-#   StateIcon::MAIL_NOTIFICATION -> mdi-email-alert — the exact same icon
-#   class the Behat source already used for this), no visible text at all —
-#   confirmed live "I follow 'Publish'" hung for the full test timeout since
-#   there's nothing for a text-based locator to match. Clicked by icon class
-#   instead, one fewer page than going back through survey_list.php's own
-#   row icons.
+# Surveys: the legacy survey pages (create_new_survey.php, create_meeting.php,
+# survey_invite.php, ...) were deleted; the two survey scenarios below drive the
+# Vue Surveys tool instead (/resources/survey/<node>/...), which is the only
+# survey UI. Confirmed live before writing:
+# - The Surveys tool toolbar has icon-only links titled "Create survey" and
+#   "Create meeting poll" (the Doodle-style survey); a row's "Publish" icon
+#   opens the invitation form (recipients, mail subject/text, "Send mail").
+# - The availability dates of both create forms are prefilled by the page
+#   (today + some days; the meeting poll also proposes three date slots), so
+#   no date has to be typed: the old hard-coded 2026-06 dates would now be in
+#   the past anyway.
+# - The survey code of a regular survey is a required plain field and must be
+#   unique, hence the "unique value prefixed" step; the meeting poll derives
+#   its code from the title, which therefore has to be unique too.
+# - Publishing confirms with the platform's green toast, like the rest of the
+#   Surveys tool (see toolSurveyNotifications.feature).
 @common @long-scenario @specialcases @specialcase2
 Feature: Special case 2 — teacher tools
   In order to validate the client's remaining SpecialCase2 workflow
@@ -107,25 +83,28 @@ Feature: Special case 2 — teacher tools
     # fails loudly if the row isn't found, so it doubles as this check.
     And I resolve the numeric id of the just-created course from the admin course list
 
-    When I am on "/main/survey/create_new_survey.php?cid=COURSE_ID&action=add" with the numeric id of course "CURRENT"
+    Given I am on the modern homepage of course "CURRENT"
     And I wait for the page to be loaded
+    And I follow the course tool "Surveys"
+    And I wait for the page content to settle
+    And I click the "[title='Create survey']" element
+    And I wait up to 60 seconds for the element "#survey_code" to appear
     And I fill in "survey_code" with a unique value prefixed "TESTSURVEY"
     And I fill in tinymce field "survey_title" with "Test survey"
-    And I set hidden field "start_date" to "2026-06-02 08:00"
-    And I set hidden field "end_date" to "2026-06-30 23:59"
-    And I press "Create survey"
-    And I wait for the page to be loaded
-    Then I should not see an error
-    And I should see "Test survey"
+    # The breadcrumb and the page heading also read "Create survey".
+    And I click the "button:has-text('Create survey')" element
+    Then I wait up to 60 seconds for the element "h1:has-text('Survey questions')" to appear
 
-    When I click the "i.mdi-email-alert" element
+    When I am on the modern homepage of course "CURRENT"
     And I wait for the page to be loaded
-    Then I should not see an error
-    And I fill in "mail_title" with "Test survey invitation"
-    And I fill in tinymce field "mail_text" with "Please take the survey."
+    And I follow the course tool "Surveys"
+    And I wait for the page content to settle
+    And I click the "[title='Publish']" icon in the row for "Test survey"
+    And I wait up to 60 seconds for the element "input[name='survey_mail_subject']" to appear
+    And I fill in "survey_mail_subject" with "Test survey invitation"
+    And I fill in "survey_mail_text" with "Please take the survey."
     And I press "Publish survey"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    Then I wait up to 60 seconds for the element ".p-toast-message-success" to appear
 
     # ---- TEARDOWN — self-contained: delete the throwaway course this
     # scenario created (the survey inside it goes with it). Still logged in
@@ -145,11 +124,8 @@ Feature: Special case 2 — teacher tools
     And I wait very long for the page to be loaded
     And I resolve the numeric id of the just-created course from the admin course list
 
-    # survey_invite.php's own recipient widget (CourseManager::
-    # addUserGroupMultiSelect()) only lists users actually SUBSCRIBED to the
-    # current course — confirmed live: on this brand-new course it offered
-    # only a course-level group ("Équipe Parkur"), not parkur01 as an
-    # individual, since nobody had been subscribed yet. course_user_
+    # The survey invitation form only lists users actually SUBSCRIBED to the
+    # current course, so the learner is subscribed first. course_user_
     # registration.feature's own subscribe_user.php?keyword=...&type=5 URL is
     # stale — confirmed live it now redirects to the modern Vue "Enroll users
     # to course" page, which ignores those query params entirely (empty
@@ -179,71 +155,52 @@ Feature: Special case 2 — teacher tools
     And I wait for the page to be loaded
     Then I should see "subscribed to the course"
 
-    # create_meeting.php ("Create meeting poll" — the Doodle-style survey):
-    # survey_title here is a plain text field (unlike create_new_survey.php's
-    # tinymce one, confirmed via source), and there's no separate survey_code
-    # field at all — the controller derives one FROM survey_title itself
-    # (SurveyManager::generateSurveyCode($values['survey_title'])), so the
-    # title itself needs to be the unique value this time.
-    When I am on "/main/survey/create_meeting.php?cid=COURSE_ID&action=add" with the numeric id of course "CURRENT"
+    # The Surveys tool's "Create meeting poll" form: a title and the dates,
+    # which the page proposes itself (three slots), so only the title is typed.
+    # It is unique because the survey code is derived from it.
+    When I am on the modern homepage of course "CURRENT"
     And I wait for the page to be loaded
+    And I follow the course tool "Surveys"
+    And I wait for the page content to settle
+    And I click the "[title='Create meeting poll']" element
+    And I wait up to 60 seconds for the element "input[name='survey_title']" to appear
     And I fill in "survey_title" with a unique value prefixed "Test Doodle "
-    And I set hidden field "start_date" to "2026-06-01 08:00"
-    And I set hidden field "end_date" to "2026-06-14 23:59"
-    # time_1/time_2/time_3 — same DateRangePicker widget as toolAgenda.feature's
-    # "date_range" field (the value format itself, "YYYY-MM-DD HH:mm / ...",
-    # matches exactly), but NOT fillable the same way: DateTimeRangePicker's
-    # own toHtml() (confirmed live via the actual failure, not just source
-    # reading) renders a wrapping `<div id="time_1">` around the real
-    # `<input name="time_1">` and gives that DIV the SAME id as the input —
-    # so a plain "#time_1" resolves the always-first, non-fillable div, not
-    # the input. "I set hidden field ... to ..." already selects by
-    # `[name=...]` instead of id and sets the value directly, sidestepping
-    # the clash entirely — reused here even though this particular field
-    # isn't actually hidden, since it does exactly what's needed.
-    And I set hidden field "time_1" to "2026-06-08 09:00 / 2026-06-08 10:00"
-    And I set hidden field "time_2" to "2026-06-09 09:00 / 2026-06-09 10:00"
-    And I set hidden field "time_3" to "2026-06-11 09:00 / 2026-06-11 10:00"
-    And I press "Create survey"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    And I click the "button:has-text('Create survey')" element
+    Then I wait up to 60 seconds for the element ".p-toast-message-success" to appear
 
-    When I click the "i.mdi-email-alert" element
+    When I am on the modern homepage of course "CURRENT"
     And I wait for the page to be loaded
-    Then I should not see an error
-    And I select "Test Learner" from the multiselect "users"
-    # "Send mail" — an actual checkbox on this form (addCheckBox('send_mail',
-    # ...)), unchecked by default. Skipping it (as the Behat source did)
-    # silently sends nothing at all — confirmed live: submitting without it
-    # leaves parkur01's inbox completely untouched, no error either. See this
-    # new step's own comment in common.steps.ts for why it isn't a plain
-    # click/check.
-    And I check the survey's "Send mail" option
-    And I fill in "mail_title" with "Invitation Test Doodle"
-    And I fill in tinymce field "mail_text" with "Vous etes invite a repondre a ce sondage."
+    And I follow the course tool "Surveys"
+    And I wait for the page content to settle
+    And I click the "[title='Publish']" icon in the row for "Test Doodle"
+    And I wait up to 60 seconds for the element "input[name='survey_mail_subject']" to appear
+    And I select the survey recipient "Test Learner"
+    And I check "send_mail"
+    And I fill in "survey_mail_subject" with "Invitation Test Doodle"
+    And I fill in "survey_mail_text" with "Vous etes invite a repondre a ce sondage."
     And I press "Publish survey"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    Then I wait up to 60 seconds for the element ".p-toast-message-success" to appear
 
-    # Not pushed further to "parkur01 receives and answers the invitation"
-    # (the Behat source's own intent, and this port's original goal) — a
-    # real, reportable product gap surfaced instead: confirmed live, with the
-    # "Send mail" checkbox explicitly verified checked at submission time and
-    # the invitation itself confirmed recorded server-side (reloading this
-    # same page afterward showed survey.php's own "X have answered / Y were
-    # invited" counter at 1), parkur01's inbox never receives anything —
-    # confirmed via this file's own new inbox-search step, not just a missed
-    # assertion. Likely SurveyUtil::sendInvitationMail() /
-    # MessageManager::send_message() failing silently for this survey type,
-    # but pinning down why needs server-side (PHP/Apache) log access this
-    # session doesn't have. Flagged to the maintainer rather than guessed at
-    # further; the "should not see an error" above is the same depth the
-    # regular-survey scenario above already validates to.
+    # The invitation mail reaches parkur01's inbox (the legacy invitation page recorded the
+    # invitation but never delivered the mail, which this scenario used to flag).
+    When I am logged as "parkur01" with password "Parkur01Test!"
+    And I am on "/resources/messages"
+    And I search the inbox for "Invitation Test Doodle"
+    Then I wait up to 30 seconds for the element "tr:has-text('Invitation Test Doodle')" to appear
 
     # ---- TEARDOWN — self-contained: delete the throwaway course this
     # scenario created (parkur01's own subscription to it, and the meeting-
-    # poll survey inside it, go with it). Still logged in as admin.
-    Then I delete the just-created course
+    # poll survey inside it, go with it). Back to admin, the invited learner was logged in.
+    Given I am a platform administrator
+    # Signing in as parkur01 with the terms on recorded her acceptance of the legal agreement. Put it back to
+    # "not accepted", which is what specialCase2TutorWorkflow starts from when its tutor sends the agreement.
+    And I resolve the user id for "parkur01"
+    When I am on "/main/my_space/myStudents.php?student=USER_ID&course=" with the resolved user id
+    And I wait for the page to be loaded
+    And I click the "form[action$='/delete'] button" element
+    And I wait for the page to be loaded
+    Then I should not see an error
+    And I delete the just-created course
 
   Scenario: Admin posts a message to the social network wall
     # SocialWallPostForm.vue: "content-editor" (the Behat source's own

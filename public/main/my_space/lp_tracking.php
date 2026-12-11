@@ -55,7 +55,7 @@ if ('user_course' === $origin) {
         'name' => $courseInfo['name'],
     ];
     $interbreadcrumb[] = [
-        'url' => "../user/user.php?cid=$courseId",
+        'url' => CourseManager::getCourseUsersUrl((int) $courseId),
         'name' => get_lang('Users'),
     ];
 } elseif ('tracking_course' === $origin) {

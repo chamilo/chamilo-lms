@@ -12,6 +12,9 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ConditionOptionsAdapter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\ORM\QueryBuilder;
 
 class ExtraField extends Model
@@ -1014,22 +1017,17 @@ class ExtraField extends Model
             $order_field_options_by = func_get_arg(1);
         }
 
-        $options = Database::parse_conditions(['where' => $options]);
-
-        if (empty($options)) {
-            $options .= ' WHERE item_type = '.$this->itemType;
-        } else {
-            $options .= ' AND item_type = '.$this->itemType;
-        }
-
-        $sql = "SELECT * FROM $this->table
-                $options
-                ORDER BY field_order ASC
-        ";
-
-        // TODO(db-neutral): the caller's conditions are SQL fragments built by Database::parse_conditions()
-        $result = Database::query($sql);
-        $extraFields = Database::store_result($result, 'ASSOC');
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from($this->table)
+            ->where('item_type = :itemType')
+            ->setParameter('itemType', (int) $this->itemType)
+            ->orderBy('field_order', 'ASC')
+        ;
+        // The caller's conditions use the "where" format of the legacy parser: they are translated, with bound
+        // values, and anything outside the columns of the table is rejected.
+        (new ConditionOptionsAdapter())->apply($qb, ['where' => $options], $this->columns, 'ef_cond');
+        $extraFields = $qb->executeQuery()->fetchAllAssociative();
 
         if (!empty($extraFields)) {
             $option = new ExtraFieldOption($this->type);
@@ -2828,6 +2826,95 @@ class ExtraField extends Model
 
     public function processExtraFieldSearch($values, $form, $alias, $condition = 'OR')
     {
+        [$filter, $fields, $defaults] = $this->collectSearchRules($values, $form);
+
+        $result = $this->getExtraFieldRules($filter, 'extra_', $condition);
+        $conditionArray = $result['condition_array'];
+
+        $whereCondition = '';
+        $extraCondition = '';
+        if (!empty($conditionArray)) {
+            $extraCondition = ' ( ';
+            $extraCondition .= implode(' AND ', $conditionArray);
+            $extraCondition .= ' ) ';
+        }
+        $whereCondition .= $extraCondition;
+        $conditions = $this->parseConditions(
+            [
+                'where' => $whereCondition,
+                'extra' => $result['extra_fields'],
+            ],
+            $alias
+        );
+
+        return ['condition' => $conditions, 'fields' => $fields, 'defaults' => $defaults];
+    }
+
+    /**
+     * Same search as processExtraFieldSearch() but as ExtraFieldFilter objects (to apply with ExtraFieldFilterApplier)
+     * instead of SQL fragments. The rules are the ones the legacy code built from the same form values: a field of
+     * the user that is visible and filterable, a value that is not empty; one text or select field with several
+     * values matches any of them as a substring, a tag field matches any of the tags, the first select of a double
+     * select never filtered (as before), and the fields are ANDed.
+     *
+     * @return array{filters: list<ExtraFieldFilter>, fields: array, defaults: array}
+     */
+    public function processExtraFieldSearchFilters($values, $form): array
+    {
+        [$filter, $fields, $defaults, $infoByVariable] = $this->collectSearchRules($values, $form);
+
+        $filters = [];
+        foreach ($filter->rules ?? [] as $rule) {
+            $info = $infoByVariable[str_replace('extra_', '', $rule->field)] ?? null;
+            if (null === $info) {
+                continue;
+            }
+            $fieldId = (int) $info['id'];
+            $data = $rule->data;
+
+            switch ((int) $info['value_type']) {
+                case self::FIELD_TYPE_DOUBLE_SELECT:
+                    // Only a value without "#" ever produced a condition (LIKE '')
+                    if (is_string($data) && false === strpos($data, '#')) {
+                        $filters[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, 'eq', ['']);
+                    }
+
+                    break;
+                case self::FIELD_TYPE_TAG:
+                    // A tag value that is not a list never filtered
+                    if (is_array($data)) {
+                        $tags = array_values(array_map('strval', array_filter($data, 'is_scalar')));
+                        if ([] !== $tags) {
+                            $filters[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, 'in', $tags);
+                        }
+                    }
+
+                    break;
+                default:
+                    $list = array_values(array_map('strval', array_filter((array) $data, 'is_scalar')));
+                    if ([] === $list) {
+                        break;
+                    }
+                    $filters[] = new ExtraFieldFilter(
+                        $fieldId,
+                        self::FIELD_TYPE_SELECT === (int) $info['value_type'] ? ExtraFieldFilter::OPTION : ExtraFieldFilter::VALUE,
+                        'in',
+                        $list
+                    );
+
+                    break;
+            }
+        }
+
+        return ['filters' => $filters, 'fields' => $fields, 'defaults' => $defaults];
+    }
+
+    /**
+     * Reads the search form values: the rules (stdClass with groupOp and rules), the non empty "extra_" values, the
+     * defaults to show again in the form, and the visible filterable fields of the type by variable.
+     */
+    private function collectSearchRules($values, $form): array
+    {
         // Parse params.
         $fields = [];
         foreach ($values as $key => $value) {
@@ -2843,6 +2930,7 @@ class ExtraField extends Model
 
         $extraFieldsAll = $this->get_all(['visible_to_self = ? AND filter = ?' => [1, 1]], 'option_order');
         $extraFieldsType = array_column($extraFieldsAll, 'value_type', 'variable');
+        $infoByVariable = array_column($extraFieldsAll, null, 'variable');
         $extraFields = array_column($extraFieldsAll, 'variable');
         $filter = new stdClass();
         $defaults = [];
@@ -2884,26 +2972,7 @@ class ExtraField extends Model
             }
         }
 
-        $result = $this->getExtraFieldRules($filter, 'extra_', $condition);
-        $conditionArray = $result['condition_array'];
-
-        $whereCondition = '';
-        $extraCondition = '';
-        if (!empty($conditionArray)) {
-            $extraCondition = ' ( ';
-            $extraCondition .= implode(' AND ', $conditionArray);
-            $extraCondition .= ' ) ';
-        }
-        $whereCondition .= $extraCondition;
-        $conditions = $this->parseConditions(
-            [
-                'where' => $whereCondition,
-                'extra' => $result['extra_fields'],
-            ],
-            $alias
-        );
-
-        return ['condition' => $conditions, 'fields' => $fields, 'defaults' => $defaults];
+        return [$filter, $fields, $defaults, $infoByVariable];
     }
 
     /**
@@ -3045,10 +3114,10 @@ class ExtraField extends Model
         if ('cn' === $oper || 'nc' === $oper || 'in' === $oper || 'ni' === $oper) {
             if (is_array($val)) {
                 $escaped = array_map(static fn ($item) => Database::escape_string(trim($item)), $val);
-                $result = '"%'.implode(';', $escaped).'%"';
+                $result = "'%".implode(';', $escaped)."%'";
                 foreach ($val as $item) {
                     $item = Database::escape_string(trim($item));
-                    $result .= ' '.$conditionBetweenOptions.' '.$col.' LIKE "%'.$item.'%"';
+                    $result .= ' '.$conditionBetweenOptions.' '.$col." LIKE '%".$item."%'";
                 }
                 $val = $result;
 
@@ -3182,7 +3251,7 @@ class ExtraField extends Model
                                 foreach ($extra_info['data'] as $data) {
                                     $data = Database::escape_string($data);
                                     $key = $counter.$newCounter;
-                                    $whereTag[] = ' tag'.$key.'.tag LIKE "%'.$data.'%" ';
+                                    $whereTag[] = ' tag'.$key.".tag LIKE '%".$data."%' ";
                                     $inject_joins .= "
                                         INNER JOIN $this->table_field_rel_tag tag_rel$key
                                         ON (
@@ -3439,7 +3508,7 @@ class ExtraField extends Model
             return [];
         }
 
-        return Container::getEntityManager()->createQueryBuilder()
+        $qb = Container::getEntityManager()->createQueryBuilder()
             ->select(
                 't.id AS id',
                 'IDENTITY(t.field) AS field_id',
@@ -3469,9 +3538,13 @@ class ExtraField extends Model
             ->setParameter('values', array_values($cleanOptions))
             ->orderBy('o.optionOrder')
             ->addOrderBy('t.tag')
-            ->getQuery()
-            ->getArrayResult()
         ;
+        if (!Container::getEntityManager()->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+            // SELECT DISTINCT only sorts on selected columns (PostgreSQL).
+            $qb->addSelect('o.optionOrder AS option_order');
+        }
+
+        return $qb->getQuery()->getArrayResult();
     }
 
     public static function getExtraFieldTypesWithFiles(): array

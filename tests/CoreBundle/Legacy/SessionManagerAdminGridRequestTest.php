@@ -8,8 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\GridFilter;
-use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -62,13 +62,15 @@ class SessionManagerAdminGridRequestTest extends AbstractApiTest
         $this->savedRequest = $_REQUEST;
         $_REQUEST = [];
 
-        if (!self::$loaded) {
+        if (!self::$loaded && !\function_exists('getSessionGridOptions')) {
             $source = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/model.ajax.php');
             $start = strpos($source, "/**\n * The options of the sessions admin grid");
-            $end = strpos($source, '// If there is no search request sent by jqgrid');
+            // Stop before the user report options: CourseUserListExtraFieldsTest extracts that block itself, and a
+            // function declared by both would be a fatal error when the whole suite runs in one process.
+            $end = strpos($source, "/**\n * The options of the user report lists");
             $this->assertNotFalse($start);
             $this->assertNotFalse($end);
-            eval('use Chamilo\CoreBundle\Helpers\GridFilter; use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter; '.substr($source, $start, $end - $start));
+            eval('use Chamilo\CoreBundle\Helpers\GridFilter; use Chamilo\CoreBundle\Helpers\ExtraFieldFilter; '.substr($source, $start, $end - $start));
             self::$loaded = true;
         }
     }
@@ -178,11 +180,11 @@ class SessionManagerAdminGridRequestTest extends AbstractApiTest
         ]));
 
         $this->assertEquals([
-            new SessionExtraFieldFilter($text, SessionExtraFieldFilter::VALUE, 'cn', ['red']),
-            new SessionExtraFieldFilter($select, SessionExtraFieldFilter::OPTION, 'eq', ['o1']),
-            new SessionExtraFieldFilter($tag, SessionExtraFieldFilter::TAG, 'cn', ['js']),
-            new SessionExtraFieldFilter($double, SessionExtraFieldFilter::ANY),
-            new SessionExtraFieldFilter($text, SessionExtraFieldFilter::VALUE, 'cn', ['a', ' b']),
+            new ExtraFieldFilter($text, ExtraFieldFilter::VALUE, 'cn', ['red']),
+            new ExtraFieldFilter($select, ExtraFieldFilter::OPTION, 'eq', ['o1']),
+            new ExtraFieldFilter($tag, ExtraFieldFilter::TAG, 'cn', ['js']),
+            new ExtraFieldFilter($double, ExtraFieldFilter::ANY),
+            new ExtraFieldFilter($text, ExtraFieldFilter::VALUE, 'cn', ['a', ' b']),
         ], $options['extra_filters'], 'The first select of a double select, an unknown field and the -1 placeholder give no filter; the second select only asks for a value.');
         $this->assertSame([], $options['filters']);
     }

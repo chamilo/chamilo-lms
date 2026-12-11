@@ -555,40 +555,10 @@ switch ($action) {
         } else {
             Session::write('refresh', 1);
 
-            if (isset($_REQUEST['id'])) {
-                // The item must belong to this learning path (the id comes from the request).
-                if (!learnpath::lpItemBelongsToLp((int) $_REQUEST['id'], $lpId)) {
-                    api_not_allowed(true);
-                }
-                $requireToken();
-                $lp_item_obj = new learnpathItem((int) $_REQUEST['id']);
-
-                $url = api_get_self().
-                    '?action=add_audio&lp_id='.$oLP->lp_id.'&id='.$lp_item_obj->get_id().'&'.api_get_cidreq();
-
-                // Remove audio
-                if (isset($_GET['delete_file']) && 1 == $_GET['delete_file']) {
-                    $lp_item_obj->removeAudio();
-                    Display::addFlash(Display::return_message(get_lang('File deleted')));
-                    api_location($url);
-                }
-
-                // Upload audio.
-                if (isset($_FILES['file']) && !empty($_FILES['file'])) {
-                    // Updating the lp.modified_on
-                    $oLP->set_modified_on();
-                    $lp_item_obj->addAudio();
-                    Display::addFlash(Display::return_message(get_lang('File upload succeeded!')));
-                    api_location($url);
-                }
-
-                // Add audio file from documents.
-                if (isset($_REQUEST['document_id']) && !empty($_REQUEST['document_id'])) {
-                    $oLP->set_modified_on();
-                    $lp_item_obj->add_audio_from_documents($_REQUEST['document_id']);
-                    Display::addFlash(Display::return_message(get_lang('Updated')));
-                    api_location($url);
-                }
+            // The audio of an item is managed by the builder (uploading, picking a document, removing it).
+            if (isset($_REQUEST['id']) && !learnpath::lpItemBelongsToLp((int) $_REQUEST['id'], $lpId)) {
+                // The item id comes from the request: it must belong to this learning path.
+                api_not_allowed(true);
             }
 
             $extra = ['panel' => 'audio'];

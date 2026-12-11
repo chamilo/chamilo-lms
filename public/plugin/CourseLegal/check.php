@@ -79,15 +79,7 @@ if (!$canAccess) {
     ]);
 }
 
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-$courseRow = Database::fetch_assoc(
-    Database::query(
-        "SELECT activate_legal FROM $courseTable WHERE id = $courseId"
-    )
-);
-
-$activateLegal = isset($courseRow['activate_legal']) ? (int) $courseRow['activate_legal'] : 0;
-if (1 !== $activateLegal) {
+if (!$plugin->isLegalActivated((int) $courseId)) {
     course_legal_json_response([
         'required' => false,
         'accepted' => true,

@@ -3,6 +3,7 @@
   "temp": [
     "admin/accessibilityFontResize.feature",
     "admin/systemTemplatePortal.feature",
+    "admin/userExport.feature",
     "agendaLegacyRedirects.feature",
     "aiCourseSkillsMapping.feature",
     "assignments/gh2924BatchSubmission.feature",
@@ -58,6 +59,7 @@
     "toolNotebook.feature",
     "toolPortfolio.feature",
     "toolReporting.feature",
+    "toolSurveyExportByClass.feature",
     "toolThematic.feature",
     "toolUsers.feature",
     "toolWiki.feature",

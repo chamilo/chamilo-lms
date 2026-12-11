@@ -98,10 +98,10 @@ class PortfolioRepository extends ResourceRepository
         if ($tags) {
             $queryBuilder
                 ->innerJoin(ExtraFieldRelTag::class, 'efrt', Join::ON, 'efrt.itemId = resource.id')
-                ->innerJoin(ExtraField::class, 'ef', Join::ON, 'ef.id = efrt.fieldId')
-                ->andWhere('ef.extraFieldType = :efType')
+                ->innerJoin(ExtraField::class, 'ef', Join::ON, 'efrt.field = ef')
+                ->andWhere('ef.itemType = :efType')
                 ->andWhere('ef.variable = :variable')
-                ->andWhere('efrt.tagId IN (:tags)')
+                ->andWhere('efrt.tag IN (:tags)')
             ;
 
             $queryBuilder->setParameter('efType', ExtraField::PORTFOLIO_TYPE);

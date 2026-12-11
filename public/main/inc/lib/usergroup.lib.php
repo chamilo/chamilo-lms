@@ -446,49 +446,6 @@ class UserGroupModel extends Model
     }
 
     /**
-     * Displays the title + grid.
-     */
-    public function displayToolBarUserGroupUsers()
-    {
-        // action links
-        echo '<div class="actions">';
-        $courseInfo = api_get_course_info();
-        if (empty($courseInfo)) {
-            echo '<a href="../admin/usergroups.php">'.
-                Display::getMdiIcon(
-                    ActionIcon::BACK,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_MEDIUM,
-                    get_lang('Back to').' '.get_lang('Administration')
-                ).
-                '</a>';
-        } else {
-            echo Display::url(
-                Display::getMdiIcon(
-                    ActionIcon::BACK,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_MEDIUM,
-                    get_lang('Back to').' '.get_lang('Administration')
-                ),
-                api_get_path(WEB_CODE_PATH).'user/class.php?'.api_get_cidreq()
-            );
-        }
-
-        echo '</div>';
-        echo Display::grid_html('usergroups');
-    }
-
-    /**
-     * Get HTML grid.
-     */
-    public function display_teacher_view()
-    {
-        echo Display::grid_html('usergroups');
-    }
-
-    /**
      * Gets a list of course ids by user group.
      *
      * @param int  $id             user group id
@@ -828,7 +785,7 @@ class UserGroupModel extends Model
 
                 if (0 === $relation) {
                     $relationConditionArray[] =
-                        ' (relation_type = '.GROUP_USER_PERMISSION_READER.' OR relation_type = 2 OR relation_type IS NULL OR relation_type = \'\') ';
+                        ' (relation_type = '.GROUP_USER_PERMISSION_READER.' OR relation_type = 2 OR relation_type IS NULL) ';
                 } else {
                     $relationConditionArray[] = " relation_type = $relation ";
                 }
@@ -876,7 +833,7 @@ class UserGroupModel extends Model
             // Default reader role: include canonical (0) + legacy (2) + null / empty
             $conditions = [
                 'where' => [
-                    'usergroup_id = ? AND (relation_type = ? OR relation_type = 2 OR relation_type IS NULL OR relation_type = \'\') ' => [
+                    'usergroup_id = ? AND (relation_type = ? OR relation_type = 2 OR relation_type IS NULL) ' => [
                         $id,
                         GROUP_USER_PERMISSION_READER,
                     ],
@@ -935,7 +892,12 @@ class UserGroupModel extends Model
         }
 
         if (null !== $filterByType) {
-            $where['where'][' AND g.group_type = ?'] = (int) $filterByType;
+            if (0 === (int) $filterByType) {
+                // Database::select() writes a falsy value as '' and PostgreSQL has no integer = '': the 0 is written out.
+                $where['where'][' AND g.group_type = 0'] = [];
+            } else {
+                $where['where'][' AND g.group_type = ?'] = (int) $filterByType;
+            }
         }
 
         $results = Database::select(
@@ -1238,6 +1200,35 @@ class UserGroupModel extends Model
     }
 
     /**
+     * Tells whether a class is subscribed to the session when one is given, to the course otherwise
+     * (access check of the usergroup users listing opened from a course).
+     */
+    public function isSubscribedToCourseContext(int $usergroupId, int $courseId, int $sessionId): bool
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder();
+        if ($sessionId > 0) {
+            $qb->select('ugs.id')
+                ->from(UsergroupRelSession::class, 'ugs')
+                ->where('IDENTITY(ugs.usergroup) = :usergroupId')
+                ->andWhere('IDENTITY(ugs.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId)
+            ;
+        } else {
+            $qb->select('ugc.id')
+                ->from(UsergroupRelCourse::class, 'ugc')
+                ->where('IDENTITY(ugc.usergroup) = :usergroupId')
+                ->andWhere('IDENTITY(ugc.course) = :courseId')
+                ->setParameter('courseId', $courseId)
+            ;
+        }
+
+        return [] !== $qb->setParameter('usergroupId', $usergroupId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * Checks whether a user still belongs to another class subscribed to the same course.
      */
     private function userBelongsToAnotherUsergroupInCourse(int $userId, int $courseId, int $excludedUsergroupId): bool
@@ -1382,7 +1373,7 @@ class UserGroupModel extends Model
                         Database::delete(
                             $this->usergroup_rel_user_table,
                             [
-                                'usergroup_id = ? AND user_id = ? AND (relation_type = "0" OR relation_type = "2" OR relation_type IS NULL OR relation_type = "")' => [
+                                'usergroup_id = ? AND user_id = ? AND (relation_type IN (0, 2) OR relation_type IS NULL)' => [
                                     $usergroup_id,
                                     $user_id,
                                 ],
@@ -1406,7 +1397,7 @@ class UserGroupModel extends Model
                     Database::delete(
                         $this->usergroup_rel_user_table,
                         [
-                            'usergroup_id = ? AND user_id = ? AND (relation_type = "0" OR relation_type = "2" OR relation_type IS NULL OR relation_type = "")' => [
+                            'usergroup_id = ? AND user_id = ? AND (relation_type IN (0, 2) OR relation_type IS NULL)' => [
                                 $usergroup_id,
                                 $user_id,
                             ],
@@ -2556,11 +2547,8 @@ class UserGroupModel extends Model
 
                     // A reader has role 0 like "no relation": look for the row itself.
                     if (!$this->usergroupRelUserExists($group_id, $user_id)) {
-                        $sql = "INSERT INTO $table_url_rel_group
-		               			SET
-		               			    user_id = $user_id ,
-		               			    usergroup_id = $group_id ,
-		               			    relation_type = $relation_type ";
+                        $sql = "INSERT INTO $table_url_rel_group (user_id, usergroup_id, relation_type)
+		               			VALUES ($user_id, $group_id, $relation_type)";
 
                         // usergroup_rel_user is UNIQUE(usergroup_id, user_id): a concurrent request that
                         // inserted the same pair after the check above is a no-op, not an error.

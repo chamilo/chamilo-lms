@@ -162,9 +162,6 @@
 
             <file name="public/main/**/**"/>
 
-            <file name="public/main/lp/openoffice_presentation.class.php"/>
-            <file name="public/main/lp/openoffice_text.class.php"/>
-            <file name="public/main/lp/openoffice_text_document.class.php"/>
 
             <file name="src/CoreBundle/Component/VichUploader/AssetDirectoryNamer.php"/>
             <file name="src/CoreBundle/Controller/EditorController.php"/>
@@ -267,5 +264,27 @@
                 <file name="src/CoreBundle/Security/Authenticator/StrictJwtAuthenticator.php"/>
             </errorLevel>
         </MethodSignatureMismatch>
+        <!--
+            Two characterization tests exercise legacy Dashboard plugin blocks (BlockDaily, BlockCourse). Those classes extend
+            Block, declared in public/main/dashboard/block.class.php, which public/main/**/** in ignoreFiles keeps out of the
+            analysis, so Psalm reports the parent as missing. The tests load both files by hand (require_once).
+        -->
+        <MissingDependency>
+            <errorLevel type="suppress">
+                <file name="tests/CoreBundle/Plugin/DashboardBlockDailyTest.php"/>
+                <file name="tests/CoreBundle/Legacy/PluginQueriesW6Test.php"/>
+            </errorLevel>
+        </MissingDependency>
+        <!-- ReportingFilterTrait is written for the plugin classes that use it, which declare $plugin, $em and $logRepository. -->
+        <UndefinedThisPropertyFetch>
+            <errorLevel type="suppress">
+                <file name="public/plugin/ExerciseFocused/src/Traits/ReportingFilterTrait.php"/>
+            </errorLevel>
+        </UndefinedThisPropertyFetch>
+        <UndefinedMethod>
+            <errorLevel type="suppress">
+                <file name="public/plugin/ExerciseFocused/src/Traits/ReportingFilterTrait.php"/>
+            </errorLevel>
+        </UndefinedMethod>
     </issueHandlers>
 </psalm>

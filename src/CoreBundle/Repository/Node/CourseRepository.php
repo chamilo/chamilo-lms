@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
@@ -610,5 +611,57 @@ class CourseRepository extends ResourceRepository
         $query = $qb->getQuery();
 
         return $query->getResult();
+    }
+
+    /**
+     * Courses (not deleted) with the sessions they are used in, for the special documents export.
+     * With $sessionIds the result is limited to those sessions and to the courses they contain
+     * (what a session administrator manages); null means every course and every session.
+     *
+     * @param list<int>|null $sessionIds
+     *
+     * @return array<int, array{id: int, title: string, code: string, directory: string, sessions: array<int, string>}>
+     */
+    public function getCoursesWithSessionsForExport(?array $sessionIds = null): array
+    {
+        if (null !== $sessionIds && [] === $sessionIds) {
+            return [];
+        }
+
+        $qb = $this->getEntityManager()->createQueryBuilder()
+            ->select('c.id AS courseId', 'c.title AS courseTitle', 'c.code AS courseCode', 'c.directory AS courseDirectory')
+            ->addSelect('s.id AS sessionId', 's.title AS sessionTitle')
+            ->from(Course::class, 'c')
+            ->leftJoin(SessionRelCourse::class, 'src', Join::ON, 'src.course = c')
+            ->leftJoin('src.session', 's')
+            ->where('c.deletedAt IS NULL')
+            ->orderBy('c.title', 'ASC')
+            ->addOrderBy('c.id', 'ASC')
+            ->addOrderBy('s.title', 'ASC')
+        ;
+
+        if (null !== $sessionIds) {
+            $qb
+                ->andWhere('s.id IN (:sessionIds)')
+                ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER)
+            ;
+        }
+
+        $courses = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $courseId = (int) $row['courseId'];
+            $courses[$courseId] ??= [
+                'id' => $courseId,
+                'title' => (string) $row['courseTitle'],
+                'code' => (string) $row['courseCode'],
+                'directory' => (string) ($row['courseDirectory'] ?? ''),
+                'sessions' => [],
+            ];
+            if (null !== $row['sessionId']) {
+                $courses[$courseId]['sessions'][(int) $row['sessionId']] = (string) $row['sessionTitle'];
+            }
+        }
+
+        return $courses;
     }
 }

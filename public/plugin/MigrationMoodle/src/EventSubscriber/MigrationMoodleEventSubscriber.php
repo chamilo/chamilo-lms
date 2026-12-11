@@ -79,7 +79,7 @@ class MigrationMoodleEventSubscriber implements EventSubscriberInterface
             ->findOneBy(
                 [
                     'variable' => 'moodle_password',
-                    'extraFieldType' => ExtraField::USER_FIELD_TYPE,
+                    'itemType' => ExtraField::USER_FIELD_TYPE,
                 ]
             );
     }

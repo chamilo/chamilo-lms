@@ -4,6 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Loader;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
+use Chamilo\PluginBundle\MigrationMoodle\Traits\LearnPathTrait;
 
 /**
  * Class CourseModulesQuizLoader.
@@ -14,6 +15,8 @@ use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
  */
 class CourseModulesQuizLoader implements LoaderInterface
 {
+    use LearnPathTrait;
+
     /**
      * Load the data and return the ID inserted.
      *
@@ -21,14 +24,11 @@ class CourseModulesQuizLoader implements LoaderInterface
      */
     public function load(array $incomingData)
     {
-        $lp = new \learnpath(
-            $incomingData['c_code'],
-            $incomingData['lp_id'],
-            1
-        );
+        $lpId = (int) $incomingData['lp_id'];
+        $lp = $this->getLearnPath($lpId, api_get_course_info($incomingData['c_code']));
 
         return $lp->add_item(
-            0,
+            $this->getRootItem($lpId),
             0,
             'quiz',
             0,

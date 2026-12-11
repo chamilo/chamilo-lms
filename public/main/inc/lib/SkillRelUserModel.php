@@ -42,15 +42,16 @@ class SkillRelUserModel extends Model
     {
         $users = [];
         if (!empty($skill_list)) {
-            $skill_list = array_map('intval', $skill_list);
-            $skill_list = implode("', '", $skill_list);
-
-            $sql = "SELECT user_id FROM {$this->table}
-                    WHERE skill_id IN ('$skill_list')
-                    AND status = ".SkillRelUser::STATUS_ACQUIRED;
-
-            $result = Database::query($sql);
-            $users = Database::store_result($result, 'ASSOC');
+            $users = Container::getEntityManager()->createQueryBuilder()
+                ->select('IDENTITY(sru.user) AS user_id')
+                ->from(SkillRelUser::class, 'sru')
+                ->where('sru.skill IN (:skillIds)')
+                ->andWhere('sru.status = :status')
+                ->setParameter('skillIds', array_map('intval', $skill_list))
+                ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+                ->getQuery()
+                ->getArrayResult()
+            ;
         }
 
         return $users;
@@ -75,58 +76,28 @@ class SkillRelUserModel extends Model
         $courseId = (int) $courseId;
         $sessionId = (int) $sessionId;
 
-        $sql = "SELECT skill_id FROM {$this->table}
-                WHERE user_id = $userId
-                AND status = ".SkillRelUser::STATUS_ACQUIRED;
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(sru.skill) AS skill_id')
+            ->from(SkillRelUser::class, 'sru')
+            ->where('sru.user = :userId')
+            ->andWhere('sru.status = :status')
+            ->setParameter('userId', $userId)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+        ;
 
         if ($courseId > 0) {
-            $sql .= " AND course_id = $courseId";
+            $qb->andWhere('sru.course = :courseId')->setParameter('courseId', $courseId);
 
             if ($sessionId > 0) {
                 // Skill linked to a specific session
-                $sql .= " AND session_id = $sessionId";
+                $qb->andWhere('sru.session = :sessionId')->setParameter('sessionId', $sessionId);
             } else {
                 // Course-level skill, no session → match NULL
-                $sql .= ' AND session_id IS NULL';
+                $qb->andWhere('sru.session IS NULL');
             }
         }
 
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');
-    }
-
-    /**
-     * Get the relation data between user and skill.
-     *
-     * @param int $userId    The user id
-     * @param int $skillId   The skill id
-     * @param int $courseId  Optional. The course id
-     * @param int $sessionId Optional. The session id
-     *
-     * @return array The relation data. Otherwise return false
-     */
-    public function getByUserAndSkill($userId, $skillId, $courseId = 0, $sessionId = 0)
-    {
-        $sql = "SELECT * FROM {$this->table}
-                WHERE user_id = %d
-                AND skill_id = %d
-                AND status = ".SkillRelUser::STATUS_ACQUIRED.' ';
-
-        if ($courseId > 0) {
-            $sql .= 'AND course_id = %d '.api_get_session_condition($sessionId, true);
-        }
-
-        $sql = sprintf(
-            $sql,
-            $userId,
-            $skillId,
-            $courseId
-        );
-
-        $result = Database::query($sql);
-
-        return Database::fetch_assoc($result);
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**

@@ -34,6 +34,8 @@ if ('' === $plugin->getMoodledataPath()) {
     echo 'Warning: moodledata path is empty. File-related tasks may fail.'.PHP_EOL;
 }
 
+$plugin->prepareCliContext();
+
 foreach ($plugin->getCliTaskNames() as $i => $taskName) {
     $taskClass = api_underscore_to_camel_case($taskName).'Task';
     $taskClass = 'Chamilo\\PluginBundle\\MigrationMoodle\\Task\\'.$taskClass;

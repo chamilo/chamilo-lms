@@ -1,59 +1,79 @@
-# The legacy page (public/main/attendance/index.php) redirects to the Vue view
-# (assets/vue/router/attendance.js), so every scenario enters through the legacy
-# URL to keep that redirect covered too.
+# Rewritten for the Vue UI. Upstream commit aa3e5cc61ea redirects the legacy pages
+# (public/main/attendance/index.php) to /resources/attendance/<node>/, so the old
+# scenarios that drove the legacy forms (attendance_add / attendance_edit /
+# attendance_delete links, attendance_id query param) no longer apply. Every scenario now
+# enters through the legacy URL, which also pins that redirect.
 #
-# - The row actions are icon-only BaseButtons: they are targeted by their
-#   aria-label inside the attendance's own row, never by position.
-# - The edit form loads its data after mounting: the title must hold its loaded
-#   value before it is overwritten, or the load would replace the typed text.
-# - Delete is the tool's soft delete (c_attendance.active = 2), as in the legacy
-#   tool: the row leaves the list but stays in the table.
+# Coverage: create (then the first-date prompt), read (list + sheet page), edit, hide
+# (visibility toggle), delete, for each role allowed to manage attendances (admin, teacher);
+# a learner can read but gets no management UI nor API write access.
+# Each scenario creates its own uniquely titled attendance in the TEMP course (cid=3) and
+# removes it again; a "no attendance is left over" step first clears the leftovers of an
+# aborted run (all titles start with "Attendance test").
+#
+# Not covered here: adding calendar dates and taking the sheet (AttendanceCalendarList /
+# AttendanceSheetList); the legacy feature never exercised them either. Export/QR actions
+# are covered by attendanceReport5730.feature.
 Feature: Attendance tool
 
-  Background:
+  Scenario Outline: Manage attendances as <role>
     Given I am a platform administrator
+    And no attendance is left over from an earlier run
+    And I am a <role>
+    And I open the attendance list of the TEMP course
+    When I create the attendance "Attendance test <role> 1" with description "Description for attendance"
+    Then I am asked to add the first date of the attendance "Attendance test <role> 1"
+    When I go back to the attendance list
+    Then the attendance list shows "Attendance test <role> 1"
+    And the attendance "Attendance test <role> 1" has the description "Description for attendance"
+    When I open the attendance "Attendance test <role> 1"
+    And I go back to the attendance list
+    And I edit the attendance "Attendance test <role> 1" to "Attendance test <role> 1 edited" with description "Description edited"
+    Then the attendance list shows "Attendance test <role> 1 edited"
+    And the attendance "Attendance test <role> 1 edited" has the description "Description edited"
+    And the attendance list does not show "Attendance test <role> 1"
+    When I delete the attendance "Attendance test <role> 1 edited"
+    Then the attendance list does not show "Attendance test <role> 1 edited"
 
-  Scenario: Create an attendance
-    Given I am on "/main/attendance/index.php?cid=3"
-    And I wait up to 30 seconds for the element "button[name='add-attendance']" to appear
-    When I press "Add attendance"
-    And I wait up to 30 seconds for the element "#attendance_title" to appear
-    And I fill in the following:
-      | title | Attendance PW Alpha |
-    And I fill in tinymce field "attendance_description" with "Description for attendance PW"
-    And I press "Save"
-    And I wait for the URL to contain "/calendar/create"
-    Then I should see "Add attendance date"
-    And I should see "Attendance PW Alpha"
+    Examples:
+      | role                   |
+      | platform administrator |
+      | teacher                |
 
-  Scenario: Read an attendance
-    Given I am on "/main/attendance/index.php?cid=3"
-    And I wait up to 30 seconds for the element "button[name='add-attendance']" to appear
-    Then I should see "Attendance PW Alpha"
-    And the row for "Attendance PW Alpha" should contain "Description for attendance PW"
-    When I follow "Attendance PW Alpha"
-    And I wait for the URL to contain "/sheet-list"
-    Then I should see "Go to calendar"
+  Scenario: A hidden attendance is not offered to learners
+    Given I am a platform administrator
+    And no attendance is left over from an earlier run
+    And I open the attendance list of the TEMP course
+    When I create the attendance "Attendance test hidden 1" with description "Hidden one"
+    And I go back to the attendance list
+    Then the attendance list shows "Attendance test hidden 1"
+    Given I am a student
+    And I open the attendance list of the TEMP course
+    Then the attendance list shows "Attendance test hidden 1"
+    Given I am a platform administrator
+    And I open the attendance list of the TEMP course
+    When I hide the attendance "Attendance test hidden 1"
+    Given I am a student
+    And I open the attendance list of the TEMP course
+    Then the attendance list does not show "Attendance test hidden 1"
+    Given I am a platform administrator
+    And I open the attendance list of the TEMP course
+    When I delete the attendance "Attendance test hidden 1"
+    Then the attendance list does not show "Attendance test hidden 1"
 
-  Scenario: Edit an attendance
-    Given I am on "/main/attendance/index.php?cid=3"
-    And I wait up to 30 seconds for the element "button[name='add-attendance']" to appear
-    When I click the "button[aria-label='Edit']" icon in the row for "Attendance PW Alpha"
-    And I wait for the URL to contain "/edit/"
-    Then the field "title" should have value "Attendance PW Alpha"
-    When I fill in the following:
-      | title | Attendance PW Beta |
-    And I fill in tinymce field "attendance_description" with "Description edited PW"
-    And I press "Save"
-    And I wait up to 30 seconds for the element "button[name='add-attendance']" to appear
-    Then I should see "Attendance PW Beta"
-    And the row for "Attendance PW Beta" should contain "Description edited PW"
-    And I should not see "Attendance PW Alpha"
-
-  Scenario: Delete an attendance
-    Given I am on "/main/attendance/index.php?cid=3"
-    And I wait up to 30 seconds for the element "button[name='add-attendance']" to appear
-    When I click the "button[aria-label='Delete']" icon in the row for "Attendance PW Beta"
-    And I press "Yes"
-    Then I wait until I no longer see "Attendance PW Beta"
-    And I should not see "Attendance PW Beta"
+  Scenario: A learner reads attendances but cannot manage them
+    Given I am a platform administrator
+    And no attendance is left over from an earlier run
+    And I open the attendance list of the TEMP course
+    When I create the attendance "Attendance test learner view 1" with description "Learner view"
+    And I go back to the attendance list
+    Given I am a student
+    And I open the attendance list of the TEMP course
+    Then the attendance list shows "Attendance test learner view 1"
+    And attendance management actions are unavailable
+    And the write API refuses an attendance created by this user
+    When I open the attendance "Attendance test learner view 1"
+    Given I am a platform administrator
+    And I open the attendance list of the TEMP course
+    When I delete the attendance "Attendance test learner view 1"
+    Then the attendance list does not show "Attendance test learner view 1"

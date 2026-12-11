@@ -9,6 +9,9 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
+use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
+use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\TrackEAccess;
 use Chamilo\CoreBundle\Entity\TrackELastaccess;
@@ -1298,6 +1301,7 @@ class Statistics
                     ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
                     ->innerJoin(User::class, 'u', 'WITH', 'm.sender = u')
                     ->groupBy('m.sender')
+                    ->addGroupBy('u.id')
                     ->setParameter('receiverType', MessageRelUser::TYPE_SENDER)
                 ;
                 break;
@@ -1306,6 +1310,7 @@ class Statistics
                     ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
                     ->innerJoin(User::class, 'u', 'WITH', 'mru.receiver = u')
                     ->groupBy('mru.receiver')
+                    ->addGroupBy('u.id')
                     ->setParameter('receiverType', MessageRelUser::TYPE_TO)
                 ;
                 break;
@@ -1360,6 +1365,7 @@ class Statistics
             ->setParameter('softDeleted', USER_SOFT_DELETED)
             ->setParameter('rrhh', UserRelUser::USER_RELATION_TYPE_RRHH)
             ->groupBy('uf.user')
+            ->addGroupBy('u.id')
             ->orderBy('COUNT(uf.friend)', 'DESC')
         ;
         if ($accessUrlUtil->isMultiple()) {
@@ -2006,6 +2012,7 @@ class Statistics
             ->setParameter('startDate', $startDate)
             ->setParameter('endDate', $endDate)
             ->groupBy('u.creatorId')
+            ->addGroupBy('c.id')
             ->getQuery()
             ->getArrayResult()
         ;
@@ -2196,13 +2203,14 @@ class Statistics
     public static function getSubscriptionsByDay(string $startDate, string $endDate): array
     {
         $conn = Database::getManager()->getConnection();
+        $day = ReportSqlDialect::fromConnection($conn)->dateFormat('default_date', '%Y-%m-%d');
         $sql = "
-        SELECT DATE(default_date) AS date, COUNT(default_id) AS count
+        SELECT $day AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type = :eventType
         AND default_date BETWEEN :start AND :end
-        GROUP BY DATE(default_date)
-        ORDER BY DATE(default_date)
+        GROUP BY $day
+        ORDER BY $day
     ";
 
         return $conn->executeQuery($sql, [
@@ -2218,13 +2226,14 @@ class Statistics
     public static function getUnsubscriptionsByDay(string $startDate, string $endDate): array
     {
         $conn = Database::getManager()->getConnection();
+        $day = ReportSqlDialect::fromConnection($conn)->dateFormat('default_date', '%Y-%m-%d');
         $sql = "
-        SELECT DATE(default_date) AS date, COUNT(default_id) AS count
+        SELECT $day AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type IN (:eventType1, :eventType2)
         AND default_date BETWEEN :start AND :end
-        GROUP BY DATE(default_date)
-        ORDER BY DATE(default_date)
+        GROUP BY $day
+        ORDER BY $day
     ";
 
         return $conn->executeQuery($sql, [
@@ -2956,4 +2965,122 @@ class Statistics
         return $default;
     }
 
+    /**
+     * How many of the given items have the value in the extra field (one count per stored value row, as the
+     * statistics pie charts have always counted).
+     *
+     * @param int[]      $itemIds
+     * @param string|int $value   a string is compared as such, an int as a number (the "value = 1" of a flag)
+     */
+    public static function countExtraFieldValues(int $fieldId, array $itemIds, string|int $value): int
+    {
+        if ([] === $itemIds) {
+            return 0;
+        }
+
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(v.id)')
+            ->from(ExtraFieldValues::class, 'v')
+            ->where('v.fieldValue = :value')
+            ->andWhere('v.itemId IN (:itemIds)')
+            ->andWhere('IDENTITY(v.field) = :fieldId')
+            ->setParameter('value', $value)
+            ->setParameter('itemIds', array_map('intval', $itemIds))
+            ->setParameter('fieldId', $fieldId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * The values stored in the extra field for the given items.
+     *
+     * @param int[] $itemIds
+     *
+     * @return array<int, string|null>
+     */
+    public static function getExtraFieldValues(int $fieldId, array $itemIds): array
+    {
+        if ([] === $itemIds) {
+            return [];
+        }
+
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('v.fieldValue')
+            ->from(ExtraFieldValues::class, 'v')
+            ->where('v.itemId IN (:itemIds)')
+            ->andWhere('IDENTITY(v.field) = :fieldId')
+            ->orderBy('v.id')
+            ->setParameter('itemIds', array_map('intval', $itemIds))
+            ->setParameter('fieldId', $fieldId)
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
+
+    /**
+     * The sessions whose display start or end date falls between two days (both included, as dates at midnight),
+     * optionally of one status and of one access URL, ordered by id.
+     *
+     * @param int|null $accessUrlId null: no access URL restriction
+     *
+     * @return array<int, array{id: int, category_id: int|null, status: int}>
+     */
+    public static function getSessionsByDisplayDates(
+        string $startDate,
+        string $endDate,
+        int $statusId = 0,
+        ?int $accessUrlId = null
+    ): array {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 'IDENTITY(s.category) AS category_id', 's.status AS status')
+            ->from(SessionEntity::class, 's')
+            ->where('(s.displayStartDate BETWEEN :start AND :end OR s.displayEndDate BETWEEN :start AND :end)')
+            ->setParameter('start', $startDate)
+            ->setParameter('end', $endDate)
+            ->orderBy('s.id');
+        if ($statusId > 0) {
+            $qb->andWhere('s.status = :status')->setParameter('status', $statusId);
+        }
+        if (null !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' rel WHERE rel.session = s AND IDENTITY(rel.url) = :urlId)'
+            )->setParameter('urlId', $accessUrlId);
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'id' => (int) $row['id'],
+                'category_id' => null === $row['category_id'] ? null : (int) $row['category_id'],
+                'status' => (int) $row['status'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * How many distinct students were registered in the session between the two UTC dates (inclusive), counting
+     * only the users that belong to the access URL.
+     */
+    public static function countSessionStudentsRegisteredBetween(
+        int $sessionId,
+        int $accessUrlId,
+        string $start,
+        string $end
+    ): int {
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(DISTINCT IDENTITY(su.user))')
+            ->from(SessionRelUser::class, 'su')
+            ->innerJoin(AccessUrlRelUser::class, 'au', 'WITH', 'au.user = su.user')
+            ->where('IDENTITY(au.url) = :urlId')
+            ->andWhere('su.relationType = :relationType')
+            ->andWhere('su.registeredAt >= :start')
+            ->andWhere('su.registeredAt <= :end')
+            ->andWhere('IDENTITY(su.session) = :sessionId')
+            ->setParameter('urlId', $accessUrlId)
+            ->setParameter('relationType', SessionEntity::STUDENT)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

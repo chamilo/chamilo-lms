@@ -106,7 +106,7 @@ export default defineConfig({
   // default multi-worker pool, `fullyParallel: false` only serializes
   // scenarios WITHIN one file; DIFFERENT files still run concurrently across
   // workers, so course_user_registration's very first scenario could reach
-  // /main/user/subscribe_user.php?...&cid=3 before "TEMP" existed yet.
+  // the course "Users" subscribe page of course 3 before "TEMP" existed yet.
   // 13 more feature files also hardcode that cid/depend on "TEMP", so
   // this wasn't a one-off. First fix tried here was `workers: 1` (serialize
   // everything) — worked, but cost roughly 2x total CI wall-clock time.

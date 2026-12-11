@@ -8,6 +8,7 @@ use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\GradebookComment;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookLink;
+use Chamilo\CoreBundle\Entity\GradebookLinkevalLog;
 use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
@@ -166,6 +167,265 @@ class GradebookUtils
                 }
             }
         }
+    }
+
+    /**
+     * Dependencies of a gradebook category on other courses, as shown in the category edit form of
+     * admin/gradebook_list.php.
+     *
+     * @return array{depends: ?string, minimum_to_validate: ?string, gradebooks_to_validate_in_dependence: ?string}|false
+     */
+    public static function getCategoryDependencyData(int $categoryId): array|false
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'c.depends AS depends',
+                'c.minimumToValidate AS minimum_to_validate',
+                'c.gradeBooksToValidateInDependence AS gradebooks_to_validate_in_dependence'
+            )
+            ->from(GradebookCategory::class, 'c')
+            ->where('c.id = :id')
+            ->setParameter('id', $categoryId)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows[0] ?? false;
+    }
+
+    /**
+     * Evaluations of a gradebook category ordered by title, as listed by gradebook_edit_all.php.
+     *
+     * @return array<int, array{id: int, title: string, weight: float}>
+     */
+    public static function getEvaluationRowsOfCategory(int $categoryId): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('e.id AS id', 'e.title AS title', 'e.weight AS weight')
+            ->from(GradebookEvaluation::class, 'e')
+            ->where('IDENTITY(e.category) = :categoryId')
+            ->setParameter('categoryId', $categoryId)
+            ->orderBy('e.title', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * The links (id, type, weight) of a gradebook category, in creation order.
+     *
+     * @return array<int, array{id: int, type: int, weight: float}>
+     */
+    public static function getCategoryLinkRows(int $categoryId): array
+    {
+        return Database::getManager()->createQueryBuilder()
+            ->select('l.id AS id', 'l.type AS type', 'l.weight AS weight')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.category) = :categoryId')
+            ->orderBy('l.id')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Saves the weights posted by the "Weight in report" form of gradebook_edit_all.php: only the links and the
+     * evaluations of the given category are touched, whatever ids the request carries. The form is a hand-built one
+     * (legacy page, no route for CsrfProtectionListener): nothing is written unless the POST carries the session token.
+     *
+     * @param array $post The posted values: "link" and "evaluation", weights by id
+     *
+     * @return bool false when the token is missing or wrong (nothing was written)
+     */
+    public static function saveSubmittedWeights(int $categoryId, array $post): bool
+    {
+        if (!Security::check_token('post')) {
+            return false;
+        }
+
+        $postedLinks = isset($post['link']) && is_array($post['link']) ? $post['link'] : [];
+        $postedEvaluations = isset($post['evaluation']) && is_array($post['evaluation']) ? $post['evaluation'] : [];
+
+        $linkIds = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.id')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.category) = :categoryId')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        foreach ($linkIds as $linkId) {
+            $linkId = (int) $linkId;
+            if (isset($postedLinks[$linkId]) && is_scalar($postedLinks[$linkId])) {
+                self::updateLinkWeight($linkId, self::getLinkResourceName($linkId), trim((string) $postedLinks[$linkId]));
+            }
+        }
+
+        foreach (self::getEvaluationRowsOfCategory($categoryId) as $evaluation) {
+            $evaluationId = (int) $evaluation['id'];
+            if (isset($postedEvaluations[$evaluationId]) && is_scalar($postedEvaluations[$evaluationId])) {
+                self::updateEvaluationWeight($evaluationId, api_float_val(trim((string) $postedEvaluations[$evaluationId])));
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Sets the weight kept in an attendance sheet when its gradebook link is edited (gradebook_edit_link.php).
+     */
+    public static function setAttendanceWeight(int $attendanceId, float $weight): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CAttendance::class, 'a')
+            ->set('a.attendanceWeight', ':weight')
+            ->where('a.iid = :attendanceId')
+            ->setParameter('weight', $weight)
+            ->setParameter('attendanceId', $attendanceId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Sets the weight kept in a forum thread when its gradebook link is edited (gradebook_edit_link.php).
+     */
+    public static function setForumThreadWeight(int $threadId, float $weight): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadWeight', ':weight')
+            ->where('t.iid = :threadId')
+            ->setParameter('weight', $weight)
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Name of the resource (test, assignment, lesson, forum thread, attendance, survey) a gradebook link points to,
+     * as listed by gradebook_edit_all.php. Empty when the link does not exist.
+     */
+    public static function getLinkResourceName(int $linkId): string
+    {
+        $links = LinkFactory::load($linkId);
+        if (empty($links)) {
+            return '';
+        }
+
+        return (string) $links[0]->get_name();
+    }
+
+    /**
+     * Clears the qualification kept in a forum thread when its gradebook link is deleted (gradebook/index.php).
+     */
+    public static function resetForumThreadQualification(int $threadId): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadQualifyMax', 0)
+            ->set('t.threadWeight', 0)
+            ->set('t.threadTitleQualify', ':title')
+            ->where('t.iid = :threadId')
+            ->setParameter('title', '')
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Number of gradebook links of the course (all gradebooks) pointing to a forum thread resource node
+     * (gradebook/gradebook_add_link.php).
+     */
+    public static function countForumThreadLinks(int $resourceNodeId, int $courseId): int
+    {
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.resourceNode) = :nodeId')
+            ->andWhere('IDENTITY(l.course) = :courseId')
+            ->andWhere('l.type = 5')
+            ->setParameter('nodeId', $resourceNodeId)
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+    }
+
+    /**
+     * Stores in a forum thread the weight and the title it is graded with (gradebook/gradebook_add_link.php).
+     */
+    public static function setForumThreadQualification(int $threadId, float $weight, string $title): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadQualifyMax', ':weight')
+            ->set('t.threadWeight', ':weight')
+            ->set('t.threadTitleQualify', ':title')
+            ->where('t.iid = :threadId')
+            ->setParameter('weight', $weight)
+            ->setParameter('title', $title)
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Rows of the history of an evaluation or of a link: title, description, weight, visible, type, created_at,
+     * then the id of the user who changed it ($type 'evaluation') or his username ($type 'link').
+     * Rows without author are not listed.
+     *
+     * @return array<int, array<int, mixed>>
+     */
+    public static function getLinkEvalLogRows(int $linkEvalId, string $type): array
+    {
+        $type = 'link' === $type ? 'link' : 'evaluation';
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('le.title', 'le.description', 'le.weight', 'le.visible', 'le.type', 'le.createdAt')
+            ->addSelect('link' === $type ? 'us.username AS author' : 'us.id AS author')
+            ->from(GradebookLinkevalLog::class, 'le')
+            ->innerJoin('le.user', 'us')
+            ->where('le.idLinkevalLog = :id')
+            ->andWhere('le.type = :type')
+            ->setParameter('id', $linkEvalId)
+            ->setParameter('type', $type)
+            ->orderBy('le.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(
+            static fn (array $row): array => [
+                $row['title'],
+                $row['description'],
+                $row['weight'],
+                null === $row['visible'] ? null : (int) $row['visible'],
+                $row['type'],
+                $row['createdAt']->format('Y-m-d H:i:s'),
+                $row['author'],
+            ],
+            $rows
+        );
+    }
+
+    /**
+     * Clears the qualification kept in an attendance sheet when its gradebook link is deleted (gradebook/index.php).
+     */
+    public static function resetAttendanceQualification(int $attendanceId): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CAttendance::class, 'a')
+            ->set('a.attendanceWeight', 0)
+            ->set('a.attendanceQualifyTitle', ':title')
+            ->where('a.iid = :attendanceId')
+            ->setParameter('title', '')
+            ->setParameter('attendanceId', $attendanceId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

@@ -10,13 +10,20 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Survey\SurveyReporting;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
+use Chamilo\CoreBundle\Entity\UsergroupRelCourse;
+use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Service\Survey\SurveyPersonalityManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
 use Chamilo\CourseBundle\Entity\CSurveyExternalInvitation;
@@ -39,6 +46,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
 use TypeError;
 use ZipArchive;
 
@@ -56,6 +64,11 @@ final readonly class SurveyReportingProvider implements ProviderInterface
     private const string REPORT_QUESTION = 'question';
     private const string REPORT_USER = 'user';
     private const string REPORT_COMPLETE = 'complete';
+
+    /**
+     * Upper bound of surveys in one "export by class" workbook (one block of columns per respondent).
+     */
+    public const int MAX_CLASS_REPORT_SURVEYS = 50;
 
     public function __construct(
         private CidReqHelper $cidReqHelper,
@@ -135,6 +148,49 @@ final readonly class SurveyReportingProvider implements ProviderInterface
         $response->deleteFileAfterSend(true);
 
         return $response;
+    }
+
+    /**
+     * Peer-evaluation workbook of several surveys: one worksheet per class of the course.
+     *
+     * @param array<int, CSurvey> $surveys
+     */
+    public function exportClassPeerReportXlsx(array $surveys, Course $course, ?Session $session): BinaryFileResponse
+    {
+        foreach ($surveys as $survey) {
+            $this->assertCanViewReporting($survey);
+        }
+
+        $spreadsheet = $this->buildClassPeerSpreadsheet($surveys, $course, $session);
+        $file = $this->writeSpreadsheetToTemporaryFile($spreadsheet);
+
+        $response = new BinaryFileResponse($file);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'Report.xlsx');
+        $response->deleteFileAfterSend(true);
+
+        return $response;
+    }
+
+    /**
+     * Every id must be a survey of the current course context: an unknown id and an id of another course
+     * are answered identically so that the response never tells which ids exist elsewhere.
+     *
+     * @param array<int, int> $surveyIds
+     *
+     * @return array<int, CSurvey>
+     */
+    public function getSurveysFromCurrentContext(array $surveyIds, Course $course, ?Session $session): array
+    {
+        $surveys = [];
+        foreach ($surveyIds as $surveyId) {
+            try {
+                $surveys[] = $this->getSurveyFromCurrentContext($surveyId, $course, $session);
+            } catch (NotFoundHttpException) {
+                throw new AccessDeniedHttpException('The requested survey does not belong to the current course context.');
+            }
+        }
+
+        return $surveys;
     }
 
     public function exportPackageZip(CSurvey $survey, Course $course, ?Session $session, Request $request): BinaryFileResponse
@@ -1039,6 +1095,309 @@ final readonly class SurveyReportingProvider implements ProviderInterface
         $spreadsheet->setActiveSheetIndex(0);
 
         return $spreadsheet;
+    }
+
+    /**
+     * @param array<int, CSurvey> $surveys
+     */
+    private function buildClassPeerSpreadsheet(array $surveys, Course $course, ?Session $session): Spreadsheet
+    {
+        $spreadsheet = new Spreadsheet();
+        $classes = $this->getCoursePeerClasses($course, $session);
+        if ([] === $classes) {
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('No classes');
+            $this->fillWorksheet($sheet, [['No classes or user groups were found for this course.']]);
+
+            return $spreadsheet;
+        }
+
+        $surveyData = [];
+        foreach ($surveys as $survey) {
+            $data = $this->collectClassPeerSurveyData($survey, $course, $session);
+            if (null !== $data) {
+                $surveyData[] = $data;
+            }
+        }
+
+        foreach ($classes as $index => $class) {
+            $sheet = 0 === $index ? $spreadsheet->getActiveSheet() : $spreadsheet->createSheet();
+            $sheet->setTitle($this->buildWorksheetTitle($class['title']));
+
+            // Columns A and B hold the member's names, the answers start at column C (index 2).
+            $matrix = [0 => [], 1 => []];
+            $merges = [];
+            $column = 2;
+            foreach ($surveyData as $data) {
+                foreach ($data['respondents'] as $respondent) {
+                    $firstColumn = $column;
+                    foreach ($data['templates'] as $template) {
+                        $templateText = $template->getSurveyQuestion();
+                        $matrix[1][$column] = trim(strip_tags($templateText));
+
+                        foreach ($class['members'] as $memberIndex => $member) {
+                            $matrix[$memberIndex + 2][$column] = $this->findPeerAnswer(
+                                $data,
+                                $templateText,
+                                $respondent['id'],
+                                $member,
+                                $class['title'],
+                            );
+                        }
+                        $column++;
+                    }
+
+                    $matrix[0][$firstColumn] = $data['groupTitle'].' - '.$respondent['label'];
+                    if ($column - 1 > $firstColumn) {
+                        $merges[] = Coordinate::stringFromColumnIndex($firstColumn + 1).'1:'.Coordinate::stringFromColumnIndex($column).'1';
+                    }
+                }
+            }
+
+            foreach ($class['members'] as $memberIndex => $member) {
+                $matrix[$memberIndex + 2][0] = (string) $member->getLastname();
+                $matrix[$memberIndex + 2][1] = (string) $member->getFirstname();
+            }
+
+            $this->fillWorksheet($sheet, $this->padMatrix($matrix));
+            foreach ($merges as $merge) {
+                $sheet->mergeCells($merge);
+            }
+        }
+
+        $spreadsheet->setActiveSheetIndex(0);
+
+        return $spreadsheet;
+    }
+
+    /**
+     * Fill the holes of a sparse matrix so that every row is a plain list.
+     *
+     * @param array<int, array<int, string>> $matrix
+     *
+     * @return array<int, array<int, string>>
+     */
+    private function padMatrix(array $matrix): array
+    {
+        $width = 0;
+        foreach ($matrix as $row) {
+            $width = max($width, [] === $row ? 0 : max(array_keys($row)) + 1);
+        }
+
+        $padded = [];
+        foreach ($matrix as $row) {
+            $paddedRow = [];
+            for ($column = 0; $column < $width; $column++) {
+                $paddedRow[$column] = $row[$column] ?? '';
+            }
+            $padded[] = $paddedRow;
+        }
+
+        return $padded;
+    }
+
+    /**
+     * @return array{
+     *     groupTitle: string,
+     *     templates: array<int, CSurveyQuestion>,
+     *     concrete: array<string, CSurveyQuestion>,
+     *     options: array<int, array<int, CSurveyQuestionOption>>,
+     *     answers: array<array-key, array<int, array<int, CSurveyAnswer>>>,
+     *     respondents: array<int, array{id: int, label: string}>
+     * }|null
+     */
+    private function collectClassPeerSurveyData(CSurvey $survey, Course $course, ?Session $session): ?array
+    {
+        if (3 === $survey->getSurveyType()) {
+            return null;
+        }
+
+        $templates = [];
+        $concrete = [];
+        foreach ($this->getReportableQuestions($survey) as $question) {
+            $text = $question->getSurveyQuestion();
+            if (str_contains($text, '{{student_full_name}}')) {
+                $templates[] = $question;
+
+                continue;
+            }
+
+            if (!str_contains($text, '{{')) {
+                $concrete[$this->cleanText($text)] ??= $question;
+            }
+        }
+
+        if ([] === $templates || [] === $concrete) {
+            return null;
+        }
+
+        /** @var array<array-key, array<int, list<CSurveyAnswer>>> $answersByUserQuestion */
+        $answersByUserQuestion = [];
+        foreach ($this->getAnswers($survey, $session) as $answer) {
+            $answersByUserQuestion[(string) $answer->getUser()][(int) $answer->getQuestion()->getIid()][] = $answer;
+        }
+
+        $isAnonymous = $this->isAnonymous($survey);
+        $respondents = [];
+        $seen = [];
+        foreach ($this->getInvitations($survey, $course, $session) as $invitation) {
+            $user = $invitation->getUser();
+            $userId = null !== $user ? (int) $user->getId() : 0;
+            if ($userId <= 0 || isset($seen[$userId]) || !isset($answersByUserQuestion[(string) $userId])) {
+                continue;
+            }
+            $seen[$userId] = true;
+            $respondents[] = [
+                'id' => $userId,
+                'label' => $isAnonymous ? 'Anonymous '.(\count($respondents) + 1) : $user->getFullName(),
+            ];
+        }
+
+        if ([] === $respondents) {
+            return null;
+        }
+
+        $groupTitle = $this->getSurveyGroupTitle($survey);
+
+        return [
+            'groupTitle' => '' !== $groupTitle ? $groupTitle : $this->cleanText($survey->getTitle()),
+            'templates' => $templates,
+            'concrete' => $concrete,
+            'options' => $this->getOptionsByQuestion($survey),
+            'answers' => $answersByUserQuestion,
+            'respondents' => $respondents,
+        ];
+    }
+
+    /**
+     * The answer given by a respondent to the question generated for a class member from a template question.
+     *
+     * @param array{
+     *     concrete: array<string, CSurveyQuestion>,
+     *     options: array<int, array<int, CSurveyQuestionOption>>,
+     *     answers: array<array-key, array<int, array<int, CSurveyAnswer>>>,
+     *     ...
+     * } $data
+     */
+    private function findPeerAnswer(array $data, string $templateText, int $respondentId, User $member, string $className): string
+    {
+        $names = array_unique([
+            $member->getFullName(),
+            trim(trim((string) $member->getFirstname()).' '.trim((string) $member->getLastname())),
+        ]);
+
+        foreach ($names as $name) {
+            $key = $this->cleanText(strtr($templateText, [
+                '{{student_full_name}}' => $name,
+                '{{class_name}}' => $className,
+            ]));
+            $question = $data['concrete'][$key] ?? null;
+            if (null === $question) {
+                continue;
+            }
+
+            $questionId = (int) $question->getIid();
+
+            return $this->formatAnswerText(
+                $question,
+                $data['options'][$questionId] ?? [],
+                $data['answers'][(string) $respondentId][$questionId] ?? [],
+            );
+        }
+
+        return '';
+    }
+
+    /**
+     * Title of the course group a survey is linked to through its "group_id" extra field ('' when none).
+     */
+    private function getSurveyGroupTitle(CSurvey $survey): string
+    {
+        try {
+            $value = $this->entityManager->getConnection()->fetchOne(
+                'SELECT efv.field_value
+                   FROM extra_field_values efv
+             INNER JOIN extra_field ef ON ef.id = efv.field_id
+                  WHERE ef.variable = :variable
+                    AND ef.item_type = :itemType
+                    AND efv.item_id = :itemId
+               ORDER BY efv.id DESC
+                  LIMIT 1',
+                [
+                    'variable' => 'group_id',
+                    'itemType' => ExtraField::SURVEY_FIELD_TYPE,
+                    'itemId' => (int) $survey->getIid(),
+                ],
+            );
+        } catch (Throwable) {
+            return '';
+        }
+
+        $groupId = false === $value ? 0 : (int) $value;
+        if ($groupId <= 0) {
+            return '';
+        }
+
+        $group = $this->entityManager->find(CGroup::class, $groupId);
+
+        return $group instanceof CGroup ? $this->cleanText($group->getTitle()) : '';
+    }
+
+    /**
+     * Classes (user groups) of the course with their members that are subscribed to the course
+     * (or to it inside the current session). Soft-deleted users are left out.
+     *
+     * @return array<int, array{title: string, members: array<int, User>}>
+     */
+    private function getCoursePeerClasses(Course $course, ?Session $session): array
+    {
+        $usergroups = $this->entityManager->createQueryBuilder()
+            ->select('ug')
+            ->from(Usergroup::class, 'ug')
+            ->innerJoin(UsergroupRelCourse::class, 'urc', 'ON', 'urc.usergroup = ug')
+            ->andWhere('IDENTITY(urc.course) = :courseId')
+            ->orderBy('ug.title', 'ASC')
+            ->addOrderBy('ug.id', 'ASC')
+            ->setParameter('courseId', (int) $course->getId())
+            ->getQuery()
+            ->getResult()
+        ;
+
+        $classes = [];
+        foreach ($usergroups as $usergroup) {
+            $queryBuilder = $this->entityManager->createQueryBuilder()
+                ->select('u')
+                ->from(User::class, 'u')
+                ->innerJoin(UsergroupRelUser::class, 'rel', 'ON', 'rel.user = u')
+                ->andWhere('IDENTITY(rel.usergroup) = :usergroupId')
+                ->andWhere('u.active <> :softDeleted')
+                ->orderBy('u.lastname', 'ASC')
+                ->addOrderBy('u.firstname', 'ASC')
+                ->addOrderBy('u.id', 'ASC')
+                ->setParameter('usergroupId', (int) $usergroup->getId())
+                ->setParameter('softDeleted', User::SOFT_DELETED)
+                ->setParameter('courseId', (int) $course->getId())
+            ;
+
+            $subscribed = 'EXISTS (SELECT cru.id FROM '.CourseRelUser::class.' cru WHERE cru.user = u AND IDENTITY(cru.course) = :courseId)';
+            if (null !== $session) {
+                $subscribed = '('.$subscribed.' OR EXISTS (SELECT srcu.id FROM '.SessionRelCourseRelUser::class.' srcu WHERE srcu.user = u AND IDENTITY(srcu.course) = :courseId AND IDENTITY(srcu.session) = :sessionId))';
+                $queryBuilder->setParameter('sessionId', (int) $session->getId());
+            }
+            $queryBuilder->andWhere($subscribed);
+
+            $members = [];
+            foreach ($queryBuilder->getQuery()->getResult() as $member) {
+                $members[(int) $member->getId()] ??= $member;
+            }
+
+            $classes[] = [
+                'title' => $usergroup->getTitle(),
+                'members' => array_values($members),
+            ];
+        }
+
+        return $classes;
     }
 
     /**

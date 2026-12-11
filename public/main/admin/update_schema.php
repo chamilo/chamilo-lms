@@ -23,6 +23,7 @@ $sqlList = $schemaDiff->toSaveSql($connection->getDatabasePlatform());
 $content = '';
 if (!empty($sqlList)) {
     $form = new FormValidator('update');
+    $form->protect();
     $form->addHtml(
         Display::return_message('If you click in update database. The SQL queries below will be executed in the database. Consider creating a DB dump before doing this.')
     );
@@ -32,7 +33,7 @@ if (!empty($sqlList)) {
     if ($form->validate()) {
         error_log('---- Sync DB with schema ---');
         foreach ($sqlList as $sql) {
-            Database::query($sql);
+            $connection->executeStatement($sql);
             error_log($sql);
         }
         error_log('---- End sync ---');

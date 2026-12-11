@@ -7,7 +7,7 @@ use Chamilo\PluginBundle\LtiProvider\Entity\PlatformKey;
 use Chamilo\PluginBundle\LtiProvider\Entity\Result;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 
 /**
  * Description of LtiProvider.
@@ -506,8 +506,8 @@ class LtiProviderPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->createSchema(
+        PluginSchemaHelper::create(
+            $em,
             [
                 $em->getClassMetadata(Platform::class),
                 $em->getClassMetadata(PlatformKey::class),
@@ -555,8 +555,8 @@ class LtiProviderPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema(
+        PluginSchemaHelper::drop(
+            $em,
             [
                 $em->getClassMetadata(Platform::class),
                 $em->getClassMetadata(PlatformKey::class),

@@ -4,6 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Loader;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
+use Chamilo\PluginBundle\MigrationMoodle\Traits\LearnPathTrait;
 
 /**
  * Class LpDocumentsLoader.
@@ -14,6 +15,8 @@ use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
  */
 class LessonPagesLoader implements LoaderInterface
 {
+    use LearnPathTrait;
+
     /**
      * Load the data and return the ID inserted.
      *
@@ -21,13 +24,10 @@ class LessonPagesLoader implements LoaderInterface
      */
     public function load(array $incomingData)
     {
-        $lp = new \learnpath(
-            $incomingData['c_code'],
-            $incomingData['lp_id'],
-            1
-        );
+        $lpId = (int) $incomingData['lp_id'];
+        $lp = $this->getLearnPath($lpId, api_get_course_info($incomingData['c_code']));
         $itemId = $lp->add_item(
-            $incomingData['parent'],
+            $this->getParentItem($lpId, $incomingData['parent']),
             $incomingData['previous'],
             $incomingData['item_type'],
             0,

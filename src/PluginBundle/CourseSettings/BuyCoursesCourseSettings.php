@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\State\CourseSettings\AbstractCourseSettingsPlugin;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPaidCourseProviderInterface;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 
@@ -64,11 +66,11 @@ final class BuyCoursesCourseSettings extends AbstractCourseSettingsPlugin implem
                AND sc.status = 'active'
                AND sc.deleted_at IS NULL
                AND ss.status = 1
-               AND (ss.date_start IS NULL OR ss.date_start <= UTC_TIMESTAMP())
+               AND (ss.date_start IS NULL OR ss.date_start <= :now)
                AND ss.date_end IS NOT NULL
-               AND ss.date_end >= UTC_TIMESTAMP()
+               AND ss.date_end >= :now
              LIMIT 1",
-            ['courseId' => $courseId],
+            ['courseId' => $courseId, 'now' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s')],
             ['courseId' => Types::INTEGER],
         );
     }

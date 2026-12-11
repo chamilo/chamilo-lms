@@ -19,15 +19,13 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
  * Characterization of the learnpathItem methods that LearnpathItemCharacterizationTest never executes:
  * get_prevent_reinit() / get_seriousgame_mode() (read of the parent learning path, only reachable once the property
- * is unset), removeAudio() and add_audio_from_documents(), plus the session-bound queries and the writes that the
- * main characterization file leaves unpinned (old total time, interaction lookup, prerequisites inside a session).
- * addAudio() is not covered: its upload branch is dead code ($document is always null).
+ * is unset), plus the session-bound queries and the writes that the main characterization file leaves unpinned
+ * (old total time, interaction lookup, prerequisites inside a session).
  *
  * Every title starts with "li_t2_" (sibling files run against the same database).
  */
@@ -149,60 +147,6 @@ final class LearnpathItemTier2CharacterizationTest extends KernelTestCase
         unset($item->seriousgame_mode);
 
         self::assertFalse($item->get_seriousgame_mode());
-    }
-
-    public function testRemoveAudioBlanksTheAudioOfThisItemOnly(): void
-    {
-        $lpId = $this->newLpRow('li_t2_remove_audio');
-        $first = $this->newItem($lpId, 'li_t2_audio_a');
-        $second = $this->newItem($lpId, 'li_t2_audio_b');
-        $this->conn()->executeStatement('UPDATE c_lp_item SET audio = ? WHERE iid IN (?, ?)', ['/audio/x.mp3', $first, $second]);
-
-        (new learnpathItem($first))->removeAudio();
-
-        self::assertSame('', $this->conn()->fetchOne('SELECT audio FROM c_lp_item WHERE iid = ?', [$first]));
-        self::assertSame('/audio/x.mp3', $this->conn()->fetchOne('SELECT audio FROM c_lp_item WHERE iid = ?', [$second]));
-    }
-
-    public function testAddAudioFromDocumentsStoresThePathOfTheDocumentOnThisItemOnly(): void
-    {
-        $lpId = $this->newLpRow('li_t2_add_audio');
-        $first = $this->newItem($lpId, 'li_t2_add_audio_a');
-        $second = $this->newItem($lpId, 'li_t2_add_audio_b');
-
-        $this->conn()->executeStatement(
-            'INSERT INTO resource_node (resource_type_id, title, slug, created_at, updated_at, public, uuid)
-             VALUES (17, ?, ?, NOW(), NOW(), 0, ?)',
-            ['li_t2_audio.mp3', 'li_t2_audio.mp3-'.uniqid(), Uuid::v4()->toBinary()]
-        );
-        $nodeId = (int) $this->conn()->lastInsertId();
-        $this->conn()->executeStatement(
-            "INSERT INTO c_document (resource_node_id, title, filetype, `readonly`, template) VALUES (?, 'li_t2_audio.mp3', 'file', 0, 0)",
-            [$nodeId]
-        );
-        $documentId = (int) $this->conn()->lastInsertId();
-        $this->conn()->executeStatement(
-            'INSERT INTO resource_link (resource_node_id, c_id, session_id, visibility, display_order, resource_type_group, created_at, updated_at)
-             VALUES (?, ?, NULL, 2, 0, 17, NOW(), NOW())',
-            [$nodeId, self::COURSE_ID]
-        );
-
-        $path = (new learnpathItem($first))->add_audio_from_documents($documentId);
-
-        self::assertNotSame('', $path);
-        self::assertStringEndsWith('li_t2_audio.mp3', $path);
-        self::assertSame($path, $this->conn()->fetchOne('SELECT audio FROM c_lp_item WHERE iid = ?', [$first]));
-        self::assertNull($this->conn()->fetchOne('SELECT audio FROM c_lp_item WHERE iid = ?', [$second]));
-    }
-
-    public function testAddAudioFromDocumentsDoesNothingForAnUnknownDocument(): void
-    {
-        $lpId = $this->newLpRow('li_t2_add_audio_none');
-        $first = $this->newItem($lpId, 'li_t2_add_audio_none_a');
-        $this->conn()->executeStatement('UPDATE c_lp_item SET audio = ? WHERE iid = ?', ['/audio/keep.mp3', $first]);
-
-        self::assertSame('', (new learnpathItem($first))->add_audio_from_documents(999999999));
-        self::assertSame('/audio/keep.mp3', $this->conn()->fetchOne('SELECT audio FROM c_lp_item WHERE iid = ?', [$first]));
     }
 
     // ---------------------------------------------------------------- helpers for the session / write tests

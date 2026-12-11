@@ -68,7 +68,6 @@ function save_data($users_courses)
 {
     global $usersPerCourseLimitPairs;
 
-    $course_user_table = Database::get_main_table(TABLE_MAIN_COURSE_USER);
     $csv_data = [];
     $inserted_in_course = [];
     $courseListCache = [];
@@ -100,14 +99,7 @@ function save_data($users_courses)
 
         $user_id = $userInfo['user_id'];
 
-        $sql = "SELECT * FROM $course_user_table cu
-                WHERE cu.user_id = $user_id AND cu.relation_type <> ".COURSE_RELATION_TYPE_RRHH.' ';
-        $res = Database::query($sql);
-        $db_subscriptions = [];
-
-        while ($obj = Database::fetch_object($res)) {
-            $db_subscriptions[$obj->c_id] = $obj->status;
-        }
+        $db_subscriptions = CourseManager::getUserCourseStatuses((int) $user_id);
 
         $to_subscribe = array_diff(array_keys($csv_subscriptions), array_keys($db_subscriptions));
         $to_unsubscribe = array_diff(array_keys($db_subscriptions), array_keys($csv_subscriptions));

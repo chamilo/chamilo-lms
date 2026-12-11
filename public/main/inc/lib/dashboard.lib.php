@@ -120,141 +120,24 @@ class DashboardManager
      */
     public static function display_dashboard_plugin_checkboxes($plugin_path)
     {
-        $tbl_block = Database::get_main_table(TABLE_MAIN_BLOCK);
-
-        $sql = "SELECT * FROM $tbl_block
-                WHERE path = '".Database::escape_string($plugin_path)."' AND active = 1";
-        $rs = Database::query($sql);
+        $activeBlocks = (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(b.id)')
+            ->from(Block::class, 'b')
+            ->where('b.path = :path')
+            ->andWhere('b.active = true')
+            ->setParameter('path', (string) $plugin_path)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
         $checked = '';
-        if (Database::num_rows($rs) > 0) {
+        if ($activeBlocks > 0) {
             $checked = "checked";
         }
 
         echo "<td align=\"center\">";
         echo '<input type="checkbox" name="'.$plugin_path.'" value="true" '.$checked.'/>';
         echo "</td>";
-    }
-
-    /**
-     * This function allows easy activating and inactivating
-     * of plugins and save them inside db.
-     *
-     * @param array $plugin_paths Dashboard plugin paths
-     *                            return int affected rows
-     */
-    public static function store_dashboard_plugins($plugin_paths)
-    {
-        $tbl_block = Database::get_main_table(TABLE_MAIN_BLOCK);
-        $affected_rows = 0;
-
-        // get all plugins path inside plugin directory
-        $dashboard_pluginpath = api_get_path(SYS_PLUGIN_PATH).'Dashboard/';
-        $possiblePlugins = self::getPossibleDashboardPluginsPath();
-
-        if (count($possiblePlugins) > 0) {
-            $selected_plugins = array_intersect(array_keys($plugin_paths), $possiblePlugins);
-            $not_selected_plugins = array_diff($possiblePlugins, array_keys($plugin_paths));
-
-            // get blocks id from not selected path
-            $not_selected_blocks_id = [];
-            foreach ($not_selected_plugins as $plugin) {
-                $block_data = self::get_enabled_dashboard_blocks($plugin);
-                if (!empty($block_data[$plugin])) {
-                    $not_selected_blocks_id[] = $block_data[$plugin]['id'];
-                }
-            }
-
-            /* clean not selected plugins for extra user data and block data */
-            // clean from extra user data
-            $field_variable = 'dashboard';
-            $extra_user_data = UserManager::get_extra_user_data_by_field_variable($field_variable);
-            if (!empty($extra_user_data) && count($extra_user_data) > 0) {
-                foreach ($extra_user_data as $key => $user_data) {
-                    $user_id = $key;
-                    $user_block_data = self::get_user_block_data($user_id);
-                    $user_block_id = array_keys($user_block_data);
-
-                    // clean disabled block data
-                    foreach ($user_block_id as $block_id) {
-                        if (in_array($block_id, $not_selected_blocks_id)) {
-                            unset($user_block_data[$block_id]);
-                        }
-                    }
-
-                    // get columns and blocks id for updating extra user data
-                    $columns = [];
-                    $user_blocks_id = [];
-                    foreach ($user_block_data as $data) {
-                        $user_blocks_id[$data['block_id']] = true;
-                        $columns[$data['block_id']] = $data['column'];
-                    }
-
-                    // update extra user blocks data
-                    self::store_user_blocks($user_id, $user_blocks_id, $columns);
-                }
-            }
-            // clean from block data
-            if (!empty($not_selected_blocks_id)) {
-                $sql_check = "SELECT id FROM $tbl_block
-                              WHERE id IN(".implode(',', $not_selected_blocks_id).")";
-                $rs_check = Database::query($sql_check);
-                if (Database::num_rows($rs_check) > 0) {
-                    $del = "DELETE FROM $tbl_block WHERE id IN(".implode(',', $not_selected_blocks_id).")";
-                    Database::query($del);
-                }
-            }
-
-            // store selected plugins
-            if (!empty($selected_plugins) && count($selected_plugins) > 0) {
-                foreach ($selected_plugins as $testplugin) {
-                    $selected_path = Database::escape_string($testplugin);
-
-                    // check if the path already stored inside block table for updating or adding it
-                    $sql = "SELECT path FROM $tbl_block WHERE path = '$selected_path'";
-                    $rs = Database::query($sql);
-                    if (Database::num_rows($rs) > 0) {
-                        // update
-                        $upd = "UPDATE $tbl_block SET active = 1 WHERE path = '$selected_path'";
-                        $result = Database::query($upd);
-                        $affected_rows = Database::affected_rows($result);
-                    } else {
-                        // insert
-                        $plugin_info_file = $dashboard_pluginpath.$testplugin."/$testplugin.info";
-                        $plugin_info = [];
-                        if (file_exists($plugin_info_file)) {
-                            $plugin_info = api_parse_info_file($plugin_info_file);
-                        }
-
-                        // change keys to lower case
-                        $plugin_info = array_change_key_case($plugin_info);
-
-                        // setting variables
-                        $plugin_name = $testplugin;
-                        $plugin_description = '';
-                        $plugin_controller = '';
-                        $plugin_path = $testplugin;
-
-                        if (isset($plugin_info['name'])) {
-                            $plugin_name = Database::escape_string($plugin_info['name']);
-                        }
-                        if (isset($plugin_info['description'])) {
-                            $plugin_description = Database::escape_string($plugin_info['description']);
-                        }
-                        if (isset($plugin_info['controller'])) {
-                            $plugin_controller = Database::escape_string($plugin_info['controller']);
-                        }
-
-                        $ins = "INSERT INTO $tbl_block(title, description, path, controller, active)
-                               VALUES ('$plugin_name', '$plugin_description', '$plugin_path', '$plugin_controller', 1)";
-                        $result = Database::query($ins);
-                        $affected_rows = Database::affected_rows($result);
-                    }
-                }
-            }
-        }
-
-        return $affected_rows;
     }
 
     /**
@@ -286,37 +169,55 @@ class DashboardManager
      */
     public static function get_block_data_without_plugin()
     {
-        $tbl_block = Database::get_main_table(TABLE_MAIN_BLOCK);
+        $em = Container::getEntityManager();
         $possiblePlugins = self::getPossibleDashboardPluginsPath();
 
         // We check if plugin exists inside directory for updating active field
-        $sql = "SELECT * FROM $tbl_block";
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs) > 0) {
-            while ($row = Database::fetch_array($rs)) {
-                if (!in_array($row['path'], $possiblePlugins)) {
-                    $active = 0;
-                } else {
-                    $active = 1;
-                }
-                // update active
-                $upd = "UPDATE $tbl_block SET active = '$active'
-                        WHERE path = '".$row['path']."'";
-                Database::query($upd);
-            }
+        $paths = $em->createQueryBuilder()
+            ->select('b.path AS path')
+            ->from(Block::class, 'b')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        foreach ($paths as $row) {
+            // update active
+            $em->createQueryBuilder()
+                ->update(Block::class, 'b')
+                ->set('b.active', ':active')
+                ->where('b.path = :path')
+                ->setParameter('active', in_array($row['path'], $possiblePlugins))
+                ->setParameter('path', $row['path'])
+                ->getQuery()
+                ->execute()
+            ;
         }
 
         // get disabled block data
         $block_data = [];
-        $sql = "SELECT * FROM $tbl_block WHERE active = 0";
-        $rs_block = Database::query($sql);
-        if (Database::num_rows($rs_block) > 0) {
-            while ($row_block = Database::fetch_array($rs_block)) {
-                if (!isset($row_block['name'])) {
-                    $row_block['name'] = $row_block['title'];
-                }
-                $block_data[] = $row_block;
+        $rows = $em->createQueryBuilder()
+            ->select(
+                'b.id AS id',
+                'IDENTITY(b.user) AS user_id',
+                'b.title AS title',
+                'b.description AS description',
+                'b.path AS path',
+                'b.controller AS controller',
+                'b.active AS active'
+            )
+            ->from(Block::class, 'b')
+            ->where('b.active = false')
+            ->orderBy('b.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        foreach ($rows as $row_block) {
+            // The raw rows came back with the numeric keys as well, and the tinyint as an integer.
+            $row_block['active'] = (int) $row_block['active'];
+            $row_block = array_merge($row_block, array_values($row_block));
+            if (!isset($row_block['name'])) {
+                $row_block['name'] = $row_block['title'];
             }
+            $block_data[] = $row_block;
         }
 
         return $block_data;

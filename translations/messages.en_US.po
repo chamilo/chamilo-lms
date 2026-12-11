@@ -6401,6 +6401,9 @@ msgstr "Special create full backup"
 msgid "Special let me select items"
 msgstr "Special let me select items"
 
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Allow coaches to edit inside course sessions"
 
@@ -38383,6 +38386,9 @@ msgstr "Select a question type to create a question."
 msgid "Click to preview"
 msgstr "Click to preview"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Thresholds need to be set for the question validation to work."
+
 msgid "Hide preview"
 msgstr "Hide preview"
 
@@ -44955,3 +44961,30 @@ msgstr "I agree to publish the achievement metadata and issue a credential conta
 
 msgid "Issuance requested. Refresh this page when processing is complete."
 msgstr "Issuance requested. Refresh this page when processing is complete."
+
+msgid "Database system"
+msgstr "Database system"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (beta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (beta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+
+msgid "Database file"
+msgstr "Database file"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+
+msgid "ex. 5432"
+msgstr "ex. 5432"

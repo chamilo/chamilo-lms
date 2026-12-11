@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
@@ -202,6 +203,60 @@ class CourseControllerTest extends WebTestCase
         ]);
     }
 
+    /**
+     * The cid of the request grants the teacher role on its own course only, so it must not
+     * open the settings of the course named in the route.
+     */
+    public function testUpdateSettingsIsDeniedToTheTeacherOfAnotherCourse(): void
+    {
+        $client = static::createClient();
+
+        $ownCourse = $this->createCourse('own course');
+        $otherCourse = $this->createCourse('other course');
+        $teacher = $this->createUser('teacher');
+        $ownCourse->addUserAsTeacher($teacher);
+
+        $em = $this->getEntityManager();
+        $em->persist($ownCourse);
+        $em->flush();
+
+        $client->loginUser($teacher);
+
+        $settingsUrl = '/course/'.$otherCourse->getId().'/settings/announcement';
+
+        $client->request('GET', $settingsUrl.'?cid='.$ownCourse->getId());
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $client->request(
+            'POST',
+            $settingsUrl.'?cid='.$ownCourse->getId(),
+            ['form' => ['enabled' => '0']],
+        );
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $client->request('GET', $settingsUrl);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testUpdateSettingsIsAllowedToTheTeacherOfTheCourse(): void
+    {
+        $client = static::createClient();
+
+        $course = $this->createCourse('own course');
+        $teacher = $this->createUser('teacher');
+        $course->addUserAsTeacher($teacher);
+
+        $em = $this->getEntityManager();
+        $em->persist($course);
+        $em->flush();
+
+        $client->loginUser($teacher);
+
+        $client->request('GET', '/course/'.$course->getId().'/settings/announcement?cid='.$course->getId());
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Allow user edit announcement', $client->getResponse()->getContent());
+    }
+
     public function testListSettings(): void
     {
         $client = static::createClient();
@@ -274,6 +329,42 @@ class CourseControllerTest extends WebTestCase
         $client->request('GET', '/course/'.$course->getId().'/about');
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('new course', $client->getResponse()->getContent());
+    }
+
+    /**
+     * The about page is public on an open-world course: a draft description is the teacher's work in
+     * progress and must not be listed to a visitor.
+     */
+    public function testAboutPageDoesNotShowDraftDescriptionsToAnAnonymousVisitor(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('about visibility');
+        $course->setVisibility(Course::OPEN_WORLD);
+        $em = $this->getEntityManager();
+
+        foreach ([
+            'AboutPublishedMarker' => ResourceLink::VISIBILITY_PUBLISHED,
+            'AboutDraftMarker' => ResourceLink::VISIBILITY_DRAFT,
+        ] as $marker => $visibility) {
+            $item = (new CCourseDescription())
+                ->setTitle($marker)
+                ->setContent('<p>body of '.$marker.'</p>')
+                ->setDescriptionType(CCourseDescription::TYPE_DESCRIPTION)
+                ->setProgress(0)
+                ->setParent($course)
+                ->setCreator($this->getUser('admin'))
+                ->addCourseLink($course, null, null, $visibility)
+            ;
+            $em->persist($item);
+        }
+        $em->persist($course);
+        $em->flush();
+
+        $client->request('GET', '/course/'.$course->getId().'/about');
+        $this->assertResponseIsSuccessful();
+        $content = $client->getResponse()->getContent();
+        $this->assertStringContainsString('AboutPublishedMarker', $content);
+        $this->assertStringNotContainsString('AboutDraftMarker', $content);
     }
 
     private function getFirstToolId(Course $course): int

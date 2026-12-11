@@ -86,14 +86,8 @@ class UserController extends AbstractController
         }
 
         $data = $usergroupLib->getUsersInAndOutOfCourse($usergroupId, $courseId);
-        $courseContextQuery = 'cid='.$courseId.($sessionId > 0 ? '&sid='.$sessionId : '');
-        $courseUsersUrl = '/main/user/user.php?'.$courseContextQuery;
-        $courseClassesUrl = '/main/user/class.php?'.$courseContextQuery;
-        if ($course->hasResourceNode()) {
-            $courseUsersBaseUrl = '/resources/course-users/'.$course->getResourceNode()->getId().'/';
-            $courseUsersUrl = $courseUsersBaseUrl.'?'.$courseContextQuery;
-            $courseClassesUrl = $courseUsersBaseUrl.'classes?'.$courseContextQuery;
-        }
+        $courseUsersUrl = CourseManager::getCourseUsersUrl($courseId, $sessionId);
+        $courseClassesUrl = CourseManager::getCourseUsersUrl($courseId, $sessionId, 'classes');
 
         $breadcrumb = json_encode([
             ['name' => get_lang('My courses'), 'url' => '/courses'],

@@ -1613,7 +1613,7 @@ class CourseHelper
 
             $sql = 'SELECT
                     sc.course_id AS course_id,
-                    JSON_UNQUOTE(JSON_EXTRACT(sc.context_json, "$.hosting_limit")) AS hosting_limit
+                    sc.context_json AS context_json
                 FROM plugin_buycourses_subscription_course sc
                 INNER JOIN plugin_buycourses_service_sale ss
                     ON ss.id = sc.service_sale_id
@@ -1637,7 +1637,10 @@ class CourseHelper
 
         foreach ($rows as $row) {
             $courseId = (int) ($row['course_id'] ?? 0);
-            $limit = (int) ($row['hosting_limit'] ?? 0);
+            // The JSON document is read here: JSON functions are not portable SQL.
+            $context = json_decode((string) ($row['context_json'] ?? ''), true);
+            $hostingLimit = \is_array($context) ? ($context['hosting_limit'] ?? 0) : 0;
+            $limit = \is_scalar($hostingLimit) ? (int) $hostingLimit : 0;
 
             if ($courseId <= 0 || $limit <= 0 || isset($limits[$courseId])) {
                 continue;

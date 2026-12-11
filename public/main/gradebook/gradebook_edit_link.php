@@ -14,8 +14,6 @@ $linkId = isset($_GET['editlink']) ? (int) $_GET['editlink'] : 0;
 //selected name of database
 //$course_id = GradebookUtils::get_course_id_by_link_id($_GET['editlink']);
 $course_id = api_get_course_int_id();
-$tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-$tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 $em = Database::getManager();
 
 GradebookUtils::protectElementInCurrentCourse('LINK', $linkId);
@@ -103,17 +101,11 @@ if ($form->validate()) {
 
     // Update the linked resource using the legacy iid exposed by AbstractLink.
     if (LINK_ATTENDANCE == $link->get_type()) {
-        $sql = 'UPDATE '.$tbl_attendance.' SET
-                    attendance_weight ='.api_float_val($final_weight).'
-                WHERE iid = '.$resourceId;
-        Database::query($sql);
+        GradebookUtils::setAttendanceWeight((int) $resourceId, (float) api_float_val($final_weight));
     }
 
     if (LINK_FORUM_THREAD == $link->get_type()) {
-        $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                    thread_weight = '.api_float_val($final_weight).'
-                WHERE iid = '.$resourceId;
-        Database::query($sql);
+        GradebookUtils::setForumThreadWeight((int) $resourceId, (float) api_float_val($final_weight));
     }
 
     if (LINK_STUDENTPUBLICATION == $link->get_type()) {

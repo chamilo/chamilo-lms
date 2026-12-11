@@ -19,6 +19,46 @@ use CpChart\Image as pImage;
 class MySpace
 {
     /**
+     * Rows of the administrators table of my_space/admin.php. The values are stored as typed (they are not
+     * escaped when saved), so every one of them is escaped here, in the text and in the mailto: link.
+     *
+     * @param array<int, array<string, mixed>> $admins       rows with user_id, firstname, lastname and email
+     * @param bool                             $westernOrder first name before last name
+     */
+    public static function renderAdministratorRows(array $admins, bool $westernOrder): string
+    {
+        $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        $headerRow = $westernOrder
+            ? '<tr><th>'.get_lang('First name').'</th><th>'.get_lang('Last name').'</th><th>'.get_lang('E-mail').'</th></tr>'
+            : '<tr><th>'.get_lang('Last name').'</th><th>'.get_lang('First name').'</th><th>'.get_lang('E-mail').'</th></tr>';
+
+        $html = '';
+        $i = 0;
+        foreach ($admins as $admin) {
+            $cssClass = 'row_even';
+            if (0 === $i % 2) {
+                $cssClass = 'row_odd';
+                if (0 === $i % 20 && 0 !== $i) {
+                    $html .= $headerRow;
+                }
+            }
+            $i++;
+
+            $firstname = $escape($admin['firstname'] ?? '');
+            $lastname = $escape($admin['lastname'] ?? '');
+            $email = $escape($admin['email'] ?? '');
+            $names = $westernOrder
+                ? '<td>'.$firstname.'</td><td>'.$lastname.'</td>'
+                : '<td>'.$lastname.'</td><td>'.$firstname.'</td>';
+
+            $html .= '<tr class="'.$cssClass.'">'.$names."<td><a href='mailto:".$email."'>".$email.'</a></td></tr>';
+        }
+
+        return $html;
+    }
+
+    /**
      * Generate the list of admin actions to be shown
      * @return array
      */

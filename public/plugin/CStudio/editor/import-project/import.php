@@ -343,7 +343,7 @@ if (isset($_GET['id'])) {
                 'options' => $Goptions, 'title' => $Gtitle,
                 'behavior' => $Gbehavior, 'colors' => $Gcolors,
             ];
-            $VDB->update('plugin_oel_tools_teachdoc', $params, ['id = ?' => $objectIdTop]);
+            $VDB->updateRows('plugin_oel_tools_teachdoc', $params, ['id' => (int) $objectIdTop]);
 
             echo '<script>';
             echo 'setTimeout(function(){';
@@ -404,7 +404,7 @@ if ('create2' == $action) {
                     'options' => $Goptions, 'title' => $Gtitle,
                     'behavior' => $Gbehavior, 'colors' => $Gcolors,
                 ];
-                $VDB->update('plugin_oel_tools_teachdoc', $params, ['id = ?' => $pageIdI]);
+                $VDB->updateRows('plugin_oel_tools_teachdoc', $params, ['id' => (int) $pageIdI]);
             } else {
                 echo 'no source html '.$tmpFolderWork.$i.'-base_html.txt;<br>';
             }

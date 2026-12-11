@@ -903,24 +903,18 @@ if ($nbStudents > 0 || isset($parameters['user_active'])) {
         }
 
         if (!empty($classId)) {
-            $whereCondition = " AND gu.usergroup_id = $classId ";
-            $tableGroup = Database::get_main_table(TABLE_USERGROUP_REL_USER);
-            $joins = " INNER JOIN $tableGroup gu ON (user.id = gu.user_id) ";
-            $conditions = ['where' => $whereCondition, 'inject_joins' => $joins];
+            $conditions = ['class_id' => $classId];
         }
 
         if (!empty($groupId)) {
-            $whereCondition = " AND gu.group_id = $groupId ";
-            $tableGroup = Database::get_course_table(TABLE_GROUP_USER);
-            $joins = " INNER JOIN $tableGroup gu ON (user.id = gu.user_id) ";
-            $conditions = ['where' => $whereCondition, 'inject_joins' => $joins];
+            $conditions = ['group_id' => $groupId];
         }
     }
 
     if ($formExtraField->validate()) {
-        $extraResult = $extraField->processExtraFieldSearch($_REQUEST, $formExtraField, 'user');
+        $extraResult = $extraField->processExtraFieldSearchFilters($_REQUEST, $formExtraField);
         if (!empty($extraResult)) {
-            $conditions = $extraResult['condition'];
+            $conditions = ['extra_filters' => $extraResult['filters']];
             $fields = $extraResult['fields'];
         }
     }
@@ -1117,10 +1111,12 @@ if ($nbStudents > 0) {
     } else {
         $conditions['include_invited_users'] = true;
         $conditions['course_id'] = $courseId;
+        $conditions['user_ids'] = $user_ids;
+        $conditions['session_id'] = (int) $sessionId;
         $table = new SortableTable(
             'users_tracking',
-            ['TrackingCourseLog', 'get_number_of_users'],
-            ['TrackingCourseLog', 'get_user_data'],
+            ['TrackingCourseLog', 'getNumberOfUsersForTable'],
+            ['TrackingCourseLog', 'getUserDataForTable'],
             1,
             20
         );

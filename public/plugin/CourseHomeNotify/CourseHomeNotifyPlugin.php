@@ -4,7 +4,7 @@
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\PluginBundle\CourseHomeNotify\Entity\Notification;
 use Chamilo\PluginBundle\CourseHomeNotify\Entity\NotificationRelUser;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 
 /**
  * Class CourseHomeNotifyPlugin.
@@ -51,8 +51,8 @@ class CourseHomeNotifyPlugin extends Plugin
         $schemaManager = $em->getConnection()->createSchemaManager();
 
         if (!$schemaManager->tablesExist(['course_home_notify_notification'])) {
-            $schemaTool = new SchemaTool($em);
-            $schemaTool->createSchema(
+            PluginSchemaHelper::create(
+                $em,
                 [
                     $em->getClassMetadata(Notification::class),
                     $em->getClassMetadata(NotificationRelUser::class),
@@ -75,8 +75,8 @@ class CourseHomeNotifyPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema(
+        PluginSchemaHelper::drop(
+            $em,
             [
                 $em->getClassMetadata(Notification::class),
                 $em->getClassMetadata(NotificationRelUser::class),

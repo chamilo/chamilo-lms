@@ -275,6 +275,17 @@ export default {
       component: () => import("../views/admin/UserList.vue"),
     },
     {
+      name: "AdminUserExport",
+      path: "user-export",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export users list",
+      },
+      component: () => import("../views/admin/UserExport.vue"),
+    },
+    {
       name: "AdminUserAdd",
       path: "user-add",
       meta: {

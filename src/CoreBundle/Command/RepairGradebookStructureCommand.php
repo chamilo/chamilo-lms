@@ -243,17 +243,10 @@ INNER JOIN extra_field_values efv ON efv.field_id = ef.id
 INNER JOIN course c ON c.id = efv.item_id
 WHERE ef.item_type = :itemType
   AND ef.variable = :variable
-  AND JSON_VALID(efv.field_value) = 1
-  AND (
-      JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.source')) = :source
-      OR JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.legacy_source_sha256')) = :sourceDataSha256
-  )
 SQL;
         $params = [
             'itemType' => ExtraField::COURSE_FIELD_TYPE,
             'variable' => CourseCompletionRuleEvaluator::COURSE_RULE_FIELD_VARIABLE,
-            'source' => self::SOURCE,
-            'sourceDataSha256' => self::SOURCE_DATA_SHA256,
         ];
         $types = [];
 
@@ -265,7 +258,18 @@ SQL;
 
         $sql .= ' ORDER BY c.id';
 
-        return $this->connection->executeQuery($sql, $params, $types)->fetchAllAssociative();
+        // The JSON documents are inspected here: JSON functions are not portable SQL.
+        return array_values(array_filter(
+            $this->connection->executeQuery($sql, $params, $types)->fetchAllAssociative(),
+            static function (array $row): bool {
+                $rule = json_decode((string) $row['field_value'], true);
+
+                return \is_array($rule) && (
+                    (isset($rule['source']) && \is_scalar($rule['source']) && self::SOURCE === (string) $rule['source'])
+                    || (isset($rule['legacy_source_sha256']) && \is_scalar($rule['legacy_source_sha256']) && self::SOURCE_DATA_SHA256 === (string) $rule['legacy_source_sha256'])
+                );
+            }
+        ));
     }
 
     private function validateForcedCategory(int $categoryId, int $courseId): int

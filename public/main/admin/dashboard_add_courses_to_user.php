@@ -26,9 +26,7 @@ $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')
 $interbreadcrumb[] = ['url' => '/admin/user-list', 'name' => get_lang('User list')];
 
 // Database Table Definitions
-$tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
 $tbl_course_rel_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-$tbl_course_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
 
 // initializing variables
 $user_id = (int) ($_GET['user']);
@@ -58,44 +56,23 @@ if (!api_is_platform_admin()) {
 
 function search_courses($needle, $type)
 {
-    global $tbl_course, $tbl_course_rel_access_url, $user_id;
+    global $user_id;
 
     $xajax_response = new xajaxResponse();
     $return = '';
     if (!empty($needle) && !empty($type)) {
         // xajax send utf8 datas... datas in db can be non-utf8 datas
-        $needle = Database::escape_string($needle);
         $assigned_courses_to_hrm = CourseManager::get_courses_followed_by_hrm($user_id);
         $assigned_courses_code = array_keys($assigned_courses_to_hrm);
-        foreach ($assigned_courses_code as &$value) {
-            $value = "'".$value."'";
-        }
-        $without_assigned_courses = '';
-        if (count($assigned_courses_code) > 0) {
-            $without_assigned_courses = ' AND c.code NOT IN('.implode(',', $assigned_courses_code).')';
-        }
-
-        if (api_is_multiple_url_enabled()) {
-            $sql = "SELECT c.code, c.title
-                    FROM $tbl_course c
-                    LEFT JOIN $tbl_course_rel_access_url a
-                    ON (a.c_id = c.id)
-                    WHERE
-                        c.code LIKE '$needle%' $without_assigned_courses AND
-                        access_url_id = ".api_get_current_access_url_id();
-        } else {
-            $sql = "SELECT c.code, c.title
-                    FROM $tbl_course c
-                    WHERE
-                        c.code LIKE '$needle%'
-                        AND c.deleted_at IS NULL
-                        $without_assigned_courses ";
-        }
-
-        $rs = Database::query($sql);
+        $courses = CourseManager::getCoursesByCodeLikeExcluding(
+            $needle.'%',
+            $assigned_courses_code,
+            api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null,
+            false
+        );
 
         $return .= '<select id="origin" ondblclick="moveItem(document.getElementById(&quot;origin&quot;), document.getElementById(&quot;destination&quot;))" class="form-control h-96 w-full min-w-0 rounded-xl border-gray-25 text-body-2 text-gray-90" name="NoAssignedCoursesList[]" multiple="multiple" size="15">';
-        while ($course = Database :: fetch_array($rs)) {
+        foreach ($courses as $course) {
             $return .= '<option value="'.$course['code'].'" title="'.htmlspecialchars($course['title'], ENT_QUOTES).'">'.$course['title'].' ('.$course['code'].')</option>';
         }
         $return .= '</select>';
@@ -251,39 +228,19 @@ echo Display::page_header(
 
 $assigned_courses_to_hrm = CourseManager::get_courses_followed_by_hrm($user_id);
 $assigned_courses_code = array_keys($assigned_courses_to_hrm);
-foreach ($assigned_courses_code as &$value) {
-    $value = "'".$value."'";
-}
-
-$without_assigned_courses = '';
-if (count($assigned_courses_code) > 0) {
-    $without_assigned_courses = ' AND c.code NOT IN('.implode(',', $assigned_courses_code).')';
-}
-
-$needle = '%';
 $firstLetter = null;
+$needle = '%';
 if (isset($_POST['firstLetterCourse'])) {
     $firstLetter = $_POST['firstLetterCourse'];
-    $needle = Database::escape_string($firstLetter.'%');
+    $needle = $firstLetter.'%';
 }
 
-if (api_is_multiple_url_enabled()) {
-    $sql = " SELECT c.code, c.title
-            FROM $tbl_course c
-            LEFT JOIN $tbl_course_rel_access_url a
-            ON (a.c_id = c.id)
-            WHERE
-                c.code LIKE '$needle' $without_assigned_courses AND
-                access_url_id = ".api_get_current_access_url_id().'
-            ORDER BY c.title';
-} else {
-    $sql = " SELECT c.code, c.title
-            FROM $tbl_course c
-            WHERE  c.code LIKE '$needle' AND c.deleted_at IS NULL $without_assigned_courses
-            ORDER BY c.title";
-}
-
-$result = Database::query($sql);
+$courses = CourseManager::getCoursesByCodeLikeExcluding(
+    $needle,
+    $assigned_courses_code,
+    api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null,
+    true
+);
 
 ?>
 <form name="formulaire" method="post" action="<?php echo api_get_self(); ?>?user=<?php echo $user_id; ?>" class="form-horizontal w-full w-100">
@@ -306,7 +263,7 @@ if (!empty($msg)) {
 
             <div id="ajax_list_courses_multiple">
                 <select id="origin" ondblclick="moveItem(document.getElementById(&quot;origin&quot;), document.getElementById(&quot;destination&quot;))" class="form-control h-96 w-full min-w-0 rounded-xl border-gray-25 text-body-2 text-gray-90" name="NoAssignedCoursesList[]" multiple="multiple" size="15">
-                <?php while ($enreg = Database::fetch_array($result)) { ?>
+                <?php foreach ($courses as $enreg) { ?>
                     <option value="<?php echo $enreg['code']; ?>" <?php echo 'title="'.htmlspecialchars($enreg['title'], ENT_QUOTES).'"'; ?>>
                         <?php echo $enreg['title'].' ('.$enreg['code'].')'; ?>
                     </option>

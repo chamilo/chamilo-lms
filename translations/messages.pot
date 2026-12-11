@@ -6397,6 +6397,9 @@ msgstr ""
 msgid "Special let me select items"
 msgstr ""
 
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr ""
+
 msgid "Allow coaches to edit inside course sessions"
 msgstr ""
 
@@ -38300,6 +38303,9 @@ msgstr ""
 msgid "Click to preview"
 msgstr ""
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr ""
+
 msgid "Hide preview"
 msgstr ""
 
@@ -44945,4 +44951,31 @@ msgid "I agree to publish the achievement metadata and issue a credential contai
 msgstr ""
 
 msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr ""
+
+msgid "Database system"
+msgstr ""
+
+msgid "MySQL / MariaDB"
+msgstr ""
+
+msgid "SQLite (beta)"
+msgstr ""
+
+msgid "PostgreSQL (beta)"
+msgstr ""
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr ""
+
+msgid "Database file"
+msgstr ""
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr ""
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr ""
+
+msgid "ex. 5432"
 msgstr ""

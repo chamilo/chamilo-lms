@@ -26,11 +26,10 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
         $base_behavior = 0;
         $newSearch = false;
         $user = $VDB->w_api_get_user_info();
-        $sql = ' SELECT title , id_parent , behavior , leveldoc ';
-        $sql .= ' FROM plugin_oel_tools_teachdoc ';
-        $sql .= " WHERE id = $idPage;";
-
-        $resultParts = $VDB->query_to_array($sql);
+        $resultParts = $VDB->fetchAll(
+            'SELECT title , id_parent , behavior , leveldoc FROM plugin_oel_tools_teachdoc WHERE id = :id',
+            ['id' => $idPage]
+        );
 
         foreach ($resultParts as $Part) {
             $base_title = $Part['title'];
@@ -49,11 +48,10 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
         }
 
         if ($newSearch) {
-            $sqlNS = ' SELECT title , id_parent , behavior , leveldoc ';
-            $sqlNS .= 'FROM plugin_oel_tools_teachdoc ';
-            $sqlNS .= " WHERE id = $topPage;";
-
-            $resultPartSub = $VDB->query_to_array($sqlNS);
+            $resultPartSub = $VDB->fetchAll(
+                'SELECT title , id_parent , behavior , leveldoc FROM plugin_oel_tools_teachdoc WHERE id = :id',
+                ['id' => (int) $topPage]
+            );
 
             foreach ($resultPartSub as $PartTop) {
                 $base_title = $PartTop['title'];
@@ -76,10 +74,11 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
         echo '<span onclick="loadContextMenuSub('.$topPage.','.$indexPage.');" class="badge"><i class="mdi mdi-pencil cstudio-mdi-icon" aria-hidden="true"></i><i class="fa fa-pencil cstudio-legacy-icon" aria-hidden="true"></i></span>';
         echo '</li>';
 
-        $sqlSubs = 'SELECT title , id, behavior, type_node , leveldoc FROM plugin_oel_tools_teachdoc ';
-        $sqlSubs .= " WHERE type_node <> -1 AND id_parent = $topPage ORDER BY order_lst;";
-
-        $resultSubs = $VDB->query_to_array($sqlSubs);
+        $resultSubs = $VDB->fetchAll(
+            'SELECT title , id, behavior, type_node , leveldoc FROM plugin_oel_tools_teachdoc'
+            .' WHERE type_node <> -1 AND id_parent = :id ORDER BY order_lst',
+            ['id' => (int) $topPage]
+        );
 
         ++$indexPage;
 

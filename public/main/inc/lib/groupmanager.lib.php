@@ -93,13 +93,6 @@ class GroupManager
         $qb = $repo->getResourcesByCourse($course);
 
         return $qb->getQuery()->getResult();
-        /*$table_group = Database::get_course_table(TABLE_GROUP);
-        $courseId = !empty($courseId) ? (int) $courseId : api_get_course_int_id();
-
-        $sql = "SELECT * FROM $table_group WHERE c_id = $courseId  ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');*/
     }
 
     /**
@@ -1222,9 +1215,6 @@ class GroupManager
         Database::getManager()->remove($category);
         Database::getManager()->flush();
 
-        /*$sql = "DELETE FROM $table_group_cat
-                WHERE iid='".$cat_id."'";
-        Database::query($sql);*/
 
         return true;
     }
@@ -3251,5 +3241,79 @@ class GroupManager
         ;
 
         return (int) $count > 0;
+    }
+
+    /**
+     * Count the users subscribed to a group in a course (rows of c_group_rel_user).
+     */
+    public static function countGroupUsers(int $courseId, int $groupId): int
+    {
+        $count = Database::getManager()->createQueryBuilder()
+            ->select('COUNT(gu.iid)')
+            ->from(CGroupRelUser::class, 'gu')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $groupId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return (int) $count;
+    }
+
+    /**
+     * Rows (numeric arrays) of the users of a group for the group space table: id, the two name columns,
+     * the e-mail (unless a student cannot see it) and the active flag.
+     * The e-mail setting lists one row per subscription; the other two cases list each user once.
+     * An unknown $column sorts by the first column (the old query failed with an SQL error).
+     */
+    public static function getGroupUserRows(
+        int $courseId,
+        int $groupId,
+        int $from,
+        int $numberOfItems,
+        int $column,
+        string $direction,
+        bool $showEmailSetting,
+        bool $isAllowedToEdit,
+        bool $westernNameOrder
+    ): array {
+        $withEmail = $showEmailSetting || $isAllowedToEdit;
+        $columns = [
+            0 => 'u.id',
+            1 => $westernNameOrder ? 'u.firstname' : 'u.lastname',
+            2 => $westernNameOrder ? 'u.lastname' : 'u.firstname',
+        ];
+        if ($withEmail) {
+            $columns[3] = 'u.email';
+            $columns[4] = 'u.active';
+        } else {
+            $columns[3] = 'u.active';
+        }
+
+        $qb = Database::getManager()->createQueryBuilder();
+        $select = [];
+        foreach ($columns as $index => $field) {
+            $select[] = $field.' AS col'.$index;
+        }
+        $qb
+            ->select(implode(', ', $select))
+            ->from(CGroupRelUser::class, 'gu')
+            ->innerJoin('gu.user', 'u')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->orderBy($columns[$column] ?? $columns[0], 'desc' === strtolower(trim($direction)) ? 'DESC' : 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $groupId)
+            ->setFirstResult(max(0, $from))
+            ->setMaxResults(max(0, $numberOfItems))
+        ;
+        if (!$showEmailSetting) {
+            $qb->distinct();
+        }
+
+        return array_map('array_values', $qb->getQuery()->getArrayResult());
     }
 }

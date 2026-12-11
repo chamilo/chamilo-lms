@@ -283,6 +283,11 @@ function who_is_online(
         }
     }
 
+    if ($qb->getDQLPart('distinct') && !in_array($columns[$column], ['track.loginUserId', 'track.loginDate'], true)) {
+        // PostgreSQL: with SELECT DISTINCT the sort expression must be in the select list (hidden: not hydrated).
+        $qb->addSelect($columns[$column].' AS HIDDEN sort_value');
+    }
+
     $qb
         ->orderBy($columns[$column], strtoupper($direction))
         ->setFirstResult($from)

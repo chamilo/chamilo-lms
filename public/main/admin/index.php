@@ -90,7 +90,7 @@ if (api_is_platform_admin()) {
     $items = [
         ['url' => '/admin/user-list', 'label' => get_lang('User list')],
         ['url' => 'user_add.php', 'label' => get_lang('Add a user')],
-        ['url' => 'user_export.php', 'label' => get_lang('Export users list')],
+        ['url' => '/admin/user-export', 'label' => get_lang('Export users list')],
         ['url' => 'user_import.php', 'label' => get_lang('Import users list')],
         ['url' => 'user_update_import.php', 'label' => get_lang('Edit users list')],
     ];
@@ -259,10 +259,6 @@ if (api_is_platform_admin()) {
     $allowCareer = ('true' === api_get_setting('session.allow_session_admin_read_careers'));
 
     if (api_is_platform_admin() || ($allowCareer && api_is_session_admin())) {
-        // option only visible in development mode. Enable through code if required
-        if (is_dir(api_get_path(SYS_TEST_PATH).'datafiller/')) {
-            $items[] = ['url' => 'user_move_stats.php', 'label' => get_lang('Move users results from/to a session')];
-        }
         $items[] = ['url' => 'career_dashboard.php', 'label' => get_lang('Careers and promotions')];
         $items[] = ['url' => 'extra_fields.php?type=session', 'label' => get_lang('Manage session fields')];
     }

@@ -7,11 +7,9 @@ Feature: Author and render image maps in course documents
     And I remember the original image map setting
     And I set image map authoring to "true"
     And I am on course "TEMP" homepage
-    And I open the image map fixture enrollment for "mmosquera" with status 1
-    And I follow "Register" if it is visible
+    And I make sure "mmosquera" is subscribed to the current course with status 1
     And I am on course "TEMP" homepage
-    And I open the image map fixture enrollment for "acostea" with status 5
-    And I follow "Register" if it is visible
+    And I make sure "acostea" is subscribed to the current course with status 5
 
   Scenario Outline: Authors manage interactive image areas and learners can follow them
     Given <login>

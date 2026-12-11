@@ -25,7 +25,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Characterization of the exam results grids (ExerciseLib::get_exam_results_data() and get_count_exam_results(),
- * fed by model.ajax.php get_exercise_results, get_exercise_results_report and get_exercise_pending_results): every
+ * fed by model.ajax.php get_exercise_results, get_exercise_results_report): every
  * search operator of the grid, the group operator and the single search rule, the group filters, the sort, the
  * paging, the session, course, user status and quiz link scoping, and who may read them. Fixtures start with "eg_".
  *
@@ -595,14 +595,14 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         }
     }
 
-    public function testAQuizLinkedTwiceInTheCourseCountsItsAttemptsTwiceButListsThemOnce(): void
+    public function testAQuizLinkedTwiceInTheCourseCountsAndListsEachAttemptOnce(): void
     {
         $this->ctx();
         $quiz = $this->quiz([], [1, 1]);
         $exe = $this->exe(['exe_exo_id' => $quiz]);
 
         self::assertSame([$exe], $this->ids($quiz));
-        self::assertSame(2, $this->total($quiz), 'PINNED QUIRK: the count follows the duplicated link, the list does not');
+        self::assertSame(1, $this->total($quiz), 'the count agrees with the list: an attempt once, whatever the number of live links');
     }
 
     public function testTheSessionOfTheContextScopesTheAttempts(): void
@@ -719,17 +719,20 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         self::assertCount(1, $rows, 'one row, whatever the number of groups of the user');
     }
 
-    public function testGroupFilterBringsBackUsersWhoseStatusIsIgnoredInReports(): void
+    public function testGroupFilterLeavesOutUsersWhoseStatusIsIgnoredInReports(): void
     {
         $this->ctx();
         $quiz = $this->quiz();
         $invitee = $this->rawUser('g_invitee', '', '', INVITEE);
         $group = $this->group('eg_invitee_group');
         $this->join($invitee, $group);
-        $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $invitee]);
+        $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $invitee]);
 
         self::assertSame([], $this->ids($quiz));
-        self::assertSame([$exe], $this->ids($quiz, $this->conditions([['group_id', 'eq', (string) $group]])), 'PINNED QUIRK: the group sub-select does not ignore the statuses');
+        self::assertSame([], $this->ids($quiz, $this->conditions([['group_id', 'eq', (string) $group]])), 'the group filter ignores the same statuses as the default listing');
+        self::assertSame([], $this->ids($quiz, $this->conditions(toolbarGroup: $group)));
+        self::assertSame([], $this->ids($quiz, $this->conditions([['group_id', 'eq', 'group_none']])));
+        self::assertSame(0, $this->total($quiz, $this->conditions([['group_id', 'eq', (string) $group]])));
     }
 
     public function testGroupFiltersLeaveOutSoftDeletedUsers(): void
@@ -748,7 +751,7 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         self::assertSame([$exe], $this->ids($quiz, $this->conditions(toolbarGroup: $group)));
     }
 
-    public function testAGroupRuleJoinedByOrStillLeavesOutUsersOfNoGroup(): void
+    public function testAGroupRuleJoinedByOrTakesPartInTheOr(): void
     {
         $this->ctx();
         $quiz = $this->quiz();
@@ -757,11 +760,71 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         $group = $this->group('eg_or_group');
         $this->join($member, $group);
         $exeMember = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $member]);
-        $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $loner]);
+        $exeLoner = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $loner]);
 
         $rules = [['firstname', 'eq', 'Lou'], ['group_id', 'eq', (string) $group]];
 
-        self::assertSame([$exeMember], $this->ids($quiz, $this->conditions($rules, 'OR')), 'PINNED QUIRK: a group rule lists the members of the groups only, whatever the group operator');
+        self::assertSame([$exeMember, $exeLoner], $this->ids($quiz, $this->conditions($rules, 'OR')), 'a group rule is one more alternative of the OR');
+        self::assertSame(2, $this->total($quiz, $this->conditions($rules, 'OR')));
+        self::assertSame([], $this->ids($quiz, $this->conditions($rules, 'AND')), 'joined by AND both must hold');
+
+        $noGroup = [['firstname', 'eq', 'Mia'], ['group_id', 'eq', 'group_none']];
+        self::assertSame([$exeMember, $exeLoner], $this->ids($quiz, $this->conditions($noGroup, 'OR')), 'the users of no group are one more alternative');
+
+        $other = $this->group('eg_or_other');
+        $notThat = [['firstname', 'eq', 'Lou'], ['group_id', 'ne', (string) $other]];
+        self::assertSame([$exeMember, $exeLoner], $this->ids($quiz, $this->conditions($notThat, 'OR')), 'ne takes part like the other operators');
+
+        // An AND-ed group filter next to the OR group keeps restricting
+        self::assertSame([$exeMember], $this->ids($quiz, $this->conditions($rules, 'OR', ['group_id', 'eq', (string) $group])));
+        self::assertSame([$exeMember], $this->ids($quiz, $this->conditions($rules, 'OR', toolbarGroup: $group)));
+
+        // A single rule is no alternative: it restricts as before
+        self::assertSame([$exeMember], $this->ids($quiz, $this->conditions([['group_id', 'eq', (string) $group]], 'OR')));
+    }
+
+    public function testOnlyARealOrOfSeveralRulesTestsTheGroupsInsteadOfJoiningThem(): void
+    {
+        $this->ctx();
+        $quiz = $this->quiz();
+        $twice = $this->rawUser('g_real_or', 'Twin');
+        $foreign = $this->rawUser('g_real_or_foreign', 'Away');
+        $first = $this->group('eg_real_or_1');
+        $second = $this->group('eg_real_or_2');
+        $this->join($twice, $first);
+        $this->join($twice, $second);
+        $this->join($foreign, $first, 2);
+        $exeTwice = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $twice]);
+        $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $foreign]);
+        $anyGroup = ['group_id', 'ne', '0'];
+
+        self::assertCount(2, $this->ids($quiz, $this->conditions([$anyGroup], 'OR')), 'a single rule is no alternative: groups joined, one row per group');
+        self::assertCount(2, $this->ids($quiz, $this->conditions([$anyGroup, ['firstname', 'cn', 'Twin']], 'AND')), 'joined by AND the groups are joined');
+        self::assertCount(2, $this->ids($quiz, $this->conditions([['group_id', 'eq', 'group_all'], $anyGroup], 'OR')), '"every group" is no alternative');
+        self::assertCount(1, $this->ids($quiz, $this->conditions([$anyGroup, ['firstname', 'cn', 'Twin']], 'OR')), 'a real OR tests the groups: one row per attempt');
+
+        // The groups of another course do not count in the OR
+        self::assertSame(
+            [$exeTwice],
+            $this->ids($quiz, $this->conditions([['firstname', 'eq', 'Nobody'], ['group_id', 'eq', (string) $first]], 'OR')),
+            'the member of a group of another course is not a member'
+        );
+    }
+
+    public function testTheCountOfTheGroupRowsAgreesWithTheList(): void
+    {
+        $this->ctx();
+        $quiz = $this->quiz();
+        $twice = $this->rawUser('g_cnt');
+        $first = $this->group('eg_cnt_1');
+        $second = $this->group('eg_cnt_2');
+        $this->join($twice, $first);
+        $this->join($twice, $second);
+        $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $twice]);
+        $conditions = $this->conditions([['group_id', 'ne', 'group_none']]);
+
+        self::assertCount(2, $this->ids($quiz, $conditions), 'one list row per group of the user');
+        self::assertSame(2, $this->total($quiz, $conditions));
     }
 
     // ---------------------------------------------------------------- who may read

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingQueryService;
 use Chamilo\Tests\ChamiloTestTrait;
+use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -455,6 +456,44 @@ final class CourseReportingMetricsTest extends KernelTestCase
         $this->courseVisit($stranger, '2001-01-01 10:00:00', null);
         $this->expectException(NotFoundHttpException::class);
         $this->service->getLearnerDetail($this->ctx(), $stranger);
+    }
+
+    /**
+     * The survey column of the learners table counts the surveys a learner answered. c_survey_answer.user is a string
+     * column named "user" (a reserved word of PostgreSQL), holding the user id of a named survey.
+     */
+    public function testSurveyProgressCountsTheSurveysEachLearnerAnswered(): void
+    {
+        $answered = $this->learner('r3sv1');
+        $other = $this->learner('r3sv2');
+        $none = $this->learner('r3sv3');
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        $surveys = [];
+        foreach (['one', 'two'] as $title) {
+            $node = $this->node('surveys', 'r3 survey '.$title);
+            $this->insert('c_survey', ['resource_node_id' => $node, 'code' => 'r3'.$title, 'title' => 'r3 survey '.$title]);
+            $surveys[] = (int) $this->conn()->lastInsertId();
+            $this->link($node, 1);
+        }
+        foreach ([[$answered, $surveys[0]], [$answered, $surveys[0]], [$answered, $surveys[1]], [$other, $surveys[0]]] as [$uid, $surveyId]) {
+            $this->insert('c_survey_answer', ['survey_id' => $surveyId, 'user' => (string) $uid, 'c_lp_item_id' => 0]);
+        }
+        $this->insert('c_survey_answer', ['survey_id' => $surveys[0], 'user' => 'anonymous-hash', 'c_lp_item_id' => 0]);
+        $unlinked = $this->node('surveys', 'r3 survey elsewhere');
+        $this->insert('c_survey', ['resource_node_id' => $unlinked, 'code' => 'r3off', 'title' => 'r3 survey elsewhere']);
+        $this->insert('c_survey_answer', ['survey_id' => (int) $this->conn()->lastInsertId(), 'user' => (string) $answered, 'c_lp_item_id' => 0]);
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+
+        $method = new ReflectionMethod($this->service, 'getSurveyProgress');
+        $progress = $method->invoke($this->service, $this->ctx(), [$answered, $other, $none]);
+
+        $total = (int) $this->conn()->fetchOne(
+            'SELECT COUNT(DISTINCT survey.iid) FROM c_survey survey INNER JOIN resource_link ON resource_link.resource_node_id = survey.resource_node_id
+              WHERE resource_link.c_id = 1 AND resource_link.deleted_at IS NULL AND (resource_link.session_id IS NULL OR resource_link.session_id = 0)'
+        );
+        $this->assertSame('2 / '.$total, $progress[$answered], 'Two distinct surveys, the second answer of the first one counts once.');
+        $this->assertSame('1 / '.$total, $progress[$other]);
+        $this->assertSame('0 / '.$total, $progress[$none]);
     }
 
     // --------------------------------------------------------------- export

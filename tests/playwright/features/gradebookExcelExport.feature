@@ -21,12 +21,7 @@ Feature: Gradebook Excel export
     And wait very long for the page to be loaded
     Then I should see "GBXLS"
     And I resolve the numeric id of course "GBXLS"
-    Given I am on "/main/user/subscribe_user.php?keyword=norizales&type=5&cid=COURSE_ID" with the resolved id of course "GBXLS"
-    And wait for the page to be loaded
-    Then I should see "Noa"
-    Then I follow "Register"
-    And wait very long for the page to be loaded
-    Then I should not see an error
+    Given I subscribe "norizales" to the course "GBXLS" with status 5
     Given I am on course "GBXLS" homepage
     And I wait for the page to be loaded
     And I follow "Assessments"

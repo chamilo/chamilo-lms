@@ -148,23 +148,24 @@ if (0 == $idLudiLP) {
     $courseId = (int) api_get_course_int_id();
     $sql = 'SELECT COUNT(lp.iid) AS nb FROM c_lp lp ';
     $sql .= ' INNER JOIN resource_link rl ON rl.resource_node_id = lp.resource_node_id ';
-    $sql .= " WHERE lp.iid = $idLudiLP AND rl.c_id = $courseId AND rl.deleted_at IS NULL ";
+    $sql .= ' WHERE lp.iid = :lp AND rl.c_id = :course AND rl.deleted_at IS NULL ';
 
-    if (0 === $courseId || 0 === (int) $VDB->get_value_by_query($sql, 'nb')) {
+    if (0 === $courseId || 0 === (int) $VDB->fetchValue($sql, 'nb', ['lp' => $idLudiLP, 'course' => $courseId])) {
         api_not_allowed(true);
     }
 
-    $sql = "SELECT id FROM $table ";
-    $sql .= " WHERE lp_id = $idLudiLP AND id_parent = 0 ";
-
-    $idLudiProject = (int) $VDB->get_value_by_query($sql, 'id');
+    $idLudiProject = (int) $VDB->fetchValue(
+        "SELECT id FROM $table WHERE lp_id = :lp AND id_parent = 0",
+        'id',
+        ['lp' => $idLudiLP]
+    );
 
     if (0 !== $idLudiProject) {
-        $sql = "SELECT id FROM $table ";
-        $sql .= " WHERE id_parent = $idLudiProject AND type_node <> -1 ";
-        $sql .= ' ORDER BY order_lst ASC, id ASC LIMIT 1';
-
-        $idLudiEditorPage = (int) $VDB->get_value_by_query($sql, 'id');
+        $idLudiEditorPage = (int) $VDB->fetchValue(
+            "SELECT id FROM $table WHERE id_parent = :project AND type_node <> -1 ORDER BY order_lst ASC, id ASC LIMIT 1",
+            'id',
+            ['project' => $idLudiProject]
+        );
 
         if (0 === $idLudiEditorPage) {
             $idLudiEditorPage = $idLudiProject;

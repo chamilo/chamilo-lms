@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Exercise;
 
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -68,7 +69,7 @@ final readonly class ExerciseAttemptRecycleBin
             foreach ($attempts as $attempt) {
                 $attemptId = (int) $attempt->getExeId();
                 $root = $connection->fetchAssociative(
-                    'SELECT exe_id, exe_user_id, c_id, session_id, exe_exo_id FROM track_e_exercises WHERE exe_id = :id FOR UPDATE',
+                    'SELECT exe_id, exe_user_id, c_id, session_id, exe_exo_id FROM track_e_exercises WHERE exe_id = :id'.RowLock::forUpdate($connection),
                     ['id' => $attemptId],
                     ['id' => Types::INTEGER],
                 );
@@ -142,7 +143,7 @@ final readonly class ExerciseAttemptRecycleBin
 
         $connection->transactional(function (Connection $connection) use ($archiveId, $courseId, $sessionId, $exerciseId, $actorId, $columns, $learningPathArchiveId): void {
             $row = $connection->fetchAssociative(
-                'SELECT * FROM exercise_attempt_recycle_bin WHERE id = :id AND course_id = :course AND exercise_id = :exercise FOR UPDATE',
+                'SELECT * FROM exercise_attempt_recycle_bin WHERE id = :id AND course_id = :course AND exercise_id = :exercise'.RowLock::forUpdate($connection),
                 ['id' => $archiveId, 'course' => $courseId, 'exercise' => $exerciseId],
             );
             if (false === $row || (null === $sessionId ? null !== $row['session_id'] : $sessionId !== (int) $row['session_id'])) {
@@ -230,13 +231,15 @@ final readonly class ExerciseAttemptRecycleBin
      */
     private function getTableColumns(Connection $connection): array
     {
+        $schemaManager = $connection->createSchemaManager();
         $columns = [];
-        foreach ($connection->fetchAllAssociative(
-            'SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('
-            .implode(',', array_fill(0, \count(self::TABLES), '?')).')',
-            array_keys(self::TABLES),
-        ) as $record) {
-            $columns[$record['TABLE_NAME']][] = $record['COLUMN_NAME'];
+        foreach (array_keys(self::TABLES) as $table) {
+            if (!$schemaManager->tablesExist([$table])) {
+                continue;
+            }
+            foreach ($schemaManager->listTableColumns($table) as $column) {
+                $columns[$table][] = $column->getName();
+            }
         }
         foreach (self::TABLES as $table => [$column]) {
             if (isset($columns[$table]) && !\in_array($column, $columns[$table], true)) {
@@ -255,11 +258,11 @@ final readonly class ExerciseAttemptRecycleBin
     private function assertSupportedCascadeDependencies(Connection $connection): void
     {
         $supported = array_keys(self::TABLES);
-        foreach ($connection->fetchAllAssociative(
-            "SELECT TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IN ('track_e_exercises', 'track_e_attempt')",
-        ) as $row) {
-            if (!\in_array($row['TABLE_NAME'], $supported, true)) {
-                throw new RuntimeException('An unhandled dependent table prevents safe recycling: '.$row['TABLE_NAME']);
+        foreach ($connection->createSchemaManager()->introspectSchema()->getTables() as $table) {
+            foreach ($table->getForeignKeys() as $foreignKey) {
+                if (\in_array(strtolower($foreignKey->getForeignTableName()), ['track_e_exercises', 'track_e_attempt'], true) && !\in_array($table->getName(), $supported, true)) {
+                    throw new RuntimeException('An unhandled dependent table prevents safe recycling: '.$table->getName());
+                }
             }
         }
     }

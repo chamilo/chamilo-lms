@@ -142,35 +142,6 @@ class CourseDescription
     }
 
     /**
-     * Get maximum description type by session id,
-     * first you must set session_id properties with the object CourseDescription.
-     *
-     * @return int maximum description time adding one
-     */
-    public function get_max_description_type()
-    {
-        $table = Database::get_course_table(TABLE_COURSE_DESCRIPTION);
-
-        $sql = "SELECT MAX(description_type) as MAX
-                FROM $table
-		        ";
-        $rs = Database::query($sql);
-        $max = Database::fetch_array($rs);
-
-        if ($max['MAX'] >= 8) {
-            $description_type = 8;
-        } else {
-            $description_type = $max['MAX'] + 1;
-        }
-
-        if ($description_type < ADD_BLOCK) {
-            $description_type = ADD_BLOCK;
-        }
-
-        return $description_type;
-    }
-
-    /**
      * Insert a description to the course_description table.
      *
      * @return bool

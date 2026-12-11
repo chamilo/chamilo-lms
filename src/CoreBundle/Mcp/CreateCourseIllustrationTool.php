@@ -6,16 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Mcp;
 
-use Chamilo\CoreBundle\AiProvider\AiImageProviderInterface;
-use Chamilo\CoreBundle\AiProvider\AiProviderFactory;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
-use Chamilo\CoreBundle\Service\Ai\AiRequestQuotaGuard;
 use Chamilo\CoreBundle\Service\Ai\GeneratedMediaStorageService;
-use Chamilo\CoreBundle\Service\Mcp\McpCourseAiFeatureManager;
+use Chamilo\CoreBundle\Service\Mcp\McpAiImageGenerator;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
@@ -28,15 +25,11 @@ use Throwable;
 
 final readonly class CreateCourseIllustrationTool
 {
-    private const int MAX_PROMPT_LENGTH = 4_000;
-
     public function __construct(
         private Security $security,
         private AccessUrlHelper $accessUrlHelper,
         private CourseRelUserRepository $courseRelUserRepository,
-        private McpCourseAiFeatureManager $courseAiFeatureManager,
-        private AiProviderFactory $aiProviderFactory,
-        private AiRequestQuotaGuard $quotaGuard,
+        private McpAiImageGenerator $imageGenerator,
         private GeneratedMediaStorageService $mediaStorage,
         private CDocumentRepository $documentRepository,
         private AiDisclosureHelper $aiDisclosureHelper,
@@ -160,13 +153,6 @@ final readonly class CreateCourseIllustrationTool
             throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
         }
 
-        $enabledFeatures = $this->courseAiFeatureManager->ensureEnabled(
-            $course,
-            $user,
-            'image_generator',
-            'create_course_illustration',
-        );
-
         $title = trim(strip_tags($title));
         if ('' === $title) {
             throw new InvalidArgumentException('The illustration title is required.');
@@ -176,89 +162,22 @@ final readonly class CreateCourseIllustrationTool
             throw new InvalidArgumentException('The illustration title cannot be longer than 180 characters.');
         }
 
-        $topic = trim(strip_tags($topic));
-        if ('' === $topic) {
-            throw new InvalidArgumentException('The illustration topic is required.');
-        }
-
-        if (mb_strlen($topic) > 1_000) {
-            throw new InvalidArgumentException('The illustration topic cannot be longer than 1000 characters.');
-        }
-
-        $prompt = null !== $prompt ? trim($prompt) : '';
-        if ('' === $prompt) {
-            $prompt = $topic;
-        }
-
-        if (mb_strlen($prompt) > self::MAX_PROMPT_LENGTH) {
-            throw new InvalidArgumentException('The image prompt cannot be longer than 4000 characters.');
-        }
-
-        $language = null !== $language ? trim($language) : '';
-        if ('' === $language) {
-            $language = $course->getCourseLanguage();
-        }
-
-        if (!preg_match('/^[a-zA-Z0-9_-]{1,20}$/', $language)) {
-            throw new InvalidArgumentException('The image language code is invalid.');
-        }
-
-        $availableProviders = $this->aiProviderFactory
-            ->getProvidersForType('image')
-        ;
-
-        if ([] === $availableProviders) {
-            throw new RuntimeException('No AI providers are configured for image generation.');
-        }
-
-        $provider = null !== $provider ? trim($provider) : '';
-        if ('' === $provider) {
-            $provider = (string) $availableProviders[0];
-        }
-
-        if (!\in_array($provider, $availableProviders, true)) {
-            throw new InvalidArgumentException('The selected AI image provider is not available.');
-        }
-
-        $this->quotaGuard->assertCanRequest(
+        $generated = $this->imageGenerator->generate(
+            $course,
             $user,
-            $provider,
-            'image',
-        );
-
-        $imageProvider = $this->aiProviderFactory
-            ->getProvider($provider, 'image')
-        ;
-
-        if (!$imageProvider instanceof AiImageProviderInterface) {
-            throw new RuntimeException('The selected provider does not support image generation.');
-        }
-
-        $client?->progress(0.0, 1.0, 'Generating the illustration with the AI provider...');
-
-        $generatedResult = $imageProvider->generateImage(
+            'create_course_illustration',
+            $topic,
             $prompt,
-            'document_image_generate',
-            [
-                'language' => $language,
-                'n' => 1,
-                'cid' => $courseId,
-            ],
+            $language,
+            $provider,
+            $client,
         );
-
-        if (null === $generatedResult || [] === $generatedResult) {
-            throw new RuntimeException('The AI provider returned an empty image.');
-        }
-
-        if (
-            \is_string($generatedResult)
-            && str_starts_with(
-                strtolower(trim($generatedResult)),
-                'error:',
-            )
-        ) {
-            throw new RuntimeException(trim(substr($generatedResult, 6)));
-        }
+        $enabledFeatures = $generated['features_enabled'];
+        $generatedResult = $generated['result'];
+        $topic = $generated['topic'];
+        $prompt = $generated['prompt'];
+        $language = $generated['language'];
+        $provider = $generated['provider'];
 
         $client?->progress(0.8, 1.0, 'Saving the generated illustration...');
 

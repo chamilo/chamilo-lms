@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\InsertIfAbsentHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
@@ -26,6 +27,7 @@ use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsManager;
 use Chamilo\CoreBundle\State\Survey\SurveyInvitationProcessor;
 use Chamilo\CoreBundle\State\Survey\SurveyInvitationProvider;
 use Chamilo\CourseBundle\Entity\CSurvey;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -360,11 +362,13 @@ final readonly class CourseAutomationManager
                 $userId = (int) $student->getId();
                 // Claim each recipient. 'sent' and 'sending' must never be sent again:
                 // a process may have died after SMTP delivery but before acknowledgement.
-                $inserted = $this->connection->executeStatement(
-                    'INSERT IGNORE INTO course_automation_delivery (action_id, user_id, status, created_at) VALUES (:actionId, :userId, :status, NOW())',
-                    ['actionId' => $actionId, 'userId' => $userId, 'status' => 'sending'],
+                $inserted = InsertIfAbsentHelper::insert(
+                    $this->connection,
+                    'course_automation_delivery',
+                    ['action_id' => $actionId, 'user_id' => $userId, 'status' => 'sending', 'created_at' => new DateTimeImmutable()],
+                    ['action_id', 'user_id'],
                 );
-                if (0 === $inserted) {
+                if (!$inserted) {
                     $claimedRetry = $this->connection->executeStatement(
                         'UPDATE course_automation_delivery SET status = :sending, last_error = NULL WHERE action_id = :actionId AND user_id = :userId AND status = :failed',
                         ['sending' => 'sending', 'actionId' => $actionId, 'userId' => $userId, 'failed' => 'failed'],
@@ -385,8 +389,8 @@ final readonly class CourseAutomationManager
                 try {
                     $this->mailer->send($email);
                     $this->connection->executeStatement(
-                        'UPDATE course_automation_delivery SET status = :sent, sent_at = NOW() WHERE action_id = :actionId AND user_id = :userId',
-                        ['sent' => 'sent', 'actionId' => $actionId, 'userId' => $userId],
+                        'UPDATE course_automation_delivery SET status = :sent, sent_at = :sentAt WHERE action_id = :actionId AND user_id = :userId',
+                        ['sent' => 'sent', 'sentAt' => (new DateTimeImmutable())->format('Y-m-d H:i:s'), 'actionId' => $actionId, 'userId' => $userId],
                     );
                 } catch (Throwable $exception) {
                     $this->connection->executeStatement(

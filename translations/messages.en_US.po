@@ -6401,6 +6401,9 @@ msgstr "Special create full backup"
 msgid "Special let me select items"
 msgstr "Special let me select items"
 
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Allow coaches to edit inside course sessions"
 
@@ -38383,6 +38386,9 @@ msgstr "Select a question type to create a question."
 msgid "Click to preview"
 msgstr "Click to preview"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Thresholds need to be set for the question validation to work."
+
 msgid "Hide preview"
 msgstr "Hide preview"
 
@@ -44856,3 +44862,129 @@ msgstr "%s through %s"
 
 msgid "through"
 msgstr "through"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Not revoked"
+
+msgid "Status unavailable"
+msgstr "Status unavailable"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Issuer status only. Independent verification is required."
+
+msgid "Administrator ID"
+msgstr "Administrator ID"
+
+msgid "Assignment ID"
+msgstr "Assignment ID"
+
+msgid "Eligible skill assignments"
+msgstr "Eligible skill assignments"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "I confirm recipient approval and reviewed the achievement information for public release."
+
+msgid "Invalid user ID"
+msgstr "Invalid user ID"
+
+msgid "Issued credentials"
+msgstr "Issued credentials"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "Open Badges issuer is not configured for this portal. Contact the server operator."
+
+msgid "Operation history"
+msgstr "Operation history"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+
+msgid "Request issuance"
+msgstr "Request issuance"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Request queued. It is not completed until the operator processes it."
+
+msgid "Request revocation"
+msgstr "Request revocation"
+
+msgid "Review issuance"
+msgstr "Review issuance"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "Revocation is permanent. Do you want to queue this request?"
+
+msgid "Signed status list"
+msgstr "Signed status list"
+
+msgid "Signing key"
+msgstr "Signing key"
+
+msgid "Status list is current"
+msgstr "Status list is current"
+
+msgid "Target"
+msgstr "Target"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "The assignment is not eligible or has already been issued."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "The operation could not be queued. Refresh and review the request."
+
+msgid "Cancel request"
+msgstr "Cancel request"
+
+msgid "Cancel this pending request?"
+msgstr "Cancel this pending request?"
+
+msgid "Request cancelled."
+msgstr "Request cancelled."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "The operation could not be cancelled. Refresh and try again."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Allow learners to request Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Issuance requested. Refresh this page when processing is complete."
+
+msgid "Database system"
+msgstr "Database system"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (beta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (beta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+
+msgid "Database file"
+msgstr "Database file"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+
+msgid "ex. 5432"
+msgstr "ex. 5432"

@@ -55,7 +55,6 @@ $finder = PhpCsFixer\Finder::create()
     ->exclude('vendor')
 
     ->notPath('public/check.php')
-    ->notPath('public/main/admin/ldap_synchro.php')
     ->notPath('public/main/chat/emoji_strategy.php')
     ->in(__DIR__)
 ;

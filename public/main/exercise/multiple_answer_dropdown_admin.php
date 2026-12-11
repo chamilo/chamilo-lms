@@ -42,13 +42,7 @@ if ((int) $objAnswer->nbrAnswers > 0) {
 
 // Fallback: read directly from DB if needed
 if (empty($options)) {
-    $tblQuizAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
-    $sql = "SELECT iid, answer
-        FROM $tblQuizAnswer
-        WHERE question_id = {$objQuestion->iid}
-        ORDER BY position ASC";
-    $res = Database::query($sql);
-    while ($row = Database::fetch_array($res)) {
+    foreach (Answer::getAnswerOptionRows((int) $objQuestion->iid) as $row) {
         $label = trim(strip_tags(html_entity_decode((string) $row['answer'], ENT_QUOTES, 'UTF-8')));
         $options[(int) $row['iid']] = $label !== '' ? $label : get_lang('Untitled');
     }
@@ -62,22 +56,12 @@ if ($submitAnswers) {
     // Read POST safely: never call ->get() for array params
     $post            = $httpRequest->request->all();
     $questionAnswers = array_map('intval', (array) ($post['answer'] ?? []));
-    $tblQuizAnswer   = Database::get_course_table(TABLE_QUIZ_ANSWER);
 
     // Reset flags/weights
-    Database::query(
-        "UPDATE $tblQuizAnswer
-         SET correct = 0, ponderation = 0
-         WHERE question_id = {$objQuestion->iid}"
-    );
+    Answer::resetCorrectAndWeighting((int) $objQuestion->iid);
 
     if (!empty($questionAnswers)) {
-        $in = implode(', ', $questionAnswers);
-        Database::query(
-            "UPDATE $tblQuizAnswer
-             SET correct = 1
-             WHERE question_id = {$objQuestion->iid} AND iid IN ($in)"
-        );
+        Answer::markAnswersCorrect((int) $objQuestion->iid, $questionAnswers);
     }
 
     if ($isGlobal) {
@@ -91,11 +75,7 @@ if ($submitAnswers) {
             if ($w <= 0) { continue; }
             $questionWeighting += $w;
 
-            Database::query(
-                "UPDATE $tblQuizAnswer
-                 SET ponderation = {$w}
-                 WHERE question_id = {$objQuestion->iid} AND iid = {$answerIid}"
-            );
+            Answer::setAnswerWeighting((int) $objQuestion->iid, (int) $answerIid, (float) $w);
         }
     }
 
@@ -125,13 +105,7 @@ if ((int) $objAnswer->nbrAnswers > 0) {
         ];
     }
 } else {
-    $tblQuizAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
-    $sql = "SELECT iid, answer, ponderation
-            FROM $tblQuizAnswer
-            WHERE question_id = {$objQuestion->iid} AND correct = 1
-            ORDER BY position ASC";
-    $res = Database::query($sql);
-    while ($row = Database::fetch_array($res)) {
+    foreach (Answer::getCorrectAnswerRows((int) $objQuestion->iid) as $row) {
         $label = trim(strip_tags(html_entity_decode((string) $row['answer'], ENT_QUOTES, 'UTF-8')));
         $answers[] = [
             (int) $row['iid'],

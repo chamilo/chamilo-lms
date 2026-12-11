@@ -20,8 +20,6 @@ function selectAll(idCheck,numRows,action) {
 }
 </script>';
 
-$tbl_session_category = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
 
 $page = isset($_GET['page']) ? (int) $_GET['page'] : null;
 $action = isset($_REQUEST['action']) ? Security::remove_XSS($_REQUEST['action']) : null;
@@ -88,41 +86,10 @@ if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
 } else {
     $limit = 20;
     $from = $page * $limit;
-    //if user is crfp admin only list its sessions
-    $where = null;
-    if (!api_is_platform_admin()) {
-        $where .= empty($keyword) ? "" : " WHERE title LIKE '%".Database::escape_string(trim($keyword))."%'";
-    } else {
-        $where .= empty($keyword) ? "" : " WHERE title LIKE '%".Database::escape_string(trim($keyword))."%'";
-    }
-    if (empty($where)) {
-        $where = " WHERE access_url_id = ".api_get_current_access_url_id()." ";
-    } else {
-        $where .= " AND access_url_id = ".api_get_current_access_url_id()." ";
-    }
-
-    $table_access_url_rel_session = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-    $query = "SELECT sc.*, (
-                SELECT count(s.id) FROM $tbl_session s
-                INNER JOIN $table_access_url_rel_session us
-                ON (s.id = us.session_id)
-                WHERE
-                    s.session_category_id = sc.id AND
-                    access_url_id = ".api_get_current_access_url_id()."
-                ) as nbr_session
-	 			FROM $tbl_session_category sc
-	 			$where
-	 			ORDER BY `$sort` $order
-	 			LIMIT $from,".($limit + 1);
-
-    $query_rows = "SELECT count(*) as total_rows
-                  FROM $tbl_session_category sc $where ";
+    $categoryPage = SessionManager::getSessionCategoryPage($keyword, $sort, $order, $limit, $from);
+    $num = $categoryPage['total'];
     $order = ('ASC' == $order) ? 'DESC' : 'ASC';
-    $result_rows = Database::query($query_rows);
-    $recorset = Database::fetch_array($result_rows);
-    $num = $recorset['total_rows'];
-    $result = Database::query($query);
-    $Sessions = Database::store_result($result);
+    $Sessions = $categoryPage['rows'];
     $nbr_results = sizeof($Sessions);
     $tool_name = get_lang('Sessions categories list');
     Display::display_header($tool_name);
@@ -201,16 +168,7 @@ if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
                 if ($key == $limit) {
                     break;
                 }
-                $sql = 'SELECT COUNT(session_category_id)
-                        FROM '.$tbl_session.' s
-                        INNER JOIN '.$table_access_url_rel_session.'  us
-                        ON (s.id = us.session_id)
-                        WHERE
-                            s.session_category_id = '.intval($enreg['id']).' AND
-                            us.access_url_id = '.api_get_current_access_url_id();
-
-                $rs = Database::query($sql);
-                [$nb_courses] = Database::fetch_array($rs); ?>
+                $nb_courses = $enreg['nbr_session']; ?>
                     <tr class="<?php echo $i ? 'row_odd' : 'row_even'; ?>">
                         <td><input type="checkbox" id="idChecked_<?php echo $x; ?>" name="idChecked[]"
                                    value="<?php echo $enreg['id']; ?>"></td>

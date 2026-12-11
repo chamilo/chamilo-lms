@@ -5,7 +5,7 @@ namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
 use Chamilo\PluginBundle\MigrationMoodle\Task\CourseModulesLessonTask;
 use Chamilo\PluginBundle\MigrationMoodle\Task\CourseModulesQuizTask;
-use Doctrine\DBAL\DBALException;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class LoadedLpItemInSequenceLookup.
@@ -39,9 +39,9 @@ class SectionSequenceLookup extends LoadedKeyLookup
                     INNER JOIN mdl_modules m ON cm.module = m.id
                     WHERE cm.id = ?";
 
-                $result = $connection->fetchAssoc($query, [$mModuleId]);
+                $result = $connection->fetchAssociative($query, [$mModuleId]);
             } catch (DBALException $exception) {
-                throw new \Exception("Unable to execute query \"{$this->query}\".", 0, $exception);
+                throw new \Exception("Unable to execute query \"{$query}\".", 0, $exception);
             }
 
             if (empty($result)) {

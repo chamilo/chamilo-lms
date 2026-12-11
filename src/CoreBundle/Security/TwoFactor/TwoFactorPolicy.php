@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Security\TwoFactor;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\InsertIfAbsentHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Connection;
@@ -111,8 +112,13 @@ final class TwoFactorPolicy
             return false;
         }
         if (!$this->enrolled($user)) {
-            $inserted = $this->connection->executeStatement('INSERT IGNORE INTO user_two_factor_requirement (user_id, access_url_id, required_since) VALUES (?, ?, ?)', [$user->getId(), $this->urlId(), $this->clock->now()->getTimestamp()]);
-            if (1 === $inserted) {
+            $inserted = InsertIfAbsentHelper::insert(
+                $this->connection,
+                'user_two_factor_requirement',
+                ['user_id' => $user->getId(), 'access_url_id' => $this->urlId(), 'required_since' => $this->clock->now()->getTimestamp()],
+                ['user_id', 'access_url_id'],
+            );
+            if ($inserted) {
                 $this->audit->record('user_2fa_enrolment_required', (int) $user->getId());
             }
         }
@@ -146,7 +152,12 @@ final class TwoFactorPolicy
         }
         $now = $this->clock->now()->getTimestamp();
         $params = [$user->getId(), $this->urlId()];
-        $this->connection->executeStatement('INSERT IGNORE INTO user_two_factor_requirement (user_id, access_url_id, required_since) VALUES (?, ?, ?)', [...$params, $now]);
+        InsertIfAbsentHelper::insert(
+            $this->connection,
+            'user_two_factor_requirement',
+            ['user_id' => $user->getId(), 'access_url_id' => $this->urlId(), 'required_since' => $now],
+            ['user_id', 'access_url_id'],
+        );
         $since = (int) $this->connection->fetchOne('SELECT required_since FROM user_two_factor_requirement WHERE user_id = ? AND access_url_id = ?', $params);
 
         return $since + $days * 86400;

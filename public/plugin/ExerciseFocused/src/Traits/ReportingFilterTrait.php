@@ -354,22 +354,23 @@ trait ReportingFilterTrait
         $cId = api_get_course_int_id();
         $sId = api_get_session_id();
 
-        $tblTrackExe = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
+        $qb = Database::getConnection()->createQueryBuilder()
+            ->select('exe_id')
+            ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES))
+            ->where('c_id = :course')
+            ->andWhere('exe_exo_id = :exercise')
+            ->orderBy('exe_id')
+            ->setParameter('course', (int) $cId)
+            ->setParameter('exercise', $exerciseId);
 
-        $sessionCondition = api_get_session_condition($sId);
+        // Same as api_get_session_condition(): the attempts out of any session are the ones of session 0 or without session.
+        if (empty($sId)) {
+            $qb->andWhere('(session_id = 0 OR session_id IS NULL)');
+        } else {
+            $qb->andWhere('session_id = :session')->setParameter('session', (int) $sId);
+        }
 
-        $result = Database::query(
-            "SELECT exe_id FROM $tblTrackExe
-            WHERE c_id = $cId
-                AND exe_exo_id = $exerciseId
-                $sessionCondition
-            ORDER BY exe_id"
-        );
-
-        return array_column(
-            Database::store_result($result),
-            'exe_id'
-        );
+        return $qb->executeQuery()->fetchFirstColumn();
     }
 
     private function pickRandomAttempts(array $attemptIdList): array

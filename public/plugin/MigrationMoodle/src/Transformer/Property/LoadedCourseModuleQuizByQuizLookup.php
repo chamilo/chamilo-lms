@@ -4,8 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
 use Chamilo\PluginBundle\MigrationMoodle\Task\CourseModulesQuizTask;
-use Doctrine\DBAL\DBALException;
-use Doctrine\DBAL\FetchMode;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class LoadedCourseModuleQuizByQuizLookup.
@@ -49,7 +48,7 @@ class LoadedCourseModuleQuizByQuizLookup extends LoadedKeyLookup
             throw new \Exception("Unable to execute query \"$query\".", 0, $e);
         }
 
-        $result = $statement->fetch(FetchMode::ASSOCIATIVE);
+        $result = $statement->fetchAssociative();
 
         $connection->close();
 

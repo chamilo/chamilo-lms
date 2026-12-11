@@ -347,8 +347,8 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
 
         $this->assertTrue($this->helper->mergeUsers($keep, $merge));
 
-        $this->assertSame([701, 702], array_map('intval', $this->conn()->fetchFirstColumn('SELECT survey_id FROM c_survey_answer WHERE user = ? ORDER BY survey_id', [(string) $keep])), 'answers of the surveys the target did not answer follow the learner');
-        $this->assertSame([701], array_map('intval', $this->conn()->fetchFirstColumn('SELECT survey_id FROM c_survey_answer WHERE user = ?', [(string) $merge])), 'a survey both answered keeps the target answers only');
+        $this->assertSame([701, 702], array_map('intval', $this->conn()->fetchFirstColumn('SELECT survey_id FROM c_survey_answer a WHERE a.user = ? ORDER BY survey_id', [(string) $keep])), 'answers of the surveys the target did not answer follow the learner');
+        $this->assertSame([701], array_map('intval', $this->conn()->fetchFirstColumn('SELECT survey_id FROM c_survey_answer a WHERE a.user = ?', [(string) $merge])), 'a survey both answered keeps the target answers only');
         $this->assertSame(1, $this->rows('c_survey_answer', 'user', $anonymous), 'anonymous respondents (a hash, not an id) are never touched');
         $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
     }

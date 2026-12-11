@@ -13,15 +13,16 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
-use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHierarchyHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Chamilo\CoreBundle\Service\Update\InstalledChamiloVersionProvider;
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
@@ -918,30 +919,29 @@ class AccessUrlListController extends AbstractController
             [$from, $to] = [$to, $from];
         }
 
-        $qb = $this->em->createQueryBuilder()
-            ->select(
-                'SUBSTRING(l.loginDate, 1, 10) AS day, COUNT(l.loginId) AS cnt,
-                 COUNT(DISTINCT IDENTITY(l.user)) AS uniqueCnt'
-            )
-            ->from(TrackELogin::class, 'l')
-            ->where('l.loginDate BETWEEN :from AND :to')
-            ->setParameter('from', $from->setTime(0, 0, 0))
-            ->setParameter('to', $to->setTime(23, 59, 59))
-            ->groupBy('day')
-        ;
+        // Raw SQL: the day of a login is cut from the stored UTC date, which DQL has no portable function for.
+        $connection = $this->em->getConnection();
+        $dayExpression = ReportSqlDialect::fromConnection($connection)->dateFormat('l.login_date', '%Y-%m-%d');
+        $utc = new DateTimeZone('UTC');
+        $sql = 'SELECT '.$dayExpression.' AS day, COUNT(l.login_id) AS cnt, COUNT(DISTINCT l.login_user_id) AS uniqueCnt '
+            .'FROM track_e_login l WHERE l.login_date BETWEEN :from AND :to';
+        $params = [
+            'from' => $from->setTime(0, 0, 0)->setTimezone($utc)->format('Y-m-d H:i:s'),
+            'to' => $to->setTime(23, 59, 59)->setTimezone($utc)->format('Y-m-d H:i:s'),
+        ];
+        $types = [];
         // A subquery, not a join: a join would duplicate a login row for every managed URL
         // the logging-in user happens to belong to, inflating the plain (non-distinct) count.
         if (null !== $managedUrlIds) {
-            $qb->andWhere(
-                'IDENTITY(l.user) IN (SELECT IDENTITY(scopeRel.user) FROM '.AccessUrlRelUser::class.' scopeRel '
-                .'WHERE scopeRel.url IN (:managedUrlIds))'
-            )
-                ->andWhere('l.accessUrlId IN (:managedUrlIds) OR l.accessUrlId IS NULL')
-                ->setParameter('managedUrlIds', $managedUrlIds)
-            ;
+            $sql .= ' AND l.login_user_id IN (SELECT scopeRel.user_id FROM access_url_rel_user scopeRel '
+                .'WHERE scopeRel.access_url_id IN (:managedUrlIds)) '
+                .'AND (l.access_url_id IN (:managedUrlIds) OR l.access_url_id IS NULL)';
+            $params['managedUrlIds'] = $managedUrlIds;
+            $types['managedUrlIds'] = ArrayParameterType::INTEGER;
         }
+        $sql .= ' GROUP BY '.$dayExpression;
 
-        $rows = $qb->getQuery()->getArrayResult();
+        $rows = $connection->fetchAllAssociative($sql, $params, $types);
 
         $countsByDay = [];
         $uniqueCountsByDay = [];

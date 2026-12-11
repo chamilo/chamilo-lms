@@ -3,8 +3,12 @@
 
 namespace Chamilo\CourseBundle\Component\CourseCopy;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Document;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Resource;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Database;
 use Display;
 
@@ -386,41 +390,61 @@ class CourseSelectForm
     }
 
     /**
-     * Try to resolve a document iid/id by course and normalized path.
+     * Try to resolve a document iid by course and normalized path.
+     *
+     * A backup (also one of Chamilo 1.x) names a document by its path inside the documents tool of the course, as
+     * "/folder/file.ext". The documents are resource nodes now: the path is the chain of the titles of the nodes from
+     * the documents root of the course down to the document. Only documents linked to the course are considered; when
+     * several match (the same file published twice) the oldest one wins.
      */
     private static function resolveDocumentIdByPath(int $courseRealId, string $normalizedPath): ?int
     {
-        if ($courseRealId <= 0) {
+        $wanted = trim($normalizedPath, '/');
+        if ($courseRealId <= 0 || '' === $wanted) {
             return null;
         }
 
-        $p1 = $normalizedPath;
-        $p2 = ltrim($normalizedPath, '/');
+        $em = Database::getManager();
+        $course = $em->find(Course::class, $courseRealId);
+        if (!$course instanceof Course) {
+            return null;
+        }
 
-        $pathsToTry = array_values(array_unique([$p1, $p2]));
+        // The path starts at the documents root of the course, or at the course itself for a document placed directly below it.
+        $rootIds = array_filter([
+            Container::getDocumentRepository()->getCourseDocumentsRootNode($course)?->getId(),
+            $course->getResourceNode()?->getId(),
+        ]);
+        if ([] === $rootIds) {
+            return null;
+        }
 
-        foreach ($pathsToTry as $p) {
-            if ($p === '') {
-                continue;
+        $segments = explode('/', $wanted);
+        $candidates = $em->createQueryBuilder()
+            ->select('d')
+            ->from(CDocument::class, 'd')
+            ->innerJoin('d.resourceNode', 'n')
+            ->innerJoin('n.resourceLinks', 'l')
+            ->where('l.course = :courseId')
+            ->andWhere('d.title = :title')
+            ->setParameter('courseId', $courseRealId)
+            ->setParameter('title', end($segments))
+            ->orderBy('d.iid', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach ($candidates as $document) {
+            $titles = [];
+            $node = $document->getResourceNode();
+            while ($node instanceof ResourceNode && !\in_array($node->getId(), $rootIds, true) && \count($titles) < 50) {
+                array_unshift($titles, $node->getTitle());
+                $node = $node->getParent();
             }
 
-            $pEsc = Database::escape_string($p);
-            $sql = "SELECT iid, id
-                    FROM c_document
-                    WHERE c_id = ".(int) $courseRealId."
-                      AND path = '".$pEsc."'
-                    LIMIT 1";
-            $res = Database::query($sql);
-            if ($res) {
-                $row = Database::fetch_array($res, 'ASSOC');
-                if (!empty($row)) {
-                    if (isset($row['iid']) && ctype_digit((string) $row['iid']) && (int) $row['iid'] > 0) {
-                        return (int) $row['iid'];
-                    }
-                    if (isset($row['id']) && ctype_digit((string) $row['id']) && (int) $row['id'] > 0) {
-                        return (int) $row['id'];
-                    }
-                }
+            // The chain has to end at one of the roots: a node of another tree never matches.
+            if ($node instanceof ResourceNode && $titles === $segments) {
+                return (int) $document->getIid();
             }
         }
 

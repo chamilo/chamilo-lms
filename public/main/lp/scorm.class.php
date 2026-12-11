@@ -279,13 +279,6 @@ class scorm extends learnpath
             // -for learnpath
             // -for items
             // -for views?
-            /*$get_max = "SELECT MAX(display_order) FROM $lpTable WHERE c_id = $courseId ";
-            $res_max = Database::query($get_max);
-            $dsp = 1;
-            if (Database::num_rows($res_max) > 0) {
-                $row = Database::fetch_array($res_max);
-                $dsp = $row[0] + 1;
-            }*/
 
             $name = $oOrganization->get_name();
             $lp = (new CLp())
@@ -395,14 +388,6 @@ class scorm extends learnpath
                 $lpItemRepo->create($lpItem);
 
                 $item_id = $lpItem->getIid();
-                /*if ($item_id) {
-                    // Now update previous item to change next_item_id.
-                    $upd = "UPDATE $lpItemTable SET next_item_id = $item_id
-                            WHERE iid = $previous";
-                    Database::query($upd);
-                    // Update previous item id.
-                    $previous = $item_id;
-                }*/
 
                 // Code for indexing, now only index specific fields like terms and the title.
                 /*if (!empty($_POST['index_document'])) {
@@ -978,11 +963,7 @@ class scorm extends learnpath
         // write the zip file somewhere (might be too big to return)
 
         $_course = api_get_course_info();
-        $tbl_lp = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT * FROM $tbl_lp WHERE iid = $lp_id";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-        $LPname = $row['path'];
+        $LPname = $this->getLpPathFromDb($lp_id);
         $list = explode('/', $LPname);
         $LPnamesafe = $list[0];
         $zipfoldername = api_get_path(SYS_COURSE_PATH).$_course['directory'].'/temp/'.$LPnamesafe;
@@ -1002,6 +983,26 @@ class scorm extends learnpath
         DocumentManager::file_send_for_download($zipfilename, true);
 
         return true;
+    }
+
+    /**
+     * Reads the path of a learning path from the database.
+     *
+     * @param int $lp_id Learning path ID
+     *
+     * @return string|null The path, or null when there is no such learning path
+     */
+    private function getLpPathFromDb($lp_id)
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('lp.path AS path')
+            ->from(CLp::class, 'lp')
+            ->where('lp.iid = :lpId')
+            ->setParameter('lpId', (int) $lp_id)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows[0]['path'] ?? null;
     }
 
     /**
@@ -1074,89 +1075,6 @@ class scorm extends learnpath
         }
 
         return $title;
-    }
-
-    /**
-     * // TODO @TODO Implement this function to restore items data from an imsmanifest,
-     * updating the existing table... This will prove very useful in case initial data
-     * from imsmanifest were not imported well enough.
-     *
-     * @param string $courseCode
-     * @param int	LP ID (in database)
-     * @param string	Manifest file path (optional if lp_id defined)
-     * @param null|mixed $lp_id
-     * @param mixed      $imsmanifest_path
-     *
-     * @return int New LP ID or false on failure
-     *             TODO @TODO Implement imsmanifest_path parameter
-     */
-    public function reimport_manifest($courseCode, $lp_id = null, $imsmanifest_path = '')
-    {
-        if ($this->debug > 0) {
-            error_log('In scorm::reimport_manifest() method', 0);
-        }
-
-        $courseInfo = api_get_course_info($courseCode);
-        if (empty($courseInfo)) {
-            $this->error = 'Course code does not exist in database';
-
-            return false;
-        }
-
-        $this->cc = $courseInfo['code'];
-
-        $lp_table = Database::get_course_table(TABLE_LP_MAIN);
-        $lp_id = (int) $lp_id;
-        $sql = "SELECT * FROM $lp_table WHERE iid = $lp_id";
-        if ($this->debug > 2) {
-            error_log('scorm::reimport_manifest() '.__LINE__.' - Querying lp: '.$sql);
-        }
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            $this->lp_id = $lp_id;
-            $row = Database::fetch_array($res);
-            $this->type = $row['lp_type'];
-            $this->name = stripslashes($row['name']);
-            $this->encoding = $row['default_encoding'];
-            $this->proximity = $row['content_local'];
-            $this->maker = $row['content_maker'];
-            $this->prevent_reinit = $row['prevent_reinit'];
-            $this->license = $row['content_license'];
-            $this->scorm_debug = $row['debug'];
-            $this->js_lib = $row['js_lib'];
-            $this->path = $row['path'];
-            if (2 == $this->type) {
-                if (1 == $row['force_commit']) {
-                    $this->force_commit = true;
-                }
-            }
-            $this->mode = $row['default_view_mod'];
-            $this->subdir = $row['path'];
-        }
-        // Parse the manifest (it is already in this lp's details).
-        $manifest_file = api_get_path(SYS_COURSE_PATH).$courseInfo['directory'].'/scorm/'.$this->subdir.'/imsmanifest.xml';
-        if ('' == $this->subdir) {
-            $manifest_file = api_get_path(SYS_COURSE_PATH).$courseInfo['directory'].'/scorm/imsmanifest.xml';
-        }
-        echo $manifest_file;
-        if (is_file($manifest_file) && is_readable($manifest_file)) {
-            // Re-parse the manifest file.
-            if ($this->debug > 1) {
-                error_log('In scorm::reimport_manifest() - Parsing manifest '.$manifest_file);
-            }
-            $manifest = $this->parse_manifest($manifest_file);
-            // Import new LP in DB (ignore the current one).
-            if ($this->debug > 1) {
-                error_log('In scorm::reimport_manifest() - Importing manifest '.$manifest_file);
-            }
-            $this->import_manifest(api_get_course_int_id());
-        } else {
-            if ($this->debug > 0) {
-                error_log('In scorm::reimport_manifest() - Could not find manifest file at '.$manifest_file);
-            }
-        }
-
-        return false;
     }
 
     /**

@@ -231,6 +231,11 @@ class IndexBlocksController extends BaseController
     {
         return [
             [
+                'class' => 'item-security-open-badges3',
+                'route' => ['name' => 'AdminOpenBadge3'],
+                'label' => $this->translator->trans('Open Badges 3.0'),
+            ],
+            [
                 'class' => 'item-security-antivirus',
                 'route' => ['name' => 'AdminAntivirusScans'],
                 'label' => $this->translator->trans('Antivirus scan report'),
@@ -280,7 +285,7 @@ class IndexBlocksController extends BaseController
         if ($this->isAdmin) {
             $items[] = [
                 'class' => 'item-user-export',
-                'url' => '/main/admin/user_export.php',
+                'route' => ['name' => 'AdminUserExport'],
                 'label' => $this->translator->trans('Export users list'),
             ];
             $items[] = [
@@ -366,11 +371,6 @@ class IndexBlocksController extends BaseController
                     'class' => 'item-user-import-update',
                     'url' => '/main/admin/user_update_import.php',
                     'label' => $this->translator->trans('Edit users list'),
-                ];
-                $items[] = [
-                    'class' => 'item-user-export',
-                    'url' => '/main/admin/user_export.php',
-                    'label' => $this->translator->trans('Export users list'),
                 ];
             }
         }

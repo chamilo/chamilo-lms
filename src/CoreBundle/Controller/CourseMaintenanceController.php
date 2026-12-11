@@ -7,9 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CourseBundle\Component\CourseCopy\BackupArchive;
@@ -23,7 +26,6 @@ use Chamilo\CourseBundle\Component\CourseCopy\CourseRecycler;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder\MoodleExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder\MoodleImport;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -370,16 +372,28 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     }
 
     #[Route('/copy/options', name: 'copy_options', methods: ['GET'])]
-    public function copyOptions(int $node, Request $req, CidReqHelper $cidReqHelper, UserHelper $userHelper): JsonResponse
-    {
+    public function copyOptions(
+        int $node,
+        Request $req,
+        CidReqHelper $cidReqHelper,
+        UserHelper $userHelper,
+        AccessUrlHelper $accessUrlHelper,
+        CourseRepository $courseRepository,
+    ): JsonResponse {
         $this->setDebugFromRequest($req);
 
         $currentCourseId = (int) $cidReqHelper->getCourseEntity()?->getId();
-        $courseList = CourseManager::getCoursesFollowedByUser((int) $userHelper->getCurrent()?->getId());
+        $user = $userHelper->getCurrent();
+        $accessUrl = $accessUrlHelper->getCurrent();
+
+        // The courses the user may copy from (CourseVoter::COPY_CONTENT): those they teach in this URL.
+        $courseList = $user && $accessUrl
+            ? $courseRepository->getCoursesInfoByUser($user, $accessUrl, CourseRelUser::TEACHER)
+            : [];
 
         $courses = [];
         foreach ($courseList as $c) {
-            if ((int) $c['real_id'] === $currentCourseId) {
+            if ((int) $c['id'] === $currentCourseId) {
                 continue;
             }
             $courses[] = [
@@ -1230,10 +1244,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     }
 
     /**
-     * Resolve the source course by its code and ensure the current user is
-     * authorized to view (and therefore copy from) it. The request listener
-     * only gates the destination course via cid; the user-supplied source
-     * course must be authorized explicitly to prevent cross-course access.
+     * Resolve the source course by its code and ensure the current user may copy its content. The request
+     * listener only gates the destination course via cid. The copy takes unpublished items too, so the
+     * right to view the source course is not enough.
      */
     private function assertSourceCourseAccess(string $courseCode, EntityManagerInterface $em): void
     {
@@ -1242,13 +1255,13 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             throw new NotFoundHttpException('Source course not found');
         }
 
-        $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+        $this->denyAccessUnlessGranted(CourseVoter::COPY_CONTENT, $course);
     }
 
     /**
      * Importing a backup copies its content into the destination course, so it is only allowed for
-     * a backup the user uploaded in this session, or for one made from a course the user can view
-     * (the copy flow's source-course check). The source course is read from the course code stored
+     * a backup the user uploaded in this session, or for one made from a course the user may copy
+     * from (the copy flow's source-course check). The source course is read from the course code stored
      * in the backup's course_info.dat, not from the file name. A backup whose source course cannot
      * be resolved (a Moodle package, a course that no longer exists) is left to platform admins.
      */

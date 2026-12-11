@@ -5,8 +5,8 @@
 use Chamilo\PluginBundle\ExternalNotificationConnect\Entity\AccessToken;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMException;
-use Doctrine\ORM\Tools\SchemaTool;
-use Doctrine\ORM\Tools\ToolsException;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+use Doctrine\DBAL\Exception as DBALException;
 use Firebase\JWT\JWT;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
@@ -131,11 +131,10 @@ class ExternalNotificationConnectPlugin extends Plugin
         $em = Database::getManager();
 
         try {
-            (new SchemaTool($em))
-                ->createSchema([
-                    $em->getClassMetadata(AccessToken::class),
-                ]);
-        } catch (ToolsException $e) {
+            PluginSchemaHelper::create($em, [
+                $em->getClassMetadata(AccessToken::class),
+            ]);
+        } catch (DBALException $e) {
             return;
         }
     }
@@ -144,10 +143,9 @@ class ExternalNotificationConnectPlugin extends Plugin
     {
         $em = Database::getManager();
 
-        (new SchemaTool($em))
-            ->dropSchema([
-                $em->getClassMetadata(AccessToken::class),
-            ]);
+        PluginSchemaHelper::drop($em, [
+            $em->getClassMetadata(AccessToken::class),
+        ]);
     }
 
     /**

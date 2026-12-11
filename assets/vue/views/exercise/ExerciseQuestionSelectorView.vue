@@ -247,6 +247,13 @@
                       <div class="font-semibold text-gray-90">
                         {{ displayText(question.title, t("Untitled")) }}
                       </div>
+                      <div
+                        v-if="question.delineationThresholdsMissing"
+                        class="rounded border border-yellow-200 bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800"
+                        data-test="delineation-thresholds-warning"
+                      >
+                        {{ t("Thresholds need to be set for the question validation to work.") }}
+                      </div>
                       <div class="text-xs text-gray-500">
                         {{ t("Click to preview") }}
                       </div>

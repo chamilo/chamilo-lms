@@ -19,10 +19,12 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
+use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
 use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
 use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
 use ChamiloSession as Session;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  *  @author Thomas, Hugues, Christophe - original version
@@ -438,7 +440,7 @@ function getUniqueStudentAttempts(
     }
 
     // One row per (user, folder): the number of such pairs is the number of unique attempts.
-    $qb->groupBy('u.id')->addGroupBy('w.publicationParent');
+    $qb->groupBy('w.user')->addGroupBy('w.publicationParent');
 
     return count($qb->getQuery()->getArrayResult());
 }
@@ -1226,31 +1228,6 @@ function getWorkListStudent(
         ->setMaxResults($limit)
     ;
 
-    /*$sql = "$select
-            FROM $workTable w
-            LEFT JOIN $workTableAssignment a
-            ON (a.publication_id = w.iid AND a.c_id = w.c_id)
-                $group_query
-                $subdirs_query
-                $active_condition
-                $condition_session
-                $where_condition
-            ";
-
-    $sql .= " ORDER BY `$column` $direction ";
-
-    if (!empty($start) && !empty($limit)) {
-        $sql .= " LIMIT $start, $limit";
-    }
-
-    $result = Database::query($sql);
-
-    if ($getCount) {
-        $row = Database::fetch_array($result);
-
-        return $row['count'];
-    }*/
-
     $works = [];
     $url = api_get_path(WEB_CODE_PATH).'work/work_list.php?'.api_get_cidreq();
     if ($isDrhOfCourse) {
@@ -1577,21 +1554,6 @@ function getWorkListTeacher(
             ->setFirstResult($start)
             ->setMaxResults($limit)
         ;
-
-        /*$sql = " $select
-                FROM $workTable w
-                LEFT JOIN $workTableAssignment a
-                ON (a.publication_id = w.iid AND a.c_id = w.c_id)
-                WHERE
-                    w.c_id = $course_id
-                    $condition_session AND
-                    $active_condition AND
-                    parent_id = 0 AND
-                    post_group_id = $groupIid
-                    $where_condition
-                ORDER BY `$column` $direction
-                LIMIT $start, $limit";
-        $result = Database::query($sql);*/
 
         if ($getCount) {
             return (int) $qb->getQuery()->getSingleScalarResult();
@@ -2123,22 +2085,6 @@ function get_work_user_list(
 
         $assignments = $qb->getQuery()->getResult();
 
-        /*$sql = " $select
-                FROM $work_table work
-                INNER JOIN $user_table u
-                ON (work.user_id = u.id)
-                WHERE
-                    work.c_id = $course_id AND
-                    $extra_conditions
-                    $whereCondition
-                    $condition_session
-                    AND u.status != ".INVITEE."
-                ORDER BY `$column` $direction";
-
-        if (!empty($start) && !empty($limit)) {
-            $sql .= " LIMIT $start, $limit";
-        }
-        $result = Database::query($sql);*/
         $works = [];
         /*if ($getCount) {
             $work = Database::fetch_assoc($result);
@@ -4656,34 +4602,8 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
 
     if (empty($data)) {
         $assignment = new CStudentPublicationAssignment();
-    /*$sql = "INSERT INTO $table SET
-            c_id = $course_id ,
-            $expiryDateCondition
-            $endOnCondition
-            add_to_calendar = $agendaId,
-            enable_qualification = '$qualification',
-            publication_id = '$workId'";
-    Database::query($sql);
-    $my_last_id = Database::insert_id();
-
-    if ($my_last_id) {
-        $sql = "UPDATE $workTable SET
-                    has_properties  = $my_last_id,
-                    view_properties = 1
-                WHERE iid = $workId";
-        Database::query($sql);
-    }*/
     } else {
         $assignment = $em->getRepository(CStudentPublicationAssignment::class)->find($data['iid']);
-        /*$sql = "UPDATE $table SET
-                    $expiryDateCondition
-                    $endOnCondition
-                    add_to_calendar  = $agendaId,
-                    enable_qualification = '".$qualification."'
-                WHERE
-                    publication_id = $workId AND
-                    iid = ".$data['iid'];
-        Database::query($sql);*/
     }
 
     $assignment
@@ -4909,9 +4829,6 @@ function deleteWorkItem($item_id, Course $course)
 
             $em->flush();
 
-            /*$sql = "DELETE FROM $TSTDPUBASG
-                    WHERE c_id = $course_id AND publication_id = $item_id";
-            Database::query($sql);*/
 
             Compilatio::plagiarismDeleteDoc($course_id, $item_id);
 
@@ -5132,15 +5049,6 @@ function makeVisible($itemId, $course_info)
     }
     $studentPublication->setAccepted(1);
     $repo->update($studentPublication);
-    /*
-    $work_table = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
-    $course_id = $course_info['real_id'];
-
-    $sql = "UPDATE $work_table SET accepted = 1
-            WHERE c_id = $course_id AND id = $itemId";
-    Database::query($sql);
-    api_item_property_update($course_info, 'work', $itemId, 'visible', api_get_user_id());
-    */
     return true;
 }
 
@@ -5315,16 +5223,14 @@ function getWorkUserList($courseCode, $sessionId, $groupId, $start, $limit, $sid
     } else {
         $limitString = null;
         if (!empty($start) && !empty($limit)) {
-            $start = (int) $start;
-            $limit = (int) $limit;
-            $limitString = " LIMIT $start, $limit";
+            $limitString = [(int) $start, (int) $limit];
         }
 
         $orderBy = null;
 
         if (!empty($sidx) && !empty($sord)) {
             if (in_array($sidx, ['firstname', 'lastname'])) {
-                $orderBy = "ORDER BY `$sidx` $sord";
+                $orderBy = [$sidx => $sord];
             }
         }
 
@@ -6094,6 +6000,39 @@ function workIsInCourse(int $workId, int $courseId): bool
     );
 
     return false !== $found;
+}
+
+/**
+ * Attach a correction file to a submitted work, replacing the previous correction: the file becomes a child resource
+ * (CStudentPublicationCorrection) of the work and the work keeps the correction name in its extensions column (the
+ * old url_correction/title_correction columns of c_student_publication are gone). Returns false when the work does not
+ * exist.
+ */
+function attachCorrectionToWork(int $workId, UploadedFile $file, string $title): bool
+{
+    $em = Container::getEntityManager();
+    $work = $em->getRepository(CStudentPublication::class)->find($workId);
+    if (!$work instanceof CStudentPublication || !$work->hasResourceNode()) {
+        return false;
+    }
+
+    $previous = $work->getCorrection();
+    if (null !== $previous) {
+        $em->remove($previous);
+        $em->flush();
+    }
+
+    $correction = new CStudentPublicationCorrection();
+    $correction->setTitle($title);
+    $correction->setUploadFile($file);
+    $correction->setParentResourceNode((int) $work->getResourceNode()->getId());
+    $em->persist($correction);
+
+    $work->setExtensions($title);
+    $em->persist($work);
+    $em->flush();
+
+    return true;
 }
 
 /**

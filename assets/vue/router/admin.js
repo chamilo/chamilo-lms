@@ -29,8 +29,7 @@ const sectionCrumbs = (section) => [
 ]
 
 // Question managers and session admins can access a few tools but not their admin-only blocks.
-const adminOnlyCrumbs = (section) => () =>
-  useSecurityStore().isAdmin ? sectionCrumbs(section) : [adminCrumb]
+const adminOnlyCrumbs = (section) => () => (useSecurityStore().isAdmin ? sectionCrumbs(section) : [adminCrumb])
 
 const sectionRoutes = Object.entries(sectionDefinitions).map(([section, config]) => ({
   name: config.name,
@@ -46,9 +45,15 @@ const sectionRoutes = Object.entries(sectionDefinitions).map(([section, config])
   props: { section },
 }))
 const classesCrumbs = [...sectionCrumbs("users"), { label: "Classes", route: { name: "AdminUsergroupList" } }]
-const surveyTemplateCrumbs = [...sectionCrumbs("platform"), { label: "Survey templates", route: { name: "SurveyTemplateList" } }]
+const surveyTemplateCrumbs = [
+  ...sectionCrumbs("platform"),
+  { label: "Survey templates", route: { name: "SurveyTemplateList" } },
+]
 const supportBotCrumbs = [...sectionCrumbs("tracking"), { label: "Support bot", route: { name: "SupportBotTreeList" } }]
-const termsCrumbs = [...sectionCrumbs("platform"), { label: "Terms and conditions", route: { name: "TermsConditionsList" } }]
+const termsCrumbs = [
+  ...sectionCrumbs("platform"),
+  { label: "Terms and conditions", route: { name: "TermsConditionsList" } },
+]
 const multiUrlCrumbs = [...sectionCrumbs("platform"), { label: "Multi URLs", route: { name: "AdminMultiUrlList" } }]
 const accessUrlCrumbs = [
   ...multiUrlCrumbs,
@@ -78,6 +83,17 @@ export default {
         breadcrumbParents: sectionCrumbs("tracking"),
       },
       component: () => import("../views/studentSuccess/LearnerCoachUsageView.vue"),
+    },
+    {
+      name: "AdminOpenBadge3",
+      path: "open-badges3",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Open Badges 3.0",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/OpenBadge3Admin.vue"),
     },
     {
       name: "AdminAntivirusScans",
@@ -204,19 +220,34 @@ export default {
     {
       path: "gdpr/third-parties",
       name: "ThirdPartyManager",
-      meta: { breadcrumbParents: sectionCrumbs("data_privacy"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Third parties" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("data_privacy"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Third parties",
+      },
       component: () => import("../views/admin/ThirdPartyManager.vue"),
     },
     {
       path: "gdpr/data-exchanges/:thirdPartyId?",
       name: "DataExchangeManager",
-      meta: { breadcrumbParents: sectionCrumbs("data_privacy"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Data exchanges" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("data_privacy"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Data exchanges",
+      },
       component: () => import("../views/admin/DataExchangeManager.vue"),
     },
     {
       name: "TermsConditionsList",
       path: "terms-conditions",
-      meta: { breadcrumbParents: sectionCrumbs("platform"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Terms and conditions" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("platform"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Terms and conditions",
+      },
       component: () => import("../views/terms/TermsList.vue"),
     },
     {
@@ -234,13 +265,36 @@ export default {
     {
       name: "AdminUserList",
       path: "user-list",
-      meta: { breadcrumbParents: sectionCrumbs("users"), requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "User list" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "User list",
+      },
       component: () => import("../views/admin/UserList.vue"),
+    },
+    {
+      name: "AdminUserExport",
+      path: "user-export",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export users list",
+      },
+      component: () => import("../views/admin/UserExport.vue"),
     },
     {
       name: "AdminUserAdd",
       path: "user-add",
-      meta: { breadcrumbParents: sectionCrumbs("users"), requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Add a user" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add a user",
+      },
       component: () => import("../views/admin/UserAdd.vue"),
     },
     {
@@ -280,13 +334,23 @@ export default {
     {
       name: "AdminCourseList",
       path: "course-list",
-      meta: { breadcrumbParents: sectionCrumbs("courses"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Course list" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Course list",
+      },
       component: () => import("../views/admin/CourseList.vue"),
     },
     {
       name: "AdminListIcons",
       path: "list-icons",
-      meta: { breadcrumbParents: sectionCrumbs("settings"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Icons" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("settings"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Icons",
+      },
       component: () => import("../views/admin/ListIcons.vue"),
     },
     {
@@ -305,31 +369,61 @@ export default {
     {
       name: "AdminSystemStatus",
       path: "system-status",
-      meta: { breadcrumbParents: sectionCrumbs("settings"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "System status" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("settings"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "System status",
+      },
       component: () => import("../views/admin/SystemStatus.vue"),
     },
     {
       name: "AdminSystemUpdate",
       path: "system-update",
-      meta: { breadcrumbParents: sectionCrumbs("settings"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "System update" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("settings"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "System update",
+      },
       component: () => import("../views/admin/SystemUpdate.vue"),
     },
     {
       name: "AdminSessionScheduledAnnouncements",
       path: "session-scheduled-announcements/:sessionId(\\d+)",
-      meta: { breadcrumbParents: [...sectionCrumbs("sessions"), { label: "Session list", route: { name: "AdminSessionList" } }], requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Scheduled announcements" },
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Session list", route: { name: "AdminSessionList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Scheduled announcements",
+      },
       component: () => import("../views/admin/SessionScheduledAnnouncements.vue"),
     },
     {
       name: "AdminSessionList",
       path: "session-list",
-      meta: { breadcrumbParents: sectionCrumbs("sessions"), requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Session list" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("sessions"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Session list",
+      },
       component: () => import("../views/admin/SessionList.vue"),
     },
     {
       name: "AdminUsergroupList",
       path: "usergroups",
-      meta: { breadcrumbParents: sectionCrumbs("users"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Classes" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Classes",
+      },
       component: () => import("../views/admin/UsergroupList.vue"),
     },
     {
@@ -412,7 +506,12 @@ export default {
     {
       name: "AdminMultiUrlList",
       path: "urls",
-      meta: { requiresGlobalAdmin: true, showBreadcrumb: true, breadcrumb: "Multi URLs", breadcrumbParents: sectionCrumbs("platform") },
+      meta: {
+        requiresGlobalAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Multi URLs",
+        breadcrumbParents: sectionCrumbs("platform"),
+      },
       component: () => import("../views/admin/MultiUrlList.vue"),
     },
     {

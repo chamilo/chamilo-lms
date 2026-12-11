@@ -32,7 +32,8 @@
   $idPage = 0;
   $action = '';
 
-  if ($VDB->w_api_is_anonymous() || !$VDB->w_api_is_allowed_to_edit()) {
+  // Deletes every project whose learning path is gone, for the whole platform: platform administrators only.
+  if ($VDB->w_api_is_anonymous() || !$VDB->w_is_platform_admin()) {
       echo "<div style='color:red;' >Status not allowed</div>";
       echo "<script>setTimeout(function(){ location.href = '../../index.php'; }, 3000);</script>";
 
@@ -58,25 +59,19 @@
   <?php
 
   $table = 'plugin_oel_tools_teachdoc';
-  $sqlNS = "SELECT id , lp_id , local_folder FROM $table ";
-  $sqlNS .= 'WHERE id_parent = 0 ';
 
   $justone = true;
 
   $pluginFileSystem = Container::getPluginsFileSystem();
 
-  $VDB->query_to_array($sqlNS);
-  foreach ($VDB->query_to_array($sqlNS) as $PartTop) {
-      $idTopPage = $PartTop['id'];
+  foreach ($VDB->fetchAll("SELECT id , lp_id , local_folder FROM $table WHERE id_parent = 0") as $PartTop) {
+      $idTopPage = (int) $PartTop['id'];
       $lpId = $PartTop['lp_id'];
       $localFolder = $PartTop['local_folder'];
 
       if ('' != $lpId && 0 != $lpId) {
           if ($justone) {
-              $numsave = 0;
-              $selectLP = "SELECT COUNT(iid) as numsave FROM c_lp WHERE iid = $lpId ";
-
-              $numsave = (int) $VDB->get_value_by_query($selectLP, 'numsave');
+              $numsave = (int) $VDB->fetchValue('SELECT COUNT(iid) AS numsave FROM c_lp WHERE iid = :lp', 'numsave', ['lp' => (int) $lpId]);
 
               if (0 == $numsave) {
                   $justone = false;
@@ -91,13 +86,8 @@
                   echo 'deleteDir : '.$folderDel.' <br>';
 
                   if (!$pluginFileSystem->directoryExists($folderDel)) {
-                      $sqlDEL = "DELETE FROM $table ";
-                      $sqlDEL .= "WHERE id_parent = $idTopPage ";
-                      $VDB->query($sqlDEL);
-
-                      $sqlDEL = "DELETE FROM $table ";
-                      $sqlDEL .= "WHERE id = $idTopPage ";
-                      $VDB->query($sqlDEL);
+                      $VDB->deleteRows($table, ['id_parent' => $idTopPage]);
+                      $VDB->deleteRows($table, ['id' => $idTopPage]);
                   }
               }
           }

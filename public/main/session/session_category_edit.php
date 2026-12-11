@@ -15,8 +15,6 @@ $id = (int) $_GET['id'];
 $formSent = 0;
 $errorMsg = '';
 
-// Database Table Definitions
-$tbl_session_category = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
 $tool_name = get_lang('Edit session category');
 
 $interbreadcrumb[] = [
@@ -28,10 +26,7 @@ $interbreadcrumb[] = [
     'name' => get_lang('Sessions categories list'),
 ];
 
-$sql = "SELECT * FROM $tbl_session_category WHERE id = '".$id."' ORDER BY title";
-$result = Database::query($sql);
-
-if (!$infos = Database::fetch_array($result)) {
+if (!$infos = SessionManager::get_session_category($id)) {
     header('Location: /admin/session-list');
     exit();
 }

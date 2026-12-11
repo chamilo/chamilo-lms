@@ -425,17 +425,7 @@ function get_number_of_group_users()
         return 0;
     }
 
-    $table = Database::get_course_table(TABLE_GROUP_USER);
-
-    $sql = "SELECT count(iid) AS number_of_users
-            FROM $table
-            WHERE
-                c_id = $course_id AND
-                group_id = '".(int) ($groupInfo['iid'])."'";
-    $result = Database::query($sql);
-    $return = Database::fetch_assoc($result);
-
-    return (int) ($return['number_of_users'] ?? 0);
+    return GroupManager::countGroupUsers((int) $course_id, (int) $groupInfo['iid']);
 }
 
 /**
@@ -452,71 +442,19 @@ function get_group_user_data($from, $number_of_items, $column, $direction)
         return 0;
     }
 
-    $table_group_user = Database::get_course_table(TABLE_GROUP_USER);
-    $table_user = Database::get_main_table(TABLE_MAIN_USER);
-    $tableGroup = Database::get_course_table(TABLE_GROUP);
-
-    if ('true' === api_get_setting('show_email_addresses')) {
-        $sql = 'SELECT user.id AS col0,
-                '.(api_is_western_name_order()
-                ? 'user.firstname AS col1, user.lastname AS col2,'
-                : 'user.lastname AS col1, user.firstname AS col2,')."
-                user.email AS col3,
-                user.active AS col4
-                FROM $table_user user
-                INNER JOIN $table_group_user group_rel_user
-                    ON (group_rel_user.user_id = user.id)
-                INNER JOIN $tableGroup g
-                    ON (group_rel_user.group_id = g.iid)
-                WHERE
-                    group_rel_user.c_id = $course_id AND
-                    g.iid = '".$groupInfo['iid']."'
-                ORDER BY col$column $direction
-                LIMIT $from, $number_of_items";
-    } else {
-        if (api_is_allowed_to_edit()) {
-            $sql = 'SELECT DISTINCT
-                    u.id AS col0,
-                    '.(api_is_western_name_order()
-                    ? 'u.firstname AS col1, u.lastname AS col2,'
-                    : 'u.lastname AS col1, u.firstname AS col2,')."
-                    u.email AS col3,
-                    u.active AS col4
-                    FROM $table_user u
-                    INNER JOIN $table_group_user gu
-                        ON (gu.user_id = u.id)
-                    INNER JOIN $tableGroup g
-                        ON (gu.group_id = g.iid)
-                    WHERE
-                        g.iid = '".$groupInfo['iid']."' AND
-                        gu.c_id = $course_id
-                    ORDER BY col$column $direction
-                    LIMIT $from, $number_of_items";
-        } else {
-            $sql = 'SELECT DISTINCT
-                    user.id AS col0,
-                    '.(api_is_western_name_order()
-                    ? 'user.firstname AS col1, user.lastname AS col2 '
-                    : 'user.lastname AS col1, user.firstname AS col2 ')."
-                    , user.active AS col3
-                    FROM $table_user user
-                    INNER JOIN $table_group_user group_rel_user
-                        ON (group_rel_user.user_id = user.id)
-                    INNER JOIN $tableGroup g
-                        ON (group_rel_user.group_id = g.iid)
-                    WHERE
-                        g.iid = '".$groupInfo['iid']."' AND
-                        group_rel_user.c_id = $course_id AND
-                        group_rel_user.user_id = user.id AND
-                        g.iid = '".$groupInfo['iid']."'
-                    ORDER BY col$column $direction
-                    LIMIT $from, $number_of_items";
-        }
-    }
-
+    $rows = GroupManager::getGroupUserRows(
+        (int) $course_id,
+        (int) $groupInfo['iid'],
+        (int) $from,
+        (int) $number_of_items,
+        $column,
+        $direction,
+        'true' === api_get_setting('show_email_addresses'),
+        api_is_allowed_to_edit(),
+        api_is_western_name_order()
+    );
     $return = [];
-    $result = Database::query($sql);
-    while ($row = Database::fetch_row($result)) {
+    foreach ($rows as $row) {
         $user = api_get_user_entity($row[0]);
         $avatar = Container::getIllustrationRepository()->getIllustrationUrl($user);
         $row[0] = '<img src="'.Security::remove_XSS($avatar).'" width="22" height="22" alt="" />';

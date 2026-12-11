@@ -25,24 +25,10 @@ $this_section = SECTION_COURSES;
 Display::display_header('');
 echo Display::page_header(get_lang('Assessment history'));
 
-$t_linkeval_log = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINKEVAL_LOG);
-$t_user = Database::get_main_table(TABLE_MAIN_USER);
 $visible_log = Security::remove_XSS($_GET['visiblelog']);
 
 $evaledit = Evaluation :: load($visible_log);
-$sql = "SELECT le.title,le.description,le.weight,le.visible,le.type,le.created_at, us.id as user_id
-        FROM $t_linkeval_log le
-        INNER JOIN $t_user us
-        ON le.user_id_log = us.id
-        WHERE
-            id_linkeval_log=".$evaledit[0]->get_id()." AND
-            type = 'evaluation'
-        ";
-$result = Database::query($sql);
-$list_info = [];
-while ($row = Database::fetch_row($result)) {
-    $list_info[] = $row;
-}
+$list_info = GradebookUtils::getLinkEvalLogRows((int) $evaledit[0]->get_id(), 'evaluation');
 
 foreach ($list_info as $key => $info_log) {
     $list_info[$key][5] = $info_log[5] ? api_convert_and_format_date($info_log[5]) : 'N/A';

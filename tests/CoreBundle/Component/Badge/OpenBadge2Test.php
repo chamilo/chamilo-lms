@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Component\Badge;
 
+use Chamilo\CoreBundle\Component\Badge\OpenBadge1;
 use Chamilo\CoreBundle\Component\Badge\OpenBadge2;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
@@ -54,6 +55,32 @@ final class OpenBadge2Test extends TestCase
         self::assertSame(OpenBadge2::issuer(), $assertion['badge']['issuer']);
         self::assertSame(['narrative' => 'Pass the assessment.'], $assertion['badge']['criteria']);
         self::assertSame($assertion, OpenBadge2::assertion($issue));
+    }
+
+    public function testVersionOneHostedDocumentsUseDistinctUrlsAndTheCorrectSchema(): void
+    {
+        $issue = $this->issue();
+        $assertion = OpenBadge1::assertion($issue);
+        $badge = OpenBadge1::badge($issue->getSkill());
+        $issuer = OpenBadge1::issuer();
+        self::assertSame('https://w3id.org/openbadges/v1', $assertion['@context']);
+        self::assertSame('42', $assertion['uid']);
+        self::assertSame('https://example.org/main/skills/assertion.php?issue=42&version=1', $assertion['id']);
+        self::assertSame(['type' => 'hosted', 'url' => $assertion['id']], $assertion['verify']);
+        self::assertArrayNotHasKey('verification', $assertion);
+        self::assertSame($badge['id'], $assertion['badge']);
+        self::assertSame('https://example.org/main/skills/class.php?id=7&version=1&criteria=1', $badge['criteria']);
+        self::assertSame($issuer['id'], $badge['issuer']);
+        self::assertSame('Issuer', $issuer['type']);
+        self::assertSame(OpenBadge2::assertion($issue)['recipient'], $assertion['recipient']);
+        self::assertNotSame(OpenBadge2::assertionUrl($issue), $assertion['id']);
+        self::assertStringNotContainsString('learner@example.org', json_encode($assertion, JSON_THROW_ON_ERROR));
+    }
+
+    public function testVersionOneRemovedIssueOnlyReturnsRevocation(): void
+    {
+        $issue = $this->issue()->setStatus(SkillRelUser::STATUS_REMOVED);
+        self::assertSame(['revoked' => true], OpenBadge1::assertion($issue));
     }
 
     public function testSeparateIssuesOfTheSameBadgeHaveSeparateIdentities(): void

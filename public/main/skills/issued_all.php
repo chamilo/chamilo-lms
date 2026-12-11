@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Level;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\SkillRelUserComment;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 
 /**
  * Show information about all issued badges with same skill by user.
@@ -18,6 +21,12 @@ require_once __DIR__.'/../inc/global.inc.php';
 $userId = isset($_GET['user']) ? (int) $_GET['user'] : 0;
 $skillId = isset($_GET['skill']) ? (int) $_GET['skill'] : 0;
 $export = isset($_REQUEST['export']);
+$version = $_GET['version'] ?? '2';
+if (!in_array($version, ['1', '2'], true)) {
+    api_not_allowed(true);
+
+    exit;
+}
 
 if (!$userId || !$skillId) {
     api_not_allowed(true);
@@ -53,6 +62,7 @@ if (null === $user || null === $skill) {
     );
 
     header('Location: '.api_get_path(WEB_PATH));
+
     exit;
 }
 
@@ -87,7 +97,7 @@ $legacyIssueId = isset($_GET['issue']) ? (int) $_GET['issue'] : 0;
 if (!$downloadIssueId && $export) {
     if ($legacyIssueId > 0) {
         $downloadIssueId = $legacyIssueId;
-    } elseif (count($userSkills) === 1 && !empty($userSkills[0])) {
+    } elseif (1 === count($userSkills) && !empty($userSkills[0])) {
         $downloadIssueId = (int) $userSkills[0]->getId();
     } else {
         Display::addFlash(
@@ -112,7 +122,8 @@ if ($downloadIssueId && $allowDownloadExport) {
         && $issue->getUser()->getId() === $user->getId()
         && $issue->getSkill()->getId() === $skill->getId()
     ) {
-        SkillModel::exportBadge($skill, $issue, $currentUrl);
+        SkillModel::exportBadge($skill, $issue, $currentUrl, (int) $version);
+
         exit;
     }
 
@@ -138,7 +149,7 @@ foreach ($userSkills as $index => $skillRelUser) {
     $badgeImage = SkillModel::getWebIconPath($skillRelUser->getSkill());
 
     // Some skills may return an empty path or the legacy "unknown" image.
-    if (empty($badgeImage) || false !== strpos($badgeImage, 'unknown.png')) {
+    if (empty($badgeImage) || str_contains($badgeImage, 'unknown.png')) {
         $badgeImage = $defaultBadge;
     }
 
@@ -279,6 +290,7 @@ foreach ($userSkills as $index => $skillRelUser) {
     }
 
     $personalBadge = '';
+    $exportLinks = [];
     if ($allowDownloadExport) {
         if (!$backpackJsAdded) {
             SkillModel::setBackPackJs($htmlHeadXtra);
@@ -287,6 +299,7 @@ foreach ($userSkills as $index => $skillRelUser) {
 
         // Each issue has its own direct download URL
         $personalBadge = $currentUrl.'&download_issue='.$skillRelUser->getId();
+        $exportLinks = (new OpenBadgeExportPolicy($em))->links($skillRelUser, (int) api_get_current_access_url_id(), $currentUser->getId() === $user->getId(), $personalBadge);
     }
 
     $allUserBadges[$index]['issue_info'] = $skillRelUserInfo;
@@ -296,11 +309,12 @@ foreach ($userSkills as $index => $skillRelUser) {
     $allUserBadges[$index]['comment_form'] = $form->returnForm();
     $allUserBadges[$index]['acquired_level_form'] = $formAcquiredLevel->returnForm();
     $allUserBadges[$index]['personal_badge'] = $personalBadge;
+    $allUserBadges[$index]['export_links'] = $exportLinks;
 }
 
 $template = new Template(get_lang('Issued badge information'));
 $template->assign('user_badges', $allUserBadges);
-$template->assign('show_level', ('false' === api_get_setting('skill.hide_skill_levels')));
+$template->assign('show_level', 'false' === api_get_setting('skill.hide_skill_levels'));
 $template->assign('origin_url', $originUrl);
 $template->assign('remove_url', '/api/skill-assignment/'.$userId);
 $template->assign('remove_skill_id', $skillId);

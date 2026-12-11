@@ -312,13 +312,6 @@ class StudentPublicationLink extends AbstractLink
             return '';
         }*/
 
-        /*if (!empty($id)) {
-            //Cleans works
-            $sql = 'UPDATE '.$this->get_studpub_table().'
-                    SET weight = 0
-                    WHERE c_id = '.$this->course_id.' AND id ='.$id;
-            Database::query($sql);
-        }*/
     }
 
     /**

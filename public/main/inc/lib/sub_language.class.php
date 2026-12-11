@@ -342,6 +342,43 @@ class SubLanguageManager
     }
 
     /**
+     * Rows of every language in table order, as listed by admin/languages.php.
+     *
+     * @return array<int, array<string, string|null>>
+     */
+    public static function getAllLanguageRowsInTableOrder(): array
+    {
+        $rows = [];
+        foreach (self::languageRowsQueryBuilder()->orderBy('l.id', 'ASC')->getQuery()->getArrayResult() as $row) {
+            $rows[] = self::toLegacyLanguageRow($row);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Make several languages available or unavailable at once (bulk action of admin/languages.php).
+     *
+     * @param int[] $ids
+     */
+    public static function setLanguagesAvailable(array $ids, bool $available): void
+    {
+        $ids = array_map('intval', $ids);
+        if (empty($ids)) {
+            return;
+        }
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(Language::class, 'l')
+            ->set('l.available', ':available')
+            ->where('l.id IN (:ids)')
+            ->setParameter('available', $available)
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
      * Make available the language.
      *
      * @param int $language_id language id

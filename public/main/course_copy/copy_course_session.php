@@ -429,18 +429,13 @@ function search_courses($id_session, $type)
             $xajax_response->addAssign('ajax_list_courses_destination', 'innerHTML', api_utf8_encode($select_multiple_empty));
         } else {
             // Destination courses list for selected destination session
-            $sql = "SELECT c.code, c.visual_code, c.title, src.session_id
-                    FROM $tbl_course c, $tbl_session_rel_course src
-                    WHERE src.c_id = c.id
-                    AND src.session_id = '".intval($id_session)."'";
-
-            $rs = Database::query($sql);
+            $course_list = SessionManager::get_course_list_by_session_id($id_session);
 
             $course_list_destination = [];
 
             $selectHtml  = '<select id="destination" name="SessionCoursesListDestination[]" class="'.tw_select_base_classes().'">';
 
-            while ($course = Database::fetch_array($rs)) {
+            foreach ($course_list as $course) {
                 $course_list_destination[] = $course['code'];
                 $selectHtml .= '<option value="'.$course['code'].'" title="'.@htmlspecialchars($course['title'].' ('.$course['visual_code'].')', ENT_QUOTES, api_get_system_encoding()).'">'
                     .$course['title'].' ('.$course['visual_code'].')'

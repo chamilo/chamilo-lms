@@ -6,11 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\PluginBundle\CampusConnect;
 
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 use RuntimeException;
+
+require_once __DIR__.'/CampusConnectSchema.php';
 
 /** Local academic assignments only; not remote enrolments or access grants. */
 final class AssignmentStore
@@ -23,7 +26,7 @@ final class AssignmentStore
 
     public function install(): void
     {
-        $this->db->executeStatement((string) file_get_contents(__DIR__.'/assignment_schema.sql'));
+        CampusConnectSchema::createAssignmentTable($this->db);
     }
 
     public function available(): bool
@@ -86,7 +89,7 @@ final class AssignmentStore
     public function revoke(int $portal, int $id, int $student): bool
     {
         return $this->db->transactional(function () use ($portal, $id, $student): bool {
-            $row = $this->db->fetchAssociative('SELECT id FROM '.self::TABLE.' WHERE access_url_id = ? AND id = ? AND student_id = ? FOR UPDATE', [$portal, $id, $student]);
+            $row = $this->db->fetchAssociative('SELECT id FROM '.self::TABLE.' WHERE access_url_id = ? AND id = ? AND student_id = ?'.RowLock::forUpdate($this->db), [$portal, $id, $student]);
             if (false === $row) {
                 return false;
             }

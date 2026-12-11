@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\TrackEAttemptQualify;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -128,6 +129,38 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
     }
 
     /**
+     * The qualification date is a sub-select that is NULL for an attempt nobody corrected: the report shows an empty
+     * string then (PostgreSQL cannot COALESCE a timestamp with an empty string), and the date of the final correction
+     * otherwise.
+     */
+    public function testQualificationDateIsEmptyUntilATeacherCorrectsTheAttempt(): void
+    {
+        $context = $this->createCourseWithPendingAttempt('scope_qdt');
+
+        $item = $this->itemOf($this->fetchReport($context['teacher'], $context['course']), $context['attemptId']);
+        $this->assertSame('', $item['qualificationDate']);
+        $this->assertSame('', $item['qualificatorFullName']);
+
+        $attempt = $this->getEntityManager()->find(TrackEExercise::class, $context['attemptId']);
+        $qualify = (new TrackEAttemptQualify())
+            ->setTrackExercise($attempt)
+            ->setQuestionId(1)
+            ->setMarks(1.0)
+            ->setInsertDate(new DateTime('2026-03-04 05:06:07'))
+            ->setAuthor((int) $context['teacher']->getId())
+            ->setTeacherComment('')
+            ->setSessionId(0)
+            ->setFinal(true)
+        ;
+        $this->getEntityManager()->persist($qualify);
+        $this->getEntityManager()->flush();
+
+        $item = $this->itemOf($this->fetchReport($context['teacher'], $context['course'], '&status=1'), $context['attemptId']);
+        $this->assertStringStartsWith('2026-03-04 05:06:07', $item['qualificationDate']);
+        $this->assertNotSame('', $item['qualificatorFullName']);
+    }
+
+    /**
      * @return array{course: Course, teacher: User, attemptId: int}
      */
     private function createCourseWithPendingAttempt(string $prefix): array
@@ -199,11 +232,11 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
     /**
      * @return array<string, mixed>
      */
-    private function fetchReport(User $user, Course $course): array
+    private function fetchReport(User $user, Course $course, string $query = ''): array
     {
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
             'GET',
-            self::URI.'?courseId='.$course->getId()
+            self::URI.'?courseId='.$course->getId().$query
         );
 
         $this->assertResponseIsSuccessful();
@@ -219,5 +252,21 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
     private function attemptIds(array $data): array
     {
         return array_map('intval', array_column($data['items'], 'attemptId'));
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function itemOf(array $data, int $attemptId): array
+    {
+        foreach ($data['items'] as $item) {
+            if ($attemptId === (int) $item['attemptId']) {
+                return $item;
+            }
+        }
+
+        $this->fail('The attempt is not in the report.');
     }
 }

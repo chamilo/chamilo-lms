@@ -423,6 +423,8 @@ Feature: Group tool
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the group category header for "Group category 1"
     And I wait for the page to be loaded when ready
+    # The form fetches the category on mount: a value chosen before that is overwritten.
+    Then the field "title" should contain "Group category 1"
     And I select the dropdown option "10" in "group-category-groups-per-user"
     And I press "Edit"
     And I wait for the page to be loaded when ready
@@ -479,42 +481,45 @@ Feature: Group tool
   Scenario: Change Group 0003 settings to make announcements private
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Edit settings']" icon in the row for "Group 0003"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0003"
     And I wait for the page to be loaded when ready
+    Then the field "title" should contain "Group 0003"
     And I select the dropdown option "Private" in "group-announcementsState"
     And I press "Save settings"
     And I wait for the page to be loaded when ready
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Edit settings']" icon in the row for "Group 0003"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0003"
     And I wait for the page to be loaded when ready
     Then the dropdown "group-announcementsState" should show "Private"
 
   Scenario: Change Group 0004 settings to make it private
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Edit settings']" icon in the row for "Group 0004"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0004"
     And I wait for the page to be loaded when ready
+    Then the field "title" should contain "Group 0004"
     And I select the dropdown option "Private" in "group-announcementsState"
     And I press "Save settings"
     And I wait for the page to be loaded when ready
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Edit settings']" icon in the row for "Group 0004"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0004"
     And I wait for the page to be loaded when ready
     Then the dropdown "group-announcementsState" should show "Private"
 
   Scenario: Change Group 0005 settings to make announcements private between users
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Edit settings']" icon in the row for "Group 0005"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0005"
     And I wait for the page to be loaded when ready
+    Then the field "title" should contain "Group 0005"
     And I select the dropdown option "Private between users" in "group-announcementsState"
     And I press "Save settings"
     And I wait for the page to be loaded when ready
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Edit settings']" icon in the row for "Group 0005"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0005"
     And I wait for the page to be loaded when ready
     Then the dropdown "group-announcementsState" should show "Private between users"
 

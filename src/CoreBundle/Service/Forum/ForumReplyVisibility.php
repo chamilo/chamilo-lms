@@ -45,13 +45,23 @@ final class ForumReplyVisibility
         $ancestor = $node;
         while (null !== $ancestor) {
             if (\in_array($ancestor->getResourceType()->getTitle(), ['forum_posts', 'forum_attachments'], true)) {
+                // Resolve the posts of the node first, through their indexed resource node columns. Matching them
+                // inside the restriction (restrictNodes) joins with an OR that no index serves: the database then
+                // scanned every forum post of the platform, which took minutes on a large one.
+                $postIds = $this->findPostIdsOfNode($ancestor);
+                if ([] === $postIds) {
+                    return true;
+                }
+
                 $queryBuilder = $this->entityManager->createQueryBuilder()
                     ->select('COUNT(qv_target.id)')
                     ->from(ResourceNode::class, 'qv_target')
                     ->andWhere('qv_target.id = :qv_target_id')
                     ->setParameter('qv_target_id', $ancestor->getId())
                 ;
-                $this->restrictNodes($queryBuilder, 'qv_target', $user);
+                // Integers read from the database, so they can be written in the DQL: a bound parameter would be
+                // left unused, and rejected by Doctrine, when restrictPosts() has nothing to restrict.
+                $this->restrictPosts($queryBuilder, 'qv_post.iid IN ('.implode(',', $postIds).')', $user);
 
                 return (int) $queryBuilder->getQuery()->getSingleScalarResult() > 0;
             }
@@ -127,6 +137,43 @@ final class ForumReplyVisibility
             .' WHERE ('.$matchingPost.') AND qv_link.course IS NOT NULL'
             .$moderatorCondition.' AND ('.$restriction.'))'
         );
+    }
+
+    /**
+     * The posts that restrictNodes() matches for a node: the post of the node or of its parent, and the post of an
+     * attachment that is the node or its parent.
+     *
+     * @return int[]
+     */
+    private function findPostIdsOfNode(ResourceNode $node): array
+    {
+        $nodeIds = [(int) $node->getId()];
+        $parentId = $node->getParent()?->getId();
+        if (null !== $parentId) {
+            $nodeIds[] = (int) $parentId;
+        }
+
+        $postIds = $this->entityManager->createQueryBuilder()
+            ->select('qv_node_post.iid')
+            ->from(CForumPost::class, 'qv_node_post')
+            ->andWhere('IDENTITY(qv_node_post.resourceNode) IN (:qv_node_ids)')
+            ->setParameter('qv_node_ids', $nodeIds)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        $attachmentPostIds = $this->entityManager->createQueryBuilder()
+            ->select('IDENTITY(qv_node_attachment.post)')
+            ->from(CForumAttachment::class, 'qv_node_attachment')
+            ->andWhere('IDENTITY(qv_node_attachment.resourceNode) IN (:qv_node_ids)')
+            ->setParameter('qv_node_ids', $nodeIds)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_values(array_unique(array_filter(
+            array_map('intval', array_merge($postIds, $attachmentPostIds)),
+            static fn (int $postId): bool => $postId > 0,
+        )));
     }
 
     private function hasQuestionAnswerForums(): bool

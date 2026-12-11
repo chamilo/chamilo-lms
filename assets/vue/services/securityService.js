@@ -174,17 +174,19 @@ async function loginTokenRequest() {
  *
  * @param {string} portalUrl
  * @param {string} token
- * @returns {Promise<void>}
+ * @returns {Promise<string|null>} where the portal sends the user after the login, a local path
  */
 async function loginTokenCheck(portalUrl, token) {
   portalUrl = portalUrl.endsWith("/") ? portalUrl.slice(0, -1) : portalUrl
 
-  await baseService.post(
+  const data = await baseService.post(
     `${portalUrl}/login/token/check`,
     {},
     { Authorization: `Bearer ${token}` },
     { withCredentials: true },
   )
+
+  return data?.afterLogin ?? null
 }
 
 export default {

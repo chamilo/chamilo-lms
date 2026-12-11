@@ -10,7 +10,6 @@
       :label="t('Title')"
       name="title"
       :vuelidate-property="v$.title"
-      name="title"
       required
     />
 

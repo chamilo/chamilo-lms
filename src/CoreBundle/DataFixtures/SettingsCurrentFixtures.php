@@ -3482,6 +3482,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Allows Dynamic Client Registration to request any scope registered by a Chamilo OAuth resource server. When disabled, self-registration remains limited to MCP. Resource access is always restricted separately by each client\'s allowed resource list.',
                 ],
                 [
+                    'name' => 'open_badges3_self_service',
+                    'title' => 'Allow learners to request Open Badges 3.0',
+                    'comment' => 'Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately.',
+                ],
+                [
                     'name' => 'mcp_enabled',
                     'title' => 'Enable MCP server',
                     'comment' => 'Enables the Chamilo MCP endpoint and the personal MCP API key interface. When disabled, existing API keys, OAuth access tokens and JWT credentials cannot be used on /mcp.',

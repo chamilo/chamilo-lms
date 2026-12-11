@@ -45381,3 +45381,102 @@ msgstr "%s via %s"
 
 msgid "through"
 msgstr "via"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Non révoqué"
+
+msgid "Status unavailable"
+msgstr "Statut indisponible"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Statut de l’émetteur uniquement. Une vérification indépendante est nécessaire."
+
+msgid "Administrator ID"
+msgstr "Identifiant de l’administrateur"
+
+msgid "Assignment ID"
+msgstr "Identifiant de l’attribution"
+
+msgid "Eligible skill assignments"
+msgstr "Attributions de compétences éligibles"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "Je confirme l’accord du bénéficiaire et avoir vérifié les informations de la compétence avant leur publication."
+
+msgid "Invalid user ID"
+msgstr "Identifiant utilisateur invalide"
+
+msgid "Issued credentials"
+msgstr "Justificatifs émis"
+
+msgid "Issuer"
+msgstr "Émetteur"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "L’émetteur Open Badges n’est pas configuré pour ce portail. Contactez l’administrateur du serveur."
+
+msgid "Operation history"
+msgstr "Historique des opérations"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Les clés privées et la signature restent sur le serveur. Les demandes sont traitées par la commande configurée par l’administrateur."
+
+msgid "Request issuance"
+msgstr "Demander l’émission"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Demande mise en file d’attente. Elle ne sera terminée qu’après son traitement."
+
+msgid "Request revocation"
+msgstr "Demander la révocation"
+
+msgid "Review issuance"
+msgstr "Vérifier l’émission"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "La révocation est définitive. Voulez-vous mettre cette demande en file d’attente ?"
+
+msgid "Signed status list"
+msgstr "Liste de statuts signée"
+
+msgid "Signing key"
+msgstr "Clé de signature"
+
+msgid "Status list is current"
+msgstr "La liste de statuts est à jour"
+
+msgid "Target"
+msgstr "Cible"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "L’attribution n’est pas éligible ou a déjà fait l’objet d’une émission."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "Impossible de mettre l’opération en file d’attente. Actualisez la page et vérifiez la demande."
+
+msgid "Cancel request"
+msgstr "Annuler la demande"
+
+msgid "Cancel this pending request?"
+msgstr "Annuler cette demande en attente ?"
+
+msgid "Request cancelled."
+msgstr "Demande annulée."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "Impossible d’annuler l’opération. Actualisez la page et réessayez."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Autoriser les apprenants à demander des Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "Permet aux utilisateurs de demander des justificatifs Open Badges 3.0 signés pour leurs propres compétences éligibles sur ce portail. Désactivé par défaut. Nécessite un émetteur initialisé et un service de signature configuré. Chaque portail doit être activé séparément."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "J’accepte la publication des métadonnées de la compétence et l’émission d’un justificatif contenant une empreinte salée de mon adresse électronique."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Émission demandée. Actualisez cette page une fois le traitement terminé."

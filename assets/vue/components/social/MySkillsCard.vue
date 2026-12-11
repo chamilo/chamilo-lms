@@ -61,6 +61,12 @@
         </p>
       </div>
 
+      <OpenBadge3CredentialsPanel
+        v-if="user?.id && Number(user.id) === Number(securityStore.user?.id)"
+        :owner-id="Number(user.id)"
+        class="mt-4"
+      />
+
       <div class="mt-4 grid grid-cols-1 gap-3">
         <a
           v-if="canSeeSkillWheel"
@@ -115,6 +121,7 @@
 
 <script setup>
 import BaseCard from "../basecomponents/BaseCard.vue"
+import OpenBadge3CredentialsPanel from "../skill/OpenBadge3CredentialsPanel.vue"
 import { useI18n } from "vue-i18n"
 import { inject, ref, watch, computed } from "vue"
 import userService from "../../services/userService"

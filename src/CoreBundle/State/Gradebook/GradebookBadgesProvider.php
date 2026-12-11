@@ -11,8 +11,10 @@ use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookBadges;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
+use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -29,6 +31,7 @@ final readonly class GradebookBadgesProvider implements ProviderInterface
         private GradebookContextResolver $contextResolver,
         private EntityManagerInterface $entityManager,
         private SettingsManager $settingsManager,
+        private Security $security,
     ) {}
 
     /**
@@ -60,11 +63,26 @@ final readonly class GradebookBadgesProvider implements ProviderInterface
             'status' => SkillRelUser::STATUS_ACQUIRED,
         ]);
         $assertions = [];
+        $exports = [];
+        $policy = new OpenBadgeExportPolicy($this->entityManager);
+        $portalId = (int) api_get_current_access_url_id();
+        $owner = (int) $resolved->user->getId() === (int) $learner->getId() && !$this->security->isGranted('IS_IMPERSONATOR');
         foreach ($issues as $issue) {
             if (!$issue instanceof SkillRelUser || null === $issue->getId() || null === $issue->getSkill()?->getId()) {
                 continue;
             }
+            $links = $policy->links($issue, $portalId, $owner, '/open-badges/exports/'.$issue->getId().'.png');
+            if ([] === $links) {
+                continue;
+            }
             $assertions[] = $issue->getAssertionUrl();
+            if ($owner) {
+                $exports[] = [
+                    'id' => $issue->getId(),
+                    'title' => $issue->getSkill()->getTitle(),
+                    'links' => $links,
+                ];
+            }
         }
 
         $resource = new GradebookBadges();
@@ -80,6 +98,7 @@ final readonly class GradebookBadgesProvider implements ProviderInterface
             'username' => $learner->getUsername(),
         ];
         $resource->assertions = array_values(array_unique($assertions));
+        $resource->exports = $exports;
         $resource->backpackScriptUrl = $this->getBackpackScriptUrl();
 
         return $resource;

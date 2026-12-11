@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\Component\Badge\OpenBadge2;
-use Chamilo\CoreBundle\Component\Badge\OpenBadgePng;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Level;
@@ -20,6 +18,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLink;
@@ -487,7 +486,8 @@ class SkillModel extends Model
             ->where('IDENTITY(sg.skill) = :skillId')
             ->setParameter('skillId', $skill_id)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
 
         // The raw table row held every column as a plain scalar: integers for ids and flags, a string for the mode.
         $intKeys = [
@@ -1363,6 +1363,7 @@ class SkillModel extends Model
     public function getUserSkillRanking($user_id)
     {
         $user_id = (int) $user_id;
+
         return (int) Container::getEntityManager()->createQueryBuilder()
             ->select('COUNT(su.id)')
             ->from(SkillRelUser::class, 'su')
@@ -1372,7 +1373,8 @@ class SkillModel extends Model
             ->setParameter('userId', $user_id)
             ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
             ->getQuery()
-            ->getSingleScalarResult();
+            ->getSingleScalarResult()
+        ;
     }
 
     /**
@@ -1383,6 +1385,7 @@ class SkillModel extends Model
     public function getCoursesBySkill($skillId)
     {
         $skillId = (int) $skillId;
+
         return Container::getEntityManager()->createQueryBuilder()
             ->select('c.title AS title', 'c.code AS code')
             ->from(SkillRelGradebook::class, 'sg')
@@ -1392,7 +1395,8 @@ class SkillModel extends Model
             ->andWhere('(g.session IS NULL OR IDENTITY(g.session) = 0)')
             ->setParameter('skillId', $skillId)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -1522,7 +1526,8 @@ class SkillModel extends Model
             ->setParameter('courseId', $courseId)
             ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
 
         foreach ($rows as $row) {
             // The raw table row held the date as a string.
@@ -1574,7 +1579,8 @@ class SkillModel extends Model
             ->setParameter('skillId', $skillId)
             ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
 
         foreach ($rows as $row) {
             // The raw table row held the date as a string.
@@ -1607,7 +1613,8 @@ class SkillModel extends Model
             ->andWhere('s.id > 0')
             ->setParameter('skillId', $skillId)
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -2660,7 +2667,7 @@ class SkillModel extends Model
         $htmlHeadXtra[] = '<script src="'.$backpack.'issuer.js"></script>';
     }
 
-    public static function exportBadge(Skill $skill, SkillRelUser $skillRelUser, string $urlToRedirect): void
+    public static function exportBadge(Skill $skill, SkillRelUser $skillRelUser, string $urlToRedirect, int $version = 2): void
     {
         $currentUser = api_get_user_entity();
         if (null === $currentUser
@@ -2674,9 +2681,7 @@ class SkillModel extends Model
         }
 
         try {
-            $assertion = OpenBadge2::assertion($skillRelUser);
-            $image = OpenBadge2::image($skill);
-            $output = OpenBadgePng::bake($image, $assertion);
+            $output = (new OpenBadgeExportPolicy(Database::getManager()))->bakeLegacy($skillRelUser, (int) api_get_current_access_url_id(), $version);
         } catch (Throwable $exception) {
             error_log('[OpenBadges] Export failed: '.$exception->getMessage());
             http_response_code(503);
@@ -2691,13 +2696,12 @@ class SkillModel extends Model
         // Build a friendly filename
         $base = $skill->getShortCode() ?: ('skill-'.$skill->getId());
         $base = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $base);
-        $filename = $base.'.png';
+        $filename = $base.'-v'.$version.'.png';
 
         header('Content-Type: image/png');
         header('Content-Disposition: attachment; filename="'.$filename.'"');
         header('X-Content-Type-Options: nosniff');
-        header('Cache-Control: private, max-age=0, must-revalidate');
-        header('Pragma: public');
+        header('Cache-Control: private, no-store');
 
         echo $output;
 

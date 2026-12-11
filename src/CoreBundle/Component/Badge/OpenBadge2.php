@@ -122,8 +122,7 @@ final class OpenBadge2
         if (!\is_string($content) || '' === $content) {
             throw new RuntimeException('The badge image is unavailable.');
         }
-        OpenBadgePng::validate($content);
 
-        return $content;
+        return OpenBadgePng::stripBadgeMetadata($content);
     }
 }

@@ -72,7 +72,7 @@ final class OpenBadge3ManagedKeyStoreTest extends TestCase
     public function testLockPreventsOverlappingWorkers(): void
     {
         self::assertSame(7, $this->store->synchronized(function (): int {
-            self::assertNull($this->store->synchronized(static function (): int {
+            self::assertNull($this->store->synchronized(static function (): never {
                 self::fail('A second managed worker must not enter.');
             }));
 

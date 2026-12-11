@@ -63,7 +63,7 @@ final readonly class OpenBadge3AdminController
             throw new BadRequestHttpException('Invalid credential filters.');
         }
         $query = $this->em->createQueryBuilder()->select('c.token, c.assignmentId, c.ownerId, c.achievement, c.issuedAt, c.revokedAt')->from(OpenBadge3IssuedCredential::class, 'c')
-            ->where('c.issuer = :issuer')->setParameter('issuer', $issuer)
+            ->where('c.issuer = :issuer')->setParameter('issuer', $issuer->getPortalId())
         ;
         if ($ownerId > 0) {
             $query->andWhere('c.ownerId = :owner')->setParameter('owner', $ownerId);
@@ -115,7 +115,7 @@ final readonly class OpenBadge3AdminController
             ->andWhere('NOT EXISTS (SELECT c2.token FROM '.OpenBadge3IssuedCredential::class.' c2 WHERE c2.issuer = :issuer AND c2.ownerId = u.id AND c2.sourceSkillId = sk.id AND c2.sourceCourseId = COALESCE(IDENTITY(s.course), 0) AND c2.sourceSessionId = COALESCE(IDENTITY(s.session), 0))')
             ->andWhere('NOT EXISTS (SELECT c3.token FROM '.OpenBadge3IssuedCredential::class.' c3 JOIN '.SkillRelUser::class.' oldAward WITH oldAward.id = c3.assignmentId WHERE c3.issuer = :issuer AND c3.ownerId = u.id AND c3.sourceSkillId IS NULL AND IDENTITY(oldAward.skill) = sk.id)')
             ->setParameter('acquired', SkillRelUser::STATUS_ACQUIRED)->setParameter('enabled', Skill::STATUS_ENABLED)->setParameter('anonymous', User::ANONYMOUS)
-            ->setParameter('portalId', $portal->getId())->setParameter('portal', $portal)->setParameter('issuer', $issuer)
+            ->setParameter('portalId', $portal->getId())->setParameter('portal', (int) $portal->getId())->setParameter('issuer', $issuer->getPortalId())
         ;
         if ($ownerId > 0) {
             $query->andWhere('u.id = :owner')->setParameter('owner', $ownerId);

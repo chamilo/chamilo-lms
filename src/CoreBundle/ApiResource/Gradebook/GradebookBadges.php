@@ -77,6 +77,12 @@ final class GradebookBadges
     #[Groups(['gradebook_badges:read'])]
     public array $assertions = [];
 
+    /**
+     * @var list<array<string, mixed>>
+     */
+    #[Groups(['gradebook_badges:read'])]
+    public array $exports = [];
+
     public function getId(): string
     {
         return $this->id;

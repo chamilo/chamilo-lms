@@ -44827,6 +44827,132 @@ msgstr ""
 msgid "%s conferences"
 msgstr ""
 
+msgid "Temporary password"
+msgstr ""
+
+msgid "Temporary password valid until %s"
+msgstr ""
+
+msgid "The temporary password could not be generated."
+msgstr ""
+
+msgid "Logins with a temporary password"
+msgstr ""
+
+msgid "Show the base course forum threads in sessions"
+msgstr ""
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr ""
+
+msgid "Test report"
+msgstr ""
+
+msgid "%s through %s"
+msgstr ""
+
+msgid "through"
+msgstr ""
+
+msgid "Open Badges 3.0"
+msgstr ""
+
+msgid "Not revoked"
+msgstr ""
+
+msgid "Status unavailable"
+msgstr ""
+
+msgid "Issuer status only. Independent verification is required."
+msgstr ""
+
+msgid "Administrator ID"
+msgstr ""
+
+msgid "Assignment ID"
+msgstr ""
+
+msgid "Eligible skill assignments"
+msgstr ""
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr ""
+
+msgid "Invalid user ID"
+msgstr ""
+
+msgid "Issued credentials"
+msgstr ""
+
+msgid "Issuer"
+msgstr ""
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr ""
+
+msgid "Operation history"
+msgstr ""
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr ""
+
+msgid "Request issuance"
+msgstr ""
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr ""
+
+msgid "Request revocation"
+msgstr ""
+
+msgid "Review issuance"
+msgstr ""
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr ""
+
+msgid "Signed status list"
+msgstr ""
+
+msgid "Signing key"
+msgstr ""
+
+msgid "Status list is current"
+msgstr ""
+
+msgid "Target"
+msgstr ""
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr ""
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr ""
+
+msgid "Cancel request"
+msgstr ""
+
+msgid "Cancel this pending request?"
+msgstr ""
+
+msgid "Request cancelled."
+msgstr ""
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr ""
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr ""
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr ""
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr ""
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr ""
+
 msgid "Database system"
 msgstr ""
 

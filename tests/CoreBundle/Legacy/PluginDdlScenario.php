@@ -16,6 +16,7 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Kernel;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Type;
@@ -1056,11 +1057,12 @@ switch ($scenario) {
             CampusConnectPlugin::create()->install();
             $result['rows'] = [(int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_campusconnect_assignment'), (int) $connection->fetchOne('SELECT COUNT(*) FROM plugin_campusconnect_remote_enrolment')];
             $result['tablesAfterSecondInstall'] = $ccSnapshot();
+
             // The unique key and the foreign keys work: a duplicate is refused, and removing the student removes the assignment.
             try {
                 $connection->insert('plugin_campusconnect_assignment', ['access_url_id' => $portal, 'student_id' => $student, 'assigned_by' => null, 'ecs_scope' => str_repeat('a', 64), 'resource_id' => '1', 'owner_pid' => 5, 'course_key_hash' => str_repeat('b', 64), 'course_name' => 'c', 'institution_name' => 'i', 'assigned_at' => '2030-01-02 03:04:05']);
                 $result['duplicate'] = 'accepted';
-            } catch (Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+            } catch (UniqueConstraintViolationException) {
                 $result['duplicate'] = 'refused';
             }
         }

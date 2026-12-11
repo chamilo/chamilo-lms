@@ -1,7 +1,9 @@
-@common @tools @settings-geogebra @geogebra
+@common @tools @settings-geogebra @geogebra @slow-scenario
 Feature: Insert public GeoGebra materials in course documents
   The GeoGebra helper must insert only a canonical, sandboxed public material iframe and a fallback link.
 
+  # @slow-scenario: each example logs in up to three times and saves the editor settings,
+  # which does not fit the default 90s budget on CI.
   Background:
     Given I am a platform administrator
     And I am on "/admin/settings/editor"

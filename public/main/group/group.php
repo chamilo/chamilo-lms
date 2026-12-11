@@ -57,9 +57,10 @@ $my_get_id1 = isset($_GET['id1']) ? Security::remove_XSS($_GET['id1']) : null;
 $my_get_id2 = isset($_GET['id2']) ? Security::remove_XSS($_GET['id2']) : null;
 
 $groupRepo = Container::getGroupRepository();
+$course = api_get_course_entity();
 $groupEntity = null;
 if (!empty($my_group_id)) {
-    $groupEntity = $groupRepo->find($my_group_id);
+    $groupEntity = $groupRepo->findOneInCourse((int) $my_group_id, $course);
 }
 
 $currentUrl = api_get_path(WEB_CODE_PATH).'group/group.php?'.api_get_cidreq(true, false);
@@ -86,7 +87,7 @@ if (isset($_GET['action']) && $is_allowed_in_course) {
 
             break;
         case 'self_reg':
-            if (GroupManager::is_self_registration_allowed($userId, $groupEntity)) {
+            if ($groupEntity && GroupManager::is_self_registration_allowed($userId, $groupEntity)) {
                 GroupManager::subscribeUsers($userId, $groupEntity);
                 Display::addFlash(Display::return_message(get_lang('You are now a member of this group.')));
                 header("Location: $currentUrl");
@@ -99,7 +100,7 @@ if (isset($_GET['action']) && $is_allowed_in_course) {
 
             break;
         case 'self_unreg':
-            if (GroupManager::is_self_unregistration_allowed($userId, $groupEntity)) {
+            if ($groupEntity && GroupManager::is_self_unregistration_allowed($userId, $groupEntity)) {
                 GroupManager::subscribeUsers($userId, $groupEntity);
                 Display::addFlash(Display::return_message(get_lang('You\'re now unsubscribed.')));
                 header("Location: $currentUrl");
@@ -120,8 +121,10 @@ if (api_is_allowed_to_edit(false, true)) {
             case 'delete_selected':
                 if (is_array($_POST['group'])) {
                     foreach ($_POST['group'] as $myGroupId) {
-                        $group = $groupRepo->find($myGroupId);
-                        GroupManager::deleteGroup($group);
+                        $group = $groupRepo->findOneInCourse((int) $myGroupId, $course);
+                        if ($group) {
+                            GroupManager::deleteGroup($group);
+                        }
                     }
 
                     Display::addFlash(Display::return_message(get_lang('All selected groups have been deleted')));
@@ -133,7 +136,10 @@ if (api_is_allowed_to_edit(false, true)) {
             case 'empty_selected':
                 if (is_array($_POST['group'])) {
                     foreach ($_POST['group'] as $myGroupId) {
-                        GroupManager::unsubscribeAllUsers($myGroupId);
+                        $group = $groupRepo->findOneInCourse((int) $myGroupId, $course);
+                        if ($group) {
+                            GroupManager::unsubscribeAllUsers($group->getIid());
+                        }
                     }
 
                     Display::addFlash(Display::return_message(get_lang('All selected groups are now empty')));
@@ -145,8 +151,10 @@ if (api_is_allowed_to_edit(false, true)) {
             case 'fill_selected':
                 if (is_array($_POST['group'])) {
                     foreach ($_POST['group'] as $myGroupId) {
-                        $group = $groupRepo->find($myGroupId);
-                        GroupManager::fillGroupWithUsers($group);
+                        $group = $groupRepo->findOneInCourse((int) $myGroupId, $course);
+                        if ($group) {
+                            GroupManager::fillGroupWithUsers($group);
+                        }
                     }
                     Display::addFlash(Display::return_message(get_lang('All selected groups have been filled')));
                     header("Location: $currentUrl");
@@ -168,14 +176,18 @@ if (api_is_allowed_to_edit(false, true)) {
 
                 break;
             case 'delete_one':
-                GroupManager::deleteGroup($groupEntity);
+                if ($groupEntity) {
+                    GroupManager::deleteGroup($groupEntity);
+                }
                 Display::addFlash(Display::return_message(get_lang('Group deleted')));
                 header("Location: $currentUrl");
                 exit;
 
                 break;
             case 'fill_one':
-                GroupManager::fillGroupWithUsers($groupEntity);
+                if ($groupEntity) {
+                    GroupManager::fillGroupWithUsers($groupEntity);
+                }
                 Display::addFlash(
                     Display::return_message(
                         get_lang('Groups have been filled (or completed) by users present in the \'Users\' list.')

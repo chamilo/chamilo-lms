@@ -29,6 +29,7 @@ use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
@@ -6905,6 +6906,16 @@ class CourseManager
         $originTemplateId = 0;
 
         if ($teacherCanSelectCourseTemplate && $selectedTemplateId > 0) {
+            // The selected course is copied whole into the new one: the user must be allowed to copy it.
+            $selectedCourse = api_get_course_entity($selectedTemplateId);
+            if ($selectedTemplateId !== $globalTemplateId
+                && (null === $selectedCourse
+                    || !Container::getAuthorizationChecker()->isGranted(CourseVoter::USE_AS_TEMPLATE, $selectedCourse))
+            ) {
+                error_log('COURSE_TEMPLATE: template not allowed for the current user (template_id='.$selectedTemplateId.')');
+
+                return;
+            }
             $originTemplateId = $selectedTemplateId;
         } elseif ($globalTemplateId > 0) {
             $originTemplateId = $globalTemplateId;

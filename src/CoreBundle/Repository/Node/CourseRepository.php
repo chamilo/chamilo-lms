@@ -110,9 +110,8 @@ class CourseRepository extends ResourceRepository
 
         $qb
             ->select('courseRelUser')
-            ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser', 'WITH', 'courseRelUser.course = c')
-            // ->innerJoin('c.users', 'courseRelUser')
+            ->from(CourseRelUser::class, 'courseRelUser')
+            ->innerJoin('courseRelUser.course', 'c')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('courseRelUser.user = :user')
             ->andWhere('accessUrlRelCourse.url = :url')
@@ -139,7 +138,7 @@ class CourseRepository extends ResourceRepository
 
         $qb->select('DISTINCT c.id, c.title, c.code')
             ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser', 'WITH', 'courseRelUser.course = c')
+            ->innerJoin('c.users', 'courseRelUser')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('accessUrlRelCourse.url = :url')
             ->andWhere('courseRelUser.user = :user')
@@ -555,6 +554,44 @@ class CourseRepository extends ResourceRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * Courses of the access URL (of every URL when null) whose title or code contains the keyword, optionally only
+     * those of one category.
+     *
+     * @return Course[]
+     */
+    public function findByAccessUrlAndKeyword(?AccessUrl $url, string $keyword = '', ?string $categoryCode = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->orderBy('c.title', 'ASC')
+        ;
+
+        if (null !== $url) {
+            $qb->innerJoin('c.urls', 'u')
+                ->andWhere('u.url = :url')
+                ->setParameter('url', (int) $url->getId())
+            ;
+        }
+
+        if ('' !== $keyword) {
+            $qb->andWhere($qb->expr()->orX(
+                $qb->expr()->like('c.title', ':keyword'),
+                $qb->expr()->like('c.code', ':keyword')
+            ))
+                ->setParameter('keyword', '%'.$keyword.'%')
+            ;
+        }
+
+        if (null !== $categoryCode) {
+            $qb->innerJoin('c.categories', 'cat')
+                ->andWhere('cat.code = :categoryCode')
+                ->setParameter('categoryCode', $categoryCode)
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     public function getUsersByCourse(Course $course): array

@@ -317,9 +317,6 @@ $(function () {
       $("#column-left").addClass("col-md-12")
       $("#column-right").addClass("col-md-12")
     }
-    if ($("#preview_course_add_course").length >= 0) {
-      $("#preview_course_add_course").toggle()
-    }
   })
 
   /**
@@ -502,6 +499,17 @@ $(document).scroll(function () {
     return match || all[0] || null
   }
 
+  /**
+   * Tells whether a field other than the given target already has focus, e.g. one the user clicked
+   * while the page was loading. Autofocus must not take the focus away from it.
+   * @param {Element} target
+   * @returns {boolean}
+   */
+  function hasFocusedField(target) {
+    const active = document.activeElement
+    return !!active && active !== target && active.matches("input, textarea, select, iframe, [contenteditable]")
+  }
+
   function focusWithRetries(el, attempt = 0) {
     if (!el || !isVisible(el)) {
       if (attempt === 0) console.log(NS, "No visible element to focus.")
@@ -512,6 +520,11 @@ $(document).scroll(function () {
     if (el.classList.contains("select2-hidden-accessible")) {
       const s2 = el.nextElementSibling && el.nextElementSibling.querySelector(".select2-selection")
       if (s2) el = s2
+    }
+
+    if (hasFocusedField(el)) {
+      console.log(NS, "Another field already has focus; skipping autofocus.")
+      return
     }
 
     el.focus({ preventScroll: false })

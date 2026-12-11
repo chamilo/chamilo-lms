@@ -1349,14 +1349,42 @@ class CourseController extends ToolBaseController
     public function searchCourseTemplates(
         Request $request,
         AccessUrlHelper $accessUrlUtil,
-        CourseRepository $courseRepository
+        CourseRepository $courseRepository,
+        SettingsManager $settingsManager,
     ): JsonResponse {
-        $searchTerm = $request->query->get('search', '');
+        $searchTerm = (string) $request->query->get('search', '');
         $accessUrl = $accessUrlUtil->getCurrent();
 
         $user = $this->userHelper->getCurrent();
 
-        $courseList = $courseRepository->getCoursesInfoByUser($user, $accessUrl, 1, $searchTerm);
+        // The courses CourseVoter::USE_AS_TEMPLATE allows: every course for a global admin; every course of the
+        // URL for an admin; the courses they teach and those of the model category for anybody else.
+        $toRow = static fn (Course $course): array => [
+            'id' => $course->getId(),
+            'title' => $course->getTitle(),
+            'code' => $course->getCode(),
+        ];
+
+        if ($this->isGranted('ROLE_GLOBAL_ADMIN')) {
+            $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword(null, $searchTerm));
+        } elseif ($this->isGranted('ROLE_ADMIN')) {
+            $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword($accessUrl, $searchTerm));
+        } else {
+            $courseList = $courseRepository->getCoursesInfoByUser($user, $accessUrl, 1, $searchTerm);
+
+            $modelCategoryCode = trim((string) $settingsManager->getSetting('course.course_category_code_to_use_as_model', true));
+            if ('' !== $modelCategoryCode) {
+                $listedIds = array_column($courseList, 'id');
+                foreach ($courseRepository->findByAccessUrlAndKeyword($accessUrl, $searchTerm, $modelCategoryCode) as $course) {
+                    if (!\in_array($course->getId(), $listedIds, true)
+                        && $this->isGranted(CourseVoter::USE_AS_TEMPLATE, $course)
+                    ) {
+                        $courseList[] = $toRow($course);
+                    }
+                }
+            }
+        }
+
         $results = ['items' => []];
         foreach ($courseList as $course) {
             $title = $course['title'];

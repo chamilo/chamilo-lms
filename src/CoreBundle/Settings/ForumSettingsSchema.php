@@ -36,6 +36,7 @@ class ForumSettingsSchema extends AbstractSettingsSchema
                     'thread_participation_progress_posts' => '0',
                     'forum_participation_can_be_modified_in_course' => 'false',
                     'thread_max_posts_for_non_admins' => '0',
+                    'share_forums_in_sessions' => 'false',
                 ]
             )
         ;
@@ -75,6 +76,7 @@ class ForumSettingsSchema extends AbstractSettingsSchema
             ->add('thread_participation_progress_posts', TextType::class)
             ->add('forum_participation_can_be_modified_in_course', YesNoType::class)
             ->add('thread_max_posts_for_non_admins', TextType::class)
+            ->add('share_forums_in_sessions', YesNoType::class)
         ;
 
         $this->updateFormFieldsFromSettingsInfo($builder);

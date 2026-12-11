@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
@@ -61,6 +62,7 @@ final class UserAddController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly UserCreationEnrollmentService $enrollmentService,
         private readonly UserExtraFieldFormService $extraFieldForm,
+        private readonly LoginOnlyUrlAccessHelper $loginOnlyUrlAccess,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -278,6 +280,11 @@ final class UserAddController extends AbstractController
         if ($userEntity instanceof User) {
             $userEntity->setRoles($roles);
             $this->userRepository->updateUser($userEntity);
+
+            $creationUrl = $this->accessUrlHelper->getCurrent();
+            if (null !== $creationUrl) {
+                $this->loginOnlyUrlAccess->grantOnCreation($userEntity, $creationUrl);
+            }
         }
 
         $extra['item_id'] = $userId;

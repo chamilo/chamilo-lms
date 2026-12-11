@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
@@ -31,6 +32,7 @@ use Chamilo\CourseBundle\Repository\CForumRepository;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -64,6 +66,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     /**
@@ -132,7 +135,8 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             ->addOrderBy('t.threadDate', 'DESC')
             ->addOrderBy('t.iid', 'DESC')
         ;
-        $this->addThreadContextCondition($threadQueryBuilder, 't', $course, $session);
+        $includeBaseCourse = $this->forumSessionSharing->includesBaseCourse($session);
+        $this->addThreadContextCondition($threadQueryBuilder, 't', $course, $session, $includeBaseCourse);
         $threads = $threadQueryBuilder->getQuery()->getResult();
 
         $items = [];
@@ -142,16 +146,19 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             }
 
             $visible = $this->isForumResourceVisible($thread, $course, $session);
-            $visiblePostCount = $this->countVisiblePosts($thread);
+            $visiblePostCount = $this->countVisiblePosts($thread, $course, $session, $includeBaseCourse);
             if (!$showHidden && (!$visible || 0 === $visiblePostCount)) {
                 continue;
             }
 
+            // A thread of the base course shown in a session is only managed from the base course,
+            // and a coach only moderates the posts of their own context.
+            $canManageThread = $showHidden && $this->isThreadInCurrentContext($thread, $course, $session);
             $items[] = $this->serializeThread(
                 $thread,
                 $visible,
-                $showHidden,
-                $showHidden ? $this->countPendingPosts($thread) : 0,
+                $canManageThread,
+                $showHidden ? $this->countPendingPosts($thread, $course, $session) : 0,
                 $canSubscribe && $this->isSubscribedToThread($course, $user, (int) $thread->getIid()),
                 $canSubscribe,
                 $this->isForumThreadLockedByGradebook($this->gradebookLinkManager, $course, $session, $thread),
@@ -162,7 +169,9 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
                 $forum->isQuestionAnswer()
                     ? !$showHidden && !$this->isTeacher($this->security) && !$this->security->isGranted('ROLE_CURRENT_COURSE_GROUP_TEACHER')
                         && !ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)
-                    : $repliesHidden && 0 === $this->countUserPostsInThread($this->entityManager, $thread, $user),
+                    : $repliesHidden && 0 === $this->countUserPostsInThread($this->entityManager, $thread, $user, $course, $session, $includeBaseCourse),
+                $this->findLastContextPost($thread, $course, $session, $includeBaseCourse),
+                max(0, $this->countContextPosts($thread, $course, $session, $includeBaseCourse) - 1),
             );
         }
 
@@ -219,9 +228,11 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         ?Session $session,
         ?CGroup $group,
         bool $hideLastPostContent,
+        ?CForumPost $lastContextPost,
+        int $threadReplies,
     ): array {
         $canMutate = $canManage && !$lockedByGradebook;
-        $lastPost = $hideLastPostContent && $thread->getForum()?->isQuestionAnswer() ? null : $thread->getThreadLastPost();
+        $lastPost = $hideLastPostContent && $thread->getForum()?->isQuestionAnswer() ? null : $lastContextPost;
         $lastPostUser = $lastPost instanceof CForumPost ? $lastPost->getUser() : null;
         $poster = $thread->getUser();
         $posterRole = $this->getPosterRole($poster, $course, $session, $group);
@@ -244,7 +255,7 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             'createdAtIso' => $this->formatDateIso($threadDate),
             'threadDateTimestamp' => $threadDate?->getTimestamp(),
             'threadRelativeTime' => $this->formatRelativeTimeLabel($threadDate),
-            'threadReplies' => $thread->getThreadReplies(),
+            'threadReplies' => $threadReplies,
             'threadViews' => $thread->getThreadViews(),
             'threadSticky' => $thread->getThreadSticky(),
             'threadVisible' => $visible,
@@ -419,10 +430,71 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         };
     }
 
-    private function countVisiblePosts(CForumThread $thread): int
+    private function countVisiblePosts(CForumThread $thread, Course $course, ?Session $session, bool $includeBaseCourse): int
     {
-        return (int) $this->entityManager->createQueryBuilder()
+        $queryBuilder = $this->createVisiblePostsQueryBuilder($thread, $course, $session, $includeBaseCourse)
             ->select('COUNT(p.iid)')
+        ;
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * CForumThread::$threadLastPost is the last post of the whole thread, which can be a post of
+     * another context when the base course threads are shown in the sessions.
+     */
+    private function findLastContextPost(CForumThread $thread, Course $course, ?Session $session, bool $includeBaseCourse): ?CForumPost
+    {
+        $lastPost = $this->createVisiblePostsQueryBuilder($thread, $course, $session, $includeBaseCourse)
+            ->select('p')
+            ->orderBy('p.postDate', 'DESC')
+            ->addOrderBy('p.iid', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+
+        return $lastPost instanceof CForumPost ? $lastPost : null;
+    }
+
+    /**
+     * The posts of the thread seen in the current context, whatever their visibility, as
+     * CForumThread::$threadReplies counts them for the whole thread.
+     */
+    private function countContextPosts(CForumThread $thread, Course $course, ?Session $session, bool $includeBaseCourse): int
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('COUNT(p.iid)')
+            ->from(CForumPost::class, 'p')
+            ->andWhere('IDENTITY(p.thread) = :threadId')
+            ->setParameter('threadId', (int) $thread->getIid())
+        ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $includeBaseCourse);
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Pending posts are moderated from the context they were posted from.
+     */
+    private function countPendingPosts(CForumThread $thread, Course $course, ?Session $session): int
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('COUNT(p.iid)')
+            ->from(CForumPost::class, 'p')
+            ->andWhere('IDENTITY(p.thread) = :threadId')
+            ->andWhere('p.status = :pendingStatus')
+            ->setParameter('threadId', $thread->getIid(), Types::INTEGER)
+            ->setParameter('pendingStatus', CForumPost::STATUS_WAITING_MODERATION, Types::INTEGER)
+        ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session);
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
+    }
+
+    private function createVisiblePostsQueryBuilder(CForumThread $thread, Course $course, ?Session $session, bool $includeBaseCourse): QueryBuilder
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
             ->from(CForumPost::class, 'p')
             ->andWhere('IDENTITY(p.thread) = :threadId')
             ->andWhere('p.visible = :visible')
@@ -430,22 +502,9 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             ->setParameter('threadId', $thread->getIid(), Types::INTEGER)
             ->setParameter('visible', true, Types::BOOLEAN)
             ->setParameter('validatedStatus', CForumPost::STATUS_VALIDATED, Types::INTEGER)
-            ->getQuery()
-            ->getSingleScalarResult()
         ;
-    }
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $includeBaseCourse);
 
-    private function countPendingPosts(CForumThread $thread): int
-    {
-        return (int) $this->entityManager->createQueryBuilder()
-            ->select('COUNT(p.iid)')
-            ->from(CForumPost::class, 'p')
-            ->andWhere('IDENTITY(p.thread) = :threadId')
-            ->andWhere('p.status = :pendingStatus')
-            ->setParameter('threadId', $thread->getIid(), Types::INTEGER)
-            ->setParameter('pendingStatus', CForumPost::STATUS_WAITING_MODERATION, Types::INTEGER)
-            ->getQuery()
-            ->getSingleScalarResult()
-        ;
+        return $queryBuilder;
     }
 }

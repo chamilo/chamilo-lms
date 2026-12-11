@@ -1129,16 +1129,18 @@ const TINYMCE_MOUNT_TIMEOUT = 20_000
 
 // Wait for a specific TinyMCE editor, failing FAST and by name. `whatFor`
 // should say which step is waiting, since the editor id alone is rarely enough
-// to locate the culprit in a long scenario.
+// to locate the culprit in a long scenario. tinymce.get() returns the editor
+// before it initialises, and init reloads its content (tinymce-vue from the
+// v-model, legacy pages from the textarea), so wait for `initialized`.
 async function waitForTinymceEditor(page: Page, editorId: string, whatFor: string): Promise<void> {
   try {
-    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {
     throw new Error(
       `TinyMCE editor "#${editorId}" never mounted within ${TINYMCE_MOUNT_TIMEOUT}ms (${whatFor}). ` +
-        `The element exists but tinymce.get("${editorId}") stayed undefined — usually the page ` +
+        `The element exists but tinymce.get("${editorId}") never finished initialising — usually the page ` +
         `navigated away/redirected before the editor initialised, or the legacy_app bundle that ` +
         `boots TinyMCE never loaded on this page. Current URL: ${page.url()}`,
     )
@@ -1326,7 +1328,7 @@ When(
       await page.locator(`#${fieldId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
 
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), fieldId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), fieldId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1394,7 +1396,7 @@ When(
       await fillReliably(page.locator("#forum-title"), title)
       await page.locator(`#${editorId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1503,8 +1505,10 @@ When(
 Then("I fill in the active tinymce editor with {string}", async ({ page }, value: string) => {
   // Bounded for the same reason as waitForTinymceEditor() — see its comment.
   // Unbounded, this inherits the test timeout (15 minutes on an @long-scenario).
+  // Wait for `initialized`, not just activeEditor: TinyMCE sets activeEditor before its
+  // plugins load, and tinymce-vue resets the content to the v-model on `init`.
   try {
-    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor), undefined, {
+    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor?.initialized), undefined, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {
@@ -2079,6 +2083,11 @@ registerSettingsGuard("@settings-relativeSessionAnnouncement", [
   },
 ])
 
+// forumShareInSessions.feature turns forum.share_forums_in_sessions on, then off again.
+registerSettingsGuard("@settings-forumShareInSessions", [
+  { path: "/admin/settings/forum", field: "form_share_forums_in_sessions" },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
@@ -2247,7 +2256,7 @@ registerTextSettingsGuard("@settings-courseCatalogue", "/admin/settings/catalog"
 // explicit "wait for the page..." steps to take over; the value of this
 // helper is the interrupt-retry, not a second settle strategy.
 // Tracks the last navigation's HTTP response, for "the response status code
-// should be ..." below — module-scoped like lastCreatedAttendanceId elsewhere
+// should be ..." below — module-scoped like lastFriendUserId elsewhere
 // in this file, since step definitions don't share a return value with each
 // other otherwise.
 let lastNavigationResponse: import("@playwright/test").Response | null = null
@@ -3816,11 +3825,9 @@ When(
 // action, the diagnostic-finalization message link) are only reachable with
 // the LEARNER's real numeric id in the URL/query string — never "67" or any
 // other literal, which is only ever true by coincidence of one specific
-// historical seed run (same reasoning as lastFriendUserId/
-// lastCreatedAttendanceId elsewhere in this file). Resolved once via
-// find_users and remembered module-scoped, same "USER_ID" placeholder-
-// substitution pattern "I am on the attendance page ..." already uses for
-// ATTENDANCE_ID.
+// historical seed run (same reasoning as lastFriendUserId elsewhere in this
+// file). Resolved once via find_users and remembered module-scoped, then
+// substituted for a "USER_ID" placeholder in the path.
 let lastResolvedUserId: string | null = null
 
 // find_users only returns every user to an administrator (or when the platform allows sending messages to all users):
@@ -4372,39 +4379,6 @@ When("I select {string} from the multiselect {string}", async ({ page }, optionT
     },
     { leftSelector, rightSelector, optionText, fieldName },
   )
-})
-
-// Not ported — new, for toolAttendance.feature. attendance_add's own success
-// redirect appends a real `attendance_id=<id>` query param (public/main/
-// attendance/index.php: `header('Location: '.$currentUrl.'&action=
-// calendar_add&attendance_id='.$attendanceId)`) — same "capture the real id
-// instead of assuming 1" pattern already established for socialGroup's
-// created-group id, needed here because `c_attendance.iid` is a single
-// GLOBAL AUTO_INCREMENT shared across every course on the platform (not
-// scoped per-course), so a fresh install's first-ever attendance is NOT
-// guaranteed to land on id=1 the way a fresh course does.
-let lastCreatedAttendanceId: string | null = null
-
-Then("I remember the created attendance id", async ({ page }) => {
-  const match = page.url().match(/[?&]attendance_id=(\d+)/)
-  if (!match) {
-    throw new Error(`Could not find an attendance_id in the current URL: ${page.url()}`)
-  }
-  lastCreatedAttendanceId = match[1]
-})
-
-// Not ported — new. Substitutes the id remembered by the step above into a
-// path containing the literal placeholder "ATTENDANCE_ID", then navigates —
-// avoids hardcoding attendance_id=1 (see gotcha above) while keeping the
-// Gherkin readable (a plain "I am on {string}" with the placeholder baked
-// into the string, resolved here instead of at authoring time).
-Given("I am on the attendance page {string}", async ({ page }, pathTemplate: string) => {
-  if (!lastCreatedAttendanceId) {
-    throw new Error(
-      'No attendance id remembered — run "I remember the created attendance id" right after creating it first.',
-    )
-  }
-  await gotoReliably(page, pathTemplate.replace("ATTENDANCE_ID", lastCreatedAttendanceId))
 })
 
 // Ported from FeatureContext::saveCurrentUrlWithName() / visitUrlSavedWithName().
@@ -6033,4 +6007,56 @@ Then("the downloaded file should be the spreadsheet {string}", async ({}, fileNa
   const content = fs.readFileSync(lastDownloadPath)
   expect(content.subarray(0, 2).toString("latin1"), "zip signature of the workbook").toBe("PK")
   expect(content.includes(Buffer.from("xl/workbook.xml", "latin1")), "workbook part in the archive").toBe(true)
+})
+
+// --- Session-lost dialog (SessionReloginDialog.vue) ---------------------------------------------
+//
+// The server session is killed by dropping its cookie, exactly what an expired or garbage-collected
+// session looks like to the browser, and WITHOUT navigating: the point of the dialog is the page the
+// user is already on. The SPA only notices on its next API call, so wake its presence heartbeat the
+// way coming back to a hidden tab does (SessionExpirationWarning.vue runs it on `visibilitychange`).
+When("my server session expires while I stay on the page", async ({ page }) => {
+  await page.context().clearCookies({ name: "chamilo2" })
+  await page.context().clearCookies({ name: "ch_remember_me" })
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")))
+})
+
+// Scoped to the dialog: the page behind it may render its own inputs with the same ids.
+When(
+  "I sign back in from the session dialog as {string} with password {string}",
+  async ({ page }, username: string, password: string) => {
+    const dialog = page.locator(".p-dialog:visible")
+    await dialog.locator("#login").fill(username)
+    await dialog.locator("input#password").fill(password)
+    await dialog.locator("button[type='submit']").click()
+  },
+)
+
+Then("the session dialog should be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toBeVisible({ timeout: 15_000 })
+})
+
+Then("the session dialog should not be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toHaveCount(0, { timeout: 15_000 })
+})
+
+// /account/home embeds `"username":"<user>"` only for an authenticated session (see loginAs()).
+Then("the server session should belong to {string}", async ({ page }, username: string) => {
+  await expect
+    .poll(
+      async () => {
+        const response = await page.request.get("/account/home")
+        const body = response.ok() ? await response.text() : ""
+
+        return body.match(/"username":"([^"]+)"/)?.[1] ?? null
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(username)
+})
+
+// Absence needs a waiting period: the follow-up denial of a dead session arrives after the dialog.
+Then("I should not see {string} within {int} seconds", async ({ page }, text: string, seconds: number) => {
+  await page.waitForTimeout(seconds * 1000)
+  await expect(page.getByText(text, { exact: false })).toHaveCount(0)
 })

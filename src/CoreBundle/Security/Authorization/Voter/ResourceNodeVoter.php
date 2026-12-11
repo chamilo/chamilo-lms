@@ -24,12 +24,14 @@ use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLink;
+use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
@@ -81,6 +83,7 @@ class ResourceNodeVoter extends Voter
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly ForumReplyVisibility $forumReplyVisibility,
         private readonly CourseToolAccessPolicy $toolAccessPolicy,
+        private readonly LearningPathAccessChecker $learningPathAccessChecker,
     ) {}
 
     public static function getReaderMask(): int
@@ -367,11 +370,14 @@ class ResourceNodeVoter extends Voter
         $links = $resourceNode->getResourceLinks();
         $firstLink = $links->first();
         if ($resourceNode->hasResourceFile() && $firstLink) {
+            // A request without a course opens the file in the session of its link. With a course and
+            // no session, the request is in the base course, which never reaches a session's files.
             if (0 === $courseId && $firstLink->getCourse() instanceof Course) {
                 $courseId = (int) $firstLink->getCourse()->getId();
-            }
-            if (0 === $sessionId && $firstLink->getSession() instanceof Session) {
-                $sessionId = (int) $firstLink->getSession()->getId();
+
+                if (0 === $sessionId && $firstLink->getSession() instanceof Session) {
+                    $sessionId = (int) $firstLink->getSession()->getId();
+                }
             }
             if (0 === $groupId && $firstLink->getGroup() instanceof CGroup) {
                 $groupId = (int) $firstLink->getGroup()->getIid();
@@ -495,7 +501,7 @@ class ResourceNodeVoter extends Voter
 
             // If student.
             if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_STUDENT)
-                && $this->isReadableByLearners($link, $resourceNode, $lpId, $lpItemId)
+                && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -526,7 +532,7 @@ class ResourceNodeVoter extends Voter
             }
 
             if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)
-                && $this->isReadableByLearners($link, $resourceNode, $lpId, $lpItemId)
+                && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -546,7 +552,7 @@ class ResourceNodeVoter extends Voter
             }
 
             if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)
-                && $this->isReadableByLearners($link, $resourceNode, $lpId, $lpItemId)
+                && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -1041,46 +1047,92 @@ class ResourceNodeVoter extends Voter
 
     /**
      * A learner reads a resource only while its link is published. Exception: when the resource
-     * is being opened from a learning path item, VIEW is allowed even if the link is hidden in
-     * the tool.
+     * is being opened from an item of a learning path the learner may open, VIEW is allowed even
+     * if the link is hidden in the tool.
      */
-    private function isReadableByLearners(ResourceLink $link, ResourceNode $resourceNode, int $lpId, int $lpItemId): bool
-    {
-        return ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
-            || $this->isLearningPathItemForResource($resourceNode, $lpId, $lpItemId);
+    private function isReadableByLearners(
+        ResourceLink $link,
+        ResourceNode $resourceNode,
+        ?User $user,
+        int $courseId,
+        int $sessionId,
+        int $groupId,
+        int $lpId,
+        int $lpItemId
+    ): bool {
+        if (ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()) {
+            return true;
+        }
+
+        $itemLpId = $this->findLearningPathOfItemForResource($resourceNode, $lpId, $lpItemId);
+
+        return null !== $itemLpId
+            && $this->isLearningPathOpenToLearner($itemLpId, $user, $courseId, $sessionId, $groupId);
     }
 
     /**
-     * Tells whether the learning path item named in the request really is the one holding
-     * this resource, which is what allows a student to open it while it stays hidden in its
-     * own tool. The item type to entity mapping mirrors LearningPathRuntimeProvider.
+     * Same rule as the learning path player: the path is linked and visible in the context, open
+     * to the user, within its dates, in a visible category and past its prerequisite.
      */
-    private function isLearningPathItemForResource(ResourceNode $resourceNode, int $lpId, int $lpItemId): bool
+    private function isLearningPathOpenToLearner(int $lpId, ?User $user, int $courseId, int $sessionId, int $groupId): bool
+    {
+        if (null === $user || $courseId <= 0) {
+            return false;
+        }
+
+        $learningPath = $this->entityManager->find(CLp::class, $lpId);
+        $course = $this->entityManager->find(Course::class, $courseId);
+
+        if (!$learningPath instanceof CLp || !$course instanceof Course) {
+            return false;
+        }
+
+        $session = $sessionId > 0 ? $this->entityManager->find(Session::class, $sessionId) : null;
+        $group = $groupId > 0 ? $this->entityManager->find(CGroup::class, $groupId) : null;
+
+        // The checker reads the context link and its visibility itself; asking VIEW on the path
+        // node would only re-enter this voter.
+        return null === $this->learningPathAccessChecker->getLearningPathAccessDenialReason(
+            $learningPath,
+            $course,
+            $session,
+            $group,
+            $user,
+            checkResourcePermission: false,
+        );
+    }
+
+    /**
+     * Returns the learning path of the item named in the request when that item really is the
+     * one holding this resource, which is what allows a student to open it while it stays hidden
+     * in its own tool. The item type to entity mapping mirrors LearningPathRuntimeProvider.
+     */
+    private function findLearningPathOfItemForResource(ResourceNode $resourceNode, int $lpId, int $lpItemId): ?int
     {
         if ($lpItemId <= 0) {
-            return false;
+            return null;
         }
 
         $resourceNodeId = $resourceNode->getId();
 
         if (null === $resourceNodeId) {
-            return false;
+            return null;
         }
 
         $item = $this->lpItemRepository->findResourceTargetData($lpItemId);
 
         if (null === $item) {
-            return false;
+            return null;
         }
 
         if ($lpId > 0 && $item['lpId'] !== $lpId) {
-            return false;
+            return null;
         }
 
         $path = $item['path'];
 
         if (!ctype_digit($path)) {
-            return false;
+            return null;
         }
 
         $resourceClass = match (strtolower(trim($item['itemType']))) {
@@ -1095,13 +1147,18 @@ class ResourceNodeVoter extends Voter
         };
 
         if (null === $resourceClass) {
-            return false;
+            return null;
         }
 
         $repository = $this->entityManager->getRepository($resourceClass);
 
         // Existence check only, no hydration: the node id is all this needs.
-        return $repository instanceof ResourceRepository
-            && $repository->isAttachedToResourceNode((int) $path, $resourceNodeId);
+        if (!$repository instanceof ResourceRepository
+            || !$repository->isAttachedToResourceNode((int) $path, $resourceNodeId)
+        ) {
+            return null;
+        }
+
+        return $item['lpId'];
     }
 }

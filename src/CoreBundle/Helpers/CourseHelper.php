@@ -46,6 +46,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
@@ -180,6 +181,7 @@ class CourseHelper
         }
 
         $this->assertCanCreateCourse($params);
+        $this->assertCanUseSelectedTemplate((int) ($params['course_template'] ?? 0));
 
         // A course created with a validated BuyCourses service starts as private.
         // Explicit visibility values remain respected for administrative/custom flows.
@@ -1012,6 +1014,7 @@ class CourseHelper
 
         $useTemplate = false;
         if ($teacherCanSelectCourseTemplate && $courseTemplate > 0) {
+            $this->assertCanUseSelectedTemplate($courseTemplate);
             $useTemplate = true;
             $originCourse = $this->courseRepository->findCourseAsArray((int) $courseTemplate);
         } elseif (!empty($templateSetting)) {
@@ -1032,6 +1035,28 @@ class CourseHelper
             } catch (Throwable $t) {
                 error_log('Unexpected error during course template application: '.$t->getMessage());
             }
+        }
+    }
+
+    /**
+     * A template picked at course creation copies the whole course into the new one, so the user must be
+     * allowed to copy that course. The template set by the administrator (course.course_creation_use_template)
+     * needs no check.
+     *
+     * @throws RuntimeException
+     */
+    private function assertCanUseSelectedTemplate(int $templateId): void
+    {
+        if ($templateId <= 0
+            || 'true' !== $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true)
+            || $templateId === (int) $this->settingsManager->getSetting('course.course_creation_use_template', true)
+        ) {
+            return;
+        }
+
+        $templateCourse = $this->courseRepository->find($templateId);
+        if (null === $templateCourse || !$this->security->isGranted(CourseVoter::USE_AS_TEMPLATE, $templateCourse)) {
+            throw new RuntimeException($this->translator->trans('Not allowed'));
         }
     }
 

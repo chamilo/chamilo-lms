@@ -19374,7 +19374,7 @@ msgid "Discussions"
 msgstr "Discussions"
 
 msgid "Exercise progress"
-msgstr "Progrés de l'exercice"
+msgstr "Progression des exercices"
 
 msgid "Select assessment"
 msgstr "Sélectionner l'évaluation"
@@ -19659,7 +19659,7 @@ msgid "Session list"
 msgstr "Liste des sessions"
 
 msgid "Learner list"
-msgstr "Liste des étudiants"
+msgstr "Liste des apprenants"
 
 msgid "Learners who're taking the exercise right now"
 msgstr "Les étudiants qui sont en train de passer l'exercice en ce moment."
@@ -20103,7 +20103,7 @@ msgid "Return to Course Homepage"
 msgstr "Retour à la page d'accueil"
 
 msgid "Exercise average"
-msgstr "Moyenne de l'exercice"
+msgstr "Moyenne des exercices"
 
 msgid "Webcam Clip"
 msgstr "Clip Webcam"
@@ -20203,7 +20203,7 @@ msgid "Authentication source"
 msgstr "Identification"
 
 msgid "Registered date"
-msgstr "Date d'enregistrement"
+msgstr "Date d'inscription"
 
 msgid "Number of inactive sessions"
 msgstr "Numéro de sessions inactives"
@@ -21476,7 +21476,7 @@ msgid "Current icon"
 msgstr "Icône actuelle"
 
 msgid "Group reporting"
-msgstr "Rapport de groupe"
+msgstr "Suivi par groupe"
 
 msgid "Convert format"
 msgstr "Convertir le format"
@@ -25736,10 +25736,10 @@ msgid "Please leave a comment first"
 msgstr "Veuillez d'abord écrire un commentaire"
 
 msgid "Last quiz finalization date"
-msgstr "Dernière date de fin d'un exercice"
+msgstr "Date du dernier exercice terminé"
 
 msgid "Last lp's finalization date"
-msgstr "Dernière date de fin d'un parcours"
+msgstr "Date du dernier parcours terminé"
 
 msgid "Must be in ALL the selected categories"
 msgstr "Doit être dans TOUTES les catégories sélectionnées"
@@ -38131,7 +38131,7 @@ msgid "Open thread"
 msgstr "Ouvrir le fil"
 
 msgid "Close thread"
-msgstr "Fermer le fil"
+msgstr "Verrouiller le fil"
 
 msgid "Delete thread"
 msgstr "Supprimer le fil"
@@ -45363,3 +45363,120 @@ msgstr "Test rapide : %s"
 
 msgid "Quick test: Document"
 msgstr "Test rapide : document"
+
+msgid "Temporary password"
+msgstr "Mot de passe temporaire"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "Afficher les fils de forum du cours de base dans les sessions"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "Dans une session, afficher aussi les fils des forums du cours de base et les messages qui y ont été postés depuis le cours de base. Les apprenants peuvent y répondre : une réponse postée depuis une session n'est visible que dans cette session. Ces fils ne peuvent être modifiés, supprimés, verrouillés, déplacés ou notés que depuis le cours de base."
+
+msgid "Test report"
+msgstr "Rapport d'examens"
+
+msgid "%s through %s"
+msgstr "%s via %s"
+
+msgid "through"
+msgstr "via"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Non révoqué"
+
+msgid "Status unavailable"
+msgstr "Statut indisponible"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Statut de l’émetteur uniquement. Une vérification indépendante est nécessaire."
+
+msgid "Administrator ID"
+msgstr "Identifiant de l’administrateur"
+
+msgid "Assignment ID"
+msgstr "Identifiant de l’attribution"
+
+msgid "Eligible skill assignments"
+msgstr "Attributions de compétences éligibles"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "Je confirme l’accord du bénéficiaire et avoir vérifié les informations de la compétence avant leur publication."
+
+msgid "Invalid user ID"
+msgstr "Identifiant utilisateur invalide"
+
+msgid "Issued credentials"
+msgstr "Justificatifs émis"
+
+msgid "Issuer"
+msgstr "Émetteur"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "L’émetteur Open Badges n’est pas configuré pour ce portail. Contactez l’administrateur du serveur."
+
+msgid "Operation history"
+msgstr "Historique des opérations"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Les clés privées et la signature restent sur le serveur. Les demandes sont traitées par la commande configurée par l’administrateur."
+
+msgid "Request issuance"
+msgstr "Demander l’émission"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Demande mise en file d’attente. Elle ne sera terminée qu’après son traitement."
+
+msgid "Request revocation"
+msgstr "Demander la révocation"
+
+msgid "Review issuance"
+msgstr "Vérifier l’émission"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "La révocation est définitive. Voulez-vous mettre cette demande en file d’attente ?"
+
+msgid "Signed status list"
+msgstr "Liste de statuts signée"
+
+msgid "Signing key"
+msgstr "Clé de signature"
+
+msgid "Status list is current"
+msgstr "La liste de statuts est à jour"
+
+msgid "Target"
+msgstr "Cible"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "L’attribution n’est pas éligible ou a déjà fait l’objet d’une émission."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "Impossible de mettre l’opération en file d’attente. Actualisez la page et vérifiez la demande."
+
+msgid "Cancel request"
+msgstr "Annuler la demande"
+
+msgid "Cancel this pending request?"
+msgstr "Annuler cette demande en attente ?"
+
+msgid "Request cancelled."
+msgstr "Demande annulée."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "Impossible d’annuler l’opération. Actualisez la page et réessayez."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Autoriser les apprenants à demander des Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "Permet aux utilisateurs de demander des justificatifs Open Badges 3.0 signés pour leurs propres compétences éligibles sur ce portail. Désactivé par défaut. Nécessite un émetteur initialisé et un service de signature configuré. Chaque portail doit être activé séparément."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "J’accepte la publication des métadonnées de la compétence et l’émission d’un justificatif contenant une empreinte salée de mon adresse électronique."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Émission demandée. Actualisez cette page une fois le traitement terminé."

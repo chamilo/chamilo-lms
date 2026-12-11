@@ -44856,3 +44856,102 @@ msgstr "%s through %s"
 
 msgid "through"
 msgstr "through"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Not revoked"
+
+msgid "Status unavailable"
+msgstr "Status unavailable"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Issuer status only. Independent verification is required."
+
+msgid "Administrator ID"
+msgstr "Administrator ID"
+
+msgid "Assignment ID"
+msgstr "Assignment ID"
+
+msgid "Eligible skill assignments"
+msgstr "Eligible skill assignments"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "I confirm recipient approval and reviewed the achievement information for public release."
+
+msgid "Invalid user ID"
+msgstr "Invalid user ID"
+
+msgid "Issued credentials"
+msgstr "Issued credentials"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "Open Badges issuer is not configured for this portal. Contact the server operator."
+
+msgid "Operation history"
+msgstr "Operation history"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+
+msgid "Request issuance"
+msgstr "Request issuance"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Request queued. It is not completed until the operator processes it."
+
+msgid "Request revocation"
+msgstr "Request revocation"
+
+msgid "Review issuance"
+msgstr "Review issuance"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "Revocation is permanent. Do you want to queue this request?"
+
+msgid "Signed status list"
+msgstr "Signed status list"
+
+msgid "Signing key"
+msgstr "Signing key"
+
+msgid "Status list is current"
+msgstr "Status list is current"
+
+msgid "Target"
+msgstr "Target"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "The assignment is not eligible or has already been issued."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "The operation could not be queued. Refresh and review the request."
+
+msgid "Cancel request"
+msgstr "Cancel request"
+
+msgid "Cancel this pending request?"
+msgstr "Cancel this pending request?"
+
+msgid "Request cancelled."
+msgstr "Request cancelled."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "The operation could not be cancelled. Refresh and try again."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Allow learners to request Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Issuance requested. Refresh this page when processing is complete."

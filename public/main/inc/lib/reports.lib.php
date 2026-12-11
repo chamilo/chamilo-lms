@@ -1093,7 +1093,7 @@ class ReportRegistry
                 'title' => get_lang('User export'),
                 'description' => get_lang('Export users from the platform.'),
                 'category' => self::CATEGORY_EXPORT,
-                'url' => '/main/admin/user_export.php',
+                'url' => '/admin/user-export',
                 'roles' => $admin,
                 'permission' => 'reports.export',
             ],

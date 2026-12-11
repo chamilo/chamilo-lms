@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CGroupCategory;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
@@ -108,6 +109,23 @@ final class GroupManagerCharacterizationTest extends KernelTestCase
         );
 
         return (int) $this->conn()->lastInsertId();
+    }
+
+    /**
+     * A category in the resource tree of the current course, as the group pages create it.
+     */
+    private function makeCourseCategory(string $title): int
+    {
+        $category = (new CGroupCategory())
+            ->setTitle('gm_'.$title)
+            ->setParent(api_get_course_entity())
+            ->setCreator($this->getUser('admin'))
+        ;
+        $em = $this->getEntityManager();
+        $em->persist($category);
+        $em->flush();
+
+        return (int) $category->getIid();
     }
 
     private function makeGroup(string $title, ?int $categoryId = null, int $max = 0, array $over = []): int
@@ -288,7 +306,7 @@ final class GroupManagerCharacterizationTest extends KernelTestCase
 
     public function testDeleteCategoryDetachesItsGroupsAndRemovesTheRow(): void
     {
-        $cat = $this->makeCategory('cat_del');
+        $cat = $this->makeCourseCategory('cat_del');
         $g1 = $this->makeGroup('del_1', $cat);
         $g2 = $this->makeGroup('del_2', $cat);
         $other = $this->makeCategory('cat_keep');
@@ -311,6 +329,18 @@ final class GroupManagerCharacterizationTest extends KernelTestCase
     public function testDeleteCategoryUnknownIdIsStillTrue(): void
     {
         $this->assertTrue(GroupManager::delete_category(999999999));
+    }
+
+    public function testDeleteCategoryOfAnotherCourseReturnsFalseAndKeepsRow(): void
+    {
+        $cat = $this->makeCourseCategory('cat_foreign');
+        $g = $this->makeGroup('foreign_1', $cat);
+        $otherCourse = $this->createCourse('gm_other_course');
+
+        // A teacher acts in their own course: a category id of another course must not be deleted from there.
+        $this->assertFalse(GroupManager::delete_category($cat, $otherCourse->getCode()));
+        $this->assertNotFalse($this->conn()->fetchOne('SELECT iid FROM c_group_category WHERE iid = ?', [$cat]));
+        $this->assertSame((string) $cat, (string) $this->conn()->fetchOne('SELECT category_id FROM c_group_info WHERE iid = ?', [$g]));
     }
 
     public function testDeleteCategoryWithoutCourseContextReturnsFalseAndKeepsRow(): void

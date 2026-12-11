@@ -131,7 +131,7 @@ readonly class UserAnonymizationHelper
 
         foreach (self::CONSENT_FIELDS as $variable) {
             $field = $extraFieldRepo->findOneBy([
-                'extraFieldType' => ExtraField::USER_FIELD_TYPE,
+                'itemType' => ExtraField::USER_FIELD_TYPE,
                 'variable' => $variable,
             ]);
 
@@ -157,7 +157,7 @@ readonly class UserAnonymizationHelper
 
         $autoRemoveFields = $extraFieldRepo->findBy([
             'autoRemove' => true,
-            'extraFieldType' => ExtraField::USER_FIELD_TYPE,
+            'itemType' => ExtraField::USER_FIELD_TYPE,
         ]);
 
         foreach ($autoRemoveFields as $field) {

@@ -24,8 +24,9 @@ use const JSON_THROW_ON_ERROR;
 
 /**
  * Importing a backup copies another course's content into the destination course, so a backup
- * picked from the shared server directory may only be used by someone allowed to view the
- * course it was made from, exactly as the course copy flow requires for its source course.
+ * picked from the shared server directory may only be used by someone allowed to copy the
+ * content of the course it was made from, exactly as the course copy flow requires for its
+ * source course.
  * A backup the user uploaded is their own content and needs no such check.
  */
 class CourseMaintenanceImportSourceAccessTest extends WebTestCase
@@ -81,6 +82,21 @@ class CourseMaintenanceImportSourceAccessTest extends WebTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testServerBackupOfACourseOpenToThePlatformCannotBeUsed(): void
+    {
+        [$client, $teacher, $destination, $backupId, $source] = $this->setUpForeignBackup();
+
+        // Viewing the course is not enough: the backup holds its unpublished items too.
+        $source->setVisibility(Course::OPEN_PLATFORM);
+        self::getContainer()->get(CourseRepository::class)->update($source);
+
+        $client->loginUser($teacher);
+        $this->request($client, 'GET', $destination, '/import/'.$backupId.'/resources');
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertStringNotContainsString(self::SECRET_TITLE, (string) $client->getResponse()->getContent());
     }
 
     public function testServerBackupIsUsableByATeacherOfItsSourceCourse(): void

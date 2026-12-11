@@ -5,8 +5,7 @@ const { When, Then } = createBdd()
 
 // A delineation question needs a hotspot image and a drawn polygon, which cannot be produced by clicking in a test:
 // the editor API (the one the Vue question editor posts to) creates it from the logged-in browser session.
-const PIXEL_PNG =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 const headers = (page: import("@playwright/test").Page) => {
   const origin = new URL(page.url() === "about:blank" ? process.env.BASE_URL || "http://localhost" : page.url()).origin
   return { Accept: "application/json", Origin: origin, "Sec-Fetch-Site": "same-origin" }
@@ -82,7 +81,13 @@ When(
     await page.locator("select[name='threadhold1[1]']").selectOption(overlap)
     await page.locator("select[name='threadhold2[1]']").selectOption(excess)
     await page.locator("select[name='threadhold3[1]']").selectOption(missing)
+    // Wait for the POST itself: "domcontentloaded" resolves at once on the page that is still showing, so the next
+    // step could navigate away and abort the submission before the thresholds are stored.
+    const saved = page.waitForResponse(
+      (r) => r.request().method() === "POST" && r.url().includes("/main/exercise/admin.php"),
+    )
     await page.locator("button[name='submitAnswers']").click()
+    await saved
     await page.waitForLoadState("domcontentloaded")
   },
 )
@@ -96,23 +101,29 @@ Then(
   },
 )
 
-Then("the questions list of the test {string} should say that the thresholds are missing", async ({ page }, testTitle: string) => {
-  const t = created[testTitle]
-  expect(t, `test ${testTitle} was created`).toBeTruthy()
-  await page.goto(`/resources/exercise/1/${t.exerciseId}/questions?cid=${t.cid}&sid=0&gid=0`)
-  await expect(page.getByText("Click to preview").first()).toBeVisible({ timeout: 30000 })
-  await expect(page.locator("[data-test='delineation-thresholds-warning']")).toHaveText(
-    "Thresholds need to be set for the question validation to work.",
-  )
-})
+Then(
+  "the questions list of the test {string} should say that the thresholds are missing",
+  async ({ page }, testTitle: string) => {
+    const t = created[testTitle]
+    expect(t, `test ${testTitle} was created`).toBeTruthy()
+    await page.goto(`/resources/exercise/1/${t.exerciseId}/questions?cid=${t.cid}&sid=0&gid=0`)
+    await expect(page.getByText("Click to preview").first()).toBeVisible({ timeout: 30000 })
+    await expect(page.locator("[data-test='delineation-thresholds-warning']")).toHaveText(
+      "Thresholds need to be set for the question validation to work.",
+    )
+  },
+)
 
-Then("the questions list of the test {string} should not warn about thresholds", async ({ page }, testTitle: string) => {
-  const t = created[testTitle]
-  expect(t, `test ${testTitle} was created`).toBeTruthy()
-  await page.goto(`/resources/exercise/1/${t.exerciseId}/questions?cid=${t.cid}&sid=0&gid=0`)
-  await expect(page.getByText("Click to preview").first()).toBeVisible({ timeout: 30000 })
-  await expect(page.locator("[data-test='delineation-thresholds-warning']")).toHaveCount(0)
-})
+Then(
+  "the questions list of the test {string} should not warn about thresholds",
+  async ({ page }, testTitle: string) => {
+    const t = created[testTitle]
+    expect(t, `test ${testTitle} was created`).toBeTruthy()
+    await page.goto(`/resources/exercise/1/${t.exerciseId}/questions?cid=${t.cid}&sid=0&gid=0`)
+    await expect(page.getByText("Click to preview").first()).toBeVisible({ timeout: 30000 })
+    await expect(page.locator("[data-test='delineation-thresholds-warning']")).toHaveCount(0)
+  },
+)
 
 Then("the questions list API of the test {string} should be refused", async ({ page }, testTitle: string) => {
   const t = created[testTitle]

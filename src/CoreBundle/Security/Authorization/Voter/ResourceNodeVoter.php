@@ -370,11 +370,14 @@ class ResourceNodeVoter extends Voter
         $links = $resourceNode->getResourceLinks();
         $firstLink = $links->first();
         if ($resourceNode->hasResourceFile() && $firstLink) {
+            // A request without a course opens the file in the session of its link. With a course and
+            // no session, the request is in the base course, which never reaches a session's files.
             if (0 === $courseId && $firstLink->getCourse() instanceof Course) {
                 $courseId = (int) $firstLink->getCourse()->getId();
-            }
-            if (0 === $sessionId && $firstLink->getSession() instanceof Session) {
-                $sessionId = (int) $firstLink->getSession()->getId();
+
+                if (0 === $sessionId && $firstLink->getSession() instanceof Session) {
+                    $sessionId = (int) $firstLink->getSession()->getId();
+                }
             }
             if (0 === $groupId && $firstLink->getGroup() instanceof CGroup) {
                 $groupId = (int) $firstLink->getGroup()->getIid();

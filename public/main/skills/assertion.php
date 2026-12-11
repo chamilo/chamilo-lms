@@ -7,9 +7,17 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Component\Badge\OpenBadge2;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
+use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 require_once __DIR__.'/../inc/global.inc.php';
+
+$version = $_GET['version'] ?? '2';
+if (!in_array($version, ['1', '2'], true)) {
+    (new JsonResponse(['error' => 'Unsupported badge version.'], 400))->send();
+
+    exit;
+}
 
 $repository = Database::getManager()->getRepository(SkillRelUser::class);
 $issue = null;
@@ -57,13 +65,14 @@ if (!$issue instanceof SkillRelUser
 
 if (!isset($_GET['issue'])) {
     header('Cache-Control: no-store');
-    header('Location: '.OpenBadge2::assertionUrl($issue), true, 302);
+    header('Location: '.OpenBadge2::assertionUrl($issue).('1' === $version ? '&version=1' : ''), true, 302);
 
     exit;
 }
 
 try {
-    $response = new JsonResponse(OpenBadge2::assertion($issue));
+    $assertion = (new OpenBadgeExportPolicy(Database::getManager()))->legacyAssertion($issue, (int) api_get_current_access_url_id(), (int) $version);
+    $response = new JsonResponse($assertion, '1' === $version && !empty($assertion['revoked']) ? 410 : 200);
     $response->headers->set('Cache-Control', 'no-store');
     $response->headers->set('X-Content-Type-Options', 'nosniff');
     $response->send();

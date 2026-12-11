@@ -690,7 +690,12 @@ class SettingsManager implements SettingsManagerInterface
 
         /** @var SettingsCurrent $parameter */
         foreach ($parametersFromDb as $parameter) {
-            $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
+            $variable = $parameter->getVariable();
+            $parameters[$variable] = !$this->isMainUrlContext()
+                && 1 === $parameter->getUrl()->getId()
+                && 'security' === $parameter->getCategory()
+                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$variable] ?? $parameter->getSelectedValue())
+                : $parameter->getSelectedValue();
         }
 
         return $parameters;
@@ -824,9 +829,11 @@ class SettingsManager implements SettingsManagerInterface
             $lockedByVar[$var] = (int) $row->getAccessUrlLocked();
         }
 
-        // Start with main values
+        // OB3 self-service require an explicit opt-in on each portal.
         foreach ($mainValueByVar as $var => $val) {
-            $parameters[$var] = $val;
+            $parameters[$var] = 'security' === $namespace
+                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$var] ?? $val)
+                : $val;
         }
 
         // Override only for changeable variables AND not locked on main
@@ -904,7 +911,9 @@ class SettingsManager implements SettingsManagerInterface
             $cat = (string) $row->getCategory();
             $var = $row->getVariable();
 
-            $parameters[$cat][$var] = $row->getSelectedValue();
+            $parameters[$cat][$var] = 'security' === $cat
+                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$var] ?? $row->getSelectedValue())
+                : $row->getSelectedValue();
             $changeableByVar[$var] = (int) $row->getAccessUrlChangeable();
             $lockedByVar[$var] = (int) $row->getAccessUrlLocked();
         }

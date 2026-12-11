@@ -231,6 +231,11 @@ class IndexBlocksController extends BaseController
     {
         return [
             [
+                'class' => 'item-security-open-badges3',
+                'route' => ['name' => 'AdminOpenBadge3'],
+                'label' => $this->translator->trans('Open Badges 3.0'),
+            ],
+            [
                 'class' => 'item-security-antivirus',
                 'route' => ['name' => 'AdminAntivirusScans'],
                 'label' => $this->translator->trans('Antivirus scan report'),

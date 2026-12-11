@@ -902,17 +902,13 @@ class CourseController extends ToolBaseController
         SettingsCourseManager $manager,
         SettingsFormFactory $formFactory
     ): Response {
-        // Course settings are teacher material: VIEW would let any enrolled student in.
-        $user = $this->userHelper->getCurrent();
-        $canManageSettings = $this->isGranted('ROLE_ADMIN')
-            || ($user instanceof User && (
-                $course->hasUserAsTeacher($user)
-                || $this->isGranted('ROLE_CURRENT_COURSE_TEACHER')
-            ));
-
-        if (!$canManageSettings) {
-            throw $this->createAccessDeniedException('You are not allowed to manage the course settings.');
-        }
+        // Authorize on the course of the route, the same rule as the course settings API.
+        // The contextual roles describe the course of the request cid, which can be another one.
+        $this->denyAccessUnlessGranted(
+            CourseVoter::EDIT,
+            $course,
+            'You are not allowed to manage the course settings.',
+        );
 
         $manager->setCourse($course);
 

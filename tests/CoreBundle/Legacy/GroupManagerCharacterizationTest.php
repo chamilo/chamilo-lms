@@ -417,6 +417,17 @@ final class GroupManagerCharacterizationTest extends KernelTestCase
         );
     }
 
+    public function testUpdateCategoryAcceptsBooleanRegistrationFlags(): void
+    {
+        $cat = $this->makeCategory('cat_bool');
+
+        // The Vue group tool (CourseGroupManager) passes booleans: false must be stored as 0, not as ''.
+        GroupManager::update_category($cat, 'gm_bool', 'd', 1, 1, 1, 1, 1, 1, 1, false, true, 0, 10, 0);
+
+        $row = $this->conn()->fetchAssociative('SELECT self_reg_allowed, self_unreg_allowed, groups_per_user FROM c_group_category WHERE iid = ?', [$cat]);
+        $this->assertSame([0, 1, 10], [(int) $row['self_reg_allowed'], (int) $row['self_unreg_allowed'], (int) $row['groups_per_user']]);
+    }
+
     public function testGetCurrentMaxGroupsPerUser(): void
     {
         $cat = $this->makeCategory('cat_max');

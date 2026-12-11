@@ -1058,28 +1058,6 @@ class GroupManager
     }
 
     /**
-     * Get the total number of groups for the current course.
-     *
-     * @return int the number of groups for the current course
-     */
-    public static function get_number_of_groups()
-    {
-        $repo = Container::getGroupRepository();
-
-        $course = api_get_course_entity(api_get_course_int_id());
-        if (null === $course) {
-            return 0;
-        }
-
-        $session = api_get_session_entity(api_get_session_id());
-        $group = api_get_group_entity(api_get_group_id());
-        $qb = $repo->getResourcesByCourse($course, $session, $group);
-        $qb->select('count(resource)');
-
-        return $qb->getQuery()->getSingleScalarResult();
-    }
-
-    /**
      * Get all categories.
      */
     public static function get_categories(Course $course = null): array
@@ -1367,8 +1345,8 @@ class GroupManager
             ->setParameter('wikiState', (string) $wiki_state)
             ->setParameter('chatState', (string) $chat_state)
             ->setParameter('groupsPerUser', (string) $groups_per_user)
-            ->setParameter('selfRegAllowed', (string) $selfRegistrationAllowed)
-            ->setParameter('selfUnregAllowed', (string) $selfUnRegistrationAllowed)
+            ->setParameter('selfRegAllowed', (int) $selfRegistrationAllowed)
+            ->setParameter('selfUnregAllowed', (int) $selfUnRegistrationAllowed)
             ->setParameter('maxStudent', intval($maximum_number_of_students))
             ->setParameter('id', $id)
         ;
@@ -2521,264 +2499,6 @@ class GroupManager
     }
 
     /**
-     * @param CGroup[] $groupList
-     * @param int      $category_id
-     *
-     * @return string
-     */
-    public static function processGroups($groupList, $category_id = 0)
-    {
-        $charset = 'UTF-8';
-        $category_id = (int) $category_id;
-        $totalRegistered = 0;
-        $group_data = [];
-        $user_info = api_get_user_info();
-        $session_id = api_get_session_id();
-        $user_id = $user_info['user_id'];
-        $hideGroup = api_get_setting('hide_course_group_if_no_tools_available');
-        $extraField = new ExtraField('survey');
-        $surveyGroupExists = $extraField->get_handler_field_info_by_field_variable('group_id') ? true : false;
-        $url = api_get_path(WEB_CODE_PATH).'group/';
-
-        $confirmMessage = addslashes(
-            api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)
-        );
-
-        foreach ($groupList as $group) {
-            $groupId = $group->getIid();
-
-            // Validation when belongs to a session
-            $session_img = '';
-            //$session_img = api_get_session_image($group['session_id'], $user_info['status']);
-
-            // All the tutors of this group
-            $tutors = $group->getTutors();
-            $isMember = self::is_subscribed($user_id, $group);
-
-            // Create a new table-row
-            $row = [];
-            // Checkbox
-            if (api_is_allowed_to_edit(false, true) && count($groupList) > 1) {
-                $row[] = $groupId;
-            }
-
-            if (self::userHasAccessToBrowse($user_id, $group, $session_id)) {
-                // Group name
-                $groupNameClass = null;
-                if (0 == $group->getStatus()) {
-                    $groupNameClass = 'muted';
-                }
-
-                $group_name = '<a
-                    class="'.$groupNameClass.'"
-                    href="group_space.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'">'.
-                    Security::remove_XSS($group->getTitle()).'</a> ';
-
-                $group_name2 = '';
-                if (api_get_configuration_value('extra')) {
-                    $group_name2 = '<a
-                        href="group_space_tracking.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'">'.
-                        '...'.Security::remove_XSS(stripslashes($group->getTitle())).'</a>';
-                }
-
-                /*
-                if (!empty($user_id) && !empty($this_group['id_tutor']) && $user_id == $this_group['id_tutor']) {
-                    $group_name .= Display::label(get_lang('my supervision'), 'success');
-                } elseif ($isMember) {
-                    $group_name .= Display::label(get_lang('my group'), 'success');
-                }*/
-
-                /*if (api_is_allowed_to_edit() && !empty($this_group['session_name'])) {
-                    $group_name .= ' ('.$this_group['session_name'].')';
-                }
-                $group_name .= $session_img;*/
-
-                $row[] = $group_name.$group_name2.'<br />'.Security::remove_XSS(stripslashes(trim((string) $group->getDescription())));
-            } else {
-                if ('true' === $hideGroup) {
-                    continue;
-                }
-                $row[] = Security::remove_XSS($group->getTitle()).'<br />'.Security::remove_XSS(stripslashes(trim((string) $group->getDescription())));
-            }
-
-            // Tutor name
-            $tutor_info = '';
-            if (count($tutors) > 0) {
-                foreach ($tutors as $tutorGroup) {
-                    $tutor = $tutorGroup->getUser();
-                    $username = api_htmlentities(
-                        sprintf(get_lang('Login: %s'), $tutor->getUsername()),
-                        ENT_QUOTES
-                    );
-                    if ('true' === api_get_setting('show_email_addresses')) {
-                        $tutor_info .= Display::tag(
-                            'span',
-                            Display::encrypted_mailto_link(
-                                $tutor->getEmail(),
-                                UserManager::formatUserFullName($tutor)
-                            ),
-                            ['title' => $username]
-                        ).', ';
-                    } else {
-                        if (api_is_allowed_to_edit()) {
-                            $tutor_info .= Display::tag(
-                            'span',
-                                Display::encrypted_mailto_link(
-                                    $tutor->getEmail(),
-                                    UserManager::formatUserFullName($tutor)
-                                ),
-                                ['title' => $username]
-                            ).', ';
-                        } else {
-                            $tutor_info .= Display::tag(
-                                'span',
-                                    UserManager::formatUserFullName($tutor),
-                                ['title' => $username]
-                            ).', ';
-                        }
-                    }
-                }
-            }
-
-            $tutor_info = api_substr(
-                $tutor_info,
-                0,
-                api_strlen($tutor_info) - 2
-            );
-            $row[] = $tutor_info;
-
-            // Max number of members in group
-            $max_members = self::MEMBER_PER_GROUP_NO_LIMIT === $group->getMaxStudent() ? ' ' : ' / '.$group->getMaxStudent();
-            $registeredUsers = self::getStudentsCount($groupId);
-            // Number of members in group
-            $row[] = $registeredUsers.$max_members;
-
-            // Self-registration / unregistration
-            if (!api_is_allowed_to_edit(false, true)) {
-                if (self::is_self_registration_allowed($user_id, $group)) {
-                    $row[] = '<a
-                        class = "btn btn--plain"
-                        href="group.php?'.api_get_cidreq().'&category='.$category_id.'&action=self_reg&group_id='.$groupId.'"
-                        onclick="javascript:if(!confirm('."'".$confirmMessage."'".')) return false;">'.get_lang('register').'</a>';
-                } elseif (self::is_self_unregistration_allowed($user_id, $group)) {
-                    $row[] = '<a
-                        class = "btn btn--plain"
-                        href="group.php?'.api_get_cidreq().'&category='.$category_id.'&action=self_unreg&group_id='.$groupId.'"
-                        onclick="javascript:if(!confirm('."'".$confirmMessage."'".')) return false;">'.get_lang('unregister').'</a>';
-                } else {
-                    $row[] = '-';
-                }
-            }
-
-            // Linked class.
-            $usergroup = GroupManager::get_usergroup_link($group);
-            $row[] = isset($usergroup) ? Security::remove_XSS($usergroup->getTitle()) : '-';
-
-            // @todo fix group session access.
-            $groupSessionId = null;
-
-            // Edit-links
-            if (api_is_allowed_to_edit(false, true) &&
-                !(api_is_session_general_coach() && $groupSessionId != $session_id)
-            ) {
-                $edit_actions = '<a
-                    href="'.$url.'settings.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'"
-                    title="'.get_lang('Edit').'">'.
-                    Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit this group')).
-                    '</a>&nbsp;';
-
-                if (1 == $group->getStatus()) {
-                    $edit_actions .= '<a
-                        href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=set_invisible&group_id='.$groupId.'"
-                        title="'.get_lang('Hide').'">'.
-                        Display::getMdiIcon('eye', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Hide')).'</a>&nbsp;';
-                } else {
-                    $edit_actions .= '<a
-                        href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=set_visible&group_id='.$groupId.'"
-                        title="'.get_lang('Show').'">'.
-                        Display::getMdiIcon('eye-closed', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Show')).'</a>&nbsp;';
-                }
-
-                $edit_actions .= '<a
-                    href="'.$url.'member_settings.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'"
-                    title="'.get_lang('Group members').'">'.
-                    Display::getMdiIcon(ToolIcon::MEMBER, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Group members')).'</a>&nbsp;';
-
-                $edit_actions .= '<a
-                    href="'.$url.'group_overview.php?action=export&type=xls&'.api_get_cidreq(true, false).'&id='.$groupId.'"
-                    title="'.get_lang('Export users list').'">'.
-                    Display::getMdiIcon(ActionIcon::EXPORT_SPREADSHEET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Export')).'</a>&nbsp;';
-
-                if ($surveyGroupExists) {
-                    $edit_actions .= Display::url(
-                        Display::getMdiIcon(ToolIcon::SURVEY, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Export survey results')),
-                        $url.'group_overview.php?action=export_surveys&'.api_get_cidreq(true, false).'&id='.$groupId
-                    ).'&nbsp;';
-                }
-                $edit_actions .= '<a
-                    href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=fill_one&group_id='.$groupId.'"
-                    onclick="javascript: if(!confirm('."'".$confirmMessage."'".')) return false;" title="'.get_lang('Fill the group randomly with course students').'">'.
-                    Display::getMdiIcon(ActionIcon::FILL, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Fill the group randomly with course students')).'</a>&nbsp;';
-
-                $edit_actions .= '<a
-                    href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=delete_one&group_id='.$groupId.'"
-                    onclick="javascript: if(!confirm('."'".$confirmMessage."'".')) return false;" title="'.get_lang('Delete').'">'.
-                    Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>&nbsp;';
-
-                $row[] = $edit_actions;
-            }
-
-            /*if (!empty($this_group['nbMember'])) {
-                $totalRegistered = $totalRegistered + $this_group['nbMember'];
-            }*/
-            $group_data[] = $row;
-        }
-
-        // If no groups then don't show the table (only for students)
-        if (!api_is_allowed_to_edit(true, false)) {
-            if (empty($group_data)) {
-                return '';
-            }
-        }
-
-        $table = new SortableTableFromArrayConfig(
-            $group_data,
-            1,
-            20,
-            'group_category_'.$category_id
-        );
-        $table->set_additional_parameters(['category' => $category_id]);
-        $column = 0;
-        if (api_is_allowed_to_edit(false, true) && count($groupList) > 1) {
-            $table->set_header($column++, '', false);
-        }
-        $table->set_header($column++, get_lang('Groups'));
-        $table->set_header($column++, get_lang('Group tutor'));
-        $table->set_header($column++, get_lang('Registered'), false);
-
-        $table->set_header($column++, get_lang('Linked class'), false);
-
-        if (!api_is_allowed_to_edit(false, true)) {
-            // If self-registration allowed
-            $table->set_header($column++, get_lang('Registration'), false);
-        }
-
-        if (api_is_allowed_to_edit(false, true)) {
-            // Only for course administrator
-            $table->set_header($column++, get_lang('Edit'), false);
-            $form_actions = [];
-            $form_actions['fill_selected'] = get_lang('Fill the group randomly with course students');
-            $form_actions['empty_selected'] = get_lang('unsubscribe all users');
-            $form_actions['delete_selected'] = get_lang('Delete');
-            if (count($groupList) > 1) {
-                $table->set_form_actions($form_actions, 'group');
-            }
-        }
-
-        return $table->return_table();
-    }
-
-    /**
      * @param array $groupData
      * @param bool  $deleteNotInArray
      *
@@ -3203,112 +2923,27 @@ class GroupManager
         echo Display::toolbarAction('group', $items);
     }
 
-    public static function groupOverview($group, $url)
+    /**
+     * Redirect a migrated legacy group page to its Vue view in the current course.
+     *
+     * @param string $path    Route under /resources/course-users/{node}/, e.g. "groups/new"
+     * @param int    $groupId The group of the view, 0 for the course-level views
+     * @param array  $query   Extra query parameters the Vue view reads
+     */
+    public static function redirectToVueView(string $path, int $groupId = 0, array $query = []): never
     {
-        $groupId = $group['iid'];
-        $content = '<li>';
-        $content .= Display::tag(
-            'h3',
-            Display::url(
-                Security::remove_XSS($group['title']),
-                $url.'&gid='.$groupId
-            )
+        $courseNode = api_get_course_entity()?->getResourceNode();
+        if (null === $courseNode) {
+            api_not_allowed(true);
+        }
+
+        $query = array_merge(
+            ['cid' => api_get_course_int_id(), 'sid' => api_get_session_id(), 'gid' => $groupId],
+            $query
         );
-        $users = self::getTutors($group);
-        if (!empty($users)) {
-            $content .= '<ul>';
-            $content .= "<li>".Display::tag('h4', get_lang('Tutors'))."</li><ul>";
-            foreach ($users as $user) {
-                $userInfo = api_get_user_info($user['user_id']);
-                $content .= '<li title="'.$userInfo['username'].'">'.
-                    $userInfo['complete_name_with_username'].
-                    '</li>';
-            }
-            $content .= '</ul>';
-            $content .= '</ul>';
-        }
 
-        $users = self::getStudents($group['iid']);
-        if (!empty($users)) {
-            $content .= '<ul>';
-            $content .= "<li>".Display::tag('h4', get_lang('Learners'))."</li><ul>";
-            foreach ($users as $user) {
-                $userInfo = api_get_user_info($user['user_id']);
-                $content .= '<li title="'.$userInfo['username'].'">'.
-                    $userInfo['complete_name_with_username'].
-                    '</li>';
-            }
-            $content .= '</ul>';
-            $content .= '</ul>';
-        }
-        $content .= '</li>';
-
-        return $content;
-    }
-
-    public static function getOverview(Course $course, string $keyword = ''): string
-    {
-        $content = '';
-        $categories = self::get_categories();
-        $url = api_get_path(WEB_CODE_PATH).'group/group_space.php?'.api_get_cidreq(true, false);
-        if (!empty($categories)) {
-            foreach ($categories as $category) {
-                if ('true' === api_get_setting('allow_group_categories')) {
-                    $content .= '<h2>'.$category['title'].'</h2>';
-                }
-                $groups = self::get_group_list($category['iid'], $course, null, 0, false, $keyword);
-                $content .= '<ul>';
-                if (!empty($groups)) {
-                    foreach ($groups as $group) {
-                        $content .= self::groupOverview($group, $url);
-                    }
-                }
-                $content .= '</ul>';
-            }
-        }
-
-        // Check groups with no categories.
-        $groups = self::get_group_list(null, $course, null, api_get_session_id(), false, true);
-        if (!empty($groups)) {
-            $content .= '<h2>'.get_lang('No category selected').'</h2>';
-            $content .= '<ul>';
-            foreach ($groups as $group) {
-                if (!empty($group['category_id'])) {
-                    continue;
-                }
-                $content .= self::groupOverview($group, $url);
-            }
-            $content .= '</ul>';
-        }
-
-        return $content;
-    }
-
-    public static function getSearchForm(): string
-    {
-        $url = api_get_path(WEB_CODE_PATH).'group/group.php?'.api_get_cidreq();
-        $keyword = isset($_GET['keyword']) ? Security::remove_XSS($_GET['keyword']) : '';
-
-        return '
-        <form method="get" action="'.$url.'" class="m-0 flex items-center gap-3">
-            <input
-                type="text"
-                name="keyword"
-                value="'.htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8').'"
-                class="h-10 w-56 rounded-md border border-gray-25 bg-white px-3 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-            <input type="hidden" name="cid" value="'.api_get_course_int_id().'" />
-            <input type="hidden" name="sid" value="'.api_get_session_id().'" />
-            <input type="hidden" name="gid" value="'.api_get_group_id().'" />
-            <button
-                type="submit"
-                class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-white shadow-sm transition hover:opacity-90"
-            >
-                '.Display::getMdiIcon("magnify", "ch-tool-icon text-white", null, ICON_SIZE_SMALL, get_lang("Search")).'
-                <span>'.get_lang('Search').'</span>
-            </button>
-        </form>
-    ';
+        header('Location: '.api_get_path(WEB_PATH).'resources/course-users/'.$courseNode->getId().'/'.$path.'?'.http_build_query($query));
+        exit;
     }
 
     public static function setStatus(CGroup $group, $status)

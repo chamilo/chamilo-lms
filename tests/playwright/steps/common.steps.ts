@@ -261,10 +261,12 @@ Given("I am on the course settings page of course {string}", async ({ page }, co
   await page.waitForLoadState("domcontentloaded")
 })
 
-// The Vue course settings form (/resources/course-settings/:node/) is addressed by the course's
-// resource node, which a course code alone does not give: resolve the id the same way as
-// "I resolve the numeric id of course", then read the node from the course API.
-Given("I am on the settings form of course {string}", async ({ page }, courseCode: string) => {
+/**
+ * Resolves the id and the resource node of a course from its code. Vue course tools are addressed
+ * by the course's resource node, which a course code alone does not give: resolve the id the same
+ * way as "I resolve the numeric id of course", then read the node from the course API.
+ */
+async function resolveCourseNode(page: Page, courseCode: string): Promise<{ courseId: number; nodeId: number }> {
   await page.goto(`/courses/${encodeURIComponent(courseCode)}/index.php`)
   await page.waitForLoadState("domcontentloaded")
   const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
@@ -277,7 +279,20 @@ Given("I am on the settings form of course {string}", async ({ page }, courseCod
   if (!nodeId) {
     throw new Error(`Could not resolve the resource node of course ${courseCode}.`)
   }
+
+  return { courseId, nodeId }
+}
+
+Given("I am on the settings form of course {string}", async ({ page }, courseCode: string) => {
+  const { courseId, nodeId } = await resolveCourseNode(page, courseCode)
   await gotoReliably(page, `/resources/course-settings/${nodeId}/?cid=${courseId}&sid=0&gid=0`)
+  await page.waitForLoadState("domcontentloaded")
+})
+
+// The Vue group tool (/resources/course-users/:node/groups). The legacy group pages only redirect there.
+Given("I am on the groups tool of course {string}", async ({ page }, courseCode: string) => {
+  const { courseId, nodeId } = await resolveCourseNode(page, courseCode)
+  await gotoReliably(page, `/resources/course-users/${nodeId}/groups?cid=${courseId}&sid=0&gid=0`)
   await page.waitForLoadState("domcontentloaded")
 })
 
@@ -3213,9 +3228,11 @@ Then(
 Then(
   "I click the {string} icon in the group category header for {string}",
   async ({ page }, selector: string, categoryText: string) => {
-    page.once("dialog", (dialog) => dialog.accept())
+    // CourseGroupListView.vue: each category is an <article> whose <header> holds its title and buttons.
     await page
-      .locator("div.p-toolbar-group-start.p-toolbar-group-left", { hasText: categoryText })
+      .locator("article")
+      .filter({ has: page.locator("header h2", { hasText: new RegExp(`^\\s*${escapeRegExp(categoryText)}\\s*$`) }) })
+      .locator("header")
       .locator(selector)
       .first()
       .click()
@@ -4522,6 +4539,12 @@ When("I select the dropdown option {string} in {string}", async ({ page }, optio
   const overlay = page.locator(".p-select-overlay")
   await overlay.waitFor({ state: "visible" })
   await overlay.getByText(optionText, { exact: true }).click()
+})
+
+// Companion of the step above: a Vue-rendered PrimeVue `Select` has no <select> to read a value
+// from, so check the label it shows. toHaveText retries, so it also waits for the form to load.
+Then("the dropdown {string} should show {string}", async ({ page }, fieldId: string, optionText: string) => {
+  await expect(page.locator(`#${fieldId}`)).toHaveText(new RegExp(`^\\s*${escapeRegExp(optionText)}\\s*$`))
 })
 
 // Not ported — new, for calendarCourseRecipients.feature. Variants of the two steps above

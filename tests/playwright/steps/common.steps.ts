@@ -5699,33 +5699,36 @@ When("I navigate {string} in the video learning path", async ({ page }, directio
 
 // Scratch previews are opt-in and the external project host is not a CI dependency.
 // Override only these two client configuration values for this browser, not the database.
-Given("Scratch previews in this browser have HTML {string} and iframe {string}", async ({ page }, html: string, iframe: string) => {
-  await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
-    const response = await route.fetch()
-    if (!response.ok()) {
-      await route.fulfill({ response })
-      return
-    }
-    const data = await response.json()
-    await route.fulfill({
-      response,
-      json: {
-        ...data,
-        settings: {
-          ...data.settings,
-          "editor.enabled_insertHtml": html,
-          "editor.enable_iframe_inclusion": iframe,
+Given(
+  "Scratch previews in this browser have HTML {string} and iframe {string}",
+  async ({ page }, html: string, iframe: string) => {
+    await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
+      const response = await route.fetch()
+      if (!response.ok()) {
+        await route.fulfill({ response })
+        return
+      }
+      const data = await response.json()
+      await route.fulfill({
+        response,
+        json: {
+          ...data,
+          settings: {
+            ...data.settings,
+            "editor.enabled_insertHtml": html,
+            "editor.enable_iframe_inclusion": iframe,
+          },
         },
-      },
+      })
     })
-  })
-  await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
-    await route.fulfill({
-      contentType: "text/html",
-      body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+    await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
+      await route.fulfill({
+        contentType: "text/html",
+        body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+      })
     })
-  })
-})
+  },
+)
 
 Then("the Scratch {string} preview should open project {string}", async ({ page }, kind: string, id: string) => {
   const preview = page.locator(`[data-scratch-preview="${kind}"]`)
@@ -5786,7 +5789,8 @@ When("I enable the menu entries {string} in the field {string}", async ({ page }
 // #1559: use the existing course fixture, with a deterministic in-browser image response.
 // The fixture is not uploaded to the server and never creates a personal file.
 const imageMap1559State = new WeakMap<Page, { original: string; listUrl?: string; title?: string }>()
-const imageMap1559Image = "iVBORw0KGgoAAAANSUhEUgAAAUAAAACgCAIAAADywSLLAAABa0lEQVR42u3TQQ0AMAgAsTH/ZtCCBYQgghdJK+GSi6x+wE1fAjAwYGDAwGBgwMCAgQEDg4EBAwMGBgMDBgYMDBgYDAwYGDAwYGAwMGBgwMBgYMDAgIEBA4OBAQMDBgYMDAYGDAwYGAwMGBgwMGBgMDBgYMDAYGDAwICBAQODgQEDAwYGDAwGBgwMGBgMDBgYMDBgYDAwYGDAwICBwcCAgQEDg4EBAwMGBgwMBgYMDBgYMDAYGDAwYGAwMGBgwMCAgcHAgIEBA4OBAQMDBgYMDAYGDAwYGDAwGBgwMGBgMDBgYMDAgIHBwICBAQMDBgYDAwYGDAwGBgwMGBgwMBgYMDBgYMDAYGDAwICBwcCAgQEDAwYGAwMGBgwMBgYMDBgYMDAYGDAwYGDAwGBgwMCAgcHAgIEBAwMGBgMDBgYMDBgYDAwYGDAwGBgwMGBgwMBgYMDAgIHBwICBAQMDBgYDAwYGDAwYGAwMGBjYGWNuA6hFo0Y/AAAAAElFTkSuQmCC"
+const imageMap1559Image =
+  "iVBORw0KGgoAAAANSUhEUgAAAUAAAACgCAIAAADywSLLAAABa0lEQVR42u3TQQ0AMAgAsTH/ZtCCBYQgghdJK+GSi6x+wE1fAjAwYGDAwGBgwMCAgQEDg4EBAwMGBgMDBgYMDBgYDAwYGDAwYGAwMGBgwMBgYMDAgIEBA4OBAQMDBgYMDAYGDAwYGAwMGBgwMGBgMDBgYMDAYGDAwICBAQODgQEDAwYGDAwGBgwMGBgMDBgYMDBgYDAwYGDAwICBwcCAgQEDg4EBAwMGBgwMBgYMDBgYMDAYGDAwYGAwMGBgwMCAgcHAgIEBA4OBAQMDBgYMDAYGDAwYGDAwGBgwMGBgMDBgYMDAgIHBwICBAQMDBgYDAwYGDAwGBgwMGBgwMBgYMDBgYMDAYGDAwICBwcCAgQEDAwYGAwMGBgwMBgYMDBgYMDAYGDAwYGDAwGBgwMCAgcHAgIEBAwMGBgMDBgYMDBgYDAwYGDAwGBgwMGBgwMBgYMDAgIHBwICBAQMDBgYDAwYGDAwYGAwMGBjYGWNuA6hFo0Y/AAAAAElFTkSuQmCC"
 const imageMap1559Path = "/img/chamilo-image-map-1559-fixture.png"
 const imageMap1559Editor = "item_content"
 
@@ -5819,20 +5823,27 @@ When("I prepare the image map document {string}", async ({ page }, title: string
   if (!state) throw new Error("The image map setting was not recorded.")
   state.listUrl = page.url()
   state.title = title
-  await page.context().route(`**${imageMap1559Path}`, (route) =>
-    route.fulfill({ contentType: "image/png", body: Buffer.from(imageMap1559Image, "base64") }),
-  )
+  await page
+    .context()
+    .route(`**${imageMap1559Path}`, (route) =>
+      route.fulfill({ contentType: "image/png", body: Buffer.from(imageMap1559Image, "base64") }),
+    )
   const url = new URL(page.url())
   url.pathname = `${url.pathname.replace(/\/$/, "")}/create`
   await page.goto(url.toString())
   await expect(page.locator("#title")).toBeVisible()
   await page.locator("#title").fill(title)
   await imageMap1559Ready(page)
-  await page.evaluate(({ id, src }) => {
-    const editor = (window as any).tinymce.get(id)
-    editor.setContent(`<p><img src="${src}" width="320" height="160" alt="Image map fixture" style="max-width:100%;height:auto"></p><p id="map-target">Target</p>`)
-    editor.fire("change")
-  }, { id: imageMap1559Editor, src: imageMap1559Path })
+  await page.evaluate(
+    ({ id, src }) => {
+      const editor = (window as any).tinymce.get(id)
+      editor.setContent(
+        `<p><img src="${src}" width="320" height="160" alt="Image map fixture" style="max-width:100%;height:auto"></p><p id="map-target">Target</p>`,
+      )
+      editor.fire("change")
+    },
+    { id: imageMap1559Editor, src: imageMap1559Path },
+  )
 })
 
 async function openImageMap1559(page: Page) {
@@ -5862,7 +5873,7 @@ When("I author three image map areas", async ({ page }) => {
   const box = await canvas.boundingBox()
   if (!box) throw new Error("The image map preview is missing.")
   await canvas.click({ position: { x: box.width / 16, y: box.height / 8 } })
-  await canvas.click({ position: { x: box.width * 5 / 16, y: box.height / 2 } })
+  await canvas.click({ position: { x: (box.width * 5) / 16, y: box.height / 2 } })
   await expect(dialog.getByLabel("Coordinates")).toHaveValue(/^\d+,\d+,\d+,\d+$/)
   await dialog.getByLabel("Coordinates").fill("20,20,100,80")
   await dialog.getByLabel("URL", { exact: true }).fill("javascript:alert(1)")
@@ -5871,7 +5882,10 @@ When("I author three image map areas", async ({ page }) => {
   await expect(dialog.getByRole("alert")).toHaveText("Enter a valid URL.")
   await dialog.getByLabel("URL", { exact: true }).fill("#map-target")
   await dialog.getByRole("button", { name: "Add or update area" }).click()
-  for (const [shape, coords, label] of [["circle", "160,80,20", "Circle"], ["poly", "200,20,280,20,260,100", "Polygon"]]) {
+  for (const [shape, coords, label] of [
+    ["circle", "160,80,20", "Circle"],
+    ["poly", "200,20,280,20,260,100", "Polygon"],
+  ]) {
     await dialog.getByRole("button", { name: "New area", exact: true }).click()
     await dialog.getByLabel("Shape").selectOption(shape)
     await dialog.getByLabel("Coordinates").fill(coords)
@@ -5885,10 +5899,12 @@ When("I author three image map areas", async ({ page }) => {
 
 Then("the image map editor should contain {int} areas", async ({ page }, count: number) => {
   await imageMap1559Ready(page)
-  await expect.poll(async () => {
-    const html = await imageMap1559Html(page)
-    return (html.match(/<area\b/gi) || []).length
-  }).toBe(count)
+  await expect
+    .poll(async () => {
+      const html = await imageMap1559Html(page)
+      return (html.match(/<area\b/gi) || []).length
+    })
+    .toBe(count)
   expect(await imageMap1559Html(page)).toContain("usemap=")
 })
 
@@ -5921,16 +5937,19 @@ async function imageMap1559DocumentUrl(page: Page, title: string) {
   return url.toString()
 }
 
-Then("the saved image map document {string} should contain {int} areas", async ({ page }, title: string, count: number) => {
-  const response = await page.request.get(await imageMap1559DocumentUrl(page, title))
-  expect(response.ok()).toBeTruthy()
-  const html = await response.text()
-  expect((html.match(/<area\b/gi) || []).length).toBe(count)
-  expect(html).toContain("usemap=")
-  expect(html).toContain("data-chamilo-map-width")
-  expect(html).not.toContain("javascript:alert(1)")
-  if (count === 2) expect(html).toContain("Updated circle")
-})
+Then(
+  "the saved image map document {string} should contain {int} areas",
+  async ({ page }, title: string, count: number) => {
+    const response = await page.request.get(await imageMap1559DocumentUrl(page, title))
+    expect(response.ok()).toBeTruthy()
+    const html = await response.text()
+    expect((html.match(/<area\b/gi) || []).length).toBe(count)
+    expect(html).toContain("usemap=")
+    expect(html).toContain("data-chamilo-map-width")
+    expect(html).not.toContain("javascript:alert(1)")
+    if (count === 2) expect(html).toContain("Updated circle")
+  },
+)
 
 Then("the learner can click a resized image map in {string}", async ({ page }, title: string) => {
   const url = await imageMap1559DocumentUrl(page, title)
@@ -5956,7 +5975,11 @@ Then("the learner can click a resized image map in {string}", async ({ page }, t
 After({ tags: "@image-map-1559" }, async ({ page }) => {
   const state = imageMap1559State.get(page)
   if (!state) return
-  await loginAs(page, process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin", process.env.PLAYWRIGHT_ADMIN_PASSWORD || process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin")
+  await loginAs(
+    page,
+    process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin",
+    process.env.PLAYWRIGHT_ADMIN_PASSWORD || process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin",
+  )
   try {
     if (state.title && state.listUrl) {
       await page.goto(state.listUrl)
@@ -6059,4 +6082,83 @@ Then("the server session should belong to {string}", async ({ page }, username: 
 Then("I should not see {string} within {int} seconds", async ({ page }, text: string, seconds: number) => {
   await page.waitForTimeout(seconds * 1000)
   await expect(page.getByText(text, { exact: false })).toHaveCount(0)
+})
+
+// Platform user exports are real binary downloads from the new Symfony endpoint.
+When("I export users and verify the {string} file with headers", async ({ page }, format: string) => {
+  await verifyUserExportDownload(page, format, true)
+})
+
+When("I export users and verify the {string} file without headers", async ({ page }, format: string) => {
+  await verifyUserExportDownload(page, format, false)
+})
+
+async function verifyUserExportDownload(page: Page, format: string, header: boolean) {
+  const includeLastLogin = await page.locator("input[name='addlastlogin']").isChecked()
+  const button = page.locator("button[name='export_users']")
+  await expect(button).toBeEnabled()
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()])
+  expect(download.suggestedFilename()).toMatch(new RegExp(`^export_users_.*\\.${format}$`))
+  lastDownloadPath = await download.path()
+  const content = fs.readFileSync(lastDownloadPath)
+  expect(content.length).toBeGreaterThan(0)
+  if (format === "xlsx") {
+    expect(content.subarray(0, 2).toString()).toBe("PK")
+    return
+  }
+  const text = content.toString("utf8")
+  if (format === "xml") {
+    expect(text.startsWith("<?xml")).toBe(true)
+    expect(text.includes("<Contacts>")).toBe(true)
+    expect(text.includes("<Password>")).toBe(false)
+    expect(text.includes("<Active>")).toBe(true)
+    expect(text.includes("<ExpiryDate>")).toBe(true)
+    expect(text.includes("<LastLogin>")).toBe(includeLastLogin)
+    return
+  }
+  const firstLine = text.split(/\r?\n/, 1)[0]
+  if (header) {
+    expect(
+      firstLine.startsWith(
+        "UserId,LastName,FirstName,Email,UserName,AuthSource,Status,OfficialCode,PhoneNumber,RegistrationDate,Active,ExpiryDate",
+      ),
+    ).toBe(true)
+    expect(firstLine.split(",").includes("Password")).toBe(false)
+    expect(firstLine.split(",").includes("LastLogin")).toBe(includeLastLogin)
+  } else {
+    expect(firstLine.startsWith("UserId,")).toBe(false)
+  }
+}
+
+Then("the user export endpoints should deny access", async ({ page }) => {
+  for (const method of ["GET", "POST"] as const) {
+    const response = await page.request.fetch("/admin/user-export-data", {
+      method,
+      maxRedirects: 0,
+      ...(method === "POST"
+        ? {
+            form: { format: "csv", header: "1", courseId: "0", sessionId: "0" },
+            headers: { "Sec-Fetch-Site": "same-origin" },
+          }
+        : {}),
+    })
+    expect([302, 303, 401, 403]).toContain(response.status())
+    expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
+})
+
+Then("invalid user export requests should be rejected", async ({ page }) => {
+  for (const [form, status] of [
+    [{ format: "invalid", courseId: "0", sessionId: "0" }, 400],
+    [{ format: "csv", courseId: "0", sessionId: "1" }, 400],
+    [{ format: "csv", courseId: "2147483647", sessionId: "0" }, 404],
+  ] as const) {
+    const response = await page.request.post("/admin/user-export-data", {
+      form: { ...form, header: "1" },
+      headers: { "Sec-Fetch-Site": "same-origin" },
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(status)
+    expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
 })

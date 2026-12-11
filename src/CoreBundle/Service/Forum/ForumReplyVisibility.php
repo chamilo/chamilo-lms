@@ -45,13 +45,23 @@ final class ForumReplyVisibility
         $ancestor = $node;
         while (null !== $ancestor) {
             if (\in_array($ancestor->getResourceType()->getTitle(), ['forum_posts', 'forum_attachments'], true)) {
+                // Resolve the posts of the node first, through their indexed resource node columns. Matching them
+                // inside the restriction (restrictNodes) joins with an OR that no index serves: the database then
+                // scanned every forum post of the platform, which took minutes on a large one.
+                $postIds = $this->findPostIdsOfNode($ancestor);
+                if ([] === $postIds) {
+                    return true;
+                }
+
                 $queryBuilder = $this->entityManager->createQueryBuilder()
                     ->select('COUNT(qv_target.id)')
                     ->from(ResourceNode::class, 'qv_target')
                     ->andWhere('qv_target.id = :qv_target_id')
                     ->setParameter('qv_target_id', $ancestor->getId())
                 ;
-                $this->restrictNodes($queryBuilder, 'qv_target', $user);
+                // Integers read from the database, so they can be written in the DQL: a bound parameter would be
+                // left unused, and rejected by Doctrine, when restrictPosts() has nothing to restrict.
+                $this->restrictPosts($queryBuilder, 'qv_post.iid IN ('.implode(',', $postIds).')', $user);
 
                 return (int) $queryBuilder->getQuery()->getSingleScalarResult() > 0;
             }
@@ -63,17 +73,30 @@ final class ForumReplyVisibility
 
     public function restrictNodes(QueryBuilder $queryBuilder, string $nodeAlias, ?User $user): void
     {
-        // Match the mapped forum post/attachment nodes and their immediate children by indexed
-        // relations. Do not scan every materialized path in the generic resource collections.
-        $this->restrictPosts(
-            $queryBuilder,
-            "(qv_post_node.id = $nodeAlias.id"
-            ." OR qv_post_node.id = IDENTITY($nodeAlias.parent)"
-            .' OR EXISTS (SELECT qv_attachment.iid FROM '.CForumAttachment::class.' qv_attachment'
-            .' WHERE qv_attachment.post = qv_post'
-            ." AND (qv_attachment.resourceNode = $nodeAlias OR IDENTITY(qv_attachment.resourceNode) = IDENTITY($nodeAlias.parent))))",
-            $user,
-        );
+        $template = $this->buildRestriction($queryBuilder, $user);
+        if (null === $template) {
+            return;
+        }
+
+        // Match the mapped forum post/attachment nodes and their immediate children by indexed relations. One
+        // NOT EXISTS per relation, not one with OR between them: no index serves such an OR, and the database then
+        // scanned every forum post of the platform for each node, which took minutes on a large one.
+        // NOT EXISTS (a OR b) is NOT EXISTS (a) AND NOT EXISTS (b). Each one gets its own aliases, as DQL requires.
+        $attachmentJoin = ' JOIN qv_post.attachments qv_attachment';
+        $relations = [
+            '' => ['', 'IDENTITY(qv_post.resourceNode) = %node%.id'],
+            '_parent' => ['', 'IDENTITY(qv_post.resourceNode) = IDENTITY(%node%.parent)'],
+            '_attachment' => [$attachmentJoin, 'IDENTITY(qv_attachment.resourceNode) = %node%.id'],
+            '_attachment_parent' => [$attachmentJoin, 'IDENTITY(qv_attachment.resourceNode) = IDENTITY(%node%.parent)'],
+        ];
+        foreach ($relations as $suffix => [$join, $matchingPost]) {
+            $dql = strtr($template, ['%join%' => $join, '%match%' => $matchingPost]);
+            if ('' !== $suffix) {
+                // Rename the aliases, never the :qv_ parameters, which every clause shares.
+                $dql = (string) preg_replace('/(?<![:\w])(qv_[a-z_]+)/', '$1'.$suffix, $dql);
+            }
+            $queryBuilder->andWhere(str_replace('%node%', $nodeAlias, $dql));
+        }
     }
 
     /**
@@ -82,9 +105,21 @@ final class ForumReplyVisibility
      */
     public function restrictPosts(QueryBuilder $queryBuilder, string $matchingPost, ?User $user): void
     {
+        $template = $this->buildRestriction($queryBuilder, $user);
+        if (null !== $template) {
+            $queryBuilder->andWhere(strtr($template, ['%join%' => '', '%match%' => $matchingPost]));
+        }
+    }
+
+    /**
+     * The restriction as a NOT EXISTS over the matching posts, with the placeholders %join% (extra joins from
+     * qv_post) and %match% (which posts), or null when nothing is restricted. Binds its parameters.
+     */
+    private function buildRestriction(QueryBuilder $queryBuilder, ?User $user): ?string
+    {
         $courseCondition = $this->restrictedCourseCondition($queryBuilder);
         if (null === $courseCondition && !$this->hasQuestionAnswerForums()) {
-            return;
+            return null;
         }
         $moderatorCondition = $this->moderatorCondition($queryBuilder, $user);
         $participationCondition = '';
@@ -117,16 +152,52 @@ final class ForumReplyVisibility
                 .$earlierDate.')))';
             $queryBuilder->setParameter('qv_validated', CForumPost::STATUS_VALIDATED);
         }
-        $queryBuilder->andWhere(
-            'NOT EXISTS (SELECT qv_post.iid FROM '.CForumPost::class.' qv_post'
+
+        return 'NOT EXISTS (SELECT qv_post.iid FROM '.CForumPost::class.' qv_post%join%'
             .' JOIN qv_post.resourceNode qv_post_node'
             .' JOIN qv_post.forum qv_forum'
             .' JOIN qv_post.thread qv_thread'
             .' JOIN qv_thread.resourceNode qv_thread_node'
             .' JOIN qv_thread_node.resourceLinks qv_link'
-            .' WHERE ('.$matchingPost.') AND qv_link.course IS NOT NULL'
-            .$moderatorCondition.' AND ('.$restriction.'))'
-        );
+            .' WHERE (%match%) AND qv_link.course IS NOT NULL'
+            .$moderatorCondition.' AND ('.$restriction.'))';
+    }
+
+    /**
+     * The posts that restrictNodes() matches for a node: the post of the node or of its parent, and the post of an
+     * attachment that is the node or its parent.
+     *
+     * @return int[]
+     */
+    private function findPostIdsOfNode(ResourceNode $node): array
+    {
+        $nodeIds = [(int) $node->getId()];
+        $parentId = $node->getParent()?->getId();
+        if (null !== $parentId) {
+            $nodeIds[] = (int) $parentId;
+        }
+
+        $postIds = $this->entityManager->createQueryBuilder()
+            ->select('qv_node_post.iid')
+            ->from(CForumPost::class, 'qv_node_post')
+            ->andWhere('IDENTITY(qv_node_post.resourceNode) IN (:qv_node_ids)')
+            ->setParameter('qv_node_ids', $nodeIds)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        $attachmentPostIds = $this->entityManager->createQueryBuilder()
+            ->select('IDENTITY(qv_node_attachment.post)')
+            ->from(CForumAttachment::class, 'qv_node_attachment')
+            ->andWhere('IDENTITY(qv_node_attachment.resourceNode) IN (:qv_node_ids)')
+            ->setParameter('qv_node_ids', $nodeIds)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_values(array_unique(array_filter(
+            array_map('intval', array_merge($postIds, $attachmentPostIds)),
+            static fn (int $postId): bool => $postId > 0,
+        )));
     }
 
     private function hasQuestionAnswerForums(): bool

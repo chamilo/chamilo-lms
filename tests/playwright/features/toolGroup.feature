@@ -396,7 +396,7 @@ Feature: Group tool
     Then I should see "Group members"
     When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    Then the URL should not contain "/members"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
@@ -411,7 +411,8 @@ Feature: Group tool
     Then I should see "Group members"
     When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    # The API refuses the save (400): the form stays open and shows the error.
+    Then I should see "Request failed with status code 400"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0003"
@@ -427,7 +428,8 @@ Feature: Group tool
     Then the field "title" should contain "Group category 1"
     And I select the dropdown option "10" in "group-category-groups-per-user"
     And I press "Edit"
-    And I wait for the page to be loaded when ready
+    # The form goes back to the list only after the save: leaving the page earlier cancels the save.
+    Then the URL should not contain "/groups/categories/"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the group category header for "Group category 1"
@@ -441,7 +443,7 @@ Feature: Group tool
     And I wait for the page to be loaded when ready
     When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    Then the URL should not contain "/members"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0003"
@@ -455,7 +457,7 @@ Feature: Group tool
     And I wait for the page to be loaded when ready
     When I press the multiselect option "Andrea Costea (acostea)" in "group-members"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    Then the URL should not contain "/members"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0002"
@@ -470,7 +472,7 @@ Feature: Group tool
     When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
     And I press the multiselect option "Andrea Costea (acostea)" in "group-members"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    Then the URL should not contain "/members"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0005"
@@ -483,10 +485,11 @@ Feature: Group tool
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the row for "Group 0003"
     And I wait for the page to be loaded when ready
-    Then the field "title" should contain "Group 0003"
+    And I wait up to 30 seconds for the element "#course-group-title" to appear
+    Then the field "course-group-title" should contain "Group 0003"
     And I select the dropdown option "Private" in "group-announcementsState"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    Then the URL should not contain "/edit"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the row for "Group 0003"
@@ -498,10 +501,11 @@ Feature: Group tool
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the row for "Group 0004"
     And I wait for the page to be loaded when ready
-    Then the field "title" should contain "Group 0004"
+    And I wait up to 30 seconds for the element "#course-group-title" to appear
+    Then the field "course-group-title" should contain "Group 0004"
     And I select the dropdown option "Private" in "group-announcementsState"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    Then the URL should not contain "/edit"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the row for "Group 0004"
@@ -513,10 +517,11 @@ Feature: Group tool
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the row for "Group 0005"
     And I wait for the page to be loaded when ready
-    Then the field "title" should contain "Group 0005"
+    And I wait up to 30 seconds for the element "#course-group-title" to appear
+    Then the field "course-group-title" should contain "Group 0005"
     And I select the dropdown option "Private between users" in "group-announcementsState"
     And I press "Save settings"
-    And I wait for the page to be loaded when ready
+    Then the URL should not contain "/edit"
     Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     When I click the "[aria-label='Edit']" icon in the row for "Group 0005"

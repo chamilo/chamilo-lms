@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
@@ -46,6 +48,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_HTML5;
@@ -86,6 +89,7 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly TranslatorInterface $translator,
         private readonly ForumSessionSharingHelper $forumSessionSharing,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -205,6 +209,10 @@ final class ForumPostProcessor implements ProcessorInterface
 
         if ($visible) {
             $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent(['post' => $post, 'course' => $course, 'session' => $session, 'group' => $group]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('reply-thread', 'post', (string) $post->getIid());
@@ -466,6 +474,16 @@ final class ForumPostProcessor implements ProcessorInterface
         $author = $data->getUser();
         if (!$wasVisible && $author instanceof User) {
             $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent([
+                    'post' => $data,
+                    'course' => $course,
+                    'session' => $session,
+                    'group' => $this->cidReqHelper->getDoctrineGroupEntity(),
+                    'new_thread' => $this->isFirstPost($data, $thread),
+                ]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('approve-post', 'post', (string) $data->getIid());

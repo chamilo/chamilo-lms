@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -28,6 +29,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -46,6 +48,7 @@ class DownloadAllDocumentsAction
         private readonly Security $security,
         private readonly CidReqHelper $cidReqHelper,
         private readonly SettingsManager $settingsManager,
+        private readonly RequestStack $requestStack,
     ) {}
 
     /**
@@ -84,44 +87,57 @@ class DownloadAllDocumentsAction
         $sid = (int) ($query['sid'] ?? 0);
         $gid = (int) ($query['gid'] ?? 0);
 
+        $rootNode = $this->entityManager->getRepository(ResourceNode::class)->find($rootNodeId);
+        if ($rootNode instanceof ResourceNode && !$this->security->isGranted(ResourceNodeVoter::VIEW, $rootNode)) {
+            throw new NotAllowedException("You're not allowed to download this folder");
+        }
+
         $requestedFiletypes = ['file', 'folder', 'video'];
         $zipName = 'all_documents.zip';
 
         $response = new StreamedResponse(
-            function () use ($rootNodeId, $cid, $sid, $gid, $requestedFiletypes, $zipName): void {
-                $options = new Archive();
-                $options->setSendHttpHeaders(false);
-                $options->setContentType(self::CONTENT_TYPE);
+            function () use ($rootNodeId, $cid, $sid, $gid, $requestedFiletypes, $zipName, $request): void {
+                // The response is sent once the request left the stack: the access checks on the folders
+                // need it to know the course context.
+                $this->requestStack->push($request);
 
-                $zip = new ZipStream($zipName, $options);
-                $hasEntries = false;
+                try {
+                    $options = new Archive();
+                    $options->setSendHttpHeaders(false);
+                    $options->setContentType(self::CONTENT_TYPE);
 
-                $visibleItems = $this->findVisibleChildren($rootNodeId, $cid, $sid, $gid, $requestedFiletypes);
+                    $zip = new ZipStream($zipName, $options);
+                    $hasEntries = false;
 
-                foreach ($visibleItems as $document) {
-                    $node = $document->getResourceNode();
-                    if (!$node instanceof ResourceNode) {
-                        continue;
+                    $visibleItems = $this->findVisibleChildren($rootNodeId, $cid, $sid, $gid, $requestedFiletypes);
+
+                    foreach ($visibleItems as $document) {
+                        $node = $document->getResourceNode();
+                        if (!$node instanceof ResourceNode) {
+                            continue;
+                        }
+
+                        $this->addVisibleNodeToZip(
+                            $zip,
+                            $document,
+                            $node,
+                            $cid,
+                            $sid,
+                            $gid,
+                            $requestedFiletypes,
+                            '',
+                            $hasEntries
+                        );
                     }
 
-                    $this->addVisibleNodeToZip(
-                        $zip,
-                        $document,
-                        $node,
-                        $cid,
-                        $sid,
-                        $gid,
-                        $requestedFiletypes,
-                        '',
-                        $hasEntries
-                    );
-                }
+                    if (!$hasEntries) {
+                        $zip->addFile('.empty', '');
+                    }
 
-                if (!$hasEntries) {
-                    $zip->addFile('.empty', '');
+                    $zip->finish();
+                } finally {
+                    $this->requestStack->pop();
                 }
-
-                $zip->finish();
             },
             Response::HTTP_CREATED
         );
@@ -359,6 +375,11 @@ class DownloadAllDocumentsAction
         if ('folder' === $filetype
             || \in_array($filetype, ['user_folder', 'user_folder_ses', 'media_folder', 'chat_folder', 'cert_folder'], true)
         ) {
+            // Hiding a folder leaves the visibility of its files unchanged, so the folder is checked on its own.
+            if (!$this->security->isGranted(ResourceNodeVoter::VIEW, $node)) {
+                return;
+            }
+
             $relativePath = $currentPath.$node->getTitle().'/';
             $zip->addFile($relativePath, '');
             $hasEntries = true;

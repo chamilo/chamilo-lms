@@ -23,6 +23,7 @@ use Chamilo\CourseBundle\Entity\CLpIvInteraction;
 use Chamilo\CourseBundle\Entity\CLpIvObjective;
 use Chamilo\CourseBundle\Entity\CLpView;
 use ChamiloSession as Session;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Exception\NotSupported;
 use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\QueryBuilder;
@@ -35,6 +36,37 @@ use Doctrine\ORM\QueryBuilder;
  */
 class Event
 {
+    /**
+     * Stamps the logout date (now, UTC) on the latest platform login of the user, as the learning path runtime does
+     * at every item save so that the connection time keeps growing while the learner works.
+     */
+    public static function closeLastLogin(int $userId): void
+    {
+        $em = Container::getEntityManager();
+        $rows = $em->createQueryBuilder()
+            ->select('l.loginId AS login_id')
+            ->from(TrackELogin::class, 'l')
+            ->where('l.user = :userId')
+            ->orderBy('l.loginDate', 'DESC')
+            ->addOrderBy('l.loginId', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
+        if ([] === $rows) {
+            return;
+        }
+
+        $em->createQueryBuilder()
+            ->update(TrackELogin::class, 'l')
+            ->set('l.logoutDate', ':logoutDate')
+            ->where('l.loginId = :loginId')
+            ->setParameter('logoutDate', api_get_utc_datetime())
+            ->setParameter('loginId', (int) $rows[0]['login_id'])
+            ->getQuery()
+            ->execute();
+    }
+
     /**
      * Record information for login event when a user identifies himself with username & password
      * @param int $userId
@@ -853,6 +885,32 @@ class Event
         $em->flush();
 
         return true;
+    }
+
+    /**
+     * Moves to a new date the answers of an attempt that have exactly the given (UTC) date, used when the
+     * time control of a test is resumed (exercise_submit.php).
+     */
+    public static function moveExerciseAttemptDate(int $exeId, string $fromTms, string $toTms): void
+    {
+        try {
+            $from = new DateTime($fromTms);
+            $to = new DateTime($toTms);
+        } catch (Exception) {
+            return;
+        }
+
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(TrackEAttempt::class, 'a')
+            ->set('a.tms', ':to')
+            ->where('IDENTITY(a.trackExercise) = :exeId')
+            ->andWhere('a.tms = :from')
+            ->setParameter('to', $to, Types::DATETIME_MUTABLE)
+            ->setParameter('exeId', $exeId)
+            ->setParameter('from', $from, Types::DATETIME_MUTABLE)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**

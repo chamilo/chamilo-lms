@@ -2,6 +2,11 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Skill;
+use Chamilo\CoreBundle\Entity\SkillRelSkill;
+use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
+
 class SkillRelSkillModel extends Model
 {
     public $columns = ['skill_id', 'parent_id', 'relation_type', 'level'];
@@ -50,13 +55,14 @@ class SkillRelSkillModel extends Model
     public function getSkillParents($skillId, $add_child_info = true)
     {
         $skillId = (int) $skillId;
-        $sql = 'SELECT child.* FROM '.$this->table.' child
-                LEFT JOIN '.$this->table.' parent
-                ON child.parent_id = parent.skill_id
-                WHERE child.skill_id = '.$skillId.' ';
-        $result = Database::query($sql);
-        $skill = Database::store_result($result, 'ASSOC');
-        $skill = isset($skill[0]) ? $skill[0] : null;
+        // The first relation row of the skill decides (a skill may have several parents).
+        $skill = $this->getRelationRowsQueryBuilder()
+            ->where('srs.skill = :skillId')
+            ->orderBy('srs.id', 'ASC')
+            ->setParameter('skillId', $skillId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
 
         $parents = [];
         if (!empty($skill)) {
@@ -79,12 +85,15 @@ class SkillRelSkillModel extends Model
     public function getDirectParents($skillId)
     {
         $skillId = (int) $skillId;
-        $sql = 'SELECT parent_id as skill_id
-                FROM '.$this->table.'
-                WHERE skill_id = '.$skillId;
-        $result = Database::query($sql);
-        $skill = Database::store_result($result, 'ASSOC');
-        $skill = isset($skill[0]) ? $skill[0] : null;
+        $skill = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(srs.parent) AS skill_id')
+            ->from(SkillRelSkill::class, 'srs')
+            ->where('srs.skill = :skillId')
+            ->orderBy('srs.id', 'ASC')
+            ->setParameter('skillId', $skillId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
         $parents = [];
         if (!empty($skill)) {
             $parents[] = $skill;
@@ -107,13 +116,15 @@ class SkillRelSkillModel extends Model
         $order = ''
     ) {
         $skill_id = (int) $skill_id;
-        $sql = 'SELECT parent.* FROM '.$this->tableSkill.' skill
-                INNER JOIN '.$this->table.' parent
-                ON parent.id = skill.id
-                WHERE parent_id = '.$skill_id.'
-                ORDER BY skill.title ASC';
-        $result = Database::query($sql);
-        $skills = Database::store_result($result, 'ASSOC');
+        // The skill table is joined on the id of the relation row (not on skill_id), as in the old query.
+        $skills = $this->getRelationRowsQueryBuilder()
+            ->innerJoin(Skill::class, 's', Join::WITH, 's.id = srs.id')
+            ->where('srs.parent = :skillId')
+            ->orderBy('s.title', 'ASC')
+            ->addOrderBy('srs.id', 'ASC')
+            ->setParameter('skillId', $skill_id)
+            ->getQuery()
+            ->getArrayResult();
 
         $skill_obj = new SkillModel();
         $skill_rel_user = new SkillRelUserModel();
@@ -189,5 +200,22 @@ class SkillRelSkillModel extends Model
         }
 
         return false;
+    }
+
+    /**
+     * Rows of skill_rel_skill with the keys of the table columns.
+     */
+    private function getRelationRowsQueryBuilder(): QueryBuilder
+    {
+        return Database::getManager()->createQueryBuilder()
+            ->select(
+                'srs.id AS id',
+                'IDENTITY(srs.skill) AS skill_id',
+                'IDENTITY(srs.parent) AS parent_id',
+                'srs.relationType AS relation_type',
+                'srs.level AS level'
+            )
+            ->from(SkillRelSkill::class, 'srs')
+        ;
     }
 }

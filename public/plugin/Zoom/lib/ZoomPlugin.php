@@ -25,7 +25,7 @@ use Chamilo\PluginBundle\Zoom\RegistrantRepository;
 use Chamilo\CoreBundle\Entity\User;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\OptimisticLockException;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Doctrine\ORM\Tools\ToolsException;
 
 require_once __DIR__.'/API/Client.php';
@@ -327,7 +327,8 @@ class ZoomPlugin extends Plugin
             return;
         }
 
-        (new SchemaTool(Database::getManager()))->createSchema(
+        PluginSchemaHelper::create(
+            Database::getManager(),
             [
                 Database::getManager()->getClassMetadata(Meeting::class),
                 Database::getManager()->getClassMetadata(MeetingActivity::class),
@@ -346,7 +347,8 @@ class ZoomPlugin extends Plugin
     public function uninstall()
     {
         // Never touch JWT here. Keep uninstall resilient even if config is broken.
-        (new SchemaTool(Database::getManager()))->dropSchema(
+        PluginSchemaHelper::drop(
+            Database::getManager(),
             [
                 Database::getManager()->getClassMetadata(Meeting::class),
                 Database::getManager()->getClassMetadata(MeetingActivity::class),

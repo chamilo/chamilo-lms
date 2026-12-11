@@ -7,6 +7,8 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Entity\ExtraField as EntityExtraField;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
@@ -434,6 +436,64 @@ class TrackingCourseLog
     }
 
     /**
+     * SortableTable callback (count): the table hands over the conditions set with setDataFunctionParams(), which
+     * carry, next to the ones of getUserData(), the "user_ids", the "session_id" and optionally the "course_code"
+     * (the current course by default) of the report.
+     */
+    public static function getNumberOfUsersForTable(array $params): int
+    {
+        $userIds = $params['user_ids'] ?? [];
+        $sessionId = $params['session_id'] ?? null;
+        $courseCode = $params['course_code'] ?? null;
+        unset($params['user_ids'], $params['session_id'], $params['course_code']);
+        $params['get_count'] = true;
+
+        return (int) self::getUserData(
+            0,
+            0,
+            0,
+            '',
+            $params,
+            true,
+            false,
+            $courseCode,
+            null === $sessionId ? null : (int) $sessionId,
+            false,
+            (array) $userIds
+        );
+    }
+
+    /**
+     * SortableTable callback (data): same contract as getNumberOfUsersForTable().
+     *
+     * @param mixed $from
+     * @param mixed $numberOfItems
+     * @param mixed $column
+     * @param mixed $direction
+     */
+    public static function getUserDataForTable($from, $numberOfItems, $column, $direction, array $params): array
+    {
+        $userIds = $params['user_ids'] ?? [];
+        $sessionId = $params['session_id'] ?? null;
+        $courseCode = $params['course_code'] ?? null;
+        unset($params['user_ids'], $params['session_id'], $params['course_code']);
+
+        return (array) self::getUserData(
+            $from,
+            $numberOfItems,
+            $column,
+            $direction,
+            $params,
+            true,
+            false,
+            $courseCode,
+            null === $sessionId ? null : (int) $sessionId,
+            false,
+            (array) $userIds
+        );
+    }
+
+    /**
      * Get data for users list in sortable with pagination.
      *
      * @param int    $from
@@ -486,87 +546,79 @@ class TrackingCourseLog
         $courseCode = $courseInfo['code'] ?? $courseCode;
 
         // ---------------------------------------------------------------------
-        // Build user filter (single user vs list of users)
+        // Conditions: the users are the ones of the id list, whatever the filters ask for
         // ---------------------------------------------------------------------
-        if (!empty($userIds) && is_array($userIds)) {
-            $userIds = array_map('intval', $userIds);
-            $conditionUser = ' WHERE user.id IN ('.implode(',', $userIds).') ';
-        } else {
-            $conditionUser = ' WHERE user.id = '.(int) $userIds.' ';
+        foreach (['where', 'inject_joins', 'inject_where', 'inject_extra_fields', 'order', 'limit', 'field_value_to_join'] as $legacyKey) {
+            if (!empty($conditions[$legacyKey])) {
+                throw new InvalidArgumentException(
+                    'The condition "'.$legacyKey.'" is not supported: use extra_filters, class_id and group_id.'
+                );
+            }
         }
+        $extraFilters = $conditions['extra_filters'] ?? [];
+        if (!is_array($extraFilters)) {
+            throw new InvalidArgumentException('extra_filters must be a list of ExtraFieldFilter.');
+        }
+        foreach ($extraFilters as $extraFilter) {
+            if (!$extraFilter instanceof ExtraFieldFilter) {
+                throw new InvalidArgumentException('extra_filters must be a list of ExtraFieldFilter.');
+            }
+        }
+
+        $userIds = array_map('intval', array_values($userIds));
+        if ([] === $userIds) {
+            // No user: nothing matches
+            $userIds = [0];
+        }
+
+        $qb = self::dbalQueryBuilder()
+            ->from($tblUser, 'u')
+            ->where('u.id IN (:userIds)')
+            ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER);
 
         // Simple keyword filter
         if (!empty($_GET['user_keyword'])) {
-            $keyword = trim(Database::escape_string($_GET['user_keyword']));
-            $conditionUser .= " AND (
-                user.firstname LIKE '%".$keyword."%' OR
-                user.lastname  LIKE '%".$keyword."%'  OR
-                user.username  LIKE '%".$keyword."%'  OR
-                user.email     LIKE '%".$keyword."%'
-            ) ";
+            if (is_array($_GET['user_keyword'])) {
+                $qb->andWhere('1 = 0');
+            } else {
+                $qb->andWhere('(u.firstname LIKE :keyword OR u.lastname LIKE :keyword OR u.username LIKE :keyword OR u.email LIKE :keyword)')
+                    ->setParameter('keyword', '%'.trim((string) $_GET['user_keyword']).'%');
+            }
         }
 
         // Multiple URL restriction
-        $urlTable = '';
-        $urlCondition = '';
         if (api_is_multiple_url_enabled()) {
-            $urlTable = " INNER JOIN $tblUrlRelUser AS url_users ON (user.id = url_users.user_id)";
-            $urlCondition = " AND access_url_id = '$accessUrlId'";
+            $qb->innerJoin(
+                'u',
+                $tblUrlRelUser,
+                'url_users',
+                'u.id = url_users.user_id AND url_users.access_url_id = :accessUrlId'
+            )->setParameter('accessUrlId', $accessUrlId);
         }
 
         // Exclude invited users if needed
-        $invitedUsersCondition = '';
         if (!$includeInvitedUsers) {
-            $invitedUsersCondition = ' AND user.status != '.INVITEE;
+            $qb->andWhere('u.status <> :invitee')->setParameter('invitee', INVITEE);
         }
 
-        // ---------------------------------------------------------------------
-        // Base SELECT
-        // ---------------------------------------------------------------------
-        $select = '
-            SELECT user.id          AS user_id,
-                   user.official_code AS col0,
-                   user.lastname      AS col1,
-                   user.firstname     AS col2,
-                   user.username      AS col3,
-                   user.email         AS col4';
+        // Class and course group of the search form
+        $classId = (int) ($conditions['class_id'] ?? 0);
+        if ($classId > 0) {
+            $qb->andWhere('EXISTS (SELECT 1 FROM '.Database::get_main_table(TABLE_USERGROUP_REL_USER).' ugu WHERE ugu.user_id = u.id AND ugu.usergroup_id = :classId)')
+                ->setParameter('classId', $classId);
+        }
+        $groupId = (int) ($conditions['group_id'] ?? 0);
+        if ($groupId > 0) {
+            $qb->andWhere('EXISTS (SELECT 1 FROM '.Database::get_course_table(TABLE_GROUP_USER).' cgu WHERE cgu.user_id = u.id AND cgu.group_id = :courseGroupId)')
+                ->setParameter('courseGroupId', $groupId);
+        }
+
+        // User extra fields of the search form
+        ExtraFieldFilterApplier::applyJoins($qb, 'u', array_values($extraFilters), 'AND', 'tcl');
 
         if ($getCount) {
-            $select = 'SELECT COUNT(DISTINCT(user.id)) AS count';
+            return (int) $qb->select('COUNT(DISTINCT u.id) AS count')->executeQuery()->fetchOne();
         }
-
-        // Extra joins / where from conditions (classes, extra fields, etc.)
-        $sqlInjectJoins = '';
-        $where = 'AND 1 = 1 ';
-        $sqlInjectWhere = '';
-        if (!empty($conditions)) {
-            if (isset($conditions['inject_joins'])) {
-                $sqlInjectJoins = $conditions['inject_joins'];
-            }
-            if (isset($conditions['where'])) {
-                $where = $conditions['where'];
-            }
-            if (isset($conditions['inject_where'])) {
-                $sqlInjectWhere = $conditions['inject_where'];
-            }
-
-            $injectExtraFields = $conditions['inject_extra_fields'] ?? 1;
-            $injectExtraFields = rtrim((string) $injectExtraFields, ', ');
-            if (false === $getCount) {
-                $select .= " , $injectExtraFields";
-            }
-        }
-
-        $sql = "$select
-            FROM $tblUser AS user
-            $urlTable
-            $sqlInjectJoins
-            $conditionUser
-            $urlCondition
-            $invitedUsersCondition
-            $where
-            $sqlInjectWhere
-        ";
 
         // ---------------------------------------------------------------------
         // Sorting / limits
@@ -577,16 +629,8 @@ class TrackingCourseLog
         }
 
         $column = (int) $column;
-        $from = (int) $from;
-        $numberOfItems = (int) $numberOfItems;
-
-        if ($getCount) {
-            // TODO(db-neutral): the joins/where/extra-fields fragments are SQL strings injected by the callers
-            $res = Database::query($sql);
-            $row = Database::fetch_array($res);
-
-            return (int) $row['count'];
-        }
+        $from = max(0, (int) $from);
+        $numberOfItems = max(0, (int) $numberOfItems);
 
         $sortByFirstName = api_sort_by_first_name();
         if ($sortByFirstName) {
@@ -597,12 +641,24 @@ class TrackingCourseLog
                 $column = 1;
             }
         }
+        if ($column < 0 || $column > 4) {
+            // Only the columns of the select can be sorted on
+            $column = 0;
+        }
 
-        $sql .= " ORDER BY col$column $direction ";
-        $sql .= " LIMIT $from, $numberOfItems";
-
-        // TODO(db-neutral): the joins/where/extra-fields fragments are SQL strings injected by the callers
-        $res = Database::query($sql);
+        $qb->select(
+            'DISTINCT u.id AS user_id',
+            'u.official_code AS col0',
+            'u.lastname AS col1',
+            'u.firstname AS col2',
+            'u.username AS col3',
+            'u.email AS col4'
+        )
+            ->orderBy('col'.$column, $direction)
+            ->addOrderBy('user_id')
+            ->setFirstResult($from)
+            ->setMaxResults($numberOfItems);
+        $rows = $qb->executeQuery()->fetchAllAssociative();
         $users = [];
 
         // ---------------------------------------------------------------------
@@ -698,7 +754,7 @@ class TrackingCourseLog
         // ---------------------------------------------------------------------
         // Main per-user loop
         // ---------------------------------------------------------------------
-        while ($user = Database::fetch_array($res, 'ASSOC')) {
+        foreach ($rows as $user) {
             $userIdList[] = $user['user_id'];
             $user['official_code'] = $user['col0'];
             $user['username'] = $user['col3'];
@@ -1008,21 +1064,36 @@ class TrackingCourseLog
     }
 
     /**
-     * Get data for users list in sortable with pagination.
+     * SortableTable callback (count) of the "total time" report: the users of the global $user_ids, as listed by
+     * getTotalTimeReport(). The parameters set with setDataFunctionParams() are not needed.
+     */
+    public static function getNumberOfTotalTimeReportUsers(array $params = []): int
+    {
+        $qb = self::totalTimeReportUsersQuery(false);
+
+        return null === $qb ? 0 : (int) $qb->select('COUNT(DISTINCT u.id)')->executeQuery()->fetchOne();
+    }
+
+    /**
+     * SortableTable callback (data) of the "total time" report: the table also hands over the parameters set with
+     * setDataFunctionParams(), which getTotalTimeReport() does not take.
      *
      * @param mixed $from
      * @param mixed $numberOfItems
      * @param mixed $column
      * @param mixed $direction
      */
-    public static function getTotalTimeReport(
-        $from,
-        $numberOfItems,
-        $column,
-        $direction,
-        bool $includeInvitedUsers = false
-    ): array {
-        global $user_ids, $course_code, $export_csv, $session_id;
+    public static function getTotalTimeReportForTable($from, $numberOfItems, $column, $direction, array $params = []): array
+    {
+        return self::getTotalTimeReport($from, $numberOfItems, $column, $direction);
+    }
+
+    /**
+     * The users of the global $user_ids (a list or a single id) of the "total time" report, or null when the list is empty.
+     */
+    private static function totalTimeReportUsersQuery(bool $includeInvitedUsers): ?DbalQueryBuilder
+    {
+        global $user_ids;
 
         $qb = self::dbalQueryBuilder()
             ->select(
@@ -1038,7 +1109,7 @@ class TrackingCourseLog
         if (is_array($user_ids)) {
             $user_ids = array_map('intval', $user_ids);
             if (empty($user_ids)) {
-                return [];
+                return null;
             }
             $qb->where('u.id IN (:userIds)')->setParameter('userIds', $user_ids, ArrayParameterType::INTEGER);
         } else {
@@ -1050,6 +1121,31 @@ class TrackingCourseLog
 
         if (!$includeInvitedUsers) {
             $qb->andWhere('u.status <> :inviteeStatus')->setParameter('inviteeStatus', INVITEE);
+        }
+
+        return $qb;
+    }
+
+    /**
+     * Get data for users list in sortable with pagination.
+     *
+     * @param mixed $from
+     * @param mixed $numberOfItems
+     * @param mixed $column
+     * @param mixed $direction
+     */
+    public static function getTotalTimeReport(
+        $from,
+        $numberOfItems,
+        $column,
+        $direction,
+        bool $includeInvitedUsers = false
+    ): array {
+        global $course_code, $export_csv, $session_id;
+
+        $qb = self::totalTimeReportUsersQuery($includeInvitedUsers);
+        if (null === $qb) {
+            return [];
         }
 
         // Only these columns can be sorted on; anything else falls back to the official code, ascending.
@@ -1388,18 +1484,6 @@ class TrackingCourseLog
             foreach ($data as $value) {
                 $row[] = $value;
             }
-            $rows[] = $row;
-        }
-
-        return $rows;
-    }
-
-    private static function fetchAllAssoc(string $sql): array
-    {
-        $result = Database::query($sql);
-        $rows = [];
-
-        while ($row = Database::fetch_array($result, 'ASSOC')) {
             $rows[] = $row;
         }
 

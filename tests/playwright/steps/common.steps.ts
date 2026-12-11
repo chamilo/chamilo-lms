@@ -1004,8 +1004,8 @@ When("I fill in {string} with {string}", async ({ page }, field: string, value: 
 })
 
 // Not ported — new, for specialCase2TeacherTools.feature's survey_code
-// field (create_new_survey.php/create_meeting.php). A hardcoded literal
-// collides across repeated runs: survey.lib.php's own duplicate-code check
+// field (survey creation form). A hardcoded literal
+// collides across repeated runs: the survey duplicate-code check
 // (code+lang) queries with no course scoping at all (confirmed live — a
 // survey created in one throwaway course blocked the identical code in a
 // LATER, unrelated throwaway course with a generic "This survey code soon
@@ -2795,6 +2795,16 @@ Then("I click the {string} element", async ({ page }, selector: string) => {
   await page.locator(`${selector}:visible`).first().click()
 })
 
+// Same click as "I click the {string} element", for a control that only some platforms have (an extra field the
+// suite does not create): nothing happens when no visible element matches.
+Then("I click the {string} element if it is present", async ({ page }, selector: string) => {
+  await dismissBlockingUi(page)
+  const target = page.locator(`${selector}:visible`).first()
+  if (await target.count()) {
+    await target.click()
+  }
+})
+
 // Typing into a PrimeVue DatePicker leaves its panel open over the fields below it, and the
 // panel intercepts every later click (specialCase2Registration's date of birth on /register).
 // Escape only when the panel is open: inside a PrimeVue Dialog, Escape also closes the dialog.
@@ -2834,12 +2844,7 @@ Then("I click the {string} element despite an overlay", async ({ page }, selecto
   await clickFirstOrForce(page.locator(`${selector}:visible`), page)
 })
 
-// Not ported — new, diagnostic for specialCase2TeacherTools.feature's Doodle
-// invitation scenario. survey_invite.php's own "X have answered / Y were
-// invited" info message is deliberately suppressed right after ITS OWN POST
-// submit (`if ($survey->getInvited() > 0 && !isset($_POST['submit']))`), so
-// it can't be checked on the page the "Publish survey" submit itself lands
-// on — a plain re-GET of the same URL (no $_POST) is needed to see it.
+// Not ported — new. Reloads the current page with a plain GET.
 When("I reload the current page", async ({ page }) => {
   await gotoReliably(page, page.url())
 })
@@ -2862,27 +2867,17 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
   await filtered
 })
 
-// Not ported — new, for specialCase2TeacherTools.feature's survey_invite.php
-// "Send mail" checkbox. survey_invite.php's own inline script hides
-// `#mail_text_wrapper` (mail_title/mail_text) until this checkbox's `change`
-// event fires. A plain native click on `input[name='send_mail']` reached the
-// real checkbox (confirmed live — no id-collision this time) but a real run
-// still showed the wrapper staying hidden and "I fill in mail_title" hanging
-// for the rest of the scenario's time budget — root cause not confirmed
-// (possibly the inline jQuery handler not yet bound at click time on this
-// particular legacy page). Rather than keep guessing at a fragile click/
-// event-timing issue, this sets the checkbox's own state AND reveals the
-// wrapper directly, so the field is fillable and the checked value is
-// submitted regardless of whether the page's own toggle script ever ran.
-When('I check the survey\'s "Send mail" option', async ({ page }) => {
-  await page.locator("input[name='send_mail']").evaluate((el) => {
-    const checkbox = el as HTMLInputElement
-    checkbox.checked = true
-    checkbox.dispatchEvent(new Event("change", { bubbles: true }))
-  })
-  await page.locator("#mail_text_wrapper").evaluate((el) => {
-    ;(el as HTMLElement).style.display = ""
-  })
+// New, for specialCase2TeacherTools.feature. The recipients of the Vue survey invitation form
+// (SurveyInvitationsView.vue) are checkboxes named survey_user_<id>, each inside a label that
+// also holds the user's name and e-mail: the name is the only thing a scenario knows.
+When("I select the survey recipient {string}", async ({ page }, name: string) => {
+  const recipient = page
+    .locator("label")
+    .filter({ has: page.locator("input[type='checkbox'][name^='survey_user_']") })
+    .filter({ hasText: name })
+    .first()
+  await expect(recipient).toBeVisible({ timeout: 60000 })
+  await recipient.locator("input[type='checkbox']").check()
 })
 
 // Not ported — new, for specialCase2Registration.feature's diagnosis-form
@@ -4885,14 +4880,108 @@ When(
     await page.getByRole("button", { name: /Save prerequisites settings|Modifier les prérequis/i }).click()
   },
 )
-// New, for gradebookExcelExport.feature. Legacy pages such as
-// subscribe_user.php only take the numeric course id, which differs between
-// boxes; the course is resolved by code first ("I resolve the numeric id of
-// course ...") and its id replaces COURSE_ID in the given path.
+// Course/path templates with COURSE_ID only need the numeric course id, which differs between boxes; the course is
+// resolved by code first ("I resolve the numeric id of course ...") and its id replaces COURSE_ID in the given path.
 Given(
   "I am on {string} with the resolved id of course {string}",
   async ({ page }, pathTemplate: string, courseCode: string) => {
     await gotoReliably(page, pathTemplate.replace("COURSE_ID", String(getResolvedCourseId(courseCode))))
+  },
+)
+
+// Enrols a user through the Vue "Add users" page of the course Users tool
+// (/resources/course-users/{node}/subscribe?cid=..&type=5|1), which replaced the legacy
+// main/user/subscribe_user.php?keyword=..&type=..&cid=.. picker. The page lists only users NOT yet subscribed (the
+// "available" API), so a user that is already in the course is simply absent from the results.
+//   strict      -> the user MUST be listed: a fresh registration (fails loudly if the user was already subscribed)
+//   idempotent  -> a user that is not listed counts as "already subscribed", like the old `I follow "Register" if it is
+//                  visible` did.
+// Timing (documented traps of this view, see toolUsers.feature): the view first loads an UNFILTERED list whose late
+// response would overwrite a filtered one, so the filter is only typed once that first response arrived, and the
+// outcome is read from the filtered API response itself, not from a settle guess. The page does not take a keyword in
+// its URL. The course's resource node id is resolved through the API, never hardcoded.
+async function subscribeUserToCourse(
+  page: Page,
+  username: string,
+  courseId: number,
+  status: number,
+  mode: "strict" | "idempotent",
+) {
+  if (![1, 5].includes(status)) throw new Error(`Invalid course status ${status}: use 5 (learner) or 1 (teacher).`)
+  const courseResponse = await page.request.get(`/api/courses/${courseId}`, { headers: { Accept: "application/json" } })
+  expect(courseResponse.ok(), `GET /api/courses/${courseId} must succeed`).toBeTruthy()
+  const nodeId = (await courseResponse.json())?.resourceNode?.id
+  if (!nodeId) throw new Error(`Course ${courseId} has no resource node.`)
+
+  const firstLoad = page.waitForResponse((r) => r.url().includes("/api/course-users/available"), { timeout: 30_000 })
+  await page.goto(`/resources/course-users/${nodeId}/subscribe?cid=${courseId}&type=${status}`)
+  await firstLoad
+  const search = page.locator("#available-user-search")
+  await expect(search).toBeVisible()
+  await expect(page.locator("table tbody tr").first()).toBeVisible()
+
+  const filtered = page.waitForResponse(
+    (r) =>
+      r.url().includes("/api/course-users/available") &&
+      new URL(r.url()).searchParams.get("search") === username,
+    { timeout: 30_000 },
+  )
+  await search.fill(username)
+  await search.press("Enter")
+  const body = await (await filtered).json()
+  const items: Array<{ id: number; username: string }> = body.items ?? body["hydra:member"] ?? []
+  const target = items.find((item) => item.username === username)
+
+  if (!target) {
+    if (mode === "strict") {
+      throw new Error(`"${username}" is not available to subscribe to course ${courseId} (already subscribed?).`)
+    }
+    return
+  }
+
+  const row = page.locator("tr", { has: page.locator(`#available-user-select-${target.id}`) })
+  const register = row.locator('button[title="Register"]')
+  await expect(register).toBeVisible()
+  const subscribed = page.waitForResponse(
+    (r) => r.url().includes("/api/course-users/actions/subscribe") && r.request().method() === "POST",
+    { timeout: 30_000 },
+  )
+  await register.click()
+  const response = await subscribed
+  expect(response.ok(), `Subscribing "${username}" to course ${courseId} must succeed`).toBeTruthy()
+  await expect(page.getByText("subscribed to the course").first()).toBeVisible()
+}
+
+// Fresh registration: fails if the user is already subscribed.
+Given(
+  "I subscribe {string} to the course with id {int} with status {int}",
+  async ({ page }, username: string, courseId: number, status: number) => {
+    await subscribeUserToCourse(page, username, courseId, status, "strict")
+  },
+)
+
+Given(
+  "I subscribe {string} to the course {string} with status {int}",
+  async ({ page }, username: string, courseCode: string, status: number) => {
+    await subscribeUserToCourse(page, username, getResolvedCourseId(courseCode), status, "strict")
+  },
+)
+
+// Fixture enrolment: subscribes the user unless already in the course (status 5 learner, 1 teacher).
+Given(
+  "I make sure {string} is subscribed to the course with id {int} with status {int}",
+  async ({ page }, username: string, courseId: number, status: number) => {
+    await subscribeUserToCourse(page, username, courseId, status, "idempotent")
+  },
+)
+
+// Same, for the course whose home page ("/course/{id}/home") the browser is on.
+Given(
+  "I make sure {string} is subscribed to the current course with status {int}",
+  async ({ page }, username: string, status: number) => {
+    const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
+    if (!match) throw new Error("Open the course home page first: the course id is read from its URL.")
+    await subscribeUserToCourse(page, username, Number(match[1]), status, "idempotent")
   },
 )
 
@@ -5720,17 +5809,6 @@ Given("I set image map authoring to {string}", async ({ page }, value: string) =
   await expect.poll(async () => (await resolveField(page, "form_enabled_imgmap")).inputValue()).toBe(value)
 })
 
-When(
-  "I open the image map fixture enrollment for {string} with status {int}",
-  async ({ page }, username: string, status: number) => {
-    const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
-    if (!match || ![1, 5].includes(status)) throw new Error("Invalid image map fixture course context.")
-    await page.goto(
-      `/main/user/subscribe_user.php?keyword=${encodeURIComponent(username)}&type=${status}&cid=${match[1]}`,
-    )
-  },
-)
-
 async function imageMap1559Html(page: Page) {
   return page.evaluate((id) => (window as any).tinymce?.get(id)?.getContent() || "", imageMap1559Editor)
 }
@@ -5922,6 +6000,36 @@ After({ tags: "@image-map-1559" }, async ({ page }) => {
     }
     imageMap1559State.delete(page)
   }
+})
+
+// New, for toolSurveyExportByClass.feature: the selection column of the survey list holds
+// a native checkbox in every row the user can manage. The row is named by its own text.
+When("I select the survey {string} in the survey list", async ({ page }, title: string) => {
+  const row = page.locator(".p-datatable tbody tr").filter({ has: page.getByText(title, { exact: true }) })
+  await row.locator('input[type="checkbox"]').first().check()
+})
+
+// New, for toolSurveyExportByClass.feature: a BaseButton with a visible label and a target URL
+// is an <a> whose title is only set for icon-only buttons, so it is found by its text.
+When("I download the file from the labelled link {string}", async ({ page }, label: string) => {
+  const link = page.locator("a:visible", { hasText: label }).first()
+  await expect(link).toBeVisible()
+  const [download] = await Promise.all([page.waitForEvent("download"), link.click()])
+  lastDownloadPath = await download.path()
+  lastDownloadName = download.suggestedFilename()
+})
+
+let lastDownloadName: string | null = null
+
+// An .xlsx file is a zip archive: its workbook part must be there and list the sheet names.
+Then("the downloaded file should be the spreadsheet {string}", async ({}, fileName: string) => {
+  if (!lastDownloadPath) {
+    throw new Error('No download recorded yet — use "I download the file from the labelled link ..." first.')
+  }
+  expect(lastDownloadName).toBe(fileName)
+  const content = fs.readFileSync(lastDownloadPath)
+  expect(content.subarray(0, 2).toString("latin1"), "zip signature of the workbook").toBe("PK")
+  expect(content.includes(Buffer.from("xl/workbook.xml", "latin1")), "workbook part in the archive").toBe(true)
 })
 
 // --- Session-lost dialog (SessionReloginDialog.vue) ---------------------------------------------

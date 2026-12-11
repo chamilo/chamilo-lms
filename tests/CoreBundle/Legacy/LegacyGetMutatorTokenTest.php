@@ -116,7 +116,7 @@ final class LegacyGetMutatorTokenTest extends TestCase
     public function testResultDeletionsNeedTheTokenAndTheirLinksCarryIt(): void
     {
         $file = 'public/main/gradebook/gradebook_view_result.php';
-        $this->assertTokenBefore($file, "case 'delete_attempt':", 'DELETE FROM', 900);
+        $this->assertTokenBefore($file, "case 'delete_attempt':", 'Result::deleteAttempt(', 900);
         $this->assertTokenBefore($file, "if (isset(\$_GET['resultdelete']))", '->delete()', 700);
         $table = 'public/main/gradebook/lib/fe/resulttable.class.php';
         $this->assertContainsToken($table, "\$url.'&action=delete_attempt");

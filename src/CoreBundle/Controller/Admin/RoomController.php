@@ -35,6 +35,7 @@ class RoomController extends BaseController
             ->where('IDENTITY(b.url) = :accessUrlId')
             ->setParameter('accessUrlId', $accessUrlId)
             ->groupBy('r.id')
+            ->addGroupBy('b.id')
             ->orderBy('r.title', 'ASC')
         ;
 

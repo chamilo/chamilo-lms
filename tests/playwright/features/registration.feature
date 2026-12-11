@@ -11,6 +11,18 @@ Feature: User registration
   In order to enter the system
   I need to be able to create my account
 
+  # The scenarios below need the platform to accept registrations (plain "Yes"), whatever value earlier
+  # features left behind (a special case leaves "Approval"). The @settings tag records allow_registration
+  # before the first scenario and puts it back after the last one, so no other feature depends on this one.
+  Scenario: Open the platform to registrations
+    Given I am a platform administrator
+    And I am on "/admin/settings/search_settings?keyword=allow_registration"
+    And wait for the page to be loaded
+    And I select "Yes" from "form_allow_registration"
+    And I press "Save settings"
+    And wait for the page to be loaded
+    Then I should not see an error
+
   Scenario: Open the registration from the platform
     Given I am not logged
     And I am on the homepage

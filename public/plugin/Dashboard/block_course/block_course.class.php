@@ -131,13 +131,32 @@ class BlockCourse extends Block
     }
 
     /**
+     * Ids of the students directly subscribed to a course.
+     *
+     * @return int[]
+     */
+    public function getDirectStudentIds(int $courseId): array
+    {
+        $ids = Database::getConnection()->createQueryBuilder()
+            ->select('course_rel_user.user_id')
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE_USER), 'course_rel_user')
+            ->where('course_rel_user.status = :status')
+            ->andWhere('course_rel_user.c_id = :course')
+            ->setParameter('status', STUDENT)
+            ->setParameter('course', $courseId)
+            ->executeQuery()
+            ->fetchFirstColumn();
+
+        return array_map('intval', $ids);
+    }
+
+    /**
      * Get course information data.
      *
      * @return array
      */
     public function get_course_information_data()
     {
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
         $course_data = [];
         $courses = $this->courses;
         $thematic = new Thematic();
@@ -150,13 +169,7 @@ class BlockCourse extends Block
             $nb_students_in_course = $avg_progress_in_course = $avg_score_in_course = $avg_time_spent_in_course = $avg_score_in_exercise = 0;
 
             // students directly subscribed to the course
-            $sql = "SELECT user_id FROM $tbl_course_user as course_rel_user
-                    WHERE course_rel_user.status=".STUDENT." AND course_rel_user.c_id='$courseId'";
-            $rs = Database::query($sql);
-            $users = [];
-            while ($row = Database::fetch_array($rs)) {
-                $users[] = $row['user_id'];
-            }
+            $users = $this->getDirectStudentIds((int) $courseId);
             if (count($users) > 0) {
                 $nb_students_in_course = count($users);
                 $avg_time_spent_in_course = api_time_to_hms(

@@ -4,7 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\TransformPropertyInterface;
-use Doctrine\DBAL\DBALException;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class LessonAnswersMatchingScore.
@@ -40,9 +40,9 @@ class LessonAnswersMatchingScore implements TransformPropertyInterface
                     AND la.lessonid = ?
                     AND l.course = ?";
 
-            $result = $connection->fetchAssoc($query, [$pageid, $lessonid, $course]);
+            $result = $connection->fetchAssociative($query, [$pageid, $lessonid, $course]);
         } catch (DBALException $e) {
-            throw new \Exception("Unable to execute query \"{$this->query}\".", 0, $e);
+            throw new \Exception("Unable to execute query \"{$query}\".", 0, $e);
         }
 
         $connection->close();

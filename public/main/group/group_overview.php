@@ -155,7 +155,7 @@ $actions .= '<a href="group_overview.php?'.api_get_cidreq().'&action=export_pdf"
 $actions .= '<a href="group.php?'.api_get_cidreq().'">'.
     Display::getMdiIcon(ToolIcon::GROUP, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Groups')).'</a>';
 
-$actions .= '<a href="../user/user.php?'.api_get_cidreq().'">'.
+$actions .= '<a href="'.CourseManager::getCourseUsersUrl(api_get_course_int_id(), api_get_session_id()).'">'.
 Display::getMdiIcon(ToolIcon::MEMBER, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Go to').' '.get_lang('Users')).'</a>';
 
 // Action links

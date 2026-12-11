@@ -159,15 +159,15 @@ final class CourseLegalCourseSettings extends AbstractCourseSettingsPlugin
                 legal.web_agreement_date,
                 legal.mail_agreement,
                 legal.mail_agreement_date,
-                user.firstname,
-                user.lastname,
-                user.username,
-                user.email
+                account.firstname,
+                account.lastname,
+                account.username,
+                account.email
              FROM session_rel_course_rel_user_legal legal
-             INNER JOIN `user` user ON user.id = legal.user_id
+             INNER JOIN '.$this->connection->quoteIdentifier('user').' account ON account.id = legal.user_id
              WHERE legal.c_id = :courseId
                AND legal.session_id = :sessionId
-             ORDER BY user.lastname, user.firstname, user.username',
+             ORDER BY account.lastname, account.firstname, account.username',
             ['courseId' => $courseId, 'sessionId' => $sessionId],
             ['courseId' => Types::INTEGER, 'sessionId' => Types::INTEGER],
         );

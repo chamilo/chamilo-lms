@@ -1465,7 +1465,7 @@ class SkillModel extends Model
         $skillRelProfileTable = Database::get_main_table(TABLE_MAIN_SKILL_REL_PROFILE);
 
         $result = Database::select(
-            'COUNT( DISTINCT `skill_id`) AS qty',
+            'COUNT( DISTINCT skill_id) AS qty',
             $skillRelProfileTable,
             [
                 'where' => [
@@ -1591,6 +1591,46 @@ class SkillModel extends Model
         }
 
         return $list;
+    }
+
+    /**
+     * Skills a user has acquired, with the course they were acquired in (null when acquired outside any course),
+     * oldest relation first.
+     *
+     * @return array<int, array{skill_id: int, skill_title: string, acquired_skill_at: string, title: ?string, course_id: ?int}>
+     */
+    public function listAcquiredByUser(int $userId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select(
+                'skill.id AS skill_id',
+                'skill.title AS skill_title',
+                'sru.acquiredSkillAt AS acquired_skill_at',
+                'c.title AS title',
+                'c.id AS course_id'
+            )
+            ->from(SkillRelUser::class, 'sru')
+            ->innerJoin('sru.skill', 'skill')
+            ->leftJoin('sru.course', 'c')
+            ->where('IDENTITY(sru.user) = :userId')
+            ->andWhere('sru.status = :status')
+            ->orderBy('sru.id', 'ASC')
+            ->setParameter('userId', $userId)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(
+            static fn (array $row): array => [
+                'skill_id' => (int) $row['skill_id'],
+                'skill_title' => (string) $row['skill_title'],
+                'acquired_skill_at' => $row['acquired_skill_at']->format('Y-m-d H:i:s'),
+                'title' => null === $row['title'] ? null : (string) $row['title'],
+                'course_id' => null === $row['course_id'] ? null : (int) $row['course_id'],
+            ],
+            $rows
+        );
     }
 
     /**

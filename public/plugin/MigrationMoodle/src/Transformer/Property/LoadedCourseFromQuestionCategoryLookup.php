@@ -3,8 +3,7 @@
 
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
-use Doctrine\DBAL\DBALException;
-use Doctrine\DBAL\FetchMode;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class LoadedCourseFromQuestionCategoryLookup.
@@ -66,7 +65,7 @@ class LoadedCourseFromQuestionCategoryLookup extends LoadedCourseLookup
             throw new \Exception("Unable to execute query \"$query\".", 0, $e);
         }
 
-        $result = $statement->fetch(FetchMode::ASSOCIATIVE);
+        $result = $statement->fetchAssociative();
 
         $connection->close();
 

@@ -216,12 +216,7 @@ Feature: Assessments tool
 
   Scenario: Subscribe a learner so the assessment tool has someone to grade
     Given I am a platform administrator
-    And I am on "/main/user/subscribe_user.php?keyword=norizales&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I should see "Noa"
-    Then I follow "Register"
-    And wait very long for the page to be loaded
-    Then I should not see an error
+    And I subscribe "norizales" to the course with id 3 with status 5
 
   Scenario: Set certification minimum score to 50 in course TEMP
     Given I am a platform administrator

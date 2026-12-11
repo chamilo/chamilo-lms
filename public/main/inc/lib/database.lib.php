@@ -294,12 +294,24 @@ class Database
     }
 
     /**
+     * Adds the page limit of the connection's platform to a SELECT statement (LIMIT .. OFFSET .. on MySQL, PostgreSQL
+     * and SQLite) in place of the MySQL-only "LIMIT offset, count" written by hand.
+     *
+     * Use it for a statement that is built as a string; with a query builder call setFirstResult()/setMaxResults().
+     * A $count of 0 returns no row, like LIMIT n,0 did.
+     */
+    public static function addLimit(string $sql, int $count, int $offset = 0): string
+    {
+        return self::getConnection()->getDatabasePlatform()->modifyLimitQuery($sql, max(0, $count), max(0, $offset));
+    }
+
+    /**
      * Database insert.
      *
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
-    public static function insert(string $table_name, array $attributes, bool $show_query = false, array $options = []): bool|int
+    public static function insert(string $table_name, array $attributes, bool $show_query = false): bool|int
     {
         if (empty($attributes) || empty($table_name)) {
             return false;
@@ -308,8 +320,7 @@ class Database
         $params = array_keys($attributes);
 
         if (!empty($params)) {
-            $prefix = (!empty($options['ignore'])) ? 'INSERT IGNORE INTO' : 'INSERT INTO';
-            $sql = $prefix.' '.$table_name.' ('.implode(',', $params).')
+            $sql = 'INSERT INTO '.$table_name.' ('.implode(',', $params).')
                 VALUES (:'.implode(', :', $params).')';
 
             if ($show_query) {
@@ -637,6 +648,7 @@ class Database
                             $element = explode(' ', $element);
                             $element = array_filter($element);
                             $element = array_values($element);
+                            $quotedColumn = self::getConnection()->quoteIdentifier($element[0]);
 
                             if (!empty($element[1])) {
                                 $element[1] = strtolower($element[1]);
@@ -644,10 +656,10 @@ class Database
                                 if (in_array($element[1], ['desc', 'asc'])) {
                                     $order = $element[1];
                                 }
-                                $temp_value[] = ' `'.$element[0].'` '.$order.' ';
+                                $temp_value[] = ' '.$quotedColumn.' '.$order.' ';
                             } else {
                                 //by default DESC
-                                $temp_value[] = ' `'.$element[0].'` DESC ';
+                                $temp_value[] = ' '.$quotedColumn.' DESC ';
                             }
                         }
                         if (!empty($temp_value)) {
@@ -658,10 +670,11 @@ class Database
                 case 'limit':
                     $limit_array = explode(',', $condition_data);
                     if (!empty($limit_array)) {
+                        // "offset, count" (or only "count"), written with the limit syntax of the platform.
                         if (count($limit_array) > 1) {
-                            $return_value .= ' LIMIT '.intval($limit_array[0]).' , '.intval($limit_array[1]);
+                            $return_value .= self::addLimit('', (int) $limit_array[1], (int) $limit_array[0]);
                         } else {
-                            $return_value .= ' LIMIT '.intval($limit_array[0]);
+                            $return_value .= self::addLimit('', (int) $limit_array[0]);
                         }
                     }
                     break;

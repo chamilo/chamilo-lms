@@ -108,12 +108,15 @@ services:
     chamilo.session.handler.database:
         class: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
         lazy: true
+        factory: ['Chamilo\CoreBundle\Session\DatabaseSessionHandlerFactory', 'create']
         arguments:
-            $pdoOrDsn: 'mysql:host=%env(DATABASE_HOST)%;port=%env(DATABASE_PORT)%;dbname=%env(DATABASE_NAME)%%chamilo.dbname_suffix%;charset=utf8mb4'
-            $options:
-                db_table: 'php_session'
-                db_username: '%env(DATABASE_USER)%'
-                db_password: '%env(DATABASE_PASSWORD)%'
+            $databaseUrl: '%env(default::DATABASE_URL)%'
+            $host: '%env(DATABASE_HOST)%'
+            $port: '%env(DATABASE_PORT)%'
+            $name: '%env(DATABASE_NAME)%'
+            $user: '%env(DATABASE_USER)%'
+            $password: '%env(DATABASE_PASSWORD)%'
+            $nameSuffix: '%chamilo.dbname_suffix%'
 
     _instanceof:
         Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginInterface:

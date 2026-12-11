@@ -18,6 +18,9 @@ class UsersLoader implements LoaderInterface
     public const LOAD_MODE_REUSE = 'reuse';
     public const LOAD_MODE_DUPLICATE = 'duplicate';
 
+    /** The migration runs as the platform admin. */
+    private const CREATOR_ID = 1;
+
     /**
      * @var string Load mode: "reuse" or "duplicate". Default is "duplicate".
      */
@@ -32,11 +35,12 @@ class UsersLoader implements LoaderInterface
     {
         $tblUser = \Database::get_main_table(TABLE_MAIN_USER);
 
-        $userInfo = \Database::fetch_assoc(
-            \Database::query("SELECT id FROM $tblUser WHERE username = '{$incomingData['username']}'")
+        $userInfo = \Database::getConnection()->fetchAssociative(
+            "SELECT id FROM $tblUser WHERE username = ?",
+            [(string) $incomingData['username']]
         );
 
-        if (!empty($userInfo)) {
+        if (false !== $userInfo) {
             if ($this->loadMode == self::LOAD_MODE_REUSE) {
                 return $userInfo['id'];
             }
@@ -62,13 +66,13 @@ class UsersLoader implements LoaderInterface
             $incomingData['active'],
             0,
             [],
-            null,
+            '',
             false,
             false,
             $incomingData['address'],
             false,
             null,
-            0,
+            self::CREATOR_ID,
             []
         );
 
@@ -79,9 +83,7 @@ class UsersLoader implements LoaderInterface
         if ($incomingData['created_at']) {
             $incomingData['created_at'] = $incomingData['created_at']->format('Y-m-d H:i:s');
 
-            \Database::query(
-                "UPDATE $tblUser SET created_at = '{$incomingData['created_at']}' WHERE id = $userId"
-            );
+            \Database::getConnection()->update($tblUser, ['created_at' => $incomingData['created_at']], ['id' => (int) $userId]);
         }
 
         \UserManager::update_extra_field_value($userId, 'moodle_password', $incomingData['plain_password']);
@@ -89,7 +91,7 @@ class UsersLoader implements LoaderInterface
         $urlId = \MigrationMoodlePlugin::create()->getAccessUrlId();
 
         if ($urlId) {
-            \Database::query("UPDATE access_url_rel_user SET access_url_id = $urlId WHERE user_id = $userId");
+            \Database::getConnection()->update('access_url_rel_user', ['access_url_id' => (int) $urlId], ['user_id' => (int) $userId]);
         }
 
         return $userId;

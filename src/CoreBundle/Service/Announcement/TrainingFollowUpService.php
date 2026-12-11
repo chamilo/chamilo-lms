@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -179,10 +180,10 @@ final readonly class TrainingFollowUpService
         $db = $this->connection();
 
         return $db->transactional(function () use ($db, $sql, $params, $subscription, $portal, $values, $days, $now): ?array {
-            if (false === $db->fetchOne('SELECT id FROM session_rel_course_rel_user WHERE id = ? FOR UPDATE', [$subscription])) {
+            if (false === $db->fetchOne('SELECT id FROM session_rel_course_rel_user WHERE id = ?'.RowLock::forUpdate($db), [$subscription])) {
                 return null;
             }
-            $row = $db->fetchAssociative($sql.' AND scu.id = :subscription FOR UPDATE', $params + ['subscription' => $subscription]);
+            $row = $db->fetchAssociative($sql.' AND scu.id = :subscription'.RowLock::forUpdate($db, 'scu'), $params + ['subscription' => $subscription]);
             if (false === $row) {
                 return null;
             }

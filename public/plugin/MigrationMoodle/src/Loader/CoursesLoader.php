@@ -43,8 +43,12 @@ class CoursesLoader implements LoaderInterface
 
         $accessUrlId = \MigrationMoodlePlugin::create()->getAccessUrlId();
 
-        $courseInfo = \CourseManager::create_course($incomingData, 1, $accessUrlId);
+        $course = \CourseManager::create_course($incomingData, 1, $accessUrlId);
 
-        return $courseInfo['real_id'];
+        if (!$course) {
+            throw new \Exception("The course \"{$incomingData['title']}\" was not created.");
+        }
+
+        return $course->getId();
     }
 }

@@ -222,14 +222,8 @@ Feature: Group tool
   # depend on the same persistent (fapple/acostea, TEMP) state — nothing
   # here unsubscribes them either, for the same reason.
   Scenario: Subscribe fapple and acostea to TEMP so they can be added to groups
-    Given I am on "/main/user/subscribe_user.php?keyword=fapple&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait very long for the page to be loaded
-    Given I am on "/main/user/subscribe_user.php?keyword=acostea&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait very long for the page to be loaded
+    Given I make sure "fapple" is subscribed to the course with id 3 with status 5
+    Given I make sure "acostea" is subscribed to the course with id 3 with status 5
 
   Scenario: Create a group directory
     # group.php auto-creates a "Default groups" category as a side effect of

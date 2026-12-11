@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Enums\StateIcon;
 
 /**
@@ -971,8 +972,6 @@ class FillBlanks extends Question
         $endDate,
         $useLastAnsweredAttempt = true
     ) {
-        $tblTrackEAttempt = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-        $tblTrackEExercise = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
         $courseId = api_get_course_int_id();
         // If no user has answered questions, no need to go further. Return empty array.
         if (empty($studentsIdList)) {
@@ -982,21 +981,27 @@ class FillBlanks extends Question
         // student may have doing it several time
         // student may have not answered the bracket id, in this case, is result of the answer is empty
         // we got the less recent attempt first
-        $sql = 'SELECT * FROM '.$tblTrackEAttempt.' tea
-                LEFT JOIN '.$tblTrackEExercise.' tee
-                ON
-                    tee.exe_id = tea.exe_id AND
-                    exe_exo_id = '.$testId.'
-               WHERE
-                    tee.c_id = '.$courseId.' AND
-                    question_id = '.$questionId.' AND
-                    tea.user_id IN ('.implode(',', $studentsIdList).')  AND
-                    tea.tms >= "'.$startDate.'" AND
-                    tea.tms <= "'.$endDate.'"
-               ORDER BY user_id, tea.exe_id;
-        ';
-
-        $res = Database::query($sql);
+        $attempts = Database::getManager()->createQueryBuilder()
+            ->select('a.answer AS answer', 'IDENTITY(a.user) AS user_id')
+            ->from(TrackEAttempt::class, 'a')
+            ->innerJoin('a.trackExercise', 'e')
+            ->where('IDENTITY(e.quiz) = :testId')
+            ->andWhere('IDENTITY(e.course) = :courseId')
+            ->andWhere('a.questionId = :questionId')
+            ->andWhere('IDENTITY(a.user) IN (:studentIds)')
+            ->andWhere('a.tms >= :startDate')
+            ->andWhere('a.tms <= :endDate')
+            ->orderBy('a.user')
+            ->addOrderBy('e.exeId')
+            ->setParameter('testId', (int) $testId)
+            ->setParameter('courseId', (int) $courseId)
+            ->setParameter('questionId', (int) $questionId)
+            ->setParameter('studentIds', array_map('intval', $studentsIdList))
+            ->setParameter('startDate', (string) $startDate)
+            ->setParameter('endDate', (string) $endDate)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
         // Check if case insensitive is enabled for this question
         $questionObj = Question::read($questionId);
@@ -1004,7 +1009,7 @@ class FillBlanks extends Question
 
         $userResult = [];
         // foreach attempts for all students starting with his older attempt
-        while ($data = Database::fetch_array($res)) {
+        foreach ($attempts as $data) {
             $answer = self::getAnswerInfo($data['answer'], true);
 
             // for each bracket to find in this question

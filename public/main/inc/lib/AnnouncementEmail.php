@@ -178,20 +178,25 @@ class AnnouncementEmail
      */
     public function attachment()
     {
-        $result = [];
-        $table = Database::get_course_table(TABLE_ANNOUNCEMENT_ATTACHMENT);
-        $id = $this->announcement->getIid();
-        $course_id = $this->course['real_id'];
-        $sql = "SELECT * FROM $table
-                WHERE announcement_id = $id ";
-        $rs = Database::query($sql);
-        while ($row = Database::fetch_array($rs)) {
-            $result[] = $row;
-        }
+        $row = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'a.iid AS iid',
+                'a.path AS path',
+                'a.comment AS comment',
+                'a.size AS size',
+                'IDENTITY(a.announcement) AS announcement_id',
+                'a.filename AS filename'
+            )
+            ->from(CAnnouncementAttachment::class, 'a')
+            ->where('a.announcement = :announcementId')
+            ->orderBy('a.iid', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('announcementId', (int) $this->announcement->getIid())
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-        $result = $result ? reset($result) : [];
-
-        return $result;
+        return $row ?? [];
     }
 
     /**
@@ -314,13 +319,14 @@ class AnnouncementEmail
      */
     public function logMailSent()
     {
-        $id = $this->announcement->getIid();
-        $table = Database::get_course_table(TABLE_ANNOUNCEMENT);
-        $sql = "UPDATE $table SET
-                email_sent = 1
-                WHERE
-                    iid = $id
-                ";
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CAnnouncement::class, 'a')
+            ->set('a.emailSent', ':emailSent')
+            ->where('a.iid = :announcementId')
+            ->setParameter('emailSent', true)
+            ->setParameter('announcementId', (int) $this->announcement->getIid())
+            ->getQuery()
+            ->execute()
+        ;
     }
 }

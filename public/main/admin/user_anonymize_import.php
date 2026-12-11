@@ -123,7 +123,6 @@ if ($step1Form->validate() && $usernameListFile->isUploadedFile()) {
         printf('<p>'.get_lang('Anonymizing %d users...')."</p>\n", count($users));
         $anonymized = [];
         $errors = [];
-        $tableSession = Database::get_main_table(TABLE_MAIN_SESSION);
         /** @var User $user */
         foreach ($users as $user) {
             $username = $user->getUsername();
@@ -151,8 +150,7 @@ if ($step1Form->validate() && $usernameListFile->isUploadedFile()) {
                                 if (1 === $usersCount) {
                                     $uniqueId = uniqid('anon_session', true);
                                     echo '<p> '.get_lang('Rename').': '.$sessionTitle.' -> '.$uniqueId.'</p>';
-                                    $sql = "UPDATE $tableSession SET title = '$uniqueId' WHERE id = $sessionId";
-                                    Database::query($sql);
+                                    SessionManager::setSessionTitle((int) $sessionId, $uniqueId);
                                 } else {
                                     echo '<p> '.sprintf(get_lang('Session %s skipped'), $sessionTitle).'</p>';
                                 }

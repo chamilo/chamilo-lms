@@ -12,7 +12,7 @@ use Chamilo\LtiBundle\Entity\Platform;
 use Chamilo\LtiBundle\Entity\Token;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Firebase\JWT\JWK;
 
 /**
@@ -178,8 +178,9 @@ class ImsLtiPlugin extends Plugin
     public function uninstall()
     {
         try {
-            $this->dropPluginTables();
+            // The course shortcuts are found through the external tools: remove them before dropping the tables.
             $this->removeTools();
+            $this->dropPluginTables();
         } catch (Exception $e) {
             error_log('Error while uninstalling IMS/LTI plugin: '.$e->getMessage());
         }
@@ -749,8 +750,7 @@ class ImsLtiPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->updateSchema($metadata, true);
+        PluginSchemaHelper::update($em, $metadata);
     }
 
     /**
@@ -770,14 +770,34 @@ class ImsLtiPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema($metadata);
+        PluginSchemaHelper::drop($em, $metadata);
     }
 
-    private function removeTools()
+    /**
+     * Remove the course shortcuts (CShortcut) pointing to the external tools, as delete.php does for one tool.
+     */
+    private function removeTools(): void
     {
-        $sql = "DELETE FROM c_tool WHERE link LIKE 'ImsLti/start.php%' AND category = 'plugin'";
-        Database::query($sql);
+        $em = Database::getManager();
+        $toolTable = $em->getClassMetadata(ExternalTool::class)->getTableName();
+        if (!$em->getConnection()->createSchemaManager()->tablesExist([$toolTable])) {
+            return;
+        }
+
+        /** @var CShortcutRepository $shortcutRepository */
+        $shortcutRepository = $em->getRepository(CShortcut::class);
+
+        foreach ($em->getRepository(ExternalTool::class)->findAll() as $tool) {
+            if (!$tool->hasResourceNode()) {
+                continue;
+            }
+
+            foreach ($shortcutRepository->getShortcutsFromResource($tool) as $shortcut) {
+                $em->remove($shortcut);
+            }
+        }
+
+        $em->flush();
     }
 
     /**

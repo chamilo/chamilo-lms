@@ -13,13 +13,6 @@ require_once __DIR__.'/../inc/global.inc.php';
 $this_section = SECTION_PLATFORM_ADMIN;
 $codePath = api_get_path(WEB_CODE_PATH);
 
-$userTable = Database::get_main_table(TABLE_MAIN_USER);
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-$sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
-$sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-$sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-$accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
 $sessionId = isset($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
 $session = api_get_session_entity($sessionId);
 SessionManager::protectSession($session);
@@ -37,7 +30,7 @@ if (empty($courseInfo)) {
 
 $courseId = (int) $courseInfo['real_id'];
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
-$action = $_REQUEST['action'] ?? null;
+$action = $_POST['action'] ?? null;
 $defaultSort = api_sort_by_first_name() ? 'firstname' : 'lastname';
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['lastname', 'firstname', 'username', 'status'], true)
     ? $_GET['sort']
@@ -46,44 +39,27 @@ $queryDirection = isset($_GET['direction']) && in_array($_GET['direction'], ['de
     ? $_GET['direction']
     : 'asc';
 $nextDirection = 'asc' === $queryDirection ? 'desc' : 'asc';
-$checkedIds = isset($_GET['idChecked']) && is_array($_GET['idChecked'])
-    ? $_GET['idChecked']
-    : ((isset($_POST['idChecked']) && is_array($_POST['idChecked'])) ? $_POST['idChecked'] : []);
+$checkedIds = isset($_POST['idChecked']) && is_array($_POST['idChecked']) ? $_POST['idChecked'] : [];
 $checkedIds = array_values(array_unique(array_filter(array_map('intval', $checkedIds))));
 
-$sql = "SELECT s.title, c.title
-        FROM $sessionRelCourseTable src
-        INNER JOIN $sessionTable s ON s.id = src.session_id
-        INNER JOIN $courseTable c ON c.id = src.c_id
-        WHERE src.session_id = $sessionId
-          AND src.c_id = $courseId";
-$result = Database::query($sql);
+$titles = SessionManager::getSessionAndCourseTitles($sessionId, $courseId);
 
-if (!list($sessionTitle, $courseTitle) = Database::fetch_row($result)) {
+if (null === $titles) {
     header('Location: session_course_list.php?id_session='.$sessionId);
     exit;
 }
+[$sessionTitle, $courseTitle] = $titles;
 
 // Keep the token of the session: regenerating it on every request would invalidate the one of the page that
 // sent the request. Legacy pages are not covered by CsrfProtectionListener.
 $token = Security::get_existing_token();
 
 if ('delete' === $action) {
-    if (!Security::check_token('request')) {
+    if (!Security::check_token('post')) {
         api_not_allowed(true);
     }
     foreach ($checkedIds as $userId) {
-        $sql = "SELECT status
-                FROM $sessionRelCourseRelUserTable
-                WHERE session_id = $sessionId
-                  AND c_id = $courseId
-                  AND user_id = $userId";
-        $relationResult = Database::query($sql);
-        $statuses = [];
-
-        while ($relation = Database::fetch_assoc($relationResult)) {
-            $statuses[] = (int) $relation['status'];
-        }
+        $statuses = SessionManager::getUserStatusesInCourseSession($sessionId, $courseId, $userId);
 
         if (in_array(Session::COURSE_COACH, $statuses, true)) {
             SessionManager::set_coach_to_course_session($userId, $sessionId, $courseId, true);
@@ -109,29 +85,15 @@ $from = $page * $limit;
 $isWesternNameOrder = api_is_western_name_order();
 $accessUrlId = api_get_current_access_url_id();
 
-$orderBy = match ($sort) {
-    'firstname' => 'u.firstname '.$queryDirection.', u.lastname '.$queryDirection,
-    'username' => 'u.username '.$queryDirection,
-    'status' => 'course_status '.$queryDirection.', u.lastname '.$queryDirection.', u.firstname '.$queryDirection,
-    default => 'u.lastname '.$queryDirection.', u.firstname '.$queryDirection,
-};
-
-$sql = "SELECT
-            u.id AS user_id, "
-        .($isWesternNameOrder ? 'u.firstname, u.lastname' : 'u.lastname, u.firstname')
-        .", u.username, MAX(scru.status) AS course_status
-        FROM $sessionRelCourseRelUserTable scru
-        INNER JOIN $userTable u ON u.id = scru.user_id
-        INNER JOIN $accessUrlRelUserTable url ON url.user_id = u.id
-        WHERE scru.session_id = $sessionId
-          AND scru.c_id = $courseId
-          AND scru.status IN (".Session::STUDENT.', '.Session::COURSE_COACH.")
-          AND url.access_url_id = $accessUrlId
-        GROUP BY u.id, u.firstname, u.lastname, u.username
-        ORDER BY $orderBy
-        LIMIT $from, ".($limit + 1);
-$result = Database::query($sql);
-$userRows = Database::store_result($result);
+$userRows = SessionManager::getCourseSessionUsersPage(
+    $sessionId,
+    $courseId,
+    $accessUrlId,
+    $sort,
+    'desc' === $queryDirection,
+    $limit + 1,
+    $from
+);
 $hasNextPage = count($userRows) > $limit;
 $userRows = array_slice($userRows, 0, $limit);
 
@@ -172,6 +134,12 @@ echo        $toolbarActions;
 echo '    </div>';
 echo '  </div>';
 
+// The delete icon of each row posts through this form, which cannot be nested in the bulk form below.
+echo '<form id="session-course-user-row-delete" method="post" action="'.$selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
+echo '<input type="hidden" name="action" value="delete">';
+echo '<input type="hidden" name="sec_token" value="'.$token.'">';
+echo '</form>';
+
 echo '<form method="post" action="'.$selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'" class="space-y-4" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
 echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 echo '  <div class="overflow-hidden rounded-lg border border-gray-30 bg-white shadow-sm">';
@@ -206,7 +174,6 @@ if (empty($userRows)) {
         $userId = (int) $userRow['user_id'];
         $courseStatus = (int) $userRow['course_status'];
         $statusLabel = Session::COURSE_COACH === $courseStatus ? get_lang('Course tutor') : get_lang('Learner');
-        $rowActionUrl = $selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'&action=delete&idChecked[]='.$userId.'&sec_token='.$token;
 
         echo '  <tr class="hover:bg-gray-10">';
         echo '    <td class="px-4 py-3 align-middle"><input class="rounded border-gray-30" type="checkbox" name="idChecked[]" value="'.$userId.'"></td>';
@@ -221,7 +188,7 @@ if (empty($userRows)) {
 
         echo '    <td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($userRow['username'], ENT_QUOTES).'</td>';
         echo '    <td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($statusLabel, ENT_QUOTES).'</td>';
-        echo '    <td class="px-4 py-3 align-middle text-end"><a href="'.$rowActionUrl.'" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" onclick="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a></td>';
+        echo '    <td class="px-4 py-3 align-middle text-end"><button type="submit" form="session-course-user-row-delete" name="idChecked[]" value="'.$userId.'" class="border-0 bg-transparent p-0" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" title="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</button></td>';
         echo '  </tr>';
     }
 }

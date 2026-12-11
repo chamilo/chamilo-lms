@@ -331,13 +331,14 @@ final class SessionAccessControlTest extends AbstractApiTest
     {
         $source = $this->page('session/resume_session.php');
 
-        $this->assertStringContainsString("!Security::check_token('get')", $source);
+        $this->assertStringContainsString("!Security::check_token('post')", $source);
         $this->assertLessThan(
             strpos($source, 'switch ($action)'),
-            strpos($source, "!Security::check_token('get')"),
+            strpos($source, "!Security::check_token('post')"),
             'The token is checked before any action runs.'
         );
-        $this->assertSame(4, substr_count($source, 'sec_token='), 'move up, move down, delete course, delete user.');
+        $this->assertSame(1, substr_count($source, 'name="sec_token"'), 'one form builder: move up, move down, delete course, delete user.');
+        $this->assertStringNotContainsString('sec_token=', $source, 'no data-changing link carries the token in a query string.');
         $this->assertStringContainsString('Security::get_existing_token()', $source);
         $this->assertMatchesRegularExpression(
             "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
@@ -395,8 +396,8 @@ final class SessionAccessControlTest extends AbstractApiTest
     }
 
     /**
-     * Source-level pin: user/resume_session.php (tutors assigning students) kept the old behaviour: delete and
-     * add_user_to_url on a GET without token, and add_user_to_url open to the general coach.
+     * Source-level pin: user/resume_session.php (tutors assigning students) changes data only through POST forms
+     * carrying the token of the session, and add_user_to_url stays closed to the general coach.
      */
     public function testTutorSessionOverviewActionsNeedTheTokenAndUrlAccessNeedsAPlatformAdmin(): void
     {
@@ -404,11 +405,13 @@ final class SessionAccessControlTest extends AbstractApiTest
 
         $this->assertLessThan(
             strpos($source, 'switch ($action)'),
-            strpos($source, "!Security::check_token('get')"),
+            strpos($source, "!Security::check_token('post')"),
             'The token is checked before any action runs.'
         );
         $this->assertStringContainsString('Security::get_existing_token()', $source);
-        $this->assertSame(2, substr_count($source, "&sec_token='.\$token"), 'delete user and add_user_to_url links.');
+        $this->assertStringContainsString("\$_POST['action']", $source);
+        $this->assertStringNotContainsString("&sec_token='.\$token", $source, 'no data-changing link is left.');
+        $this->assertSame(1, substr_count($source, 'name="sec_token"'), 'one form builder for delete user and add_user_to_url.');
         $this->assertMatchesRegularExpression(
             "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
             $source
@@ -480,7 +483,7 @@ final class SessionAccessControlTest extends AbstractApiTest
 
         $this->assertStringContainsString('$step2Form->protect();', $source);
         $this->assertStringContainsString('!api_is_platform_admin() && UserManager::is_admin($userId)', $source);
-        $this->assertStringContainsString("SET title = '", $source);
+        $this->assertStringContainsString('SessionManager::setSessionTitle(', $source);
         $this->assertStringNotContainsString("SET name = '", $source);
         $this->assertStringNotContainsString("\$session['name']", $source);
         $this->assertStringContainsString('empty($errors)', $source);
@@ -499,9 +502,11 @@ final class SessionAccessControlTest extends AbstractApiTest
                 strpos($source, 'Security::get_existing_token()'),
                 $page
             );
-            $this->assertStringContainsString("if ('delete' === \$action) {\n    if (!Security::check_token('request')) {", $source, $page);
-            $this->assertSame(1, substr_count($source, 'name="sec_token"'), $page.': the bulk form carries the token.');
-            $this->assertSame(1, substr_count($source, "&sec_token='.\$token"), $page.': the row link carries the token.');
+            $this->assertStringContainsString("if ('delete' === \$action) {\n    if (!Security::check_token('post')) {", $source, $page);
+            $this->assertSame(2, substr_count($source, 'name="sec_token"'), $page.': the bulk form and the row form carry the token.');
+            $this->assertStringNotContainsString('sec_token=', $source, $page.': no link carries the token.');
+            $this->assertStringNotContainsString('$_REQUEST', $source, $page);
+            $this->assertStringNotContainsString("\$_GET['idChecked']", $source, $page);
         }
 
         $source = $this->page('session/add_users_to_session_course.php');

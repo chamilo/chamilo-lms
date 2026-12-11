@@ -19,11 +19,11 @@ use CourseManager;
 use CoursesAndSessionsCatalog;
 use Database;
 use Doctrine\DBAL\Connection;
+use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Throwable;
 
 use const E_WARNING;
 use const SORT_FLAG_CASE;
@@ -429,17 +429,16 @@ final class CourseCatalogueTier4CharacterizationTest extends KernelTestCase
         }
     }
 
-    public function testASpecificCategoryCodeFailsBecauseTheCourseTableHasNoCategoryCodeColumn(): void
+    public function testAnUnknownCategoryCodeListsNothing(): void
     {
-        // PINNED BROKEN: both queries filter on course.category_code, a column that no longer exists. Left raw.
-        $this->expectException(Throwable::class);
-        $this->listing('CC4XYZ');
+        // Categories are many-to-many (course_rel_category); the linked-courses cases are in
+        // CoursesAndSessionsCatalogCategorySearchTest.
+        $this->assertSame([], $this->listing('CC4XYZ'));
     }
 
-    public function testSearchWithASpecificCategoryCodeFailsForTheSameReason(): void
+    public function testSearchWithAnUnknownCategoryCodeFindsNothing(): void
     {
-        $this->expectException(Throwable::class);
-        $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('CC4XYZ', 'cc4_', null, true));
+        $this->assertSame([], $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('CC4XYZ', 'cc4_', null, true)));
     }
 
     public function testSearchMatchesCodeTitleAndTutorAndKeepsTheLikeWildcards(): void
@@ -460,12 +459,12 @@ final class CourseCatalogueTier4CharacterizationTest extends KernelTestCase
         $this->assertSame([], $quote);
     }
 
-    public function testSearchWithExtraFieldConditionsKeepsTheInjectedFragments(): void
+    public function testSearchRefusesTheSqlFragmentsOfTheFormerExtraFieldConditions(): void
     {
         $this->setSetting('catalog.course_catalog_hide_private', 'false');
         $u = $this->createUser('cc4_u');
         $v = $this->createUser('cc4_v');
-        $fixtures = $this->fixtures($u, $v);
+        $this->fixtures($u, $v);
         ChamiloSession::write('_user', ['id' => $u->getId()]);
         $conditions = [
             'inject_joins' => '',
@@ -474,9 +473,8 @@ final class CourseCatalogueTier4CharacterizationTest extends KernelTestCase
             'inject_extra_fields' => '',
         ];
 
-        $rows = $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('ALL', 'cc4_', null, true, $conditions));
-
-        $this->assertSame(['world'], $this->names(array_column($rows, 'code'), $fixtures));
+        $this->expectException(InvalidArgumentException::class);
+        $this->quiet(static fn (): array => CoursesAndSessionsCatalog::searchCourses('ALL', 'cc4_', null, true, $conditions));
     }
 
     public function testMyCoursesHonourTheTeacherDefinedStudentAccessSettingAndTheLowestCategoryId(): void

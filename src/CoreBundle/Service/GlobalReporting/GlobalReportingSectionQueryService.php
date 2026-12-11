@@ -27,6 +27,7 @@ use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\SkillRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -2127,9 +2128,9 @@ final readonly class GlobalReportingSectionQueryService
                    FROM track_e_online
                   WHERE login_user_id = :userId
                     AND access_url_id = :accessUrlId
-                    AND login_date >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 5 MINUTE)',
-                ['userId' => $userId, 'accessUrlId' => $accessUrlId],
-                ['userId' => Types::INTEGER, 'accessUrlId' => Types::INTEGER],
+                    AND login_date >= :since',
+                ['userId' => $userId, 'accessUrlId' => $accessUrlId, 'since' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-5 minutes')->format('Y-m-d H:i:s')],
+                ['userId' => Types::INTEGER, 'accessUrlId' => Types::INTEGER, 'since' => Types::STRING],
             ) > 0;
         }
 
@@ -2619,7 +2620,7 @@ final readonly class GlobalReportingSectionQueryService
             : '(resource_link.session_id IS NULL OR resource_link.session_id = 0)';
         $rows = $this->connection->fetchAllAssociative(
             'SELECT course_quizzes.courseId,
-                    ROUND(AVG(COALESCE(best_attempt.bestScore, 0)), 2) AS score
+                    ROUND(CAST(AVG(COALESCE(best_attempt.bestScore, 0)) AS DECIMAL(20, 4)), 2) AS score
                FROM (
                     SELECT DISTINCT resource_link.c_id AS courseId, quiz.iid AS quizId
                       FROM c_quiz quiz
@@ -3261,27 +3262,30 @@ final readonly class GlobalReportingSectionQueryService
             return [];
         }
 
+        // The ref is a text column: it is read as a number here (a cast to an unsigned integer is MySQL syntax).
         $rows = $this->connection->fetchAllAssociative(
-            "SELECT CAST(item.ref AS UNSIGNED) AS quizId,
-                    GROUP_CONCAT(DISTINCT learning_path.title ORDER BY learning_path.title SEPARATOR ', ') AS titles
+            'SELECT item.ref, learning_path.title
                FROM c_lp_item item
                INNER JOIN c_lp learning_path ON learning_path.iid = item.lp_id
-              WHERE item.item_type IN (:itemTypes)
-                AND CAST(item.ref AS UNSIGNED) IN (:quizIds)
-           GROUP BY CAST(item.ref AS UNSIGNED)",
-            [
-                'itemTypes' => ['quiz', 'exercise'],
-                'quizIds' => $quizIds,
-            ],
-            [
-                'itemTypes' => ArrayParameterType::STRING,
-                'quizIds' => ArrayParameterType::INTEGER,
-            ],
+              WHERE item.item_type IN (:itemTypes)',
+            ['itemTypes' => ['quiz', 'exercise']],
+            ['itemTypes' => ArrayParameterType::STRING],
         );
 
-        $result = [];
+        $wanted = array_flip($quizIds);
+        $titles = [];
         foreach ($rows as $row) {
-            $result[(int) $row['quizId']] = (string) $row['titles'];
+            $quizId = (int) $row['ref'];
+            if (isset($wanted[$quizId]) && null !== $row['title']) {
+                $titles[$quizId][(string) $row['title']] = true;
+            }
+        }
+
+        $result = [];
+        foreach ($titles as $quizId => $learningPathTitles) {
+            $learningPathTitles = array_keys($learningPathTitles);
+            usort($learningPathTitles, static fn (string $a, string $b): int => strcmp(mb_strtolower($a), mb_strtolower($b)));
+            $result[$quizId] = implode(', ', $learningPathTitles);
         }
 
         return $result;
@@ -4863,8 +4867,8 @@ final readonly class GlobalReportingSectionQueryService
             $types['startDate'] = Types::DATE_IMMUTABLE;
         }
         if (null !== $filters['endDate']) {
-            $where[] = 'COALESCE(access_log.logout_course_date, access_log.login_course_date) < DATE_ADD(:endDate, INTERVAL 1 DAY)';
-            $parameters['endDate'] = $filters['endDate'];
+            $where[] = 'COALESCE(access_log.logout_course_date, access_log.login_course_date) < :endDate';
+            $parameters['endDate'] = $filters['endDate']->modify('+1 day');
             $types['endDate'] = Types::DATE_IMMUTABLE;
         }
 
@@ -5337,8 +5341,9 @@ final readonly class GlobalReportingSectionQueryService
                 $yearTypes['yearSessionIds'] = ArrayParameterType::INTEGER;
             }
 
+            $certificateYear = $this->dialect()->dateFormat('certificate.created_at', '%Y');
             $availableYears = $this->connection->fetchFirstColumn(
-                'SELECT DISTINCT YEAR(certificate.created_at) AS certificateYear
+                'SELECT DISTINCT '.$certificateYear.' AS certificateYear
                    FROM gradebook_certificate certificate
                    INNER JOIN gradebook_category category ON category.id = certificate.cat_id
                   WHERE '.implode(' AND ', $yearWhere).
@@ -5449,15 +5454,15 @@ final readonly class GlobalReportingSectionQueryService
         }
 
         if ($month > 0) {
-            $where[] = 'MONTH(certificate.created_at) = :selectedMonth';
-            $parameters['selectedMonth'] = $month;
-            $types['selectedMonth'] = Types::INTEGER;
+            $where[] = $this->dialect()->dateFormat('certificate.created_at', '%m').' = :selectedMonth';
+            $parameters['selectedMonth'] = \sprintf('%02d', $month);
+            $types['selectedMonth'] = Types::STRING;
         }
 
         if ('' !== $year) {
-            $where[] = 'YEAR(certificate.created_at) = :selectedYear';
-            $parameters['selectedYear'] = (int) $year;
-            $types['selectedYear'] = Types::INTEGER;
+            $where[] = $this->dialect()->dateFormat('certificate.created_at', '%Y').' = :selectedYear';
+            $parameters['selectedYear'] = \sprintf('%04d', (int) $year);
+            $types['selectedYear'] = Types::STRING;
         }
 
         if ($courseId > 0 && !$expiredOnly) {
@@ -5606,30 +5611,39 @@ final readonly class GlobalReportingSectionQueryService
         $rows = $this->connection->fetchAllAssociative(
             'SELECT session.id,
                     session.title,
-                    GROUP_CONCAT(DISTINCT session_course.c_id ORDER BY session_course.c_id) AS courseIds
+                    session_course.c_id AS courseId
                FROM session
                LEFT JOIN session_rel_course session_course
                    ON session_course.session_id = session.id
               WHERE session.id IN (:sessionIds)
-           GROUP BY session.id, session.title
-           ORDER BY session.title ASC, session.id ASC',
+           ORDER BY session.title ASC, session.id ASC, session_course.c_id ASC',
             ['sessionIds' => $sessionIds],
             ['sessionIds' => ArrayParameterType::INTEGER],
         );
 
-        return array_map(
-            static fn (array $row): array => [
-                'id' => (int) $row['id'],
-                'label' => (string) $row['title'],
-                'courseIds' => '' === (string) ($row['courseIds'] ?? '')
-                    ? []
-                    : array_map(
-                        static fn (string $courseId): int => (int) $courseId,
-                        explode(',', (string) $row['courseIds']),
-                    ),
-            ],
-            $rows,
-        );
+        return $this->groupSessionCourseIds($rows);
+    }
+
+    /**
+     * One entry per session (in the order of the rows) with its distinct course ids: the rows hold one course each.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     *
+     * @return array<int, array{id: int, label: string, courseIds: int[]}>
+     */
+    private function groupSessionCourseIds(array $rows): array
+    {
+        $sessions = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            $sessions[$id] ??= ['id' => $id, 'label' => (string) $row['title'], 'courseIds' => []];
+            $courseId = (int) ($row['courseId'] ?? 0);
+            if (null !== ($row['courseId'] ?? null) && !\in_array($courseId, $sessions[$id]['courseIds'], true)) {
+                $sessions[$id]['courseIds'][] = $courseId;
+            }
+        }
+
+        return array_values($sessions);
     }
 
     /**
@@ -5753,11 +5767,11 @@ final readonly class GlobalReportingSectionQueryService
         return array_values(array_unique(array_map(
             static fn (mixed $sessionId): int => (int) $sessionId,
             $this->connection->fetchFirstColumn(
-                'SELECT session_user.session_id
-                   FROM session_rel_user session_user
+                'SELECT session_learner.session_id
+                   FROM session_rel_user session_learner
                    INNER JOIN access_url_rel_session access_session
-                       ON access_session.session_id = session_user.session_id
-                  WHERE session_user.user_id IN (:studentIds)
+                       ON access_session.session_id = session_learner.session_id
+                  WHERE session_learner.user_id IN (:studentIds)
                     AND access_session.access_url_id = :accessUrlId
                   UNION
                  SELECT session_course.session_id
@@ -6301,8 +6315,8 @@ final readonly class GlobalReportingSectionQueryService
             $types['startDate'] = Types::DATE_IMMUTABLE;
         }
         if (null !== $filters['endDate']) {
-            $where[] = 'session.display_start_date < DATE_ADD(:endDate, INTERVAL 1 DAY)';
-            $parameters['endDate'] = $filters['endDate'];
+            $where[] = 'session.display_start_date < :endDate';
+            $parameters['endDate'] = $filters['endDate']->modify('+1 day');
             $types['endDate'] = Types::DATE_IMMUTABLE;
         }
 
@@ -6435,7 +6449,7 @@ final readonly class GlobalReportingSectionQueryService
                     quiz.title AS test,
                     question.question,
                     COUNT(*) AS attempts,
-                    ROUND(AVG(attempt.marks), 2) AS averageMarks,
+                    ROUND(CAST(AVG(attempt.marks) AS DECIMAL(20, 4)), 2) AS averageMarks,
                     question.ponderation AS weighting'.$selectUser.'
                FROM track_e_attempt attempt
                INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id
@@ -6524,7 +6538,7 @@ final readonly class GlobalReportingSectionQueryService
                 "SELECT MIN(item.iid) AS id,
                         COALESCE(NULLIF(TRIM(field_values.field_value), ''), 'Unknown') AS author,
                         COUNT(DISTINCT item.iid) AS items,
-                        GROUP_CONCAT(DISTINCT course.title ORDER BY course.title SEPARATOR ', ') AS courses
+                        {$this->dialect()->groupConcatDistinct('course.title')} AS courses
                    FROM c_lp_item item
                    INNER JOIN c_lp lp ON lp.iid = item.lp_id
                    INNER JOIN resource_link ON resource_link.resource_node_id = lp.resource_node_id
@@ -6544,7 +6558,7 @@ final readonly class GlobalReportingSectionQueryService
                 "SELECT MIN(lp.iid) AS id,
                         COALESCE(NULLIF(TRIM(lp.author), ''), 'Unknown') AS author,
                         COUNT(DISTINCT lp.iid) AS items,
-                        GROUP_CONCAT(DISTINCT course.title ORDER BY course.title SEPARATOR ', ') AS courses
+                        {$this->dialect()->groupConcatDistinct('course.title')} AS courses
                    FROM c_lp lp
                    INNER JOIN resource_link ON resource_link.resource_node_id = lp.resource_node_id
                    INNER JOIN course ON course.id = resource_link.c_id
@@ -6754,29 +6768,19 @@ final readonly class GlobalReportingSectionQueryService
 
         $rows = $this->connection->fetchAllAssociative(
             'SELECT session.id, session.title,
-                    GROUP_CONCAT(DISTINCT session_course.c_id ORDER BY session_course.c_id) AS courseIds
+                    session_course.c_id AS courseId
                FROM session
                INNER JOIN access_url_rel_session access_session
                    ON access_session.session_id = session.id
                LEFT JOIN session_rel_course session_course
                    ON session_course.session_id = session.id
               WHERE '.implode(' AND ', $where).'
-           GROUP BY session.id, session.title
-           ORDER BY session.title ASC, session.id ASC',
+           ORDER BY session.title ASC, session.id ASC, session_course.c_id ASC',
             $parameters,
             $types,
         );
 
-        return array_map(
-            static fn (array $row): array => [
-                'id' => (int) $row['id'],
-                'label' => (string) $row['title'],
-                'courseIds' => '' === (string) ($row['courseIds'] ?? '')
-                    ? []
-                    : array_map(static fn (string $id): int => (int) $id, explode(',', (string) $row['courseIds'])),
-            ],
-            $rows,
-        );
+        return $this->groupSessionCourseIds($rows);
     }
 
     /**
@@ -6827,9 +6831,9 @@ final readonly class GlobalReportingSectionQueryService
                 )
                 OR EXISTS (
                     SELECT 1
-                      FROM session_rel_course_rel_user session_user
-                     WHERE session_user.user_id = usr.id
-                       AND session_user.c_id = :courseId
+                      FROM session_rel_course_rel_user session_learner
+                     WHERE session_learner.user_id = usr.id
+                       AND session_learner.c_id = :courseId
                 )
             )';
             $parameters['courseId'] = $courseId;
@@ -6838,9 +6842,9 @@ final readonly class GlobalReportingSectionQueryService
         if ($sessionId > 0) {
             $where[] = 'EXISTS (
                 SELECT 1
-                  FROM session_rel_course_rel_user session_user
-                 WHERE session_user.user_id = usr.id
-                   AND session_user.session_id = :sessionId
+                  FROM session_rel_course_rel_user session_learner
+                 WHERE session_learner.user_id = usr.id
+                   AND session_learner.session_id = :sessionId
             )';
             $parameters['sessionId'] = $sessionId;
             $types['sessionId'] = Types::INTEGER;
@@ -7550,5 +7554,10 @@ final readonly class GlobalReportingSectionQueryService
         }
 
         return true;
+    }
+
+    private function dialect(): ReportSqlDialect
+    {
+        return ReportSqlDialect::fromConnection($this->connection);
     }
 }

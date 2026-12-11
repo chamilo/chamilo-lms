@@ -225,6 +225,11 @@ switch ($action) {
         }
         break;
     case 'active_user':
+        // State-changing GET request (no page in the code base calls it any more): it needs the session token.
+        if (!Security::check_token('get')) {
+            echo '-1';
+            break;
+        }
         $allow = ('true' === api_get_setting('session.allow_disable_user_for_session_admin'));
         if ((api_is_platform_admin() && api_global_admin_can_edit_admin($_GET['user_id'])) ||
             (
@@ -237,11 +242,7 @@ switch ($action) {
             $status = intval($_GET['status']);
 
             if (!empty($user_id)) {
-                $user_table = Database::get_main_table(TABLE_MAIN_USER);
-                $sql = "UPDATE $user_table
-                        SET active = '".$status."'
-                        WHERE id = '".$user_id."'";
-                $result = Database::query($sql);
+                UserManager::setActiveColumn($user_id, $status);
 
                 // The permission check above already loaded this user into Doctrine with the
                 // previous status. Reload it, or the message below sees an inactive recipient

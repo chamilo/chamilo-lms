@@ -85,4 +85,46 @@ class TrackEOnlineRepositoryTest extends AbstractApiTest
         $this->assertSame(9, $row->getCId());
         $this->assertSame(11, $row->getSessionId());
     }
+
+    public function testUsersInACourseAreTheOnesWithThatStatusAndACourseSet(): void
+    {
+        /** @var TrackEOnlineRepository $repo */
+        $repo = self::getContainer()->get(TrackEOnlineRepository::class);
+        $accessUrl = $this->getAccessUrl();
+        $teacherInCourse = $this->createUser('teo_in_teacher_'.uniqid());
+        $teacherOutside = $this->createUser('teo_out_teacher_'.uniqid());
+        $studentInCourse = $this->createUser('teo_in_student_'.uniqid());
+        $conn = $this->getEntityManager()->getConnection();
+        $conn->update('user', ['status' => 1], ['id' => $teacherInCourse->getId()]);
+        $conn->update('user', ['status' => 1], ['id' => $teacherOutside->getId()]);
+        $conn->update('user', ['status' => 5], ['id' => $studentInCourse->getId()]);
+        $repo->touchOnlineSession($teacherInCourse, '127.0.0.1', 1, 0, (int) $accessUrl->getId());
+        $repo->touchOnlineSession($teacherOutside, '127.0.0.1', 0, 0, (int) $accessUrl->getId());
+        $repo->touchOnlineSession($studentInCourse, '127.0.0.1', 1, 0, (int) $accessUrl->getId());
+
+        $teachers = $repo->findLoginUserIdsInCourse(1);
+        $students = $repo->findLoginUserIdsInCourse(5);
+
+        $this->assertContains($teacherInCourse->getId(), $teachers);
+        $this->assertNotContains($teacherOutside->getId(), $teachers, 'c_id 0 means not in a course');
+        $this->assertNotContains($studentInCourse->getId(), $teachers, 'another status');
+        $this->assertContains($studentInCourse->getId(), $students);
+    }
+
+    public function testLeavingTheCourseResetsOnlyThatUser(): void
+    {
+        /** @var TrackEOnlineRepository $repo */
+        $repo = self::getContainer()->get(TrackEOnlineRepository::class);
+        $accessUrl = $this->getAccessUrl();
+        $leaving = $this->createUser('teo_leave_'.uniqid());
+        $staying = $this->createUser('teo_stay_'.uniqid());
+        $repo->touchOnlineSession($leaving, '127.0.0.1', 1, 0, (int) $accessUrl->getId());
+        $repo->touchOnlineSession($staying, '127.0.0.1', 1, 0, (int) $accessUrl->getId());
+
+        $repo->leaveCourse($leaving->getId());
+
+        $conn = $this->getEntityManager()->getConnection();
+        $this->assertSame(0, (int) $conn->fetchOne('SELECT c_id FROM track_e_online WHERE login_user_id = ?', [$leaving->getId()]));
+        $this->assertSame(1, (int) $conn->fetchOne('SELECT c_id FROM track_e_online WHERE login_user_id = ?', [$staying->getId()]));
+    }
 }

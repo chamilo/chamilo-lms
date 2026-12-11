@@ -127,6 +127,13 @@
       </span>
       <div class="flex flex-wrap gap-2">
         <BaseButton
+          :label="t('Export by class')"
+          :to-url="byClassExportUrl"
+          icon="join-group"
+          size="small"
+          type="primary"
+        />
+        <BaseButton
           :label="t('Delete selected')"
           icon="delete"
           size="small"
@@ -494,6 +501,9 @@ const selectedSurveyIds = ref([])
 const searchTerm = ref(getSearchQuery())
 const isSearchVisible = ref(Boolean(getSearchQuery()))
 const activeSearch = computed(() => getSearchQuery())
+const byClassExportUrl = computed(() =>
+  surveyService.buildSurveyReportingByClassMultiXlsxUrl(getContextParams(), selectedSurveyIds.value),
+)
 const selectableSurveys = computed(() => surveys.value.filter((survey) => survey.canDelete))
 const areAllSelectableSurveysSelected = computed(
   () =>

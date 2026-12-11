@@ -62,7 +62,7 @@ class UserSessionLoader implements LoaderInterface
             '',
             $datetime,
             '',
-            $coachId,
+            [$coachId],
             0,
             1,
             false,
@@ -75,6 +75,12 @@ class UserSessionLoader implements LoaderInterface
             $urlId
         );
         \SessionManager::add_courses_to_session($sessionId, $incomingData['course_ids']);
+
+        // The courses were added to the session through other entities: reload it, or the session still lists no
+        // course when the users are subscribed to it.
+        $em = \Database::getManager();
+        $em->refresh($em->find(Session::class, (int) $sessionId));
+
         \SessionManager::subscribeUsersToSession($sessionId, [$incomingData['user_id']]);
 
         return $sessionId;

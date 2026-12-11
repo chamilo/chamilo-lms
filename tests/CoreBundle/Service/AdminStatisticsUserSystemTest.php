@@ -468,6 +468,62 @@ final class AdminStatisticsUserSystemTest extends KernelTestCase
 
     // ----------------------------------------------------------- users online
 
+    public function testUsersActiveInATestAreThoseWithAnAnswerInsideTheWindow(): void
+    {
+        $before = $this->report('users_online');
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0'); // the answers need no real attempt row
+        foreach ([['-1 minute', 11], ['-4 minutes', 12], ['-4 hours', 13]] as [$ago, $uid]) {
+            $this->conn()->executeStatement(
+                "INSERT INTO track_e_attempt (exe_id, user_id, question_id, answer, teacher_comment, marks, tms, seconds_spent) VALUES (0, ?, 0, '', '', 0, ?, 0)",
+                [$this->rawUser('test'.$uid), $now->modify($ago)->format('Y-m-d H:i:s')]
+            );
+        }
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+        $cards = [];
+        foreach ($this->report('users_online')['meta']['testCards'] as $card) {
+            $cards[$card['minutes']] = $card['value'] - $this->cardValue($before, $card['minutes'], 'testCards');
+        }
+        // The window of N minutes starts N minutes ago: 1 minute ago is inside all of them, 4 minutes ago from 5 on.
+        $this->assertSame([3 => 1, 5 => 2, 30 => 2, 120 => 2], $cards);
+    }
+
+    public function testLastLoginsWindowIsTheLastWeekByWeekdayAndTheLastDayByHour(): void
+    {
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $u = $this->rawUser('win');
+        $count = fn (string $type): array => $this->byLabel($this->report('logins', ['type' => $type])['statsGroups'][0]['items']);
+        $weekBefore = $count('day');
+        $dayBefore = $count('hour');
+        $inWeek = $now->modify('-6 days -23 hours');
+        $outWeek = $now->modify('-7 days -1 hour');
+        $inDay = $now->modify('-23 hours');
+        $outDay = $now->modify('-1 day -1 hour');
+        foreach ([$inWeek, $outWeek, $inDay, $outDay] as $date) {
+            $this->login($u, $date->format('Y-m-d H:i:s'), null);
+        }
+        $deltas = function (array $before, array $after): array {
+            $delta = [];
+            foreach ($after as $label => $value) {
+                if ($value !== ($before[$label] ?? 0)) {
+                    $delta[$label] = $value - ($before[$label] ?? 0);
+                }
+            }
+            ksort($delta);
+
+            return $delta;
+        };
+        // Only the logins inside the window count: 7 days + 1 hour old is outside the week, 25 hours old outside the day.
+        $expectedWeek = [];
+        foreach ([$inWeek, $inDay, $outDay] as $date) {
+            $expectedWeek[$date->format('l')] = ($expectedWeek[$date->format('l')] ?? 0) + 1;
+        }
+        $expectedDay = [$inDay->format('H') => 1];
+        ksort($expectedWeek);
+        $this->assertSame($expectedWeek, $deltas($weekBefore, $count('day')));
+        $this->assertSame($expectedDay, $deltas($dayBefore, $count('hour')));
+    }
+
     public function testUsersOnlineCountsRecentActivityOfLiveNonAnonymousUsers(): void
     {
         $settings = self::getContainer()->get(SettingsManager::class);
@@ -502,9 +558,9 @@ final class AdminStatisticsUserSystemTest extends KernelTestCase
         $this->assertNotContains($this->conn()->fetchOne('SELECT username FROM user WHERE id = ?', [$old]), $names);
     }
 
-    private function cardValue(array $report, int $minutes): int
+    private function cardValue(array $report, int $minutes, string $cards = 'onlineCards'): int
     {
-        foreach ($report['meta']['onlineCards'] as $card) {
+        foreach ($report['meta'][$cards] as $card) {
             if ($card['minutes'] === $minutes) {
                 return $card['value'];
             }
@@ -536,5 +592,9 @@ final class AdminStatisticsUserSystemTest extends KernelTestCase
         $this->assertSame($ids, array_values(array_intersect($order, $ids)));
         $this->assertCount(min(5, $total), $page1['table']['items']);
         $this->assertSame('/main/admin/user_information.php?user_id='.$order[0], $all['table']['items'][0]['detailsUrl']);
+        // The second page continues where the first stopped (LIMIT count OFFSET start).
+        $page2 = $this->report('users_online', ['itemsPerPage' => 5, 'page' => 2]);
+        $this->assertSame(\array_slice($order, 5, 5), array_column($page2['table']['items'], 'id'));
+        $this->assertSame(\array_slice($order, 0, 5), array_column($page1['table']['items'], 'id'));
     }
 }

@@ -259,10 +259,6 @@ if (api_is_platform_admin()) {
     $allowCareer = ('true' === api_get_setting('session.allow_session_admin_read_careers'));
 
     if (api_is_platform_admin() || ($allowCareer && api_is_session_admin())) {
-        // option only visible in development mode. Enable through code if required
-        if (is_dir(api_get_path(SYS_TEST_PATH).'datafiller/')) {
-            $items[] = ['url' => 'user_move_stats.php', 'label' => get_lang('Move users results from/to a session')];
-        }
         $items[] = ['url' => 'career_dashboard.php', 'label' => get_lang('Careers and promotions')];
         $items[] = ['url' => 'extra_fields.php?type=session', 'label' => get_lang('Manage session fields')];
     }

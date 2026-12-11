@@ -21,7 +21,6 @@ require_once __DIR__.'/PENSPlugin.php';
  */
 class PensProcessor
 {
-    private const string TABLE_PENS = 'plugin_pens';
     private const string ARCHIVE_DIRECTORY = 'Pens';
     private const array SUPPORTED_PACKAGE_TYPES = ['scorm-pif'];
     private const array SUPPORTED_PACKAGE_FORMATS = ['zip'];
@@ -275,50 +274,16 @@ class PensProcessor
      */
     private function savePackageRecord(PENSRequestCollect $request, string $archivedFilename): void
     {
-        $table = Database::get_main_table(self::TABLE_PENS);
-        $createdAt = api_get_utc_datetime();
-
-        $cleanPensVersion = Database::escape_string((string) $request->getPensVersion());
-        $cleanPackageType = Database::escape_string((string) $request->getPackageType());
-        $cleanPackageTypeVersion = Database::escape_string((string) $request->getPackageTypeVersion());
-        $cleanPackageFormat = Database::escape_string((string) $request->getPackageFormat());
-        $cleanPackageId = Database::escape_string((string) $request->getPackageId());
-        $cleanClient = Database::escape_string((string) $request->getClient());
-        $cleanVendorData = Database::escape_string((string) $request->getVendorData());
-        $cleanPackageName = Database::escape_string($archivedFilename);
-
-        $sql = "INSERT INTO $table (
-                    pens_version,
-                    package_type,
-                    package_type_version,
-                    package_format,
-                    package_id,
-                    client,
-                    vendor_data,
-                    package_name,
-                    created_at
-                ) VALUES (
-                    '$cleanPensVersion',
-                    '$cleanPackageType',
-                    '$cleanPackageTypeVersion',
-                    '$cleanPackageFormat',
-                    '$cleanPackageId',
-                    '$cleanClient',
-                    '$cleanVendorData',
-                    '$cleanPackageName',
-                    '$createdAt'
-                )
-                ON DUPLICATE KEY UPDATE
-                    pens_version = VALUES(pens_version),
-                    package_type = VALUES(package_type),
-                    package_type_version = VALUES(package_type_version),
-                    package_format = VALUES(package_format),
-                    client = VALUES(client),
-                    vendor_data = VALUES(vendor_data),
-                    package_name = VALUES(package_name),
-                    updated_at = '$createdAt'";
-
-        Database::query($sql);
+        PENSPlugin::savePackage([
+            'pens_version' => (string) $request->getPensVersion(),
+            'package_type' => (string) $request->getPackageType(),
+            'package_type_version' => (string) $request->getPackageTypeVersion(),
+            'package_format' => (string) $request->getPackageFormat(),
+            'package_id' => (string) $request->getPackageId(),
+            'client' => (string) $request->getClient(),
+            'vendor_data' => (string) $request->getVendorData(),
+            'package_name' => $archivedFilename,
+        ]);
     }
 
     /**

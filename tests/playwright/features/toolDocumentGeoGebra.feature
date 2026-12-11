@@ -12,8 +12,9 @@ Feature: Insert public GeoGebra materials in course documents
     And I press "Save settings"
     And I wait for the page to be loaded
     And I am on course "TEMP" homepage
-    And I enroll "mmosquera" in the GeoGebra fixture course with status 1
-    And I enroll "acostea" in the GeoGebra fixture course with status 5
+    And I make sure "mmosquera" is subscribed to the current course with status 1
+    And I am on course "TEMP" homepage
+    And I make sure "acostea" is subscribed to the current course with status 5
 
   Scenario Outline: Authors create, read, update and delete a GeoGebra document
     Given <login>

@@ -35,8 +35,11 @@
 
     <BaseTinyEditor
       v-model="item.content"
+      :enable-translate-html="false"
+      :full-page="false"
       :required="false"
       :title="t('Description')"
+      compact-toolbar
       editor-id="calendar-event-content"
     />
 

@@ -428,6 +428,42 @@ function getWorkspaceFullscreenBounds() {
   }
 }
 
+/**
+ * Top-left corner of the box that `position: fixed` is measured from for this element.
+ *
+ * It is the viewport, unless an ancestor has a transform, perspective, filter or similar: such an ancestor
+ * becomes the containing block of fixed descendants. A PrimeVue dialog is one (it is centred and animated
+ * with a transform), so an editor fullscreen inside a dialog would otherwise open offset by the dialog's own
+ * position.
+ *
+ * @param {HTMLElement} element
+ * @returns {{top: number, left: number}}
+ */
+function getFixedContainingBlockOrigin(element) {
+  for (
+    let ancestor = element.parentElement;
+    ancestor && ancestor !== document.body;
+    ancestor = ancestor.parentElement
+  ) {
+    const style = window.getComputedStyle(ancestor)
+    const createsContainingBlock =
+      "none" !== style.transform ||
+      "none" !== style.perspective ||
+      "none" !== style.filter ||
+      ("none" !== style.backdropFilter && "" !== style.backdropFilter) ||
+      /transform|perspective|filter/.test(style.willChange) ||
+      /paint|layout|strict|content/.test(style.contain)
+
+    if (createsContainingBlock) {
+      const rect = ancestor.getBoundingClientRect()
+
+      return { top: rect.top, left: rect.left }
+    }
+  }
+
+  return { top: 0, left: 0 }
+}
+
 function applyWorkspaceFullscreen(editor) {
   const container = editor?.getContainer?.()
 
@@ -436,11 +472,12 @@ function applyWorkspaceFullscreen(editor) {
   }
 
   const bounds = getWorkspaceFullscreenBounds()
+  const origin = getFixedContainingBlockOrigin(container)
   const setImportant = (property, value) => container.style.setProperty(property, value, "important")
 
   setImportant("position", "fixed")
-  setImportant("top", `${bounds.top}px`)
-  setImportant("left", `${bounds.left}px`)
+  setImportant("top", `${bounds.top - origin.top}px`)
+  setImportant("left", `${bounds.left - origin.left}px`)
   setImportant("right", "auto")
   setImportant("bottom", "auto")
   setImportant("width", `${bounds.width}px`)

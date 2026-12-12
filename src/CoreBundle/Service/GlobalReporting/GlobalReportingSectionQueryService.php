@@ -5808,6 +5808,18 @@ final readonly class GlobalReportingSectionQueryService
             return $this->emptyResult($filters, 'Corporate report', []);
         }
 
+        $where = ['usr.id IN (:userIds)'];
+        $parameters = ['accessUrlId' => $context->accessUrlId, 'userIds' => $userIds];
+        $types = ['accessUrlId' => Types::INTEGER, 'userIds' => ArrayParameterType::INTEGER];
+        $keyword = trim((string) $filters['keyword']);
+        if ('' !== $keyword) {
+            $where[] = '(course.title LIKE :keyword OR course.code LIKE :keyword OR course.visual_code LIKE :keyword'
+                .' OR usr.firstname LIKE :keyword OR usr.lastname LIKE :keyword OR usr.username LIKE :keyword'
+                .' OR usr.official_code LIKE :keyword OR CONCAT(usr.firstname, \' \', usr.lastname) LIKE :keyword)';
+            $parameters['keyword'] = '%'.$keyword.'%';
+            $types['keyword'] = Types::STRING;
+        }
+
         $rows = $this->connection->fetchAllAssociative(
             'SELECT CONCAT(course.id, \'-\', usr.id) AS id,
                     course.title AS course,
@@ -5841,12 +5853,12 @@ final readonly class GlobalReportingSectionQueryService
                       FROM c_lp_view
                   GROUP BY user_id, c_id
                ) lp_metrics ON lp_metrics.user_id = usr.id AND lp_metrics.c_id = course.id
-              WHERE usr.id IN (:userIds)
+              WHERE '.implode(' AND ', $where).'
            GROUP BY course.id, course.title, usr.id, usr.firstname, usr.lastname, usr.email,
                     access_metrics.timeSeconds, lp_metrics.progress, lp_metrics.completed
            ORDER BY course.title ASC, usr.lastname ASC, usr.firstname ASC',
-            ['accessUrlId' => $context->accessUrlId, 'userIds' => $userIds],
-            ['accessUrlId' => Types::INTEGER, 'userIds' => ArrayParameterType::INTEGER],
+            $parameters,
+            $types,
         );
         foreach ($rows as &$row) {
             $row['userId'] = (int) $row['userId'];

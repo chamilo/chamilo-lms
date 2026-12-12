@@ -20,14 +20,12 @@ api_protect_course_script();
 $learnPath = Session::read('oLP');
 $lpRepo = Container::getLpRepository();
 
-$lpId = $_REQUEST['lp_id'] ?? 0;
-if (empty($lpId)) {
+$request = Container::getRequest();
+// The learning path that lp_controller.php loaded and checked against the current course.
+if (!isset($lp) || !$lp instanceof CLp) {
     api_not_allowed(true);
 }
-$lpId = (int) $lpId;
-
-/** @var CLp $lp */
-$lp = $lpRepo->find($lpId);
+$lpId = (int) $lp->getIid();
 
 $nameTools = get_lang('Document');
 $this_section = SECTION_COURSES;
@@ -341,8 +339,10 @@ if ($form->validate()) {
 
     $lpCategoryRepo = Container::getLpCategoryRepository();
     $category = null;
-    if (isset($_REQUEST['category_id'])) {
-        $category = $lpCategoryRepo->find($_REQUEST['category_id']);
+    $categoryId = $request->request->getInt('category_id');
+    // Only a category the form offered: those of the current course.
+    if ($categoryId > 0 && isset($items[$categoryId])) {
+        $category = $lpCategoryRepo->find($categoryId);
     }
 
     $lp

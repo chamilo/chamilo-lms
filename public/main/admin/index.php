@@ -92,7 +92,7 @@ if (api_is_platform_admin()) {
         ['url' => 'user_add.php', 'label' => get_lang('Add a user')],
         ['url' => '/admin/user-export', 'label' => get_lang('Export users list')],
         ['url' => '/admin/user-import', 'label' => get_lang('Import users list')],
-        ['url' => 'user_update_import.php', 'label' => get_lang('Edit users list')],
+        ['url' => '/admin/user-update-import', 'label' => get_lang('Edit users list')],
     ];
 
     if (isset($extAuthSource) && isset($extAuthSource['extldap']) && count($extAuthSource['extldap']) > 0) {

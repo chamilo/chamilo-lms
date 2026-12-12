@@ -298,6 +298,18 @@ export default {
       component: () => import("../views/admin/UserImport.vue"),
     },
     {
+      name: "AdminUserUpdateImport",
+      path: "user-update-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit users list",
+      },
+      component: () => import("../views/admin/UserUpdateImport.vue"),
+    },
+    {
       name: "AdminUserAdd",
       path: "user-add",
       meta: {

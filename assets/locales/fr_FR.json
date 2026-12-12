@@ -4989,5 +4989,18 @@
     "XML fields must contain plain text.": "Les champs XML doivent contenir du texte brut.",
     "XML requires Contact elements.": "Le XML doit contenir des éléments Contact.",
     "XML requires a Contacts root element.": "Le XML doit contenir un élément racine Contacts.",
-    "You must import a file corresponding to the selected format": "Vous devez importer un fichier en correspondance avec le format sélectionné"
+    "You must import a file corresponding to the selected format": "Vous devez importer un fichier en correspondance avec le format sélectionné",
+    "Automatically generate a new password": "G\u00e9n\u00e9rer un nouveau mot de passe automatiquement",
+    "Edit users list": "Éditer utilisateurs par CSV",
+    "Users updated": "Utilisateurs mis \u00e0 jour",
+    "Cancel the pending import? Changes already saved will not be reverted.": "Annuler l\u2019importation en attente ? Les modifications d\u00e9j\u00e0 enregistr\u00e9es ne seront pas annul\u00e9es.",
+    "Clear optional fields when cells are empty": "Vider les champs facultatifs lorsque les cellules sont vides",
+    "Generated passwords are sent by email.": "Les mots de passe g\u00e9n\u00e9r\u00e9s sont envoy\u00e9s par e-mail.",
+    "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date.": "Incluez uniquement les champs \u00e0 mettre \u00e0 jour. Les cellules vides sont ignor\u00e9es sauf si l\u2019effacement des champs facultatifs est activ\u00e9. Utilisez 0000-00-00 pour supprimer une date d\u2019expiration.",
+    "Require a password change at next login": "Exiger un changement de mot de passe \u00e0 la prochaine connexion",
+    "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users.": "Les fichiers de mise \u00e0 jour doivent \u00eatre au format CSV (virgule ou point-virgule) ou XML, avec une limite de 5 Mio et 5 000 utilisateurs.",
+    "Required field: UserName": "Champ obligatoire : UserName",
+    "User not found or access denied.": "Utilisateur introuvable ou acc\u00e8s refus\u00e9.",
+    "The user has changed since the import started.": "L\u2019utilisateur a chang\u00e9 depuis le d\u00e9but de l\u2019importation.",
+    "No changes requested.": "Aucune modification demand\u00e9e."
 }

@@ -286,6 +286,42 @@ export default {
       component: () => import("../views/admin/UserExport.vue"),
     },
     {
+      name: "AdminUserImport",
+      path: "user-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import users list",
+      },
+      component: () => import("../views/admin/UserImport.vue"),
+    },
+    {
+      name: "AdminUserUpdateImport",
+      path: "user-update-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit users list",
+      },
+      component: () => import("../views/admin/UserUpdateImport.vue"),
+    },
+    {
+      name: "AdminUserAnonymizeImport",
+      path: "user-anonymize-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Anonymise users list",
+      },
+      component: () => import("../views/admin/UserAnonymizeImport.vue"),
+    },
+    {
       name: "AdminUserAdd",
       path: "user-add",
       meta: {

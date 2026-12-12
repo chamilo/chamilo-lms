@@ -69,6 +69,9 @@ final class UserAnonymizationHelperTest extends KernelTestCase
         foreach ([$consent, $auto, $kept] as $field) {
             $this->value($field, $userId);
         }
+        // Historical imports can leave multiple values for one user/field pair.
+        $this->value($auto, $userId);
+        $this->value($consent, $userId);
         $this->getEntityManager()->flush();
 
         $conn = $this->getEntityManager()->getConnection();

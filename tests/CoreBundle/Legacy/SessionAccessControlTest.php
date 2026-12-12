@@ -480,13 +480,19 @@ final class SessionAccessControlTest extends AbstractApiTest
     public function testAnonymisationImportIsProtectedAndUsesTheTitleColumn(): void
     {
         $source = $this->page('admin/user_anonymize_import.php');
+        $controller = (string) file_get_contents(__DIR__.'/../../../src/CoreBundle/Controller/Admin/UserAnonymizeImportController.php');
+        $service = (string) file_get_contents(__DIR__.'/../../../src/CoreBundle/Service/Admin/UserAnonymizeImportService.php');
 
-        $this->assertStringContainsString('$step2Form->protect();', $source);
-        $this->assertStringContainsString('!api_is_platform_admin() && UserManager::is_admin($userId)', $source);
-        $this->assertStringContainsString('SessionManager::setSessionTitle(', $source);
-        $this->assertStringNotContainsString("SET name = '", $source);
-        $this->assertStringNotContainsString("\$session['name']", $source);
-        $this->assertStringContainsString('empty($errors)', $source);
+        $this->assertStringContainsString('Location: ../../admin/user-anonymize-import', $source);
+        $this->assertStringNotContainsString('->anonymize(', $source);
+        $this->assertStringContainsString("name: 'admin_user_anonymize_import_process', methods: ['POST']", $controller);
+        $this->assertStringContainsString("'session.allow_delete_user_for_session_admin'", $controller);
+        $this->assertStringContainsString('$job[\'confirmed\']', $controller);
+        $this->assertStringContainsString('self::isProtected($target, $actor)', $service);
+        $this->assertStringContainsString('LockMode::PESSIMISTIC_WRITE', $service);
+        $this->assertStringContainsString('UPDATE session SET title = :title', $service);
+        $this->assertStringContainsString('SELECT COUNT(*) FROM session_rel_user', $service);
+        $this->assertStringNotContainsString('UPDATE session SET name', $service);
     }
 
     /**

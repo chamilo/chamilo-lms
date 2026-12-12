@@ -44988,3 +44988,177 @@ msgstr "The database is created if the user is allowed to create databases; othe
 
 msgid "ex. 5432"
 msgstr "ex. 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "A CSV record contains more values than its header."
+
+msgid "Access denied."
+msgstr "Access denied."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV requires a comma-separated header containing LastName."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "Cancel the pending import? Users already created will not be removed."
+
+msgid "Conflicting expiry date columns."
+msgstr "Conflicting expiry date columns."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "Duplicate or namespaced XML field."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "Empty, invalid or duplicate import field."
+
+msgid "Fields in bold are mandatory."
+msgstr "Fields in bold are mandatory."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "Finish or cancel the previous import before starting a new one."
+
+msgid "Import cancelled"
+msgstr "Import cancelled"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "Invalid XML import file. DTDs are not allowed."
+
+msgid "Invalid account status"
+msgstr "Invalid account status"
+
+msgid "Invalid expiration date"
+msgstr "Invalid expiration date"
+
+msgid "Invalid import header."
+msgstr "Invalid import header."
+
+msgid "Invalid import state."
+msgstr "Invalid import state."
+
+msgid "Invalid redirection URL"
+msgstr "Invalid redirection URL"
+
+msgid "Invalid username"
+msgstr "Invalid username"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Please select a file"
+msgstr "Please select a file"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "The account could not be created. Check user limits and platform notifications."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "The import could not be completed for this user. Check the user list before retrying."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "The import data is too large. Split the file into smaller batches."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "The import file contains invalid UTF-8 or binary data."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "The import file contains more than 5000 users. Split the file into smaller batches."
+
+msgid "The import file contains no users."
+msgstr "The import file contains no users."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "The import file is empty or exceeds 5 MiB."
+
+msgid "The import session has changed. Reload the page."
+msgstr "The import session has changed. Reload the page."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "The import session has expired. Please select the file again."
+
+msgid "XML fields must contain plain text."
+msgstr "XML fields must contain plain text."
+
+msgid "XML requires Contact elements."
+msgstr "XML requires Contact elements."
+
+msgid "XML requires a Contacts root element."
+msgstr "XML requires a Contacts root element."
+
+msgid "Users updated"
+msgstr "Users updated"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "Cancel the pending import? Changes already saved will not be reverted."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "Clear optional fields when cells are empty"
+
+msgid "Generated passwords are sent by email."
+msgstr "Generated passwords are sent by email."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+
+msgid "Require a password change at next login"
+msgstr "Require a password change at next login"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+
+msgid "Required field: UserName"
+msgstr "Required field: UserName"
+
+msgid "User not found or access denied."
+msgstr "User not found or access denied."
+
+msgid "The user has changed since the import started."
+msgstr "The user has changed since the import started."
+
+msgid "No changes requested."
+msgstr "No changes requested."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "This operation is irreversible. Only the reviewed users will be anonymized."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Please confirm the irreversible operation."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Please select a plain text (.txt) file."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Invalid username list. Use UTF-8 text with one username per line."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "The import file contains too many lines. Split the file into smaller batches."
+
+msgid "Protected account."
+msgstr "Protected account."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "Anonymization failed or could not be fully verified. Check the account before continuing."
+
+msgid "Anonymization completed"
+msgstr "Anonymization completed"
+
+msgid "Users anonymized"
+msgstr "Users anonymized"
+
+msgid "Eligible"
+msgstr "Eligible"
+
+msgid "Excluded"
+msgstr "Excluded"
+
+msgid "Sessions eligible for renaming"
+msgstr "Sessions eligible for renaming"
+
+msgid "Sessions renamed"
+msgstr "Sessions renamed"
+
+msgid "Sessions skipped"
+msgstr "Sessions skipped"

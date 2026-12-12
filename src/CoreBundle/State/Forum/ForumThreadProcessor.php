@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
@@ -43,6 +45,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -73,6 +76,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
         private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly ForumSessionSharingHelper $forumSessionSharing,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -192,6 +196,16 @@ final class ForumThreadProcessor implements ProcessorInterface
 
         if ($visible) {
             $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent([
+                    'post' => $post,
+                    'course' => $course,
+                    'session' => $session,
+                    'group' => $group,
+                    'new_thread' => true,
+                ]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('new-thread', 'thread', (string) $thread->getIid());

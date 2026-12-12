@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# PreToolUse hook (matcher: Bash). Before a `git commit`, makes Claude confirm the
+# AGENTS.md Rule 13 (OWASP) and Rule 14 (docs) checks for the code being committed.
+#
+# The first attempt for a given set of changes is denied with instructions; the retry
+# of the same changes passes. If the changes differ (more edits after the review), it
+# denies again. This guarantees the check was requested, not that it was done well.
+
+input=$(cat)
+command=$(jq -r '.tool_input.command // ""' <<<"$input")
+
+# Only act on git commit (also behind rtk, env prefixes, `git -C dir commit`, chained commands).
+grep -Eq '(^|[;&|[:space:]])(rtk[[:space:]]+)?git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+commit([[:space:]]|$)' <<<"$command" || exit 0
+
+cd "$CLAUDE_PROJECT_DIR" || exit 0
+
+# `git commit -a` commits tracked changes that are not staged yet.
+if grep -Eq '[[:space:]](-[a-zA-Z]*a[a-zA-Z]*|--all)([[:space:]]|$)' <<<"$command"; then
+    diff_args=(HEAD)
+else
+    diff_args=(--cached)
+fi
+
+scope='^(src/|assets/vue/|public/main/)'
+files=$(git diff "${diff_args[@]}" --name-only | grep -E "$scope")
+[ -z "$files" ] && exit 0
+
+sid=$(jq -r '.session_id // "nosession"' <<<"$input")
+state="/tmp/commit-gate-$sid"
+hash=$(git diff "${diff_args[@]}" -- $files | sha1sum | cut -d' ' -f1)
+[ "$(cat "$state" 2>/dev/null)" = "$hash" ] && exit 0
+echo "$hash" > "$state"
+
+cat >&2 <<EOF
+Commit blocked once, per AGENTS.md. Before committing these changes, do both checks, then re-run the same commit:
+
+- Rule 13 (OWASP): review every new/modified file in the commit (CSRF/GET, access control, SQLi, XSS, open redirects, mass parameter manipulation). Fix anything found. No per-item report needed; just make sure the review really happened.
+- Rule 14 (docs): decide whether this is a new or substantially modified feature. If yes, document it in English in the docs repo (all branch, 3.x/en/) before committing. If not, say so in one line.
+
+Files in scope:
+$files
+EOF
+exit 2

@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
@@ -46,6 +48,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_HTML5;
@@ -86,6 +89,7 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly TranslatorInterface $translator,
         private readonly ForumSessionSharingHelper $forumSessionSharing,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -205,6 +209,10 @@ final class ForumPostProcessor implements ProcessorInterface
 
         if ($visible) {
             $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent(['post' => $post, 'course' => $course, 'session' => $session, 'group' => $group]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('reply-thread', 'post', (string) $post->getIid());
@@ -466,6 +474,18 @@ final class ForumPostProcessor implements ProcessorInterface
         $author = $data->getUser();
         if (!$wasVisible && $author instanceof User) {
             $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent([
+                    'post' => $data,
+                    'course' => $course,
+                    'session' => $session,
+                    // The approver may be on the course page, with no gid. The post's own link
+                    // still says which group can see it, and listeners must not treat that as course-wide.
+                    'group' => $this->groupVisibleWithThePost($data, $course, $session),
+                    'new_thread' => $this->isFirstPost($data, $thread),
+                ]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('approve-post', 'post', (string) $data->getIid());
@@ -477,6 +497,41 @@ final class ForumPostProcessor implements ProcessorInterface
             'status' => $data->getStatus(),
             'message' => 'Post approved.',
         ]);
+    }
+
+    /**
+     * Group the approved post belongs to. A request group wins; otherwise the post's link
+     * in this course and session. A link with no group means the whole course can see it.
+     */
+    private function groupVisibleWithThePost(CForumPost $post, Course $course, ?Session $session): ?CGroup
+    {
+        $requestGroup = $this->cidReqHelper->getDoctrineGroupEntity();
+        if ($requestGroup instanceof CGroup) {
+            return $requestGroup;
+        }
+
+        $node = $post->getResourceNode();
+        if (!$node instanceof ResourceNode) {
+            return null;
+        }
+
+        $group = null;
+        foreach ($node->getResourceLinks() as $link) {
+            if (null !== $link->getDeletedAt() || (int) $link->getCourse()?->getId() !== (int) $course->getId()) {
+                continue;
+            }
+            if ($link->getSession()?->getId() !== $session?->getId()) {
+                continue;
+            }
+            if (null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup()) {
+                return null;
+            }
+            if (null === $group && $link->getGroup() instanceof CGroup) {
+                $group = $link->getGroup();
+            }
+        }
+
+        return $group;
     }
 
     private function rejectPost(Request $request, mixed $data): JsonResponse

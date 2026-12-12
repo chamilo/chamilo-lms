@@ -44979,3 +44979,177 @@ msgstr ""
 
 msgid "ex. 5432"
 msgstr ""
+
+msgid "A CSV record contains more values than its header."
+msgstr ""
+
+msgid "Access denied."
+msgstr ""
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr ""
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr ""
+
+msgid "Conflicting expiry date columns."
+msgstr ""
+
+msgid "Duplicate or namespaced XML field."
+msgstr ""
+
+msgid "Empty, invalid or duplicate import field."
+msgstr ""
+
+msgid "Fields in bold are mandatory."
+msgstr ""
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr ""
+
+msgid "Import cancelled"
+msgstr ""
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr ""
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr ""
+
+msgid "Invalid account status"
+msgstr ""
+
+msgid "Invalid expiration date"
+msgstr ""
+
+msgid "Invalid import header."
+msgstr ""
+
+msgid "Invalid import state."
+msgstr ""
+
+msgid "Invalid redirection URL"
+msgstr ""
+
+msgid "Invalid username"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Please select a file"
+msgstr ""
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr ""
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr ""
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr ""
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr ""
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr ""
+
+msgid "The import file contains no users."
+msgstr ""
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr ""
+
+msgid "The import session has changed. Reload the page."
+msgstr ""
+
+msgid "The import session has expired. Please select the file again."
+msgstr ""
+
+msgid "XML fields must contain plain text."
+msgstr ""
+
+msgid "XML requires Contact elements."
+msgstr ""
+
+msgid "XML requires a Contacts root element."
+msgstr ""
+
+msgid "Users updated"
+msgstr ""
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr ""
+
+msgid "Clear optional fields when cells are empty"
+msgstr ""
+
+msgid "Generated passwords are sent by email."
+msgstr ""
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr ""
+
+msgid "Require a password change at next login"
+msgstr ""
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr ""
+
+msgid "Required field: UserName"
+msgstr ""
+
+msgid "User not found or access denied."
+msgstr ""
+
+msgid "The user has changed since the import started."
+msgstr ""
+
+msgid "No changes requested."
+msgstr ""
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr ""
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr ""
+
+msgid "Please confirm the irreversible operation."
+msgstr ""
+
+msgid "Please select a plain text (.txt) file."
+msgstr ""
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr ""
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr ""
+
+msgid "Protected account."
+msgstr ""
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr ""
+
+msgid "Anonymization completed"
+msgstr ""
+
+msgid "Users anonymized"
+msgstr ""
+
+msgid "Eligible"
+msgstr ""
+
+msgid "Excluded"
+msgstr ""
+
+msgid "Sessions eligible for renaming"
+msgstr ""
+
+msgid "Sessions renamed"
+msgstr ""
+
+msgid "Sessions skipped"
+msgstr ""

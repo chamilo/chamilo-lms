@@ -7781,7 +7781,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /**
-     * True when the learning path (id from the request) is linked to the current course.
+     * True when the learning path (id from the request) is linked to the current course or its active session.
      */
     public static function lpBelongsToCurrentCourse(int $id): bool
     {
@@ -7792,8 +7792,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /** @var CLp|null $lp */
         $lp = Container::getLpRepository()->find($id);
+        $node = $lp?->getResourceNode();
+        if (null === $node) {
+            return false;
+        }
 
-        return null !== $lp && null !== $lp->getFirstResourceLinkFromCourseSession($course);
+        $courseId = (int) $course->getId();
+        $sessionId = (int) api_get_session_id();
+        foreach ($node->getResourceLinks() as $link) {
+            $linkCourseId = (int) ($link->getCourse()?->getId() ?? 0);
+            $linkSessionId = (int) ($link->getSession()?->getId() ?? 0);
+            if ($courseId === $linkCourseId && (0 === $linkSessionId || ($sessionId > 0 && $sessionId === $linkSessionId))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

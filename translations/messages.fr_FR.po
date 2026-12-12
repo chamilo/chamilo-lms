@@ -45663,3 +45663,39 @@ msgstr "Informations du cours"
 
 msgid "Invalid course template"
 msgstr "Modèle de cours non valide"
+
+msgid "Current file"
+msgstr "Fichier actuel"
+
+msgid "Legacy editor"
+msgstr "Ancien éditeur"
+
+msgid "Save extra fields"
+msgstr "Enregistrer les champs supplémentaires"
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "Certaines classes du catalogue appartiennent à un autre portail. Utilisez l’ancien éditeur pour les vérifier."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "Certaines sessions appartiennent à un autre portail. La mise à jour automatique des tuteurs est indisponible."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "Le cours a été modifié. Rechargez la page avant d’enregistrer."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "Le formateur sélectionné a déjà un autre rôle dans ce cours."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "Le tuteur sélectionné a déjà un autre rôle dans ce cours de la session."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "Ce cours est partagé entre plusieurs portails. Les modifications générales affectent le cours partagé."
+
+msgid "This visual code is already used by another course."
+msgstr "Ce code visuel est déjà utilisé par un autre cours."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "Utilisez l’ancien éditeur pour modifier ce champ."
+
+msgid "Visible in the catalogue for all users"
+msgstr "Visible dans le catalogue pour tous les utilisateurs"

@@ -45162,3 +45162,39 @@ msgstr ""
 
 msgid "Invalid course template"
 msgstr ""
+
+msgid "Current file"
+msgstr ""
+
+msgid "Legacy editor"
+msgstr ""
+
+msgid "Save extra fields"
+msgstr ""
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr ""
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr ""
+
+msgid "The course was modified. Reload the page before saving."
+msgstr ""
+
+msgid "The selected teacher already has a different course relationship."
+msgstr ""
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr ""
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr ""
+
+msgid "This visual code is already used by another course."
+msgstr ""
+
+msgid "Use the legacy editor to modify this field."
+msgstr ""
+
+msgid "Visible in the catalogue for all users"
+msgstr ""

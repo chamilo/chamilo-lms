@@ -75,6 +75,30 @@ final readonly class CourseCreationExtraFieldFormService
     }
 
     /**
+     * Reuse the creation form's format rules without applying creation defaults or prefill to an existing course.
+     *
+     * @param array<string, mixed> $field
+     *
+     * @return array<string, mixed>
+     */
+    public function normalizeForEdit(array $field, mixed $storedValue): array
+    {
+        $field = $this->withRadioDefaults($field);
+        if ('multiple_language' === $field['variable'] && ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $field['valueType']
+            && 'true' === api_get_setting('language.allow_course_multiple_languages')
+        ) {
+            $field['options'] = [];
+            foreach (api_get_languages() as $locale => $name) {
+                $field['options'][] = ['value' => $locale, 'label' => $name];
+            }
+        }
+        $field['required'] = false;
+        $field['initialValue'] = $this->initialValue($field['valueType'], $storedValue, $field['options']);
+
+        return $field;
+    }
+
+    /**
      * Validate only visible fields; frozen fields are populated from the server, never from the client.
      *
      * @param list<array<string, mixed>> $definitions

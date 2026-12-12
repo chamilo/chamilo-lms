@@ -13,6 +13,8 @@ use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
+use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -30,6 +32,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
@@ -50,6 +53,7 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
         private readonly RequestStack $requestStack,
         private readonly CStudentPublicationFollowRepository $followRepository,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function process(
@@ -208,6 +212,18 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
 
         if (!$isUpdate) {
             $this->sendEmailAlertStudentsOnNewHomework($publication, $course, $session);
+
+            if ('folder' === $publication->getFiletype() && null === $publication->getPublicationParent()) {
+                $this->eventDispatcher->dispatch(
+                    new AssignmentCreatedEvent([
+                        'assignment' => $publication,
+                        'course' => $course,
+                        'session' => $session,
+                        'group' => $group,
+                    ]),
+                    Events::ASSIGNMENT_CREATED
+                );
+            }
         }
 
         return $result;

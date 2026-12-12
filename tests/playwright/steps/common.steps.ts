@@ -261,10 +261,12 @@ Given("I am on the course settings page of course {string}", async ({ page }, co
   await page.waitForLoadState("domcontentloaded")
 })
 
-// The Vue course settings form (/resources/course-settings/:node/) is addressed by the course's
-// resource node, which a course code alone does not give: resolve the id the same way as
-// "I resolve the numeric id of course", then read the node from the course API.
-Given("I am on the settings form of course {string}", async ({ page }, courseCode: string) => {
+/**
+ * Resolves the id and the resource node of a course from its code. Vue course tools are addressed
+ * by the course's resource node, which a course code alone does not give: resolve the id the same
+ * way as "I resolve the numeric id of course", then read the node from the course API.
+ */
+async function resolveCourseNode(page: Page, courseCode: string): Promise<{ courseId: number; nodeId: number }> {
   await page.goto(`/courses/${encodeURIComponent(courseCode)}/index.php`)
   await page.waitForLoadState("domcontentloaded")
   const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
@@ -277,7 +279,20 @@ Given("I am on the settings form of course {string}", async ({ page }, courseCod
   if (!nodeId) {
     throw new Error(`Could not resolve the resource node of course ${courseCode}.`)
   }
+
+  return { courseId, nodeId }
+}
+
+Given("I am on the settings form of course {string}", async ({ page }, courseCode: string) => {
+  const { courseId, nodeId } = await resolveCourseNode(page, courseCode)
   await gotoReliably(page, `/resources/course-settings/${nodeId}/?cid=${courseId}&sid=0&gid=0`)
+  await page.waitForLoadState("domcontentloaded")
+})
+
+// The Vue group tool (/resources/course-users/:node/groups). The legacy group pages only redirect there.
+Given("I am on the groups tool of course {string}", async ({ page }, courseCode: string) => {
+  const { courseId, nodeId } = await resolveCourseNode(page, courseCode)
+  await gotoReliably(page, `/resources/course-users/${nodeId}/groups?cid=${courseId}&sid=0&gid=0`)
   await page.waitForLoadState("domcontentloaded")
 })
 
@@ -3213,9 +3228,11 @@ Then(
 Then(
   "I click the {string} icon in the group category header for {string}",
   async ({ page }, selector: string, categoryText: string) => {
-    page.once("dialog", (dialog) => dialog.accept())
+    // CourseGroupListView.vue: each category is an <article> whose <header> holds its title and buttons.
     await page
-      .locator("div.p-toolbar-group-start.p-toolbar-group-left", { hasText: categoryText })
+      .locator("article")
+      .filter({ has: page.locator("header h2", { hasText: new RegExp(`^\\s*${escapeRegExp(categoryText)}\\s*$`) }) })
+      .locator("header")
       .locator(selector)
       .first()
       .click()
@@ -4524,6 +4541,12 @@ When("I select the dropdown option {string} in {string}", async ({ page }, optio
   await overlay.getByText(optionText, { exact: true }).click()
 })
 
+// Companion of the step above: a Vue-rendered PrimeVue `Select` has no <select> to read a value
+// from, so check the label it shows. toHaveText retries, so it also waits for the form to load.
+Then("the dropdown {string} should show {string}", async ({ page }, fieldId: string, optionText: string) => {
+  await expect(page.locator(`#${fieldId}`)).toHaveText(new RegExp(`^\\s*${escapeRegExp(optionText)}\\s*$`))
+})
+
 // Not ported — new, for calendarCourseRecipients.feature. Variants of the two steps above
 // for options whose full label depends on the install (a user's "Firstname Lastname
 // (username)"), so they match a fragment such as "(admin)". The multiselect one closes the
@@ -4921,9 +4944,7 @@ async function subscribeUserToCourse(
   await expect(page.locator("table tbody tr").first()).toBeVisible()
 
   const filtered = page.waitForResponse(
-    (r) =>
-      r.url().includes("/api/course-users/available") &&
-      new URL(r.url()).searchParams.get("search") === username,
+    (r) => r.url().includes("/api/course-users/available") && new URL(r.url()).searchParams.get("search") === username,
     { timeout: 30_000 },
   )
   await search.fill(username)
@@ -6160,5 +6181,194 @@ Then("invalid user export requests should be rejected", async ({ page }) => {
     })
     expect(response.status()).toBe(status)
     expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
+})
+
+// Administrative user import fixtures are unique and never send emails.
+const userImportFixtures = new WeakMap<Page, { username: string; ids: Set<number> }>()
+
+Then("the modern user import page is displayed", async ({ page }) => {
+  await expect(page).toHaveURL(/\/admin\/user-import(?:[?#]|$)/)
+  await expect(page.locator('input[name="import_file"]')).toBeVisible()
+  await expect(page.locator('a[href$="example.csv"]')).toBeVisible()
+  await expect(page.locator('a[href$="example.xml"]')).toBeVisible()
+  await expect(page.getByTestId("user-import-results")).not.toBeVisible()
+})
+
+When("I select a unique user import fixture {string}", async ({ page }, kind: string) => {
+  const username = `qaimport${Date.now()}${Math.random().toString(36).slice(2, 7)}`
+  const fixture = { username, ids: new Set<number>() }
+  userImportFixtures.set(page, fixture)
+  page.on("response", async (response) => {
+    if (!response.url().includes("/admin/user-import-process") || !response.ok()) return
+    const data = await response.json().catch(() => null)
+    for (const row of data?.job?.results || []) {
+      if (row.username === username && Number.isInteger(row.userId) && row.userId > 0) fixture.ids.add(row.userId)
+    }
+  })
+  const format = kind === "xml" ? "xml" : "csv"
+  await page.locator(`input[name="file_type"][value="${format}"]`).check()
+  await page.locator('input[name="sendMail"][value="0"]').check()
+  await page.locator('input[name="check_unique_email"]').check()
+  let content = `LastName,FirstName,Email,UserName,Status,Active\nImport,QA,${username}@example.org,${username},user,1\n`
+  if (kind === "duplicate") content += `Import,QA,${username}@example.org,${username},user,1\n`
+  if (kind === "resume") {
+    await page.locator('input[name="resume_import"]').check()
+    content = `LastName,FirstName,Email,UserName,Status,Active\n${"Invalid,,invalid,invalid,user,1\n".repeat(50)}${content.split("\n")[1]}\n`
+  }
+  if (kind === "xml") {
+    content = `<Contacts><Contact><LastName>Import</LastName><FirstName>QA</FirstName><Email>${username}@example.org</Email><UserName>${username}</UserName><Status>user</Status></Contact></Contacts>`
+  }
+  await page
+    .locator('input[name="import_file"]')
+    .setInputFiles({
+      name: `${username}.${format}`,
+      mimeType: format === "xml" ? "text/xml" : "text/csv",
+      buffer: Buffer.from(content),
+    })
+})
+
+When("I submit the user import fixture", async ({ page }) => {
+  await page.locator('[name="import_users"]').click()
+})
+
+Then("the user import has completed with {int} created account", async ({ page }, count: number) => {
+  await expect(page.getByTestId("user-import-complete")).toBeVisible({ timeout: 60000 })
+  const response = await page.request.get("/admin/user-import-data")
+  expect(response.ok()).toBeTruthy()
+  const data = await response.json()
+  expect(data.job.created).toBe(count)
+  expect(data.job.complete).toBe(true)
+  const panel = page.getByTestId("user-import-results")
+  await expect(panel).toBeVisible()
+  const hasIssues = data.job.results.some((row: { status: string }) => row.status !== "success")
+  await expect(panel).toHaveAttribute("data-state", hasIssues ? "issues" : "completed")
+  await expect(page.getByTestId("user-import-progress")).toHaveText(`${data.job.total} / ${data.job.total}`)
+  await expect(page.locator('[name="import_results_close"]')).toBeEnabled()
+  if (!hasIssues) {
+    await page.getByTestId("user-import-details").click()
+  }
+  await expect(panel.locator("table")).toBeVisible()
+  const fixture = userImportFixtures.get(page)
+  for (const row of data.job.results) {
+    if (fixture && row.username === fixture.username && Number.isInteger(row.userId) && row.userId > 0)
+      fixture.ids.add(row.userId)
+  }
+})
+
+Then("the user import shows a rejected record", async ({ page }) => {
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  expect(data.job.results.some((row: { status: string }) => row.status === "error")).toBeTruthy()
+  await expect(page.getByTestId("user-import-errors")).toHaveText("1")
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "issues")
+})
+
+When("I pause the user import after the first batch", async ({ page }) => {
+  await expect(page.getByTestId("user-import-progress")).toHaveText("50 / 51", { timeout: 60000 })
+  await expect(page.locator('[name="import_results_close"]')).toBeDisabled()
+  await page.keyboard.press("Escape")
+  await expect(page.getByTestId("user-import-results")).toBeVisible()
+  await page.locator('[name="import_pause"]').click()
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "paused")
+})
+
+When("I reload and continue the user import", async ({ page }) => {
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  const origin = new URL(page.url()).origin
+  const pendingDismissal = await page.request.post("/admin/user-import-dismiss", {
+    form: { jobId: data.job.id },
+    headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+  })
+  expect(pendingDismissal.status()).toBe(409)
+  await page.locator('[name="import_results_close"]').click()
+  await expect(page.getByTestId("user-import-results")).not.toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId("user-import-results")).not.toBeVisible()
+  await page.locator('[name="import_results"]').click()
+  await expect(page.getByTestId("user-import-progress")).toHaveText("50 / 51")
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "paused")
+  await page.locator('[name="import_continue"]').click()
+})
+
+When("I cancel the pending user import", async ({ page }) => {
+  await page.locator('[name="import_cancel"]').click()
+
+  const dialog = page.locator(".p-confirmdialog, [role='alertdialog']")
+  const accept = dialog.getByRole("button", { name: /^(Yes|Oui)$/i })
+
+  await expect(accept).toBeVisible({ timeout: 10000 })
+  await accept.click()
+})
+
+Then("no user import remains pending", async ({ page }) => {
+  await expect(page.locator('[name="import_continue"]')).toHaveCount(0)
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "cancelled")
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  expect(data.job.cancelled).toBe(true)
+  expect(data.job.created).toBe(0)
+})
+
+Then("the user import results are cleared when closed", async ({ page }) => {
+  const panel = page.getByTestId("user-import-results")
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  expect(data.job.complete).toBe(true)
+  const origin = new URL(page.url()).origin
+  const stale = await page.request.post("/admin/user-import-dismiss", {
+    form: { jobId: "stale-job" },
+    headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+  })
+  expect(stale.status()).toBe(409)
+  await page.locator('[name="import_results_close"]').click()
+  await expect(panel).not.toBeVisible()
+  await expect(page.locator('[name="import_results"]')).toHaveCount(0)
+  await expect(page.locator('input[name="import_file"]')).toBeEnabled()
+  const response = await page.request.get("/admin/user-import-data")
+  expect(response.ok()).toBeTruthy()
+  expect((await response.json()).job).toBeNull()
+  await page.reload()
+  await expect(page.locator('input[name="import_file"]')).toBeEnabled()
+  await expect(page.locator('[name="import_results"]')).toHaveCount(0)
+  await expect(panel).not.toBeVisible()
+})
+
+Then("the administrative user import API denies access", async ({ page }) => {
+  const response = await page.request.get("/admin/user-import-data", { maxRedirects: 0 })
+  expect([302, 303, 401, 403]).toContain(response.status())
+  const origin = new URL(page.url()).origin
+  const dismissal = await page.request.post("/admin/user-import-dismiss", {
+    form: { jobId: "unauthorized-job" },
+    headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+    maxRedirects: 0,
+  })
+  expect([302, 303, 401, 403]).toContain(dismissal.status())
+})
+
+After({ tags: "@admin-user-import" }, async ({ page }) => {
+  const fixture = userImportFixtures.get(page)
+  if (!fixture) return
+  // Only remove accounts whose unique test login and ID were returned by this import.
+  const origin = new URL(page.url()).origin
+  const response = await page.request.get("/admin/user-import-data")
+  if (response.ok()) {
+    const data = await response.json()
+    for (const row of data.job?.results || []) {
+      if (row.username === fixture.username && Number.isInteger(row.userId) && row.userId > 0)
+        fixture.ids.add(row.userId)
+    }
+    if (data.job && data.job.filename.startsWith(`${fixture.username}.`) && !data.job.complete) {
+      const cancel = await page.request.post("/admin/user-import-cancel", {
+        form: { jobId: data.job.id, cursor: String(data.job.cursor) },
+        headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+      })
+      expect(cancel.ok()).toBeTruthy()
+    }
+  }
+  for (const id of fixture.ids) {
+    const removal = await page.request.post("/admin/user-list-action", {
+      form: { action: "destroy", user_id: String(id) },
+      headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+    })
+    expect(removal.ok()).toBeTruthy()
+    expect((await removal.json()).success).toBe(true)
   }
 })

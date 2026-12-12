@@ -290,17 +290,17 @@ class IndexBlocksController extends BaseController
             ];
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import-update',
-                'url' => '/main/admin/user_update_import.php',
+                'route' => ['name' => 'AdminUserUpdateImport'],
                 'label' => $this->translator->trans('Edit users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import-anonymize',
-                'url' => '/main/admin/user_anonymize_import.php',
+                'route' => ['name' => 'AdminUserAnonymizeImport'],
                 'label' => $this->translator->trans('Anonymise users list'),
             ];
 
@@ -333,7 +333,7 @@ class IndexBlocksController extends BaseController
         } else {
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [
@@ -369,7 +369,7 @@ class IndexBlocksController extends BaseController
             if ('true' === $this->settingsManager->getSetting('session.allow_session_admin_extra_access')) {
                 $items[] = [
                     'class' => 'item-user-import-update',
-                    'url' => '/main/admin/user_update_import.php',
+                    'route' => ['name' => 'AdminUserUpdateImport'],
                     'label' => $this->translator->trans('Edit users list'),
                 ];
             }

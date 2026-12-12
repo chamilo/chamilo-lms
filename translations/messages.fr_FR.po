@@ -24305,7 +24305,7 @@ msgid "Internal inconsistency found : %d users found from %d submitted usernames
 msgstr "Incohérence interne trouvée : %d utilisateurs trouvés à partir de %d noms d'utilisateur soumis. Veuillez recommencer."
 
 msgid "Anonymise users list"
-msgstr "Anonymiser utilisateurs par CSV"
+msgstr "Anonymiser une liste d’utilisateurs"
 
 msgid "Username list"
 msgstr "Liste de nom d'utilisateur"
@@ -45480,3 +45480,177 @@ msgstr "J’accepte la publication des métadonnées de la compétence et l’é
 
 msgid "Issuance requested. Refresh this page when processing is complete."
 msgstr "Émission demandée. Actualisez cette page une fois le traitement terminé."
+
+msgid "A CSV record contains more values than its header."
+msgstr "Une ligne CSV contient plus de valeurs que son en-tête."
+
+msgid "Access denied."
+msgstr "Accès refusé."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "Le CSV doit contenir un en-tête séparé par des virgules incluant LastName."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "Annuler l’importation en cours ? Les utilisateurs déjà créés ne seront pas supprimés."
+
+msgid "Conflicting expiry date columns."
+msgstr "Colonnes de date d’expiration contradictoires."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "Champ XML dupliqué ou avec espace de noms."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "Champ d’importation vide, invalide ou dupliqué."
+
+msgid "Fields in bold are mandatory."
+msgstr "Les champs en gras sont obligatoires."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "Terminez ou annulez l’importation précédente avant d’en commencer une nouvelle."
+
+msgid "Import cancelled"
+msgstr "Importation annulée"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Les fichiers doivent être au format CSV (séparateur virgule) ou XML, de 5 Mio et 5 000 utilisateurs au maximum."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "Fichier XML invalide. Les DTD ne sont pas autorisées."
+
+msgid "Invalid account status"
+msgstr "État du compte invalide"
+
+msgid "Invalid expiration date"
+msgstr "Date d’expiration invalide"
+
+msgid "Invalid import header."
+msgstr "En-tête d’importation invalide."
+
+msgid "Invalid import state."
+msgstr "État d’importation invalide."
+
+msgid "Invalid redirection URL"
+msgstr "URL de redirection invalide"
+
+msgid "Invalid username"
+msgstr "Identifiant invalide"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Please select a file"
+msgstr "Veuillez sélectionner un fichier"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "Le compte n’a pas pu être créé. Vérifiez les limites d’utilisateurs et les notifications de la plateforme."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "L’importation de cet utilisateur n’a pas pu être terminée. Vérifiez la liste des utilisateurs avant de réessayer."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "Les données d’importation sont trop volumineuses. Divisez le fichier en lots plus petits."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "Le fichier contient des données UTF-8 invalides ou binaires."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "Le fichier contient plus de 5 000 utilisateurs. Divisez-le en lots plus petits."
+
+msgid "The import file contains no users."
+msgstr "Le fichier ne contient aucun utilisateur."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "Le fichier est vide ou dépasse 5 Mio."
+
+msgid "The import session has changed. Reload the page."
+msgstr "La session d’importation a changé. Rechargez la page."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "La session d’importation a expiré. Veuillez sélectionner à nouveau le fichier."
+
+msgid "XML fields must contain plain text."
+msgstr "Les champs XML doivent contenir du texte brut."
+
+msgid "XML requires Contact elements."
+msgstr "Le XML doit contenir des éléments Contact."
+
+msgid "XML requires a Contacts root element."
+msgstr "Le XML doit contenir un élément racine Contacts."
+
+msgid "Users updated"
+msgstr "Utilisateurs mis à jour"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "Annuler l’importation en attente ? Les modifications déjà enregistrées ne seront pas annulées."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "Vider les champs facultatifs lorsque les cellules sont vides"
+
+msgid "Generated passwords are sent by email."
+msgstr "Les mots de passe générés sont envoyés par e-mail."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "Incluez uniquement les champs à mettre à jour. Les cellules vides sont ignorées sauf si l’effacement des champs facultatifs est activé. Utilisez 0000-00-00 pour supprimer une date d’expiration."
+
+msgid "Require a password change at next login"
+msgstr "Exiger un changement de mot de passe à la prochaine connexion"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Les fichiers de mise à jour doivent être au format CSV (virgule ou point-virgule) ou XML, avec une limite de 5 Mio et 5 000 utilisateurs."
+
+msgid "Required field: UserName"
+msgstr "Champ obligatoire : UserName"
+
+msgid "User not found or access denied."
+msgstr "Utilisateur introuvable ou accès refusé."
+
+msgid "The user has changed since the import started."
+msgstr "L’utilisateur a changé depuis le début de l’importation."
+
+msgid "No changes requested."
+msgstr "Aucune modification demandée."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "L’anonymisation ne remplace que certaines données personnelles. Elle ne révoque pas les identifiants ni ne supprime les contenus pédagogiques."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "Cette opération est irréversible. Seuls les utilisateurs vérifiés seront anonymisés."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Veuillez confirmer cette opération irréversible."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Veuillez sélectionner un fichier texte brut (.txt)."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Liste de noms d’utilisateur non valide. Utilisez un fichier texte UTF-8 avec un nom d’utilisateur par ligne."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "Le fichier d’importation contient trop de lignes. Divisez le fichier en lots plus petits."
+
+msgid "Protected account."
+msgstr "Compte protégé."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "L’anonymisation a échoué ou n’a pas pu être entièrement vérifiée. Vérifiez le compte avant de continuer."
+
+msgid "Anonymization completed"
+msgstr "Anonymisation terminée"
+
+msgid "Users anonymized"
+msgstr "Utilisateurs anonymisés"
+
+msgid "Eligible"
+msgstr "Éligibles"
+
+msgid "Excluded"
+msgstr "Exclus"
+
+msgid "Sessions eligible for renaming"
+msgstr "Sessions pouvant être renommées"
+
+msgid "Sessions renamed"
+msgstr "Sessions renommées"
+
+msgid "Sessions skipped"
+msgstr "Sessions ignorées"

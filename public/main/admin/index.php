@@ -91,8 +91,9 @@ if (api_is_platform_admin()) {
         ['url' => '/admin/user-list', 'label' => get_lang('User list')],
         ['url' => 'user_add.php', 'label' => get_lang('Add a user')],
         ['url' => '/admin/user-export', 'label' => get_lang('Export users list')],
-        ['url' => 'user_import.php', 'label' => get_lang('Import users list')],
-        ['url' => 'user_update_import.php', 'label' => get_lang('Edit users list')],
+        ['url' => '/admin/user-import', 'label' => get_lang('Import users list')],
+        ['url' => '/admin/user-update-import', 'label' => get_lang('Edit users list')],
+        ['url' => '/admin/user-anonymize-import', 'label' => get_lang('Anonymise users list')],
     ];
 
     if (isset($extAuthSource) && isset($extAuthSource['extldap']) && count($extAuthSource['extldap']) > 0) {
@@ -110,7 +111,7 @@ if (api_is_platform_admin()) {
     $items = [
         ['url' => '/admin/user-list', 'label' => get_lang('User list')],
         ['url' => 'user_add.php', 'label' => get_lang('Add a user')],
-        ['url' => 'user_import.php', 'label' => get_lang('Import users list')],
+        ['url' => '/admin/user-import', 'label' => get_lang('Import users list')],
         ['url' => 'usergroups.php', 'label' => get_lang('Classes')],
     ];
 

@@ -1,7 +1,7 @@
-# NOT a straight port — the Group tool itself is still the legacy PHP page
-# (public/main/group/*.php, restyled with Tailwind but functionally
-# unchanged), confirmed live by following the course's "Groups" tool link
-# (unlike Document/Work/LP/Announcement, which have all moved to Vue SPAs).
+# The Group tool is the Vue SPA (/resources/course-users/:node/groups,
+# assets/vue/views/courseGroup/). The legacy public/main/group/*.php pages
+# only redirect there, except group_space.php, which the Vue group area
+# does not replace yet.
 # Every field/button/message below was verified against a real running
 # instance, not assumed from the old Behat file — several real drifts and
 # two real, separately-fixed PRODUCTION BUGS were found along the way:
@@ -225,68 +225,58 @@ Feature: Group tool
     Given I make sure "fapple" is subscribed to the course with id 3 with status 5
     Given I make sure "acostea" is subscribed to the course with id 3 with status 5
 
-  Scenario: Create a group directory
-    # group.php auto-creates a "Default groups" category as a side effect of
-    # loading the page, but ONLY the very first time it's visited for a course
-    # with zero categories (GroupManager::create_category() inside `if
-    # (empty($categories))`, public/main/group/group.php). Jumping straight to
-    # group_category.php's add-category URL (as this scenario used to) skips
-    # that landing page entirely, so "Default groups" never gets created and
-    # "Delete default category" (right after this one) has nothing to find.
-    # Visiting group.php first, before creating "Group category 1", triggers
-    # it — confirmed live: both categories coexist afterward.
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+  Scenario: Create a group category
+    # The Vue group list creates a "Default groups" category the first time a course with no
+    # category opens it (CourseGroupManager::getListData()).
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I am on "/main/group/group_category.php?cid=3&sid=0&action=add_category"
+    Then I should see "Default groups"
+    When I follow "Add category"
     And I wait for the page to be loaded when ready
-    When I fill in the following:
+    And I fill in the following:
       | title | Group category 1 |
     And I press "Add"
     And I wait for the page to be loaded when ready
     Then I should see "Group category 1"
-    Then I should not see an error
+    And I should not see an error
 
   Scenario: Delete default category
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     Then I should see "Default groups"
     And I should see "Group category 1"
-    Then I click the "i.mdi-delete" icon in the group category header for "Default groups"
+    When I click the "button[aria-label='Delete']" icon in the group category header for "Default groups"
+    And I press "Yes"
     And I wait for the page to be loaded when ready
     Then I should not see "Default groups"
 
   Scenario: Create 5 groups
-    Given I am on "/main/group/group_creation.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    Then I fill in the following:
-      | number_of_groups | 5 |
-    And I press "Configure manual groups"
+    When I click the "[aria-label='Create new group(s)']" icon in the group category header for "Group category 1"
     And I wait for the page to be loaded when ready
-    Then I should see "New groups creation"
-    Then I fill in the following:
+    Then I should see "Create manual groups"
+    When I fill in the following:
+      | number-of-groups | 5 |
+    And I fill in the following:
       | group_0_name   | Group 0001 |
       | group_1_name   | Group 0002 |
       | group_2_name   | Group 0003 |
       | group_3_name   | Group 0004 |
       | group_4_name   | Group 0005 |
-      | places_0       | 1          |
-      | places_1       | 1          |
-      | places_2       | 1          |
-      | places_3       | 1          |
-      | places_4       | 2          |
-    And I select "Group category 1" from "category_0"
-    And I select "Group category 1" from "category_1"
-    And I select "Group category 1" from "category_2"
-    And I select "Group category 1" from "category_3"
-    And I select "Group category 1" from "category_4"
+      | manual-group-0-places | 1          |
+      | manual-group-1-places | 1          |
+      | manual-group-2-places | 1          |
+      | manual-group-3-places | 1          |
+      | manual-group-4-places | 2          |
     And I press "Create group(s)"
     And I wait for the page to be loaded when ready
     Then I should see "Group 0001"
     And I should see "Group 0005"
-    Then I should not see an error
+    And I should not see an error
 
   Scenario: Create document folder in group
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
@@ -300,7 +290,7 @@ Feature: Group tool
     Then I should see "My folder in group"
 
   Scenario: Create document inside folder in group
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
@@ -322,7 +312,7 @@ Feature: Group tool
     Then I should see "html test"
 
   Scenario: Upload a document inside folder in group
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
@@ -362,7 +352,7 @@ Feature: Group tool
   # NON-skipped scenarios were failing in CI before that change and pass after
   # it. Re-enabled to be judged on real results instead of staying dark.
   Scenario: Delete 2 uploaded files
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
@@ -381,7 +371,7 @@ Feature: Group tool
     Then I should not see "favicon.ico"
 
   Scenario: Delete directory
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
@@ -393,162 +383,147 @@ Feature: Group tool
     Then I should not see "My folder in group"
 
   Scenario: Add fapple to the Group 0001
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Group members']" icon in the row for "Group 0001"
+    When I click the "[aria-label='Members']" icon in the row for "Group 0001"
     And I wait for the page to be loaded when ready
     Then I should see "Group members"
-    Then I select "Fiona Apple Maggart (fapple)" from "group_members"
-    And I press "group_members_rightSelected"
-    Then I press "Save settings"
-    And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
+    And I press "Save settings"
+    Then the URL should not contain "/members"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
     Then I should see "Fiona"
 
   Scenario: Add fapple to the Group 0003 not allowed because group category allows 1 user per group
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Group members']" icon in the row for "Group 0003"
+    When I click the "[aria-label='Members']" icon in the row for "Group 0003"
     And I wait for the page to be loaded when ready
     Then I should see "Group members"
-    Then I select "Fiona Apple Maggart (fapple)" from "group_members"
-    And I press "group_members_rightSelected"
-    Then I press "Save settings"
-    And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
+    And I press "Save settings"
+    # The API refuses the save (400): the form stays open and shows the error.
+    Then I should see "Request failed with status code 400"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0003"
     And I wait for the page to be loaded when ready
     Then I should not see "Fiona"
 
-  # Group category overwrites all other groups settings.
   Scenario: Change Group category to allow multiple inscription of the user
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "i.mdi-pencil" icon in the group category header for "Group category 1"
+    When I click the "[aria-label='Edit']" icon in the group category header for "Group category 1"
     And I wait for the page to be loaded when ready
-    Then I should see "Edit group category: Group category 1"
-    And I select "10" from "groups_per_user"
-    Then I press "Edit"
+    # The form fetches the category on mount: a value chosen before that is overwritten.
+    Then the field "title" should contain "Group category 1"
+    And I select the dropdown option "10" in "group-category-groups-per-user"
+    And I press "Edit"
+    # The form goes back to the list only after the save: leaving the page earlier cancels the save.
+    Then the URL should not contain "/groups/categories/"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I click the "[aria-label='Edit']" icon in the group category header for "Group category 1"
     And I wait for the page to be loaded when ready
-    And I click the "i.mdi-pencil" icon in the group category header for "Group category 1"
-    And I wait for the page to be loaded when ready
-    Then the field "groups_per_user" should have value "10"
+    Then the dropdown "group-category-groups-per-user" should show "10"
 
   Scenario: Add fapple to the Group 0003
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Group members']" icon in the row for "Group 0003"
+    When I click the "[aria-label='Members']" icon in the row for "Group 0003"
     And I wait for the page to be loaded when ready
-    Then I select "Fiona Apple Maggart (fapple)" from "group_members"
-    And I press "group_members_rightSelected"
-    Then I press "Save settings"
-    And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
+    And I press "Save settings"
+    Then the URL should not contain "/members"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0003"
     And I wait for the page to be loaded when ready
     Then I should see "Fiona"
 
   Scenario: Add acostea to the Group 0002
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Group members']" icon in the row for "Group 0002"
+    When I click the "[aria-label='Members']" icon in the row for "Group 0002"
     And I wait for the page to be loaded when ready
-    Then I select "Andrea Costea (acostea)" from "group_members"
-    And I press "group_members_rightSelected"
-    Then I press "Save settings"
-    And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I press the multiselect option "Andrea Costea (acostea)" in "group-members"
+    And I press "Save settings"
+    Then the URL should not contain "/members"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0002"
     And I wait for the page to be loaded when ready
     Then I should see "Andrea"
 
   Scenario: Add fapple and acostea to Group 0005
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Group members']" icon in the row for "Group 0005"
+    When I click the "[aria-label='Members']" icon in the row for "Group 0005"
     And I wait for the page to be loaded when ready
-    Then I additionally select "Fiona Apple Maggart (fapple)" from "group_members"
-    Then I additionally select "Andrea Costea (acostea)" from "group_members"
-    And I press "group_members_rightSelected"
-    Then I press "Save settings"
-    And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I press the multiselect option "Fiona Apple Maggart (fapple)" in "group-members"
+    And I press the multiselect option "Andrea Costea (acostea)" in "group-members"
+    And I press "Save settings"
+    Then the URL should not contain "/members"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0005"
     And I wait for the page to be loaded when ready
     Then I should see "Fiona"
-    Then I should see "Andrea"
+    And I should see "Andrea"
 
   Scenario: Change Group 0003 settings to make announcements private
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Edit']" icon in the row for "Group 0003"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0003"
     And I wait for the page to be loaded when ready
-    Then I check the "announcements_state" radio button with "2" value
-    Then I press "Save settings"
+    And I wait up to 30 seconds for the element "#course-group-title" to appear
+    Then the field "course-group-title" should contain "Group 0003"
+    And I select the dropdown option "Private" in "group-announcementsState"
+    And I press "Save settings"
+    Then the URL should not contain "/edit"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0003"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Edit']" icon in the row for "Group 0003"
-    And I wait for the page to be loaded when ready
-    Then the "announcements_state" radio button with "2" value should be checked
+    Then the dropdown "group-announcementsState" should show "Private"
 
   Scenario: Change Group 0004 settings to make it private
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Edit']" icon in the row for "Group 0004"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0004"
     And I wait for the page to be loaded when ready
-    Then I check the "announcements_state" radio button with "2" value
-    Then I press "Save settings"
+    And I wait up to 30 seconds for the element "#course-group-title" to appear
+    Then the field "course-group-title" should contain "Group 0004"
+    And I select the dropdown option "Private" in "group-announcementsState"
+    And I press "Save settings"
+    Then the URL should not contain "/edit"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0004"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Edit']" icon in the row for "Group 0004"
-    And I wait for the page to be loaded when ready
-    Then the "announcements_state" radio button with "2" value should be checked
+    Then the dropdown "group-announcementsState" should show "Private"
 
   Scenario: Change Group 0005 settings to make announcements private between users
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Edit']" icon in the row for "Group 0005"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0005"
     And I wait for the page to be loaded when ready
-    Then I check the "announcements_state" radio button with "3" value
-    Then I press "Save settings"
+    And I wait up to 30 seconds for the element "#course-group-title" to appear
+    Then the field "course-group-title" should contain "Group 0005"
+    And I select the dropdown option "Private between users" in "group-announcementsState"
+    And I press "Save settings"
+    Then the URL should not contain "/edit"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    When I click the "[aria-label='Edit']" icon in the row for "Group 0005"
     And I wait for the page to be loaded when ready
-    And I click the "a[title='Edit']" icon in the row for "Group 0005"
-    And I wait for the page to be loaded when ready
-    Then the "announcements_state" radio button with "3" value should be checked
+    Then the dropdown "group-announcementsState" should show "Private between users"
 
-  # @skip 2026-08-05: failed once in real CI (concurrent-worker-load class of
-  # flake tracked across several files this session — see courseCatalogue.
-  # feature's own @skip note for the same pattern). Also saves a URL the
-  # (now @skip'd) "Check fapple's/acostea's access to group announcements"
-  # scenarios depend on. Not yet reproduced/root-caused in isolation. Revisit
-  # together with the other @skip'd scenarios.
-  # RE-ENABLED 2026-08-22. The @skip note kept below is preserved as history,
-  # but its premise no longer holds: every one of those deferrals attributed the
-  # failure to "concurrent-worker-load" / "real-CI-only" flakiness whose
-  # suspected source was specialCase1PlatformSettings.feature mutating ~100
-  # global platform settings (notably cookie_warning, a fixed bottom-of-viewport
-  # overlay that intercepts pointer events) and its @long-scenario tests
-  # starving the shared worker pool. SpecialCase1 has since been moved OUT of the
-  # parallel batch into its own sequential CI step (@specialcase1 tag, see
-  # package.json + playwright.yml), which removes that interference at the
-  # source. Direct evidence it was real: toolAssessments.feature's five
-  # NON-skipped scenarios were failing in CI before that change and pass after
-  # it. Re-enabled to be judged on real results instead of staying dark.
   Scenario: Create an announcement for everybody inside Group 0001
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
@@ -588,7 +563,7 @@ Feature: Group tool
   # NON-skipped scenarios were failing in CI before that change and pass after
   # it. Re-enabled to be judged on real results instead of staying dark.
   Scenario: Create an announcement for fapple inside Group 0001
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0001"
     And I wait for the page to be loaded when ready
@@ -631,7 +606,7 @@ Feature: Group tool
   # NON-skipped scenarios were failing in CI before that change and pass after
   # it. Re-enabled to be judged on real results instead of staying dark.
   Scenario: Create an announcement for everybody inside Group 0003 (private)
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0003"
     And I wait for the page to be loaded when ready
@@ -676,7 +651,7 @@ Feature: Group tool
   # NON-skipped scenarios were failing in CI before that change and pass after
   # it. Re-enabled to be judged on real results instead of staying dark.
   Scenario: Create an announcement for fapple inside Group 0003
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page to be loaded when ready
     And I follow "Group 0003"
     And I wait for the page to be loaded when ready
@@ -743,7 +718,7 @@ Feature: Group tool
   Scenario: Create an announcement as acostea and send only to fapple
     Given I am not logged
     Then I am logged as "acostea"
-    Given I am on "/main/group/group.php?cid=3&sid=0"
+    Given I am on the groups tool of course "TEMP"
     And I wait for the page content to settle
     And I follow "Group 0005"
     And I wait for the page content to settle
@@ -907,3 +882,32 @@ Feature: Group tool
     Then I visit URL saved with name "announcement_only_for_fapple_private"
     And I wait for the page content to settle
     And I should see "Announcement description only for fapple Group 0005"
+
+  # Leaves TEMP as the first visit to the group tool does: no groups and one "Default groups"
+  # category. The last category cannot be deleted, so the default one is added again first.
+  Scenario: Delete the groups and restore the default category
+    Given I am on the groups tool of course "TEMP"
+    And I wait for the page to be loaded when ready
+    When I click the "input[aria-label='Select group']" icon in the row for "Group 0001"
+    And I click the "input[aria-label='Select group']" icon in the row for "Group 0002"
+    And I click the "input[aria-label='Select group']" icon in the row for "Group 0003"
+    And I click the "input[aria-label='Select group']" icon in the row for "Group 0004"
+    And I click the "input[aria-label='Select group']" icon in the row for "Group 0005"
+    And I press "Delete selected groups"
+    And I press "Yes"
+    And I wait for the page to be loaded when ready
+    Then I should not see "Group 0001"
+    And I should not see "Group 0005"
+    When I follow "Add category"
+    And I wait for the page to be loaded when ready
+    And I fill in the following:
+      | title | Default groups |
+    And I press "Add"
+    And I wait for the page to be loaded when ready
+    Given I am on the groups tool of course "TEMP"
+    And I wait for the page to be loaded when ready
+    When I click the "button[aria-label='Delete']" icon in the group category header for "Group category 1"
+    And I press "Yes"
+    And I wait for the page to be loaded when ready
+    Then I should not see "Group category 1"
+    And I should see "Default groups"

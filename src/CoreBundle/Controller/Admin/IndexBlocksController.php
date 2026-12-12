@@ -290,7 +290,7 @@ class IndexBlocksController extends BaseController
             ];
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [
@@ -333,7 +333,7 @@ class IndexBlocksController extends BaseController
         } else {
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [

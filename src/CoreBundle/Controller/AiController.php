@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
+use Chamilo\CoreBundle\Helpers\AiOpenAnswerScoreParser;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\MessageTagRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -64,7 +65,6 @@ use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 use const FILTER_FLAG_NO_PRIV_RANGE;
 use const FILTER_FLAG_NO_RES_RANGE;
-use const FILTER_SANITIZE_NUMBER_INT;
 use const FILTER_VALIDATE_IP;
 use const FILTER_VALIDATE_URL;
 use const PATHINFO_EXTENSION;
@@ -1939,7 +1939,11 @@ class AiController extends AbstractController
             $feedback = $raw;
         }
 
-        $score = (int) filter_var($scoreLine, FILTER_SANITIZE_NUMBER_INT);
+        $score = AiOpenAnswerScoreParser::parse(
+            $scoreLine,
+            (float) $maxScore,
+            'true' === api_get_setting('exercise.quiz_open_question_decimal_score')
+        );
 
         // Vue records disclosure when the teacher saves an applied suggestion.
         // Keep the existing behavior for legacy callers that do not defer disclosure.

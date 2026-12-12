@@ -5264,5 +5264,18 @@
     "XML fields must contain plain text.": "XML fields must contain plain text.",
     "XML requires Contact elements.": "XML requires Contact elements.",
     "XML requires a Contacts root element.": "XML requires a Contacts root element.",
-    "You must import a file corresponding to the selected format": "You must import a file corresponding to the selected format"
+    "You must import a file corresponding to the selected format": "You must import a file corresponding to the selected format",
+    "Automatically generate a new password": "Automatically generate a new password",
+    "Edit users list": "Edit users list",
+    "Users updated": "Users updated",
+    "Cancel the pending import? Changes already saved will not be reverted.": "Cancel the pending import? Changes already saved will not be reverted.",
+    "Clear optional fields when cells are empty": "Clear optional fields when cells are empty",
+    "Generated passwords are sent by email.": "Generated passwords are sent by email.",
+    "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date.": "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date.",
+    "Require a password change at next login": "Require a password change at next login",
+    "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users.": "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users.",
+    "Required field: UserName": "Required field: UserName",
+    "User not found or access denied.": "User not found or access denied.",
+    "The user has changed since the import started.": "The user has changed since the import started.",
+    "No changes requested.": "No changes requested."
 }

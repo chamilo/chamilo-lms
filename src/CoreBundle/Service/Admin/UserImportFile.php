@@ -25,19 +25,27 @@ final class UserImportFile
     /**
      * @return list<array<string, string>>
      */
-    public static function read(string $path, string $format): array
+    public static function read(string $path, string $format, bool $update = false): array
     {
         $size = filesize($path);
         if (false === $size || 0 === $size || $size > self::MAX_BYTES) {
             throw new InvalidArgumentException('The import file is empty or exceeds 5 MiB.');
         }
         $rows = match ($format) {
-            'csv' => self::csv($path),
+            'csv' => self::csv($path, $update),
             'xml' => self::xml($path),
             default => throw new InvalidArgumentException('Invalid format'),
         };
         if ([] === $rows) {
             throw new InvalidArgumentException('The import file contains no users.');
+        }
+
+        if ($update) {
+            foreach ($rows as $row) {
+                if (!isset($row['UserName']) || '' === trim($row['UserName'])) {
+                    throw new InvalidArgumentException('Required field: UserName');
+                }
+            }
         }
 
         return $rows;
@@ -46,7 +54,7 @@ final class UserImportFile
     /**
      * @return list<array<string, string>>
      */
-    private static function csv(string $path): array
+    private static function csv(string $path, bool $update): array
     {
         $stream = fopen($path, 'rb');
         if (false === $stream) {
@@ -58,25 +66,36 @@ final class UserImportFile
             if ("\xEF\xBB\xBF" !== fread($stream, 3)) {
                 rewind($stream);
             }
-            $headers = fgetcsv($stream, 0, ',', '"', '');
+            $start = ftell($stream);
+            $separator = ',';
+            $headers = fgetcsv($stream, 0, $separator, '"', '');
+            if ($update && false !== $headers && !\in_array('UserName', array_map(static fn (?string $value): string => trim((string) $value), $headers), true)) {
+                fseek($stream, (int) $start);
+                $separator = ';';
+                $headers = fgetcsv($stream, 0, $separator, '"', '');
+            }
             if (false === $headers) {
                 throw new InvalidArgumentException('Invalid format');
             }
             $headers = array_map(static fn (?string $value): string => trim((string) $value), $headers);
             self::validateHeaders($headers);
-            if (!\in_array('LastName', $headers, true)) {
+            if ($update && !\in_array('UserName', $headers, true)) {
+                throw new InvalidArgumentException('Required field: UserName');
+            }
+            if (!$update && !\in_array('LastName', $headers, true)) {
                 throw new InvalidArgumentException('CSV requires a comma-separated header containing LastName.');
             }
             $rows = [];
-            while (false !== ($values = fgetcsv($stream, 0, ',', '"', ''))) {
+            while (false !== ($values = fgetcsv($stream, 0, $separator, '"', ''))) {
                 if ([null] === $values) {
                     continue;
                 }
                 if (\count($values) > \count($headers)) {
                     throw new InvalidArgumentException('A CSV record contains more values than its header.');
                 }
-                $values = array_map(static fn (?string $value): string => (string) $value, array_pad($values, \count($headers), ''));
-                $rows[] = self::validateRow(array_combine($headers, $values));
+                // In an update, missing trailing columns must not overwrite existing values.
+                $values = array_map(static fn (?string $value): string => (string) $value, $update ? $values : array_pad($values, \count($headers), ''));
+                $rows[] = self::validateRow(array_combine(\array_slice($headers, 0, \count($values)), $values));
                 self::checkCount($rows);
             }
 

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Session;
@@ -310,7 +311,7 @@ final readonly class UserImportService
     private function status(string $value): int
     {
         $value = strtolower(trim($value));
-        $statuses = [COURSEMANAGER => 'teacher', STUDENT => 'user', DRH => 'drh', SESSIONADMIN => 'session_admin', INVITEE => 'invited', STUDENT_BOSS => 'student_boss'];
+        $statuses = [CourseRelUser::TEACHER => 'teacher', STUDENT => 'user', DRH => 'drh', SESSIONADMIN => 'session_admin', INVITEE => 'invited', STUDENT_BOSS => 'student_boss'];
         if ('' === $value) {
             return STUDENT;
         }
@@ -372,7 +373,7 @@ final readonly class UserImportService
      *
      * @return list<string>
      */
-    private function enroll(array $row, AccessUrl $url, User $actor, bool $admin, int $userId, int $status): array
+    public function enroll(array $row, AccessUrl $url, User $actor, bool $admin, int $userId, int $status): array
     {
         $warnings = [];
         foreach ($this->parts($row['Courses'] ?? '') as $code) {

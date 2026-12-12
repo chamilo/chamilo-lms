@@ -45084,3 +45084,36 @@ msgstr "XML requires Contact elements."
 
 msgid "XML requires a Contacts root element."
 msgstr "XML requires a Contacts root element."
+
+msgid "Users updated"
+msgstr "Users updated"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "Cancel the pending import? Changes already saved will not be reverted."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "Clear optional fields when cells are empty"
+
+msgid "Generated passwords are sent by email."
+msgstr "Generated passwords are sent by email."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+
+msgid "Require a password change at next login"
+msgstr "Require a password change at next login"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+
+msgid "Required field: UserName"
+msgstr "Required field: UserName"
+
+msgid "User not found or access denied."
+msgstr "User not found or access denied."
+
+msgid "The user has changed since the import started."
+msgstr "The user has changed since the import started."
+
+msgid "No changes requested."
+msgstr "No changes requested."

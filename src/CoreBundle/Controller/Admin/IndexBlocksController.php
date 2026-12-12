@@ -295,7 +295,7 @@ class IndexBlocksController extends BaseController
             ];
             $items[] = [
                 'class' => 'item-user-import-update',
-                'url' => '/main/admin/user_update_import.php',
+                'route' => ['name' => 'AdminUserUpdateImport'],
                 'label' => $this->translator->trans('Edit users list'),
             ];
             $items[] = [
@@ -369,7 +369,7 @@ class IndexBlocksController extends BaseController
             if ('true' === $this->settingsManager->getSetting('session.allow_session_admin_extra_access')) {
                 $items[] = [
                     'class' => 'item-user-import-update',
-                    'url' => '/main/admin/user_update_import.php',
+                    'route' => ['name' => 'AdminUserUpdateImport'],
                     'label' => $this->translator->trans('Edit users list'),
                 ];
             }

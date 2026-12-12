@@ -6292,10 +6292,12 @@ When("I reload and continue the user import", async ({ page }) => {
 
 When("I cancel the pending user import", async ({ page }) => {
   await page.locator('[name="import_cancel"]').click()
-  await page
-    .getByRole("button", { name: /^(Yes|Confirm|Accept|OK)$/i })
-    .last()
-    .click()
+
+  const dialog = page.locator(".p-confirmdialog, [role='alertdialog']")
+  const accept = dialog.getByRole("button", { name: /^(Yes|Oui)$/i })
+
+  await expect(accept).toBeVisible({ timeout: 10000 })
+  await accept.click()
 })
 
 Then("no user import remains pending", async ({ page }) => {

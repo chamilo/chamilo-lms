@@ -45654,3 +45654,12 @@ msgstr "Sessions renommées"
 
 msgid "Sessions skipped"
 msgstr "Sessions ignorées"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "La création du cours a peut-être abouti. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Course information"
+msgstr "Informations du cours"
+
+msgid "Invalid course template"
+msgstr "Modèle de cours non valide"

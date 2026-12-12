@@ -15,12 +15,12 @@ Feature: Test attempts inside a learning path
   Scenario: Create the learning path test course
     Given I am a platform administrator
     And I wait for the page to be loaded
-    And I am on "/main/admin/course_add.php"
+    And I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "LPQUIZHIST"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    When I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    When I submit the administrative course creation form
     And wait very long for the page to be loaded
     # Saving lands on the paginated course list, where the new course is not always on the
     # first page.

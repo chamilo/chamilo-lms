@@ -17,7 +17,7 @@
 
     var $backdrop = $('<div>')
         .addClass('exercisefocused-backdrop text-danger')
-        .attr('data-alert', '{{ 'AlertBeforeLeaving'|get_plugin_lang('ExerciseFocusedPlugin') }}')
+        .attr('data-alert', '{{ 'AlertBeforeLeaving'|get_plugin_lang('ExerciseFocusedPlugin')|escape('js') }}')
         .hover(
             function () {$backdrop.removeClass('out').addClass('inmediate'); },
             function () { $backdrop.addClass('out').removeClass('inmediate'); }

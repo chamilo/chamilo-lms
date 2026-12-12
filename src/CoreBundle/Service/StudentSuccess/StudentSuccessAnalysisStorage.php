@@ -116,7 +116,7 @@ final readonly class StudentSuccessAnalysisStorage
         $field = $this->getOrCreateField(
             ExtraField::USER_FIELD_TYPE,
             self::USER_ANALYSIS_VARIABLE,
-            'Student Success AI Coach',
+            'Student Success AI Tutor',
         );
 
         $stored = $this->readStorage(
@@ -176,7 +176,7 @@ final readonly class StudentSuccessAnalysisStorage
             ->setItemType($itemType)
             ->setValueType(ExtraField::FIELD_TYPE_TEXTAREA)
             ->setVariable($variable)
-            ->setDescription('Internal structured storage for the Student Success AI Coach.')
+            ->setDescription('Internal structured storage for the Student Success AI Tutor.')
             ->setDisplayText($label)
             ->setHelperText(null)
             ->setDefaultValue('')

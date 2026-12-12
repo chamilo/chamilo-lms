@@ -39684,13 +39684,13 @@ msgstr "پلان خود را ارتقا دهید"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "به پلان حرفه‌ای تا از هوش مصنوعی برای تولید سوال‌های باکیفیت کمک بگیرید."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "مربی هوش مصنوعی موفقیت دانشجو"
 
 msgid "No AI text provider is configured."
 msgstr "هیچ ارائه‌دهنده متن هوش مصنوعی پیکربندی نشده است."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "دستورالعمل‌های اضافی برای مربی هوش مصنوعی"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

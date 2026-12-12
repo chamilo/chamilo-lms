@@ -39688,13 +39688,13 @@ msgstr "သင့်အစီအစဉ်ကို အဆင့်မြှင�
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "ပရိုအစီအစဉ်သို့ အဆင့်မြှင့်ပြီး AI က အရည်အသွေးမြင့် မေးခွန်းများ ထုတ်ပေးရန် အကူအညီရယူပါ။"
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "ကျောင်းသားအောင်မြင်မှု AI နည်းပြ"
 
 msgid "No AI text provider is configured."
 msgstr "AI စာသားပံ့ပိုးသူကို ပြင်ဆင်မထားပါ။"
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "AI နည်းပြအတွက် ထပ်ဆောင်းညွှန်ကြားချက်များ"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

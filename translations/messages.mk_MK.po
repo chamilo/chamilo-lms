@@ -39688,13 +39688,13 @@ msgstr "Надградете го вашиот план"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "на про план за да добиете помош од вештачка интелигенција за генерирање квалитетни прашања за вас."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "ВИ-тренер за успех на студентот"
 
 msgid "No AI text provider is configured."
 msgstr "Не е конфигуриран давател на ВИ-текст."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Дополнителни инструкции за ВИ-тренерот"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

@@ -39688,13 +39688,13 @@ msgstr "உங்கள் திட்டத்தை மேம்படுத�
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "தரமான கேள்விகளை உருவாக்க AI உதவி பெற ப்ரோ திட்டத்திற்கு."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "மாணவர் வெற்றி செயற்கை நுண்ணறிவு பயிற்சியாளர்"
 
 msgid "No AI text provider is configured."
 msgstr "செயற்கை நுண்ணறிவு உரை வழங்குநர் எதுவும் அமைக்கப்படவில்லை."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "செயற்கை நுண்ணறிவு பயிற்சியாளருக்கான கூடுதல் அறிவுறுத்தல்கள்"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

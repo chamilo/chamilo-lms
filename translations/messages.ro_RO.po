@@ -39704,13 +39704,13 @@ msgstr "Actualizați planul"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "la un plan pro pentru a primi ajutor de la un AI care generează întrebări de calitate pentru dvs."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Antrenor AI pentru succesul studentului"
 
 msgid "No AI text provider is configured."
 msgstr "Nu este configurat niciun furnizor de text AI."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Instrucțiuni suplimentare pentru antrenorul AI"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-4">
-    <SectionHeader :title="t('My learning coach')" />
+    <SectionHeader :title="t('My learning tutor')" />
     <p>{{ t("Request personal study advice based on a sample of your learning activity.") }}</p>
     <Message v-if="error" severity="warn" :closable="false">{{ t(error) }}</Message>
     <p v-if="loading" role="status" aria-live="polite">{{ t("Loading") }}</p>

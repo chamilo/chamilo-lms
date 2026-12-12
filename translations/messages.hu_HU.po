@@ -39688,13 +39688,13 @@ msgstr "Frissítse a csomagját"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "pro csomagra, hogy mesterséges intelligencia segítsen minőségi kérdéseket generálni."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Tanulói siker MI-edző"
 
 msgid "No AI text provider is configured."
 msgstr "Nincs konfigurálva MI-szövegszolgáltató."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "További utasítások az MI-edzőnek"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

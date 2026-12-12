@@ -5,7 +5,7 @@
   >
     <BaseButton
       v-if="!teacher"
-      :label="t('My learning coach')"
+      :label="t('My learning tutor')"
       icon="robot"
       type="primary"
       :route="{ name: 'StudentSuccessLearner', query: { cid: courseId, sid: sessionId, gid: 0 } }"

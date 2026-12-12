@@ -39688,13 +39688,13 @@ msgstr "Planını təkmilləşdir"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "sizin üçün keyfiyyətli suallar hazırlamaqda süni intellektin köməyindən yararlanmaq üçün peşəkar plana keçin."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Tələbə uğuru üçün süni intellekt məsləhətçisi"
 
 msgid "No AI text provider is configured."
 msgstr "Heç bir süni intellekt mətn provayderi konfiqurasiya edilməyib."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Süni intellekt məsləhətçisi üçün əlavə təlimatlar"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

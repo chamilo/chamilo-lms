@@ -464,7 +464,7 @@
                 />
                 <BaseButton
                   v-if="configuration.canUseStudentSuccessAiCoach && data.role === 'student'"
-                  :label="t('Student Success AI Coach')"
+                  :label="t('Student Success AI Tutor')"
                   icon="robot"
                   only-icon
                   size="small"

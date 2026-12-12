@@ -39703,13 +39703,13 @@ msgstr "Actualice o seu plan"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "a un plan pro para obter axuda dunha IA para xerar preguntas de calidade para vostede."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Adestrador de IA para o éxito do alumnado"
 
 msgid "No AI text provider is configured."
 msgstr "Non hai ningún provedor de texto de IA configurado."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Instrucións adicionais para o adestrador de IA"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

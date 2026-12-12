@@ -39695,13 +39695,13 @@ msgstr "Eguneratu zure plana"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "pro plan batera, AIren laguntza jasotzeko kalitatezko galderak sortzeko."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Ikaslearen arrakastarako AI entrenatzailea"
 
 msgid "No AI text provider is configured."
 msgstr "Ez dago AI testu-hornitzaile konfiguraturik."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "AI entrenatzailearentzako argibide gehigarriak"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

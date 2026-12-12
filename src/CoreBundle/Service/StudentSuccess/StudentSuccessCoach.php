@@ -600,7 +600,7 @@ PROMPT
         }
 
         $subject = \sprintf(
-            'Student Success AI Coach: %s - %s',
+            'Student Success AI Tutor: %s - %s',
             $studentName,
             (string) $course->getTitle(),
         );
@@ -632,7 +632,7 @@ PROMPT
      */
     private function renderMessageHtml(array $analysis): string
     {
-        $html = '<h2>Student Success AI Coach</h2>';
+        $html = '<h2>Student Success AI Tutor</h2>';
         $summary = trim((string) ($analysis['summary'] ?? ''));
         if ('' !== $summary) {
             $html .= '<p>'.htmlspecialchars($summary, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</p>';

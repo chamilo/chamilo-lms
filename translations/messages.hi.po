@@ -39684,13 +39684,13 @@ msgstr "अपनी योजना अपग्रेड करें"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "प्रो योजना पर जाकर AI से गुणवत्तापूर्ण प्रश्न बनवाने में सहायता पाएँ।"
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "छात्र सफलता AI कोच"
 
 msgid "No AI text provider is configured."
 msgstr "कोई AI टेक्स्ट प्रदाता कॉन्फ़िगर नहीं है।"
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "AI कोच के लिए अतिरिक्त निर्देश"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

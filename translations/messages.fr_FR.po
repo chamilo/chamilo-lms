@@ -41583,14 +41583,14 @@ msgstr "Passez à un forfait supérieur"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "vers un forfait pro pour obtenir l’aide d’une IA afin de générer des questions de qualité."
 
-msgid "Student Success AI Coach"
-msgstr "Coach IA de réussite des apprenants"
+msgid "Student Success AI Tutor"
+msgstr "Tuteur IA de réussite des apprenants"
 
 msgid "No AI text provider is configured."
 msgstr "Aucun fournisseur de texte IA n’est configuré."
 
-msgid "Additional instructions for the AI coach"
-msgstr "Instructions supplémentaires pour le coach IA"
+msgid "Additional instructions for the AI tutor"
+msgstr "Instructions supplémentaires pour le tuteur IA"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."
 msgstr "Exemple : Cet apprenant a du mal à maintenir son attention. Proposez des activités plus courtes et des vérifications de compréhension plus fréquentes."
@@ -45663,3 +45663,6 @@ msgstr "Informations du cours"
 
 msgid "Invalid course template"
 msgstr "Modèle de cours non valide"
+
+msgid "My learning tutor"
+msgstr "Mon tuteur d'apprentissage"

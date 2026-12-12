@@ -39688,13 +39688,13 @@ msgstr "Uasghrádaigh do phlean"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "go plean pro chun cabhair a fháil ó AI chun ceisteanna ardchaighdeáin a ghiniúint duit."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Cóitseálaí Rath Mic Léinn AI"
 
 msgid "No AI text provider is configured."
 msgstr "Níl soláthraí téacs AI cumraithe."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Treoracha breise don chóitseálaí AI"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

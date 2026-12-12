@@ -39689,13 +39689,13 @@ msgstr "Uuendage oma paketti"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "pro-paketile, et saada tehisintellektilt abi kvaliteetsete küsimuste loomisel."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Õppija edu tehisintellekti treener"
 
 msgid "No AI text provider is configured."
 msgstr "Tehisintellekti tekstiteenuse pakkujat pole seadistatud."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Lisajuhised tehisintellekti treenerile"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

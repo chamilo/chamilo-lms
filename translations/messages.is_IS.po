@@ -39689,13 +39689,13 @@ msgstr "Uppfærðu áskriftina"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "í pro-áskrift til að fá aðstoð gervigreindar við að búa til gæðaspurningar fyrir þig."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Gervigreindarþjálfari fyrir námsárangur nemenda"
 
 msgid "No AI text provider is configured."
 msgstr "Enginn gervigreindartextaveitandi er stilltur."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Viðbótarleiðbeiningar fyrir gervigreindarþjálfarann"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

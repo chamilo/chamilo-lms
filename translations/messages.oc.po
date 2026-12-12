@@ -39684,13 +39684,13 @@ msgstr "Melhoratz vòstre plan"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "cap a un plan pro per obténer l'ajuda d'una IA per generar de questions de qualitat per vos."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Entraïnador IA de succès estudiant"
 
 msgid "No AI text provider is configured."
 msgstr "Cap de provesidor de tèxt IA es pas configurat."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Instruccions suplementàrias per l'entraïnador IA"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

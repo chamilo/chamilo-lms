@@ -39690,13 +39690,13 @@ msgstr "Nâng cấp gói của bạn"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "lên gói pro để được AI hỗ trợ tạo câu hỏi chất lượng cho bạn."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Huấn luyện viên AI thành công học viên"
 
 msgid "No AI text provider is configured."
 msgstr "Chưa cấu hình nhà cung cấp văn bản AI."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Hướng dẫn bổ sung cho huấn luyện viên AI"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

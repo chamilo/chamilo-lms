@@ -39684,13 +39684,13 @@ msgstr "Gbé ètò rẹ sókè"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "sí ètò pro láti gba ìrànlọ́wọ́ AI láti ṣẹ̀dá àwọn ìbéèrè dídára fún ọ."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Olùkọ́ AI Ìṣẹ́gun Akẹ́kọ̀ọ́"
 
 msgid "No AI text provider is configured."
 msgstr "Kò sí olùpèsè ọ̀rọ̀ AI tí a ṣètò."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Àwọn ìtọ́nisọ́nà àfikún fún olùkọ́ AI"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

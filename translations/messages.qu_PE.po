@@ -39690,13 +39690,13 @@ msgstr "Planykita hatunyachiy"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "pro planman, IA yanapananpaq allin tapukuykuna ruwananpaq."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Yachaqpa allin kaynin IA Coach"
 
 msgid "No AI text provider is configured."
 msgstr "Mana IA qillqa qusqaqa kamachisqachu kachkan."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "IA coachpaq yapasqa kamachikuykuna"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

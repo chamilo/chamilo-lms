@@ -39754,13 +39754,13 @@ msgstr "プランをアップグレード"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "プロプランにすると、AIが質の高い問題を生成するサポートを受けられます。"
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "学習成功AIコーチ"
 
 msgid "No AI text provider is configured."
 msgstr "AIテキストプロバイダーが設定されていません。"
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "AIコーチへの追加指示"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

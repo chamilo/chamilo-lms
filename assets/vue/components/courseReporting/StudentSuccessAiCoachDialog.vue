@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    :header="t('Student Success AI Coach')"
+    :header="t('Student Success AI Tutor')"
     modal
     :draggable="false"
     :style="{ width: 'min(920px, 96vw)' }"
@@ -68,7 +68,7 @@
             for="student-success-teacher-prompt"
             class="block text-sm font-semibold"
           >
-            {{ t("Additional instructions for the AI coach") }}
+            {{ t("Additional instructions for the AI tutor") }}
           </label>
           <Textarea
             id="student-success-teacher-prompt"

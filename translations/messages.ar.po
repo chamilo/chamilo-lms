@@ -39702,13 +39702,13 @@ msgstr "ترقية خطتك"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "إلى خطة احترافية للحصول على مساعدة من الذكاء الاصطناعي لإنشاء أسئلة عالية الجودة لك."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "مدرب الذكاء الاصطناعي لنجاح الطلاب"
 
 msgid "No AI text provider is configured."
 msgstr "لم يتم تكوين مزود نصوص للذكاء الاصطناعي."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "تعليمات إضافية لمدرب الذكاء الاصطناعي"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

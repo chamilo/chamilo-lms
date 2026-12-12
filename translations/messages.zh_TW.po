@@ -39690,13 +39690,13 @@ msgstr "升級您的方案"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "至專業方案，即可由 AI 協助為您產生優質題目。"
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "學生成就 AI 教練"
 
 msgid "No AI text provider is configured."
 msgstr "尚未設定 AI 文字服務提供者。"
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "給 AI 教練的額外指示"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

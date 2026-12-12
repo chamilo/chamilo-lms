@@ -39727,14 +39727,14 @@ msgstr "Upgrade your plan"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "to a pro plan to get help from an AI to generate quality questions for you."
 
-msgid "Student Success AI Coach"
-msgstr "Student Success AI Coach"
+msgid "Student Success AI Tutor"
+msgstr "Student Success AI Tutor"
 
 msgid "No AI text provider is configured."
 msgstr "No AI text provider is configured."
 
-msgid "Additional instructions for the AI coach"
-msgstr "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
+msgstr "Additional instructions for the AI tutor"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."
 msgstr "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."
@@ -44600,8 +44600,8 @@ msgstr "Medium priority"
 msgid "Minimum elapsed minutes between completed analyses."
 msgstr "Minimum elapsed minutes between completed analyses."
 
-msgid "My learning coach"
-msgstr "My learning coach"
+msgid "My learning tutor"
+msgstr "My learning tutor"
 
 msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
 msgstr "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."

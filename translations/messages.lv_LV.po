@@ -39689,13 +39689,13 @@ msgstr "Jauniniet savu plānu"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "uz pro plānu, lai saņemtu AI palīdzību kvalitatīvu jautājumu ģenerēšanā."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Studenta panākumu AI treneris"
 
 msgid "No AI text provider is configured."
 msgstr "Nav konfigurēts AI teksta pakalpojumu sniedzējs."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Papildu norādījumi AI trenerim"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

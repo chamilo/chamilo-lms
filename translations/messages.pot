@@ -39644,13 +39644,13 @@ msgstr ""
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr ""
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr ""
 
 msgid "No AI text provider is configured."
 msgstr ""
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr ""
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."
@@ -44592,7 +44592,7 @@ msgstr ""
 msgid "Minimum elapsed minutes between completed analyses."
 msgstr ""
 
-msgid "My learning coach"
+msgid "My learning tutor"
 msgstr ""
 
 msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."

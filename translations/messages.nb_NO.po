@@ -39689,13 +39689,13 @@ msgstr "Oppgrader planen din"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "til en pro-plan for å få hjelp fra en KI til å lage spørsmål av høy kvalitet for deg."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "KI-veileder for studenters suksess"
 
 msgid "No AI text provider is configured."
 msgstr "Ingen KI-tekstleverandør er konfigurert."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Tilleggsinstruksjoner for KI-veilederen"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

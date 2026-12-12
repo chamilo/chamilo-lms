@@ -39684,13 +39684,13 @@ msgstr "Kor u qaad qorshahaaga"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "una beddel qorshe pro si aad uga hesho caawimaad AI si ay kuu soo saarto su'aalo tayo leh."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Tababare AI ee Guusha Ardayga"
 
 msgid "No AI text provider is configured."
 msgstr "Bixiyaha qoraalka AI lama habeeyin."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Tilmaamo dheeraad ah oo loogu talagalay tababaraha AI"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

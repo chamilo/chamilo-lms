@@ -41764,13 +41764,13 @@ msgstr "Upgrade uw abonnement"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "naar een pro-abonnement om hulp van een AI te krijgen bij het genereren van kwaliteitsvragen."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "AI-coach voor studiesucces"
 
 msgid "No AI text provider is configured."
 msgstr "Er is geen AI-tekstprovider geconfigureerd."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Aanvullende instructies voor de AI-coach"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

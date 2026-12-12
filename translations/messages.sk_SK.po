@@ -39703,13 +39703,13 @@ msgstr "Inovujte svoj plán"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "na pro plán a získajte pomoc od AI pri generovaní kvalitných otázok."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "AI kouč úspechu študenta"
 
 msgid "No AI text provider is configured."
 msgstr "Nie je nakonfigurovaný poskytovateľ AI textu."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Dodatočné pokyny pre AI kouča"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

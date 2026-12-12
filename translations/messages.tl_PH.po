@@ -39684,13 +39684,13 @@ msgstr "I-upgrade ang iyong plano"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "sa isang pro plan para makatulong ang AI sa pagbuo ng de-kalidad na mga tanong para sa iyo."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "AI Coach para sa Tagumpay ng Mag-aaral"
 
 msgid "No AI text provider is configured."
 msgstr "Walang naka-configure na AI text provider."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Karagdagang mga tagubilin para sa AI coach"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

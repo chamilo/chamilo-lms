@@ -6,6 +6,6 @@ export default {
     requiresAuth: true,
     requiresCourseContext: true,
     showBreadcrumb: true,
-    breadcrumb: "My learning coach",
+    breadcrumb: "My learning tutor",
   },
 }

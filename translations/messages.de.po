@@ -41254,13 +41254,13 @@ msgstr "Plan upgraden"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "auf einen Pro-Plan, um Hilfe von einer KI zu erhalten, die qualitativ hochwertige Fragen für Sie generiert."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "KI-Coach für Lernerfolg"
 
 msgid "No AI text provider is configured."
 msgstr "Es ist kein KI-Textanbieter konfiguriert."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Zusätzliche Anweisungen für den KI-Coach"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

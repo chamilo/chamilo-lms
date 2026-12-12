@@ -39690,13 +39690,13 @@ msgstr "Päivitä tilauksesi"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "pro-tilaukseen saadaksesi tekoälyn apua laadukkaiden kysymysten luomiseen."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Opiskelijan menestyksen tekoälyvalmentaja"
 
 msgid "No AI text provider is configured."
 msgstr "Tekoälytekstipalvelua ei ole määritetty."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Lisäohjeet tekoälyvalmentajalle"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

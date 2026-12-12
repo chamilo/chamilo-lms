@@ -39684,13 +39684,13 @@ msgstr "Mieore il to plan"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "a un plan pro par vê jutori di une IA a gjenerâ pregunts di cualitât par te."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Coach IA pal sucès dal student"
 
 msgid "No AI text provider is configured."
 msgstr "Nissun furnidôr di test IA al è configurât."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Istruzions adizionâls pal coach IA"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

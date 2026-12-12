@@ -39688,13 +39688,13 @@ msgstr "Tingkatkan paket Anda"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "ke paket pro untuk mendapatkan bantuan AI dalam menghasilkan pertanyaan berkualitas untuk Anda."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "Pelatih AI Keberhasilan Siswa"
 
 msgid "No AI text provider is configured."
 msgstr "Penyedia teks AI belum dikonfigurasi."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Instruksi tambahan untuk pelatih AI"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

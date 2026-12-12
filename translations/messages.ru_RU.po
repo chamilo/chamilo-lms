@@ -39691,13 +39691,13 @@ msgstr "Обновите тариф"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "до Pro, чтобы ИИ помогал создавать качественные вопросы."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "ИИ-наставник успеха студента"
 
 msgid "No AI text provider is configured."
 msgstr "Поставщик ИИ-текста не настроен."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Дополнительные инструкции для ИИ-наставника"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

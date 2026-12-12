@@ -39704,13 +39704,13 @@ msgstr "Nadgradite paket"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "na pro paket, da vam umetna inteligenca pomaga ustvariti kakovostna vprašanja."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "AI trener za uspeh študentov"
 
 msgid "No AI text provider is configured."
 msgstr "Ponudnik AI za besedilo ni nastavljen."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "Dodatna navodila za AI trenerja"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

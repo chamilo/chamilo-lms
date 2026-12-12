@@ -3873,9 +3873,9 @@
     "Mobile phone number is incomplete or contains invalid characters": "Le num\u00e9ro de t\u00e9l\u00e9phone portable que vous avez indiqu\u00e9 est incomplet ou contient des caract\u00e8res non valides",
     "Include the country dial code": "Inclure le pr\u00e9fixe d'appels du pays",
     "Only PNG, JPG or GIF images allowed": "Seuls les formats PNG, JPG ou GIF sont autoris\u00e9s",
-    "Student Success AI Coach": "Coach IA de r\u00e9ussite des apprenants",
+    "Student Success AI Tutor": "Tuteur IA de r\u00e9ussite des apprenants",
     "No AI text provider is configured.": "Aucun fournisseur de texte IA n\u2019est configur\u00e9.",
-    "Additional instructions for the AI coach": "Instructions suppl\u00e9mentaires pour le coach IA",
+    "Additional instructions for the AI tutor": "Instructions suppl\u00e9mentaires pour le tuteur IA",
     "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding.": "Exemple : Cet apprenant a du mal \u00e0 maintenir son attention. Proposez des activit\u00e9s plus courtes et des v\u00e9rifications de compr\u00e9hension plus fr\u00e9quentes.",
     "Keep this window open while Chamilo prepares the recommendation.": "Laissez cette fen\u00eatre ouverte pendant que Chamilo pr\u00e9pare la recommandation.",
     "The recommendation was also saved in your Chamilo inbox.": "La recommandation a \u00e9galement \u00e9t\u00e9 enregistr\u00e9e dans votre messagerie Chamilo.",
@@ -5042,5 +5042,6 @@
     "Subscription": "Inscription",
     "This function is only available to trainers": "Cette fonction est réservée aux formateurs",
     "Users are allowed to unsubscribe from this course": "Les utilisateurs peuvent se désinscrire de ce cours",
-    "Users are not allowed to unsubscribe from this course": "Les utilisateurs ne peuvent pas se désinscrire de ce cours"
+    "Users are not allowed to unsubscribe from this course": "Les utilisateurs ne peuvent pas se désinscrire de ce cours",
+    "My learning tutor": "Mon tuteur d'apprentissage"
 }

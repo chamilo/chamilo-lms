@@ -39688,13 +39688,13 @@ msgstr "플랜 업그레이드"
 msgid "to a pro plan to get help from an AI to generate quality questions for you."
 msgstr "프로 플랜으로 업그레이드하면 AI가 양질의 문제를 생성하도록 도움을 받을 수 있습니다."
 
-msgid "Student Success AI Coach"
+msgid "Student Success AI Tutor"
 msgstr "학습 성공 AI 코치"
 
 msgid "No AI text provider is configured."
 msgstr "구성된 AI 텍스트 제공자가 없습니다."
 
-msgid "Additional instructions for the AI coach"
+msgid "Additional instructions for the AI tutor"
 msgstr "AI 코치를 위한 추가 지침"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."

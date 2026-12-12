@@ -43,8 +43,9 @@ if (empty($lp_id)) {
     api_not_allowed();
 }
 
-$course_id = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-$sessionId = isset($_REQUEST['sid']) ? (int) $_REQUEST['sid'] : api_get_session_id();
+// The course and session that api_protect_course_script() checked, never a cid or sid of the body.
+$course_id = api_get_course_int_id();
+$sessionId = api_get_session_id();
 
 $courseInfo = api_get_course_info_by_id($course_id);
 $course_code = $courseInfo['code'];
@@ -52,12 +53,16 @@ $user_id = api_get_user_id();
 $course = api_get_course_entity($course_id);
 $session = api_get_session_entity($sessionId);
 $lpRepo = Container::getLpRepository();
-$lp = $lpRepo->find($lp_id);
+$lp = learnpath::lpBelongsToCurrentCourse($lp_id) ? $lpRepo->find($lp_id) : null;
 if (!$lp) {
     api_not_allowed(true);
 }
 /** @var learnpath $oLP */
 $oLP = Session::read('oLP');
+// The player shows the session object: it must be the learning path checked above.
+if (!$oLP instanceof learnpath || (int) $oLP->get_id() !== (int) $lp->getIid()) {
+    api_not_allowed(true);
+}
 // Check if the learning path is visible for student - (LP requisites).
 if (!api_is_allowed_to_create_course()) {
     $canEditLp = api_is_allowed_to_edit(null, true, false, false);
@@ -426,7 +431,8 @@ if (!empty($_REQUEST['exeId']) &&
     $safe_id = $lp_id;
     $safe_exe_id = (int) $_REQUEST['exeId'];
 
-    if (!empty($safe_id) && !empty($safe_item_id)) {
+    // The item comes from the request: only an item of the learning path checked above.
+    if (!empty($safe_id) && learnpath::lpItemBelongsToLp($safe_item_id, $safe_id)) {
         Exercise::saveExerciseInLp($safe_item_id, $safe_exe_id, $course_id);
     }
     if (EXERCISE_FEEDBACK_TYPE_END != intval($_GET['fb_type'])) {

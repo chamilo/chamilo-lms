@@ -53,13 +53,11 @@ $learnPath = Session::read('oLP');
 $lpRepo = Container::getLpRepository();
 
 $request = Container::getRequest();
-$lpId = $request->query->getInt('lp_id');
-if (empty($lpId)) {
+// The learning path that lp_controller.php loaded and checked against the current course.
+if (!isset($lp) || !$lp instanceof CLp) {
     api_not_allowed(true);
 }
-
-/** @var CLp $lp */
-$lp = $lpRepo->find($lpId);
+$lpId = (int) $lp->getIid();
 
 $languageOptions = [
     '' => get_lang('No specific language'),
@@ -454,7 +452,8 @@ if ($form->validate()) {
     $lpCategoryRepo = Container::getLpCategoryRepository();
     $category = null;
     $categoryId = $request->request->getInt('category_id');
-    if ($categoryId) {
+    // Only a category the form offered: those of the current course.
+    if ($categoryId > 0 && isset($items[$categoryId])) {
         $category = $lpCategoryRepo->find($categoryId);
     }
 

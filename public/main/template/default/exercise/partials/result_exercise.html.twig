@@ -28,7 +28,7 @@
                             <p class="font-medium text-gray-90">{{ data.name_url|raw }}</p>
                             <div id="exercise-signature-preview" class="mt-2">
                                 {% if signature %}
-                                    <img src="{{ signature }}" alt="{{ 'Signature'|trans }}" class="w-32 rounded border border-gray-25 bg-white p-1">
+                                    <img src="{{ signature|e('html_attr') }}" alt="{{ 'Signature'|trans }}" class="w-32 rounded border border-gray-25 bg-white p-1">
                                 {% endif %}
                             </div>
                         </div>

@@ -4,7 +4,7 @@
       <h2 class="text-2xl font-semibold text-gray-800">{{ t("Course list") }}</h2>
       <BaseButton
         :label="t('Add course')"
-        :to-url="'/main/admin/course_add.php'"
+        :route="{ name: 'AdminCourseAdd' }"
         icon="plus"
         type="success"
       />

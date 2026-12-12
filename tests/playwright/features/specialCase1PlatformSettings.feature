@@ -463,11 +463,11 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
   # is needed here either.
   Scenario: Verify settings that require creating courses and users
     # Verify force_edit_exercise_in_lp: exercise added to LP remains editable
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in the following:
       | title | Force Edit Course |
-    And I press "submit"
+    And I submit the administrative course creation form
     And I wait for the page to be loaded
     Then I should see "Force Edit Course"
 

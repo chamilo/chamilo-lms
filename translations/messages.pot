@@ -45153,3 +45153,12 @@ msgstr ""
 
 msgid "Sessions skipped"
 msgstr ""
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr ""
+
+msgid "Course information"
+msgstr ""
+
+msgid "Invalid course template"
+msgstr ""

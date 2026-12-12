@@ -114,28 +114,28 @@ Feature: Course catalogue and extra fields
     When I select the value "false" from "form_only_show_selected_courses"
     And I press "Save settings"
     And I wait for the page to be loaded
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     When I fill in "title" with "testcourse"
-    And I press "submit"
+    And I submit the administrative course creation form
     And I wait for the page to be loaded
     Given I am on "/admin/course-list?keyword=testcourse"
     And I wait for the page to be loaded
     Then I should see "testcourse"
 
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     When I fill in "title" with "grammarcourse"
-    And I press "submit"
+    And I submit the administrative course creation form
     And I wait for the page to be loaded
     Given I am on "/admin/course-list?keyword=grammarcourse"
     And I wait for the page to be loaded
     Then I should see "grammarcourse"
 
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     When I fill in "title" with "grammartest"
-    And I press "submit"
+    And I submit the administrative course creation form
     And I wait for the page to be loaded
     Given I am on "/admin/course-list?keyword=grammartest"
     And I wait for the page to be loaded

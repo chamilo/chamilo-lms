@@ -1,0 +1,217 @@
+<?php
+
+/* For licensing terms, see /license.txt */
+
+declare(strict_types=1);
+
+namespace Chamilo\Tests\CoreBundle\Controller\Admin;
+
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\Branch;
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseCategory;
+use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\Room;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+use const JSON_THROW_ON_ERROR;
+
+final class CourseAddControllerTest extends WebTestCase
+{
+    use ChamiloTestTrait;
+
+    public function testAdminCreationPersistsSelectionsAndInitializesCourseWithoutDemo(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $url = $this->getAccessUrl();
+        $admin = $this->getAdmin();
+        $teacher = $this->createUser('qa_admin_course_teacher_'.$suffix, '', '', 'ROLE_TEACHER');
+        self::assertNotNull($url);
+        self::assertNotNull($teacher);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $branch = (new Branch())->setTitle('QA branch '.$suffix)->setUrl($url);
+        $room = (new Room())->setTitle('QA room '.$suffix)->setBranch($branch);
+        $category = (new CourseCategory())->setTitle('QA category '.$suffix)->setCode('QACAT'.$suffix)->setTreePos(1)->addUrl($url);
+        $child = (new CourseCategory())->setTitle('QA child '.$suffix)->setCode('QACHILD'.$suffix)->setTreePos(1)->setParent($category);
+        $variable = 'qa_'.strtolower($suffix);
+        $field = (new ExtraField())->setItemType(ExtraField::COURSE_FIELD_TYPE)->setValueType(1)->setVariable($variable)->setDisplayText('QA value')->setDefaultValue('')->setFieldOrder(1)->setVisibleToSelf(true)->setChangeable(true);
+        $radioVariable = $variable.'_radio';
+        $radioField = (new ExtraField())->setItemType(ExtraField::COURSE_FIELD_TYPE)->setValueType(ExtraField::FIELD_TYPE_RADIO)->setVariable($radioVariable)->setDisplayText('QA radio')->setDefaultValue('')->setFieldOrder(2)->setVisibleToSelf(true)->setChangeable(true);
+        foreach ([$branch, $room, $category, $child, $field, $radioField] as $entity) {
+            $em->persist($entity);
+        }
+        $em->flush();
+        $roomId = $room->getId();
+        $categoryId = $category->getId();
+        $childId = $child->getId();
+        $teacherId = $teacher->getId();
+        $fieldId = $field->getId();
+        $radioFieldId = $radioField->getId();
+        $adminId = $admin->getId();
+        $client->loginUser($admin);
+        $client->request('GET', '/admin/course-add-data');
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertContains($roomId, array_column($data['rooms'], 'value'));
+        self::assertContains($categoryId, array_column($data['categories'], 'value'));
+        self::assertContains($variable, array_column($data['extraFields'], 'variable'));
+        $radioDefinition = array_column($data['extraFields'], null, 'variable')[$radioVariable];
+        self::assertSame(['1', '0'], array_column($radioDefinition['options'], 'value'));
+        self::assertSame('0', $radioDefinition['initialValue']);
+        $code = 'QAADMIN'.$suffix;
+        $this->post($client, $code, [
+            'course_language' => $data['defaultLanguage'],
+            'course_categories' => [$categoryId, $childId, $categoryId],
+            'room_id' => $roomId,
+            'course_teachers' => [$teacherId],
+            'department_name' => 'QA department',
+            'department_url' => 'https://example.org/department',
+            'video_url' => 'https://example.org/video',
+            'sticky' => '1',
+            'duration' => '45',
+            'extra_'.$variable => 'Persisted QA value',
+            'extra_'.$radioVariable => '1',
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        $result = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $course = $em->find(Course::class, $result['courseId']);
+        self::assertInstanceOf(Course::class, $course);
+        self::assertSame($code, $course->getCode());
+        self::assertSame($roomId, $course->getRoom()?->getId());
+        self::assertEqualsCanonicalizing([$categoryId, $childId], $course->getCategories()->map(static fn (CourseCategory $item): int => $item->getId())->toArray());
+        self::assertSame('QA department', $course->getDepartmentName());
+        self::assertSame('https://example.org/department', $course->getDepartmentUrl());
+        self::assertSame('https://example.org/video', $course->getVideoUrl());
+        self::assertSame(320, $course->getDiskQuota());
+        self::assertSame(Course::REGISTERED, $course->getVisibility());
+        self::assertFalse($course->getSubscribe());
+        self::assertTrue($course->getUnsubscribe());
+        self::assertTrue($course->isSticky());
+        self::assertSame(2700, $course->getDuration());
+        $teachers = $course->getTeachersSubscriptions()->map(static fn ($relation): int => $relation->getUser()->getId())->toArray();
+        self::assertContains($adminId, $teachers);
+        self::assertContains($teacherId, $teachers);
+        $value = $em->getRepository(ExtraFieldValues::class)->findOneBy(['field' => $fieldId, 'itemId' => $course->getId()]);
+        self::assertInstanceOf(ExtraFieldValues::class, $value);
+        self::assertSame('Persisted QA value', $value->getFieldValue());
+        $radioValue = $em->getRepository(ExtraFieldValues::class)->findOneBy(['field' => $radioFieldId, 'itemId' => $course->getId()]);
+        self::assertInstanceOf(ExtraFieldValues::class, $radioValue);
+        self::assertSame('1', $radioValue->getFieldValue());
+        self::assertGreaterThan(0, (int) $em->getConnection()->fetchOne('SELECT COUNT(*) FROM c_course_setting WHERE c_id = ?', [$course->getId()]));
+    }
+
+    public function testInvalidSelectionAndUnsafeUrlAreRejectedBeforeCreation(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $client->request('GET', '/admin/course-add-data');
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        foreach ([
+            [403, ['room_id' => '2147483647']],
+            [403, ['course_categories' => ['2147483647']]],
+            [403, ['course_teachers' => ['2147483647']]],
+            [400, ['video_url' => 'javascript:alert(1)']],
+            [400, ['course_categories' => ['1x']]],
+        ] as $index => [$status, $override]) {
+            $code = 'QAREJECT'.$suffix.$index;
+            $this->post($client, $code, ['course_language' => $data['defaultLanguage'], ...$override]);
+            self::assertResponseStatusCodeSame($status);
+            self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(Course::class)->findOneBy(['code' => $code]));
+        }
+    }
+
+    public function testForeignRoomAndCategoryAreRejected(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $url = $this->getAccessUrl();
+        self::assertNotNull($url);
+        $other = (new AccessUrl())->setUrl('https://admin-course-'.strtolower($suffix).'.example.org/')->setActive(1)->setCreator($this->getAdmin())->setSuperior($url);
+        self::getContainer()->get(AccessUrlRepository::class)->create($other);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $branch = (new Branch())->setTitle('Foreign branch '.$suffix)->setUrl($other);
+        $room = (new Room())->setTitle('Foreign room '.$suffix)->setBranch($branch);
+        $category = (new CourseCategory())->setTitle('Foreign category '.$suffix)->setCode('QAFOR'.$suffix)->setTreePos(1)->addUrl($other);
+        foreach ([$branch, $room, $category] as $entity) {
+            $em->persist($entity);
+        }
+        $em->flush();
+        $roomId = $room->getId();
+        $categoryId = $category->getId();
+        $client->loginUser($this->getAdmin());
+        $client->request('GET', '/admin/course-add-data');
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertNotContains($roomId, array_column($data['rooms'], 'value'));
+        self::assertNotContains($categoryId, array_column($data['categories'], 'value'));
+        foreach ([['room_id' => $roomId], ['course_categories' => [$categoryId]]] as $index => $override) {
+            $code = 'QAFORDENY'.$suffix.$index;
+            $this->post($client, $code, ['course_language' => $data['defaultLanguage'], ...$override]);
+            self::assertResponseStatusCodeSame(403);
+            self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(Course::class)->findOneBy(['code' => $code]));
+        }
+    }
+
+    public function testTeacherAndStudentCannotUseAdministrativeCreation(): void
+    {
+        $client = self::createClient();
+        $suffix = bin2hex(random_bytes(4));
+        foreach (['ROLE_TEACHER', 'ROLE_STUDENT'] as $index => $role) {
+            $user = $this->createUser('qa_admin_course_denied_'.$suffix.$index, '', '', $role);
+            self::assertNotNull($user);
+            $client->loginUser($user);
+            $client->request('GET', '/admin/course-add-data');
+            self::assertResponseStatusCodeSame(403);
+            $client->request('GET', '/admin/course-add-search-data?type=teachers&q=admin');
+            self::assertResponseStatusCodeSame(403);
+            $this->post($client, 'QADENIED'.$suffix.$index, []);
+            self::assertResponseStatusCodeSame(403);
+        }
+    }
+
+    private function configureCreation(): void
+    {
+        $settings = self::getContainer()->get(SettingsManager::class);
+        foreach ([
+            'course.course_creation_form_hide_course_code' => 'false',
+            'course.allow_base_course_category' => 'false',
+            'course.course_creation_form_set_course_category_mandatory' => 'false',
+            'course.course_creation_form_set_extra_fields_mandatory' => '',
+            'course.course_creation_user_course_extra_field_relation_to_prefill' => '',
+            'course.course_creation_use_template' => '0',
+            'course.show_course_duration' => 'true',
+            'workflows.teacher_can_select_course_template' => 'false',
+            'gradebook.gradebook_enable_grade_model' => 'false',
+            'course.send_email_to_admin_when_create_course' => 'false',
+        ] as $key => $value) {
+            $settings->updateSetting($key, $value);
+        }
+    }
+
+    private function post(KernelBrowser $client, string $code, array $overrides): void
+    {
+        $client->request('POST', '/admin/course-add-action?cid=0&sid=0&gid=0', array_replace([
+            'title' => 'QA administrative course '.$code,
+            'visual_code' => $code,
+            'course_language' => 'en_US',
+            'visibility' => (string) Course::REGISTERED,
+            'subscribe' => '0',
+            'unsubscribe' => '1',
+            'disk_quota' => '320',
+            'exemplary_content' => '0',
+        ], $overrides), [], ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json']);
+    }
+}

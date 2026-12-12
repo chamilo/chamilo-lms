@@ -167,7 +167,7 @@ if (api_is_platform_admin()) {
 
     $items = [];
     $items[] = ['url' => '/admin/course-list', 'label' => get_lang('Course list')];
-    $items[] = ['url' => 'course_add.php', 'label' => get_lang('Add course')];
+    $items[] = ['url' => '/admin/course-add', 'label' => get_lang('Add course')];
 
     if ('true' === api_get_setting('course_validation')) {
         $items[] = ['url' => 'course_request_review.php', 'label' => get_lang('Review incoming course requests')];

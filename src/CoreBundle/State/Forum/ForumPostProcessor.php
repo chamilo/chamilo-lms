@@ -479,7 +479,9 @@ final class ForumPostProcessor implements ProcessorInterface
                     'post' => $data,
                     'course' => $course,
                     'session' => $session,
-                    'group' => $this->cidReqHelper->getDoctrineGroupEntity(),
+                    // The approver may be on the course page, with no gid. The post's own link
+                    // still says which group can see it, and listeners must not treat that as course-wide.
+                    'group' => $this->groupVisibleWithThePost($data, $course, $session),
                     'new_thread' => $this->isFirstPost($data, $thread),
                 ]),
                 Events::FORUM_POST_PUBLISHED
@@ -495,6 +497,41 @@ final class ForumPostProcessor implements ProcessorInterface
             'status' => $data->getStatus(),
             'message' => 'Post approved.',
         ]);
+    }
+
+    /**
+     * Group the approved post belongs to. A request group wins; otherwise the post's link
+     * in this course and session. A link with no group means the whole course can see it.
+     */
+    private function groupVisibleWithThePost(CForumPost $post, Course $course, ?Session $session): ?CGroup
+    {
+        $requestGroup = $this->cidReqHelper->getDoctrineGroupEntity();
+        if ($requestGroup instanceof CGroup) {
+            return $requestGroup;
+        }
+
+        $node = $post->getResourceNode();
+        if (!$node instanceof ResourceNode) {
+            return null;
+        }
+
+        $group = null;
+        foreach ($node->getResourceLinks() as $link) {
+            if (null !== $link->getDeletedAt() || (int) $link->getCourse()?->getId() !== (int) $course->getId()) {
+                continue;
+            }
+            if ($link->getSession()?->getId() !== $session?->getId()) {
+                continue;
+            }
+            if (null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup()) {
+                return null;
+            }
+            if (null === $group && $link->getGroup() instanceof CGroup) {
+                $group = $link->getGroup();
+            }
+        }
+
+        return $group;
     }
 
     private function rejectPost(Request $request, mixed $data): JsonResponse

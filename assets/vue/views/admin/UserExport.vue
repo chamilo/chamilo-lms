@@ -95,7 +95,17 @@ onMounted(loadOptions)
 
 <template>
   <div class="flex flex-col gap-6">
-    <SectionHeader :title="t('Export users list')" />
+    <SectionHeader :title="t('Export users list')">
+      <BaseButton
+        v-if="ready"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        size="small"
+        type="tertiary-alternative-text"
+        :route="{ name: 'AdminUsersSection' }"
+      />
+    </SectionHeader>
     <p v-if="loading">{{ t("Loading") }}</p>
     <p
       v-if="error"
@@ -153,7 +163,7 @@ onMounted(loadOptions)
         hast-empty-value
         filter
       />
-      <div class="flex gap-4">
+      <div class="flex flex-wrap justify-end gap-4">
         <BaseButton
           name="export_users"
           :label="t('Export')"
@@ -162,12 +172,6 @@ onMounted(loadOptions)
           is-submit
           :disabled="!canExport"
           :is-loading="exporting"
-        />
-        <BaseButton
-          :label="t('Back')"
-          icon="arrow-left"
-          type="tertiary-alternative"
-          :route="{ name: 'AdminUsersSection' }"
         />
       </div>
     </form>

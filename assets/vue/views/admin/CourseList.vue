@@ -1,14 +1,13 @@
 <template>
   <div class="flex flex-col gap-8">
-    <div class="flex items-center justify-between">
-      <h2 class="text-2xl font-semibold text-gray-800">{{ t("Course list") }}</h2>
+    <SectionHeader :title="t('Course list')">
       <BaseButton
         :label="t('Add course')"
         :route="{ name: 'AdminCourseAdd' }"
         icon="plus"
         type="success"
       />
-    </div>
+    </SectionHeader>
 
     <!-- Tabs -->
     <div class="flex gap-2 border-b border-gray-200">
@@ -343,11 +342,11 @@
             />
             <BaseButton
               :label="t('Edit')"
-              :to-url="`/main/admin/course_edit.php?id=${data.id}`"
-              icon="edit"
+              :route="{ name: 'AdminCourseEdit', params: { id: data.id } }"
+              icon="pencil"
               only-icon
               size="small"
-              type="primary-text"
+              type="secondary-text"
             />
             <BaseButton
               :label="t('Create a backup')"
@@ -412,6 +411,7 @@ import { useRoute } from "vue-router"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import baseService from "../../services/baseService"
 
 const { t } = useI18n()

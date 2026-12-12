@@ -68,7 +68,11 @@ final readonly class ToolboxItemProvider implements ProviderInterface
             if (!$this->security->isGranted('EDIT', $node)) {
                 throw new AccessDeniedHttpException('You are not allowed to edit this Toolbox item.');
             }
-        } elseif (!$this->applicationService->isPublished($item, $course, $session, $group)
+        } elseif (
+            (
+                !$this->applicationService->isPublished($item, $course, $session, $group)
+                && !$this->canPreviewUnpublishedToolboxInStudentView($this->security, $this->studentViewHelper, $node)
+            )
             || !$this->security->isGranted('VIEW', $node)
         ) {
             throw new AccessDeniedHttpException('This Toolbox item is not available.');

@@ -93,6 +93,7 @@ if (api_is_platform_admin()) {
         ['url' => '/admin/user-export', 'label' => get_lang('Export users list')],
         ['url' => '/admin/user-import', 'label' => get_lang('Import users list')],
         ['url' => '/admin/user-update-import', 'label' => get_lang('Edit users list')],
+        ['url' => '/admin/user-anonymize-import', 'label' => get_lang('Anonymise users list')],
     ];
 
     if (isset($extAuthSource) && isset($extAuthSource['extldap']) && count($extAuthSource['extldap']) > 0) {

@@ -310,6 +310,18 @@ export default {
       component: () => import("../views/admin/UserUpdateImport.vue"),
     },
     {
+      name: "AdminUserAnonymizeImport",
+      path: "user-anonymize-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Anonymise users list",
+      },
+      component: () => import("../views/admin/UserAnonymizeImport.vue"),
+    },
+    {
       name: "AdminUserAdd",
       path: "user-add",
       meta: {

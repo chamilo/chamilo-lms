@@ -45108,3 +45108,48 @@ msgstr ""
 
 msgid "No changes requested."
 msgstr ""
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr ""
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr ""
+
+msgid "Please confirm the irreversible operation."
+msgstr ""
+
+msgid "Please select a plain text (.txt) file."
+msgstr ""
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr ""
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr ""
+
+msgid "Protected account."
+msgstr ""
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr ""
+
+msgid "Anonymization completed"
+msgstr ""
+
+msgid "Users anonymized"
+msgstr ""
+
+msgid "Eligible"
+msgstr ""
+
+msgid "Excluded"
+msgstr ""
+
+msgid "Sessions eligible for renaming"
+msgstr ""
+
+msgid "Sessions renamed"
+msgstr ""
+
+msgid "Sessions skipped"
+msgstr ""

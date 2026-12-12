@@ -24305,7 +24305,7 @@ msgid "Internal inconsistency found : %d users found from %d submitted usernames
 msgstr "Incohérence interne trouvée : %d utilisateurs trouvés à partir de %d noms d'utilisateur soumis. Veuillez recommencer."
 
 msgid "Anonymise users list"
-msgstr "Anonymiser utilisateurs par CSV"
+msgstr "Anonymiser une liste d’utilisateurs"
 
 msgid "Username list"
 msgstr "Liste de nom d'utilisateur"
@@ -45609,3 +45609,48 @@ msgstr "L’utilisateur a changé depuis le début de l’importation."
 
 msgid "No changes requested."
 msgstr "Aucune modification demandée."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "L’anonymisation ne remplace que certaines données personnelles. Elle ne révoque pas les identifiants ni ne supprime les contenus pédagogiques."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "Cette opération est irréversible. Seuls les utilisateurs vérifiés seront anonymisés."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Veuillez confirmer cette opération irréversible."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Veuillez sélectionner un fichier texte brut (.txt)."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Liste de noms d’utilisateur non valide. Utilisez un fichier texte UTF-8 avec un nom d’utilisateur par ligne."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "Le fichier d’importation contient trop de lignes. Divisez le fichier en lots plus petits."
+
+msgid "Protected account."
+msgstr "Compte protégé."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "L’anonymisation a échoué ou n’a pas pu être entièrement vérifiée. Vérifiez le compte avant de continuer."
+
+msgid "Anonymization completed"
+msgstr "Anonymisation terminée"
+
+msgid "Users anonymized"
+msgstr "Utilisateurs anonymisés"
+
+msgid "Eligible"
+msgstr "Éligibles"
+
+msgid "Excluded"
+msgstr "Exclus"
+
+msgid "Sessions eligible for renaming"
+msgstr "Sessions pouvant être renommées"
+
+msgid "Sessions renamed"
+msgstr "Sessions renommées"
+
+msgid "Sessions skipped"
+msgstr "Sessions ignorées"

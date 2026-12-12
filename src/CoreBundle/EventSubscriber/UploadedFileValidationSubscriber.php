@@ -48,6 +48,10 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
             unset($files['import_file']);
             $sanitized = $this->sanitizeRecursive($files);
             $sanitized['import_file'] = $this->sanitizeUploadedFile($importFile, userXmlImport: true);
+        } elseif ($importFile instanceof UploadedFile && $this->isUserAnonymizeImport($request)) {
+            unset($files['import_file']);
+            $sanitized = $this->sanitizeRecursive($files);
+            $sanitized['import_file'] = $this->sanitizeUploadedFile($importFile, userTextImport: true);
         } elseif ($bbbFile instanceof UploadedFile && $this->isBbbAnalyticsImport($request)) {
             unset($files['analytics_file']);
             $sanitized = $this->sanitizeRecursive($files, $supportBotImport);
@@ -71,6 +75,13 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
             '/admin/user-update-import-data' => 'admin_user_update_import_start' === $request->attributes->get('_route'),
             default => false,
         };
+    }
+
+    private function isUserAnonymizeImport(Request $request): bool
+    {
+        return $request->isMethod('POST')
+            && '/admin/user-anonymize-import-data' === $request->getPathInfo()
+            && 'admin_user_anonymize_import_preview' === $request->attributes->get('_route');
     }
 
     private function isBbbAnalyticsImport(Request $request): bool
@@ -135,7 +146,7 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         return null;
     }
 
-    private function sanitizeUploadedFile(UploadedFile $file, bool $supportBotImport = false, bool $bbbAnalyticsImport = false, bool $userXmlImport = false): UploadedFile
+    private function sanitizeUploadedFile(UploadedFile $file, bool $supportBotImport = false, bool $bbbAnalyticsImport = false, bool $userXmlImport = false, bool $userTextImport = false): UploadedFile
     {
         // Keep invalid uploads untouched; controllers usually handle isValid()/getError().
         if (!$file->isValid()) {
@@ -154,6 +165,18 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
                 throw new BadRequestHttpException('File upload rejected by extension policy.');
             }
 
+            if (\in_array($decision['reason'] ?? '', ['Extension not in whitelist', 'Extension replaced (whitelist)'], true)) {
+                return $file;
+            }
+        }
+
+        // A username list is parsed as bounded UTF-8 text and is never published.
+        // Bypass only a missing whitelist entry for this exact route and field.
+        if ($userTextImport) {
+            if (1 !== preg_match('/\A[\pL\pN][\pL\pN _-]{0,127}\.txt\z/uiD', $originalName)
+                || \in_array($decision['reason'] ?? '', ['Extension in blacklist', 'Extension replaced (blacklist)'], true)) {
+                throw new BadRequestHttpException('File upload rejected by extension policy.');
+            }
             if (\in_array($decision['reason'] ?? '', ['Extension not in whitelist', 'Extension replaced (whitelist)'], true)) {
                 return $file;
             }

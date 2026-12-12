@@ -45117,3 +45117,48 @@ msgstr "The user has changed since the import started."
 
 msgid "No changes requested."
 msgstr "No changes requested."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "This operation is irreversible. Only the reviewed users will be anonymized."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Please confirm the irreversible operation."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Please select a plain text (.txt) file."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Invalid username list. Use UTF-8 text with one username per line."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "The import file contains too many lines. Split the file into smaller batches."
+
+msgid "Protected account."
+msgstr "Protected account."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "Anonymization failed or could not be fully verified. Check the account before continuing."
+
+msgid "Anonymization completed"
+msgstr "Anonymization completed"
+
+msgid "Users anonymized"
+msgstr "Users anonymized"
+
+msgid "Eligible"
+msgstr "Eligible"
+
+msgid "Excluded"
+msgstr "Excluded"
+
+msgid "Sessions eligible for renaming"
+msgstr "Sessions eligible for renaming"
+
+msgid "Sessions renamed"
+msgstr "Sessions renamed"
+
+msgid "Sessions skipped"
+msgstr "Sessions skipped"

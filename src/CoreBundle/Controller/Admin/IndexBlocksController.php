@@ -300,7 +300,7 @@ class IndexBlocksController extends BaseController
             ];
             $items[] = [
                 'class' => 'item-user-import-anonymize',
-                'url' => '/main/admin/user_anonymize_import.php',
+                'route' => ['name' => 'AdminUserAnonymizeImport'],
                 'label' => $this->translator->trans('Anonymise users list'),
             ];
 

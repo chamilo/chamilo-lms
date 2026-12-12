@@ -940,7 +940,7 @@
               type="secondary-text"
               only-icon
               size="small"
-              :to-url="courseEditUrl(data.id)"
+              :route="{ name: 'AdminCourseEdit', params: { id: data.id } }"
             />
           </template>
         </Column>
@@ -1579,10 +1579,6 @@ function memoryBarFillStyle(percent) {
     backgroundColor: `rgb(var(${colorVar}))`,
     minWidth: clamped > 0 ? "2px" : "0",
   }
-}
-
-function courseEditUrl(id) {
-  return `/main/admin/course_edit.php?id=${Number(id)}`
 }
 
 function formatLastVisit(value) {

@@ -292,7 +292,17 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flex flex-col gap-6">
-    <SectionHeader :title="t('Edit users list')" />
+    <SectionHeader :title="t('Edit users list')">
+      <BaseButton
+        v-if="ready"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        size="small"
+        type="tertiary-alternative-text"
+        :route="{ name: 'AdminUsersSection' }"
+      />
+    </SectionHeader>
     <p
       v-if="error && !resultsVisible"
       role="alert"
@@ -309,7 +319,8 @@ onBeforeUnmount(() => {
         <BaseButton
           :label="pending ? t('Continue last import') : t('Results and feedback')"
           name="import_results"
-          type="secondary"
+          icon="list"
+          :type="pending ? 'secondary' : 'primary'"
           :disabled="busy || running"
           @click="revealResults"
         />
@@ -418,13 +429,14 @@ onBeforeUnmount(() => {
                 :label="t('Proceed with the import')"
                 name="import_continue"
                 icon="import"
-                type="primary"
+                type="secondary"
                 :disabled="busy || running"
                 @click="proceed"
               />
               <BaseButton
                 :label="t('Pause')"
                 name="import_pause"
+                icon="pause"
                 type="secondary"
                 :disabled="!running"
                 @click="pause"
@@ -432,6 +444,7 @@ onBeforeUnmount(() => {
               <BaseButton
                 :label="t('Cancel')"
                 name="import_cancel"
+                icon="close"
                 type="tertiary-alternative"
                 :disabled="busy"
                 @click="cancelImport"
@@ -564,21 +577,15 @@ onBeforeUnmount(() => {
           name="resume_import"
           :label="t('Resume import')"
         />
-        <div class="flex gap-4">
+        <div class="flex flex-wrap justify-end gap-4">
           <BaseButton
             :label="t('Import')"
             name="update_users"
             icon="import"
-            type="primary"
+            type="secondary"
             is-submit
             :disabled="busy || pending"
             :is-loading="busy"
-          />
-          <BaseButton
-            :label="t('Back')"
-            icon="arrow-left"
-            type="tertiary-alternative"
-            :route="{ name: 'AdminUsersSection' }"
           />
         </div>
       </form>

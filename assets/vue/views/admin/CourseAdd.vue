@@ -1,6 +1,19 @@
 <template>
   <div class="flex flex-col gap-8">
-    <SectionHeader :title="t('Create a course')" />
+    <SectionHeader
+      :title="t('Create a course')"
+      :show-student-view-button="false"
+    >
+      <BaseButton
+        v-if="!saving"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        size="small"
+        type="tertiary-alternative-text"
+        :route="{ name: 'AdminCourseList' }"
+      />
+    </SectionHeader>
     <p
       v-if="loading"
       role="status"
@@ -248,7 +261,7 @@
       >
         {{ t("Course creation may have completed. Check the course list before retrying.") }}
       </Message>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap justify-end gap-4">
         <BaseButton
           :label="t('Create a course')"
           icon="plus"
@@ -259,7 +272,8 @@
         />
         <BaseButton
           :label="t('Cancel')"
-          type="plain"
+          icon="close"
+          type="tertiary-alternative"
           :disabled="saving"
           @click="router.push({ name: 'AdminCourseList' })"
         />

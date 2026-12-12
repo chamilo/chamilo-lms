@@ -29,7 +29,12 @@ When("I open a new synthetic course in the administrative editor", async ({ page
   expect(Number.isInteger(id) && id > 0).toBeTruthy()
   expect(typeof createdCode).toBe("string")
   courses.set(page, { id, title, code: createdCode })
-  await page.goto(`/admin/course-edit/${id}`)
+  await page.goto(`/admin/course-list?keyword=${encodeURIComponent(createdCode)}`)
+  await expect(page.locator('a[href="/admin/course-add"]:visible').first()).toBeVisible()
+  const editLink = page.locator(`a[href="/admin/course-edit/${id}"]`)
+  await expect(editLink).toBeVisible()
+  await editLink.click()
+  await expect(page).toHaveURL(new RegExp(`/admin/course-edit/${id}(?:[?#]|$)`))
   await expect(page.locator('input[name="title"]')).toHaveValue(title)
 })
 

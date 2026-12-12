@@ -20,12 +20,12 @@ Feature: Hide the type of the questions in the exercise player
   Scenario: Create the hidden question type course
     Given I am a platform administrator
     And I wait for the page to be loaded
-    And I am on "/main/admin/course_add.php"
+    And I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "HIDETYPE"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    When I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    When I submit the administrative course creation form
     And wait very long for the page to be loaded
     And I am on "/admin/course-list?keyword=HIDETYPE"
     And I wait for the page to be loaded

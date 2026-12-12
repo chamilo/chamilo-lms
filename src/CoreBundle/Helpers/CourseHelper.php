@@ -12,12 +12,14 @@ use Answer;
 use AppPlugin;
 use BuyCoursesPlugin;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
@@ -282,6 +284,18 @@ class CourseHelper
                 ->setCreator($currentUser)
             ;
             $course->addAccessUrl($accessUrl);
+
+            // These relations were resolved and authorized by the direct creation endpoint.
+            // Attach them before the first flush and before the course-created POST event.
+            $room = $rawParams['creation_room'] ?? null;
+            if ($room instanceof Room) {
+                $course->setRoom($room);
+            }
+            foreach ($rawParams['creation_categories'] ?? [] as $category) {
+                if ($category instanceof CourseCategory) {
+                    $course->addCategory($category);
+                }
+            }
 
             if (isset($params['categories']) && !\is_array($params['categories'])) {
                 $params['categories'] = [(int) $params['categories']];

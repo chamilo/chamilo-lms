@@ -62,7 +62,7 @@ Feature: Special case 2 — teacher tools
     # deferred to the same follow-up already planned for this file set's
     # other two files' own test accounts/data.
     Given I am a platform administrator
-    When I am on "/main/admin/course_add.php"
+    When I am on "/admin/course-add"
     And I wait for the page to be loaded
     # A unique title, not a literal — re-running this exact scenario against
     # this shared, persistent dev box (this suite's own normal test-writing
@@ -72,9 +72,9 @@ Feature: Special case 2 — teacher tools
     # one this run just created (confirmed live — see the resolver step's own
     # comment in common.steps.ts).
     And I fill in "title" with a unique course title prefixed "SpecialCase2 Teacher Tools Survey "
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    And I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    And I submit the administrative course creation form
     And I wait very long for the page to be loaded
     # Not "Then I should see ..." here: course_add.php's own success redirect
     # lands on the UNFILTERED admin course list (confirmed live) — the same
@@ -113,14 +113,14 @@ Feature: Special case 2 — teacher tools
 
   Scenario: Teacher creates a Doodle-style survey and invites parkur01
     Given I am a platform administrator
-    When I am on "/main/admin/course_add.php"
+    When I am on "/admin/course-add"
     And I wait for the page to be loaded
     # See the previous scenario's own comment on why this is a unique title,
     # not a literal.
     And I fill in "title" with a unique course title prefixed "SpecialCase2 Teacher Tools Doodle "
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    And I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    And I submit the administrative course creation form
     And I wait very long for the page to be loaded
     And I resolve the numeric id of the just-created course from the admin course list
 

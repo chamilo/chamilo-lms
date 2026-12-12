@@ -414,7 +414,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-course-add',
-            'url' => '/main/admin/course_add.php',
+            'route' => ['name' => 'AdminCourseAdd'],
             'label' => $this->translator->trans('Add course'),
         ];
 

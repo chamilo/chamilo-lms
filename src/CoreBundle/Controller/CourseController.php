@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\CourseRequest;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
@@ -90,6 +91,7 @@ use UserManager;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 use const FILTER_VALIDATE_EMAIL;
+use const FILTER_VALIDATE_INT;
 use const FILTER_VALIDATE_URL;
 use const PHP_QUERY_RFC3986;
 use const PHP_URL_SCHEME;
@@ -1402,6 +1404,7 @@ class CourseController extends ToolBaseController
         SettingsManager $settingsManager,
         AccessUrlHelper $accessUrlHelper,
         MailerInterface $mailer,
+        RoomAccessUrlHelper $roomAccessUrlHelper,
     ): JsonResponse {
         $courseData = json_decode($request->getContent(), true);
 
@@ -1583,6 +1586,15 @@ class CourseController extends ToolBaseController
                 );
             }
 
+            // Resolve every selected relation before course creation can write anything.
+            $params['creation_room'] = $this->resolveCreationRoom($courseData['roomId'] ?? null, $roomAccessUrlHelper, $translator);
+            $params['creation_categories'] = $this->resolveCreationCategories(
+                $courseData['category'] ?? null,
+                $accessUrlHelper,
+                $settingsManager,
+                $translator,
+            );
+
             $course = $courseHelper->createCourse($params);
             if ($course) {
                 return new JsonResponse([
@@ -1630,6 +1642,92 @@ class CourseController extends ToolBaseController
             ],
             Response::HTTP_BAD_REQUEST
         );
+    }
+
+    private function resolveCreationRoom(mixed $value, RoomAccessUrlHelper $rooms, TranslatorInterface $translator): ?Room
+    {
+        if (null === $value || '' === $value) {
+            return null;
+        }
+        if (\is_string($value) && preg_match('#^/api/rooms/([1-9][0-9]*)$#D', $value, $matches)) {
+            $value = $matches[1];
+        }
+        $id = $this->creationRelationId($value, $translator);
+        $room = $this->em->find(Room::class, $id);
+        if (!$room instanceof Room || !$rooms->isRoomAllowed($room)) {
+            throw new RuntimeException($translator->trans('Not allowed'));
+        }
+
+        return $room;
+    }
+
+    /**
+     * Match the course category collection's portal scope, including its base-category setting.
+     *
+     * @return list<CourseCategory>
+     */
+    private function resolveCreationCategories(
+        mixed $value,
+        AccessUrlHelper $accessUrlHelper,
+        SettingsManager $settingsManager,
+        TranslatorInterface $translator,
+    ): array {
+        if (null === $value || '' === $value || [] === $value) {
+            return [];
+        }
+        // Keep the scalar, list and id/value/code object shapes accepted by the creation API.
+        if (!\is_array($value) || isset($value['id']) || isset($value['value']) || isset($value['code'])) {
+            $value = [$value];
+        }
+        $ids = [];
+        foreach ($value as $item) {
+            if (\is_array($item)) {
+                $item = $item['id'] ?? $item['value'] ?? $item['code'] ?? null;
+            }
+            $ids[] = $this->creationRelationId($item, $translator);
+        }
+        $ids = array_values(array_unique($ids));
+        $urlId = $accessUrlHelper->getCurrent()?->getId();
+        if (null === $urlId) {
+            throw new RuntimeException($translator->trans('Not allowed'));
+        }
+        $urlIds = [$urlId];
+        if ('true' === $settingsManager->getSetting('course.allow_base_course_category', true)) {
+            $baseUrlId = $accessUrlHelper->getFirstAccessUrl()?->getId();
+            if (null !== $baseUrlId) {
+                $urlIds[] = $baseUrlId;
+            }
+        }
+        $repository = $this->em->getRepository(CourseCategory::class);
+        $allowedIds = $repository->findIdsInAccessUrlTree(array_values(array_unique($urlIds)));
+        $modelCode = $settingsManager->getSetting('course.course_category_code_to_use_as_model', true);
+        $categories = [];
+        foreach ($ids as $id) {
+            $category = \in_array($id, $allowedIds, true) ? $repository->find($id) : null;
+            if (!$category instanceof CourseCategory
+                || (!$this->isGranted('ROLE_ADMIN') && $modelCode === $category->getCode())
+            ) {
+                throw new RuntimeException($translator->trans('Not allowed'));
+            }
+            $categories[] = $category;
+        }
+
+        return $categories;
+    }
+
+    private function creationRelationId(mixed $value, TranslatorInterface $translator): int
+    {
+        if (\is_int($value) && $value > 0) {
+            return $value;
+        }
+        if (\is_string($value) && preg_match('/^[1-9][0-9]*$/D', $value)) {
+            $id = filter_var($value, FILTER_VALIDATE_INT);
+            if (false !== $id) {
+                return $id;
+            }
+        }
+
+        throw new InvalidArgumentException($translator->trans('Invalid request payload.'));
     }
 
     /**

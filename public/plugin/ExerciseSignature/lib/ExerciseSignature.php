@@ -138,23 +138,38 @@ class ExerciseSignaturePlugin extends Plugin
         return self::getSaveResult(true, 'Saved.');
     }
 
+    /**
+     * Tells whether a user can see the signature of an attempt: the learner who owns the attempt, and the users who
+     * can review it (platform admins, and teachers, tutors and coaches of the course of the attempt).
+     * Unfinished attempts have no signature to show.
+     *
+     * @param int   $userId    the user who wants to see the signature
+     * @param array $trackInfo the attempt, as returned by ExerciseLib::get_exercise_track_exercise_info()
+     */
     public static function validateSignatureAccess($userId, $trackInfo)
     {
         $userId = (int) $userId;
 
         if (
-            empty($trackInfo['exe_id'])
+            $userId <= 0
+            || !is_array($trackInfo)
+            || empty($trackInfo['exe_id'])
             || empty($trackInfo['exe_user_id'])
-            || empty($trackInfo['status'])
         ) {
             return false;
         }
 
-        if ('incomplete' === $trackInfo['status']) {
+        // The status of a finished attempt is empty when it was closed by the original test player,
+        // so only an unfinished attempt is refused.
+        if ('incomplete' === ($trackInfo['status'] ?? '')) {
             return false;
         }
 
-        return $userId === (int) $trackInfo['exe_user_id'];
+        if ($userId === (int) $trackInfo['exe_user_id']) {
+            return true;
+        }
+
+        return self::canReviewAttempt($userId, $trackInfo);
     }
 
     public static function getSignature($userId, $trackInfo)
@@ -163,22 +178,18 @@ class ExerciseSignaturePlugin extends Plugin
             return false;
         }
 
-        if (empty($trackInfo['exe_id'])) {
-            return false;
-        }
-
         $exeId = (int) $trackInfo['exe_id'];
         $directValue = self::getSignatureValueDirectly($exeId);
 
         if (self::isSignatureDataUrl($directValue)) {
-            return $directValue;
+            return self::normalizeSignatureFile($directValue);
         }
 
         $extraFieldValue = new ExtraFieldValue(self::HANDLER_TRACK_EXERCISE);
         $result = $extraFieldValue->get_values_by_handler_and_field_variable($exeId, self::FIELD_SIGNATURE);
         $value = self::extractExtraFieldValue($result);
 
-        return self::isSignatureDataUrl($value) ? $value : false;
+        return self::isSignatureDataUrl($value) ? self::normalizeSignatureFile($value) : false;
     }
 
     /**
@@ -281,6 +292,28 @@ class ExerciseSignaturePlugin extends Plugin
         }
 
         return '';
+    }
+
+    /**
+     * Only the current user can be checked, as the teacher, tutor and coach roles are read from the course
+     * that the page was opened in, which has to be the course of the attempt.
+     */
+    private static function canReviewAttempt($userId, $trackInfo)
+    {
+        if ($userId !== (int) api_get_user_id()) {
+            return false;
+        }
+
+        if (api_is_platform_admin()) {
+            return true;
+        }
+
+        $courseId = (int) ($trackInfo['c_id'] ?? 0);
+        if ($courseId <= 0 || $courseId !== (int) api_get_course_int_id()) {
+            return false;
+        }
+
+        return api_is_allowed_to_edit(null, true) || (bool) api_is_course_tutor();
     }
 
     private static function attemptBelongsToSignatureExercise($trackInfo)

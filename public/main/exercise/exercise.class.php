@@ -6630,7 +6630,7 @@ class Exercise
             class_exists('ExerciseSignaturePlugin')
             && ExerciseSignaturePlugin::exerciseHasSignatureActivated($this)
         ) {
-            $signature = ExerciseSignaturePlugin::getSignature($trackExerciseInfo['exe_user_id'], $trackExerciseInfo);
+            $signature = ExerciseSignaturePlugin::getSignature(api_get_user_id(), $trackExerciseInfo);
         }
 
         $signatureAjaxUrl = api_get_path(WEB_AJAX_PATH).'exercise.ajax.php?'.api_get_cidreq().'&a=sign_attempt&exe_id='.$exeId;

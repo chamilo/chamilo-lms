@@ -45708,3 +45708,60 @@ msgstr "Une autre opération sur les demandes de cours est en cours. Veuillez ac
 
 msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
 msgstr "Le format d’export des cours ne comprend qu’une catégorie visible par cours. Les champs de catégorie sont vides pour les cours sans catégorie visible."
+
+msgid "Could not subscribe teacher"
+msgstr "Impossible d’inscrire le formateur"
+
+msgid "The course code is invalid."
+msgstr "Le code du cours est invalide."
+
+msgid "The CSV file contains no courses."
+msgstr "Le fichier CSV ne contient aucun cours."
+
+msgid "Invalid course language."
+msgstr "Langue du cours invalide."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "L’importation de cours nécessite un fichier CSV séparé par des virgules."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "Le fichier contient plus de 5000 enregistrements de cours. Divisez-le en fichiers plus petits."
+
+msgid "Leave the course session before importing courses."
+msgstr "Quittez la session de cours avant d’importer des cours."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "Une autre importation de cours est en cours. Réessayez plus tard."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "Échec de l’importation. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "La création du cours n’a pas abouti. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "Non traité après une création de cours incertaine."
+
+msgid "The created course code differs from the requested code."
+msgstr "Le code du cours créé diffère du code demandé."
+
+msgid "Creation uncertain"
+msgstr "Création incertaine"
+
+msgid "Not processed"
+msgstr "Non traité"
+
+msgid "Do not close this page while importing courses."
+msgstr "Ne fermez pas cette page pendant l’importation des cours."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "Le CSV contient des erreurs. Aucun cours n’a été importé."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "La colonne CourseCategory est obligatoire, mais sa valeur peut être vide."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "L’importation nécessite un CSV séparé par des virgules, de 5 Mio et 5000 enregistrements maximum."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "Seuls les détails du cours, une catégorie et les formateurs sont importés. Users et OtherTeachers sont ignorés."

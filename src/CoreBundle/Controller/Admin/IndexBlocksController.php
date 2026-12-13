@@ -443,7 +443,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-course-import',
-            'url' => '/main/admin/course_import.php',
+            'route' => ['name' => 'AdminCourseImport'],
             'label' => $this->translator->trans('Import courses list'),
         ];
         $items[] = [

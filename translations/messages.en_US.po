@@ -45216,3 +45216,60 @@ msgstr "Another course request operation is in progress. Please refresh and try 
 
 msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
 msgstr "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+
+msgid "Could not subscribe teacher"
+msgstr "Could not subscribe teacher"
+
+msgid "The course code is invalid."
+msgstr "The course code is invalid."
+
+msgid "The CSV file contains no courses."
+msgstr "The CSV file contains no courses."
+
+msgid "Invalid course language."
+msgstr "Invalid course language."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "Course imports require comma-separated CSV files."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "The import file contains more than 5000 course records. Split the file into smaller batches."
+
+msgid "Leave the course session before importing courses."
+msgstr "Leave the course session before importing courses."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "Another course import is in progress. Please try again later."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "Course import failed. Check the course list before retrying."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "Course creation did not complete. Check the course list before retrying."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "Not processed after an uncertain course creation."
+
+msgid "The created course code differs from the requested code."
+msgstr "The created course code differs from the requested code."
+
+msgid "Creation uncertain"
+msgstr "Creation uncertain"
+
+msgid "Not processed"
+msgstr "Not processed"
+
+msgid "Do not close this page while importing courses."
+msgstr "Do not close this page while importing courses."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "The CSV contains errors. No courses were imported."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "The CourseCategory column is required, but its value may be empty."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."

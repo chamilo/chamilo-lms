@@ -438,7 +438,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-course-export',
-            'url' => '/main/admin/course_export.php',
+            'route' => ['name' => 'AdminCourseExport'],
             'label' => $this->translator->trans('Export courses'),
         ];
         $items[] = [

@@ -45705,3 +45705,6 @@ msgstr "Catégorie de cours invalide."
 
 msgid "Another course request operation is in progress. Please refresh and try again."
 msgstr "Une autre opération sur les demandes de cours est en cours. Veuillez actualiser la page et réessayer."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "Le format d’export des cours ne comprend qu’une catégorie visible par cours. Les champs de catégorie sont vides pour les cours sans catégorie visible."

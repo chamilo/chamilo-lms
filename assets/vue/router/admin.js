@@ -370,6 +370,17 @@ export default {
       component: () => import("../views/admin/BuyCoursesCourseLifecycle.vue"),
     },
     {
+      name: "AdminCourseExport",
+      path: "course-export",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export courses",
+      },
+      component: () => import("../views/admin/CourseExport.vue"),
+    },
+    {
       name: "AdminCourseAdd",
       path: "course-add",
       meta: {

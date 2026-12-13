@@ -5336,5 +5336,12 @@
     "This visual code is already used by another course.": "This visual code is already used by another course.",
     "Use the legacy editor to modify this field.": "Use the legacy editor to modify this field.",
     "Visible in the catalogue for all users": "Visible in the catalogue for all users",
-    "Visual code": "Visual code"
+    "Visual code": "Visual code",
+    "Category code": "Category code",
+    "Edit this category": "Edit this category",
+    "Allow adding courses in this category?": "Allow adding courses in this category?",
+    "Sub-categories": "Sub-categories",
+    "CSV export": "CSV export",
+    "There are no categories here": "There are no categories here",
+    "No course found in this category": "No course found in this category"
 }

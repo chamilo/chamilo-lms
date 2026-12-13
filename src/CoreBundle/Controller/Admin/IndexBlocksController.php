@@ -448,7 +448,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-course-category',
-            'url' => '/main/admin/course_category.php',
+            'url' => '/admin/course-categories',
             'label' => $this->translator->trans('Course categories'),
         ];
         $items[] = [

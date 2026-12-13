@@ -5392,5 +5392,16 @@
     "The CSV contains errors. No courses were imported.": "The CSV contains errors. No courses were imported.",
     "The CourseCategory column is required, but its value may be empty.": "The CourseCategory column is required, but its value may be empty.",
     "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records.": "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records.",
-    "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored.": "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+    "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored.": "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored.",
+    "Add users to course": "Add users to course",
+    "First letter (code)": "First letter (code)",
+    "Filter users": "Filter users",
+    "Add to the course(s)": "Add to the course(s)",
+    "Already registered in course": "Already registered in course",
+    "The selected users are subscribed to the selected course": "The selected users are subscribed to the selected course",
+    "Enrollment failed. Check the course list before retrying.": "Enrollment failed. Check the course list before retrying.",
+    "Not processed. Check the course list before retrying.": "Not processed. Check the course list before retrying.",
+    "Another course enrollment is in progress. Please try again later.": "Another course enrollment is in progress. Please try again later.",
+    "Leave the course session before enrolling users.": "Leave the course session before enrolling users.",
+    "Invalid user or course selection.": "Invalid user or course selection."
 }

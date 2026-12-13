@@ -453,7 +453,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-course-subscription',
-            'url' => '/main/admin/subscribe_user2course.php',
+            'url' => '/admin/course-enrollment',
             'label' => $this->translator->trans('Add a user to a course'),
         ];
         $items[] = [

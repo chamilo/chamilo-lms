@@ -5062,5 +5062,12 @@
     "This visual code is already used by another course.": "Ce code visuel est déjà utilisé par un autre cours.",
     "Use the legacy editor to modify this field.": "Utilisez l’ancien éditeur pour modifier ce champ.",
     "Visible in the catalogue for all users": "Visible dans le catalogue pour tous les utilisateurs",
-    "Visual code": "Code visuel"
+    "Visual code": "Code visuel",
+    "Category code": "Code de la catégorie",
+    "Edit this category": "Modifier cette catégorie",
+    "Allow adding courses in this category?": "Permettre l'ajout de cours dans cette catégorie ?",
+    "Sub-categories": "sous-catégories",
+    "CSV export": "Export CSV",
+    "There are no categories here": "Il n'y a aucune catégorie ici",
+    "No course found in this category": "Aucun cours trouvé dans cette catégorie"
 }

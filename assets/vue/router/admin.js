@@ -1,3 +1,4 @@
+import courseCategoryRoutes from "./coursecategory"
 import { activeReportLabelKey } from "../utils/statisticsReports"
 import { useSecurityStore } from "../store/securityStore"
 
@@ -73,6 +74,7 @@ export default {
       component: () => import("../views/admin/AdminIndex.vue"),
     },
     ...sectionRoutes,
+    ...courseCategoryRoutes,
     {
       name: "AdminLearnerCoachUsage",
       path: "ai/student-success-usage",

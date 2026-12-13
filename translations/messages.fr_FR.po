@@ -45699,3 +45699,9 @@ msgstr "Utilisez l’ancien éditeur pour modifier ce champ."
 
 msgid "Visible in the catalogue for all users"
 msgstr "Visible dans le catalogue pour tous les utilisateurs"
+
+msgid "Invalid course category."
+msgstr "Catégorie de cours invalide."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "Une autre opération sur les demandes de cours est en cours. Veuillez actualiser la page et réessayer."

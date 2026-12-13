@@ -5071,5 +5071,21 @@
     "Sub-categories": "sous-catégories",
     "CSV export": "Export CSV",
     "There are no categories here": "Il n'y a aucune catégorie ici",
-    "No course found in this category": "Aucun cours trouvé dans cette catégorie"
+    "No course found in this category": "Aucun cours trouvé dans cette catégorie",
+    "Accept this course": "Accepter ce cours",
+    "Accepted course requests": "Demandes de cours acceptées",
+    "Another course request operation is in progress. Please refresh and try again.": "Une autre opération sur les demandes de cours est en cours. Veuillez actualiser la page et réessayer.",
+    "Ask for additional information": "Demander un complément d'information",
+    "Courses validation": "Demandes de cours",
+    "Delete selected course request(s)": "Supprimer les demandes de cours sélectionnées.",
+    "Delete this course request": "Éliminer cette demande de cours",
+    "Edit a course request": "Éditer une demande de cours",
+    "Invalid course category.": "Catégorie de cours invalide.",
+    "Reject": "Rejeter",
+    "Reject this course request": "Rejeter cette demande de cours",
+    "Rejected course requests": "Demandes de cours rejetées",
+    "Request date": "Date de demande",
+    "Review incoming course requests": "Réviser les demandes de cours",
+    "Target audience": "Public cible",
+    "The \"Course validation\" feature is not enabled at the moment. In order to use this feature, please, enable it by using the  %s setting.": "La fonctionnalité de \"validation de cours\" n'est pas active pour le moment. Pour utiliser cette fonctionnalité, veuillez l'activer en utilisant le paramètre %s."
 }

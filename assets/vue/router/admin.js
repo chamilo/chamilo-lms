@@ -403,6 +403,53 @@ export default {
       component: () => import("../views/admin/CourseInformation.vue"),
     },
     {
+      name: "AdminCourseRequestsPending",
+      path: "course-requests/pending",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Review incoming course requests",
+      },
+      props: { status: 0 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestsAccepted",
+      path: "course-requests/accepted",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Accepted course requests",
+      },
+      props: { status: 1 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestsRejected",
+      path: "course-requests/rejected",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Rejected course requests",
+      },
+      props: { status: 2 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestEdit",
+      path: "course-requests/edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit a course request",
+      },
+      component: () => import("../views/admin/CourseRequestEdit.vue"),
+    },
+    {
       name: "AdminCourseList",
       path: "course-list",
       meta: {

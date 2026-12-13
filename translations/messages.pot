@@ -45198,3 +45198,9 @@ msgstr ""
 
 msgid "Visible in the catalogue for all users"
 msgstr ""
+
+msgid "Invalid course category."
+msgstr ""
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr ""

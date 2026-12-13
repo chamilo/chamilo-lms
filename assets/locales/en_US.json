@@ -5361,5 +5361,11 @@
     "Request date": "Request date",
     "Review incoming course requests": "Review incoming course requests",
     "Target audience": "Target audience",
-    "The \"Course validation\" feature is not enabled at the moment. In order to use this feature, please, enable it by using the  %s setting.": "The \"Course validation\" feature is not enabled at the moment. In order to use this feature, please, enable it by using the  %s setting."
+    "The \"Course validation\" feature is not enabled at the moment. In order to use this feature, please, enable it by using the  %s setting.": "The \"Course validation\" feature is not enabled at the moment. In order to use this feature, please, enable it by using the  %s setting.",
+    "Export courses": "Export courses",
+    "Export all courses": "Export all courses",
+    "Export selected courses from the following list": "Export selected courses from the following list",
+    "Courses to export": "Courses to export",
+    "There are no selected courses or the courses list is empty.": "There are no selected courses or the courses list is empty.",
+    "The course export format includes only one visible category per course. Courses without a visible category have empty category fields.": "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
 }

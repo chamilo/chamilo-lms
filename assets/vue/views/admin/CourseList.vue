@@ -314,7 +314,7 @@
           <div class="flex gap-1 flex-nowrap">
             <BaseButton
               :label="t('Information')"
-              :to-url="`/main/admin/course_information.php?code=${encodeURIComponent(data.code)}`"
+              :route="{ name: 'AdminCourseInformation', params: { id: data.id } }"
               icon="information"
               only-icon
               size="small"

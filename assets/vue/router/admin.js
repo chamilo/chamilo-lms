@@ -392,6 +392,17 @@ export default {
       component: () => import("../views/admin/CourseEdit.vue"),
     },
     {
+      name: "AdminCourseInformation",
+      path: "course-information/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses"), { label: "Course list", route: { name: "AdminCourseList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Course information",
+      },
+      component: () => import("../views/admin/CourseInformation.vue"),
+    },
+    {
       name: "AdminCourseList",
       path: "course-list",
       meta: {

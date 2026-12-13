@@ -45273,3 +45273,18 @@ msgstr "Course imports require comma-separated CSV files. The maximum file size 
 
 msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
 msgstr "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "Enrollment failed. Check the course list before retrying."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "Not processed. Check the course list before retrying."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "Another course enrollment is in progress. Please try again later."
+
+msgid "Leave the course session before enrolling users."
+msgstr "Leave the course session before enrolling users."
+
+msgid "Invalid user or course selection."
+msgstr "Invalid user or course selection."

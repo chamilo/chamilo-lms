@@ -5118,5 +5118,16 @@
     "The CSV contains errors. No courses were imported.": "Le CSV contient des erreurs. Aucun cours n’a été importé.",
     "The CourseCategory column is required, but its value may be empty.": "La colonne CourseCategory est obligatoire, mais sa valeur peut être vide.",
     "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records.": "L’importation nécessite un CSV séparé par des virgules, de 5 Mio et 5000 enregistrements maximum.",
-    "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored.": "Seuls les détails du cours, une catégorie et les formateurs sont importés. Users et OtherTeachers sont ignorés."
+    "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored.": "Seuls les détails du cours, une catégorie et les formateurs sont importés. Users et OtherTeachers sont ignorés.",
+    "Add users to course": "Inscrire des utilisateurs à un cours",
+    "First letter (code)": "Première lettre (code)",
+    "Filter users": "Filtrer utilisateurs",
+    "Add to the course(s)": "Inscrire à ce(s) cours",
+    "Already registered in course": "Vous êtes déjà enregisté dans ce cours",
+    "The selected users are subscribed to the selected course": "Les utilisateurs sélectionnés ont été inscrits au(x) cours correspondant(s)",
+    "Enrollment failed. Check the course list before retrying.": "Échec de l’inscription. Vérifiez la liste des cours avant de réessayer.",
+    "Not processed. Check the course list before retrying.": "Non traité. Vérifiez la liste des cours avant de réessayer.",
+    "Another course enrollment is in progress. Please try again later.": "Une autre inscription aux cours est en cours. Réessayez plus tard.",
+    "Leave the course session before enrolling users.": "Quittez la session de cours avant d’inscrire des utilisateurs.",
+    "Invalid user or course selection.": "Sélection d’utilisateurs ou de cours non valide."
 }

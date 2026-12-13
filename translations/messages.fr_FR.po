@@ -45765,3 +45765,18 @@ msgstr "L’importation nécessite un CSV séparé par des virgules, de 5 Mio et
 
 msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
 msgstr "Seuls les détails du cours, une catégorie et les formateurs sont importés. Users et OtherTeachers sont ignorés."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "Échec de l’inscription. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "Non traité. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "Une autre inscription aux cours est en cours. Réessayez plus tard."
+
+msgid "Leave the course session before enrolling users."
+msgstr "Quittez la session de cours avant d’inscrire des utilisateurs."
+
+msgid "Invalid user or course selection."
+msgstr "Sélection d’utilisateurs ou de cours non valide."

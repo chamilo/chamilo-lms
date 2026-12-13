@@ -45264,3 +45264,18 @@ msgstr ""
 
 msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
 msgstr ""
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr ""
+
+msgid "Not processed. Check the course list before retrying."
+msgstr ""
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr ""
+
+msgid "Leave the course session before enrolling users."
+msgstr ""
+
+msgid "Invalid user or course selection."
+msgstr ""

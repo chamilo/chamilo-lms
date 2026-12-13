@@ -1245,22 +1245,7 @@ class CourseManager
      */
     public static function getUsersForCourseInformation(int $courseId, ?int $accessUrlId = null): array
     {
-        $qb = Database::getManager()->createQueryBuilder()
-            ->select('u.officialCode', 'u.firstname', 'u.lastname', 'u.email', 'cu.status AS course_status', 'u.id AS user_id')
-            ->from(CourseRelUser::class, 'cu')
-            ->innerJoin('cu.user', 'u')
-            ->where('IDENTITY(cu.course) = :courseId')
-            ->andWhere('cu.relationType <> :rrhh')
-            ->orderBy('u.id')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH);
-        if (null !== $accessUrlId) {
-            $qb->andWhere(
-                'EXISTS (SELECT 1 FROM '.AccessUrlRelUser::class.' rel WHERE rel.user = u AND IDENTITY(rel.url) = :urlId)'
-            )->setParameter('urlId', $accessUrlId);
-        }
-
-        return $qb->getQuery()->getArrayResult();
+        return \Chamilo\CoreBundle\Helpers\AdminPageQueryHelper::getUsersForCourseInformation(Database::getManager(), $courseId, $accessUrlId);
     }
 
     /**

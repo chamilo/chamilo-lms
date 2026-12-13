@@ -29,7 +29,7 @@
           only-icon
           size="small"
           type="primary-text"
-          :to-url="`/main/admin/course_information.php?id=${data.id}`"
+          :route="{ name: 'AdminCourseInformation', params: { id: data.id } }"
         />
         <BaseButton
           v-if="data"

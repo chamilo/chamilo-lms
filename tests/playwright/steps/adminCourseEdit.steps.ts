@@ -90,6 +90,24 @@ Then("the administrative editor rejects a stale title change", async ({ page }) 
   await expect(titleInput).toHaveValue(newerTitle)
 })
 
+Then("the administrative course information opens from the editor and course list", async ({ page }) => {
+  const created = courses.get(page)!
+  const path = `/admin/course-information/${created.id}`
+  const title = `${created.title} concurrent update (${created.code})`
+  const checkInformation = async () => {
+    await expect(page).toHaveURL(new RegExp(`${path}(?:[?#]|$)`))
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible()
+    await expect(page.locator(`a[href^="/course/${created.id}/home"]`)).toBeVisible()
+  }
+  await page.locator(`a[href="${path}"]`).click()
+  await checkInformation()
+  await page.goto(`/admin/course-list?keyword=${encodeURIComponent(created.code)}`)
+  await page.locator(`a[href="${path}"]`).click()
+  await checkInformation()
+  await page.reload()
+  await checkInformation()
+})
+
 After({ tags: "@admin-course-edit" }, async ({ page }) => {
   const created = courses.get(page)
   if (!created) return

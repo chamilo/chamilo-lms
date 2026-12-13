@@ -151,7 +151,7 @@ if (empty($annee) && empty($course)) {
         foreach ($UserList as $user_id) {
             CourseManager::subscribeUser($user_id, $courseInfo['real_id']);
         }
-        header('Location: course_information.php?id='.$courseInfo['real_id']);
+        header('Location: /admin/course-information/'.(int) $courseInfo['real_id']);
         exit;
     } else {
         $message = get_lang('No user added');

@@ -84,6 +84,32 @@ final class AdminPageQueryHelper
         return $qb->getQuery()->getArrayResult();
     }
 
+    /**
+     * Course enrolments excluding human resources managers, optionally scoped to an access URL.
+     *
+     * @return array<int, array{officialCode: string|null, firstname: string|null, lastname: string|null, email: string, course_status: int, user_id: int}>
+     */
+    public static function getUsersForCourseInformation(EntityManagerInterface $em, int $courseId, ?int $accessUrlId = null): array
+    {
+        $qb = $em->createQueryBuilder()
+            ->select('u.officialCode', 'u.firstname', 'u.lastname', 'u.email', 'cu.status AS course_status', 'u.id AS user_id')
+            ->from(CourseRelUser::class, 'cu')
+            ->innerJoin('cu.user', 'u')
+            ->where('IDENTITY(cu.course) = :courseId')
+            ->andWhere('cu.relationType <> :rrhh')
+            ->orderBy('u.id')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('rrhh', self::RELATION_TYPE_RRHH)
+        ;
+        if (null !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelUser::class.' rel WHERE rel.user = u AND IDENTITY(rel.url) = :urlId)'
+            )->setParameter('urlId', $accessUrlId);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
     public static function getCourseTutorName(EntityManagerInterface $em, string $courseCode): ?string
     {
         $row = $em->createQueryBuilder()

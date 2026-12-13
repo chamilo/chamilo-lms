@@ -12,12 +12,12 @@ Feature: Gradebook Excel export
 
   Scenario: Create a course with a graded learner
     Given I am a platform administrator
-    And I am on "/main/admin/course_add.php"
+    And I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "GBXLS"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    When I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    When I submit the administrative course creation form
     And wait very long for the page to be loaded
     Then I should see "GBXLS"
     And I resolve the numeric id of course "GBXLS"

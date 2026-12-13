@@ -45654,3 +45654,129 @@ msgstr "Sessions renommées"
 
 msgid "Sessions skipped"
 msgstr "Sessions ignorées"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "La création du cours a peut-être abouti. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Course information"
+msgstr "Informations du cours"
+
+msgid "Invalid course template"
+msgstr "Modèle de cours non valide"
+
+msgid "Current file"
+msgstr "Fichier actuel"
+
+msgid "Legacy editor"
+msgstr "Ancien éditeur"
+
+msgid "Save extra fields"
+msgstr "Enregistrer les champs supplémentaires"
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "Certaines classes du catalogue appartiennent à un autre portail. Utilisez l’ancien éditeur pour les vérifier."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "Certaines sessions appartiennent à un autre portail. La mise à jour automatique des tuteurs est indisponible."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "Le cours a été modifié. Rechargez la page avant d’enregistrer."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "Le formateur sélectionné a déjà un autre rôle dans ce cours."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "Le tuteur sélectionné a déjà un autre rôle dans ce cours de la session."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "Ce cours est partagé entre plusieurs portails. Les modifications générales affectent le cours partagé."
+
+msgid "This visual code is already used by another course."
+msgstr "Ce code visuel est déjà utilisé par un autre cours."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "Utilisez l’ancien éditeur pour modifier ce champ."
+
+msgid "Visible in the catalogue for all users"
+msgstr "Visible dans le catalogue pour tous les utilisateurs"
+
+msgid "Invalid course category."
+msgstr "Catégorie de cours invalide."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "Une autre opération sur les demandes de cours est en cours. Veuillez actualiser la page et réessayer."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "Le format d’export des cours ne comprend qu’une catégorie visible par cours. Les champs de catégorie sont vides pour les cours sans catégorie visible."
+
+msgid "Could not subscribe teacher"
+msgstr "Impossible d’inscrire le formateur"
+
+msgid "The course code is invalid."
+msgstr "Le code du cours est invalide."
+
+msgid "The CSV file contains no courses."
+msgstr "Le fichier CSV ne contient aucun cours."
+
+msgid "Invalid course language."
+msgstr "Langue du cours invalide."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "L’importation de cours nécessite un fichier CSV séparé par des virgules."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "Le fichier contient plus de 5000 enregistrements de cours. Divisez-le en fichiers plus petits."
+
+msgid "Leave the course session before importing courses."
+msgstr "Quittez la session de cours avant d’importer des cours."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "Une autre importation de cours est en cours. Réessayez plus tard."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "Échec de l’importation. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "La création du cours n’a pas abouti. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "Non traité après une création de cours incertaine."
+
+msgid "The created course code differs from the requested code."
+msgstr "Le code du cours créé diffère du code demandé."
+
+msgid "Creation uncertain"
+msgstr "Création incertaine"
+
+msgid "Not processed"
+msgstr "Non traité"
+
+msgid "Do not close this page while importing courses."
+msgstr "Ne fermez pas cette page pendant l’importation des cours."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "Le CSV contient des erreurs. Aucun cours n’a été importé."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "La colonne CourseCategory est obligatoire, mais sa valeur peut être vide."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "L’importation nécessite un CSV séparé par des virgules, de 5 Mio et 5000 enregistrements maximum."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "Seuls les détails du cours, une catégorie et les formateurs sont importés. Users et OtherTeachers sont ignorés."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "Échec de l’inscription. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "Non traité. Vérifiez la liste des cours avant de réessayer."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "Une autre inscription aux cours est en cours. Réessayez plus tard."
+
+msgid "Leave the course session before enrolling users."
+msgstr "Quittez la session de cours avant d’inscrire des utilisateurs."
+
+msgid "Invalid user or course selection."
+msgstr "Sélection d’utilisateurs ou de cours non valide."

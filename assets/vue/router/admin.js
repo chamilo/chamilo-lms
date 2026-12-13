@@ -1,3 +1,4 @@
+import courseCategoryRoutes from "./coursecategory"
 import { activeReportLabelKey } from "../utils/statisticsReports"
 import { useSecurityStore } from "../store/securityStore"
 
@@ -73,6 +74,7 @@ export default {
       component: () => import("../views/admin/AdminIndex.vue"),
     },
     ...sectionRoutes,
+    ...courseCategoryRoutes,
     {
       name: "AdminLearnerCoachUsage",
       path: "ai/student-success-usage",
@@ -366,6 +368,119 @@ export default {
         breadcrumbParents: sectionCrumbs("courses"),
       },
       component: () => import("../views/admin/BuyCoursesCourseLifecycle.vue"),
+    },
+    {
+      name: "AdminCourseEnrollment",
+      path: "course-enrollment",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add users to course",
+      },
+      component: () => import("../views/admin/CourseEnrollment.vue"),
+    },
+    {
+      name: "AdminCourseImport",
+      path: "course-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import courses list",
+      },
+      component: () => import("../views/admin/CourseImport.vue"),
+    },
+    {
+      name: "AdminCourseExport",
+      path: "course-export",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export courses",
+      },
+      component: () => import("../views/admin/CourseExport.vue"),
+    },
+    {
+      name: "AdminCourseAdd",
+      path: "course-add",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses"), { label: "Course list", route: { name: "AdminCourseList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create a course",
+      },
+      component: () => import("../views/admin/CourseAdd.vue"),
+    },
+    {
+      name: "AdminCourseEdit",
+      path: "course-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses"), { label: "Course list", route: { name: "AdminCourseList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit course information",
+      },
+      component: () => import("../views/admin/CourseEdit.vue"),
+    },
+    {
+      name: "AdminCourseInformation",
+      path: "course-information/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses"), { label: "Course list", route: { name: "AdminCourseList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Course information",
+      },
+      component: () => import("../views/admin/CourseInformation.vue"),
+    },
+    {
+      name: "AdminCourseRequestsPending",
+      path: "course-requests/pending",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Review incoming course requests",
+      },
+      props: { status: 0 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestsAccepted",
+      path: "course-requests/accepted",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Accepted course requests",
+      },
+      props: { status: 1 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestsRejected",
+      path: "course-requests/rejected",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Rejected course requests",
+      },
+      props: { status: 2 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestEdit",
+      path: "course-requests/edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit a course request",
+      },
+      component: () => import("../views/admin/CourseRequestEdit.vue"),
     },
     {
       name: "AdminCourseList",

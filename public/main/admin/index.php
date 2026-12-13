@@ -167,18 +167,18 @@ if (api_is_platform_admin()) {
 
     $items = [];
     $items[] = ['url' => '/admin/course-list', 'label' => get_lang('Course list')];
-    $items[] = ['url' => 'course_add.php', 'label' => get_lang('Add course')];
+    $items[] = ['url' => '/admin/course-add', 'label' => get_lang('Add course')];
 
     if ('true' === api_get_setting('course_validation')) {
-        $items[] = ['url' => 'course_request_review.php', 'label' => get_lang('Review incoming course requests')];
-        $items[] = ['url' => 'course_request_accepted.php', 'label' => get_lang('Accepted course requests')];
-        $items[] = ['url' => 'course_request_rejected.php', 'label' => get_lang('Rejected course requests')];
+        $items[] = ['url' => '/admin/course-requests/pending', 'label' => get_lang('Review incoming course requests')];
+        $items[] = ['url' => '/admin/course-requests/accepted', 'label' => get_lang('Accepted course requests')];
+        $items[] = ['url' => '/admin/course-requests/rejected', 'label' => get_lang('Rejected course requests')];
     }
 
-    $items[] = ['url' => 'course_export.php', 'label' => get_lang('Export courses')];
-    $items[] = ['url' => 'course_import.php', 'label' => get_lang('Import courses list')];
-    $items[] = ['url' => 'course_category.php', 'label' => get_lang('Course categories')];
-    $items[] = ['url' => 'subscribe_user2course.php', 'label' => get_lang('Add a user to a course')];
+    $items[] = ['url' => '/admin/course-export', 'label' => get_lang('Export courses')];
+    $items[] = ['url' => '/admin/course-import', 'label' => get_lang('Import courses list')];
+    $items[] = ['url' => '/admin/course-categories', 'label' => get_lang('Course categories')];
+    $items[] = ['url' => '/admin/course-enrollment', 'label' => get_lang('Add a user to a course')];
     $items[] = ['url' => 'course_user_import.php', 'label' => get_lang('Import users list')];
 
     if ('true' === api_get_setting('gradebook_enable_grade_model')) {

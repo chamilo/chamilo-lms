@@ -57,9 +57,9 @@ class UserExtraFieldFormService
      *
      * @return list<array<string, mixed>>
      */
-    public function buildDefinitions(?array $variables = null): array
+    public function buildDefinitions(?array $variables = null, string $itemType = 'user'): array
     {
-        $extraField = new ExtraField('user');
+        $extraField = new ExtraField($itemType);
         $fields = $extraField->get_all([], 'option_order');
 
         $hierarchicalTypes = self::GROUPED_VALUE_TYPES;

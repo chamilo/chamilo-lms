@@ -232,7 +232,17 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flex flex-col gap-6">
-    <SectionHeader :title="t('Anonymise users list')" />
+    <SectionHeader :title="t('Anonymise users list')">
+      <BaseButton
+        v-if="ready && !preview"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        size="small"
+        type="tertiary-alternative-text"
+        :route="{ name: 'AdminUsersSection' }"
+      />
+    </SectionHeader>
     <p
       v-if="error && !resultsVisible"
       role="alert"
@@ -257,7 +267,8 @@ onBeforeUnmount(() => {
         <BaseButton
           :label="pending ? t('Continue last import') : t('Results and feedback')"
           name="anonymize_results"
-          type="secondary"
+          icon="list"
+          :type="pending ? 'secondary' : 'primary'"
           :disabled="busy || running"
           @click="resultsVisible = true"
         />
@@ -280,21 +291,15 @@ onBeforeUnmount(() => {
             required
           />
         </div>
-        <div class="flex gap-4">
+        <div class="flex flex-wrap justify-end gap-4">
           <BaseButton
             :label="t('Preview')"
             name="anonymize_preview"
             type="primary"
-            icon="import"
+            icon="preview"
             is-submit
             :disabled="busy || !!job"
             :is-loading="busy"
-          />
-          <BaseButton
-            :label="t('Back')"
-            icon="arrow-left"
-            type="tertiary-alternative"
-            :route="{ name: 'AdminUsersSection' }"
           />
         </div>
       </form>
@@ -373,10 +378,11 @@ onBeforeUnmount(() => {
         >
           {{ t("This operation is irreversible. Only the reviewed users will be anonymized.") }}
         </p>
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap justify-end gap-4">
           <BaseButton
             :label="t('Anonymize')"
             name="anonymize_confirm"
+            icon="anonymous"
             type="danger"
             :disabled="busy || !job.total"
             @click="confirmAnonymization"
@@ -384,6 +390,7 @@ onBeforeUnmount(() => {
           <BaseButton
             :label="t('Cancel')"
             name="anonymize_discard"
+            icon="close"
             type="tertiary-alternative"
             :disabled="busy"
             @click="dismiss"
@@ -466,13 +473,15 @@ onBeforeUnmount(() => {
             <BaseButton
               :label="t('Proceed with the import')"
               name="anonymize_continue"
-              type="primary"
+              icon="anonymous"
+              type="danger"
               :disabled="busy || running || job.blocked"
               @click="proceed"
             />
             <BaseButton
               :label="t('Pause')"
               name="anonymize_pause"
+              icon="pause"
               type="secondary"
               :disabled="!running"
               @click="pause"
@@ -480,6 +489,7 @@ onBeforeUnmount(() => {
             <BaseButton
               :label="t('Cancel')"
               name="anonymize_cancel"
+              icon="close"
               type="tertiary-alternative"
               :disabled="busy"
               @click="cancelPending"

@@ -170,9 +170,9 @@ if (api_is_platform_admin()) {
     $items[] = ['url' => '/admin/course-add', 'label' => get_lang('Add course')];
 
     if ('true' === api_get_setting('course_validation')) {
-        $items[] = ['url' => 'course_request_review.php', 'label' => get_lang('Review incoming course requests')];
-        $items[] = ['url' => 'course_request_accepted.php', 'label' => get_lang('Accepted course requests')];
-        $items[] = ['url' => 'course_request_rejected.php', 'label' => get_lang('Rejected course requests')];
+        $items[] = ['url' => '/admin/course-requests/pending', 'label' => get_lang('Review incoming course requests')];
+        $items[] = ['url' => '/admin/course-requests/accepted', 'label' => get_lang('Accepted course requests')];
+        $items[] = ['url' => '/admin/course-requests/rejected', 'label' => get_lang('Rejected course requests')];
     }
 
     $items[] = ['url' => 'course_export.php', 'label' => get_lang('Export courses')];

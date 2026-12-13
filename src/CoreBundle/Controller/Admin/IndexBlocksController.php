@@ -421,17 +421,17 @@ class IndexBlocksController extends BaseController
         if ('true' === $this->settingsManager->getSetting('course.course_validation')) {
             $items[] = [
                 'class' => 'item-course-request',
-                'url' => '/main/admin/course_request_review.php',
+                'url' => '/admin/course-requests/pending',
                 'label' => $this->translator->trans('Review incoming course requests'),
             ];
             $items[] = [
                 'class' => 'item-course-request-accepted',
-                'url' => '/main/admin/course_request_accepted.php',
+                'url' => '/admin/course-requests/accepted',
                 'label' => $this->translator->trans('Accepted course requests'),
             ];
             $items[] = [
                 'class' => 'item-course-request-rejected',
-                'url' => '/main/admin/course_request_rejected.php',
+                'url' => '/admin/course-requests/rejected',
                 'label' => $this->translator->trans('Rejected course requests'),
             ];
         }

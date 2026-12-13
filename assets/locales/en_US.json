@@ -5345,5 +5345,21 @@
     "Sub-categories": "Sub-categories",
     "CSV export": "CSV export",
     "There are no categories here": "There are no categories here",
-    "No course found in this category": "No course found in this category"
+    "No course found in this category": "No course found in this category",
+    "Accept this course": "Accept this course",
+    "Accepted course requests": "Accepted course requests",
+    "Another course request operation is in progress. Please refresh and try again.": "Another course request operation is in progress. Please refresh and try again.",
+    "Ask for additional information": "Ask for additional information",
+    "Courses validation": "Courses validation",
+    "Delete selected course request(s)": "Delete selected course request(s)",
+    "Delete this course request": "Delete this course request",
+    "Edit a course request": "Edit a course request",
+    "Invalid course category.": "Invalid course category.",
+    "Reject": "Reject",
+    "Reject this course request": "Reject this course request",
+    "Rejected course requests": "Rejected course requests",
+    "Request date": "Request date",
+    "Review incoming course requests": "Review incoming course requests",
+    "Target audience": "Target audience",
+    "The \"Course validation\" feature is not enabled at the moment. In order to use this feature, please, enable it by using the  %s setting.": "The \"Course validation\" feature is not enabled at the moment. In order to use this feature, please, enable it by using the  %s setting."
 }

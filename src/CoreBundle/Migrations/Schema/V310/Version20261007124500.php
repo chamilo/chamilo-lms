@@ -18,6 +18,11 @@ final class Version20261007124500 extends AbstractMigrationChamilo
 
     public function up(Schema $schema): void
     {
+        // V200/Version20250310215850 adds them first on a migration from 1.11
+        if ($schema->getTable('conference_meeting')->hasColumn('start_at')) {
+            return;
+        }
+
         $this->addSql(
             'ALTER TABLE conference_meeting
                 ADD start_at DATETIME DEFAULT NULL,

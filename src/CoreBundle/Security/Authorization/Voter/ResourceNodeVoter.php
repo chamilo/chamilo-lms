@@ -14,10 +14,12 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
+use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -76,6 +78,7 @@ class ResourceNodeVoter extends Voter
         private readonly CLpItemRepository $lpItemRepository,
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
+        private readonly CourseGroupToolAccess $groupToolAccess,
     ) {}
 
     public static function getReaderMask(): int
@@ -236,7 +239,8 @@ class ResourceNodeVoter extends Voter
                     return $this->canViewOthersSubmission($submission, $user);
                 }
 
-                return $this->belongsToResourceCourse($resourceNode, $user);
+                return $this->teachesResourceCourse($resourceNode, $user)
+                    || $this->belongsToResourceCourseAndGroup($resourceNode, $user);
             }
 
             // Everything else changes the submission, which its author (cleared above) and
@@ -408,6 +412,9 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
+        // Only the teachers, tutors and coaches below keep their rights whatever the state of the group's tool.
+        $learnerMayRead = $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user instanceof User ? $user : null);
+
         // Getting rights from the link
         $rightsFromResourceLink = $link->getResourceRights();
 
@@ -435,7 +442,8 @@ class ResourceNodeVoter extends Voter
             }
 
             // If student.
-            if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_STUDENT)
+            if ($learnerMayRead
+                && $this->hasContextRole(self::ROLE_CURRENT_COURSE_STUDENT)
                 && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
@@ -446,7 +454,8 @@ class ResourceNodeVoter extends Voter
             }
 
             // For everyone.
-            if (ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
+            if ($learnerMayRead
+                && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
                 && $link->getCourse()->isPublic()
             ) {
                 $resourceRight = (new ResourceRight())
@@ -466,7 +475,8 @@ class ResourceNodeVoter extends Voter
                 $rights[] = $resourceRight;
             }
 
-            if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)
+            if ($learnerMayRead
+                && $this->hasContextRole(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)
                 && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
@@ -486,7 +496,8 @@ class ResourceNodeVoter extends Voter
                 $rights[] = $resourceRight;
             }
 
-            if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)
+            if ($learnerMayRead
+                && $this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)
                 && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
@@ -498,6 +509,7 @@ class ResourceNodeVoter extends Voter
         }
 
         if (empty($rights)
+            && $learnerMayRead
             && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
             && $this->mayUseDefaultReadFallback($link, $user)
         ) {
@@ -902,6 +914,34 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
+     * A link inside a group opens its resource to learners only when they may use that group's tool.
+     */
+    private function isGroupToolOfLinkOpenTo(ResourceLink $link, ResourceNode $resourceNode, ?User $user): bool
+    {
+        $group = $link->getGroup();
+        if (!$group instanceof CGroup || null !== $link->getUser()) {
+            return true;
+        }
+
+        $tool = CourseGroupTool::tryFrom($resourceNode->getResourceType()->getTool()->getTitle());
+
+        return $this->groupToolAccess->isToolOpenTo($user, $group, $tool);
+    }
+
+    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
+    {
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($this->resourceAccessResolver->belongsToLink($link, $user)
+                && $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Someone else's submission is for the people who correct it. Another learner only reads it
      * when its course shows new submissions to everybody (show_score 0) and it was accepted and
      * published, as getFile() in work.lib.php does.
@@ -922,6 +962,7 @@ class ResourceNodeVoter extends Voter
                 && 0 === (int) $course->getShowScore()
                 && $link->isPublished()
                 && $this->resourceAccessResolver->belongsToLink($link, $user)
+                && $this->isGroupToolOfLinkOpenTo($link, $submission->getResourceNode(), $user)
             ) {
                 return true;
             }

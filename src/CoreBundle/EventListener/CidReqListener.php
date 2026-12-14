@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\RequestExpectsJsonHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
@@ -76,6 +77,7 @@ class CidReqListener
         private readonly SettingsManager $settingsManager,
         private readonly LegalRepository $legalRepository,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private readonly CourseGroupToolFromRequestHelper $groupToolFromRequest,
     ) {}
 
     /**
@@ -280,8 +282,12 @@ class CidReqListener
 
                 // A gid only has a meaning for a group of that course. GroupVoter checks the
                 // user's role in the group's own course, not in the requested one.
+                // The tool the request works in decides, as each tool of the group has its own state.
+                $groupTool = $this->groupToolFromRequest->getTool($request);
+                $groupAttribute = null === $groupTool ? GroupVoter::VIEW : GroupVoter::viewToolAttribute($groupTool);
+
                 if (!$group->isDirectChildOfCourse($course)
-                    || false === $checker->isGranted(GroupVoter::VIEW, $group)
+                    || false === $checker->isGranted($groupAttribute, $group)
                 ) {
                     $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this group"));
 

@@ -1308,7 +1308,12 @@ class AdvancedSubscriptionPlugin extends Plugin implements HookPluginInterface
      */
     public function checkHash($data, $hash)
     {
-        return $this->generateHash($data) == $hash;
+        $secretKey = $this->get('secret_key');
+        if (empty($secretKey) || !is_string($hash) || '' === $hash) {
+            return false;
+        }
+
+        return hash_equals($this->generateHash($data), $hash);
     }
 
     /**

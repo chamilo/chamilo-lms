@@ -400,8 +400,10 @@ class ResourceListener
         $links = $resource->getResourceLinkArray();
         $forceSingleContext = $resource instanceof CAssignment || $resource instanceof CAttendance;
 
-        // Multiple entries are an explicit multi-context request: honor as-is.
+        // Multiple entries are an explicit multi-context request: honor them inside the current course only.
         if (!$forceSingleContext && 1 !== \count($links)) {
+            $this->assertLinksInCurrentCourse($links);
+
             return;
         }
 
@@ -495,6 +497,27 @@ class ResourceListener
         // different course by accident.
         if (!str_starts_with((string) $parentNode->getPath(), (string) $courseNode->getPath())) {
             throw new AccessDeniedHttpException('The parent resource node does not belong to the current course.');
+        }
+    }
+
+    private function assertLinksInCurrentCourse(array $links): void
+    {
+        $request = $this->request->getMainRequest();
+        if (null === $request || !$request->hasSession() || !str_starts_with($request->getPathInfo(), '/api/')) {
+            return;
+        }
+
+        if ($this->security->isGranted('ROLE_ADMIN')) {
+            return;
+        }
+
+        $course = $request->getSession()->get('course');
+        $courseId = $course instanceof Course ? (int) $course->getId() : 0;
+
+        foreach ($links as $entry) {
+            if (\is_array($entry) && !empty($entry['cid']) && (int) $entry['cid'] !== $courseId) {
+                throw new AccessDeniedHttpException('Resource link outside the current course.');
+            }
         }
     }
 

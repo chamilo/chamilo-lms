@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Security\Authenticator\OAuth2;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Helpers\FederatedIdentityHelper;
 use Chamilo\CoreBundle\Security\Badge\OAuth2Badge;
 use League\OAuth2\Client\Token\AccessToken;
 use Stevenmaguire\OAuth2\Client\Provider\KeycloakResourceOwner;
@@ -28,18 +29,27 @@ class KeycloakAuthenticator extends AbstractAuthenticator
         /** @var KeycloakResourceOwner $resourceOwner */
         $resourceOwner = $this->client->fetchUserFromToken($accessToken);
 
-        $user = $this->userRepository->findOneBy(['username' => $resourceOwner->getUsername()])
-            ?:
-            $this->userRepository->findOneBy(['username' => $resourceOwner->getId()]);
+        $subject = (string) $resourceOwner->getId();
+        $username = $resourceOwner->getUsername() ?: $subject;
 
-        if (!$user) {
+        $claimMatch = $this->userRepository->findOneBy(['username' => $username])
+            ?: $this->userRepository->findOneBy(['username' => $subject]);
+
+        $user = $this->federatedIdentityHelper->resolve(
+            UserAuthSource::KEYCLOAK,
+            FederatedIdentityHelper::FIELD_KEYCLOAK_ID,
+            $subject,
+            $claimMatch
+        );
+
+        $isNewUser = null === $user;
+
+        if ($isNewUser) {
             $user = (new User())
                 ->setCreatorId($this->userRepository->getRootUser()->getId())
                 ->setPlainPassword(bin2hex(random_bytes(32)))
             ;
         }
-
-        $username = $resourceOwner->getUsername() ?: $resourceOwner->getId();
 
         $user
             ->setFirstname($resourceOwner->getFirstName())
@@ -60,6 +70,10 @@ class KeycloakAuthenticator extends AbstractAuthenticator
         $url->addUser($user);
 
         $this->entityManager->flush();
+
+        if ($isNewUser) {
+            $this->federatedIdentityHelper->bind($user, FederatedIdentityHelper::FIELD_KEYCLOAK_ID, $subject);
+        }
 
         return $user;
     }

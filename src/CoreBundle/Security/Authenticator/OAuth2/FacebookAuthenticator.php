@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\FederatedIdentityHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Badge\OAuth2Badge;
 use Cocur\Slugify\SlugifyInterface;
@@ -57,9 +58,18 @@ class FacebookAuthenticator extends AbstractAuthenticator
         /** @var FacebookUser $resourceOwner */
         $resourceOwner = $this->client->fetchUserFromToken($accessToken);
 
-        $user = $this->userRepository->findOneBy(['email' => $resourceOwner->getEmail()]);
+        $subject = (string) $resourceOwner->getId();
 
-        if (!$user) {
+        $user = $this->federatedIdentityHelper->resolve(
+            UserAuthSource::FACEBOOK,
+            FederatedIdentityHelper::FIELD_FACEBOOK_ID,
+            $subject,
+            $this->userRepository->findOneBy(['email' => $resourceOwner->getEmail()])
+        );
+
+        $isNewUser = null === $user;
+
+        if ($isNewUser) {
             $user = (new User())
                 ->setCreatorId($this->userRepository->getRootUser()->getId())
                 ->setPlainPassword(bin2hex(random_bytes(32)))
@@ -86,6 +96,10 @@ class FacebookAuthenticator extends AbstractAuthenticator
         $url->addUser($user);
 
         $this->entityManager->flush();
+
+        if ($isNewUser) {
+            $this->federatedIdentityHelper->bind($user, FederatedIdentityHelper::FIELD_FACEBOOK_ID, $subject);
+        }
 
         return $user;
     }

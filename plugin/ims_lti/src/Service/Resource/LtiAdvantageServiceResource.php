@@ -111,6 +111,15 @@ abstract class LtiAdvantageServiceResource
             throw new BadRequestHttpException('Authorization token expired.');
         }
 
+        $tokenTool = $token->getTool();
+
+        if (!$tokenTool || !$this->tool
+            || ($tokenTool->getId() !== $this->tool->getId()
+                && (empty($tokenTool->getClientId()) || $tokenTool->getClientId() !== $this->tool->getClientId()))
+        ) {
+            throw new BadRequestHttpException('Authorization token invalid for the tool.');
+        }
+
         $intersect = array_intersect(
             $token->getScope(),
             $allowedScopes

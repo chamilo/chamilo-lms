@@ -5878,7 +5878,7 @@ final readonly class GlobalReportingSectionQueryService
                 ['key' => 'timeSeconds', 'label' => 'Man hours', 'type' => 'duration'],
                 ['key' => 'certificate', 'label' => 'Generated certificate', 'type' => 'status'],
                 ['key' => 'completedLearningPaths', 'label' => 'Completed learning paths', 'type' => 'number'],
-                ['key' => 'progress', 'label' => 'Course progress', 'type' => 'percent'],
+                ['key' => 'progress', 'label' => 'Progress', 'type' => 'percent'],
             ],
             $pageRows,
             [],

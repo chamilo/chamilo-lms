@@ -337,7 +337,7 @@
           <Column
             v-if="isColumnVisible('learningPathProgress')"
             field="learningPathProgress"
-            :header="t('Course progress')"
+            :header="t('Progress')"
           >
             <template #body="{ data }">{{ formatPercent(data.learningPathProgress) }}</template>
           </Column>
@@ -516,7 +516,7 @@
               <th class="px-3 py-2 font-semibold">{{ t("Name") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Time") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Average time in the course") }}</th>
-              <th class="px-3 py-2 font-semibold">{{ t("Course progress") }}</th>
+              <th class="px-3 py-2 font-semibold">{{ t("Progress") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Exercise average") }}</th>
             </tr>
           </thead>
@@ -673,7 +673,7 @@ const allColumns = [
   { value: "firstname", label: "First name" },
   { value: "username", label: "Login" },
   { value: "timeSeconds", label: "Time" },
-  { value: "learningPathProgress", label: "Course progress" },
+  { value: "learningPathProgress", label: "Progress" },
   { value: "exerciseProgress", label: "Exercise progress" },
   { value: "exerciseAverage", label: "Exercise average" },
   { value: "score", label: "Score" },

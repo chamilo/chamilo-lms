@@ -154,7 +154,7 @@ switch ($action) {
         $skillList = $skill->getAllSkills();
 
         // Tag filter (fix: avoid losing index 0 and use strict comparisons).
-        $extraFieldSearchTagId = $_REQUEST['tag_id'] ?? 0;
+        $extraFieldSearchTagId = (int) ($_REQUEST['tag_id'] ?? 0);
 
         if ($extraFieldSearchTagId) {
             $skills = [];

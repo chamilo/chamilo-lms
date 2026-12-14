@@ -45780,3 +45780,93 @@ msgstr "Quittez la session de cours avant d’inscrire des utilisateurs."
 
 msgid "Invalid user or course selection."
 msgstr "Sélection d’utilisateurs ou de cours non valide."
+
+msgid "Confirm import"
+msgstr "Confirmer l’importation"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "UserName, CourseCode et un Status valide (1 ou 5) sont obligatoires."
+
+msgid "The import file contains no enrollment records."
+msgstr "Le fichier ne contient aucune inscription."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "Inscription en double ou contradictoire."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "Trop de relations de cours. Divisez le fichier en lots plus petits."
+
+msgid "Existing course role is preserved."
+msgstr "Le rôle existant dans le cours est conservé."
+
+msgid "Enrollment is disabled."
+msgstr "L’inscription est désactivée."
+
+msgid "Course enrollment limit reached."
+msgstr "Limite d’inscriptions au cours atteinte."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "Désinscription ignorée car une inscription demandée est bloquée."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "Les inscriptions ont changé ou la confirmation a expiré. Prévisualisez à nouveau le fichier."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "Les relations spéciales ou en double sont protégées."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "La désinscription est désactivée tant que l’inscription aux cours dans les sessions de l’utilisateur est activée."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "Les cours partagés avec un autre portail sont protégés contre la désinscription."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "Les inscriptions à une session ou à un groupe sont protégées contre la désinscription."
+
+msgid "Select at least one import action."
+msgstr "Sélectionnez au moins une action d’importation."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "Maximum 5 Mio et 5000 inscriptions, fichier CSV séparé par des virgules."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "Seuls les utilisateurs du fichier sont concernés. Vérifiez chaque désinscription avant de confirmer."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "Les cours partagés, les relations spéciales et les inscriptions aux sessions ou groupes sont protégés contre la désinscription."
+
+msgid "Enrollment preview"
+msgstr "Prévisualisation des inscriptions"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "Le CSV contient des erreurs. Aucune inscription n’a été modifiée."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "Aucune modification effectuée. Confirmez les opérations vérifiées dans les 15 minutes."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "Les inscriptions supprimées ne peuvent pas être restaurées automatiquement."
+
+msgid "Do not close this page during the import."
+msgstr "Ne fermez pas cette page pendant l’importation."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "L’importation des inscriptions nécessite un CSV séparé par des virgules."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "Le fichier contient plus de 5000 inscriptions. Divisez-le en lots plus petits."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "Guillemets ou fin de ligne CSV non valides."
+
+msgid "Missing required CSV column: UserName."
+msgstr "Colonne CSV obligatoire manquante : UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "Colonne CSV obligatoire manquante : CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "Colonne CSV obligatoire manquante : Status."
+
+msgid "Unable to read import file."
+msgstr "Impossible de lire le fichier d’importation."

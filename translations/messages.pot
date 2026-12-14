@@ -45279,3 +45279,93 @@ msgstr ""
 
 msgid "Invalid user or course selection."
 msgstr ""
+
+msgid "Confirm import"
+msgstr ""
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr ""
+
+msgid "The import file contains no enrollment records."
+msgstr ""
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr ""
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr ""
+
+msgid "Existing course role is preserved."
+msgstr ""
+
+msgid "Enrollment is disabled."
+msgstr ""
+
+msgid "Course enrollment limit reached."
+msgstr ""
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr ""
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr ""
+
+msgid "Special or duplicate course relations are protected."
+msgstr ""
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr ""
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr ""
+
+msgid "Session or group memberships are protected from removal."
+msgstr ""
+
+msgid "Select at least one import action."
+msgstr ""
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr ""
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr ""
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr ""
+
+msgid "Enrollment preview"
+msgstr ""
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr ""
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr ""
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr ""
+
+msgid "Do not close this page during the import."
+msgstr ""
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr ""
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr ""
+
+msgid "Invalid CSV quoting or line ending."
+msgstr ""
+
+msgid "Missing required CSV column: UserName."
+msgstr ""
+
+msgid "Missing required CSV column: CourseCode."
+msgstr ""
+
+msgid "Missing required CSV column: Status."
+msgstr ""
+
+msgid "Unable to read import file."
+msgstr ""

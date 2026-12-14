@@ -64,14 +64,20 @@ class UserRelUserVoter extends Voter
 
         switch ($attribute) {
             case self::CREATE:
-                if ($userRelUser->getUser() === $user) {
+                // Users may only send friend requests; other relations are set by administrators.
+                if ($userRelUser->getUser() === $user
+                    && UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST === $userRelUser->getRelationType()
+                ) {
                     return true;
                 }
 
                 break;
 
             case self::EDIT:
-                if ($userRelUser->getUser() === $user) {
+                // A pending friend request can only be accepted by its recipient.
+                if ($userRelUser->getUser() === $user
+                    && UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST !== $userRelUser->getRelationType()
+                ) {
                     return true;
                 }
 

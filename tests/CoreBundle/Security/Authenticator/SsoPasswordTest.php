@@ -235,6 +235,7 @@ final class SsoPasswordTest extends TestCase
                         'oauth2' => [
                             'azure' => [
                                 'enabled' => true,
+                                'tenant' => 'contoso.com',
                                 'provisioning' => true,
                                 'update_users' => true,
                                 'existing_user_verification_order' => '',

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Helpers\AzureAuthenticatorHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
@@ -26,9 +27,7 @@ use ReflectionProperty;
  */
 final class AzureAuthenticatorHelperTest extends TestCase
 {
-    /**
-     * @dataProvider tenantProvider
-     */
+    #[DataProvider('tenantProvider')]
     public function testIsSingleTenant(?string $tenant, bool $expected): void
     {
         $helper = $this->makeHelper(['tenant' => $tenant], static function (): void {});
@@ -79,9 +78,10 @@ final class AzureAuthenticatorHelperTest extends TestCase
                 );
                 $userRepo->method('find')->willReturn($victim);
 
-                // The email / userPrincipalName fallback must never run in multi-tenant mode.
-                $userRepo->expects(self::never())->method('findByEmailCaseInsensitive');
-                $userRepo->expects(self::never())->method('findByUsernameCaseInsensitive');
+                // The email / userPrincipalName fallback would also return the victim: it
+                // must never run in multi-tenant mode.
+                $userRepo->method('findByEmailCaseInsensitive')->willReturn($victim);
+                $userRepo->method('findByUsernameCaseInsensitive')->willReturn($victim);
             }
         );
 
@@ -115,7 +115,7 @@ final class AzureAuthenticatorHelperTest extends TestCase
                         ? [$emailMatch]
                         : []
                 );
-                $userRepo->method('find')->with(42)->willReturn($victim);
+                $userRepo->method('find')->willReturnMap([[42, null, null, $victim]]);
             }
         );
 
@@ -155,7 +155,7 @@ final class AzureAuthenticatorHelperTest extends TestCase
                         ? [$emailMatch]
                         : []
                 );
-                $userRepo->method('find')->with(42)->willReturn($user);
+                $userRepo->method('find')->willReturnMap([[42, null, null, $user]]);
             }
         );
 
@@ -178,9 +178,9 @@ final class AzureAuthenticatorHelperTest extends TestCase
      */
     private function makeHelper(array $providerParams, callable $configure): AzureAuthenticatorHelper
     {
-        $extraFieldRepo = $this->createMock(ExtraFieldRepository::class);
-        $valuesRepo = $this->createMock(ExtraFieldValuesRepository::class);
-        $userRepo = $this->createMock(UserRepository::class);
+        $extraFieldRepo = $this->createStub(ExtraFieldRepository::class);
+        $valuesRepo = $this->createStub(ExtraFieldValuesRepository::class);
+        $userRepo = $this->createStub(UserRepository::class);
 
         $configure($extraFieldRepo, $valuesRepo, $userRepo);
 
@@ -204,9 +204,9 @@ final class AzureAuthenticatorHelperTest extends TestCase
      */
     private function fieldMocks(ExtraFieldRepository $extraFieldRepo): array
     {
-        $emailField = $this->createMock(ExtraField::class);
-        $idField = $this->createMock(ExtraField::class);
-        $uidField = $this->createMock(ExtraField::class);
+        $emailField = $this->createStub(ExtraField::class);
+        $idField = $this->createStub(ExtraField::class);
+        $uidField = $this->createStub(ExtraField::class);
 
         $extraFieldRepo->method('findByVariable')->willReturnCallback(
             static fn (int $type, string $variable): ExtraField => match ($variable) {
@@ -222,7 +222,7 @@ final class AzureAuthenticatorHelperTest extends TestCase
 
     private function activeUser(int $id): User
     {
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getActive')->willReturn(User::ACTIVE);
         $user->method('getId')->willReturn($id);
 

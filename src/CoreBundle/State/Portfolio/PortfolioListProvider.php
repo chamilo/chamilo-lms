@@ -585,7 +585,10 @@ final readonly class PortfolioListProvider implements ProviderInterface
         return [
             'id' => $itemId,
             'title' => trim(strip_tags($item->getTitle())),
-            'content' => $this->sanitizePortfolioHtml($item->getContent()),
+            'content' => $this->sanitizePortfolioHtml(
+                $item->getContent(),
+                $this->isPortfolioTeacherAuthor($creator, $course, $session),
+            ),
             'excerpt' => $this->portfolioExcerpt($item->getContent()),
             'createdAt' => $this->formatPortfolioDate($node->getCreatedAt()),
             'updatedAt' => $node->getUpdatedAt() > $node->getCreatedAt()

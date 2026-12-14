@@ -129,7 +129,7 @@ if ($form->validate()) {
 
 $url = api_get_path(WEB_AJAX_PATH).'work.ajax.php?'.api_get_cidreq().'&a=upload_file&id='.$work_id;
 
-$htmlHeadXtra[] = api_get_jquery_libraries_js(['jquery-ui', 'jquery-upload']);
+$htmlHeadXtra[] = api_get_jquery_libraries_js(['jquery-ui']);
 $htmlHeadXtra[] = to_javascript_work();
 Display::display_header(null);
 

@@ -15,6 +15,7 @@ use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory;
 use Doctrine\DBAL\Schema\PostgreSQLSchemaManager;
 use Doctrine\DBAL\Schema\SchemaManagerFactory;
+use Doctrine\DBAL\Schema\SQLServerSchemaManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -181,6 +182,101 @@ final class PortableSchemaListenerTest extends KernelTestCase
         self::assertStringNotContainsString('NOCASE', $ddl);
     }
 
+    /**
+     * SQL Server refuses a foreign key that "may cause cycles or multiple cascade paths". The oracle below is not
+     * the listener's: it counts, for every pair of tables, the distinct cascade paths of the generated DDL itself.
+     */
+    public function testSqlServerCascadesFormNoCycleAndNoSecondPath(): void
+    {
+        $statements = $this->createSchemaSql($this->portableEntityManager('pdo_sqlsrv'));
+        $edges = $this->cascadeEdges($statements);
+
+        self::assertGreaterThan(100, \count($edges), 'Most cascades stay: only the ones SQL Server refuses become NO ACTION.');
+
+        $children = [];
+        foreach ($edges as [$parent, $child]) {
+            self::assertNotSame($parent, $child, $parent.' cascades to itself.');
+            $children[$parent][] = $child;
+        }
+
+        $paths = static function (string $from, string $to) use (&$paths, $children): int {
+            if ($from === $to) {
+                return 1;
+            }
+            $count = 0;
+            foreach ($children[$from] ?? [] as $next) {
+                $count += $paths($next, $to);
+            }
+
+            return $count;
+        };
+
+        // A cycle would never end: guard the walk with a depth bound well above any real chain.
+        $tables = array_keys($children);
+        foreach ($tables as $from) {
+            $seen = [];
+            $stack = [[$from, [$from => true]]];
+            while ([] !== $stack) {
+                [$node, $ancestors] = array_pop($stack);
+                foreach ($children[$node] ?? [] as $next) {
+                    self::assertArrayNotHasKey($next, $ancestors, 'Cascade cycle through '.$next.' from '.$from.'.');
+                    $seen[$next] = ($seen[$next] ?? 0) + 1;
+                    self::assertSame(1, $seen[$next], 'Two cascade paths from '.$from.' to '.$next.'.');
+                    $stack[] = [$next, $ancestors + [$next => true]];
+                }
+            }
+        }
+    }
+
+    public function testSqlServerDoesNotIndexMaxColumns(): void
+    {
+        $statements = $this->createSchemaSql($this->portableEntityManager('pdo_sqlsrv'));
+
+        $checked = 0;
+        foreach ($statements as $statement) {
+            if (1 !== preg_match('/^CREATE (?:UNIQUE )?(?:NONCLUSTERED )?INDEX \w+ ON \[?(\w+)\]? \(([^)]*)\)/', $statement, $index)) {
+                continue;
+            }
+            $table = $this->statementFor($statements, $index[1]);
+            foreach (array_map('trim', explode(',', $index[2])) as $column) {
+                self::assertDoesNotMatchRegularExpression(
+                    '/[ (,\[]'.preg_quote($column, '/').'\]? (?:N?VARCHAR|VARBINARY)\(MAX\)/i',
+                    $table,
+                    $index[1].'.'.$column.' is indexed but is a MAX column: SQL Server refuses that.'
+                );
+                ++$checked;
+            }
+        }
+        self::assertGreaterThan(300, $checked);
+
+        // The titles that used to be text keep a usable length.
+        self::assertMatchesRegularExpression('/\btitle NVARCHAR\(255\)/', $this->statementFor($statements, 'session'));
+        self::assertMatchesRegularExpression('/\btitle NVARCHAR\(255\)/', $this->statementFor($statements, 'plugin'));
+    }
+
+    /**
+     * The SQL Server steps belong to SQL Server: PostgreSQL and SQLite keep every cascade and their text indexes,
+     * and MySQL is not touched at all.
+     */
+    public function testSqlServerStepsDoNotChangeTheOtherPlatforms(): void
+    {
+        $sqlServer = $this->cascadeClauseCount($this->createSchemaSql($this->portableEntityManager('pdo_sqlsrv')));
+
+        foreach (['pdo_pgsql', 'pdo_sqlite'] as $driver) {
+            self::assertGreaterThan(
+                $sqlServer,
+                $this->cascadeClauseCount($this->createSchemaSql($this->portableEntityManager($driver))),
+                $driver.' must keep the cascades SQL Server cannot have.'
+            );
+        }
+
+        self::assertGreaterThan($sqlServer, $this->cascadeClauseCount($this->createSchemaSql($this->mysqlEntityManager())));
+
+        $em = $this->mysqlEntityManager();
+        $schema = (new SchemaTool($em))->getSchemaFromMetadata($em->getMetadataFactory()->getAllMetadata());
+        self::assertSame(0, PortableSchemaListener::adapt($schema, new MySQLPlatform()));
+    }
+
     public function testPortableIndexNameIsPrefixedAndShortenedDeterministically(): void
     {
         self::assertSame('idx_c_lp_session_id', PortableSchemaListener::portableIndexName('c_lp', 'session_id', 63));
@@ -241,33 +337,49 @@ final class PortableSchemaListenerTest extends KernelTestCase
         $configuration = clone $source->getConnection()->getConfiguration();
         // No test-transaction or logging middleware: this connection is never opened.
         $configuration->setMiddlewares([]);
-        $configuration->setSchemaManagerFactory('pdo_pgsql' === $driver ? new class implements SchemaManagerFactory {
-            public function createSchemaManager(Connection $connection): AbstractSchemaManager
-            {
-                return new class($connection, $connection->getDatabasePlatform()) extends PostgreSQLSchemaManager {
-                    protected function determineCurrentSchemaName(): ?string
-                    {
-                        return 'public';
-                    }
+        $configuration->setSchemaManagerFactory(match ($driver) {
+            'pdo_pgsql' => new class implements SchemaManagerFactory {
+                public function createSchemaManager(Connection $connection): AbstractSchemaManager
+                {
+                    return new class($connection, $connection->getDatabasePlatform()) extends PostgreSQLSchemaManager {
+                        protected function determineCurrentSchemaName(): ?string
+                        {
+                            return 'public';
+                        }
 
-                    public function getSchemaSearchPaths(): array
-                    {
-                        return ['public'];
-                    }
-                };
-            }
-        } : new DefaultSchemaManagerFactory());
+                        public function getSchemaSearchPaths(): array
+                        {
+                            return ['public'];
+                        }
+                    };
+                }
+            },
+            // The default one asks the server for the current database name, and nothing is connected here.
+            'pdo_sqlsrv' => new class implements SchemaManagerFactory {
+                public function createSchemaManager(Connection $connection): AbstractSchemaManager
+                {
+                    return new class($connection, $connection->getDatabasePlatform()) extends SQLServerSchemaManager {
+                        public function getSchemaSearchPaths(): array
+                        {
+                            return ['dbo'];
+                        }
+                    };
+                }
+            },
+            default => new DefaultSchemaManagerFactory(),
+        });
 
         $events = new EventManager();
         $events->addEventListener(ToolEvents::postGenerateSchema, new PortableSchemaListener());
 
         $parameters = match ($driver) {
             'pdo_pgsql' => ['driver' => 'pdo_pgsql', 'host' => 'none', 'dbname' => 'none', 'serverVersion' => '16'],
+            'pdo_sqlsrv' => ['driver' => 'pdo_sqlsrv', 'host' => 'none', 'dbname' => 'none', 'serverVersion' => '16'],
             default => ['driver' => 'pdo_sqlite', 'memory' => true, 'serverVersion' => '3.45'],
         };
         $connection = DriverManager::getConnection($parameters, $configuration, $events);
 
-        // The schema manager override above only matters for PostgreSQL; SQLite's own one is used there.
+        // The schema manager overrides above only matter for PostgreSQL and SQL Server; SQLite's own one is used there.
         return new EntityManager($connection, $source->getConfiguration(), $events);
     }
 
@@ -303,12 +415,46 @@ final class PortableSchemaListenerTest extends KernelTestCase
     }
 
     /**
+     * The tables a delete cascades between: [referenced table, table that holds the key], one per foreign key whose
+     * ON DELETE or ON UPDATE is not NO ACTION/RESTRICT, read from the generated DDL.
+     *
+     * @param list<string> $statements
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private function cascadeEdges(array $statements): array
+    {
+        $edges = [];
+        foreach ($statements as $statement) {
+            if (1 !== preg_match('/^ALTER TABLE "?\[?(\w+)\]?"? ADD CONSTRAINT \w+ FOREIGN KEY .*? REFERENCES "?\[?(\w+)\]?"? \(/i', $statement, $match)) {
+                continue;
+            }
+            if (1 === preg_match('/\bON (?:DELETE|UPDATE) (?:CASCADE|SET NULL|SET DEFAULT)\b/i', $statement)) {
+                $edges[] = [strtolower($match[2]), strtolower($match[1])];
+            }
+        }
+
+        return $edges;
+    }
+
+    /**
+     * How many foreign keys cascade (ON DELETE or ON UPDATE other than NO ACTION/RESTRICT). Counts the clauses
+     * wherever the platform writes them: SQLite puts its foreign keys inside CREATE TABLE.
+     *
+     * @param list<string> $statements
+     */
+    private function cascadeClauseCount(array $statements): int
+    {
+        return preg_match_all('/\bON (?:DELETE|UPDATE) (?:CASCADE|SET NULL|SET DEFAULT)\b/i', implode(";\n", $statements));
+    }
+
+    /**
      * @param list<string> $statements
      */
     private function statementFor(array $statements, string $table): string
     {
         foreach ($statements as $statement) {
-            if (1 === preg_match('/^CREATE TABLE "?'.preg_quote($table, '/').'"? /', $statement)) {
+            if (1 === preg_match('/^CREATE TABLE [\["]?'.preg_quote($table, '/').'[\]"]? /', $statement)) {
                 return $statement;
             }
         }

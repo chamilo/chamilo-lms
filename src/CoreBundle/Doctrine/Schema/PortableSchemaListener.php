@@ -13,7 +13,10 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\TextType;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
@@ -38,6 +41,16 @@ use Doctrine\ORM\Tools\ToolEvents;
  * - makes the identity columns of CASE_INSENSITIVE_COLUMNS compare like MySQL's utf8mb4_unicode_ci does ("Admin" is
  *   "admin" in "=", LIKE and UNIQUE): the CITEXT type on PostgreSQL, the NOCASE collation on SQLite (ASCII letters
  *   only). The entity mapping stays "string".
+ *
+ * And on SQL Server only (beta):
+ *
+ * - gives a bounded length (NVARCHAR(255)) to the text columns that are part of an index: SQL Server cannot index
+ *   a VARCHAR(MAX) column, and the entities declare a few titles as "text" and index them;
+ * - turns into NO ACTION the cascading foreign keys that SQL Server refuses ("may cause cycles or multiple cascade
+ *   paths"): it allows a table to be reached from another one by a single cascade path and by no cycle (a
+ *   self-reference included). The keys are kept in the order of the table names, so the result is the same on every
+ *   run; a key that is turned into NO ACTION no longer deletes (or nulls) the rows that depend on it: the
+ *   application has to do that on SQL Server.
  */
 #[AsDoctrineListener(event: ToolEvents::postGenerateSchema)]
 final class PortableSchemaListener
@@ -82,7 +95,8 @@ final class PortableSchemaListener
         return self::replaceMySqlColumnDefinitions($schema)
             + self::renameIndexes($schema, $platform)
             + self::writeBooleanDefaultsAsNumbers($schema)
-            + self::makeIdentityColumnsCaseInsensitive($schema, $platform);
+            + self::makeIdentityColumnsCaseInsensitive($schema, $platform)
+            + self::adaptToSqlServer($schema, $platform);
     }
 
     /**
@@ -156,6 +170,117 @@ final class PortableSchemaListener
         }
 
         return $changed;
+    }
+
+    private static function adaptToSqlServer(Schema $schema, AbstractPlatform $platform): int
+    {
+        if (!$platform instanceof SQLServerPlatform) {
+            return 0;
+        }
+
+        return self::boundIndexedTextColumns($schema) + self::removeCascadeCycles($schema);
+    }
+
+    /**
+     * A text column becomes VARCHAR(MAX) on SQL Server, which cannot be a key column of an index.
+     */
+    private static function boundIndexedTextColumns(Schema $schema): int
+    {
+        $changed = 0;
+
+        foreach ($schema->getTables() as $table) {
+            foreach ($table->getIndexes() as $index) {
+                foreach ($index->getColumns() as $columnName) {
+                    $column = $table->getColumn($columnName);
+                    if (!$column->getType() instanceof TextType) {
+                        continue;
+                    }
+                    $column->setColumnDefinition(null)->setType(Type::getType(Types::STRING))->setLength(255);
+                    ++$changed;
+                }
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * Keeps a cascading foreign key (ON DELETE or ON UPDATE other than NO ACTION) only while the keys kept so far
+     * stay acyclic and give each table a single cascade path from any other one. A deleted parent row reaches its
+     * children, so an edge goes from the referenced table to the table that holds the key.
+     */
+    private static function removeCascadeCycles(Schema $schema): int
+    {
+        /** @var array<string, array<string, true>> $reach tables each table reaches through the kept keys */
+        $reach = [];
+        $changed = 0;
+
+        $tables = $schema->getTables();
+        usort($tables, static fn (Table $a, Table $b): int => strcmp($a->getName(), $b->getName()));
+
+        foreach ($tables as $table) {
+            $foreignKeys = $table->getForeignKeys();
+            ksort($foreignKeys);
+
+            foreach ($foreignKeys as $foreignKey) {
+                if (null === $foreignKey->onDelete() && null === $foreignKey->onUpdate()) {
+                    continue;
+                }
+
+                $parent = $foreignKey->getForeignTableName();
+                $child = $table->getName();
+
+                if (self::cascadeKeepsSingleAcyclicPaths($reach, $parent, $child)) {
+                    foreach (array_keys($reach) as $ancestor) {
+                        if ($ancestor === $parent || isset($reach[$ancestor][$parent])) {
+                            $reach[$ancestor][$child] = true;
+                            $reach[$ancestor] += $reach[$child] ?? [];
+                        }
+                    }
+                    $reach[$parent][$child] = true;
+                    $reach[$parent] += $reach[$child] ?? [];
+
+                    continue;
+                }
+
+                $options = $foreignKey->getOptions();
+                unset($options['onDelete'], $options['onUpdate']);
+                $table->removeForeignKey((string) $foreignKey->getName());
+                $table->addForeignKeyConstraint(
+                    $parent,
+                    $foreignKey->getLocalColumns(),
+                    $foreignKey->getForeignColumns(),
+                    $options,
+                    $foreignKey->getName()
+                );
+                ++$changed;
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @param array<string, array<string, true>> $reach
+     */
+    private static function cascadeKeepsSingleAcyclicPaths(array $reach, string $parent, string $child): bool
+    {
+        // A cycle, or a table that cascades to itself.
+        if ($parent === $child || isset($reach[$child][$parent])) {
+            return false;
+        }
+
+        // The tables the new key reaches: the child and what the child already reaches.
+        $reached = [$child => true] + ($reach[$child] ?? []);
+
+        // A second path exists as soon as the parent, or a table that reaches the parent, already reaches one of them.
+        foreach ($reach as $ancestor => $descendants) {
+            if (($ancestor === $parent || isset($descendants[$parent])) && [] !== array_intersect_key($descendants, $reached)) {
+                return false;
+            }
+        }
+
+        return !isset($reach[$parent]) || [] === array_intersect_key($reach[$parent], $reached);
     }
 
     private static function replaceMySqlColumnDefinitions(Schema $schema): int

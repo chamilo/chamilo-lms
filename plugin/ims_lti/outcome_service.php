@@ -30,6 +30,7 @@ if (empty($authParams) || empty($authParams['oauth_consumer_key']) || empty($aut
 
 $tools = $toolRepo->findBy(['consumerKey' => $authParams['oauth_consumer_key']]);
 $toolIsFound = false;
+$allowedEvaluationIds = [];
 
 /** @var ImsLtiTool $tool */
 foreach ($tools as $tool) {
@@ -43,7 +44,9 @@ foreach ($tools as $tool) {
     if ($signature === $authParams['oauth_signature']) {
         $toolIsFound = true;
 
-        break;
+        if (null !== $tool->getGradebookEval()) {
+            $allowedEvaluationIds[] = (int) $tool->getGradebookEval()->getId();
+        }
     }
 }
 
@@ -64,6 +67,6 @@ if ($bodyHash !== $authParams['oauth_body_hash']) {
 
 $plugin = ImsLtiPlugin::create();
 
-$process = $plugin->processServiceRequest();
+$process = $plugin->processServiceRequest($allowedEvaluationIds);
 
 echo $process;

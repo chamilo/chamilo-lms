@@ -17,11 +17,11 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
-use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
@@ -87,7 +87,7 @@ class ResourceNodeVoter extends Voter
         private readonly ForumReplyVisibility $forumReplyVisibility,
         private readonly CourseToolAccessPolicy $toolAccessPolicy,
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
-        private readonly CourseGroupToolAccess $groupToolAccess,
+        private readonly CourseGroupToolAccessHelper $groupToolAccess,
         private readonly CidReqHelper $cidReqHelper,
     ) {}
 

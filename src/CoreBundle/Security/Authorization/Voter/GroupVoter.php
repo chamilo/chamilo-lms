@@ -10,8 +10,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
-use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
@@ -33,13 +33,13 @@ class GroupVoter extends Voter
     public const string VIEW_TOOL_PREFIX = 'VIEW_GROUP_TOOL_';
 
     private AccessDecisionManagerInterface $accessDecisionManager;
-    private CourseGroupToolAccess $groupToolAccess;
+    private CourseGroupToolAccessHelper $groupToolAccess;
     private CidReqHelper $cidReqHelper;
     private CourseRepository $courseRepository;
 
     public function __construct(
         AccessDecisionManagerInterface $accessDecisionManager,
-        CourseGroupToolAccess $groupToolAccess,
+        CourseGroupToolAccessHelper $groupToolAccess,
         CidReqHelper $cidReqHelper,
         CourseRepository $courseRepository
     ) {

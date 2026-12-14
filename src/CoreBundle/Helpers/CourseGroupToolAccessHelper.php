@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /* For licensing terms, see /license.txt */
 
-namespace Chamilo\CoreBundle\Security;
+namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
@@ -18,7 +18,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
  * Only the group's own rule: the platform admin and the teachers of the course are let through by
  * the callers, which know the course context.
  */
-final class CourseGroupToolAccess
+final class CourseGroupToolAccessHelper
 {
     /**
      * A null tool is a resource of a tool without a group state: only the group itself may use it.

@@ -37,6 +37,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use const COURSEMANAGERLOWSECURITY;
 use const ENT_HTML5;
 use const ENT_QUOTES;
+use const STUDENT;
 
 /**
  * @implements ProcessorInterface<AnnouncementForm, AnnouncementForm>
@@ -438,10 +439,35 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
     {
         $content = trim($content);
         if (class_exists(\Security::class) && \defined('COURSEMANAGERLOWSECURITY')) {
-            return (string) \Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
+            return (string) \Security::remove_XSS(
+                $content,
+                $this->isCourseTeacherAuthor() ? COURSEMANAGERLOWSECURITY : STUDENT,
+            );
         }
 
         return $content;
+    }
+
+    private function isCourseTeacherAuthor(): bool
+    {
+        if ($this->security->isGranted('ROLE_ADMIN')) {
+            return true;
+        }
+
+        $user = $this->security->getUser();
+        $course = $this->cidReqHelper->getDoctrineCourseEntity();
+        if (!$user instanceof User || !$course instanceof Course) {
+            return false;
+        }
+
+        if ($course->hasUserAsTeacher($user) || $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')) {
+            return true;
+        }
+
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+
+        return $session instanceof Session
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
     }
 
     private function resolveResourceLanguage(string $languageCode): ?Language

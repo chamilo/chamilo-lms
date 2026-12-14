@@ -138,7 +138,7 @@ if (isset($_GET['id'])) {
     echo "<script>console.log('api_get_user_id');</script>";
     $cstudioLegacyCsrfToken = savedCSRFToken($VDB->w_api_get_user_id());
 
-    if (!oel_can_edit_page_project($idPage)) {
+    if (0 !== $idPage && !oel_can_edit_page_project($idPage)) {
         echo 'User rejected.</br></head></html>';
 
         exit;

@@ -177,7 +177,7 @@ final readonly class CourseCsvImportService
                     if (CourseRelUser::TEACHER === (int) CourseManager::getUserInCourseStatus($teacherId, $course->getId())) {
                         continue;
                     }
-                    if (0 !== api_get_session_id() || !CourseManager::subscribeUser($teacherId, $course->getId(), COURSEMANAGER, 0, 0, true, ['flash' => false])) {
+                    if (0 !== api_get_session_id() || !CourseManager::subscribeUser($teacherId, $course->getId(), CourseRelUser::TEACHER, 0, 0, true, ['flash' => false])) {
                         $messages[] = 'Could not subscribe teacher: '.$teacherId;
                     }
                 }

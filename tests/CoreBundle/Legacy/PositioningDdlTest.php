@@ -27,12 +27,12 @@ final class PositioningDdlTest extends TestCase
     ];
 
     private const RAW_COLUMNS = [
-        'id|int(10) unsigned|NO||auto_increment|',
-        'exercise_id|int(10) unsigned|NO|||',
-        'c_id|int(10) unsigned|NO|||',
-        'session_id|int(10) unsigned|YES|NULL||',
-        'is_initial|tinyint(1)|NO|||',
-        'is_final|tinyint(1)|NO|||',
+        'id|int unsigned|NO||auto_increment|',
+        'exercise_id|int unsigned|NO|||',
+        'c_id|int unsigned|NO|||',
+        'session_id|int unsigned|YES|||',
+        'is_initial|tinyint|NO|||',
+        'is_final|tinyint|NO|||',
     ];
 
     public static function tearDownAfterClass(): void

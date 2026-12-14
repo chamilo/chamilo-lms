@@ -21,7 +21,7 @@ final class ExerciseSignatureStorageDdlTest extends TestCase
     {
         $result = self::runDdlScenario('exercise_signature_storage');
 
-        $longText = ['type' => 'longtext', 'nullable' => 'YES', 'dflt' => 'NULL', 'comment' => ''];
+        $longText = ['type' => 'longtext', 'nullable' => 'YES', 'dflt' => null, 'comment' => ''];
         $this->assertSame($longText, $result['original'], 'the ORM schema already has a nullable LONGTEXT');
         $this->assertSame('text', $result['short']['type'], 'the scenario really shortened the column');
         $this->assertSame($longText, $result['afterShort'], 'a nullable LONGTEXT again, as before');

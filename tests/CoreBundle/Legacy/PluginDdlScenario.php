@@ -127,6 +127,39 @@ function describeColumn(Column $column): string
 }
 
 /**
+ * A column type of information_schema as MySQL 8 reports it: MariaDB keeps the display width of an integer, MySQL 8 drops
+ * it (the width changes neither the storage nor the range).
+ */
+function portableColumnType(string $type): string
+{
+    return (string) preg_replace('/\b(tinyint|smallint|mediumint|int|bigint)\(\d+\)/', '$1', $type);
+}
+
+/**
+ * A column default of information_schema as MySQL 8 reports it: MariaDB writes NULL for a column without a default and
+ * quotes a string literal, MySQL 8 gives null and the bare value.
+ */
+function portableDefault(?string $default): ?string
+{
+    if (null === $default || 'NULL' === $default) {
+        return null;
+    }
+    if (1 === preg_match("/\\A'(.*)'\\z/s", $default, $match)) {
+        return str_replace("''", "'", $match[1]);
+    }
+
+    return str_ireplace('current_timestamp()', 'CURRENT_TIMESTAMP', $default);
+}
+
+/**
+ * The extra of information_schema as MariaDB reports it: MySQL 8 adds DEFAULT_GENERATED to an expression default.
+ */
+function portableExtra(string $extra): string
+{
+    return trim(str_ireplace(['DEFAULT_GENERATED', 'current_timestamp()'], ['', 'CURRENT_TIMESTAMP'], $extra));
+}
+
+/**
  * Platform-neutral description of a table (columns, indexes, foreign keys) plus, on MySQL, its engine and character set.
  *
  * @return array<string, mixed>
@@ -163,13 +196,20 @@ function snapshot(Connection $connection, string $tableName): array
 
     // MySQL/MariaDB only: what the server stores, to compare before/after a refactoring of an installer.
     $raw = $connection->fetchAllAssociative(
-        'SELECT column_name AS name, column_type AS type, is_nullable AS nullable, column_default AS dflt, extra, column_comment AS comment FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position',
+        'SELECT column_name AS name, column_type AS type, is_nullable AS nullable, column_default AS dflt, extra AS extra, column_comment AS comment FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position',
         [$tableName]
     );
 
     return [
         'exists' => true,
-        'raw' => array_map(static fn (array $c): string => implode('|', array_map('strval', array_values($c))), $raw),
+        'raw' => array_map(static fn (array $c): string => implode('|', [
+            $c['name'],
+            portableColumnType((string) $c['type']),
+            $c['nullable'],
+            (string) portableDefault($c['dflt']),
+            portableExtra((string) $c['extra']),
+            $c['comment'],
+        ]), $raw),
         'columns' => $columns,
         'indexes' => $indexes,
         'foreignKeys' => $foreignKeys,
@@ -624,9 +664,14 @@ switch ($scenario) {
         // The signature is stored in extra_field_values.field_value, which must hold a whole data URL: bring it back to
         // the type the plugin wants from a shorter one, then put the schema back exactly as it was.
         plugin('ExerciseSignature/lib/ExerciseSignature.php');
-        $rawType = static fn (): array => $connection->fetchAssociative(
-            "SELECT column_type AS type, is_nullable AS nullable, column_default AS dflt, column_comment AS comment FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'extra_field_values' AND column_name = 'field_value'"
-        );
+        $rawType = static function () use ($connection): array {
+            $column = $connection->fetchAssociative(
+                "SELECT column_type AS type, is_nullable AS nullable, column_default AS dflt, column_comment AS comment FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'extra_field_values' AND column_name = 'field_value'"
+            );
+            $column['dflt'] = portableDefault($column['dflt']);
+
+            return $column;
+        };
         $result['original'] = $rawType();
         $ensure = new ReflectionMethod(ExerciseSignaturePlugin::class, 'ensureSignatureStorageCanHoldDataUrl');
         $ensure->setAccessible(true);
@@ -790,7 +835,8 @@ switch ($scenario) {
         $result['maxIndexBytes'] = buyCoursesMaxIndexBytes($connection);
 
         // A second run has nothing left to convert: the server sees no ALTER TABLE at all (counted by the connection).
-        $alterCount = static fn (): int => (int) $connection->fetchOne("SELECT VARIABLE_VALUE FROM information_schema.SESSION_STATUS WHERE VARIABLE_NAME = 'COM_ALTER_TABLE'");
+        // SHOW STATUS works on MariaDB and MySQL 8, which has no information_schema.SESSION_STATUS.
+        $alterCount = static fn (): int => (int) ($connection->fetchNumeric("SHOW SESSION STATUS LIKE 'Com_alter_table'")[1] ?? 0);
         $alterBefore = $alterCount();
         $result['tablesBeforeSecondRun'] = $result['tables'];
         (new BuyCoursesPlugin())->update();
@@ -1163,10 +1209,11 @@ switch ($scenario) {
     case 'cstudio_control_old':
     case 'cstudio_control_new':
         // What controlinstall.php does to an install that predates some columns, and creates for a missing logs table.
+        // The tables made here get the collation of the platform tables, not the default one of the server.
         dropTables($connection, ['plugin_oel_tools_teachdoc', 'plugin_oel_tools_token', 'plugin_oel_tools_logs']);
         plugin('CStudio/teachdoc_hub.php');
-        $connection->executeStatement('CREATE TABLE plugin_oel_tools_teachdoc (id INT NOT NULL AUTO_INCREMENT, id_user INT, title LONGTEXT NOT NULL, colors VARCHAR(25) NOT NULL, PRIMARY KEY (id))');
-        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, PRIMARY KEY (id))');
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_teachdoc (id INT NOT NULL AUTO_INCREMENT, id_user INT, title LONGTEXT NOT NULL, colors VARCHAR(25) NOT NULL, PRIMARY KEY (id)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, PRIMARY KEY (id)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
         $connection->executeStatement("INSERT INTO plugin_oel_tools_teachdoc (id_user, title, colors) VALUES (3, 't', 'c')");
         if ('cstudio_control_old' === $scenario) {
             foreach ([
@@ -1219,7 +1266,7 @@ switch ($scenario) {
     case 'cstudio_logs_old_column':
         // The old way to add "result" to an existing logs table (see cstudio_control_old).
         dropTables($connection, ['plugin_oel_tools_logs']);
-        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, id_page INT NOT NULL DEFAULT 0, id_project INT NOT NULL DEFAULT 0, type_log TINYINT NOT NULL DEFAULT 0, title LONGTEXT, logs LONGTEXT, date_create INT, send_xapi TINYINT, PRIMARY KEY (id))');
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, id_page INT NOT NULL DEFAULT 0, id_project INT NOT NULL DEFAULT 0, type_log TINYINT NOT NULL DEFAULT 0, title LONGTEXT, logs LONGTEXT, date_create INT, send_xapi TINYINT, PRIMARY KEY (id)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
         $connection->executeStatement("ALTER TABLE plugin_oel_tools_logs ADD result TINYINT NOT NULL DEFAULT '0';");
         $result['table'] = snapshot($connection, 'plugin_oel_tools_logs');
         dropTables($connection, ['plugin_oel_tools_logs']);
@@ -1229,7 +1276,7 @@ switch ($scenario) {
     case 'cstudio_logs_new_column':
         dropTables($connection, ['plugin_oel_tools_logs']);
         plugin('CStudio/teachdoc_hub.php');
-        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, id_page INT NOT NULL DEFAULT 0, id_project INT NOT NULL DEFAULT 0, type_log TINYINT NOT NULL DEFAULT 0, title LONGTEXT, logs LONGTEXT, date_create INT, send_xapi TINYINT, PRIMARY KEY (id))');
+        $connection->executeStatement('CREATE TABLE plugin_oel_tools_logs (id INT NOT NULL AUTO_INCREMENT, id_user INT, id_page INT NOT NULL DEFAULT 0, id_project INT NOT NULL DEFAULT 0, type_log TINYINT NOT NULL DEFAULT 0, title LONGTEXT, logs LONGTEXT, date_create INT, send_xapi TINYINT, PRIMARY KEY (id)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
         $result['created'] = teachdoc_hub::create()->ensureLogsTable();
         $result['table'] = snapshot($connection, 'plugin_oel_tools_logs');
         dropTables($connection, ['plugin_oel_tools_logs']);

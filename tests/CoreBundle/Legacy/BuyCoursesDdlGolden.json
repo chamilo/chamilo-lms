@@ -117,15 +117,15 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "subject_user_id|int(10) unsigned|YES|NULL||",
+    "id|int unsigned|NO||auto_increment|",
+    "subject_user_id|int unsigned|YES|||",
     "action|varchar(64)|NO|||",
     "object_type|varchar(64)|NO|||",
-    "object_id|int(10) unsigned|NO|||",
+    "object_id|int unsigned|NO|||",
     "source|varchar(32)|NO|||",
     "created_at|datetime|NO|||(DC2Type:datetime)",
-    "ip_address|varchar(45)|YES|NULL||",
-    "data_json|longtext|YES|NULL||"
+    "ip_address|varchar(45)|YES|||",
+    "data_json|longtext|YES|||"
    ]
   },
   "plugin_buycourses_btcpay_account": {
@@ -136,7 +136,7 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "server_url|varchar(2048)|NO|||",
     "store_id|varchar(255)|NO|||",
     "api_key|varchar(512)|NO|||",
@@ -151,7 +151,7 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "crypto_key|varchar(255)|NO|||",
     "merchant_id|varchar(255)|NO|||",
     "acquirer_bin|varchar(255)|NO|||",
@@ -170,8 +170,8 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "commission|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "commission|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_coupon": {
@@ -183,18 +183,18 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "code|varchar(255)|NO|||",
-    "discount_type|int(11)|NO|||",
+    "discount_type|int|NO|||",
     "discount_amount|decimal(10,2)|NO|||",
     "valid_start|datetime|NO|||(DC2Type:datetime)",
     "valid_end|datetime|NO|||(DC2Type:datetime)",
-    "delivered|int(11)|NO|||",
-    "times_applied|int(11)|NO|0||",
-    "active|tinyint(1)|NO|||",
-    "restricted_user_id|int(10) unsigned|YES|NULL||",
-    "restricted_sale_kind|varchar(16)|YES|NULL||",
-    "restricted_sale_id|int(10) unsigned|YES|NULL||"
+    "delivered|int|NO|||",
+    "times_applied|int|NO|0||",
+    "active|tinyint|NO|||",
+    "restricted_user_id|int unsigned|YES|||",
+    "restricted_sale_kind|varchar(16)|YES|||",
+    "restricted_sale_id|int unsigned|YES|||"
    ]
   },
   "plugin_buycourses_coupon_rel_item": {
@@ -205,10 +205,10 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(11)|NO|||",
-    "product_type|int(11)|NO|||",
-    "product_id|int(11)|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int|NO|||",
+    "product_type|int|NO|||",
+    "product_id|int|NO|||"
    ]
   },
   "plugin_buycourses_coupon_rel_sale": {
@@ -219,9 +219,9 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(11)|NO|||",
-    "sale_id|int(11)|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int|NO|||",
+    "sale_id|int|NO|||"
    ]
   },
   "plugin_buycourses_coupon_rel_service": {
@@ -232,9 +232,9 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(11)|NO|||",
-    "service_id|int(11)|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int|NO|||",
+    "service_id|int|NO|||"
    ]
   },
   "plugin_buycourses_coupon_rel_service_sale": {
@@ -245,10 +245,10 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(11)|NO|||",
-    "service_sale_id|int(11)|NO|||",
-    "applied_count|int(11)|NO|1||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int|NO|||",
+    "service_sale_id|int|NO|||",
+    "applied_count|int|NO|1||"
    ]
   },
   "plugin_buycourses_coupon_rel_subscription_sale": {
@@ -259,9 +259,9 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(11)|NO|||",
-    "sale_id|int(11)|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int|NO|||",
+    "sale_id|int|NO|||"
    ]
   },
   "plugin_buycourses_culqi": {
@@ -272,10 +272,10 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "commerce_code|varchar(255)|NO|||",
     "api_key|varchar(255)|NO|||",
-    "integration|int(11)|NO|||"
+    "integration|int|NO|||"
    ]
   },
   "plugin_buycourses_currency": {
@@ -288,11 +288,11 @@
     "UNIQUE UNIQ_1268D946F026BB7C (country_code)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "country_code|varchar(2)|NO|||",
     "country_name|varchar(255)|NO|||",
     "iso_code|varchar(4)|NO|||",
-    "status|tinyint(1)|NO|||"
+    "status|tinyint|NO|||"
    ]
   },
   "plugin_buycourses_frozen_enrollment": {
@@ -306,9 +306,9 @@
     "UNIQUE uniq_bc_frozen_course_user (course_id,user_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "course_id|int(10) unsigned|NO|||",
-    "user_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "course_id|int unsigned|NO|||",
+    "user_id|int unsigned|NO|||",
     "frozen_since|datetime|NO|||(DC2Type:datetime)"
    ]
   },
@@ -320,29 +320,29 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "terms_and_conditions|longtext|NO|||",
-    "global_tax_perc|int(11)|NO|||",
-    "tax_applies_to|int(11)|NO|||",
+    "global_tax_perc|int|NO|||",
+    "tax_applies_to|int|NO|||",
     "tax_name|varchar(255)|NO|||",
     "seller_name|varchar(255)|NO|||",
     "seller_id|varchar(255)|NO|||",
     "seller_address|varchar(255)|NO|||",
-    "seller_country|varchar(2)|YES|NULL||",
-    "seller_postcode|varchar(32)|YES|NULL||",
-    "seller_vat_number|varchar(255)|YES|NULL||",
-    "seller_vat_registered|tinyint(1)|NO|0||",
+    "seller_country|varchar(2)|YES|||",
+    "seller_postcode|varchar(32)|YES|||",
+    "seller_vat_number|varchar(255)|YES|||",
+    "seller_vat_registered|tinyint|NO|0||",
     "seller_annual_eu_tbe_turnover|decimal(12,2)|NO|0.00||",
-    "vat_geoip_provider|varchar(32)|NO|'none'||",
-    "vat_maxmind_account_id|varchar(255)|YES|NULL||",
-    "vat_maxmind_license_key|varchar(255)|YES|NULL||",
+    "vat_geoip_provider|varchar(32)|NO|none||",
+    "vat_maxmind_account_id|varchar(255)|YES|||",
+    "vat_maxmind_license_key|varchar(255)|YES|||",
     "seller_email|varchar(255)|NO|||",
-    "next_number_invoice|int(11)|NO|||",
+    "next_number_invoice|int|NO|||",
     "invoice_series|varchar(255)|NO|||",
     "sale_email|varchar(255)|NO|||",
     "info_email_extra|longtext|NO|||",
-    "purchase_reminders_enabled_at|datetime|YES|NULL||",
-    "purchase_reminders_last_run_at|datetime|YES|NULL||"
+    "purchase_reminders_enabled_at|datetime|YES|||",
+    "purchase_reminders_last_run_at|datetime|YES|||"
    ]
   },
   "plugin_buycourses_invoices": {
@@ -353,11 +353,11 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "sale_id|int(11)|NO|||",
-    "is_service|int(11)|NO|||",
-    "num_invoice|int(10) unsigned|YES|NULL||",
-    "year|int(10) unsigned|YES|NULL||",
+    "id|int unsigned|NO||auto_increment|",
+    "sale_id|int|NO|||",
+    "is_service|int|NO|||",
+    "num_invoice|int unsigned|YES|||",
+    "year|int unsigned|YES|||",
     "serie|varchar(255)|NO|||",
     "date_invoice|datetime|NO|||(DC2Type:datetime)"
    ]
@@ -373,12 +373,12 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "currency_id|int(10) unsigned|NO|||",
-    "product_type|int(11)|NO|||",
-    "product_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "currency_id|int unsigned|NO|||",
+    "product_type|int|NO|||",
+    "product_id|int unsigned|NO|||",
     "price|decimal(10,2)|NO|||",
-    "tax_perc|int(10) unsigned|YES|NULL||"
+    "tax_perc|int unsigned|YES|||"
    ]
   },
   "plugin_buycourses_item_rel_beneficiary": {
@@ -392,10 +392,10 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "item_id|int(10) unsigned|NO|||",
-    "user_id|int(10) unsigned|NO|||",
-    "commissions|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "item_id|int unsigned|NO|||",
+    "user_id|int unsigned|NO|||",
+    "commissions|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_paypal_account": {
@@ -406,11 +406,11 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "username|varchar(255)|NO|||",
     "password|varchar(255)|NO|||",
     "signature|varchar(255)|NO|||",
-    "sandbox|tinyint(1)|NO|||"
+    "sandbox|tinyint|NO|||"
    ]
   },
   "plugin_buycourses_paypal_payouts": {
@@ -421,13 +421,13 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "date|datetime|NO|||(DC2Type:datetime)",
     "payout_date|datetime|NO|||(DC2Type:datetime)",
-    "sale_id|int(10) unsigned|NO|||",
-    "user_id|int(10) unsigned|NO|||",
+    "sale_id|int unsigned|NO|||",
+    "user_id|int unsigned|NO|||",
     "commission|decimal(10,2)|NO|||",
-    "status|int(10) unsigned|NO|||"
+    "status|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_reminder": {
@@ -440,14 +440,14 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "days_after|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "days_after|int unsigned|NO|||",
     "subject|longtext|NO|||",
     "body|longtext|NO|||",
-    "discount_type|int(10) unsigned|YES|NULL||",
-    "discount_amount|decimal(10,2)|YES|NULL||",
-    "discount_valid_days|int(10) unsigned|YES|NULL||",
-    "active|tinyint(1)|NO|1||",
+    "discount_type|int unsigned|YES|||",
+    "discount_amount|decimal(10,2)|YES|||",
+    "discount_valid_days|int unsigned|YES|||",
+    "active|tinyint|NO|1||",
     "created_at|datetime|NO|||(DC2Type:datetime)",
     "updated_at|datetime|NO|||(DC2Type:datetime)"
    ]
@@ -462,10 +462,10 @@
     "UNIQUE uniq_buycourses_reminder_item (reminder_id,product_type,product_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "reminder_id|int(10) unsigned|NO|||",
-    "product_type|int(10) unsigned|NO|||",
-    "product_id|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "reminder_id|int unsigned|NO|||",
+    "product_type|int unsigned|NO|||",
+    "product_id|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_reminder_sent": {
@@ -478,11 +478,11 @@
     "UNIQUE uniq_buycourses_reminder_sent (reminder_id,sale_kind,sale_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "reminder_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "reminder_id|int unsigned|NO|||",
     "sale_kind|varchar(16)|NO|||",
-    "sale_id|int(10) unsigned|NO|||",
-    "coupon_id|int(10) unsigned|YES|NULL||",
+    "sale_id|int unsigned|NO|||",
+    "coupon_id|int unsigned|YES|||",
     "sent_at|datetime|NO|||(DC2Type:datetime)"
    ]
   },
@@ -497,34 +497,34 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "currency_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "currency_id|int unsigned|NO|||",
     "reference|varchar(255)|NO|||",
     "date|datetime|NO|||(DC2Type:datetime)",
-    "user_id|int(10) unsigned|NO|||",
-    "product_type|int(11)|NO|||",
+    "user_id|int unsigned|NO|||",
+    "product_type|int|NO|||",
     "product_name|varchar(255)|NO|||",
-    "product_id|int(10) unsigned|NO|||",
+    "product_id|int unsigned|NO|||",
     "price|decimal(10,2)|NO|||",
-    "price_without_tax|decimal(10,2)|YES|NULL||",
-    "tax_perc|int(10) unsigned|YES|NULL||",
-    "tax_amount|decimal(10,2)|YES|NULL||",
-    "status|int(11)|NO|||",
-    "payment_type|int(11)|NO|||",
-    "invoice|int(11)|NO|0||",
-    "price_without_discount|decimal(10,2)|YES|NULL||",
-    "discount_amount|decimal(10,2)|YES|NULL||",
-    "buyer_country|varchar(2)|YES|NULL||",
-    "buyer_postcode|varchar(32)|YES|NULL||",
-    "buyer_ip|varchar(45)|YES|NULL||",
-    "buyer_ip_country|varchar(2)|YES|NULL||",
-    "buyer_vat_number|varchar(255)|YES|NULL||",
-    "buyer_vat_valid|tinyint(1)|YES|NULL||",
-    "buyer_business_name|varchar(255)|YES|NULL||",
-    "buyer_business_address|text|YES|NULL||",
-    "vat_treatment|varchar(255)|YES|NULL||",
-    "vat_rate|decimal(5,2)|YES|NULL||",
-    "vat_evidence_json|longtext|YES|NULL||"
+    "price_without_tax|decimal(10,2)|YES|||",
+    "tax_perc|int unsigned|YES|||",
+    "tax_amount|decimal(10,2)|YES|||",
+    "status|int|NO|||",
+    "payment_type|int|NO|||",
+    "invoice|int|NO|0||",
+    "price_without_discount|decimal(10,2)|YES|||",
+    "discount_amount|decimal(10,2)|YES|||",
+    "buyer_country|varchar(2)|YES|||",
+    "buyer_postcode|varchar(32)|YES|||",
+    "buyer_ip|varchar(45)|YES|||",
+    "buyer_ip_country|varchar(2)|YES|||",
+    "buyer_vat_number|varchar(255)|YES|||",
+    "buyer_vat_valid|tinyint|YES|||",
+    "buyer_business_name|varchar(255)|YES|||",
+    "buyer_business_address|text|YES|||",
+    "vat_treatment|varchar(255)|YES|||",
+    "vat_rate|decimal(5,2)|YES|||",
+    "vat_evidence_json|longtext|YES|||"
    ]
   },
   "plugin_buycourses_service_rel_extra_field": {
@@ -536,9 +536,9 @@
     "PRIMARY PRIMARY (service_id,extra_field_id)"
    ],
    "raw": [
-    "service_id|int(10) unsigned|NO|||",
-    "extra_field_id|int(10) unsigned|NO|||",
-    "granted_value|int(10) unsigned|NO|0||"
+    "service_id|int unsigned|NO|||",
+    "extra_field_id|int unsigned|NO|||",
+    "granted_value|int unsigned|NO|0||"
    ]
   },
   "plugin_buycourses_service_sale": {
@@ -552,52 +552,52 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "service_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "service_id|int unsigned|NO|||",
     "reference|varchar(255)|NO|||",
-    "currency_id|int(11)|NO|||",
+    "currency_id|int|NO|||",
     "price|decimal(10,2)|NO|||",
-    "price_without_tax|decimal(10,2)|YES|NULL||",
-    "tax_perc|int(10) unsigned|YES|NULL||",
-    "tax_amount|decimal(10,2)|YES|NULL||",
-    "node_type|int(11)|NO|||",
-    "node_id|int(11)|NO|||",
-    "buyer_id|int(11)|NO|||",
+    "price_without_tax|decimal(10,2)|YES|||",
+    "tax_perc|int unsigned|YES|||",
+    "tax_amount|decimal(10,2)|YES|||",
+    "node_type|int|NO|||",
+    "node_id|int|NO|||",
+    "buyer_id|int|NO|||",
     "buy_date|datetime|NO|||(DC2Type:datetime)",
-    "date_start|datetime|YES|NULL||(DC2Type:datetime)",
+    "date_start|datetime|YES|||(DC2Type:datetime)",
     "date_end|datetime|NO|||(DC2Type:datetime)",
-    "status|int(11)|NO|||",
-    "trial|tinyint(1)|NO|0||",
-    "payment_type|int(11)|NO|||",
-    "recurring_payment|int(11)|NO|0||",
-    "recurring_profile_id|varchar(255)|YES|NULL||",
-    "next_charge_date|datetime|YES|NULL||(DC2Type:datetime)",
-    "cancelled_at|datetime|YES|NULL||(DC2Type:datetime)",
-    "recurring_gateway|varchar(50)|YES|NULL||",
-    "gateway_customer_id|varchar(255)|YES|NULL||",
-    "gateway_checkout_session_id|varchar(255)|YES|NULL||",
-    "gateway_subscription_id|varchar(255)|YES|NULL||",
-    "gateway_last_event_id|varchar(255)|YES|NULL||",
-    "gateway_transaction_id|varchar(255)|YES|NULL||",
-    "buyer_country|varchar(2)|YES|NULL||",
-    "buyer_postcode|varchar(32)|YES|NULL||",
-    "buyer_ip|varchar(45)|YES|NULL||",
-    "buyer_ip_country|varchar(2)|YES|NULL||",
-    "buyer_vat_number|varchar(255)|YES|NULL||",
-    "buyer_vat_valid|tinyint(1)|YES|NULL||",
-    "buyer_business_name|varchar(255)|YES|NULL||",
-    "buyer_business_address|longtext|YES|NULL||",
-    "vat_treatment|varchar(255)|YES|NULL||",
-    "vat_rate|decimal(5,2)|YES|NULL||",
-    "vat_evidence_json|longtext|YES|NULL||",
-    "invoice|int(11)|NO|0||",
-    "price_without_discount|decimal(10,2)|YES|NULL||",
-    "discount_amount|decimal(10,2)|YES|NULL||",
-    "upgrade_from_sale_id|int(10) unsigned|YES|NULL||",
-    "upgrade_credit_amount|decimal(10,2)|YES|NULL||",
-    "recurring_amount|decimal(10,2)|YES|NULL||",
-    "upgraded_to_sale_id|int(10) unsigned|YES|NULL||",
-    "upgrade_completed_at|datetime|YES|NULL||(DC2Type:datetime)"
+    "status|int|NO|||",
+    "trial|tinyint|NO|0||",
+    "payment_type|int|NO|||",
+    "recurring_payment|int|NO|0||",
+    "recurring_profile_id|varchar(255)|YES|||",
+    "next_charge_date|datetime|YES|||(DC2Type:datetime)",
+    "cancelled_at|datetime|YES|||(DC2Type:datetime)",
+    "recurring_gateway|varchar(50)|YES|||",
+    "gateway_customer_id|varchar(255)|YES|||",
+    "gateway_checkout_session_id|varchar(255)|YES|||",
+    "gateway_subscription_id|varchar(255)|YES|||",
+    "gateway_last_event_id|varchar(255)|YES|||",
+    "gateway_transaction_id|varchar(255)|YES|||",
+    "buyer_country|varchar(2)|YES|||",
+    "buyer_postcode|varchar(32)|YES|||",
+    "buyer_ip|varchar(45)|YES|||",
+    "buyer_ip_country|varchar(2)|YES|||",
+    "buyer_vat_number|varchar(255)|YES|||",
+    "buyer_vat_valid|tinyint|YES|||",
+    "buyer_business_name|varchar(255)|YES|||",
+    "buyer_business_address|longtext|YES|||",
+    "vat_treatment|varchar(255)|YES|||",
+    "vat_rate|decimal(5,2)|YES|||",
+    "vat_evidence_json|longtext|YES|||",
+    "invoice|int|NO|0||",
+    "price_without_discount|decimal(10,2)|YES|||",
+    "discount_amount|decimal(10,2)|YES|||",
+    "upgrade_from_sale_id|int unsigned|YES|||",
+    "upgrade_credit_amount|decimal(10,2)|YES|||",
+    "recurring_amount|decimal(10,2)|YES|||",
+    "upgraded_to_sale_id|int unsigned|YES|||",
+    "upgrade_completed_at|datetime|YES|||(DC2Type:datetime)"
    ]
   },
   "plugin_buycourses_services": {
@@ -608,31 +608,31 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "name|varchar(255)|NO|||",
     "description|longtext|NO|||",
     "price|decimal(10,2)|NO|||",
-    "duration_days|int(11)|NO|||",
-    "renewable|tinyint(1)|NO|0||",
-    "total_charges|int(11)|NO|0||",
-    "allow_trial|tinyint(1)|NO|0||",
-    "trial_period|varchar(32)|YES|NULL||",
-    "trial_frequency|int(11)|NO|0||",
-    "trial_total_charges|int(11)|NO|0||",
-    "max_subscribers|int(11)|NO|0||",
-    "subscription_behavior_json|longtext|YES|NULL||",
-    "stripe_price_id|varchar(255)|YES|NULL||",
-    "display_on_course_creation_page|tinyint(1)|NO|0||",
-    "ai_course_features_json|longtext|YES|NULL||",
-    "upsale_from_id|int(10) unsigned|YES|NULL||",
-    "applies_to|int(11)|NO|||",
-    "owner_id|int(11)|NO|||",
-    "active|tinyint(1)|NO|1||",
-    "visibility|int(11)|NO|||",
+    "duration_days|int|NO|||",
+    "renewable|tinyint|NO|0||",
+    "total_charges|int|NO|0||",
+    "allow_trial|tinyint|NO|0||",
+    "trial_period|varchar(32)|YES|||",
+    "trial_frequency|int|NO|0||",
+    "trial_total_charges|int|NO|0||",
+    "max_subscribers|int|NO|0||",
+    "subscription_behavior_json|longtext|YES|||",
+    "stripe_price_id|varchar(255)|YES|||",
+    "display_on_course_creation_page|tinyint|NO|0||",
+    "ai_course_features_json|longtext|YES|||",
+    "upsale_from_id|int unsigned|YES|||",
+    "applies_to|int|NO|||",
+    "owner_id|int|NO|||",
+    "active|tinyint|NO|1||",
+    "visibility|int|NO|||",
     "video_url|varchar(255)|NO|||",
     "image|varchar(255)|NO|||",
     "service_information|longtext|NO|||",
-    "tax_perc|int(10) unsigned|YES|NULL||"
+    "tax_perc|int unsigned|YES|||"
    ]
   },
   "plugin_buycourses_stripe_account": {
@@ -643,7 +643,7 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "account_id|varchar(255)|NO|||",
     "secret_key|varchar(255)|NO|||",
     "endpoint_secret|varchar(255)|NO|||"
@@ -657,12 +657,12 @@
     "PRIMARY PRIMARY (product_type,product_id,duration)"
    ],
    "raw": [
-    "product_type|int(10) unsigned|NO|||",
-    "product_id|int(10) unsigned|NO|||",
-    "duration|int(10) unsigned|NO|||",
-    "currency_id|int(11)|NO|||",
+    "product_type|int unsigned|NO|||",
+    "product_id|int unsigned|NO|||",
+    "duration|int unsigned|NO|||",
+    "currency_id|int|NO|||",
     "price|decimal(10,2)|NO|||",
-    "tax_perc|int(10) unsigned|YES|NULL||"
+    "tax_perc|int unsigned|YES|||"
    ]
   },
   "plugin_buycourses_subscription_course": {
@@ -677,19 +677,19 @@
     "UNIQUE uniq_buycourses_subscription_course_course (course_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "service_sale_id|int(10) unsigned|NO|||",
-    "service_id|int(10) unsigned|NO|||",
-    "course_id|int(10) unsigned|NO|||",
-    "user_id|int(10) unsigned|NO|||",
-    "status|varchar(32)|NO|'active'||",
-    "context_json|longtext|YES|NULL||",
+    "id|int unsigned|NO||auto_increment|",
+    "service_sale_id|int unsigned|NO|||",
+    "service_id|int unsigned|NO|||",
+    "course_id|int unsigned|NO|||",
+    "user_id|int unsigned|NO|||",
+    "status|varchar(32)|NO|active||",
+    "context_json|longtext|YES|||",
     "created_at|datetime|NO|||(DC2Type:datetime)",
-    "updated_at|datetime|YES|NULL||(DC2Type:datetime)",
-    "closed_at|datetime|YES|NULL||(DC2Type:datetime)",
-    "hidden_at|datetime|YES|NULL||(DC2Type:datetime)",
-    "deleted_at|datetime|YES|NULL||(DC2Type:datetime)",
-    "last_action|varchar(32)|YES|NULL||"
+    "updated_at|datetime|YES|||(DC2Type:datetime)",
+    "closed_at|datetime|YES|||(DC2Type:datetime)",
+    "hidden_at|datetime|YES|||(DC2Type:datetime)",
+    "deleted_at|datetime|YES|||(DC2Type:datetime)",
+    "last_action|varchar(32)|YES|||"
    ]
   },
   "plugin_buycourses_subscription_period": {
@@ -700,7 +700,7 @@
     "PRIMARY PRIMARY (duration)"
    ],
    "raw": [
-    "duration|int(10) unsigned|NO|||",
+    "duration|int unsigned|NO|||",
     "name|varchar(255)|NO|||"
    ]
   },
@@ -712,36 +712,36 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "currency_id|int(11)|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "currency_id|int|NO|||",
     "reference|varchar(255)|NO|||",
     "date|datetime|NO|||(DC2Type:datetime)",
-    "user_id|int(11)|NO|||",
-    "product_type|int(11)|NO|||",
+    "user_id|int|NO|||",
+    "product_type|int|NO|||",
     "product_name|varchar(255)|NO|||",
-    "product_id|int(11)|NO|||",
+    "product_id|int|NO|||",
     "price|decimal(10,2)|NO|||",
-    "price_without_tax|decimal(10,2)|YES|NULL||",
-    "tax_perc|int(11)|YES|NULL||",
-    "tax_amount|decimal(10,2)|YES|NULL||",
-    "status|int(11)|NO|||",
-    "payment_type|int(11)|NO|||",
-    "invoice|int(11)|NO|0||",
+    "price_without_tax|decimal(10,2)|YES|||",
+    "tax_perc|int|YES|||",
+    "tax_amount|decimal(10,2)|YES|||",
+    "status|int|NO|||",
+    "payment_type|int|NO|||",
+    "invoice|int|NO|0||",
     "price_without_discount|decimal(10,2)|NO|||",
     "discount_amount|decimal(10,2)|NO|||",
     "subscription_end|datetime|NO|||(DC2Type:datetime)",
-    "expired|tinyint(1)|NO|0||",
-    "buyer_country|varchar(2)|YES|NULL||",
-    "buyer_postcode|varchar(32)|YES|NULL||",
-    "buyer_ip|varchar(45)|YES|NULL||",
-    "buyer_ip_country|varchar(2)|YES|NULL||",
-    "buyer_vat_number|varchar(255)|YES|NULL||",
-    "buyer_vat_valid|tinyint(1)|YES|NULL||",
-    "buyer_business_name|varchar(255)|YES|NULL||",
-    "buyer_business_address|text|YES|NULL||",
-    "vat_treatment|varchar(255)|YES|NULL||",
-    "vat_rate|decimal(5,2)|YES|NULL||",
-    "vat_evidence_json|longtext|YES|NULL||"
+    "expired|tinyint|NO|0||",
+    "buyer_country|varchar(2)|YES|||",
+    "buyer_postcode|varchar(32)|YES|||",
+    "buyer_ip|varchar(45)|YES|||",
+    "buyer_ip_country|varchar(2)|YES|||",
+    "buyer_vat_number|varchar(255)|YES|||",
+    "buyer_vat_valid|tinyint|YES|||",
+    "buyer_business_name|varchar(255)|YES|||",
+    "buyer_business_address|text|YES|||",
+    "vat_treatment|varchar(255)|YES|||",
+    "vat_rate|decimal(5,2)|YES|||",
+    "vat_evidence_json|longtext|YES|||"
    ]
   },
   "plugin_buycourses_tpvredsys_account": {
@@ -752,14 +752,14 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "merchantcode|varchar(255)|NO|||",
     "terminal|varchar(255)|NO|||",
     "currency|varchar(255)|NO|||",
     "kc|varchar(255)|NO|||",
     "url_redsys|varchar(255)|NO|||",
     "url_redsys_sandbox|varchar(255)|NO|||",
-    "sandbox|tinyint(1)|NO|||"
+    "sandbox|tinyint|NO|||"
    ]
   },
   "plugin_buycourses_transfer": {
@@ -770,7 +770,7 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "name|varchar(255)|NO|||",
     "account|varchar(255)|NO|||",
     "swift|varchar(255)|NO|||"
@@ -785,29 +785,29 @@
    "PRIMARY PRIMARY (id)"
   ],
   "raw": [
-   "id|int(10) unsigned|NO||auto_increment|",
+   "id|int unsigned|NO||auto_increment|",
    "terms_and_conditions|longtext|NO|||",
-   "global_tax_perc|int(11)|NO|||",
-   "tax_applies_to|int(11)|NO|||",
+   "global_tax_perc|int|NO|||",
+   "tax_applies_to|int|NO|||",
    "tax_name|varchar(255)|NO|||",
    "seller_name|varchar(255)|NO|||",
    "seller_id|varchar(255)|NO|||",
    "seller_address|varchar(255)|NO|||",
-   "seller_country|varchar(2)|YES|NULL||",
-   "seller_postcode|varchar(32)|YES|NULL||",
-   "seller_vat_number|varchar(255)|YES|NULL||",
-   "seller_vat_registered|tinyint(1)|NO|0||",
+   "seller_country|varchar(2)|YES|||",
+   "seller_postcode|varchar(32)|YES|||",
+   "seller_vat_number|varchar(255)|YES|||",
+   "seller_vat_registered|tinyint|NO|0||",
    "seller_annual_eu_tbe_turnover|decimal(12,2)|NO|0.00||",
-   "vat_geoip_provider|varchar(32)|NO|'none'||",
-   "vat_maxmind_account_id|varchar(255)|YES|NULL||",
-   "vat_maxmind_license_key|varchar(255)|YES|NULL||",
+   "vat_geoip_provider|varchar(32)|NO|none||",
+   "vat_maxmind_account_id|varchar(255)|YES|||",
+   "vat_maxmind_license_key|varchar(255)|YES|||",
    "seller_email|varchar(255)|NO|||",
-   "next_number_invoice|int(11)|NO|||",
+   "next_number_invoice|int|NO|||",
    "invoice_series|varchar(255)|NO|||",
    "sale_email|varchar(255)|NO|||",
-   "purchase_reminders_enabled_at|datetime|YES|NULL||",
-   "purchase_reminders_last_run_at|datetime|YES|NULL||",
-   "info_email_extra|text|YES|NULL||"
+   "purchase_reminders_enabled_at|datetime|YES|||",
+   "purchase_reminders_last_run_at|datetime|YES|||",
+   "info_email_extra|text|YES|||"
   ]
  },
  "rows": {
@@ -858,15 +858,15 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "subject_user_id|int(10) unsigned|YES|NULL||",
+    "id|int unsigned|NO||auto_increment|",
+    "subject_user_id|int unsigned|YES|||",
     "action|varchar(64)|NO|||",
     "object_type|varchar(64)|NO|||",
-    "object_id|int(10) unsigned|NO|||",
+    "object_id|int unsigned|NO|||",
     "source|varchar(32)|NO|||",
     "created_at|datetime|NO|||",
-    "ip_address|varchar(45)|YES|NULL||",
-    "data_json|longtext|YES|NULL||"
+    "ip_address|varchar(45)|YES|||",
+    "data_json|longtext|YES|||"
    ]
   },
   "plugin_buycourses_btcpay_account": {
@@ -877,7 +877,7 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "server_url|varchar(2048)|NO|||",
     "store_id|varchar(255)|NO|||",
     "api_key|varchar(512)|NO|||",
@@ -892,7 +892,7 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "crypto_key|varchar(255)|NO|||",
     "merchant_id|varchar(255)|NO|||",
     "acquirer_bin|varchar(255)|NO|||",
@@ -911,10 +911,10 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(10) unsigned|NO|||",
-    "product_type|int(10) unsigned|NO|||",
-    "product_id|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int unsigned|NO|||",
+    "product_type|int unsigned|NO|||",
+    "product_id|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_coupon_rel_sale": {
@@ -925,9 +925,9 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(10) unsigned|NO|||",
-    "sale_id|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int unsigned|NO|||",
+    "sale_id|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_coupon_rel_service": {
@@ -938,9 +938,9 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(10) unsigned|NO|||",
-    "service_id|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int unsigned|NO|||",
+    "service_id|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_coupon_rel_subscription_sale": {
@@ -951,9 +951,9 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(10) unsigned|NO|||",
-    "sale_id|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int unsigned|NO|||",
+    "sale_id|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_frozen_enrollment": {
@@ -967,9 +967,9 @@
     "UNIQUE uniq_bc_frozen_course_user (course_id,user_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "course_id|int(10) unsigned|NO|||",
-    "user_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "course_id|int unsigned|NO|||",
+    "user_id|int unsigned|NO|||",
     "frozen_since|datetime|NO|||"
    ]
   },
@@ -981,11 +981,11 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "sale_id|int(10) unsigned|NO|||",
-    "is_service|int(10) unsigned|NO|||",
-    "num_invoice|int(10) unsigned|NO|||",
-    "year|int(4) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "sale_id|int unsigned|NO|||",
+    "is_service|int unsigned|NO|||",
+    "num_invoice|int unsigned|NO|||",
+    "year|int unsigned|NO|||",
     "serie|varchar(255)|NO|||",
     "date_invoice|datetime|NO|||"
    ]
@@ -1000,14 +1000,14 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "days_after|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "days_after|int unsigned|NO|||",
     "subject|longtext|NO|||",
     "body|longtext|NO|||",
-    "discount_type|int(10) unsigned|YES|NULL||",
-    "discount_amount|decimal(10,2)|YES|NULL||",
-    "discount_valid_days|int(10) unsigned|YES|NULL||",
-    "active|tinyint(1)|NO|1||",
+    "discount_type|int unsigned|YES|||",
+    "discount_amount|decimal(10,2)|YES|||",
+    "discount_valid_days|int unsigned|YES|||",
+    "active|tinyint|NO|1||",
     "created_at|datetime|NO|||",
     "updated_at|datetime|NO|||"
    ]
@@ -1022,10 +1022,10 @@
     "UNIQUE uniq_buycourses_reminder_item (reminder_id,product_type,product_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "reminder_id|int(10) unsigned|NO|||",
-    "product_type|int(10) unsigned|NO|||",
-    "product_id|int(10) unsigned|NO|||"
+    "id|int unsigned|NO||auto_increment|",
+    "reminder_id|int unsigned|NO|||",
+    "product_type|int unsigned|NO|||",
+    "product_id|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_reminder_sent": {
@@ -1038,11 +1038,11 @@
     "UNIQUE uniq_buycourses_reminder_sent (reminder_id,sale_kind,sale_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "reminder_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "reminder_id|int unsigned|NO|||",
     "sale_kind|varchar(16)|NO|||",
-    "sale_id|int(10) unsigned|NO|||",
-    "coupon_id|int(10) unsigned|YES|NULL||",
+    "sale_id|int unsigned|NO|||",
+    "coupon_id|int unsigned|YES|||",
     "sent_at|datetime|NO|||"
    ]
   },
@@ -1055,9 +1055,9 @@
     "PRIMARY PRIMARY (service_id,extra_field_id)"
    ],
    "raw": [
-    "service_id|int(10) unsigned|NO|||",
-    "extra_field_id|int(10) unsigned|NO|||",
-    "granted_value|int(10) unsigned|NO|||"
+    "service_id|int unsigned|NO|||",
+    "extra_field_id|int unsigned|NO|||",
+    "granted_value|int unsigned|NO|||"
    ]
   },
   "plugin_buycourses_stripe_account": {
@@ -1068,7 +1068,7 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "account_id|varchar(255)|NO|||",
     "secret_key|varchar(255)|NO|||",
     "endpoint_secret|varchar(255)|NO|||"
@@ -1082,12 +1082,12 @@
     "PRIMARY PRIMARY (product_type,product_id,duration)"
    ],
    "raw": [
-    "product_type|int(10) unsigned|NO|||",
-    "product_id|int(10) unsigned|NO|||",
-    "duration|int(10) unsigned|NO|||",
-    "currency_id|int(10) unsigned|NO|||",
+    "product_type|int unsigned|NO|||",
+    "product_id|int unsigned|NO|||",
+    "duration|int unsigned|NO|||",
+    "currency_id|int unsigned|NO|||",
     "price|decimal(10,2)|NO|||",
-    "tax_perc|int(10) unsigned|YES|NULL||"
+    "tax_perc|int unsigned|YES|||"
    ]
   },
   "plugin_buycourses_subscription_course": {
@@ -1102,19 +1102,19 @@
     "UNIQUE uniq_buycourses_subscription_course_course (course_id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "service_sale_id|int(10) unsigned|NO|||",
-    "service_id|int(10) unsigned|NO|||",
-    "course_id|int(10) unsigned|NO|||",
-    "user_id|int(10) unsigned|NO|||",
-    "status|varchar(32)|NO|'active'||",
-    "context_json|longtext|YES|NULL||",
+    "id|int unsigned|NO||auto_increment|",
+    "service_sale_id|int unsigned|NO|||",
+    "service_id|int unsigned|NO|||",
+    "course_id|int unsigned|NO|||",
+    "user_id|int unsigned|NO|||",
+    "status|varchar(32)|NO|active||",
+    "context_json|longtext|YES|||",
     "created_at|datetime|NO|||",
-    "updated_at|datetime|YES|NULL||",
-    "closed_at|datetime|YES|NULL||",
-    "hidden_at|datetime|YES|NULL||",
-    "deleted_at|datetime|YES|NULL||",
-    "last_action|varchar(32)|YES|NULL||"
+    "updated_at|datetime|YES|||",
+    "closed_at|datetime|YES|||",
+    "hidden_at|datetime|YES|||",
+    "deleted_at|datetime|YES|||",
+    "last_action|varchar(32)|YES|||"
    ]
   },
   "plugin_buycourses_subscription_period": {
@@ -1125,7 +1125,7 @@
     "PRIMARY PRIMARY (duration)"
    ],
    "raw": [
-    "duration|int(10) unsigned|NO|||",
+    "duration|int unsigned|NO|||",
     "name|varchar(50)|NO|||"
    ]
   }
@@ -1142,12 +1142,12 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "currency_id|int(10) unsigned|NO|||",
-    "product_type|int(11)|NO|||",
-    "product_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "currency_id|int unsigned|NO|||",
+    "product_type|int|NO|||",
+    "product_id|int unsigned|NO|||",
     "price|decimal(10,2)|NO|||",
-    "tax_perc|int(10) unsigned|NO|||"
+    "tax_perc|int unsigned|NO|||"
    ]
   }
  },
@@ -1161,18 +1161,18 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "code|varchar(255)|NO|||",
-    "discount_type|int(11)|NO|||",
+    "discount_type|int|NO|||",
     "discount_amount|decimal(10,2)|NO|||",
     "valid_start|datetime|NO|||(DC2Type:datetime)",
     "valid_end|datetime|NO|||(DC2Type:datetime)",
-    "delivered|int(11)|NO|||",
-    "active|tinyint(1)|NO|||",
-    "times_applied|int(10) unsigned|NO|0||",
-    "restricted_user_id|int(10) unsigned|YES|NULL||",
-    "restricted_sale_kind|varchar(16)|YES|NULL||",
-    "restricted_sale_id|int(10) unsigned|YES|NULL||"
+    "delivered|int|NO|||",
+    "active|tinyint|NO|||",
+    "times_applied|int unsigned|NO|0||",
+    "restricted_user_id|int unsigned|YES|||",
+    "restricted_sale_kind|varchar(16)|YES|||",
+    "restricted_sale_id|int unsigned|YES|||"
    ]
   },
   "plugin_buycourses_coupon_rel_service_sale": {
@@ -1183,10 +1183,10 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "coupon_id|int(11)|NO|||",
-    "service_sale_id|int(11)|NO|||",
-    "applied_count|int(10) unsigned|NO|1||"
+    "id|int unsigned|NO||auto_increment|",
+    "coupon_id|int|NO|||",
+    "service_sale_id|int|NO|||",
+    "applied_count|int unsigned|NO|1||"
    ]
   },
   "plugin_buycourses_global_config": {
@@ -1197,29 +1197,29 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "terms_and_conditions|longtext|NO|||",
     "sale_email|varchar(255)|NO|||",
-    "global_tax_perc|int(10) unsigned|NO|||",
-    "tax_applies_to|int(10) unsigned|NO|||",
+    "global_tax_perc|int unsigned|NO|||",
+    "tax_applies_to|int unsigned|NO|||",
     "tax_name|varchar(255)|NO|||",
     "seller_name|varchar(255)|NO|||",
     "seller_id|varchar(255)|NO|||",
     "seller_address|varchar(255)|NO|||",
     "seller_email|varchar(255)|NO|||",
-    "next_number_invoice|int(10) unsigned|NO|||",
+    "next_number_invoice|int unsigned|NO|||",
     "invoice_series|varchar(255)|NO|||",
     "info_email_extra|text|NO|||",
-    "seller_country|varchar(2)|YES|NULL||",
-    "seller_postcode|varchar(32)|YES|NULL||",
-    "seller_vat_number|varchar(255)|YES|NULL||",
-    "seller_vat_registered|tinyint(1)|NO|0||",
+    "seller_country|varchar(2)|YES|||",
+    "seller_postcode|varchar(32)|YES|||",
+    "seller_vat_number|varchar(255)|YES|||",
+    "seller_vat_registered|tinyint|NO|0||",
     "seller_annual_eu_tbe_turnover|decimal(12,2)|NO|0.00||",
-    "vat_geoip_provider|varchar(32)|NO|'none'||",
-    "vat_maxmind_account_id|varchar(255)|YES|NULL||",
-    "vat_maxmind_license_key|varchar(255)|YES|NULL||",
-    "purchase_reminders_enabled_at|datetime|YES|NULL||",
-    "purchase_reminders_last_run_at|datetime|YES|NULL||"
+    "vat_geoip_provider|varchar(32)|NO|none||",
+    "vat_maxmind_account_id|varchar(255)|YES|||",
+    "vat_maxmind_license_key|varchar(255)|YES|||",
+    "purchase_reminders_enabled_at|datetime|YES|||",
+    "purchase_reminders_last_run_at|datetime|YES|||"
    ]
   },
   "plugin_buycourses_sale": {
@@ -1233,34 +1233,34 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "currency_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "currency_id|int unsigned|NO|||",
     "reference|varchar(255)|NO|||",
     "date|datetime|NO|||(DC2Type:datetime)",
-    "user_id|int(10) unsigned|NO|||",
-    "product_type|int(11)|NO|||",
+    "user_id|int unsigned|NO|||",
+    "product_type|int|NO|||",
     "product_name|varchar(255)|NO|||",
-    "product_id|int(10) unsigned|NO|||",
+    "product_id|int unsigned|NO|||",
     "price|decimal(10,2)|NO|||",
-    "status|int(11)|NO|||",
-    "payment_type|int(11)|NO|||",
-    "price_without_tax|decimal(10,2)|YES|NULL||",
-    "tax_perc|int(10) unsigned|YES|NULL||",
-    "tax_amount|decimal(10,2)|YES|NULL||",
-    "invoice|int(10) unsigned|YES|NULL||",
-    "price_without_discount|decimal(10,2)|YES|NULL||",
-    "discount_amount|decimal(10,2)|YES|NULL||",
-    "buyer_country|varchar(2)|YES|NULL||",
-    "buyer_postcode|varchar(32)|YES|NULL||",
-    "buyer_ip|varchar(45)|YES|NULL||",
-    "buyer_ip_country|varchar(2)|YES|NULL||",
-    "buyer_vat_number|varchar(255)|YES|NULL||",
-    "buyer_vat_valid|tinyint(1)|YES|NULL||",
-    "buyer_business_name|varchar(255)|YES|NULL||",
-    "buyer_business_address|text|YES|NULL||",
-    "vat_treatment|varchar(255)|YES|NULL||",
-    "vat_rate|decimal(5,2)|YES|NULL||",
-    "vat_evidence_json|longtext|YES|NULL||"
+    "status|int|NO|||",
+    "payment_type|int|NO|||",
+    "price_without_tax|decimal(10,2)|YES|||",
+    "tax_perc|int unsigned|YES|||",
+    "tax_amount|decimal(10,2)|YES|||",
+    "invoice|int unsigned|YES|||",
+    "price_without_discount|decimal(10,2)|YES|||",
+    "discount_amount|decimal(10,2)|YES|||",
+    "buyer_country|varchar(2)|YES|||",
+    "buyer_postcode|varchar(32)|YES|||",
+    "buyer_ip|varchar(45)|YES|||",
+    "buyer_ip_country|varchar(2)|YES|||",
+    "buyer_vat_number|varchar(255)|YES|||",
+    "buyer_vat_valid|tinyint|YES|||",
+    "buyer_business_name|varchar(255)|YES|||",
+    "buyer_business_address|text|YES|||",
+    "vat_treatment|varchar(255)|YES|||",
+    "vat_rate|decimal(5,2)|YES|||",
+    "vat_evidence_json|longtext|YES|||"
    ]
   },
   "plugin_buycourses_service_sale": {
@@ -1274,52 +1274,52 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
-    "service_id|int(10) unsigned|NO|||",
+    "id|int unsigned|NO||auto_increment|",
+    "service_id|int unsigned|NO|||",
     "reference|varchar(255)|NO|||",
-    "currency_id|int(11)|NO|||",
+    "currency_id|int|NO|||",
     "price|decimal(10,2)|NO|||",
-    "node_type|int(11)|NO|||",
-    "node_id|int(11)|NO|||",
-    "buyer_id|int(11)|NO|||",
+    "node_type|int|NO|||",
+    "node_id|int|NO|||",
+    "buyer_id|int|NO|||",
     "buy_date|datetime|NO|||(DC2Type:datetime)",
-    "date_start|datetime|YES|NULL||(DC2Type:datetime)",
+    "date_start|datetime|YES|||(DC2Type:datetime)",
     "date_end|datetime|NO|||(DC2Type:datetime)",
-    "status|int(11)|NO|||",
-    "payment_type|int(11)|NO|||",
-    "price_without_tax|decimal(10,2)|YES|NULL||",
-    "tax_perc|int(10) unsigned|YES|NULL||",
-    "tax_amount|decimal(10,2)|YES|NULL||",
-    "invoice|int(10) unsigned|YES|NULL||",
-    "price_without_discount|decimal(10,2)|YES|NULL||",
-    "discount_amount|decimal(10,2)|YES|NULL||",
-    "trial|tinyint(1)|NO|0||",
-    "recurring_payment|int(11)|NO|0||",
-    "recurring_profile_id|varchar(255)|YES|NULL||",
-    "next_charge_date|datetime|YES|NULL||",
-    "cancelled_at|datetime|YES|NULL||",
-    "recurring_gateway|varchar(50)|YES|NULL||",
-    "gateway_customer_id|varchar(255)|YES|NULL||",
-    "gateway_checkout_session_id|varchar(255)|YES|NULL||",
-    "gateway_subscription_id|varchar(255)|YES|NULL||",
-    "gateway_last_event_id|varchar(255)|YES|NULL||",
-    "gateway_transaction_id|varchar(255)|YES|NULL||",
-    "upgrade_from_sale_id|int(10) unsigned|YES|NULL||",
-    "upgrade_credit_amount|decimal(10,2)|YES|NULL||",
-    "recurring_amount|decimal(10,2)|YES|NULL||",
-    "upgraded_to_sale_id|int(10) unsigned|YES|NULL||",
-    "upgrade_completed_at|datetime|YES|NULL||",
-    "buyer_country|varchar(2)|YES|NULL||",
-    "buyer_postcode|varchar(32)|YES|NULL||",
-    "buyer_ip|varchar(45)|YES|NULL||",
-    "buyer_ip_country|varchar(2)|YES|NULL||",
-    "buyer_vat_number|varchar(255)|YES|NULL||",
-    "buyer_vat_valid|tinyint(1)|YES|NULL||",
-    "buyer_business_name|varchar(255)|YES|NULL||",
-    "buyer_business_address|text|YES|NULL||",
-    "vat_treatment|varchar(255)|YES|NULL||",
-    "vat_rate|decimal(5,2)|YES|NULL||",
-    "vat_evidence_json|longtext|YES|NULL||"
+    "status|int|NO|||",
+    "payment_type|int|NO|||",
+    "price_without_tax|decimal(10,2)|YES|||",
+    "tax_perc|int unsigned|YES|||",
+    "tax_amount|decimal(10,2)|YES|||",
+    "invoice|int unsigned|YES|||",
+    "price_without_discount|decimal(10,2)|YES|||",
+    "discount_amount|decimal(10,2)|YES|||",
+    "trial|tinyint|NO|0||",
+    "recurring_payment|int|NO|0||",
+    "recurring_profile_id|varchar(255)|YES|||",
+    "next_charge_date|datetime|YES|||",
+    "cancelled_at|datetime|YES|||",
+    "recurring_gateway|varchar(50)|YES|||",
+    "gateway_customer_id|varchar(255)|YES|||",
+    "gateway_checkout_session_id|varchar(255)|YES|||",
+    "gateway_subscription_id|varchar(255)|YES|||",
+    "gateway_last_event_id|varchar(255)|YES|||",
+    "gateway_transaction_id|varchar(255)|YES|||",
+    "upgrade_from_sale_id|int unsigned|YES|||",
+    "upgrade_credit_amount|decimal(10,2)|YES|||",
+    "recurring_amount|decimal(10,2)|YES|||",
+    "upgraded_to_sale_id|int unsigned|YES|||",
+    "upgrade_completed_at|datetime|YES|||",
+    "buyer_country|varchar(2)|YES|||",
+    "buyer_postcode|varchar(32)|YES|||",
+    "buyer_ip|varchar(45)|YES|||",
+    "buyer_ip_country|varchar(2)|YES|||",
+    "buyer_vat_number|varchar(255)|YES|||",
+    "buyer_vat_valid|tinyint|YES|||",
+    "buyer_business_name|varchar(255)|YES|||",
+    "buyer_business_address|text|YES|||",
+    "vat_treatment|varchar(255)|YES|||",
+    "vat_rate|decimal(5,2)|YES|||",
+    "vat_evidence_json|longtext|YES|||"
    ]
   },
   "plugin_buycourses_services": {
@@ -1330,31 +1330,31 @@
     "PRIMARY PRIMARY (id)"
    ],
    "raw": [
-    "id|int(10) unsigned|NO||auto_increment|",
+    "id|int unsigned|NO||auto_increment|",
     "name|varchar(255)|NO|||",
     "description|longtext|NO|||",
     "price|decimal(10,2)|NO|||",
-    "duration_days|int(11)|NO|||",
-    "applies_to|int(11)|NO|||",
-    "owner_id|int(11)|NO|||",
-    "visibility|int(11)|NO|||",
+    "duration_days|int|NO|||",
+    "applies_to|int|NO|||",
+    "owner_id|int|NO|||",
+    "visibility|int|NO|||",
     "video_url|varchar(255)|NO|||",
     "image|varchar(255)|NO|||",
     "service_information|longtext|NO|||",
-    "tax_perc|int(10) unsigned|YES|NULL||",
-    "renewable|tinyint(1)|NO|0||",
-    "total_charges|int(11)|NO|0||",
-    "allow_trial|tinyint(1)|NO|0||",
-    "trial_period|varchar(32)|YES|NULL||",
-    "trial_frequency|int(11)|NO|0||",
-    "trial_total_charges|int(11)|NO|0||",
-    "max_subscribers|int(11)|NO|0||",
-    "subscription_behavior_json|longtext|YES|NULL||",
-    "stripe_price_id|varchar(255)|YES|NULL||",
-    "display_on_course_creation_page|tinyint(1)|NO|0||",
-    "ai_course_features_json|longtext|YES|NULL||",
-    "upsale_from_id|int(10) unsigned|YES|NULL||",
-    "active|tinyint(1)|NO|1||"
+    "tax_perc|int unsigned|YES|||",
+    "renewable|tinyint|NO|0||",
+    "total_charges|int|NO|0||",
+    "allow_trial|tinyint|NO|0||",
+    "trial_period|varchar(32)|YES|||",
+    "trial_frequency|int|NO|0||",
+    "trial_total_charges|int|NO|0||",
+    "max_subscribers|int|NO|0||",
+    "subscription_behavior_json|longtext|YES|||",
+    "stripe_price_id|varchar(255)|YES|||",
+    "display_on_course_creation_page|tinyint|NO|0||",
+    "ai_course_features_json|longtext|YES|||",
+    "upsale_from_id|int unsigned|YES|||",
+    "active|tinyint|NO|1||"
    ]
   }
  },

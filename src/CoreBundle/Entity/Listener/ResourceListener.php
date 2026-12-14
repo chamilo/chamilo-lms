@@ -40,6 +40,7 @@ use InvalidArgumentException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
@@ -388,8 +389,10 @@ class ResourceListener
     {
         $links = $resource->getResourceLinkArray();
 
-        // Multiple entries are an explicit multi-context request: honor as-is.
+        // Multiple entries are an explicit multi-context request: honor them inside the current course only.
         if (1 !== \count($links)) {
+            $this->assertLinksInCurrentCourse($links);
+
             return;
         }
 
@@ -439,6 +442,27 @@ class ResourceListener
             : ResourceLink::VISIBILITY_PUBLISHED;
 
         $resource->setResourceLinkArray([$context]);
+    }
+
+    private function assertLinksInCurrentCourse(array $links): void
+    {
+        $request = $this->request->getMainRequest();
+        if (null === $request || !$request->hasSession() || !str_starts_with($request->getPathInfo(), '/api/')) {
+            return;
+        }
+
+        if ($this->security->isGranted('ROLE_ADMIN')) {
+            return;
+        }
+
+        $course = $request->getSession()->get('course');
+        $courseId = $course instanceof Course ? (int) $course->getId() : 0;
+
+        foreach ($links as $entry) {
+            if (\is_array($entry) && !empty($entry['cid']) && (int) $entry['cid'] !== $courseId) {
+                throw new AccessDeniedHttpException('Resource link outside the current course.');
+            }
+        }
     }
 
     private function applyResourceLanguageFromRequest(AbstractResource $resource, LifecycleEventArgs $eventArgs): void

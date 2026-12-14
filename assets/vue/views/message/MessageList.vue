@@ -186,7 +186,9 @@
                 name: 'MessageShow',
                 query: {
                   id: slotProps.data['@id'],
-                  receiverType: showingInbox ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER,
+                  receiverType:
+                    findMyReceiver(slotProps.data)?.receiverType ??
+                    (showingInbox ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER),
                 },
               }"
               :class="['text-primary', { 'font-bold': showingInbox && !findMyReceiver(slotProps.data)?.read }]"
@@ -262,6 +264,7 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import Column from "primevue/column"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { MESSAGE_TYPE_INBOX, MESSAGE_TYPE_SENDER } from "../../constants/entity/message"
+import { MESSAGE_INBOX_RECEIVER_TYPES } from "../../constants/entity/messagereluser"
 import { useNotification } from "../../composables/notification"
 import { useMessageRelUserStore } from "../../store/messageRelUserStore"
 import { useSecurityStore } from "../../store/securityStore"
@@ -428,7 +431,7 @@ function showInbox() {
     itemsPerPage: initialRowsPerPage,
     page: 1,
     "receivers.receiver": securityStore.user["@id"],
-    "receivers.receiverType": MESSAGE_TYPE_INBOX,
+    "receivers.receiverType": MESSAGE_INBOX_RECEIVER_TYPES,
     "exists[receivers.deletedAt]": false,
   }
 
@@ -445,7 +448,7 @@ function showInboxByTag(tag) {
     "receivers.receiver": securityStore.user["@id"],
     itemsPerPage: initialRowsPerPage,
     page: 1,
-    "receivers.receiverType": MESSAGE_TYPE_INBOX,
+    "receivers.receiverType": MESSAGE_INBOX_RECEIVER_TYPES,
     "exists[receivers.deletedAt]": false,
   }
 
@@ -464,7 +467,7 @@ function showUnread() {
     "receivers.read": false,
     itemsPerPage: initialRowsPerPage,
     page: 1,
-    "receivers.receiverType": MESSAGE_TYPE_INBOX,
+    "receivers.receiverType": MESSAGE_INBOX_RECEIVER_TYPES,
     "exists[receivers.deletedAt]": false,
   }
 
@@ -517,11 +520,15 @@ function sortingChanged(event) {
   loadMessages(true)
 }
 
-function findMyReceiver(message, receiverType = showingInbox.value ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER) {
+function findMyReceiver(
+  message,
+  receiverType = showingInbox.value ? MESSAGE_INBOX_RECEIVER_TYPES : MESSAGE_TYPE_SENDER,
+) {
+  const receiverTypes = [].concat(receiverType)
   const receivers = [...(message.receiversTo ?? []), ...(message.receiversCc ?? []), ...(message.receiversSender ?? [])]
   return receivers.find(({ receiver, receiverType: type }) => {
     const isSelf = receiver?.["@id"] === securityStore.user["@id"]
-    return isSelf && type === receiverType
+    return isSelf && receiverTypes.includes(type)
   })
 }
 
@@ -576,7 +583,7 @@ async function deleteMessages(messages, receiverType, multiple = false) {
 function showDlgConfirmDeleteSingle(dataOrItem) {
   if (isDeleting.value || isLoading.value) return
   const item = dataOrItem.data || dataOrItem
-  const receiverType = showingInbox.value ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER
+  const receiverType = showingInbox.value ? MESSAGE_INBOX_RECEIVER_TYPES : MESSAGE_TYPE_SENDER
 
   requireConfirmation({
     message: t("Are you sure you want to delete {0}?", [item.title]),
@@ -587,7 +594,7 @@ function showDlgConfirmDeleteSingle(dataOrItem) {
 function showDlgConfirmDeleteMultiple() {
   if (isDeleting.value || isLoading.value || !selectedItems.value.length) return
   const messages = [...selectedItems.value]
-  const receiverType = showingInbox.value ? MESSAGE_TYPE_INBOX : MESSAGE_TYPE_SENDER
+  const receiverType = showingInbox.value ? MESSAGE_INBOX_RECEIVER_TYPES : MESSAGE_TYPE_SENDER
 
   requireConfirmation({
     message: t("Are you sure you want to delete the selected items?"),

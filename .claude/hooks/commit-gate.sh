@@ -14,6 +14,13 @@ grep -Eq '(^|[;&|[:space:]])(rtk[[:space:]]+)?git([[:space:]]+-[^[:space:]]+([[:
 
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 
+# This hook runs before the command does, so files staged by a `git add` in the same command are not
+# staged yet and the checks below would see nothing. Make the staging a command of its own.
+if grep -Eq '(^|[;&|[:space:]])(rtk[[:space:]]+)?git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+add([[:space:]]|$)' <<<"$command"; then
+    echo "Run git add and git commit as separate commands: this check reads the staged changes before the command runs." >&2
+    exit 2
+fi
+
 # `git commit -a` commits tracked changes that are not staged yet.
 if grep -Eq '[[:space:]](-[a-zA-Z]*a[a-zA-Z]*|--all)([[:space:]]|$)' <<<"$command"; then
     diff_args=(HEAD)

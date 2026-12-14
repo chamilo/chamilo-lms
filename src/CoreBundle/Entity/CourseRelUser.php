@@ -32,7 +32,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(
-            security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_TEACHER') or is_granted('ROLE_SESSION_MANAGER') or object.getUser() == user"
+            security: "is_granted('ROLE_ADMIN') or object.getUser() == user or object.getCourse().hasSubscriptionByUser(user)"
         ),
         new GetCollection(
             provider: CourseRelUserCollectionStateProvider::class

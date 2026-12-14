@@ -87,9 +87,7 @@ function can_access_export_context(int $sessionId, int $courseId): bool
 
     if ($sessionId > 0) {
         $session = $sessionRepo->find($sessionId);
-        if (null === $session
-            || !($session->hasUserAsSessionAdmin($user) || $session->hasUserAsGeneralCoach($user))
-        ) {
+        if (null === $session || !SessionManager::cantEditSession($session)) {
             return false;
         }
 

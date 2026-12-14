@@ -42,6 +42,12 @@ if (!isset($_GET['id'])) {
 
 $idPageTop = get_int_from('id');
 
+if (!oel_ctr_rights_project($idPageTop)) {
+    echo 'KO';
+
+    exit;
+}
+
 $user = $VDB->w_api_get_user_info();
 $userId = $user['id'];
 $lp_id = 0;

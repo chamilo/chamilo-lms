@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
@@ -96,7 +97,8 @@ final class PortableSchemaListener
             + self::renameIndexes($schema, $platform)
             + self::writeBooleanDefaultsAsNumbers($schema)
             + self::makeIdentityColumnsCaseInsensitive($schema, $platform)
-            + self::adaptToSqlServer($schema, $platform);
+            + self::adaptToSqlServer($schema, $platform)
+            + self::adaptToOracle($schema, $platform);
     }
 
     /**
@@ -179,6 +181,18 @@ final class PortableSchemaListener
         }
 
         return self::boundIndexedTextColumns($schema) + self::removeCascadeCycles($schema);
+    }
+
+    /**
+     * A text column becomes a CLOB on Oracle, which cannot be a key column of an index either: bounded the same way.
+     */
+    private static function adaptToOracle(Schema $schema, AbstractPlatform $platform): int
+    {
+        if (!$platform instanceof OraclePlatform) {
+            return 0;
+        }
+
+        return self::boundIndexedTextColumns($schema);
     }
 
     /**

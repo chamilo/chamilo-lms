@@ -36,19 +36,38 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * The same rewriting for Oracle (beta): identifiers are quoted in upper case (what an unquoted identifier means
+     * there), LIMIT becomes OFFSET .. FETCH NEXT .. (Oracle needs no ORDER BY for it) and DATE(x) becomes TRUNC(x).
+     *
+     * @return array{0: string, 1: list<int>} the statement and the placeholder positions to exchange, see above
+     */
+    public static function rewriteForOracleWithSwaps(string $sql): array
+    {
+        return self::run($sql, true);
+    }
+
+    /**
      * @return array{0: string, 1: list<int>} the statement, and the positions (1-based, of the first of two adjacent
      *                                        positional placeholders) whose bound values have to be exchanged
      */
     public static function rewriteWithSwaps(string $sql): array
+    {
+        return self::run($sql, false);
+    }
+
+    /**
+     * @return array{0: string, 1: list<int>}
+     */
+    private static function run(string $sql, bool $oracle): array
     {
         if (1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
             return [$sql, []];
         }
 
         $swaps = [];
-        $tokens = self::quoteIdentifiers(self::tokenize($sql));
-        $tokens = self::rewriteDateFunction($tokens);
-        $tokens = self::rewriteLimits($tokens, $swaps);
+        $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
+        $tokens = self::rewriteDateFunction($tokens, $oracle);
+        $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
 
         return [implode('', array_column($tokens, 1)), $swaps];
     }
@@ -128,7 +147,7 @@ final class SqlServerSqlRewriter
      *
      * @return list<array{0: string, 1: string, 2?: int}>
      */
-    private static function quoteIdentifiers(array $tokens): array
+    private static function quoteIdentifiers(array $tokens, bool $oracle): array
     {
         $previous = '';   // previous significant token: upper case word or punctuation
         $clause = '';
@@ -141,7 +160,9 @@ final class SqlServerSqlRewriter
 
             if ('backtick' === $type) {
                 $name = str_replace('``', '`', substr($text, 1, -1));
-                $tokens[$index] = ['quoted', '['.str_replace(']', ']]', $name).']'];
+                $tokens[$index] = ['quoted', $oracle
+                    ? '"'.strtoupper(str_replace('"', '""', $name)).'"'
+                    : '['.str_replace(']', ']]', $name).']'];
                 $previous = 'QUOTED';
 
                 continue;
@@ -158,7 +179,7 @@ final class SqlServerSqlRewriter
                         // "FROM user user": the alias is named like the table.
                         || 'USER_TABLE' === $previous;
                     if ($isTable) {
-                        $tokens[$index] = ['quoted', '[user]'];
+                        $tokens[$index] = ['quoted', $oracle ? '"USER"' : '[user]'];
                         $previous = 'USER_TABLE' === $previous ? 'USER_ALIAS' : 'USER_TABLE';
 
                         continue;
@@ -194,7 +215,7 @@ final class SqlServerSqlRewriter
      *
      * @return list<array{0: string, 1: string, 2?: int}>
      */
-    private static function rewriteDateFunction(array $tokens): array
+    private static function rewriteDateFunction(array $tokens, bool $oracle): array
     {
         for ($i = 0, $count = \count($tokens); $i < $count; ++$i) {
             if ('word' !== $tokens[$i][0] || 'DATE' !== strtoupper($tokens[$i][1])) {
@@ -202,6 +223,11 @@ final class SqlServerSqlRewriter
             }
             $open = self::significantAfter($tokens, $i);
             if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+            if ($oracle) {
+                $tokens[$i] = ['word', 'TRUNC'];
+
                 continue;
             }
 
@@ -235,7 +261,7 @@ final class SqlServerSqlRewriter
      *
      * @return list<array{0: string, 1: string, 2?: int}>
      */
-    private static function rewriteLimits(array $tokens, array &$swaps): array
+    private static function rewriteLimits(array $tokens, array &$swaps, bool $oracle): array
     {
         $count = \count($tokens);
 
@@ -277,7 +303,7 @@ final class SqlServerSqlRewriter
                 }
             }
 
-            $replacement = (self::hasOrderBy($tokens, $i) ? '' : 'ORDER BY (SELECT NULL) ')
+            $replacement = ($oracle || self::hasOrderBy($tokens, $i) ? '' : 'ORDER BY (SELECT NULL) ')
                 .'OFFSET '.$offset.' ROWS FETCH NEXT '.$limit.' ROWS ONLY';
 
             array_splice($tokens, $i, $end - $i + 1, [['word', $replacement]]);

@@ -6,9 +6,11 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Doctrine\Dbal;
 
+use Chamilo\CoreBundle\Doctrine\Dbal\OracleMiddleware;
 use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerMiddleware;
 use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerSqlRewriter;
 use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerSwappedStatement;
+use Doctrine\DBAL\Driver\OCI8\Driver as Oci8Driver;
 use Doctrine\DBAL\Driver\PDO\MySQL\Driver as MySqlDriver;
 use Doctrine\DBAL\Driver\PDO\PgSQL\Driver as PgSqlDriver;
 use Doctrine\DBAL\Driver\PDO\SQLSrv\Driver as SqlSrvDriver;
@@ -214,6 +216,34 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame([1 => 'a', 2 => 'b', 3 => 50, 4 => 25], $recorder->bound, 'The offset now comes first.');
     }
 
+    #[DataProvider('oracleProvider')]
+    public function testRewritesForOracle(string $sql, string $expected, array $swaps = []): void
+    {
+        self::assertSame([$expected, $swaps], SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql));
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2?: list<int>}>
+     */
+    public static function oracleProvider(): iterable
+    {
+        yield 'limit needs no order by' => ['SELECT id FROM course LIMIT 10', 'SELECT id FROM course OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY'];
+
+        yield 'offset, count' => ['SELECT id FROM course ORDER BY id LIMIT 20, 10', 'SELECT id FROM course ORDER BY id OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY'];
+
+        yield 'positional count and offset trade places' => [
+            'SELECT id FROM course ORDER BY id LIMIT ? OFFSET ?',
+            'SELECT id FROM course ORDER BY id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY',
+            [1],
+        ];
+
+        yield 'backticks are quoted in upper case' => ['SELECT `id`, `order` FROM `course`', 'SELECT "ID", "ORDER" FROM "COURSE"'];
+
+        yield 'user table' => ['SELECT * FROM user u WHERE u.id = 1', 'SELECT * FROM "USER" u WHERE u.id = 1'];
+
+        yield 'date function' => ['SELECT DATE(a.created_at) FROM a', 'SELECT TRUNC(a.created_at) FROM a'];
+    }
+
     public function testStatementsWithoutKeywordsAreReturnedUnchanged(): void
     {
         $sql = 'SELECT t0.id FROM course t0 WHERE t0.id = ?';
@@ -229,6 +259,12 @@ final class SqlServerSqlRewriterTest extends TestCase
         $postgres = new PgSqlDriver();
         self::assertSame($mysql, $middleware->wrap($mysql), 'MySQL/MariaDB keeps the SQL it was given.');
         self::assertSame($postgres, $middleware->wrap($postgres));
+
+        $oracleMiddleware = new OracleMiddleware();
+        self::assertSame($mysql, $oracleMiddleware->wrap($mysql), 'MySQL/MariaDB keeps the SQL it was given.');
+        self::assertSame($postgres, $oracleMiddleware->wrap($postgres));
+        $oracle = new Oci8Driver();
+        self::assertNotSame($oracle, $oracleMiddleware->wrap($oracle));
 
         $sqlServer = new SqlSrvDriver();
         self::assertNotSame($sqlServer, $middleware->wrap($sqlServer));

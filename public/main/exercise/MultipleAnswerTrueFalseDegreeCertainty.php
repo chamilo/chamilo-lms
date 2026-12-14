@@ -3,7 +3,11 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Entity\TrackEAttempt;
+use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
 use ChamiloSession as Session;
 
 /**
@@ -923,52 +927,42 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
      */
     public static function getPreviousAttemptId($exeId)
     {
-        $tblTrackEExercise = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $exeId = (int) $exeId;
-        $sql = "SELECT * FROM $tblTrackEExercise
-                WHERE exe_id = ".$exeId;
-        $res = Database::query($sql);
+        $em = Container::getEntityManager();
+        $attempt = $em->createQueryBuilder()
+            ->select('IDENTITY(t.course) AS courseId', 'IDENTITY(t.quiz) AS quizId', 'IDENTITY(t.user) AS userId', 't.exeDate AS exeDate')
+            ->from(TrackEExercise::class, 't')
+            ->where('t.exeId = :exeId')
+            ->setParameter('exeId', (int) $exeId)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-        if (empty(Database::num_rows($res))) {
+        if (null === $attempt) {
             // if we cannot find the exe_id
             return 0;
         }
 
-        $data = Database::fetch_assoc($res);
-        $courseCode = $data['c_id'];
-        $exerciseId = $data['exe_exo_id'];
-        $userId = $data['exe_user_id'];
-        $attemptDate = $data['exe_date'];
-
-        if ('0000-00-00 00:00:00' === $attemptDate) {
-            // incomplete attempt, close it before continue
-            return 0;
-        }
-
         // look for previous attempt
-        $exerciseId = (int) $exerciseId;
-        $userId = (int) $userId;
-        $sql = "SELECT *
-                FROM $tblTrackEExercise
-                WHERE
-                      c_id = '$courseCode' AND
-                      exe_exo_id = $exerciseId AND
-                      exe_user_id = $userId AND
-                      status = '' AND
-                      exe_date > '0000-00-00 00:00:00' AND
-                      exe_date < '$attemptDate'
-                ORDER BY exe_date DESC";
+        $previous = $em->createQueryBuilder()
+            ->select('t.exeId AS exeId')
+            ->from(TrackEExercise::class, 't')
+            ->where('t.course = :courseId')
+            ->andWhere('t.quiz = :quizId')
+            ->andWhere('t.user = :userId')
+            ->andWhere("t.status = ''")
+            ->andWhere('t.exeDate < :attemptDate')
+            ->orderBy('t.exeDate', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('courseId', (int) $attempt['courseId'])
+            ->setParameter('quizId', (int) $attempt['quizId'])
+            ->setParameter('userId', (int) $attempt['userId'])
+            ->setParameter('attemptDate', $attempt['exeDate'])
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-        $res = Database::query($sql);
-
-        if (0 == Database::num_rows($res)) {
-            // no previous attempt
-            return 0;
-        }
-
-        $data = Database::fetch_assoc($res);
-
-        return $data['exe_id'];
+        // 0 when there is no previous attempt
+        return null === $previous ? 0 : (int) $previous['exeId'];
     }
 
     /**
@@ -1134,21 +1128,19 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
      */
     public static function getPercentagePosition($optionId)
     {
-        $tblAnswerOption = Database::get_course_table(TABLE_QUIZ_QUESTION_OPTION);
-        $courseId = api_get_course_int_id();
-        $optionId = (int) $optionId;
-        $sql = "SELECT position
-                FROM $tblAnswerOption
-                WHERE c_id = $courseId AND id = $optionId";
-        $res = Database::query($sql);
-
-        if (0 == Database::num_rows($res)) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('o.position AS position')
+            ->from(CQuizQuestionOption::class, 'o')
+            ->where('o.iid = :optionId')
+            ->setParameter('optionId', (int) $optionId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if ([] === $rows) {
             return 0;
         }
 
-        $data = Database::fetch_assoc($res);
-
-        return $data['position'];
+        return $rows[0]['position'];
     }
 
     /**
@@ -1160,15 +1152,17 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
      */
     public static function getCorrectAnswerOptionId($idAuto)
     {
-        $tblAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
-        $idAuto = (int) $idAuto;
-        $sql = "SELECT correct FROM $tblAnswer
-                WHERE iid = $idAuto";
+        $row = Container::getEntityManager()->createQueryBuilder()
+            ->select('a.correct AS correct')
+            ->from(CQuizAnswer::class, 'a')
+            ->where('a.iid = :iid')
+            ->setParameter('iid', (int) $idAuto)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-        $res = Database::query($sql);
-        $data = Database::fetch_assoc($res);
-        if (Database::num_rows($res) > 0) {
-            return $data['correct'];
+        if (null !== $row) {
+            return $row['correct'];
         }
 
         return 0;
@@ -1185,29 +1179,21 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
      */
     public static function getExerciseAttemptInfo($exeId, $questionId = -1, $position = -1)
     {
-        $result = [];
-        $and = '';
-        $questionId = (int) $questionId;
-        $position = (int) $position;
-        $exeId = (int) $exeId;
-
-        if ($questionId >= 0) {
-            $and .= " AND question_id = $questionId";
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('a.questionId AS question_id', 'a.position AS position', 'a.answer AS answer', 'a.marks AS marks')
+            ->from(TrackEAttempt::class, 'a')
+            ->where('a.trackExercise = :exeId')
+            ->orderBy('a.id', 'ASC')
+            ->setParameter('exeId', (int) $exeId)
+        ;
+        if ((int) $questionId >= 0) {
+            $qb->andWhere('a.questionId = :questionId')->setParameter('questionId', (int) $questionId);
         }
-        if ($position >= 0) {
-            $and .= " AND position = $position";
-        }
-
-        $tblExeAttempt = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-        $sql = "SELECT * FROM $tblExeAttempt
-                WHERE exe_id = $exeId $and";
-
-        $res = Database::query($sql);
-        while ($data = Database::fetch_assoc($res)) {
-            $result[] = $data;
+        if ((int) $position >= 0) {
+            $qb->andWhere('a.position = :position')->setParameter('position', (int) $position);
         }
 
-        return $result;
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**
@@ -1217,19 +1203,17 @@ class MultipleAnswerTrueFalseDegreeCertainty extends Question
      */
     public static function getNumberOfQuestionsForExeId($exeId)
     {
-        $tableTrackEExercise = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $exeId = (int) $exeId;
-
-        $sql = "SELECT exe_exo_id
-                FROM $tableTrackEExercise
-                WHERE exe_id=".$exeId;
-        $res = Database::query($sql);
-        $data = Database::fetch_assoc($res);
+        $data = Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(t.quiz) AS exerciseId')
+            ->from(TrackEExercise::class, 't')
+            ->where('t.exeId = :exeId')
+            ->setParameter('exeId', (int) $exeId)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
         if ($data) {
-            $exerciseId = $data['exe_exo_id'];
-
             $objectExercise = new Exercise();
-            $objectExercise->read($exerciseId);
+            $objectExercise->read((int) $data['exerciseId']);
 
             return $objectExercise->getQuestionCount();
         }

@@ -606,7 +606,7 @@ class StatisticsCharacterizationTest extends AbstractApiTest
         $rows = Statistics::getActivitiesData(0, 10, 5, 'ASC');
         $this->assertSame(['st_ev_1', 'st_ev_2', 'st_ev_3'], array_column($rows, 0), 'col5 sorts by username (a before b)');
         $this->assertSame($this->username($a), strip_tags((string) $rows[0][5]));
-        $this->assertStringContainsString('admin/course_edit.php?id=1', (string) $rows[0][3]);
+        $this->assertStringContainsString('admin/course-edit/1', (string) $rows[0][3]);
         $this->assertSame('-', $rows[0][4], 'session 0 is "no session"');
         $this->assertStringContainsString('resume_session.php?id_session=5', (string) $rows[1][4]);
         $this->assertSame($this->username($b), strip_tags((string) $rows[2][5]));

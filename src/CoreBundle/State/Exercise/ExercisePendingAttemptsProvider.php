@@ -435,8 +435,9 @@ SQL;
 
     private function qualificationDateSelectSql(): string
     {
+        // No COALESCE(..., ''): PostgreSQL cannot mix a timestamp with '', and formatDateValue() already turns NULL into ''.
         return <<<'SQL'
-COALESCE((
+(
     SELECT taq.insert_date
     FROM track_e_attempt_qualify taq
     WHERE taq.exe_id = te.exe_id
@@ -444,7 +445,7 @@ COALESCE((
       AND taq.final = 1
     ORDER BY taq.insert_date DESC
     LIMIT 1
-), '')
+)
 SQL;
     }
 
@@ -695,12 +696,17 @@ SQL;
      */
     private function tableHasColumn(string $table, string $column): bool
     {
-        $rows = $this->connection
-            ->executeQuery(\sprintf('SHOW COLUMNS FROM %s LIKE :column', $table), ['column' => $column])
-            ->fetchAllAssociative()
-        ;
+        $schemaManager = $this->connection->createSchemaManager();
+        if (!$schemaManager->tablesExist([$table])) {
+            return false;
+        }
+        foreach ($schemaManager->listTableColumns($table) as $existing) {
+            if (0 === strcasecmp($existing->getName(), $column)) {
+                return true;
+            }
+        }
 
-        return [] !== $rows;
+        return false;
     }
 
     /**

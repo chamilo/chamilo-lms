@@ -90,9 +90,10 @@ if (api_is_platform_admin()) {
     $items = [
         ['url' => '/admin/user-list', 'label' => get_lang('User list')],
         ['url' => 'user_add.php', 'label' => get_lang('Add a user')],
-        ['url' => 'user_export.php', 'label' => get_lang('Export users list')],
-        ['url' => 'user_import.php', 'label' => get_lang('Import users list')],
-        ['url' => 'user_update_import.php', 'label' => get_lang('Edit users list')],
+        ['url' => '/admin/user-export', 'label' => get_lang('Export users list')],
+        ['url' => '/admin/user-import', 'label' => get_lang('Import users list')],
+        ['url' => '/admin/user-update-import', 'label' => get_lang('Edit users list')],
+        ['url' => '/admin/user-anonymize-import', 'label' => get_lang('Anonymise users list')],
     ];
 
     if (isset($extAuthSource) && isset($extAuthSource['extldap']) && count($extAuthSource['extldap']) > 0) {
@@ -110,7 +111,7 @@ if (api_is_platform_admin()) {
     $items = [
         ['url' => '/admin/user-list', 'label' => get_lang('User list')],
         ['url' => 'user_add.php', 'label' => get_lang('Add a user')],
-        ['url' => 'user_import.php', 'label' => get_lang('Import users list')],
+        ['url' => '/admin/user-import', 'label' => get_lang('Import users list')],
         ['url' => 'usergroups.php', 'label' => get_lang('Classes')],
     ];
 
@@ -166,19 +167,19 @@ if (api_is_platform_admin()) {
 
     $items = [];
     $items[] = ['url' => '/admin/course-list', 'label' => get_lang('Course list')];
-    $items[] = ['url' => 'course_add.php', 'label' => get_lang('Add course')];
+    $items[] = ['url' => '/admin/course-add', 'label' => get_lang('Add course')];
 
     if ('true' === api_get_setting('course_validation')) {
-        $items[] = ['url' => 'course_request_review.php', 'label' => get_lang('Review incoming course requests')];
-        $items[] = ['url' => 'course_request_accepted.php', 'label' => get_lang('Accepted course requests')];
-        $items[] = ['url' => 'course_request_rejected.php', 'label' => get_lang('Rejected course requests')];
+        $items[] = ['url' => '/admin/course-requests/pending', 'label' => get_lang('Review incoming course requests')];
+        $items[] = ['url' => '/admin/course-requests/accepted', 'label' => get_lang('Accepted course requests')];
+        $items[] = ['url' => '/admin/course-requests/rejected', 'label' => get_lang('Rejected course requests')];
     }
 
-    $items[] = ['url' => 'course_export.php', 'label' => get_lang('Export courses')];
-    $items[] = ['url' => 'course_import.php', 'label' => get_lang('Import courses list')];
-    $items[] = ['url' => 'course_category.php', 'label' => get_lang('Course categories')];
-    $items[] = ['url' => 'subscribe_user2course.php', 'label' => get_lang('Add a user to a course')];
-    $items[] = ['url' => 'course_user_import.php', 'label' => get_lang('Import users list')];
+    $items[] = ['url' => '/admin/course-export', 'label' => get_lang('Export courses')];
+    $items[] = ['url' => '/admin/course-import', 'label' => get_lang('Import courses list')];
+    $items[] = ['url' => '/admin/course-categories', 'label' => get_lang('Course categories')];
+    $items[] = ['url' => '/admin/course-enrollment', 'label' => get_lang('Add a user to a course')];
+    $items[] = ['url' => '/admin/course-user-import', 'label' => get_lang('Import users list')];
 
     if ('true' === api_get_setting('gradebook_enable_grade_model')) {
         $items[] = ['url' => 'grade_models.php', 'label' => get_lang('Grading model')];
@@ -259,10 +260,6 @@ if (api_is_platform_admin()) {
     $allowCareer = ('true' === api_get_setting('session.allow_session_admin_read_careers'));
 
     if (api_is_platform_admin() || ($allowCareer && api_is_session_admin())) {
-        // option only visible in development mode. Enable through code if required
-        if (is_dir(api_get_path(SYS_TEST_PATH).'datafiller/')) {
-            $items[] = ['url' => 'user_move_stats.php', 'label' => get_lang('Move users results from/to a session')];
-        }
         $items[] = ['url' => 'career_dashboard.php', 'label' => get_lang('Careers and promotions')];
         $items[] = ['url' => 'extra_fields.php?type=session', 'label' => get_lang('Manage session fields')];
     }

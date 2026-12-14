@@ -39,7 +39,20 @@
         {{ badges?.assertions?.length ? `${badges.assertions.length} ${t("Badges")}` : t("No results found") }}
       </p>
       <div
-        v-if="badges?.assertions?.length"
+        v-if="badges?.exports?.length"
+        class="mb-4 space-y-3"
+      >
+        <article
+          v-for="item in badges.exports"
+          :key="item.id"
+          class="space-y-2 rounded-lg border border-gray-20 p-3"
+        >
+          <h2 class="font-semibold">{{ item.title }}</h2>
+          <BadgeExportVersions :links="item.links" />
+        </article>
+      </div>
+      <div
+        v-else-if="badges?.assertions?.length"
         class="mb-4 space-y-2"
       >
         <a
@@ -57,12 +70,20 @@
         v-if="badges?.assertions?.length"
         :disabled="isIssuing"
         :is-loading="isIssuing"
-        :label="t('Export badges')"
+        :label="`${t('Export badges')} · v2`"
         icon="export"
-        type="primary"
+        :type="badges?.exports?.length ? 'primary-text' : 'primary'"
+        size="small"
         @click="issueBadges"
       />
     </div>
+    <OpenBadge3CredentialsPanel
+      v-if="showOpenBadge3Panel"
+      :owner-id="Number(badges.learner.id)"
+      :course-id="Number(badges.context.cid)"
+      :session-id="Number(badges.context.sid)"
+      :exclude-assignment-ids="listedAssignmentIds"
+    />
   </section>
 </template>
 
@@ -71,14 +92,34 @@ import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BadgeExportVersions from "../../components/skill/BadgeExportVersions.vue"
+import OpenBadge3CredentialsPanel from "../../components/skill/OpenBadge3CredentialsPanel.vue"
 import gradebookService from "../../services/gradebookService"
+import { useSecurityStore } from "../../store/securityStore"
 
 const { t } = useI18n()
 const route = useRoute()
+const securityStore = useSecurityStore()
 const badges = ref(null)
 const isLoading = ref(false)
 const isIssuing = ref(false)
 const errorMessage = ref("")
+
+const showOpenBadge3Panel = computed(() => {
+  const learnerId = Number(badges.value?.learner?.id || 0)
+  return (
+    !isLoading.value &&
+    learnerId > 0 &&
+    learnerId === Number(securityStore.user?.id) &&
+    (!route.params.userId || learnerId === Number(route.params.userId)) &&
+    Number(badges.value.context.cid) === Number(getQueryValue(route.query.cid)) &&
+    Number(badges.value.context.sid) === Number(getQueryValue(route.query.sid) || 0)
+  )
+})
+
+const listedAssignmentIds = computed(() =>
+  (badges.value?.exports || []).filter((item) => item.links.v3).map((item) => item.id),
+)
 
 const backRoute = computed(() => {
   const userId = Number(route.params.userId || 0)

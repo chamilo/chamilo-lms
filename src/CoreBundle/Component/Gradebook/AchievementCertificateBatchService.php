@@ -589,26 +589,26 @@ final class AchievementCertificateBatchService
             $params['studentStatus'] = Session::STUDENT;
             $userFilter = '';
             if (null !== $requestedUserId) {
-                $userFilter = ' AND session_user.user_id = :requestedUserId';
+                $userFilter = ' AND session_learner.user_id = :requestedUserId';
                 $params['requestedUserId'] = $requestedUserId;
             }
 
-            $sql = 'SELECT DISTINCT session_user.user_id
-                    FROM session_rel_course_rel_user session_user
+            $sql = 'SELECT DISTINCT session_learner.user_id
+                    FROM session_rel_course_rel_user session_learner
                     INNER JOIN user selected_user
-                       ON selected_user.id = session_user.user_id
+                       ON selected_user.id = session_learner.user_id
                       AND selected_user.active = 1
                     LEFT JOIN gradebook_certificate certificate
                        ON certificate.cat_id = :categoryId
-                      AND certificate.user_id = session_user.user_id'
+                      AND certificate.user_id = session_learner.user_id'
                 .$completeOnly.'
-                    WHERE session_user.c_id = :courseId
-                      AND session_user.session_id = :sessionId
-                      AND session_user.status = :studentStatus
-                      AND session_user.user_id > :afterUserId
+                    WHERE session_learner.c_id = :courseId
+                      AND session_learner.session_id = :sessionId
+                      AND session_learner.status = :studentStatus
+                      AND session_learner.user_id > :afterUserId
                       AND certificate.id IS NULL'
                 .$userFilter.'
-                    ORDER BY session_user.user_id ASC
+                    ORDER BY session_learner.user_id ASC
                     LIMIT '.$batchSize;
         }
 

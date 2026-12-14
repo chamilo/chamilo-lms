@@ -432,10 +432,7 @@ $cstudioSessionId = isset($_GET['sid']) ? (int) $_GET['sid'] : 0;
 $cstudioGroupId = isset($_GET['gid']) ? (int) $_GET['gid'] : 0;
 
 if ($cstudioProjectId > 0) {
-    $cstudioLpId = (int) $VDB->get_value_by_query(
-        'SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = '.(int) $cstudioProjectId,
-        'lp_id'
-    );
+    $cstudioLpId = get_oel_tools_project_lp_id($cstudioProjectId);
 }
 
 if ($cstudioLpId > 0) {

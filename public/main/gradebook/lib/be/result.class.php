@@ -25,6 +25,22 @@ class Result
     private $score;
 
     /**
+     * Deletes one attempt of a result (gradebook_view_result.php).
+     */
+    public static function deleteAttempt(int $resultId, int $attemptId): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(GradebookResultAttempt::class, 'a')
+            ->where('IDENTITY(a.result) = :resultId')
+            ->andWhere('a.id = :attemptId')
+            ->setParameter('resultId', $resultId)
+            ->setParameter('attemptId', $attemptId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
      * Result constructor.
      */
     public function __construct()

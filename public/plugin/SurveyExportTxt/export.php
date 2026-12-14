@@ -100,24 +100,7 @@ function getExportableQuestions(int $surveyId, int $courseId): array
 
 function getSurveyRespondents(int $surveyId): array
 {
-    $table = Database::get_course_table(TABLE_SURVEY_ANSWER);
-    $sessionCondition = getSurveyExportSessionCondition();
-
-    $sql = "SELECT user, MIN(iid) AS id
-            FROM $table
-            WHERE survey_id = $surveyId
-            $sessionCondition
-            GROUP BY user
-            ORDER BY id ASC";
-
-    $result = Database::query($sql);
-    $rows = [];
-
-    while ($row = Database::fetch_assoc($result)) {
-        $rows[] = $row;
-    }
-
-    return $rows;
+    return SurveyExportTxtPlugin::create()->getSurveyRespondents($surveyId, getSurveyExportSessionId());
 }
 
 function buildReadableRespondentBlock(array $questions, string $user, int $counter, bool $isAnonymous): array
@@ -177,29 +160,11 @@ function getQuestionReadableAnswers(array $question, string $user): array
         ];
     }
 
-    $answerTable = Database::get_course_table(TABLE_SURVEY_ANSWER);
-    $optionTable = Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION);
-
-    $escapedUser = Database::escape_string($user);
-    $sessionCondition = getSurveyExportSessionCondition('sa');
-
-    $sql = "SELECT sa.option_id, sqo.sort, sqo.option_text
-            FROM $answerTable sa
-            LEFT JOIN $optionTable sqo
-                ON sqo.iid = CAST(sa.option_id AS UNSIGNED)
-                AND sqo.question_id = sa.question_id
-                AND sqo.survey_id = sa.survey_id
-            WHERE sa.user = '$escapedUser'
-              AND sa.survey_id = $surveyId
-              AND sa.question_id = $questionId
-              $sessionCondition
-            ORDER BY sa.iid ASC";
-
-    $result = Database::query($sql);
+    $rows = SurveyExportTxtPlugin::create()->getQuestionAnswerRows($surveyId, $questionId, $user, getSurveyExportSessionId());
     $labels = [];
     $codes = [];
 
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($rows as $row) {
         if (!empty($row['option_text'])) {
             $labels[] = cleanExportText($row['option_text']);
             $codes[] = (string) $row['sort'];
@@ -218,28 +183,13 @@ function getQuestionReadableAnswers(array $question, string $user): array
 
 function getOpenAnswer(int $questionId, int $surveyId, string $user): ?string
 {
-    $answerTable = Database::get_course_table(TABLE_SURVEY_ANSWER);
+    $answer = SurveyExportTxtPlugin::create()->getFirstAnswer($surveyId, $questionId, $user, getSurveyExportSessionId());
 
-    $escapedUser = Database::escape_string($user);
-    $sessionCondition = getSurveyExportSessionCondition();
-
-    $sql = "SELECT option_id
-            FROM $answerTable
-            WHERE survey_id = $surveyId
-              AND question_id = $questionId
-              AND user = '$escapedUser'
-              $sessionCondition
-            ORDER BY iid ASC
-            LIMIT 1";
-
-    $result = Database::query($sql);
-    $row = Database::fetch_assoc($result);
-
-    if (empty($row)) {
+    if (null === $answer) {
         return null;
     }
 
-    return cleanExportText((string) $row['option_id']);
+    return cleanExportText($answer);
 }
 
 function getExportUserInfo(string $user, bool $isAnonymous): array
@@ -282,20 +232,13 @@ function cleanExportText(string $value): string
     return trim(api_html_entity_decode(strip_tags(Security::remove_XSS($value))));
 }
 
-function getSurveyExportSessionCondition(string $alias = ''): string
+function getSurveyExportSessionId(): ?int
 {
     $showBaseInSessions = api_get_configuration_value('show_surveys_base_in_sessions');
 
     if (true !== $showBaseInSessions && 'true' !== $showBaseInSessions) {
-        return '';
+        return null;
     }
 
-    $prefix = '' === $alias ? '' : $alias.'.';
-    $sessionId = (int) api_get_session_id();
-
-    if ($sessionId > 0) {
-        return " AND {$prefix}session_id = $sessionId";
-    }
-
-    return " AND ({$prefix}session_id IS NULL OR {$prefix}session_id = 0)";
+    return (int) api_get_session_id();
 }

@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Level;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\SkillRelUserComment;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 
 /**
  * Show information about the issued badge.
@@ -18,12 +21,19 @@ require_once __DIR__.'/../inc/global.inc.php';
 
 $issue = isset($_REQUEST['issue']) ? (int) $_REQUEST['issue'] : 0;
 $export = isset($_REQUEST['export']);
+$version = $_GET['version'] ?? '2';
+if (!in_array($version, ['1', '2'], true)) {
+    api_not_allowed(true);
+
+    exit;
+}
 
 if (empty($issue)) {
     api_not_allowed(true);
 }
 
 $entityManager = Database::getManager();
+
 /** @var SkillRelUser $skillRelUser */
 $skillRelUser = $entityManager->find(SkillRelUser::class, $issue);
 $currentUrl = api_get_self().'?issue='.$issue;
@@ -36,6 +46,7 @@ if (null === $skillRelUser) {
         )
     );
     header('Location: '.api_get_path(WEB_PATH));
+
     exit;
 }
 
@@ -51,6 +62,7 @@ if (null === $user || null === $skill) {
     );
 
     header('Location: '.api_get_path(WEB_PATH));
+
     exit;
 }
 
@@ -83,7 +95,7 @@ $titleContent = sprintf(get_lang('I have achieved skill %s on %s'), $skill->getT
 $htmlHeadXtra[] = "
     <meta property='og:type' content='article' />
     <meta property='og:title' content='".$titleContent."' />
-    <meta property='og:url' content='".api_get_path(WEB_PATH)."badge/".$issue."' />
+    <meta property='og:url' content='".api_get_path(WEB_PATH).'badge/'.$issue."' />
     <meta property='og:description' content='".$skill->getDescription()."' />
     <meta property='og:image' content='".$skillInfo['badge_image']."' />
 ";
@@ -105,7 +117,7 @@ if ($skillRelUser->getAcquiredLevel()) {
 $author = api_get_user_info($skillRelUser->getArgumentationAuthorId());
 $tempDate = DateTime::createFromFormat('Y-m-d H:i:s', $skillRelUserDate);
 $linkedinOrganizationId = api_get_configuration_value('linkedin_organization_id');
-if ((false === $linkedinOrganizationId)) {
+if (false === $linkedinOrganizationId) {
     $linkedinOrganizationId = null;
 }
 
@@ -214,6 +226,7 @@ if ($showLevels && $allowToEdit) {
         }
 
         header('Location: '.SkillRelUserModel::getIssueUrl($skillRelUser));
+
         exit;
     }
 }
@@ -241,7 +254,7 @@ if ($form->validate() && $allowComment && $allowToEdit) {
         ->setFeedbackDateTime(new DateTime())
         ->setFeedbackGiver($currentUser)
         ->setFeedbackText($values['comment'])
-        ->setFeedbackValue($values['value'] ? $values['value'] : null)
+        ->setFeedbackValue($values['value'] ?: null)
         ->setSkillRelUser($skillRelUser)
     ;
 
@@ -250,27 +263,30 @@ if ($form->validate() && $allowComment && $allowToEdit) {
     Display::addFlash(Display::return_message(get_lang('Added')));
 
     header('Location: '.SkillRelUserModel::getIssueUrl($skillRelUser));
+
     exit;
 }
 
 $personalBadge = '';
+$exportLinks = [];
 if ($allowExport) {
     SkillModel::setBackPackJs($htmlHeadXtra);
     $personalBadge = api_get_self().'?issue='.$issue.'&export=1';
     if ($export) {
-        SkillModel::exportBadge($skill, $skillRelUser, $currentUrl);
+        SkillModel::exportBadge($skill, $skillRelUser, $currentUrl, (int) $version);
     }
+    $exportLinks = (new OpenBadgeExportPolicy($entityManager))->links($skillRelUser, (int) api_get_current_access_url_id(), $currentUser->getId() === $user->getId(), $personalBadge);
 }
 
 $returnMessage = '';
 if (api_is_student_boss() || api_is_platform_admin()) {
     $returnMessage = Display::return_message(
-            sprintf(
-                get_lang('To assign a new skill to this user, click <a href="%s">here</a>'),
-                api_get_path(WEB_CODE_PATH).'skills/assign.php?user='.$user->getId()
-            ),
-            'notice',
-            false
+        sprintf(
+            get_lang('To assign a new skill to this user, click <a href="%s">here</a>'),
+            api_get_path(WEB_CODE_PATH).'skills/assign.php?user='.$user->getId()
+        ),
+        'notice',
+        false
     );
 }
 
@@ -311,6 +327,7 @@ if ($showLevels && $allowToEdit && $formAcquiredLevel) {
 }
 $template->assign('acquired_level_form', $levelForm);
 $template->assign('personal_badge', $personalBadge);
+$template->assign('export_links', $exportLinks);
 $template->assign('show_level', $showLevels);
 $content = $template->fetch($template->get_template('skill/issued.tpl'));
 $template->assign('header', get_lang('Issued badge information'));

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\ScheduledAnnouncementHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -103,7 +104,7 @@ final class SessionScheduledAnnouncementController extends AbstractController
         $db->transactional(function () use ($db, $sessionId, $id, $portal): void {
             $this->lockSession($sessionId, $portal->getId());
             $this->owned($sessionId, $id, $portal->getId());
-            $db->executeStatement('DELETE v FROM extra_field_values v JOIN extra_field f ON f.id = v.field_id WHERE v.item_id = ? AND f.item_type = ?', [$id, ExtraField::SCHEDULED_ANNOUNCEMENT]);
+            $db->executeStatement('DELETE FROM extra_field_values WHERE item_id = ? AND field_id IN (SELECT id FROM extra_field WHERE item_type = ?)', [$id, ExtraField::SCHEDULED_ANNOUNCEMENT]);
             $db->delete('scheduled_announcements', ['id' => $id, 'session_id' => $sessionId]);
         });
 
@@ -150,14 +151,14 @@ final class SessionScheduledAnnouncementController extends AbstractController
 
     private function lockSession(int $sessionId, int $portalId): void
     {
-        if (false === $this->em->getConnection()->fetchOne('SELECT s.id FROM session s JOIN access_url_rel_session p ON p.session_id = s.id WHERE s.id = ? AND p.access_url_id = ? FOR UPDATE', [$sessionId, $portalId])) {
+        if (false === $this->em->getConnection()->fetchOne('SELECT s.id FROM session s JOIN access_url_rel_session p ON p.session_id = s.id WHERE s.id = ? AND p.access_url_id = ?'.RowLock::forUpdate($this->em->getConnection()), [$sessionId, $portalId])) {
             throw $this->createAccessDeniedException();
         }
     }
 
     private function owned(int $sessionId, int $id, int $portalId): array
     {
-        $row = $this->em->getConnection()->fetchAssociative('SELECT a.id, a.date, a.sent, r.id AS rule_id, r.access_url_id FROM scheduled_announcements a LEFT JOIN relative_scheduled_announcement r ON r.announcement_id = a.id WHERE a.id = ? AND a.session_id = ? FOR UPDATE', [$id, $sessionId]);
+        $row = $this->em->getConnection()->fetchAssociative('SELECT a.id, a.date, a.sent, r.id AS rule_id, r.access_url_id FROM scheduled_announcements a LEFT JOIN relative_scheduled_announcement r ON r.announcement_id = a.id WHERE a.id = ? AND a.session_id = ?'.RowLock::forUpdate($this->em->getConnection(), 'a'), [$id, $sessionId]);
         if (false === $row || (null !== $row['rule_id'] ? (int) $row['access_url_id'] !== $portalId : null === $row['date'])) {
             throw $this->createNotFoundException();
         }

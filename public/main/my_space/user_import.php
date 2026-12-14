@@ -60,14 +60,8 @@ if (isset($_POST['formSent']) && $_POST['formSent'] && 0 !== $_FILES['import_fil
 
         if (0 == count($errors)) {
             if (!empty($id_session)) {
-                $tbl_session_rel_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
                 // Selecting all the courses from the session id requested.
-                $sql = "SELECT c_id FROM $tbl_session_rel_course WHERE session_id ='$id_session'";
-                $result = Database::query($sql);
-                $course_list = [];
-                while ($row = Database::fetch_array($result)) {
-                    $course_list[] = $row['c_id'];
-                }
+                $course_list = SessionManager::getCoursesInSession($id_session);
                 $errors = MySpace::get_user_creator($users);
                 $users = MySpace::check_all_usernames($users, $course_list, $id_session);
                 if (0 == count($errors)) {

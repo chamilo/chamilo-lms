@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
@@ -159,6 +160,7 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
                 'score' => (float) $question->getPonderation(),
                 'position' => (int) $relation->getQuestionOrder(),
                 'mandatory' => 1 === (int) $question->getMandatory(),
+                'delineationThresholdsMissing' => 8 === $type && !DelineationThresholds::fromRelation($relation) instanceof DelineationThresholds,
                 'duration' => $question->getDuration(),
                 'difficulty' => max(1, (int) $question->getLevel()),
                 'categoryLabel' => $this->getFirstCategoryTitle($question),

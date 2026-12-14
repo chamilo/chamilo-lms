@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
@@ -15,6 +17,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  * @author Bart Mollet
  */
 $cidReset = true;
+
 require_once __DIR__.'/../inc/global.inc.php';
 $this_section = SECTION_PLATFORM_ADMIN;
 $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : 0;
@@ -40,7 +43,7 @@ if (!api_is_student_boss()) {
 
 $currentUrl = api_get_self().'?user_id='.$userId;
 $completeName = UserManager::formatUserFullName($user);
-$tool_name = htmlspecialchars($completeName, ENT_QUOTES, 'UTF-8');
+$tool_name = htmlspecialchars($completeName, \ENT_QUOTES, 'UTF-8');
 $table_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
 $table_course = Database::get_main_table(TABLE_MAIN_COURSE);
 $csvContent = [];
@@ -87,13 +90,13 @@ if (api_can_login_as($userId)) {
             ICON_SIZE_MEDIUM,
             get_lang('Login as')
         ),
-        api_get_path(WEB_PATH).'admin/user-list-login-as?user_id='.$userId.'&sec_token='.urlencode(Container::$container->get(\Symfony\Component\Security\Csrf\CsrfTokenManagerInterface::class)->getToken('login_as')->getValue())
+        api_get_path(WEB_PATH).'admin/user-list-login-as?user_id='.$userId.'&sec_token='.urlencode(Container::$container->get(CsrfTokenManagerInterface::class)->getToken('login_as')->getValue())
     );
 }
 
 if (
-    api_is_platform_admin(false, true) &&
-    'true' === api_get_setting('security.prevent_multiple_simultaneous_login')
+    api_is_platform_admin(false, true)
+    && 'true' === api_get_setting('security.prevent_multiple_simultaneous_login')
 ) {
     $csrfTokenManager = Container::$container->get(CsrfTokenManagerInterface::class);
     $clearSessionToken = $csrfTokenManager->getToken('clear_user_session_'.$userId)->getValue();
@@ -205,10 +208,10 @@ $table->setHeaderContents(0, 0, get_lang('Information'));
 $csvContent[] = [get_lang('Information')];
 $data = [
     get_lang('Name') => $tool_name,
-    get_lang('E-mail') => htmlspecialchars((string) $user->getEmail(), ENT_QUOTES, 'UTF-8'),
-    get_lang('Phone') => htmlspecialchars((string) $user->getPhone(), ENT_QUOTES, 'UTF-8'),
-    get_lang('Course code') => htmlspecialchars((string) $user->getOfficialCode(), ENT_QUOTES, 'UTF-8'),
-    //get_lang('Online') => !empty($user['user_is_online']) ? Display::return_icon('online.png') : Display::return_icon('offline.png'),
+    get_lang('E-mail') => htmlspecialchars((string) $user->getEmail(), \ENT_QUOTES, 'UTF-8'),
+    get_lang('Phone') => htmlspecialchars((string) $user->getPhone(), \ENT_QUOTES, 'UTF-8'),
+    get_lang('Course code') => htmlspecialchars((string) $user->getOfficialCode(), \ENT_QUOTES, 'UTF-8'),
+    // get_lang('Online') => !empty($user['user_is_online']) ? Display::return_icon('online.png') : Display::return_icon('offline.png'),
     get_lang('Status') => api_get_status_langvars()[$user->getStatus()] ?? get_lang('Learner'),
 ];
 
@@ -230,10 +233,10 @@ if (!empty($creatorId) && !empty($creatorInfo)) {
 $row = 1;
 foreach ($data as $label => $item) {
     if (!empty($label)) {
-        $label = $label.': ';
+        $label .= ': ';
     }
     $table->setCellContents($row, 0, $label.$item);
-    $csvContent[] = [$label, html_entity_decode(strip_tags($item), ENT_QUOTES, 'UTF-8')];
+    $csvContent[] = [$label, html_entity_decode(strip_tags($item), \ENT_QUOTES, 'UTF-8')];
     $row++;
 }
 
@@ -274,7 +277,7 @@ if ('true' === api_get_setting('allow_terms_conditions')) {
 $row = 1;
 foreach ($data as $label => $item) {
     if (!empty($label)) {
-        $label = $label.': ';
+        $label .= ': ';
     }
     $table->setCellContents($row, 0, $label.$item);
     $csvContent[] = [$label, strip_tags($item)];
@@ -284,7 +287,7 @@ foreach ($data as $label => $item) {
 /**
  * Show the sessions in which this user is subscribed.
  */
-//$sessions = SessionManager::get_sessions_by_user($userId, true);
+// $sessions = SessionManager::get_sessions_by_user($userId, true);
 $sessions = Container::getSessionRepository()->getSessionsByUser($user, api_get_url_entity())->getQuery()->getResult();
 
 $personal_course_list = [];
@@ -328,13 +331,17 @@ if (count($sessions) > 0) {
                 $sessionId
             );
             $status = null;
+
             switch ($sessionStatus) {
                 case 0:
                 case STUDENT:
                     $status = get_lang('Learner');
+
                     break;
+
                 case 2:
                     $status = get_lang('Course tutor');
+
                     break;
             }
 
@@ -342,7 +349,7 @@ if (count($sessions) > 0) {
                 Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
                 api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?details=true&student='.$userId.'&sid='.$sessionId.'&course='.$courseCode
             );
-            $tools .= '&nbsp;<a href="course_information.php?id='.$courseId.'&id_session='.$sessionId.'">'.
+            $tools .= '&nbsp;<a href="/admin/course-information/'.(int) $courseId.'">'.
                 Display::getMdiIcon(ActionIcon::INFORMATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview')).'</a>'.
                 '<a href="'.$courseUrl.'">'.
                 Display::getMdiIcon(ToolIcon::COURSE_HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course home')).'</a>';
@@ -374,7 +381,7 @@ if (count($sessions) > 0) {
             ];
 
             $csvContent[] = array_map('strip_tags', $row);
-            $row[1] = htmlspecialchars($row[1], ENT_QUOTES, 'UTF-8');
+            $row[1] = htmlspecialchars($row[1], \ENT_QUOTES, 'UTF-8');
             $data[] = $row;
         }
 
@@ -446,11 +453,11 @@ if (count($courseRelUserList) > 0) {
             Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
             api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?details=true&student='.$userId.'&sid=0&course='.$courseCode
         );
-        $tools .= '&nbsp;<a href="course_information.php?id='.$courseId.'">'.
+        $tools .= '&nbsp;<a href="/admin/course-information/'.(int) $courseId.'">'.
             Display::getMdiIcon(ActionIcon::INFORMATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview')).'</a>'.
             '<a href="'.$courseUrl.'">'.
             Display::getMdiIcon(ToolIcon::COURSE_HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course home')).'</a>'.
-            '<a href="course_edit.php?id='.$courseId.'">'.
+            '<a href="'.api_get_path(WEB_PATH).'admin/course-edit/'.(int) $courseId.'">'.
             Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
         if (STUDENT == $courseRelUser->getStatus()) {
             $tools .= '<a href="user_information.php?action=unsubscribe&course_id='.$courseId.'&user_id='.$userId.'">'.
@@ -476,7 +483,7 @@ if (count($courseRelUserList) > 0) {
         ];
 
         $csvContent[] = array_map('strip_tags', $row);
-        $row[1] = htmlspecialchars($row[1], ENT_QUOTES, 'UTF-8');
+        $row[1] = htmlspecialchars($row[1], \ENT_QUOTES, 'UTF-8');
         $data[] = $row;
     }
 
@@ -545,7 +552,9 @@ if (isset($_GET['action'])) {
                 ));
             }
             header('Location: '.$currentUrl);
+
             exit;
+
         case 'unsubscribe_session_course':
             $courseId = !empty($_GET['course_id']) ? (int) $_GET['course_id'] : 0;
             $sessionId = !empty($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
@@ -557,12 +566,15 @@ if (isset($_GET['action'])) {
             );
             Display::addFlash(Display::return_message(get_lang('User is now unsubscribed')));
             header('Location: '.$currentUrl);
+
             exit;
+
         case 'export':
             Export::arrayToCsv(
                 $csvContent,
                 'user_information_'.$userId
             );
+
             exit;
     }
 }
@@ -575,7 +587,7 @@ if (!empty($_SESSION['flash_message'])) {
     unset($_SESSION['flash_message']);
 }
 Display::display_header($tool_name);
-echo Display::toolbarAction('toolbar-user-information', [implode(PHP_EOL, $actions)]);
+echo Display::toolbarAction('toolbar-user-information', [implode(\PHP_EOL, $actions)]);
 echo $flashMessage;
 
 $achievedSkillsTitle = get_lang('Achieved skills');
@@ -686,12 +698,12 @@ $legacySkillsHtml = Tracking::displayUserSkills($userId, 0, 0);
 
 echo '<div class="bg-white border border-gray-30 rounded-2xl shadow-sm p-6">';
 echo '<div id="achieved-skills-section"'
-    .' data-api-url="'.htmlspecialchars($apiUserSkillsUrl, ENT_QUOTES).'"'
-    .' data-user-id="'.htmlspecialchars((string) $userId, ENT_QUOTES).'"'
-    .' data-default-badge="'.htmlspecialchars($defaultBadge, ENT_QUOTES).'"'
-    .' data-title="'.htmlspecialchars($achievedSkillsTitle, ENT_QUOTES).'"'
-    .' data-view-badge="'.htmlspecialchars($viewBadgeLabel, ENT_QUOTES).'"'
-    .' data-origin="'.htmlspecialchars($currentUrl, ENT_QUOTES).'"'
+    .' data-api-url="'.htmlspecialchars($apiUserSkillsUrl, \ENT_QUOTES).'"'
+    .' data-user-id="'.htmlspecialchars((string) $userId, \ENT_QUOTES).'"'
+    .' data-default-badge="'.htmlspecialchars($defaultBadge, \ENT_QUOTES).'"'
+    .' data-title="'.htmlspecialchars($achievedSkillsTitle, \ENT_QUOTES).'"'
+    .' data-view-badge="'.htmlspecialchars($viewBadgeLabel, \ENT_QUOTES).'"'
+    .' data-origin="'.htmlspecialchars($currentUrl, \ENT_QUOTES).'"'
     .'>';
 
 // Enhanced container (hidden until rendered)

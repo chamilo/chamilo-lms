@@ -167,10 +167,7 @@ if (isset($_POST['Submit']) && $_POST['Submit']) {
         case 'makeavailable':
             if (!empty($_POST['id'])) {
                 $ids = array_map('intval', (array) $_POST['id']);
-                if ($ids) {
-                    $sql = "UPDATE $tbl_admin_languages SET available='1' WHERE id IN ('".implode("','", $ids)."')";
-                    Database::query($sql);
-                }
+                SubLanguageManager::setLanguagesAvailable($ids, true);
                 header("Location: $url");
                 exit;
             }
@@ -178,10 +175,7 @@ if (isset($_POST['Submit']) && $_POST['Submit']) {
         case 'makeunavailable':
             if (!empty($_POST['id'])) {
                 $ids = array_map('intval', (array) $_POST['id']);
-                if ($ids) {
-                    $sql = "UPDATE $tbl_admin_languages SET available='0' WHERE id IN ('".implode("','", $ids)."')";
-                    Database::query($sql);
-                }
+                SubLanguageManager::setLanguagesAvailable($ids, false);
                 header("Location: $url");
                 exit;
             }
@@ -295,12 +289,11 @@ Display::display_header($tool_name);
 echo '<a id="disable_all_except_default" href="javascript:void(0)" class="btn btn--primary">
 <em class="fa fa-eye"></em> '.get_lang('Disable all languages except the platform default').'</a><br /><br />';
 
-$sql_select = "SELECT * FROM $tbl_admin_languages";
-$result_select = Database::query($sql_select);
+$languageRows = SubLanguageManager::getAllLanguageRowsInTableOrder();
 $currentLanguage = api_get_setting('language.platform_language');
 
 $language_data = [];
-while ($row = Database::fetch_array($result_select)) {
+foreach ($languageRows as $row) {
     $row_td = [];
     $row_td[] = $row['id'];
     $checked = '';

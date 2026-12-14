@@ -1068,17 +1068,5 @@ function customcertificate_upload_image(array $file, int $certificateId, string 
  */
 function checkInstanceImage($certificateId, $imagePath, $field, $type = 'certificates')
 {
-    $table = Database::get_main_table(CustomCertificatePlugin::TABLE_CUSTOMCERTIFICATE);
-    $imagePath = Database::escape_string($imagePath);
-    $field = Database::escape_string($field);
-    $certificateId = (int) $certificateId;
-
-    $sql = "SELECT * FROM $table WHERE $field = '$imagePath'";
-    $res = Database::query($sql);
-    if (1 == Database::num_rows($res)) {
-        CustomCertificatePlugin::deleteUploadedCertificateFile($imagePath);
-    }
-
-    $sql = "UPDATE $table SET $field = '' WHERE id = $certificateId";
-    Database::query($sql);
+    CustomCertificatePlugin::releaseCertificateImage((int) $certificateId, (string) $imagePath, (string) $field);
 }

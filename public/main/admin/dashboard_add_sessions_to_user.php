@@ -27,10 +27,6 @@ api_protect_admin_script(true);
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];
 $interbreadcrumb[] = ['url' => '/admin/user-list', 'name' => get_lang('User list')];
 
-// Database Table Definitions
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-$tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
 // Initializing variables
 $user_id = isset($_GET['user']) ? (int) ($_GET['user']) : null;
 
@@ -60,65 +56,19 @@ if (!api_is_platform_admin() && !api_is_session_admin()) {
 
 function getDashboardAssignedSessionIdsForUser(int $userId): array
 {
-    $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-    $tblSessionRelAccessUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
-    if (api_is_multiple_url_enabled()) {
-        $sql = "SELECT DISTINCT sru.session_id
-                FROM $tblSessionRelUser sru
-                INNER JOIN $tblSessionRelAccessUrl a ON (a.session_id = sru.session_id)
-                WHERE
-                    sru.user_id = $userId AND
-                    sru.relation_type = ".Session::DRH." AND
-                    a.access_url_id = ".api_get_current_access_url_id();
-    } else {
-        $sql = "SELECT DISTINCT session_id
-                FROM $tblSessionRelUser
-                WHERE
-                    user_id = $userId AND
-                    relation_type = ".Session::DRH;
-    }
-
-    $result = Database::query($sql);
-    $sessionIds = [];
-
-    while ($row = Database::fetch_assoc($result)) {
-        $sessionIds[] = (int) $row['session_id'];
-    }
-
-    return $sessionIds;
+    return SessionManager::getDrhSessionIds(
+        $userId,
+        api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null
+    );
 }
 
 function getDashboardAssignedSessionsForUser(int $userId): array
 {
-    $tblSession = Database::get_main_table(TABLE_MAIN_SESSION);
-    $assignedSessionIds = getDashboardAssignedSessionIdsForUser($userId);
-
-    if (empty($assignedSessionIds)) {
-        return [];
-    }
-
-    $assignedSessionIds = array_map('intval', $assignedSessionIds);
-    $sql = "SELECT id, title AS name
-            FROM $tblSession
-            WHERE id IN (".implode(',', $assignedSessionIds).")
-            ORDER BY title";
-
-    $result = Database::query($sql);
-    $sessions = [];
-
-    while ($row = Database::fetch_assoc($result)) {
-        $sessions[(int) $row['id']] = $row;
-    }
-
-    return $sessions;
+    return SessionManager::getSessionNamesByIds(getDashboardAssignedSessionIdsForUser($userId));
 }
 
 function saveDashboardAssignedSessionsForUser(int $userId, array $sessionIds): void
 {
-    $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-    $tblSessionRelAccessUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
     $sessionIds = array_values(
         array_unique(
             array_filter(
@@ -131,64 +81,27 @@ function saveDashboardAssignedSessionsForUser(int $userId, array $sessionIds): v
     );
 
     if (api_is_multiple_url_enabled()) {
-        $assignedSessionIds = getDashboardAssignedSessionIdsForUser($userId);
-
-        if (!empty($assignedSessionIds)) {
-            $assignedSessionIds = array_map('intval', $assignedSessionIds);
-            $sql = "DELETE FROM $tblSessionRelUser
-                    WHERE
-                        user_id = $userId AND
-                        relation_type = ".Session::DRH." AND
-                        session_id IN (".implode(',', $assignedSessionIds).")";
-            Database::query($sql);
-        }
+        SessionManager::unsubscribeDrhFromSessions($userId, getDashboardAssignedSessionIdsForUser($userId));
     } else {
-        $sql = "DELETE FROM $tblSessionRelUser
-                WHERE
-                    user_id = $userId AND
-                    relation_type = ".Session::DRH;
-        Database::query($sql);
+        SessionManager::unsubscribeDrhFromSessions($userId);
     }
 
-    foreach ($sessionIds as $sessionId) {
-        $sql = "INSERT IGNORE INTO $tblSessionRelUser
-                (session_id, user_id, relation_type, duration, registered_at)
-                VALUES
-                ($sessionId, $userId, ".Session::DRH.", 0, UTC_TIMESTAMP())";
-        Database::query($sql);
-    }
+    SessionManager::subscribeDrhToSessions($userId, $sessionIds);
 }
 
 function search_sessions($needle, $type)
 {
     global $user_id;
-    $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-    $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
     $xajax_response = new xajaxResponse();
     $return = '';
     if (!empty($needle) && !empty($type)) {
-        $needle = Database::escape_string($needle);
-        $assigned_sessions_id = getDashboardAssignedSessionIdsForUser((int) $user_id);
-
-        $without_assigned_sessions = '';
-        if (count($assigned_sessions_id) > 0) {
-            $without_assigned_sessions = ' AND s.id NOT IN('.implode(',', $assigned_sessions_id).')';
-        }
-
-        if (api_is_multiple_url_enabled()) {
-            $sql = " SELECT s.id, s.title AS name FROM $tbl_session s
-                     LEFT JOIN $tbl_session_rel_access_url a
-                     ON (s.id = a.session_id)
-                     WHERE
-                        s.title LIKE '$needle%' $without_assigned_sessions AND
-                        access_url_id = ".api_get_current_access_url_id();
-        } else {
-            $sql = "SELECT s.id, s.title AS name FROM $tbl_session s
-                    WHERE  s.title LIKE '$needle%' $without_assigned_sessions ";
-        }
-        $rs = Database::query($sql);
+        $sessionList = SessionManager::searchSessionNamesByTitlePrefix(
+            (string) $needle,
+            getDashboardAssignedSessionIdsForUser((int) $user_id),
+            api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null
+        );
         $return .= '<select class="form-control h-96 w-full min-w-0 rounded-xl border-gray-25 text-body-2 text-gray-90" id="origin" name="NoAssignedSessionsList[]" multiple="multiple" size="15">';
-        while ($session = Database :: fetch_array($rs)) {
+        foreach ($sessionList as $session) {
             $return .= '<option value="'.$session['id'].'" title="'.htmlspecialchars($session['name'], ENT_QUOTES).'">'.$session['name'].'</option>';
         }
         $return .= '</select>';
@@ -360,30 +273,11 @@ echo Display::page_header(
 $assigned_sessions_to_hrm = getDashboardAssignedSessionsForUser((int) $user_id);
 $assigned_sessions_id = array_keys($assigned_sessions_to_hrm);
 
-$without_assigned_sessions = '';
-if (count($assigned_sessions_id) > 0) {
-    $without_assigned_sessions = ' AND s.id NOT IN ('.implode(',', $assigned_sessions_id).') ';
-}
-
-$needle = '%';
-if (!empty($firstLetterSession)) {
-    $needle = Database::escape_string($firstLetterSession.'%');
-}
-
-if (api_is_multiple_url_enabled()) {
-    $sql = "SELECT s.id, s.title AS name
-	        FROM $tbl_session s
-            LEFT JOIN $tbl_session_rel_access_url a ON (s.id = a.session_id)
-            WHERE
-                s.title LIKE '$needle%' $without_assigned_sessions AND
-                access_url_id = ".api_get_current_access_url_id().'
-            ORDER BY s.title';
-} else {
-    $sql = "SELECT s.id, s.title AS name FROM $tbl_session s
-		    WHERE  s.title LIKE '$needle%' $without_assigned_sessions
-            ORDER BY s.title";
-}
-$result = Database::query($sql);
+$sessionList = SessionManager::searchSessionNamesByTitlePrefix(
+    (string) ($firstLetterSession ?? ''),
+    $assigned_sessions_id,
+    api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null
+);
 ?>
 <form name="formulaire" method="post" action="<?php echo api_get_self(); ?>?user=<?php echo $user_id; ?>" class="form-horizontal w-full w-100" <?php if ($ajax_search) {
     echo ' onsubmit="valide();"';
@@ -402,7 +296,7 @@ $result = Database::query($sql);
                 <div id="ajax_list_sessions_multiple">
                     <select id="origin" ondblclick="moveItem(document.getElementById(&quot;origin&quot;), document.getElementById(&quot;destination&quot;))" class="form-control h-96 w-full min-w-0 rounded-xl border-gray-25 text-body-2 text-gray-90" name="NoAssignedSessionsList[]" multiple="multiple" size="15">
                         <?php
-                        while ($enreg = Database::fetch_array($result)) {
+                        foreach ($sessionList as $enreg) {
                             $sessionTitle = $enreg['name'] ?? $enreg['title'] ?? '';
                             ?>
                             <option value="<?php echo $enreg['id']; ?>" <?php echo 'title="'.htmlspecialchars($sessionTitle, ENT_QUOTES).'"'; ?>>

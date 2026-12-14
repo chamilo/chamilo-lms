@@ -11,7 +11,11 @@
  * required files for getting data.
  */
 
+use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CourseBundle\Entity\CAttendance;
 
 /**
  * This class is used like controller for this course block plugin,
@@ -142,119 +146,126 @@ class BlockDaily extends Block
     }
 
     /**
-     * Get course information data.
+     * Get course information data: one row per followed course with its title, its number of learners, the links
+     * to the evaluations of its gradebook and the link to the printable sheet of its first attendance.
      *
      * @return array
      */
     public function get_course_information_data()
     {
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
         $course_data = [];
-        $courses = $this->courses;
 
-        foreach ($courses as $row_course) {
-            $score = null;
-            $courseId = $row_course['c_id'];
+        foreach ((array) $this->courses as $row_course) {
+            $courseId = (int) ($row_course['real_id'] ?? $row_course['id'] ?? 0);
             $course_info = api_get_course_info_by_id($courseId);
-            $course_code = $course_info['code'];
             if (empty($course_info)) {
                 continue;
             }
 
-            // Attendance table
-            $table_course = Database::get_course_table(TABLE_ATTENDANCE);
-
-            $sql = "SELECT id, title, attendance_qualify_max FROM $table_course
-                    WHERE c_id = ".$course_info['real_id'].' AND active = 1 AND session_id = 0';
-            $rs = Database::query($sql);
-            $attendance = [];
-            $attendances = [];
-
-            while ($row = Database::fetch_assoc($rs)) {
-                $attendance['done'] = $row['attendance_qualify_max'];
-                $attendance['id'] = $row['id'];
-                //$attendance['name'] = $row['name'];
-                $attendance['course_code'] = $course_info['code'];
-
-                if ('0' != $attendance['done']) {
-                    $attendances[] = '<a href="'.api_get_path(WEB_PATH).'main/attendance/index.php?cidReq='.$attendance['course_code'].'&action=attendance_sheet_print&attendance_id='.$attendance['id'].'">'.Display::getMdiIcon(ActionIcon::PRINT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Print')).'</a>';
-                } else {
-                    $attendances[] = get_lang('Not available');
-                }
-            }
-            if (0 == count($attendances)) {
-                $attendances[] = get_lang('Not available');
-            }
-
-            // Number of students
-
-            $sql = "SELECT user_id FROM $tbl_course_user as course_rel_user
-                    WHERE course_rel_user.status=".STUDENT." AND course_rel_user.c_id=$courseId";
-            $rs = Database::query($sql);
-            $users = [];
-            while ($row = Database::fetch_array($rs)) {
-                $users[] = $row['user_id'];
-            }
-            if (count($users) > 0) {
-                $nb_students_in_course = count($users);
-            }
-
-            if (!empty($tematic_advance)) {
-                $tematic_advance_progress = '<a title="'.get_lang(
-                        'GoToThematicAdvance'
-                    ).'" href="'.api_get_path(
-                        WEB_CODE_PATH
-                    ).'attendance/index.php?cidReq='.$course_code.'&action=attendance_sheet_print&attendance_id=">'.$tematic_advance.'%</a>';
+            $attendance = $this->getFirstAttendance($courseId);
+            if (null !== $attendance && 0 !== $attendance['qualifyMax']) {
+                $attendanceCell = '<a href="'.api_get_path(WEB_PATH).'main/attendance/index.php?'.http_build_query([
+                    'cidReq' => $course_info['code'],
+                    'action' => 'attendance_sheet_print',
+                    'attendance_id' => $attendance['id'],
+                ]).'">'.Display::getMdiIcon(ActionIcon::PRINT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Print')).'</a>';
             } else {
-                $tematic_advance_progress = '0%';
+                $attendanceCell = get_lang('Not available');
             }
 
-            // Score
-            $tbl_grade_categories = Database::get_main_table(
-                TABLE_MAIN_GRADEBOOK_CATEGORY
-            );
-            $sql = 'SELECT id from '.$tbl_grade_categories."
-                    WHERE course_code ='".$course_code."'";
-            $rs = Database::query($sql);
-            $category = null;
-            while ($row = Database::fetch_array($rs)) {
-                $category = $row['id'];
+            $links = [];
+            foreach ($this->getGradebookEvaluations($courseId) as $evaluation) {
+                $links[] = '<a href="'.api_get_path(WEB_PATH).'gradebook/redirect?'.http_build_query([
+                    'view' => 'evaluation-results',
+                    'cid' => $courseId,
+                    'sid' => 0,
+                    'gid' => 0,
+                    'categoryId' => $evaluation['categoryId'],
+                    'evaluationId' => $evaluation['id'],
+                ]).'">'.htmlspecialchars($evaluation['title']).'</a>';
             }
 
-            if (!empty($category)) {
-                $cat = Category::load($category);
-                $eval = $cat[0]->get_evaluations();
-                if (count($eval) > 0) {
-                    $i = 0;
-                    foreach ($eval as $item) {
-                        $score .= '<a href="'.api_get_path(WEB_PATH).'gradebook/redirect?'.http_build_query([
-                            'view' => 'evaluation-results',
-                            'cid' => (int) $course_info['real_id'],
-                            'sid' => 0,
-                            'gid' => 0,
-                            'categoryId' => (int) $cat[0]->get_id(),
-                            'evaluationId' => (int) $item->get_id(),
-                        ]).'">'.$item->get_name().'</a>';
-                        if (count($eval) - 1 != $i) {
-                            $score .= ', ';
-                        }
-                        $i++;
-                    }
-                } else {
-                    $score = get_lang('Not available');
-                }
-            } else {
-                $score = get_lang('Not available');
-            }
-
-            $table_row = [];
-            $table_row[] = $row_course['title'];
-            $table_row[] = $nb_students_in_course;
-            $table_row[] = $score;
-            $table_row[] = $attendances[0];
-            $course_data[] = $table_row;
+            $course_data[] = [
+                htmlspecialchars((string) $row_course['title']),
+                $this->getStudentCount($courseId),
+                [] !== $links ? implode(', ', $links) : get_lang('Not available'),
+                $attendanceCell,
+            ];
         }
 
         return $course_data;
+    }
+
+    /**
+     * Number of learners subscribed to the course.
+     */
+    public function getStudentCount(int $courseId): int
+    {
+        return (int) Database::getManager()
+            ->createQuery(
+                'SELECT COUNT(cru.id) FROM '.CourseRelUser::class.' cru
+                 WHERE IDENTITY(cru.course) = :courseId AND cru.status = :status'
+            )
+            ->setParameter('courseId', $courseId)
+            ->setParameter('status', STUDENT)
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * The first active attendance of the course (base context, live link), or null when there is none.
+     *
+     * @return array{id: int, qualifyMax: int}|null
+     */
+    public function getFirstAttendance(int $courseId): ?array
+    {
+        $row = Database::getManager()
+            ->createQuery(
+                'SELECT a.iid AS id, a.attendanceQualifyMax AS qualifyMax
+                 FROM '.CAttendance::class.' a
+                 INNER JOIN a.resourceNode rn
+                 INNER JOIN rn.resourceLinks rl
+                 WHERE a.active = 1 AND IDENTITY(rl.course) = :courseId AND rl.session IS NULL AND rl.deletedAt IS NULL
+                 ORDER BY a.iid ASC'
+            )
+            ->setParameter('courseId', $courseId)
+            ->setMaxResults(1)
+            ->getOneOrNullResult();
+
+        return null === $row ? null : ['id' => (int) $row['id'], 'qualifyMax' => (int) $row['qualifyMax']];
+    }
+
+    /**
+     * The evaluations of the gradebook of the course: the last root category of the base context.
+     *
+     * @return list<array{id: int, title: string, categoryId: int}>
+     */
+    public function getGradebookEvaluations(int $courseId): array
+    {
+        $em = Database::getManager();
+        $categoryId = $em
+            ->createQuery(
+                'SELECT c.id FROM '.GradebookCategory::class.' c
+                 WHERE IDENTITY(c.course) = :courseId AND c.parent IS NULL AND c.session IS NULL
+                 ORDER BY c.id DESC'
+            )
+            ->setParameter('courseId', $courseId)
+            ->setMaxResults(1)
+            ->getOneOrNullResult();
+        if (null === $categoryId) {
+            return [];
+        }
+
+        $rows = $em
+            ->createQuery(
+                'SELECT e.id, e.title FROM '.GradebookEvaluation::class.' e
+                 WHERE IDENTITY(e.category) = :categoryId ORDER BY e.id ASC'
+            )
+            ->setParameter('categoryId', (int) $categoryId['id'])
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['id'], 'title' => (string) $row['title'], 'categoryId' => (int) $categoryId['id']],
+            $rows
+        );
     }
 }

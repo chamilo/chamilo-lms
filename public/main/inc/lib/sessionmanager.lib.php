@@ -23,10 +23,12 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridOrder;
-use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -37,6 +39,7 @@ use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
+use Doctrine\ORM\QueryBuilder as OrmQueryBuilder;
 use ExtraField as ExtraFieldModel;
 use Monolog\Logger;
 
@@ -412,7 +415,7 @@ class SessionManager
      *
      * The grid request comes as structured values, never as SQL ($options keys, all optional):
      * - filters: GridFilter[] on the columns of ADMIN_LIST_COLUMNS, joined by group_operator (AND or OR) together
-     *   with extra_filters (SessionExtraFieldFilter[]); search_filter: the single GridFilter of the grid, AND-ed;
+     *   with extra_filters (ExtraFieldFilter[]); search_filter: the single GridFilter of the grid, AND-ed;
      * - access_dates: ['start' => string, 'end' => ?string], the custom access dates of the search form;
      * - statuses: int[], the session statuses to keep;
      * - order: [column, direction] (column of ADMIN_LIST_COLUMNS), or order_by_extra_field:
@@ -767,7 +770,7 @@ class SessionManager
             }
         }
         foreach (array_values((array) ($options['extra_filters'] ?? [])) as $index => $filter) {
-            $predicates[] = self::adminListExtraFieldPredicate($qb, $filter, 'grid_extra_'.$index);
+            $predicates[] = ExtraFieldFilterApplier::predicate($qb, $filter, 's.id', 'grid_extra_'.$index);
         }
         if ([] !== $predicates) {
             $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
@@ -799,66 +802,6 @@ class SessionManager
                 ->setParameter('grid_statuses', array_map('intval', (array) $options['statuses']), ArrayParameterType::INTEGER)
             ;
         }
-    }
-
-    /**
-     * EXISTS predicate of one extra field filter (bound parameters named after $parameter).
-     */
-    private static function adminListExtraFieldPredicate(QueryBuilder $qb, SessionExtraFieldFilter $filter, string $parameter): string
-    {
-        $fieldParameter = $parameter.'_field';
-        $qb->setParameter($fieldParameter, $filter->fieldId);
-
-        if (SessionExtraFieldFilter::ANY === $filter->kind) {
-            return 'EXISTS (SELECT 1 FROM extra_field_values efv WHERE efv.item_id = s.id AND efv.field_id = :'.$fieldParameter.')';
-        }
-
-        if (SessionExtraFieldFilter::TAG === $filter->kind) {
-            $likes = [];
-            foreach (array_values($filter->values) as $index => $value) {
-                $qb->setParameter($parameter.'_'.$index, '%'.$value.'%');
-                $likes[] = 't.tag LIKE :'.$parameter.'_'.$index;
-            }
-
-            return 'EXISTS (SELECT 1 FROM extra_field_rel_tag efrt INNER JOIN tag t ON t.id = efrt.tag_id'
-                .' WHERE efrt.item_id = s.id AND efrt.field_id = :'.$fieldParameter.' AND ('.implode(' OR ', $likes).'))';
-        }
-
-        $column = SessionExtraFieldFilter::OPTION === $filter->kind ? 'efo.option_value' : 'efv.field_value';
-        if (1 === \count($filter->values)) {
-            $condition = GridFilterApplier::predicate(
-                $qb,
-                new GridFilter('value', $filter->operator, $filter->values[0]),
-                ['value' => $column],
-                $parameter.'_0'
-            );
-        } else {
-            // Several values (cn, nc, in, ni): the operator on the values joined with ";", then LIKE on each one
-            $items = array_map('trim', $filter->values);
-            $first = GridFilterApplier::predicate(
-                $qb,
-                new GridFilter('value', $filter->operator, implode(';', $items)),
-                ['value' => $column],
-                $parameter.'_0'
-            );
-            $conditions = [$first];
-            foreach (array_values($items) as $index => $item) {
-                $conditions[] = GridFilterApplier::predicate(
-                    $qb,
-                    new GridFilter('value', 'cn', $item),
-                    ['value' => $column],
-                    $parameter.'_'.($index + 1)
-                );
-            }
-            $condition = '('.implode(' OR ', $conditions).')';
-        }
-
-        $from = 'extra_field_values efv';
-        if (SessionExtraFieldFilter::OPTION === $filter->kind) {
-            $from .= ' INNER JOIN extra_field_options efo ON (efv.field_id = efo.field_id AND efv.field_value = efo.option_value)';
-        }
-
-        return 'EXISTS (SELECT 1 FROM '.$from.' WHERE efv.item_id = s.id AND efv.field_id = :'.$fieldParameter.' AND '.$condition.')';
     }
 
     /**
@@ -1497,34 +1440,7 @@ class SessionManager
         array $orderColumns,
         string $fallbackOrder
     ): void {
-        self::assertStructuredGridOptions($options);
-
-        $searchFilter = $options['search_filter'] ?? null;
-        if ($searchFilter instanceof GridFilter) {
-            GridFilterApplier::apply($qb, $searchFilter, $filterColumns, 'grid_search');
-        }
-        $groupOperator = 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
-        $predicates = [];
-        foreach (array_values((array) ($options['filters'] ?? [])) as $index => $filter) {
-            $predicate = GridFilterApplier::predicate($qb, $filter, $filterColumns, 'grid_rule_'.$index);
-            if (null !== $predicate) {
-                $predicates[] = $predicate;
-            }
-        }
-        if ([] !== $predicates) {
-            $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
-        }
-
-        if (\is_array($options['order'] ?? null)) {
-            $column = (string) ($options['order'][0] ?? '');
-            $direction = 'DESC' === strtoupper((string) ($options['order'][1] ?? '')) ? 'DESC' : 'ASC';
-            (new GridOrder(isset($orderColumns[$column]) ? $column : $fallbackOrder, $direction, $orderColumns))->apply($qb);
-        }
-
-        if (\is_array($options['limit'] ?? null)) {
-            $qb->setFirstResult(max(0, (int) ($options['limit'][0] ?? 0)))
-                ->setMaxResults(max(0, (int) ($options['limit'][1] ?? 0)));
-        }
+        GridReportOptionsApplier::apply($qb, $options, $filterColumns, $orderColumns, $fallbackOrder);
     }
 
     /**
@@ -3707,6 +3623,261 @@ class SessionManager
     }
 
     /**
+     * Links a course to a session and subscribes users to it as students, then refreshes the student count of the
+     * session-course. Idempotent: what is already there is left as it is (used by the session CSV import).
+     *
+     * @param int[] $userIds
+     */
+    public static function ensureStudentsInSessionCourse(int $sessionId, int $courseId, array $userIds): void
+    {
+        $tblSessionCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE); // session_rel_course
+        $tblSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER); // session_rel_course_rel_user
+
+        // (session_id, c_id) is the unique key of session_rel_course.
+        Database::insertIfAbsent(
+            $tblSessionCourse,
+            ['c_id' => $courseId, 'session_id' => $sessionId, 'position' => 0, 'nbr_users' => 0],
+            ['session_id', 'c_id']
+        );
+
+        // (session_id, c_id, user_id, status) is the unique key of session_rel_course_rel_user.
+        foreach ($userIds as $userId) {
+            Database::insertIfAbsent(
+                $tblSessionCourseUser,
+                [
+                    'user_id' => (int) $userId,
+                    'session_id' => $sessionId,
+                    'c_id' => $courseId,
+                    'status' => STUDENT,
+                    'visibility' => 1,
+                    'legal_agreement' => 0,
+                    'progress' => 0,
+                ],
+                ['session_id', 'c_id', 'user_id', 'status']
+            );
+        }
+
+        $connection = Database::getConnection();
+        $students = (int) $connection->createQueryBuilder()
+            ->select('COUNT(*)')
+            ->from($tblSessionCourseUser)
+            ->where('session_id = :session', 'c_id = :course', 'status = :status')
+            ->setParameter('session', $sessionId)
+            ->setParameter('course', $courseId)
+            ->setParameter('status', STUDENT)
+            ->executeQuery()
+            ->fetchOne();
+
+        $connection->createQueryBuilder()
+            ->update($tblSessionCourse)
+            ->set('nbr_users', ':students')
+            ->where('session_id = :session', 'c_id = :course')
+            ->setParameter('students', $students)
+            ->setParameter('session', $sessionId)
+            ->setParameter('course', $courseId)
+            ->executeStatement();
+    }
+
+    /**
+     * Subscribes a human resources manager to sessions (relation type DRH). A session he is already subscribed to is
+     * left as it is.
+     *
+     * @param int[] $sessionIds
+     */
+    public static function subscribeDrhToSessions(int $userId, array $sessionIds): void
+    {
+        $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
+        $registeredAt = api_get_utc_datetime();
+
+        foreach ($sessionIds as $sessionId) {
+            // (session_id, user_id, relation_type) is the unique key of session_rel_user.
+            Database::insertIfAbsent(
+                $tblSessionRelUser,
+                [
+                    'session_id' => (int) $sessionId,
+                    'user_id' => $userId,
+                    'relation_type' => Session::DRH,
+                    'duration' => 0,
+                    'registered_at' => $registeredAt,
+                ],
+                ['session_id', 'user_id', 'relation_type']
+            );
+        }
+    }
+
+    /**
+     * Links a user to a session with the given relation type (session_rel_user), leaving an existing link as it is
+     * (the session XML import ran INSERT IGNORE for this).
+     *
+     * @return bool true when the link was created, false when it already existed
+     */
+    public static function addUserRelationIfAbsent(int $sessionId, int $userId, int $relationType): bool
+    {
+        // (session_id, user_id, relation_type) is the unique key of session_rel_user.
+        return Database::insertIfAbsent(
+            'session_rel_user',
+            [
+                'session_id' => $sessionId,
+                'user_id' => $userId,
+                'relation_type' => $relationType,
+                'duration' => 0,
+                'registered_at' => api_get_utc_datetime(),
+            ],
+            ['session_id', 'user_id', 'relation_type']
+        );
+    }
+
+    /**
+     * Changes the title of a session (used to rename the sessions of an anonymized user).
+     */
+    public static function setSessionTitle(int $sessionId, string $title): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->set('s.title', ':title')
+            ->where('s.id = :id')
+            ->setParameter('title', $title)
+            ->setParameter('id', $sessionId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Ids of the sessions a human resources manager follows (DRH relation), restricted to the sessions of the
+     * given access URL when one is passed.
+     *
+     * @return int[]
+     */
+    public static function getDrhSessionIds(int $userId, ?int $accessUrlId = null): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(sru.session) AS sessionId')
+            ->from(SessionRelUser::class, 'sru')
+            ->where('sru.user = :userId')
+            ->andWhere('sru.relationType = :relationType')
+            ->setParameter('userId', $userId)
+            ->setParameter('relationType', Session::DRH)
+        ;
+
+        if (null !== $accessUrlId) {
+            $qb
+                ->innerJoin(AccessUrlRelSession::class, 'a', 'WITH', 'a.session = sru.session')
+                ->andWhere('a.url = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId)
+            ;
+        }
+
+        return array_map('intval', array_column($qb->getQuery()->getArrayResult(), 'sessionId'));
+    }
+
+    /**
+     * Id and title (as "name") of the given sessions, indexed by id and ordered by title.
+     *
+     * @param int[] $sessionIds
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    public static function getSessionNamesByIds(array $sessionIds): array
+    {
+        $sessionIds = array_map('intval', $sessionIds);
+        if (empty($sessionIds)) {
+            return [];
+        }
+
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS name')
+            ->from(Session::class, 's')
+            ->where('s.id IN (:sessionIds)')
+            ->orderBy('s.title', 'ASC')
+            ->setParameter('sessionIds', $sessionIds)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        $sessions = [];
+        foreach ($rows as $row) {
+            $sessions[(int) $row['id']] = ['id' => (int) $row['id'], 'name' => (string) $row['name']];
+        }
+
+        return $sessions;
+    }
+
+    /**
+     * Remove the DRH relation of a user to sessions: to the given ones, or to all of them when $sessionIds is null.
+     *
+     * @param int[]|null $sessionIds
+     */
+    public static function unsubscribeDrhFromSessions(int $userId, ?array $sessionIds = null): void
+    {
+        if (null !== $sessionIds && empty($sessionIds)) {
+            return;
+        }
+
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->delete(SessionRelUser::class, 'sru')
+            ->where('sru.user = :userId')
+            ->andWhere('sru.relationType = :relationType')
+            ->setParameter('userId', $userId)
+            ->setParameter('relationType', Session::DRH)
+        ;
+
+        if (null !== $sessionIds) {
+            $qb
+                ->andWhere('sru.session IN (:sessionIds)')
+                ->setParameter('sessionIds', array_map('intval', $sessionIds))
+            ;
+        }
+
+        $qb->getQuery()->execute();
+    }
+
+    /**
+     * Sessions whose title starts with $prefix (case-insensitive, "%" and "_" are taken literally), id and title
+     * (as "name") ordered by title, optionally without some ids and restricted to an access URL.
+     *
+     * @param int[] $excludedIds
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    public static function searchSessionNamesByTitlePrefix(
+        string $prefix,
+        array $excludedIds = [],
+        ?int $accessUrlId = null
+    ): array {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS name')
+            ->from(Session::class, 's')
+            ->where('LOWER(s.title) LIKE :prefix')
+            ->orderBy('s.title', 'ASC')
+            ->setParameter('prefix', addcslashes(mb_strtolower($prefix), '%_\\').'%')
+        ;
+
+        $excludedIds = array_map('intval', $excludedIds);
+        if (!empty($excludedIds)) {
+            $qb
+                ->andWhere('s.id NOT IN (:excludedIds)')
+                ->setParameter('excludedIds', $excludedIds)
+            ;
+        }
+
+        if (null !== $accessUrlId) {
+            $qb
+                ->innerJoin(AccessUrlRelSession::class, 'a', 'WITH', 'a.session = s')
+                ->andWhere('a.url = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId)
+            ;
+        }
+
+        $sessions = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $sessions[] = ['id' => (int) $row['id'], 'name' => (string) $row['name']];
+        }
+
+        return $sessions;
+    }
+
+    /**
      * Get the session information by name.
      *
      * @param string $name
@@ -4509,21 +4680,93 @@ class SessionManager
     }
 
     /**
+     * Columns of the session table the followed sessions list may be sorted on (name => SQL column).
+     */
+    private const FOLLOWED_SESSIONS_ORDER_COLUMNS = [
+        'id' => 's.id',
+        'title' => 's.title',
+        'description' => 's.description',
+        'visibility' => 's.visibility',
+        'status' => 's.status',
+        'position' => 's.position',
+        'nbr_courses' => 's.nbr_courses',
+        'nbr_users' => 's.nbr_users',
+        'display_start_date' => 's.display_start_date',
+        'display_end_date' => 's.display_end_date',
+        'access_start_date' => 's.access_start_date',
+        'access_end_date' => 's.access_end_date',
+        'coach_access_start_date' => 's.coach_access_start_date',
+        'coach_access_end_date' => 's.coach_access_end_date',
+    ];
+
+    /**
+     * The extra field rules of the options of getSessionsFollowedByUser(): extra_filters (ExtraFieldFilter[]), joined
+     * by group_operator (AND or OR). SQL (where, extra) is refused.
+     *
+     * @return list<ExtraFieldFilter>
+     */
+    private static function followedSessionsExtraFilters(array $options): array
+    {
+        foreach (['where', 'extra', 'order', 'limit'] as $key) {
+            if (!empty($options[$key])) {
+                throw new InvalidArgumentException('The option "'.$key.'" is not supported: use extra_filters and group_operator.');
+            }
+        }
+        $filters = array_values((array) ($options['extra_filters'] ?? []));
+        foreach ($filters as $filter) {
+            if (!$filter instanceof ExtraFieldFilter) {
+                throw new InvalidArgumentException('extra_filters must be a list of ExtraFieldFilter.');
+            }
+        }
+
+        return $filters;
+    }
+
+    private static function followedSessionsGroupOperator(array $options): string
+    {
+        return 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
+    }
+
+    /**
+     * The sort of the followed sessions list: [column, direction] with a column of
+     * FOLLOWED_SESSIONS_ORDER_COLUMNS, or the legacy "ORDER BY s.column [ASC|DESC]" string. Title ascending by default.
+     *
+     * @param array|string|null $order
+     *
+     * @return array{0: string, 1: string} SQL column and direction
+     */
+    private static function followedSessionsOrder($order): array
+    {
+        if (empty($order)) {
+            return ['s.title', 'ASC'];
+        }
+        if (\is_string($order)) {
+            if (1 !== preg_match('/^\s*ORDER\s+BY\s+(?:s\.)?([a-z_]+)(?:\s+(ASC|DESC))?\s*$/i', $order, $matches)) {
+                throw new InvalidArgumentException('The sort must be a column of the session table and a direction.');
+            }
+            $order = [$matches[1], $matches[2] ?? 'ASC'];
+        }
+        $gridOrder = new GridOrder((string) ($order[0] ?? ''), (string) ($order[1] ?? 'ASC'), self::FOLLOWED_SESSIONS_ORDER_COLUMNS);
+
+        return [$gridOrder->sqlColumn, $gridOrder->direction];
+    }
+
+    /**
      * Get sessions followed by human resources manager.
      *
      * @param int    $userId
      * @param int    $status           DRH Optional
      * @param int    $start
-     * @param int    $limit
+     * @param int    $limit            Both are needed for a page; ignored by a count
      * @param bool   $getCount
      * @param bool   $getOnlySessionId
-     * @param bool   $getSql
-     * @param string $orderCondition
+     * @param bool   $getSql           Return the matching session ids (int[]; it used to be an SQL string)
+     * @param array|string|null $orderCondition [column, direction] of the session table ("ORDER BY s.column [ASC|DESC]" still accepted)
      * @param string $keyword
      * @param string $description
-     * @param array  $options
+     * @param array  $options          extra_filters (ExtraFieldFilter[]) and group_operator (AND|OR); no SQL
      *
-     * @return array|string sessions
+     * @return array|int sessions keyed by id, the count, or the ids when $getSql
      */
     public static function getSessionsFollowedByUser(
         $userId,
@@ -4538,44 +4781,14 @@ class SessionManager
         $description = '',
         $options = []
     ) {
-        // Database Table Definitions
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
-        $extraFieldModel = new ExtraFieldModel('session');
-        $conditions = $extraFieldModel->parseConditions($options);
-        $sqlInjectJoins = $conditions['inject_joins'];
-        $extraFieldsConditions = $conditions['where'];
-        $sqlInjectWhere = $conditions['inject_where'];
-        $injectExtraFields = $conditions['inject_extra_fields'];
-
-        if (!empty($injectExtraFields)) {
-            $injectExtraFields = ' , '.$injectExtraFields.' s.id';
-        }
-
         $userId = (int) $userId;
         $user = api_get_user_entity($userId);
-
-        // s.* and not *: the join with access_url_rel_session also has an id column that would replace the session id.
-        $select = ' SELECT DISTINCT s.* '.$injectExtraFields;
-        if ($getCount) {
-            $select = ' SELECT count(DISTINCT(s.id)) as count ';
+        if (null === $user) {
+            // An unknown user follows no session.
+            return $getSql ? [] : ($getCount ? 0 : []);
         }
 
-        if ($getOnlySessionId) {
-            $select = ' SELECT DISTINCT(s.id) ';
-        }
-
-        $limitCondition = null;
-        if (!is_null($start) && !is_null($limit)) {
-            $limitCondition = " LIMIT ".intval($start).", ".intval($limit);
-        }
-
-        if (empty($orderCondition)) {
-            $orderCondition = ' ORDER BY s.title ';
-        }
-
-        $whereConditions = null;
+        $filters = self::followedSessionsExtraFilters($options);
 
         switch ($status) {
             case DRH:
@@ -4610,52 +4823,58 @@ class SessionManager
                 break;
         }
 
-        $keywordCondition = '';
+        // A user who follows no session must see no session.
+        if (empty($sessionsQuery)) {
+            return $getSql ? [] : ($getCount ? 0 : []);
+        }
+
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->from('session', 's')
+            ->innerJoin('s', 'access_url_rel_session', 'a', 's.id = a.session_id')
+            ->where('a.access_url_id = :access_url_id')
+            ->andWhere('s.id IN (:followed_ids)')
+            ->setParameter('access_url_id', (int) api_get_current_access_url_id())
+            ->setParameter('followed_ids', array_values(array_unique(array_map('intval', $sessionsQuery))), ArrayParameterType::INTEGER)
+        ;
+
         if (!empty($keyword)) {
-            $keyword = Database::escape_string($keyword);
-            $keywordCondition = " AND (s.title LIKE '%$keyword%' ) ";
+            $qb->setParameter('keyword', '%'.$keyword.'%');
             if (!empty($description)) {
-                $description = Database::escape_string($description);
-                $keywordCondition = " AND (s.title LIKE '%$keyword%' OR s.description LIKE '%$description%' ) ";
+                $qb->setParameter('description', '%'.$description.'%');
+                $qb->andWhere('(s.title LIKE :keyword OR s.description LIKE :description)');
+            } else {
+                $qb->andWhere('s.title LIKE :keyword');
             }
         }
 
-        $whereConditions .= $keywordCondition;
-        // A user who follows no session must see no session: without any id the condition used to be dropped
-        // and every session of the access URL was returned.
-        $subQuery = !empty($sessionsQuery) ? (' AND s.id IN ('.implode(',', array_map('intval', $sessionsQuery)).')') : ' AND 1 = 0 ';
+        // The rules of the extra fields: INNER JOINs on the values, so the session is repeated once per value row.
+        ExtraFieldFilterApplier::applyJoins($qb, 's', $filters, self::followedSessionsGroupOperator($options), 'fsx');
 
-        $sql = " $select
-                FROM $tbl_session s
-                INNER JOIN $tbl_session_rel_access_url a
-                ON (s.id = a.session_id)
-                $sqlInjectJoins
-                WHERE
-                    access_url_id = ".api_get_current_access_url_id()."
-                    $subQuery
-                    $whereConditions
-                    $extraFieldsConditions
-                    $sqlInjectWhere
-                    $orderCondition
-                    $limitCondition";
+        if ($getCount && !$getSql) {
+            return (int) $qb->select('COUNT(DISTINCT s.id)')->executeQuery()->fetchOne();
+        }
+
+        // s.* and not *: the join with access_url_rel_session also has an id column that would replace the
+        // session id. GROUP BY the primary key is the DISTINCT of the session rows, and lets the order use any
+        // column of the session.
+        $qb->select($getOnlySessionId || $getSql ? 's.id' : 's.*')->groupBy('s.id');
+        $order = self::followedSessionsOrder($orderCondition);
+        $qb->orderBy($order[0], $order[1]);
+        if ('s.id' !== $order[0]) {
+            $qb->addOrderBy('s.id', 'ASC');
+        }
+        if (!is_null($start) && !is_null($limit)) {
+            $qb->setFirstResult(max(0, (int) $start))->setMaxResults(max(0, (int) $limit));
+        }
 
         if ($getSql) {
-            return $sql;
-        }
-        // TODO(db-neutral): SQL fragments injected by ExtraField::parseConditions(), free-form ORDER BY and getSql mode
-        $result = Database::query($sql);
-
-        if ($getCount) {
-            $row = Database::fetch_array($result);
-            if ($row) {
-                return (int) $row['count'];
-            }
-
-            return 0;
+            // Formerly an SQL string to embed in other queries: the matching session ids (int[]) instead.
+            return array_map('intval', $qb->executeQuery()->fetchFirstColumn());
         }
 
         $sessions = [];
-        if (Database::num_rows($result) > 0) {
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+        if (!empty($rows)) {
             $imgPath = Display::return_icon(
                 'session_default_small.png',
                 null,
@@ -4666,7 +4885,7 @@ class SessionManager
             );
 
             $extraFieldValue = new ExtraFieldValue('session');
-            while ($row = Database::fetch_array($result)) {
+            foreach ($rows as $row) {
                 if ($getOnlySessionId) {
                     $sessions[$row['id']] = $row;
                     continue;
@@ -4997,11 +5216,14 @@ class SessionManager
             );
         }
 
-        $qb->orderBy('su.relation_type');
-        if (api_sort_by_first_name()) {
-            $qb->addOrderBy('u.firstname')->addOrderBy('u.lastname');
-        } else {
-            $qb->addOrderBy('u.lastname')->addOrderBy('u.firstname');
+        if (!$getCount) {
+            // A count has no row to sort (and PostgreSQL refuses to sort an aggregate by a plain column).
+            $qb->orderBy('su.relation_type');
+            if (api_sort_by_first_name()) {
+                $qb->addOrderBy('u.firstname')->addOrderBy('u.lastname');
+            } else {
+                $qb->addOrderBy('u.lastname')->addOrderBy('u.firstname');
+            }
         }
 
         if ($getCount) {
@@ -5732,6 +5954,351 @@ class SessionManager
             ->setParameter('courseId', $courseId)
             ->executeQuery()
             ->fetchAllAssociative();
+    }
+
+    /**
+     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php).
+     *
+     * @return array<int, array{session_id: int, c_id: int}>
+     */
+    public static function getCourseSubscriptionsOfUser(int $userId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(scu.session) AS sessionId', 'IDENTITY(scu.course) AS courseId')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->where('IDENTITY(scu.user) = :userId')
+            ->orderBy('scu.id', 'ASC')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => ['session_id' => (int) $row['sessionId'], 'c_id' => (int) $row['courseId']],
+            $rows
+        );
+    }
+
+    /**
+     * Users a tutor can subscribe to a session as students, whether they already are or not
+     * (user/add_users_to_session.php): not removed, not human resources managers, not status 6.
+     *
+     * @param bool       $onlySubscribed    keep only the students already subscribed to the session
+     * @param int[]|null $restrictToUserIds keep only these users (null: no restriction; empty: nobody)
+     * @param int|null   $accessUrlId       keep only the users of this access URL (null: no restriction)
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, in_session: bool}>
+     */
+    public static function getUsersToSubscribeToSession(
+        int $sessionId,
+        bool $onlySubscribed,
+        ?array $restrictToUserIds,
+        ?int $accessUrlId,
+        bool $sortByFirstName
+    ): array {
+        if (null !== $restrictToUserIds && [] === $restrictToUserIds) {
+            return [];
+        }
+
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username',
+                'sru.id AS subscriptionId'
+            )
+            ->from(User::class, 'u')
+            ->leftJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->where('u.active <> :softDeleted')
+            ->andWhere('u.status NOT IN (:excludedStatuses)')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('excludedStatuses', [DRH, 6]);
+
+        if ($onlySubscribed) {
+            $qb->andWhere('sru.id IS NOT NULL');
+        }
+        if (null !== $restrictToUserIds) {
+            $qb->andWhere('u.id IN (:restrictToUserIds)')
+                ->setParameter('restrictToUserIds', array_map('intval', $restrictToUserIds));
+        }
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+                ->andWhere('IDENTITY(url.url) = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname', 'username'] : ['lastname', 'firstname', 'username'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+                'username' => (string) $row['username'],
+                'in_session' => null !== $row['subscriptionId'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * Users matching what a tutor typed in the search of user/add_users_to_session.php. $type is "single" (the
+     * needle starts the username, first name or last name; at most $limit rows), "multiple" (it starts the first or
+     * the last name, following the name order of the platform; students of the session left out) or "any_session"
+     * (users subscribed to no session at all; students of the session left out). Same exclusions as
+     * getUsersToSubscribeToSession().
+     *
+     * @return array<int, array{user_id: int, username: string, lastname: string, firstname: string}>
+     */
+    public static function searchUsersToSubscribeToSession(
+        string $needle,
+        string $type,
+        int $sessionId,
+        ?int $accessUrlId,
+        bool $sortByFirstName,
+        int $limit = 0
+    ): array {
+        if (!in_array($type, ['single', 'multiple', 'any_session'], true)) {
+            return [];
+        }
+
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('DISTINCT u.id AS user_id', 'u.username AS username', 'u.lastname AS lastname', 'u.firstname AS firstname')
+            ->from(User::class, 'u')
+            ->where('u.active <> :softDeleted')
+            ->andWhere('u.status NOT IN (:excludedStatuses)')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('excludedStatuses', [DRH, 6]);
+
+        $like = $needle.'%';
+        if ('single' === $type) {
+            $qb->andWhere('(u.username LIKE :needle OR u.firstname LIKE :needle OR u.lastname LIKE :needle)');
+            $qb->setParameter('needle', $like);
+        } else {
+            if ('multiple' === $type) {
+                $qb->andWhere('u.'.($sortByFirstName ? 'firstname' : 'lastname').' LIKE :needle')
+                    ->setParameter('needle', $like);
+            } else {
+                $qb->andWhere(
+                    $qb->expr()->not(
+                        $qb->expr()->exists(
+                            'SELECT 1 FROM '.SessionRelUser::class.' anySru WHERE anySru.user = u'
+                        )
+                    )
+                );
+            }
+            if ($sessionId > 0) {
+                $qb->andWhere(
+                    $qb->expr()->not(
+                        $qb->expr()->exists(
+                            'SELECT 1 FROM '.SessionRelUser::class.' inSru WHERE inSru.user = u'
+                            .' AND IDENTITY(inSru.session) = :sessionId AND inSru.relationType = :student'
+                        )
+                    )
+                );
+                $qb->setParameter('sessionId', $sessionId)->setParameter('student', Session::STUDENT);
+            }
+        }
+
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+                ->andWhere('IDENTITY(url.url) = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname', 'username'] : ['lastname', 'firstname', 'username'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+        if ($limit > 0) {
+            $qb->setMaxResults($limit);
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'username' => (string) $row['username'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * Students of a session for the overview of user/resume_session.php, removed users left out. With an access URL
+     * only the users of that URL or of no URL at all are kept ("in_url" tells which).
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, in_url: bool}>
+     */
+    public static function getSessionStudentsWithAccessUrl(int $sessionId, ?int $accessUrlId, bool $sortByFirstName): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username'
+            )
+            ->from(User::class, 'u')
+            ->innerJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->where('u.active <> :softDeleted')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('softDeleted', USER_SOFT_DELETED);
+
+        if (null !== $accessUrlId) {
+            $qb->addSelect('uu.id AS urlRelationId')
+                ->leftJoin(AccessUrlRelUser::class, 'uu', 'WITH', 'uu.user = u')
+                ->andWhere('(IDENTITY(uu.url) = :accessUrlId OR uu.id IS NULL)')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname'] : ['lastname', 'firstname'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+        $qb->addOrderBy('u.id', 'ASC');
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+                'username' => (string) $row['username'],
+                'in_url' => null === $accessUrlId || null !== $row['urlRelationId'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * Titles of a session and of one of its courses, or null when the course is not in the session
+     * (session/session_course_user_list.php).
+     *
+     * @return array{0: string, 1: string}|null [session title, course title]
+     */
+    public static function getSessionAndCourseTitles(int $sessionId, int $courseId): ?array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('s.title AS sessionTitle', 'c.title AS courseTitle')
+            ->from(SessionRelCourse::class, 'src')
+            ->innerJoin('src.session', 's')
+            ->innerJoin('src.course', 'c')
+            ->where('IDENTITY(src.session) = :sessionId')
+            ->andWhere('IDENTITY(src.course) = :courseId')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+
+        if (empty($rows)) {
+            return null;
+        }
+        $row = $rows[0];
+
+        return [(string) $row['sessionTitle'], (string) $row['courseTitle']];
+    }
+
+    /**
+     * Statuses (Session::STUDENT, Session::COURSE_COACH...) a user holds in a course of a session.
+     *
+     * @return int[]
+     */
+    public static function getUserStatusesInCourseSession(int $sessionId, int $courseId, int $userId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('scru.status AS status')
+            ->from(SessionRelCourseRelUser::class, 'scru')
+            ->where('IDENTITY(scru.session) = :sessionId')
+            ->andWhere('IDENTITY(scru.course) = :courseId')
+            ->andWhere('IDENTITY(scru.user) = :userId')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): int => (int) $row['status'], $rows);
+    }
+
+    /**
+     * One page of the learners and coaches of a course in a session, restricted to the users of an access URL
+     * (session/session_course_user_list.php). A user who is both learner and coach shows once, with the highest
+     * status. $sort is one of lastname, firstname, username or status (anything else: lastname).
+     *
+     * @return array<int, array{user_id: int, firstname: string, lastname: string, username: string, course_status: int}>
+     */
+    public static function getCourseSessionUsersPage(
+        int $sessionId,
+        int $courseId,
+        int $accessUrlId,
+        string $sort,
+        bool $descending,
+        int $limit,
+        int $from
+    ): array {
+        $direction = $descending ? 'DESC' : 'ASC';
+        $orderings = match ($sort) {
+            'firstname' => ['u.firstname' => $direction, 'u.lastname' => $direction],
+            'username' => ['u.username' => $direction],
+            'status' => ['MAX(scru.status)' => $direction, 'u.lastname' => $direction, 'u.firstname' => $direction],
+            default => ['u.lastname' => $direction, 'u.firstname' => $direction],
+        };
+
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.firstname AS firstname',
+                'u.lastname AS lastname',
+                'u.username AS username',
+                'MAX(scru.status) AS course_status'
+            )
+            ->from(SessionRelCourseRelUser::class, 'scru')
+            ->innerJoin('scru.user', 'u')
+            ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+            ->where('IDENTITY(scru.session) = :sessionId')
+            ->andWhere('IDENTITY(scru.course) = :courseId')
+            ->andWhere('scru.status IN (:statuses)')
+            ->andWhere('IDENTITY(url.url) = :accessUrlId')
+            ->groupBy('u.id, u.firstname, u.lastname, u.username')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('statuses', [Session::STUDENT, Session::COURSE_COACH])
+            ->setParameter('accessUrlId', $accessUrlId)
+            ->setFirstResult($from)
+            ->setMaxResults($limit);
+
+        foreach ($orderings as $expression => $dir) {
+            $qb->addOrderBy($expression, $dir);
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'firstname' => (string) $row['firstname'],
+                'lastname' => (string) $row['lastname'],
+                'username' => (string) $row['username'],
+                'course_status' => (int) $row['course_status'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
     }
 
     /**
@@ -6811,7 +7378,6 @@ class SessionManager
     ): array {
         $defaultUserId = $defaultUserId ?? api_get_user_id();
         $tblSession = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tblSessionUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
         $tblSessionCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
         $tblSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
@@ -6985,21 +7551,9 @@ class SessionManager
                 }
 
                 if ($sessionId) {
-                    Database::insert($tblSessionUser, [
-                        'user_id' => $coachId,
-                        'session_id' => $sessionId,
-                        'registered_at' => api_get_utc_datetime(),
-                        'relation_type' => Session::GENERAL_COACH,
-                        'duration' => 0,
-                    ], false, ['ignore' => true]);
+                    self::addUserRelationIfAbsent((int) $sessionId, (int) $coachId, Session::GENERAL_COACH);
 
-                    Database::insert($tblSessionUser, [
-                        'user_id' => $defaultUserId,
-                        'session_id' => $sessionId,
-                        'registered_at' => api_get_utc_datetime(),
-                        'relation_type' => Session::SESSION_ADMIN,
-                        'duration' => 0,
-                    ], false, ['ignore' => true]);
+                    self::addUserRelationIfAbsent((int) $sessionId, (int) $defaultUserId, Session::SESSION_ADMIN);
                     $sessionCounter++;
                     $sessionList[] = $sessionId;
                 }
@@ -7009,13 +7563,7 @@ class SessionManager
                     $username = UserManager::purify_username(api_utf8_decode($nodeUser));
                     $userId = UserManager::get_user_id_from_username($username);
                     if ($userId) {
-                        Database::insert($tblSessionUser, [
-                            'user_id' => $userId,
-                            'session_id' => $sessionId,
-                            'relation_type' => Session::STUDENT,
-                            'duration' => 0,
-                            'registered_at' => api_get_utc_datetime(),
-                        ], false, ['ignore' => true]);
+                        self::addUserRelationIfAbsent((int) $sessionId, (int) $userId, Session::STUDENT);
                     }
                 }
 
@@ -7054,13 +7602,7 @@ class SessionManager
                             $username = UserManager::purify_username(api_utf8_decode($userNode));
                             $userId = UserManager::get_user_id_from_username($username);
                             if ($userId) {
-                                Database::insert($tblSessionUser, [
-                                    'user_id' => $userId,
-                                    'session_id' => $sessionId,
-                                    'registered_at' => api_get_utc_datetime(),
-                                    'duration' => 0,
-                                    'relation_type' => Session::STUDENT
-                                ], false, ['ignore' => true]);
+                                self::addUserRelationIfAbsent((int) $sessionId, (int) $userId, Session::STUDENT);
                                 Database::insert($tblSessionCourseUser, [
                                     'user_id' => $userId,
                                     'c_id' => $courseId,
@@ -8392,14 +8934,19 @@ class SessionManager
 
         if (!empty($from) && !empty($until)) {
             $whereConditions["AND (login_date >= '?' "] = $from;
-            $whereConditions["AND logout_date <= DATE_ADD('?', INTERVAL 1 DAY)) "] = $until;
+            $untilBound = Tracking::getInclusiveUntilBound((string) $until);
+            if (null === $untilBound) {
+                $whereConditions['AND 1 = 0) '] = true;
+            } else {
+                $whereConditions["AND logout_date <= '?') "] = $untilBound;
+            }
         }
         $whereConditions['AND '.Tracking::getLoginAccessUrlCondition().' '] = true;
 
         $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
         $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_date', 'logout_date', $maxSeconds);
         $trackResult = Database::select(
-            "SEC_TO_TIME(SUM($durationSql)) as total_time",
+            "SUM($durationSql) as total_time",
             $trackLoginTable,
             [
                 'where' => $whereConditions,
@@ -8408,7 +8955,8 @@ class SessionManager
         );
 
         if (false != $trackResult) {
-            return $trackResult['total_time'] ? $trackResult['total_time'] : '00:00:00';
+            // The seconds are formatted here: SEC_TO_TIME() is MySQL-only.
+            return api_time_to_hms((int) round((float) $trackResult['total_time']));
         }
 
         return '00:00:00';
@@ -8449,7 +8997,7 @@ class SessionManager
         }
 
         $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
-            ->select('COUNT(u.id) AS count', 'u.id', 'scu.status AS status_in_session', 'u.status AS user_status')
+            ->select('COUNT(u.id) AS count', 'u.id', 'MIN(scu.status) AS status_in_session', 'u.status AS user_status')
             ->from('session_rel_course_rel_user', 'scu')
             ->innerJoin('scu', 'user', 'u', 'scu.user_id = u.id')
             ->where('scu.session_id = :sessionId')
@@ -8607,7 +9155,7 @@ class SessionManager
 
         foreach ($extraFieldsToInclude as $sessionExtraField) {
             $variablePlaceHolders[] = "?";
-            $variables[] = Database::escape_string($sessionExtraField);
+            $variables[] = $sessionExtraField;
         }
 
         $sessionExtraField = new ExtraFieldModel('session');
@@ -9807,6 +10355,66 @@ class SessionManager
     }
 
     /**
+     * Removes courses from a session in bulk (course list of session/session_course_list.php): the course
+     * subscriptions, the users subscribed through them and the course counter of the session. Nothing else is
+     * cleaned up (see unsubscribe_course_from_session() for the complete removal of one course).
+     *
+     * @param int[] $courseIds
+     */
+    public static function removeCoursesFromSession(int $sessionId, array $courseIds): void
+    {
+        $em = Container::getEntityManager();
+        $courseIds = array_map('intval', $courseIds);
+
+        $affectedRows = (int) $em->createQueryBuilder()
+            ->delete(SessionRelCourse::class, 'src')
+            ->where('src.session = :sessionId')
+            ->andWhere('src.course IN (:courseIds)')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseIds', $courseIds)
+            ->getQuery()
+            ->execute()
+        ;
+
+        $em->createQueryBuilder()
+            ->delete(SessionRelCourseRelUser::class, 'srcu')
+            ->where('srcu.session = :sessionId')
+            ->andWhere('srcu.course IN (:courseIds)')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseIds', $courseIds)
+            ->getQuery()
+            ->execute()
+        ;
+
+        // Never below zero: DQL has no GREATEST().
+        $em->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->set('s.nbrCourses', 'CASE WHEN s.nbrCourses > :affectedRows THEN s.nbrCourses - :affectedRows ELSE 0 END')
+            ->where('s.id = :sessionId')
+            ->setParameter('affectedRows', $affectedRows)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Sets the position of a session in the custom session list (drag and drop order of session.ajax.php).
+     */
+    public static function setPosition(int $sessionId, int $position): void
+    {
+        Database::getManager()->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->set('s.position', ':position')
+            ->where('s.id = :sessionId')
+            ->setParameter('position', $position)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
      * Return an array of course_id used in session $sessionId.
      *
      * @param $sessionId
@@ -10768,6 +11376,440 @@ class SessionManager
     }
 
     /**
+     * Base query of the candidate users of the "Subscribe users to this session" page, shared by its search and its
+     * lists. Never HR managers (user status DRH) nor user status 6 (anonymous). Ordered by last name, first name
+     * and username, preceded by the official code when requested. $accessUrlId -1 for no access URL scope,
+     * $creatorId 0 for no restriction to the users created by that user.
+     */
+    private static function buildSubscriptionPickerQuery(
+        int $accessUrlId,
+        int $creatorId,
+        bool $orderByOfficialCode
+    ): OrmQueryBuilder {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'u.id AS id',
+                'u.username AS username',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.officialCode AS official_code'
+            )
+            ->from(User::class, 'u')
+            ->where('u.status <> 6')
+            ->andWhere('u.status <> :drh')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('drh', DRH)
+            ->setParameter('softDeleted', User::SOFT_DELETED)
+        ;
+
+        if (-1 !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelUser::class.' aru'
+                .' WHERE IDENTITY(aru.user) = u.id AND IDENTITY(aru.url) = :accessUrlId)'
+            )->setParameter('accessUrlId', $accessUrlId);
+        }
+        if (0 !== $creatorId) {
+            $qb->andWhere('u.creatorId = :creatorId')->setParameter('creatorId', $creatorId);
+        }
+        if ($orderByOfficialCode) {
+            $qb->addOrderBy('u.officialCode', 'ASC');
+        }
+        $qb->addOrderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.firstname', 'ASC')
+            ->addOrderBy('u.username', 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+        ;
+
+        return $qb;
+    }
+
+    /**
+     * Users matching the first letters typed in the single/multiple registration of a session ("single": username,
+     * last name or first name, at most 11 rows so the page can tell there are more; "multiple": last name,
+     * without the users in $excludeUserIds; "any_session": users not subscribed to any session at all, in any
+     * role). The wildcards typed by the user (% and _) match themselves.
+     *
+     * @param array<int, int> $excludeUserIds
+     *
+     * @return array<int, array{id: int, username: string, lastname: ?string, firstname: ?string, official_code: ?string}>
+     */
+    public static function searchUsersToSubscribeToSessionCourse(
+        string $type,
+        string $needle,
+        array $excludeUserIds,
+        int $accessUrlId,
+        bool $orderByOfficialCode,
+        int $creatorId = 0
+    ): array {
+        if (!in_array($type, ['single', 'multiple', 'any_session'], true)) {
+            return [];
+        }
+
+        $qb = self::buildSubscriptionPickerQuery($accessUrlId, $creatorId, $orderByOfficialCode);
+        $like = addcslashes($needle, '\\%_').'%';
+
+        switch ($type) {
+            case 'single':
+                $qb->andWhere('(u.username LIKE :like OR u.lastname LIKE :like OR u.firstname LIKE :like)')
+                    ->setParameter('like', $like)
+                    ->setMaxResults(11);
+                break;
+            case 'multiple':
+                $qb->andWhere('u.lastname LIKE :like')->setParameter('like', $like);
+                break;
+            case 'any_session':
+                $qb->andWhere(
+                    'NOT EXISTS (SELECT 1 FROM '.SessionRelUser::class.' sru WHERE IDENTITY(sru.user) = u.id)'
+                );
+                break;
+        }
+
+        if ('multiple' === $type && !empty($excludeUserIds)) {
+            $qb->andWhere($qb->expr()->notIn('u.id', ':excluded'))
+                ->setParameter('excluded', array_map('intval', $excludeUserIds), ArrayParameterType::INTEGER);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * Ids of the students of a session that are subscribed to a course of it.
+     *
+     * @return array<int, int>
+     */
+    public static function getSessionStudentIdsInCourse(int $sessionId, int $courseId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(sru.user) AS user_id')
+            ->from(SessionRelUser::class, 'sru')
+            ->innerJoin(
+                SessionRelCourseRelUser::class,
+                'scu',
+                'WITH',
+                'scu.session = sru.session AND scu.user = sru.user'
+            )
+            ->where('IDENTITY(sru.session) = :sessionId')
+            ->andWhere('IDENTITY(scu.course) = :courseId')
+            ->andWhere('sru.relationType = :relationType')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('relationType', Session::STUDENT)
+            ->orderBy('sru.user')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): int => (int) $row['user_id'], $rows);
+    }
+
+    /**
+     * Ids of the users registered as students in a course of a session (session_rel_course_rel_user).
+     *
+     * @return array<int, int>
+     */
+    public static function getCourseStudentIdsOfSession(int $sessionId, int $courseId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(scu.user) AS user_id')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->where('IDENTITY(scu.session) = :sessionId')
+            ->andWhere('IDENTITY(scu.course) = :courseId')
+            ->andWhere('scu.status = :status')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('status', Session::STUDENT)
+            ->orderBy('scu.user')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): int => (int) $row['user_id'], $rows);
+    }
+
+    /**
+     * Removes the registration of users in a course of a session, and only that (the session subscription stays).
+     *
+     * @param array<int, int> $userIds
+     */
+    public static function deleteUsersFromSessionCourse(int $sessionId, int $courseId, array $userIds): void
+    {
+        $userIds = array_values(array_filter(array_map('intval', $userIds)));
+        if (empty($userIds)) {
+            return;
+        }
+
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(SessionRelCourseRelUser::class, 'scu')
+            ->where('IDENTITY(scu.session) = :sessionId')
+            ->andWhere('IDENTITY(scu.course) = :courseId')
+            ->andWhere('IDENTITY(scu.user) IN (:userIds)')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
+     * Students of a session that are subscribed to a course of it, for the right-hand list of the registration
+     * page.
+     *
+     * @return array<int, array{id: int, username: string, lastname: ?string, firstname: ?string, official_code: ?string, session_id: int}>
+     */
+    public static function getSessionCourseStudentsForPicker(
+        int $sessionId,
+        int $courseId,
+        int $accessUrlId,
+        bool $orderByOfficialCode,
+        int $creatorId = 0
+    ): array {
+        $qb = self::buildSubscriptionPickerQuery($accessUrlId, $creatorId, $orderByOfficialCode);
+        $qb->addSelect('IDENTITY(sru.session) AS session_id')
+            ->innerJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->andWhere(
+                'EXISTS (SELECT 1 FROM '.SessionRelCourseRelUser::class.' scu WHERE scu.session = sru.session'
+                .' AND scu.user = u AND IDENTITY(scu.course) = :courseId)'
+            )
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('student', Session::STUDENT);
+
+        return array_map(
+            static function (array $row): array {
+                $row['session_id'] = (int) $row['session_id'];
+
+                return $row;
+            },
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * All the users (HR managers excluded) with, when they are subscribed as students to the session, its id in
+     * "session_id" (null otherwise), optionally restricted to a list of user ids (extra field filter: an empty list
+     * matches nobody).
+     *
+     * @param array<int, int>|null $onlyUserIds
+     *
+     * @return array<int, array{id: int, username: string, lastname: ?string, firstname: ?string, official_code: ?string, session_id: ?int}>
+     */
+    public static function getUsersWithSessionSubscription(
+        int $sessionId,
+        int $accessUrlId,
+        bool $orderByOfficialCode,
+        ?array $onlyUserIds,
+        int $creatorId = 0
+    ): array {
+        if (null !== $onlyUserIds && empty($onlyUserIds)) {
+            return [];
+        }
+
+        $qb = self::buildSubscriptionPickerQuery($accessUrlId, $creatorId, $orderByOfficialCode);
+        $qb->addSelect('IDENTITY(sru.session) AS session_id')
+            ->leftJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT);
+        if (null !== $onlyUserIds) {
+            $qb->andWhere($qb->expr()->in('u.id', ':onlyUserIds'))
+                ->setParameter('onlyUserIds', array_map('intval', $onlyUserIds), ArrayParameterType::INTEGER);
+        }
+
+        return array_map(
+            static function (array $row): array {
+                $row['session_id'] = null === $row['session_id'] ? null : (int) $row['session_id'];
+
+                return $row;
+            },
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * The sessions of the export of sessions, one row per general coach: id, title, coach username, access dates
+     * ("Y-m-d H:i:s" or empty), visibility and session category id. A session without a general coach is not
+     * exported. $sessionId 0 for all of them. $accessUrlId -1 for no access URL scope.
+     *
+     * @return array<int, array{id: int, title: string, username: string, access_start_date: string, access_end_date: string, visibility: int, session_category_id: ?int}>
+     */
+    public static function getSessionsForExport(int $sessionId, int $accessUrlId): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                's.id AS id',
+                's.title AS title',
+                'u.username AS username',
+                's.accessStartDate AS access_start_date',
+                's.accessEndDate AS access_end_date',
+                's.visibility AS visibility',
+                'IDENTITY(s.category) AS session_category_id'
+            )
+            ->from(Session::class, 's')
+            ->innerJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.session = s AND sru.relationType = :generalCoach'
+            )
+            ->innerJoin('sru.user', 'u')
+            ->setParameter('generalCoach', Session::GENERAL_COACH)
+            ->orderBy('s.id', 'ASC')
+            ->addOrderBy('u.id', 'ASC');
+
+        if (0 !== $sessionId) {
+            $qb->andWhere('s.id = :sessionId')->setParameter('sessionId', $sessionId);
+        }
+        if (-1 !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' aus'
+                .' WHERE IDENTITY(aus.session) = s.id AND IDENTITY(aus.url) = :accessUrlId)'
+            )->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        return array_map(
+            static function (array $row): array {
+                foreach (['access_start_date', 'access_end_date'] as $key) {
+                    $row[$key] = $row[$key] instanceof DateTimeInterface ? $row[$key]->format('Y-m-d H:i:s') : '';
+                }
+                $row['session_category_id'] = null === $row['session_category_id']
+                    ? null
+                    : (int) $row['session_category_id'];
+
+                return $row;
+            },
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * Usernames of the students of a session (export of sessions).
+     *
+     * @return array<int, string>
+     */
+    public static function getSessionStudentUsernames(int $sessionId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.username AS username')
+            ->from(SessionRelUser::class, 'sru')
+            ->innerJoin('sru.user', 'u')
+            ->where('IDENTITY(sru.session) = :sessionId')
+            ->andWhere('sru.relationType = :student')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT)
+            ->orderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_values(array_unique(array_column($rows, 'username')));
+    }
+
+    /**
+     * Courses of a session that have registered users, one row per course (code and course id), for the export of
+     * sessions.
+     *
+     * @return array<int, array{code: string, c_id: int}>
+     */
+    public static function getSessionCoursesForExport(int $sessionId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT c.id AS c_id', 'c.code AS code')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->innerJoin('scu.course', 'c')
+            ->where('IDENTITY(scu.session) = :sessionId')
+            ->setParameter('sessionId', $sessionId)
+            ->orderBy('c.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => ['code' => (string) $row['code'], 'c_id' => (int) $row['c_id']],
+            $rows
+        );
+    }
+
+    /**
+     * Usernames of the coaches of a course in a session.
+     *
+     * @return array<int, string>
+     */
+    public static function getSessionCourseCoachUsernames(int $sessionId, int $courseId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.username AS username')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->innerJoin('scu.user', 'u')
+            ->where('IDENTITY(scu.session) = :sessionId')
+            ->andWhere('IDENTITY(scu.course) = :courseId')
+            ->andWhere('scu.status = :coach')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('coach', Session::COURSE_COACH)
+            ->orderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'username');
+    }
+
+    /**
+     * Usernames of the users registered in a course of a session that are subscribed to the session as students.
+     *
+     * @return array<int, string>
+     */
+    public static function getSessionCourseStudentUsernames(int $sessionId, int $courseId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.username AS username')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->innerJoin('scu.user', 'u')
+            ->innerJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = scu.user AND sru.session = scu.session AND sru.relationType = :student'
+            )
+            ->where('IDENTITY(scu.session) = :sessionId')
+            ->andWhere('IDENTITY(scu.course) = :courseId')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('student', Session::STUDENT)
+            ->orderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_values(array_unique(array_column($rows, 'username')));
+    }
+
+    /**
+     * Id and title of the sessions of the access URL (all of them for -1), by title.
+     *
+     * @return array<int, array{id: int, title: string}>
+     */
+    public static function getSessionTitlesForSelect(int $accessUrlId): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS title')
+            ->from(Session::class, 's')
+            ->orderBy('s.title', 'ASC')
+            ->addOrderBy('s.id', 'ASC');
+        if (-1 !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' aus'
+                .' WHERE IDENTITY(aus.session) = s.id AND IDENTITY(aus.url) = :accessUrlId)'
+            )->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
      * @return array<int, int>
      */
     public static function getSessionStudentUserIds(int $sessionId): array
@@ -10887,5 +11929,167 @@ class SessionManager
         }
 
         return $dateTime->format($format);
+    }
+
+    /**
+     * A page of the session categories of the current access URL with the number of sessions of the URL in each
+     * (admin/session categories list). Up to $limit + 1 rows are returned so that the caller can tell whether a
+     * next page exists.
+     *
+     * @param string $sort  title, nbr_session, date_start or date_end (anything else sorts by title)
+     * @param string $order ASC or DESC
+     *
+     * @return array{total: int, rows: array<int, array{id: int, title: string, date_start: string|null, date_end: string|null, nbr_session: int}>}
+     */
+    public static function getSessionCategoryPage(?string $keyword, string $sort, string $order, int $limit, int $from): array
+    {
+        $em = Container::getEntityManager();
+        $urlId = (int) api_get_current_access_url_id();
+
+        $qb = self::sessionCategoryRowsQueryBuilder(false)
+            ->where('IDENTITY(sc.url) = :urlId')
+            ->setParameter('urlId', $urlId);
+        $keyword = trim((string) $keyword);
+        if ('' !== $keyword) {
+            $qb->andWhere('sc.title LIKE :keyword')
+                ->setParameter('keyword', '%'.addcslashes($keyword, '%_\\').'%');
+        }
+        $categories = array_map([self::class, 'toLegacySessionCategoryRow'], $qb->getQuery()->getArrayResult());
+
+        $counts = [];
+        if ([] !== $categories) {
+            $countRows = $em->createQueryBuilder()
+                ->select('IDENTITY(s.category) AS category_id', 'COUNT(DISTINCT s.id) AS nb')
+                ->from(Session::class, 's')
+                ->innerJoin(AccessUrlRelSession::class, 'us', 'WITH', 'us.session = s')
+                ->where('IDENTITY(us.url) = :urlId')
+                ->andWhere('IDENTITY(s.category) IN (:ids)')
+                ->groupBy('s.category')
+                ->setParameter('urlId', $urlId)
+                ->setParameter('ids', array_column($categories, 'id'))
+                ->getQuery()
+                ->getArrayResult();
+            foreach ($countRows as $countRow) {
+                $counts[(int) $countRow['category_id']] = (int) $countRow['nb'];
+            }
+        }
+        foreach ($categories as &$category) {
+            $category['id'] = (int) $category['id'];
+            $category['nbr_session'] = $counts[$category['id']] ?? 0;
+        }
+        unset($category);
+
+        $key = in_array($sort, ['nbr_session', 'date_start', 'date_end'], true) ? $sort : 'title';
+        $sign = 'DESC' === strtoupper($order) ? -1 : 1;
+        usort(
+            $categories,
+            static fn (array $a, array $b): int => $sign * ($a[$key] <=> $b[$key]) ?: $a['id'] <=> $b['id']
+        );
+
+        return [
+            'total' => count($categories),
+            'rows' => array_slice($categories, max(0, $from), $limit + 1),
+        ];
+    }
+
+    /**
+     * A page of the courses of a session with their room and branch (session course list). Up to $limit + 1 rows
+     * are returned so that the caller can tell whether a next page exists.
+     *
+     * @param string $sort title or nbr_users (anything else sorts by title)
+     *
+     * @return array<int, array{id: int, code: string, title: string|null, nbr_users: int, room_title: string|null, branch_title: string|null}>
+     */
+    public static function getSessionCoursesPage(int $sessionId, string $sort, int $limit, int $from): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'c.id AS id',
+                'c.code AS code',
+                'c.title AS title',
+                'src.nbrUsers AS nbr_users',
+                'r.title AS room_title',
+                'b.title AS branch_title'
+            )
+            ->from(SessionRelCourse::class, 'src')
+            ->innerJoin('src.course', 'c')
+            ->leftJoin('src.room', 'r')
+            ->leftJoin('r.branch', 'b')
+            ->where('IDENTITY(src.session) = :sessionId')
+            ->orderBy('nbr_users' === $sort ? 'src.nbrUsers' : 'c.title')
+            ->addOrderBy('c.id')
+            ->setParameter('sessionId', $sessionId)
+            ->setFirstResult(max(0, $from))
+            ->setMaxResults($limit + 1)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * The id and title of the sessions of a category, by title.
+     *
+     * @return array<int, array{id: int, title: string}>
+     */
+    public static function getSessionsOfCategory(int $categoryId): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS title')
+            ->from(Session::class, 's')
+            ->where('IDENTITY(s.category) = :categoryId')
+            ->orderBy('s.title')
+            ->addOrderBy('s.id')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * The id and title of the sessions that are not in the category (all of them without a category id), limited
+     * to the current access URL when several are used.
+     *
+     * @return array<int, array{id: int, title: string}>
+     */
+    public static function getSessionsOutsideCategory(?int $categoryId, ?int $accessUrlId = null): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS title')
+            ->from(Session::class, 's')
+            ->orderBy('s.title')
+            ->addOrderBy('s.id');
+        if (null !== $categoryId) {
+            $qb->andWhere('(s.category IS NULL OR IDENTITY(s.category) <> :categoryId)')
+                ->setParameter('categoryId', $categoryId);
+        }
+        if (null !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' rel WHERE rel.session = s AND IDENTITY(rel.url) = :urlId)'
+            )->setParameter('urlId', $accessUrlId);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * Put the sessions in a category, or out of any category when $categoryId is null.
+     *
+     * @param int[] $sessionIds
+     */
+    public static function setSessionsCategory(array $sessionIds, ?int $categoryId): void
+    {
+        $sessionIds = array_values(array_unique(array_map('intval', $sessionIds)));
+        if ([] === $sessionIds) {
+            return;
+        }
+
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->update(Session::class, 's')
+            ->where('s.id IN (:ids)')
+            ->setParameter('ids', $sessionIds);
+        if (null === $categoryId) {
+            $qb->set('s.category', 'NULL');
+        } else {
+            $qb->set('s.category', ':categoryId')->setParameter('categoryId', $categoryId);
+        }
+        $qb->getQuery()->execute();
     }
 }

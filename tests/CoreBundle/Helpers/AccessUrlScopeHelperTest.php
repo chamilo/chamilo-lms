@@ -146,6 +146,27 @@ class AccessUrlScopeHelperTest extends KernelTestCase
         $this->assertFalse($scope->isUrlManaged($tree['grandchildAdmin'], $tree['child']->getId()));
     }
 
+    public function testFilterManagedSessionIdsKeepsOnlySessionsOfManagedUrls(): void
+    {
+        self::bootKernel();
+        $tree = $this->buildTree();
+        $inChild = $this->createSession('scope session child');
+        $onlyRoot = $this->createSession('scope session root');
+        $connection = static::getContainer()->get('doctrine')->getConnection();
+        $connection->executeStatement(
+            'INSERT INTO access_url_rel_session (access_url_id, session_id) VALUES (?, ?)',
+            [$tree['child']->getId(), $inChild->getId()]
+        );
+        $ids = [(int) $inChild->getId(), (int) $onlyRoot->getId()];
+
+        /** @var AccessUrlScopeHelper $scope */
+        $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
+
+        $this->assertSame([(int) $inChild->getId()], $scope->filterManagedSessionIds($tree['childAdmin'], $ids));
+        $this->assertSame([], $scope->filterManagedSessionIds($tree['grandchildAdmin'], $ids));
+        $this->assertSame($ids, $scope->filterManagedSessionIds($tree['rootAdmin'], $ids));
+    }
+
     public function testIsUserAndIsCourseManagedFollowUrlScope(): void
     {
         self::bootKernel();

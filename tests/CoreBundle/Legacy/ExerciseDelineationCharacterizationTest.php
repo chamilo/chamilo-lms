@@ -132,6 +132,8 @@ final class ExerciseDelineationCharacterizationTest extends KernelTestCase
             'overlap_color' => $result['extra']['overlap_color'],
             'missing_color' => $result['extra']['missing_color'],
             'excess_color' => $result['extra']['excess_color'],
+            'thresholds' => [$result['extra']['threadhold1'], $result['extra']['threadhold2'], $result['extra']['threadhold3']],
+            'score' => $result['score'],
         ];
     }
 
@@ -140,8 +142,8 @@ final class ExerciseDelineationCharacterizationTest extends KernelTestCase
         [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/90;20/80;90/20;80']]);
 
         $this->assertSame(
-            ['overlap' => 100, 'missing' => 0, 'excess' => 0, 'overlap_color' => true, 'missing_color' => true, 'excess_color' => true],
-            $this->figures($e, $q, $exe),
+            ['overlap' => 100, 'missing' => 0, 'excess' => 0],
+            array_intersect_key($this->figures($e, $q, $exe), ['overlap' => 1, 'missing' => 1, 'excess' => 1]),
             'the same polygon as the answer overlaps it entirely'
         );
     }
@@ -170,8 +172,8 @@ final class ExerciseDelineationCharacterizationTest extends KernelTestCase
         [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '200;200/300;210/290;300/210;290']]);
 
         $this->assertSame(
-            ['overlap' => 0, 'missing' => 100, 'excess' => 100, 'overlap_color' => true, 'missing_color' => 0, 'excess_color' => 0],
-            $this->figures($e, $q, $exe)
+            ['overlap' => 0, 'missing' => 100, 'excess' => 100],
+            array_intersect_key($this->figures($e, $q, $exe), ['overlap' => 1, 'missing' => 1, 'excess' => 1])
         );
     }
 
@@ -205,6 +207,199 @@ final class ExerciseDelineationCharacterizationTest extends KernelTestCase
         ]);
 
         $this->assertSame(100, $this->figures($e, $q, $exe)['overlap']);
+    }
+
+    private function setThresholds(int $q, ?string $destination): void
+    {
+        $this->conn->update('c_quiz_rel_question', ['destination' => $destination], ['question_id' => $q]);
+        self::getContainer()->get('doctrine')->getManager()->clear(); // the ORM must read the new JSON
+    }
+
+    private function thresholdsJson(int $overlap, int $excess, int $missing): string
+    {
+        return json_encode(['thresholds' => ['1' => ['minOverlap' => $overlap, 'maxExcess' => $excess, 'maxMissing' => $missing]]]);
+    }
+
+    // A polygon covering the whole image: it contains the answer and goes far beyond it.
+    private const BIG = '0;0/100;0/100;100/0;100';
+
+    public function testWithoutThresholdsThereIsNoVerdictAndNoColour(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/50;20/40;50/20;40']]);
+
+        $figures = $this->figures($e, $q, $exe);
+
+        $this->assertSame([null, null, null], $figures['thresholds'], 'unset thresholds are null, not 0');
+        $this->assertEmpty($figures['overlap_color']);
+        $this->assertEmpty($figures['missing_color']);
+        $this->assertEmpty($figures['excess_color']);
+        $this->assertSame(19, $figures['overlap'], 'the figures are still computed');
+    }
+
+    public function testAScenarioWithoutThresholdsIsNotThresholds(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/90;20/80;90/20;80']]);
+        $this->setThresholds($q, '{"success":{"type":"","url":""},"failure":{"type":"repeat","url":""}}');
+
+        $this->assertSame([null, null, null], $this->figures($e, $q, $exe)['thresholds']);
+    }
+
+    public function testAnIncompleteThresholdSetIsNotSet(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/90;20/80;90/20;80']]);
+        $this->setThresholds($q, '{"thresholds":{"1":{"minOverlap":60,"maxExcess":20}}}');
+
+        $this->assertSame([null, null, null], $this->figures($e, $q, $exe)['thresholds']);
+    }
+
+    public function testAPassingAttemptIsGreenOnTheThreeMeasures(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/90;20/80;90/20;80']]);
+        $this->setThresholds($q, $this->thresholdsJson(60, 20, 30));
+
+        $figures = $this->figures($e, $q, $exe);
+
+        $this->assertSame([60, 20, 30], $figures['thresholds']);
+        $this->assertTrue($figures['overlap_color']);
+        $this->assertTrue($figures['excess_color']);
+        $this->assertTrue($figures['missing_color']);
+    }
+
+    public function testTheOverlapMinimumIsInclusive(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/50;20/40;50/20;40']]); // overlap 19, missing 81, excess 0
+        $this->setThresholds($q, $this->thresholdsJson(19, 100, 100));
+        $this->assertTrue($this->figures($e, $q, $exe)['overlap_color'], '19 >= 19');
+
+        $this->setThresholds($q, $this->thresholdsJson(20, 100, 100));
+        $figures = $this->figures($e, $q, $exe);
+        $this->assertEmpty($figures['overlap_color'], '19 < 20 fails the overlap only');
+        $this->assertTrue($figures['excess_color']);
+        $this->assertTrue($figures['missing_color']);
+    }
+
+    public function testTheMissingMaximumIsInclusive(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/50;20/40;50/20;40']]);
+        $this->setThresholds($q, $this->thresholdsJson(0, 100, 81));
+        $this->assertTrue($this->figures($e, $q, $exe)['missing_color'], '81 <= 81');
+
+        $this->setThresholds($q, $this->thresholdsJson(0, 100, 80));
+        $figures = $this->figures($e, $q, $exe);
+        $this->assertEmpty($figures['missing_color'], '81 > 80 fails the missing area only');
+        $this->assertTrue($figures['overlap_color']);
+        $this->assertTrue($figures['excess_color']);
+    }
+
+    public function testTheExcessMaximumIsInclusive(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => self::BIG]]);
+        $excess = $this->figures($e, $q, $exe)['excess'];
+        $this->assertGreaterThan(0, $excess, 'the whole image goes beyond the answer');
+
+        $this->setThresholds($q, $this->thresholdsJson(0, $excess, 100));
+        $this->assertTrue($this->figures($e, $q, $exe)['excess_color'], 'excess <= maximum');
+
+        $this->setThresholds($q, $this->thresholdsJson(0, $excess - 1, 100));
+        $figures = $this->figures($e, $q, $exe);
+        $this->assertEmpty($figures['excess_color'], 'excess > maximum fails the excess only');
+        $this->assertTrue($figures['overlap_color']);
+        $this->assertTrue($figures['missing_color']);
+    }
+
+    public function testZeroIsAValidThreshold(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '10;10/90;20/80;90/20;80']]);
+        $this->setThresholds($q, $this->thresholdsJson(0, 0, 0));
+
+        $figures = $this->figures($e, $q, $exe);
+
+        $this->assertSame([0, 0, 0], $figures['thresholds'], 'a typed 0 is stored and read, not treated as not set');
+        $this->assertTrue($figures['excess_color'], 'a perfect delineation has no excess nor missing area');
+    }
+
+    public function testTheNumericScoreDoesNotDependOnTheVerdict(): void
+    {
+        [$e, $q, $exe] = $this->fixture([['hotspot_coordinate' => '200;200/300;210/290;300/210;290']]);
+        $unset = $this->figures($e, $q, $exe)['score'];
+
+        $this->setThresholds($q, $this->thresholdsJson(100, 0, 0));
+        $failing = $this->figures($e, $q, $exe)['score'];
+
+        $this->setThresholds($q, $this->thresholdsJson(0, 100, 100));
+        $passing = $this->figures($e, $q, $exe)['score'];
+
+        $this->assertSame($unset, $failing);
+        $this->assertSame($unset, $passing);
+    }
+
+    /**
+     * Runs the learner's own attempt (polygon kept in the session, nothing read back from the database) and returns
+     * what is echoed: the feedback table and the verdict.
+     */
+    private function liveFeedback(Exercise $exercise, int $q, int $exe, string $polygon): string
+    {
+        $_SESSION['exerciseResultCoordinates'][$q] = $polygon;
+        set_error_handler(static fn (): bool => true);
+        ob_start();
+
+        try {
+            $exercise->manage_answer($exe, $q, [1 => 1], 'exercise_result', [$q => $polygon], false, false, true, 0, [], true, false, true);
+        } finally {
+            $output = (string) ob_get_clean();
+            restore_error_handler();
+        }
+
+        return $output;
+    }
+
+    public function testTheLiveFeedbackSaysAcceptableOnlyWhenTheThreeThresholdsAreMet(): void
+    {
+        [$e, $q, $exe] = $this->fixture([]);
+        $partial = '10;10/50;20/40;50/20;40'; // overlap 19, missing 81, excess 0
+
+        $this->setThresholds($q, $this->thresholdsJson(19, 0, 81));
+        $out = $this->liveFeedback($e, $q, $exe, $partial);
+        $this->assertStringContainsString(get_lang('Acceptable'), $out);
+        $this->assertSame(3, substr_count($out, 'text-success'), 'each measure that meets its threshold is green');
+        $this->assertSame(0, substr_count($out, 'text-error'));
+
+        // Each measure is judged on its own: failing only one turns only that one red.
+        foreach ([[20, 0, 81], [19, 0, 80]] as [$o, $x, $m]) {
+            $this->setThresholds($q, $this->thresholdsJson($o, $x, $m));
+            $out = $this->liveFeedback($e, $q, $exe, $partial);
+            $this->assertSame(2, substr_count($out, 'text-success'));
+            $this->assertSame(1, substr_count($out, 'text-error'));
+        }
+        $this->setThresholds($q, $this->thresholdsJson(0, 99, 100));
+        $out = $this->liveFeedback($e, $q, $exe, self::BIG);
+        $this->assertSame(1, substr_count($out, 'text-error'), 'only the excess is red');
+        $this->setThresholds($q, $this->thresholdsJson(19, 0, 81));
+
+        foreach ([[20, 0, 81], [19, 0, 80]] as [$o, $x, $m]) {
+            $this->setThresholds($q, $this->thresholdsJson($o, $x, $m));
+            $out = $this->liveFeedback($e, $q, $exe, $partial);
+            $this->assertStringContainsString(get_lang('Unacceptable'), $out, "overlap >= $o, missing <= $m must fail");
+        }
+
+        $this->setThresholds($q, $this->thresholdsJson(0, 0, 100));
+        $this->assertStringContainsString(get_lang('Acceptable'), $this->liveFeedback($e, $q, $exe, $partial));
+        $this->setThresholds($q, $this->thresholdsJson(0, 99, 100));
+        $out = $this->liveFeedback($e, $q, $exe, self::BIG);
+        $this->assertStringContainsString(get_lang('Unacceptable'), $out, 'an excess above the maximum fails');
+    }
+
+    public function testTheLiveFeedbackShowsNoVerdictWithoutThresholds(): void
+    {
+        [$e, $q, $exe] = $this->fixture([]);
+
+        $out = $this->liveFeedback($e, $q, $exe, '10;10/50;20/40;50/20;40');
+
+        $this->assertStringNotContainsString(get_lang('Acceptable'), $out);
+        $this->assertStringNotContainsString(get_lang('Unacceptable'), $out);
+        $this->assertStringNotContainsString('text-success', $out);
+        $this->assertStringNotContainsString('text-error', $out);
+        $this->assertStringContainsString('19', $out, 'the figures are still shown');
     }
 
     private function otherAttempt(): int

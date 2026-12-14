@@ -3926,15 +3926,17 @@ function api_get_platform_default_isocode(): ?string
         return null;
     }
 
-    $langTable = Database::get_main_table(TABLE_MAIN_LANGUAGE);
-    $safe = Database::escape_string($englishName);
-    $sql  = "SELECT isocode FROM $langTable WHERE english_name = '$safe' LIMIT 1";
-    $res  = Database::query($sql);
-    if ($row = Database::fetch_assoc($res)) {
-        return $row['isocode'];
-    }
+    $rows = Container::getEntityManager()->createQueryBuilder()
+        ->select('l.isocode AS isocode')
+        ->from(Language::class, 'l')
+        ->where('l.englishName = :englishName')
+        ->setMaxResults(1)
+        ->setParameter('englishName', $englishName)
+        ->getQuery()
+        ->getArrayResult()
+    ;
 
-    return null;
+    return $rows[0]['isocode'] ?? null;
 }
 
 /**

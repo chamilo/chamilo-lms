@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -78,6 +79,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     /**
@@ -143,11 +145,12 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
 
         $course = $this->resolveCourseForRequest($request);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $includeBaseCourse = $this->forumSessionSharing->includesBaseCourse($session);
         $group = $this->getGroup($this->entityManager, $this->cidReqHelper, $this->security);
         $canManage = $this->isAllowedToEditHelper->check(coach: true);
         $user = $this->getCurrentUser();
         $canSubscribe = !$this->areForumPostNotificationsHidden($course);
-        $userPostCount = $this->countUserPostsInThread($this->entityManager, $thread, $user);
+        $userPostCount = $this->countUserPostsInThread($this->entityManager, $thread, $user, $course, $session, $includeBaseCourse);
         $questionAnswerLearner = $forum->isQuestionAnswer() && !$canManage
             && !$this->isTeacher($this->security) && !$this->security->isGranted('ROLE_CURRENT_COURSE_GROUP_TEACHER');
         $unlockAt = $questionAnswerLearner ? ForumQuestionAnswer::unlockAt($this->entityManager, $thread, $user) : null;
@@ -159,9 +162,12 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         // The thread comes from the URL and the rights below are computed for the course in the
         // request, so the thread has to belong to that course — otherwise managing one course
         // would read the threads of every other one.
-        if (!$this->isThreadInCurrentContext($thread, $course, $session)) {
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $includeBaseCourse)) {
             throw new NotFoundHttpException('Forum thread not found.');
         }
+
+        // A thread of the base course shown in a session is only managed from the base course.
+        $canManageThread = $canManage && $this->isThreadInCurrentContext($thread, $course, $session);
 
         if (!$canManage) {
             $this->assertResourceIsVisible($thread->getResourceNode());
@@ -188,6 +194,9 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             $thread,
             $forum,
             $canManage,
+            $course,
+            $session,
+            $includeBaseCourse,
             $latestFirst,
             'flat' !== $this->getViewType($request, $forum),
             $questionAnswerHidden ? 0 : $this->getMaxShownPosts($isLearningPathContext),
@@ -235,25 +244,27 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
                     $thread,
                     $course,
                     $session,
-                    $canManage,
+                    $canManageThread,
                     $canSubscribe && $this->isSubscribedToThread($course, $user, (int) $thread->getIid()),
                     $canSubscribe,
                     $lockedByGradebook,
                     $group,
                 ),
+                'threadReplies' => max(0, $this->countContextPosts($thread, $course, $session, $includeBaseCourse) - 1),
                 'repliesHiddenUntilParticipation' => $repliesHidden,
                 'questionAnswer' => $forum->isQuestionAnswer(),
                 'questionAnswerUnlockAt' => $unlockAt?->format(DateTimeInterface::ATOM),
                 'participationProgress' => $this->getParticipationProgress($userPostCount, $course),
             ],
             'canReply' => $this->canReply($forum, $thread),
-            'canManageThread' => $canManage,
+            'canManageThread' => $canManageThread,
             'posts' => array_map(
                 fn (CForumPost $post): array => $this->serializePost(
                     $post,
                     $forum,
                     $thread,
-                    $canManage,
+                    // From a session, a coach moderates the posts of the session, not those of the base course.
+                    $canManage && $this->isPostInCurrentContext($post, $course, $session),
                     $showPosterAvatar,
                     $lockedByGradebook,
                     $course,
@@ -272,10 +283,17 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         ];
     }
 
+    /**
+     * Only the posts seen in the current context (see ForumStateHelperTrait::addPostContextCondition()).
+     * A manager also sees the hidden and pending posts, but only those of their own context.
+     */
     private function createPostsQueryBuilder(
         CForumThread $thread,
         CForum $forum,
         bool $canManage,
+        Course $course,
+        ?Session $session,
+        bool $includeBaseCourse,
     ): QueryBuilder {
         $queryBuilder = $this->entityManager->createQueryBuilder()
             ->from(CForumPost::class, 'p')
@@ -285,14 +303,18 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             ->setParameter('forumId', $forum->getIid(), Types::INTEGER)
         ;
 
-        if (!$canManage) {
-            $queryBuilder
-                ->andWhere('p.visible = :visible')
-                ->andWhere('p.status = :validatedStatus OR p.status IS NULL')
-                ->setParameter('visible', true, Types::BOOLEAN)
-                ->setParameter('validatedStatus', CForumPost::STATUS_VALIDATED, Types::INTEGER)
-            ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $includeBaseCourse);
+
+        $shownToEveryone = 'p.visible = :visible AND (p.status = :validatedStatus OR p.status IS NULL)';
+        if ($canManage) {
+            $shownToEveryone .= ' OR '.$this->getResourceContextExpression($queryBuilder, 'p', 'managedPostContext', $course, $session, false);
         }
+
+        $queryBuilder
+            ->andWhere($shownToEveryone)
+            ->setParameter('visible', true, Types::BOOLEAN)
+            ->setParameter('validatedStatus', CForumPost::STATUS_VALIDATED, Types::INTEGER)
+        ;
 
         return $queryBuilder;
     }
@@ -313,12 +335,15 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         CForumThread $thread,
         CForum $forum,
         bool $canManage,
+        Course $course,
+        ?Session $session,
+        bool $includeBaseCourse,
         bool $latestFirst,
         bool $asTree,
         int $maxShownPosts,
         ?User $questionAnswerLearner = null,
     ): array {
-        $queryBuilder = $this->createPostsQueryBuilder($thread, $forum, $canManage);
+        $queryBuilder = $this->createPostsQueryBuilder($thread, $forum, $canManage, $course, $session, $includeBaseCourse);
         if (null !== $questionAnswerLearner) {
             $openingId = ForumQuestionAnswer::openingPostId($this->entityManager, $thread);
             $queryBuilder->andWhere('(p.iid = :qa_opening OR p.user = :qa_learner)')
@@ -609,7 +634,10 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         int $firstPostId,
         ?int $displayParentId,
     ): array {
-        $canEdit = !$lockedByGradebook && $this->canEditPost($post, $forum, $thread, $canManage);
+        // A post is only changed from the context it was posted from.
+        $canEdit = !$lockedByGradebook
+            && $this->isPostInCurrentContext($post, $course, $session)
+            && $this->canEditPost($post, $forum, $thread, $canManage);
         $canModerate = $canManage && !$lockedByGradebook;
         $canDelete = $canEdit && (!$forum->isQuestionAnswer() || $canManage);
         $attachments = [];
@@ -878,6 +906,23 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             && (!$forum->isQuestionAnswer() || null === $forum->getForumCategory() || 0 === $forum->getForumCategory()->getLocked())
             && 0 === $forum->getLocked()
             && 0 === $thread->getLocked();
+    }
+
+    /**
+     * The posts of the thread seen in the current context, whatever their visibility, as
+     * CForumThread::$threadReplies counts them for the whole thread.
+     */
+    private function countContextPosts(CForumThread $thread, Course $course, ?Session $session, bool $includeBaseCourse): int
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('COUNT(p.iid)')
+            ->from(CForumPost::class, 'p')
+            ->andWhere('IDENTITY(p.thread) = :threadId')
+            ->setParameter('threadId', (int) $thread->getIid())
+        ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $includeBaseCourse);
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
     }
 
     private function canEditPost(CForumPost $post, CForum $forum, CForumThread $thread, bool $canManage): bool

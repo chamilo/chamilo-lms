@@ -18,16 +18,18 @@ final class CourseCsvImportValidator
 
     /**
      * @param array<int|string, array<string, mixed>> $records
+     * @param list<int>|null                          $lineNumbers Output CSV record numbers, including skipped empty records
      *
      * @return list<array{Code: string, Title: string, CourseCategory: string, CourseCategoryName: string, Teacher: string, Language: string}>
      */
-    public function normalizeRows(array $records): array
+    public function normalizeRows(array $records, ?array &$lineNumbers = null): array
     {
         if ([] === $records) {
             throw new InvalidArgumentException('The CSV file contains no courses.');
         }
 
         $normalized = [];
+        $lineNumbers = [];
         $headersChecked = false;
         $seenCodes = [];
         $line = 1;
@@ -63,7 +65,7 @@ final class CourseCsvImportValidator
                 continue;
             }
 
-            foreach (self::REQUIRED_COLUMNS as $column) {
+            foreach (['Code', 'Title'] as $column) {
                 if ('' === ($row[$column] ?? '')) {
                     throw new InvalidArgumentException("Line {$line}: {$column} is required.");
                 }
@@ -77,12 +79,13 @@ final class CourseCsvImportValidator
 
             $normalizedRow = [];
             foreach (self::REQUIRED_COLUMNS as $column) {
-                $normalizedRow[$column] = $row[$column];
+                $normalizedRow[$column] = $row[$column] ?? '';
             }
             foreach (self::OPTIONAL_COLUMNS as $column) {
                 $normalizedRow[$column] = $row[$column] ?? '';
             }
             $normalized[] = $normalizedRow;
+            $lineNumbers[] = $line;
         }
 
         if ([] === $normalized) {

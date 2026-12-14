@@ -24,7 +24,6 @@ filter:
         - 'bin/*'
         - 'config/*'
         - 'public/documentation/*'
-        - 'public/main/admin/ldap_synchro.php'
         - 'public/main/chat/emoji_strategy.php'
         - 'public/main/inc/lib/javascript/*'
         - 'public/main/inc/lib/kses-0.2.2/*'

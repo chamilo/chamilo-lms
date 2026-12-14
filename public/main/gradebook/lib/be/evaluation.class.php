@@ -4,6 +4,7 @@
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookResult;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use ChamiloSession as Session;
 
@@ -408,57 +409,6 @@ class Evaluation implements GradebookItem
     }
 
     /**
-     * Check if an evaluation name (with the same parent category) already exists.
-     *
-     * @param string $name to check (if not given, the name property of this object will be checked)
-     * @param        $parent parent category
-     *
-     * @return bool
-     * @throws Exception
-     */
-    public function does_name_exist($name, $parent)
-    {
-        if (!isset($name)) {
-            $name = $this->name;
-            $parent = $this->category;
-        }
-        // BROKEN today (left raw on purpose): gradebook_evaluation has no user_id column, the query fails with
-        // "Unknown column 'user_id'". Callers: none found in public/main or src.
-        $tbl_grade_evaluations = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = "SELECT count(id) AS number
-                FROM $tbl_grade_evaluations
-                WHERE title = '".Database::escape_string($name)."'";
-
-        if (api_is_allowed_to_edit()) {
-            $parent = Category::load($parent);
-            $courseId = $parent[0]->getCourseId();
-            if (isset($courseId) && !empty($courseId)) {
-                $table = Database :: get_main_table(TABLE_MAIN_COURSE_USER);
-                $sql .= ' AND user_id IN (
-					 SELECT user_id FROM '.$table.'
-					 WHERE
-						c_id = '.$courseId.' AND
-						status = '.COURSEMANAGER.'
-					)';
-            } else {
-                $sql .= ' AND user_id = '.api_get_user_id();
-            }
-        } else {
-            $sql .= ' AND user_id = '.api_get_user_id();
-        }
-
-        if (!isset($parent)) {
-            $sql .= ' AND category_id is null';
-        } else {
-            $sql .= ' AND category_id = '.intval($parent);
-        }
-        $result = Database::query($sql);
-        $number = Database::fetch_row($result);
-
-        return 0 != $number[0];
-    }
-
-    /**
      * Are there any results for this evaluation yet ?
      * The 'max' property should not be changed then.
      *
@@ -780,25 +730,30 @@ class Evaluation implements GradebookItem
      */
     public function get_not_subscribed_students($first_letter_user = '')
     {
-        // BROKEN today (left raw on purpose): the user table has no user_id column, the query fails with
-        // "Unknown column 'user_id'". Callers: gradebook_add_user.php and fe/evalform.class.php.
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
+        $em = Container::getEntityManager();
+        $subscribed = $em->createQueryBuilder()
+            ->select('IDENTITY(r.user)')
+            ->from(GradebookResult::class, 'r')
+            ->where('IDENTITY(r.evaluation) = :evaluationId')
+            ->getDQL()
+        ;
+        $rows = $em->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username')
+            ->from(User::class, 'u')
+            ->where('u.lastname LIKE :letter')
+            ->andWhere('u.status = :status')
+            ->andWhere('u.id NOT IN ('.$subscribed.')')
+            ->setParameter('letter', addcslashes($first_letter_user, '%_\\').'%')
+            ->setParameter('status', STUDENT)
+            ->setParameter('evaluationId', (int) $this->get_id())
+            ->orderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        $sql = "SELECT user_id,lastname,firstname,username
-                FROM $tbl_user
-                WHERE
-                    lastname LIKE '".Database::escape_string($first_letter_user)."%' AND
-                    status = ".STUDENT." AND user_id NOT IN (
-                        SELECT user_id FROM $table
-                        WHERE evaluation_id = ".$this->get_id()."
-                    )
-                ORDER BY lastname";
-
-        $result = Database::query($sql);
-        $users = Database::store_result($result);
-
-        return $users;
+        // Callers read the columns by position (id, lastname, firstname, username).
+        return array_map(static fn (array $row): array => array_merge(array_values($row), $row), $rows);
     }
 
     /**

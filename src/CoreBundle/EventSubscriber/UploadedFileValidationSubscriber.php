@@ -43,7 +43,16 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         // BBB uses a direct legacy script rather than a resolved Symfony route.
         // Only its top-level analytics file is eligible for the in-memory JSON exception.
         $bbbFile = $files['analytics_file'] ?? null;
-        if ($bbbFile instanceof UploadedFile && $this->isBbbAnalyticsImport($request)) {
+        $importFile = $files['import_file'] ?? null;
+        if ($importFile instanceof UploadedFile && $this->isUserXmlImport($request)) {
+            unset($files['import_file']);
+            $sanitized = $this->sanitizeRecursive($files);
+            $sanitized['import_file'] = $this->sanitizeUploadedFile($importFile, userXmlImport: true);
+        } elseif ($importFile instanceof UploadedFile && $this->isUserAnonymizeImport($request)) {
+            unset($files['import_file']);
+            $sanitized = $this->sanitizeRecursive($files);
+            $sanitized['import_file'] = $this->sanitizeUploadedFile($importFile, userTextImport: true);
+        } elseif ($bbbFile instanceof UploadedFile && $this->isBbbAnalyticsImport($request)) {
             unset($files['analytics_file']);
             $sanitized = $this->sanitizeRecursive($files, $supportBotImport);
             $sanitized['analytics_file'] = $this->sanitizeUploadedFile($bbbFile, false, true);
@@ -52,6 +61,27 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         }
 
         $request->files->replace($sanitized);
+    }
+
+    private function isUserXmlImport(Request $request): bool
+    {
+        if (!$request->isMethod('POST') || 'xml' !== ($request->request->all()['file_type'] ?? null)) {
+            return false;
+        }
+
+        // These controllers parse temporary XML data without publishing the uploaded file.
+        return match ($request->getPathInfo()) {
+            '/admin/user-import-data' => 'admin_user_import_start' === $request->attributes->get('_route'),
+            '/admin/user-update-import-data' => 'admin_user_update_import_start' === $request->attributes->get('_route'),
+            default => false,
+        };
+    }
+
+    private function isUserAnonymizeImport(Request $request): bool
+    {
+        return $request->isMethod('POST')
+            && '/admin/user-anonymize-import-data' === $request->getPathInfo()
+            && 'admin_user_anonymize_import_preview' === $request->attributes->get('_route');
     }
 
     private function isBbbAnalyticsImport(Request $request): bool
@@ -116,7 +146,7 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         return null;
     }
 
-    private function sanitizeUploadedFile(UploadedFile $file, bool $supportBotImport = false, bool $bbbAnalyticsImport = false): UploadedFile
+    private function sanitizeUploadedFile(UploadedFile $file, bool $supportBotImport = false, bool $bbbAnalyticsImport = false, bool $userXmlImport = false, bool $userTextImport = false): UploadedFile
     {
         // Keep invalid uploads untouched; controllers usually handle isValid()/getError().
         if (!$file->isValid()) {
@@ -126,6 +156,31 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         $originalName = (string) $file->getClientOriginalName();
 
         $decision = $this->policy->filter($originalName);
+
+        // XML user imports may bypass only a missing document whitelist entry.
+        // Keep explicit blacklist decisions and reject compound or unsafe filenames.
+        if ($userXmlImport) {
+            if (1 !== preg_match('/\A[\pL\pN][\pL\pN _-]{0,127}\.xml\z/uiD', $originalName)
+                || \in_array($decision['reason'] ?? '', ['Extension in blacklist', 'Extension replaced (blacklist)'], true)) {
+                throw new BadRequestHttpException('File upload rejected by extension policy.');
+            }
+
+            if (\in_array($decision['reason'] ?? '', ['Extension not in whitelist', 'Extension replaced (whitelist)'], true)) {
+                return $file;
+            }
+        }
+
+        // A username list is parsed as bounded UTF-8 text and is never published.
+        // Bypass only a missing whitelist entry for this exact route and field.
+        if ($userTextImport) {
+            if (1 !== preg_match('/\A[\pL\pN][\pL\pN _-]{0,127}\.txt\z/uiD', $originalName)
+                || \in_array($decision['reason'] ?? '', ['Extension in blacklist', 'Extension replaced (blacklist)'], true)) {
+                throw new BadRequestHttpException('File upload rejected by extension policy.');
+            }
+            if (\in_array($decision['reason'] ?? '', ['Extension not in whitelist', 'Extension replaced (whitelist)'], true)) {
+                return $file;
+            }
+        }
 
         // BBB never stores the temporary file. Still require a simple JSON filename
         // and honor explicit blacklist decisions, including replacement mode.

@@ -62,6 +62,8 @@ Feature: Careers in my progress
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
+    # The learner scenarios look the career up by its title: a second edit that lost it would only show up there.
+    And I should see "PW my progress career"
 
   Scenario: Admin creates the learner
     Given I am a platform administrator

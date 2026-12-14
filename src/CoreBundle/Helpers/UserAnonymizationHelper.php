@@ -84,7 +84,7 @@ readonly class UserAnonymizationHelper
      *
      * @throws Exception
      */
-    public function anonymize(User $user, bool $anonymizeIp = true): bool
+    public function anonymize(User $user, bool $anonymizeIp = true, ?int $actorId = null): bool
     {
         $uniqueId = uniqid('anon', true);
 
@@ -119,7 +119,14 @@ readonly class UserAnonymizationHelper
 
         $this->entityManager->flush();
 
-        $this->eventLoggerHelper->addEvent('user_anonymized', 'user_id', $user->getId(), userId: 1);
+        $this->eventLoggerHelper->addEvent(
+            'user_anonymized',
+            'user_id',
+            $user->getId(),
+            userId: $actorId ?? 1,
+            courseId: null === $actorId ? null : 0,
+            sessionId: null === $actorId ? null : 0,
+        );
 
         return true;
     }
@@ -131,7 +138,7 @@ readonly class UserAnonymizationHelper
 
         foreach (self::CONSENT_FIELDS as $variable) {
             $field = $extraFieldRepo->findOneBy([
-                'extraFieldType' => ExtraField::USER_FIELD_TYPE,
+                'itemType' => ExtraField::USER_FIELD_TYPE,
                 'variable' => $variable,
             ]);
 
@@ -139,12 +146,10 @@ readonly class UserAnonymizationHelper
                 continue;
             }
 
-            $value = $extraFieldValuesRepo->findOneBy([
+            foreach ($extraFieldValuesRepo->findBy([
                 'field' => $field,
                 'itemId' => $user->getId(),
-            ]);
-
-            if (null !== $value) {
+            ]) as $value) {
                 $this->entityManager->remove($value);
             }
         }
@@ -157,16 +162,14 @@ readonly class UserAnonymizationHelper
 
         $autoRemoveFields = $extraFieldRepo->findBy([
             'autoRemove' => true,
-            'extraFieldType' => ExtraField::USER_FIELD_TYPE,
+            'itemType' => ExtraField::USER_FIELD_TYPE,
         ]);
 
         foreach ($autoRemoveFields as $field) {
-            $value = $extraFieldValuesRepo->findOneBy([
+            foreach ($extraFieldValuesRepo->findBy([
                 'field' => $field,
                 'itemId' => $user->getId(),
-            ]);
-
-            if (null !== $value) {
+            ]) as $value) {
                 $this->entityManager->remove($value);
             }
         }

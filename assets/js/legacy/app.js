@@ -317,9 +317,6 @@ $(function () {
       $("#column-left").addClass("col-md-12")
       $("#column-right").addClass("col-md-12")
     }
-    if ($("#preview_course_add_course").length >= 0) {
-      $("#preview_course_add_course").toggle()
-    }
   })
 
   /**

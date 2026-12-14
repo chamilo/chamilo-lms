@@ -1,15 +1,20 @@
 <?php
+
+declare(strict_types=1);
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
+use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\TrackEAccess;
 use Chamilo\CoreBundle\Entity\TrackELastaccess;
 use Chamilo\CoreBundle\Entity\User;
@@ -33,23 +38,21 @@ class Statistics
     /**
      * Converts a number of bytes in a formatted string.
      *
-     * @param int $size
-     *
      * @return string Formatted file size or empty string if no match
      */
     public static function makeSizeString(int $size): string
     {
-        if ($size < pow(2, 10)) {
-            return $size." bytes";
+        if ($size < 2 ** 10) {
+            return $size.' bytes';
         }
-        if ($size >= pow(2, 10) && $size < pow(2, 20)) {
-            return round($size / pow(2, 10), 0)." KB";
+        if ($size >= 2 ** 10 && $size < 2 ** 20) {
+            return round($size / 2 ** 10, 0).' KB';
         }
-        if ($size >= pow(2, 20) && $size < pow(2, 30)) {
-            return round($size / pow(2, 20), 1)." MB";
+        if ($size >= 2 ** 20 && $size < 2 ** 30) {
+            return round($size / 2 ** 20, 1).' MB';
         }
-        if ($size >= pow(2, 30)) {
-            return round($size / pow(2, 30), 2)." GB";
+        if ($size >= 2 ** 30) {
+            return round($size / 2 ** 30, 2).' GB';
         }
 
         return '';
@@ -60,14 +63,15 @@ class Statistics
      *
      * @param string|null $categoryCode Code of a course category.
      *                                  Default: count all courses.
-     * @param string|null $dateFrom dateFrom
-     * @param string|null $dateUntil dateUntil
+     * @param string|null $dateFrom     dateFrom
+     * @param string|null $dateUntil    dateUntil
      *
      * @return int Number of courses counted
-     * @throws \Doctrine\DBAL\Exception
+     *
+     * @throws Doctrine\DBAL\Exception
      * @throws Exception
      */
-    public static function countCourses(string $categoryCode = null, string $dateFrom = null, string $dateUntil = null): int
+    public static function countCourses(?string $categoryCode = null, ?string $dateFrom = null, ?string $dateUntil = null): int
     {
         $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
         $accessUrlRelCourseTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
@@ -114,19 +118,19 @@ class Statistics
      * Count courses by visibility.
      *
      * @param array|null  $visibility visibility (0 = closed, 1 = private, 2 = open, 3 = public) all courses
-     * @param string|null $dateFrom dateFrom
-     * @param string|null $dateUntil dateUntil
+     * @param string|null $dateFrom   dateFrom
+     * @param string|null $dateUntil  dateUntil
      *
      * @return int Number of courses counted
-     * @throws \Doctrine\DBAL\Exception
+     *
+     * @throws Doctrine\DBAL\Exception
      * @throws Exception
      */
     public static function countCoursesByVisibility(
-        array $visibility = null,
-        string $dateFrom = null,
-        string $dateUntil = null
-    ): int
-    {
+        ?array $visibility = null,
+        ?string $dateFrom = null,
+        ?string $dateUntil = null
+    ): int {
         if (empty($visibility)) {
             return 0;
         }
@@ -155,11 +159,13 @@ class Statistics
         }
         if (!empty($dateFrom)) {
             $qb->andWhere('c.creationDate >= :dateFrom')
-                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"));
+                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"))
+            ;
         }
         if (!empty($dateUntil)) {
             $qb->andWhere('c.creationDate <= :dateUntil')
-                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"));
+                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"))
+            ;
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -168,12 +174,13 @@ class Statistics
     /**
      * Count users.
      *
-     * @param int    $status user status (COURSEMANAGER or STUDENT) if not setted it'll count all users
-     * @param string $categoryCode course category code. Default: count only users without filtering category
+     * @param int    $status                user status (COURSEMANAGER or STUDENT) if not setted it'll count all users
+     * @param string $categoryCode          course category code. Default: count only users without filtering category
      * @param bool   $countInvisibleCourses Count invisible courses (todo)
-     * @param bool   $onlyActive Count only active users (false to only return currently active users)
+     * @param bool   $onlyActive            Count only active users (false to only return currently active users)
      *
      * @return int Number of users counted
+     *
      * @throws Exception
      */
     public static function countUsers(
@@ -181,8 +188,7 @@ class Statistics
         ?string $categoryCode = null,
         ?bool $countInvisibleCourses = true,
         ?bool $onlyActive = false
-    ): int
-    {
+    ): int {
         $em = Container::getEntityManager();
         $accessUrlUtil = Container::getAccessUrlUtil();
         $urlId = $accessUrlUtil->isMultiple() ? (int) $accessUrlUtil->getCurrent()->getId() : null;
@@ -231,11 +237,8 @@ class Statistics
     }
 
     /**
-     * Get courses IDs from courses with some access_date between the two given dates
-     * @param string $startDate
-     * @param string $endDate
+     * Get courses IDs from courses with some access_date between the two given dates.
      *
-     * @return array
      * @throws Exception
      */
     public static function getCoursesWithActivity(string $startDate, string $endDate): array
@@ -265,6 +268,7 @@ class Statistics
      * Count activities from track_e_default_table.
      *
      * @return int Number of activities counted
+     *
      * @throws Exception
      */
     public static function getNumberOfActivities(mixed $courseId = 0, ?int $sessionId = 0): int
@@ -276,7 +280,8 @@ class Statistics
 
         $keyword = isset($_GET['keyword']) ? trim($_GET['keyword']) : null;
         $qb = self::getActivitiesQueryBuilder((int) $courseId, (int) $sessionId, $keyword)
-            ->select('COUNT(t.default_id) AS total_number_of_items');
+            ->select('COUNT(t.default_id) AS total_number_of_items')
+        ;
 
         return (int) $qb->executeQuery()->fetchOne();
     }
@@ -316,14 +321,8 @@ class Statistics
     /**
      * Get activities data to display.
      *
-     * @param int    $from
-     * @param int    $numberOfItems
-     * @param int    $column
-     * @param string $direction
-     * @param ?int   $courseId
-     * @param ?int   $sessionId
+     * @param ?int $courseId
      *
-     * @return array
      * @throws Exception
      */
     public static function getActivitiesData(
@@ -333,8 +332,7 @@ class Statistics
         string $direction,
         mixed $courseId = 0,
         ?int $sessionId = 0
-    ): array
-    {
+    ): array {
         $direction = strtoupper($direction);
         if (is_array($courseId)) {
             // Usually when no param is given, we get an empty array from SortableTable
@@ -381,8 +379,8 @@ class Statistics
         $res = $qb->executeQuery();
         $activities = [];
         while ($row = $res->fetchNumeric()) {
-            if (false === strpos($row[1], '_object') &&
-                false === strpos($row[1], '_array')
+            if (!str_contains($row[1], '_object')
+                  && !str_contains($row[1], '_array')
             ) {
                 $row[2] = $row[2];
             } else {
@@ -413,8 +411,8 @@ class Statistics
                 // Course
                 if (!empty($row[3])) {
                     $row[3] = Display::url(
-                        $row[3],
-                        api_get_path(WEB_CODE_PATH).'admin/course_edit.php?id='.$row[3]
+                        (string) $row[3],
+                        api_get_path(WEB_PATH).'admin/course-edit/'.(int) $row[3]
                     );
                 } else {
                     $row[3] = '-';
@@ -423,7 +421,7 @@ class Statistics
                 // session
                 if (!empty($row[4])) {
                     $row[4] = Display::url(
-                        $row[4],
+                        (string) $row[4],
                         api_get_path(WEB_CODE_PATH).'session/resume_session.php?id_session='.$row[4]
                     );
                 } else {
@@ -432,7 +430,7 @@ class Statistics
 
                 // User details (plain link - avoid legacy "send message" popups)
                 $userId = (int) ($row[6] ?? 0);
-                $userLabel = htmlspecialchars((string) ($row[5] ?? ''), ENT_QUOTES, 'UTF-8');
+                $userLabel = htmlspecialchars((string) ($row[5] ?? ''), \ENT_QUOTES, 'UTF-8');
 
                 $row[5] = Display::url(
                     $userLabel,
@@ -447,10 +445,10 @@ class Statistics
                 $row[6] = 'true' === api_get_setting('tracking.hide_ip_address')
                     ? ''
                     : Tracking::get_ip_from_user_event(
-                    $row[6],
-                    $row[7],
-                    true
-                );
+                        $row[6],
+                        $row[7],
+                        true
+                    );
                 if (empty($row[6]) && 'true' !== api_get_setting('tracking.hide_ip_address')) {
                     $row[6] = get_lang('Unknown');
                 }
@@ -464,10 +462,7 @@ class Statistics
     /**
      * Show statistics.
      *
-     * @param string $title      The title
-     * @param array  $stats
-     * @param ?bool   $showTotal
-     * @param ?bool   $isFileSize
+     * @param string $title The title
      *
      * @return string HTML table
      */
@@ -592,7 +587,9 @@ class Statistics
      * Show some stats about the number of logins.
      *
      * @param string $type month, hour or day
+     *
      * @return string HTML block
+     *
      * @throws Exception
      */
     public static function printLoginStats(string $type): string
@@ -613,13 +610,16 @@ class Statistics
                 $format = '%H';
                 $direction = 'ASC';
                 $lastSpan = '-1 day';
+
                 break;
+
             case 'day':
                 $periodCollection = api_get_week_days_long();
                 $period = get_lang('Day');
                 $format = '%w';
                 $direction = 'ASC';
                 $lastSpan = '-1 week';
+
                 break;
         }
 
@@ -652,20 +652,24 @@ class Statistics
                 $result_last_x[$stat_date] = $obj['number_of_logins'];
             }
             $content .= self::printStats(get_lang('Last logins').' ('.$period.')', $result_last_x, false);
-            flush(); //flush web request at this point to see something already while the full data set is loading
+            flush(); // flush web request at this point to see something already while the full data set is loading
             $content .= '<br />';
         }
         $result = [];
         foreach ($loginsPerPeriod(null) as $obj) {
             $stat_date = $obj['stat_date'];
+
             switch ($type) {
                 case 'month':
                     $stat_date = explode('-', $stat_date);
                     $stat_date[1] = $periodCollection[(int) $stat_date[1] - 1];
                     $stat_date = implode(' ', $stat_date);
+
                     break;
+
                 case 'day':
                     $stat_date = $periodCollection[$stat_date];
+
                     break;
             }
             $result[$stat_date] = $obj['number_of_logins'];
@@ -682,9 +686,9 @@ class Statistics
      * @param ?int   $sessionDuration Number of minutes a session must have lasted at a minimum to be taken into account
      * @param ?array $periods         List of number of days we want to query (default: [1, 7, 31] for last 1 day, last 7 days, last 31 days)
      *
-     * @throws Exception
-     *
      * @return string HTML table
+     *
+     * @throws Exception
      */
     public static function printRecentLoginStats(?bool $distinct = false, ?int $sessionDuration = 0, ?array $periods = []): string
     {
@@ -724,7 +728,8 @@ class Statistics
         foreach ($ranges as $label => $range) {
             $qb = Database::getManager()->getConnection()->createQueryBuilder()
                 ->select($field.' AS number')
-                ->from('track_e_login', 'l');
+                ->from('track_e_login', 'l')
+            ;
             self::applyFinishedSessionCondition($qb, $sessionDuration);
             if (null !== $range) {
                 $qb
@@ -765,8 +770,6 @@ class Statistics
      * @param ?bool $completeMissingDays Whether to fill the daily gaps (if any) when getting a list of logins
      *
      * @throws Exception
-     *
-     * @return array
      */
     public static function getRecentLoginStats(?bool $distinct = false, ?int $sessionDuration = 0, ?bool $completeMissingDays = true): array
     {
@@ -776,7 +779,7 @@ class Statistics
 
         $connection = Database::getManager()->getConnection();
         $loginDay = ReportSqlDialect::fromConnection($connection)->dateFormat('l.login_date', '%Y-%m-%d');
-        $sessionDuration = (int) $sessionDuration * 60; //Convert from minutes to seconds
+        $sessionDuration = (int) $sessionDuration * 60; // Convert from minutes to seconds
 
         $qb = $connection->createQueryBuilder()
             ->select(($distinct ? 'COUNT(DISTINCT l.login_user_id)' : 'COUNT(l.login_id)').' AS number', $loginDay.' AS login_day')
@@ -798,6 +801,7 @@ class Statistics
 
     /**
      * Get course tools usage statistics for the whole platform (by URL if multi-url).
+     *
      * @throws Exception
      */
     public static function getToolsStats(): array
@@ -817,7 +821,7 @@ class Statistics
             'student_publication',
             'user',
             'forum',
-            'glossary'
+            'glossary',
         ];
         $tool_names = [];
         foreach ($tools as $tool) {
@@ -856,6 +860,7 @@ class Statistics
      * @param array $result If defined, this serves as data. Otherwise, will get the data from getToolsStats()
      *
      * @return string HTML table
+     *
      * @throws Exception
      */
     public static function printToolStats($result = null): string
@@ -869,6 +874,7 @@ class Statistics
 
     /**
      * Returns some stats about the number of courses per language.
+     *
      * @throws Exception
      */
     public static function printCourseByLanguageStats(): array
@@ -901,6 +907,7 @@ class Statistics
     /**
      * Shows the number of users having their picture uploaded.
      * A picture is the picture_uri column of the user table (the only picture column the schema has).
+     *
      * @throws Exception
      */
     public static function printUserPicturesStats(): string
@@ -935,7 +942,7 @@ class Statistics
     }
 
     /**
-     * Print important activities report page
+     * Print important activities report page.
      */
     public static function printActivitiesStats(): string
     {
@@ -1038,14 +1045,14 @@ class Statistics
         $filteredConstants = array_filter(
             $userDefinedConstants,
             static function ($constantName) use ($prefix) {
-                return strpos((string) $constantName, $prefix) === 0;
+                return str_starts_with((string) $constantName, $prefix);
             },
-            ARRAY_FILTER_USE_KEY
+            \ARRAY_FILTER_USE_KEY
         );
 
         $eventTypes = [];
         foreach (array_keys($filteredConstants) as $constantName) {
-            if ($constantName === 'LOG_WS') {
+            if ('LOG_WS' === $constantName) {
                 // Expand WS events based on Rest constants.
                 $constantValue = (string) constant($constantName);
                 if (class_exists('Rest')) {
@@ -1054,13 +1061,14 @@ class Statistics
                         foreach ($reflection->getConstants() as $name => $value) {
                             $eventTypes[] = $constantValue.(string) $value;
                         }
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         // Ignore reflection issues.
                     }
                 }
+
                 continue;
             }
-            if (substr($constantName, -3) === '_ID') {
+            if ('_ID' === substr($constantName, -3)) {
                 continue;
             }
 
@@ -1072,22 +1080,22 @@ class Statistics
 
         // Group event types by prefix to make it easier to scan.
         $groupLabels = [
-            'course'    => 'Course',
-            'session'   => 'Session',
-            'user'      => 'User',
-            'soc'       => 'Social',
-            'msg'       => 'Message',
-            'message'   => 'Message',
-            'wiki'      => 'Wiki',
-            'resource'  => 'Resource',
-            'ws'        => 'Webservice',
-            'default'   => 'Other',
+            'course' => 'Course',
+            'session' => 'Session',
+            'user' => 'User',
+            'soc' => 'Social',
+            'msg' => 'Message',
+            'message' => 'Message',
+            'wiki' => 'Wiki',
+            'resource' => 'Resource',
+            'ws' => 'Webservice',
+            'default' => 'Other',
         ];
 
         $groups = [];
         foreach ($eventTypes as $evt) {
             $evt = trim($evt);
-            if ($evt === '') {
+            if ('' === $evt) {
                 continue;
             }
 
@@ -1126,13 +1134,13 @@ class Statistics
                 }
 
                 $content .= '<div class="ch-group">';
-                $content .= '<div class="ch-group-title">'.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').' ('.count($groups[$label]).')</div>';
+                $content .= '<div class="ch-group-title">'.htmlspecialchars($label, \ENT_QUOTES, 'UTF-8').' ('.count($groups[$label]).')</div>';
                 $content .= '<div class="ch-chip-row">';
 
                 foreach ($groups[$label] as $evt) {
-                    $evtEsc = htmlspecialchars($evt, ENT_QUOTES, 'UTF-8');
+                    $evtEsc = htmlspecialchars($evt, \ENT_QUOTES, 'UTF-8');
                     $human = ucwords(str_replace('_', ' ', $evt));
-                    $humanEsc = htmlspecialchars($human, ENT_QUOTES, 'UTF-8');
+                    $humanEsc = htmlspecialchars($human, \ENT_QUOTES, 'UTF-8');
 
                     $content .= '<a class="ch-chip" data-chip-text="'.$evtEsc.' '.$humanEsc.'" href="'.$linkBase.$evtEsc.'" title="'.$evtEsc.'">'
                         .$humanEsc.' <span class="ch-chip-code">'.$evtEsc.'</span></a>';
@@ -1175,17 +1183,18 @@ class Statistics
 
     /**
      * Shows statistics about the time of last visit to each course.
+     *
      * @throws Exception
      */
     public static function printCourseLastVisit(): string
     {
-        $per_page = isset($_GET['per_page']) ? intval($_GET['per_page']) : 50;
-        $page_nr = isset($_GET['page_nr']) ? intval($_GET['page_nr']) : 1;
-        $column = isset($_GET['column']) ? intval($_GET['column']) : 0;
-        $direction = isset($_GET['direction']) ? $_GET['direction'] : SORT_ASC;
+        $per_page = isset($_GET['per_page']) ? (int) ($_GET['per_page']) : 50;
+        $page_nr = isset($_GET['page_nr']) ? (int) ($_GET['page_nr']) : 1;
+        $column = isset($_GET['column']) ? (int) ($_GET['column']) : 0;
+        $direction = isset($_GET['direction']) ? $_GET['direction'] : \SORT_ASC;
 
-        if (!in_array($direction, [SORT_ASC, SORT_DESC])) {
-            $direction = SORT_ASC;
+        if (!in_array($direction, [\SORT_ASC, \SORT_DESC])) {
+            $direction = \SORT_ASC;
         }
         $form = new FormValidator('courselastvisit', 'get');
         $form->addElement('hidden', 'report', 'courselastvisit');
@@ -1208,7 +1217,8 @@ class Statistics
         $cutoff = (new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC')))
             ->setTime(0, 0)
             ->modify(sprintf('%+d days', 1 - $days))
-            ->format('Y-m-d H:i:s');
+            ->format('Y-m-d H:i:s')
+        ;
 
         // Sortable columns only: the ORDER BY never takes the request value.
         $orderBy = [0 => 't.c_id', 1 => 't.c_id', 2 => 'MAX(t.access_date)'];
@@ -1220,7 +1230,7 @@ class Statistics
             ->groupBy('t.c_id')
             ->having('MAX(t.access_date) < :cutoff')
             ->setParameter('cutoff', $cutoff)
-            ->orderBy($orderBy[$column] ?? $orderBy[0], SORT_DESC == $direction ? 'DESC' : 'ASC')
+            ->orderBy($orderBy[$column] ?? $orderBy[0], \SORT_DESC == $direction ? 'DESC' : 'ASC')
             ->setFirstResult(max(0, ($page_nr - 1) * $per_page))
             ->setMaxResults(max(0, $per_page))
         ;
@@ -1241,7 +1251,7 @@ class Statistics
                 $courseInfo = api_get_course_info_by_id((int) $obj['c_id']);
                 $course = [];
                 $course[] = $obj['c_id'];
-                $courseTitle = htmlspecialchars($courseInfo['title'] ?? $courseInfo['code'] ?? '', ENT_QUOTES, 'UTF-8');
+                $courseTitle = htmlspecialchars($courseInfo['title'] ?? $courseInfo['code'] ?? '', \ENT_QUOTES, 'UTF-8');
                 $course[] = '<a href="/course/'.(int) $obj['c_id'].'/home">'.$courseTitle.'</a>';
                 // Allow sort by date hiding the numerical date
                 $course[] = '<span style="display:none;">'.$obj['access_date'].'</span>'.api_convert_and_format_date($obj['access_date']);
@@ -1249,12 +1259,12 @@ class Statistics
             }
             $parameters['date_diff'] = $date_diff;
             $parameters['report'] = 'courselastvisit';
-            $table_header[] = [get_lang("Id"), true];
-            $table_header[] = [get_lang("Course title"), true];
-            $table_header[] = [get_lang("Latest access"), true];
+            $table_header[] = [get_lang('Id'), true];
+            $table_header[] = [get_lang('Course title'), true];
+            $table_header[] = [get_lang('Latest access'), true];
 
             ob_start();
-            Display:: display_sortable_table(
+            Display::display_sortable_table(
                 $table_header,
                 $courses,
                 ['column' => $column, 'direction' => $direction],
@@ -1298,17 +1308,23 @@ class Statistics
                     ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
                     ->innerJoin(User::class, 'u', 'WITH', 'm.sender = u')
                     ->groupBy('m.sender')
+                    ->addGroupBy('u.id')
                     ->setParameter('receiverType', MessageRelUser::TYPE_SENDER)
                 ;
+
                 break;
+
             case 'received':
                 $qb
                     ->innerJoin(MessageRelUser::class, 'mru', 'WITH', 'm.id = IDENTITY(mru.message) AND mru.receiverType = :receiverType')
                     ->innerJoin(User::class, 'u', 'WITH', 'mru.receiver = u')
                     ->groupBy('mru.receiver')
+                    ->addGroupBy('u.id')
                     ->setParameter('receiverType', MessageRelUser::TYPE_TO)
                 ;
+
                 break;
+
             default:
                 throw new InvalidArgumentException('Unknown message type: '.$messageType);
         }
@@ -1329,9 +1345,9 @@ class Statistics
                 $messages['username'] = get_lang('Unknown');
             }
             $users = api_get_person_name(
-                    $messages['firstname'],
-                    $messages['lastname']
-                ) . '<br />(' . $messages['username'] . ')';
+                $messages['firstname'],
+                $messages['lastname']
+            ).'<br />('.$messages['username'].')';
             $messages_sent[$users] = $messages['count_message'];
         }
 
@@ -1340,6 +1356,7 @@ class Statistics
 
     /**
      * Count the number of friends for each social network users.
+     *
      * @throws Exception
      */
     public static function getFriends(): array
@@ -1360,6 +1377,7 @@ class Statistics
             ->setParameter('softDeleted', USER_SOFT_DELETED)
             ->setParameter('rrhh', UserRelUser::USER_RELATION_TYPE_RRHH)
             ->groupBy('uf.user')
+            ->addGroupBy('u.id')
             ->orderBy('COUNT(uf.friend)', 'DESC')
         ;
         if ($accessUrlUtil->isMultiple()) {
@@ -1381,6 +1399,7 @@ class Statistics
 
     /**
      * Returns the number of users that didn't log in for a certain period of time.
+     *
      * @throws Exception
      */
     public static function printUsersNotLoggedInStats(): string
@@ -1401,7 +1420,8 @@ class Statistics
         foreach ($periods as $index => $span) {
             $qb = Database::getManager()->getConnection()->createQueryBuilder()
                 ->select('COUNT(DISTINCT l.login_user_id)')
-                ->from('track_e_login', 'l');
+                ->from('track_e_login', 'l')
+            ;
             $scope->applyToLoginQuery($qb, 'l');
             if (null !== $span) {
                 $qb
@@ -1427,7 +1447,7 @@ class Statistics
      *
      * @param string $startDate  Start date, in Y-m-d or Y-m-d h:i:s format
      * @param string $endDate    End date, in Y-m-d or Y-m-d h:i:s format
-     * @param ?bool   $removeYear Whether to remove the year in the results (for easier reading)
+     * @param ?bool  $removeYear Whether to remove the year in the results (for easier reading)
      *
      * @return array|bool False on error in the params, array of [date1 => 0, date2 => 0, ...] otherwise
      */
@@ -1480,9 +1500,9 @@ class Statistics
         string $afterInitJs = '',
         array $dimensions = []
     ): string {
-        $urlJs = json_encode($url, JSON_UNESCAPED_SLASHES);
-        $typeJs = json_encode($type, JSON_UNESCAPED_SLASHES);
-        $canvasIdJs = json_encode($canvasId, JSON_UNESCAPED_SLASHES);
+        $urlJs = json_encode($url, \JSON_UNESCAPED_SLASHES);
+        $typeJs = json_encode($type, \JSON_UNESCAPED_SLASHES);
+        $canvasIdJs = json_encode($canvasId, \JSON_UNESCAPED_SLASHES);
 
         $typeLower = strtolower(trim($type));
         $isCircular = in_array($typeLower, ['pie', 'doughnut', 'polararea'], true);
@@ -1556,7 +1576,7 @@ class Statistics
         }
 
         $afterInitJs = trim($afterInitJs);
-        $afterInitBlock = $afterInitJs !== '' ? $afterInitJs : '';
+        $afterInitBlock = '' !== $afterInitJs ? $afterInitJs : '';
 
         return <<<JS
         <script>
@@ -1625,9 +1645,9 @@ class Statistics
         string $afterInitJs = '',
         array $dimensions = []
     ): string {
-        $dataJs = json_encode($chartData, JSON_UNESCAPED_SLASHES);
-        $typeJs = json_encode($type, JSON_UNESCAPED_SLASHES);
-        $canvasIdJs = json_encode($canvasId, JSON_UNESCAPED_SLASHES);
+        $dataJs = json_encode($chartData, \JSON_UNESCAPED_SLASHES);
+        $typeJs = json_encode($type, \JSON_UNESCAPED_SLASHES);
+        $canvasIdJs = json_encode($canvasId, \JSON_UNESCAPED_SLASHES);
 
         $typeLower = strtolower(trim($type));
         $isCircular = in_array($typeLower, ['pie', 'doughnut', 'polararea'], true);
@@ -1695,7 +1715,7 @@ class Statistics
         }
 
         $afterInitJs = trim($afterInitJs);
-        $afterInitBlock = $afterInitJs !== '' ? $afterInitJs : '';
+        $afterInitBlock = '' !== $afterInitJs ? $afterInitJs : '';
 
         return <<<JS
             <script>
@@ -1801,6 +1821,7 @@ class Statistics
             }
 
             Export::arrayToXls($data);
+
             exit;
         }
 
@@ -1864,9 +1885,7 @@ class Statistics
     }
 
     /**
-     * Return HTML table for the student boss role, for the given user ID
-     * @param int $bossId
-     * @return string
+     * Return HTML table for the student boss role, for the given user ID.
      */
     public static function getBossTable(int $bossId): string
     {
@@ -1914,10 +1933,6 @@ class Statistics
     }
 
     /**
-     * @param string $startDate
-     * @param string $endDate
-     *
-     * @return array
      * @throws Exception
      */
     public static function getLoginsByDate(string $startDate, string $endDate): array
@@ -1955,11 +1970,11 @@ class Statistics
         $scope->applyLoginAccessUrlCondition($qb, 'l');
 
         return $qb->executeQuery()->fetchAllAssociative();
-
     }
 
     /**
      * Gets the number of new users registered between two dates.
+     *
      * @throws Exception
      */
     public static function getNewUserRegistrations(string $startDate, string $endDate): array
@@ -1993,6 +2008,7 @@ class Statistics
 
     /**
      * Gets the number of users registered by creator (creator_id) between two dates.
+     *
      * @throws Exception
      */
     public static function getUserRegistrationsByCreator(string $startDate, string $endDate): array
@@ -2006,17 +2022,18 @@ class Statistics
             ->setParameter('startDate', $startDate)
             ->setParameter('endDate', $endDate)
             ->groupBy('u.creatorId')
+            ->addGroupBy('c.id')
             ->getQuery()
             ->getArrayResult()
         ;
         $data = [];
         foreach ($rows as $row) {
             $userCount = is_numeric($row['user_count']) ? (int) $row['user_count'] : 0;
-            $name = trim($row['firstname'] . ' ' . $row['lastname']);
+            $name = trim($row['firstname'].' '.$row['lastname']);
             if (!empty($name)) {
                 $data[] = [
                     'name' => $name,
-                    'count' => $userCount
+                    'count' => $userCount,
                 ];
             }
         }
@@ -2026,6 +2043,7 @@ class Statistics
 
     /**
      * Initializes an array with dates between two given dates, setting each date's value to 0.
+     *
      * @throws Exception
      */
     public static function initializeDateRangeArray(string $startDate, string $endDate): array
@@ -2046,6 +2064,7 @@ class Statistics
 
     /**
      * Checks if the difference between two dates is more than one month.
+     *
      * @throws Exception
      */
     public static function isMoreThanAMonth(string $dateStart, string $dateEnd): bool
@@ -2063,7 +2082,7 @@ class Statistics
             return true;
         }
 
-        if ($diff->m == 1) {
+        if (1 == $diff->m) {
             return $diff->d > 0;
         }
 
@@ -2072,6 +2091,7 @@ class Statistics
 
     /**
      * Groups registration data by month.
+     *
      * @throws Exception
      */
     public static function groupByMonth(array $registrations): array
@@ -2115,10 +2135,11 @@ class Statistics
     /**
      * Return de number of certificates generated.
      * This function is resource intensive.
-     * @throws \Doctrine\DBAL\Exception
+     *
+     * @throws Doctrine\DBAL\Exception
      * @throws Exception
      */
-    public static function countCertificatesByQuarter(string $dateFrom = null, string $dateUntil = null): int
+    public static function countCertificatesByQuarter(?string $dateFrom = null, ?string $dateUntil = null): int
     {
         $qb = Container::getEntityManager()->createQueryBuilder()
             ->select('COUNT(c.id)')
@@ -2127,13 +2148,16 @@ class Statistics
         if (!empty($dateFrom) && !empty($dateUntil)) {
             $qb->where('c.createdAt BETWEEN :dateFrom AND :dateUntil')
                 ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"))
-                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"));
+                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"))
+            ;
         } elseif (!empty($dateFrom)) {
             $qb->where('c.createdAt >= :dateFrom')
-                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"));
+                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"))
+            ;
         } elseif (!empty($dateUntil)) {
             $qb->where('c.createdAt <= :dateUntil')
-                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"));
+                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"))
+            ;
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -2142,6 +2166,7 @@ class Statistics
     /**
      * Get the number of logins by dates.
      * This function is resource intensive.
+     *
      * @throws Exception
      */
     public static function getSessionsByDuration(string $dateFrom, string $dateUntil): array
@@ -2187,6 +2212,7 @@ class Statistics
                 }
             }
         }
+
         return $results;
     }
 
@@ -2196,13 +2222,14 @@ class Statistics
     public static function getSubscriptionsByDay(string $startDate, string $endDate): array
     {
         $conn = Database::getManager()->getConnection();
+        $day = ReportSqlDialect::fromConnection($conn)->dateFormat('default_date', '%Y-%m-%d');
         $sql = "
-        SELECT DATE(default_date) AS date, COUNT(default_id) AS count
+        SELECT $day AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type = :eventType
         AND default_date BETWEEN :start AND :end
-        GROUP BY DATE(default_date)
-        ORDER BY DATE(default_date)
+        GROUP BY $day
+        ORDER BY $day
     ";
 
         return $conn->executeQuery($sql, [
@@ -2218,13 +2245,14 @@ class Statistics
     public static function getUnsubscriptionsByDay(string $startDate, string $endDate): array
     {
         $conn = Database::getManager()->getConnection();
+        $day = ReportSqlDialect::fromConnection($conn)->dateFormat('default_date', '%Y-%m-%d');
         $sql = "
-        SELECT DATE(default_date) AS date, COUNT(default_id) AS count
+        SELECT $day AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type IN (:eventType1, :eventType2)
         AND default_date BETWEEN :start AND :end
-        GROUP BY DATE(default_date)
-        ORDER BY DATE(default_date)
+        GROUP BY $day
+        ORDER BY $day
     ";
 
         return $conn->executeQuery($sql, [
@@ -2308,7 +2336,7 @@ class Statistics
         // Format date results nicely
         foreach ($rows as &$r) {
             $r['lastAccess'] = !empty($r['lastAccess'])
-                ? (new \DateTime($r['lastAccess']))->format('Y-m-d H:i:s')
+                ? (new DateTime($r['lastAccess']))->format('Y-m-d H:i:s')
                 : '';
         }
 
@@ -2326,7 +2354,7 @@ class Statistics
         $cols = min(count($tools), 5);
 
         $parseQuery = static function (string $query): array {
-            $decoded = html_entity_decode($query, ENT_QUOTES);
+            $decoded = html_entity_decode($query, \ENT_QUOTES);
             $params = [];
             parse_str($decoded, $params);
 
@@ -2355,11 +2383,11 @@ class Statistics
                 return $baseUrl;
             }
 
-            $query = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+            $query = http_build_query($params, '', '&', \PHP_QUERY_RFC3986);
 
             return str_contains($baseUrl, '?')
-                ? ($baseUrl . '&' . $query)
-                : ($baseUrl . '?' . $query);
+                ? ($baseUrl.'&'.$query)
+                : ($baseUrl.'?'.$query);
         };
 
         $activeInfo = null;
@@ -2391,7 +2419,7 @@ class Statistics
         }
 
         $out .= '<div class="stats-menu-wrap">';
-        $out .= '<div class="stats-menu-grid" style="--stats-cols:' . (int) $cols . '">';
+        $out .= '<div class="stats-menu-grid" style="--stats-cols:'.(int) $cols.'">';
 
         foreach ($tools as $section => $items) {
             $section = (string) $section;
@@ -2401,6 +2429,7 @@ class Statistics
                 $params = $parseQuery((string) $key);
                 if ($isActiveItem($params)) {
                     $sectionHasActive = true;
+
                     break;
                 }
             }
@@ -2411,10 +2440,10 @@ class Statistics
 
             $dotClass = $sectionHasActive ? 'bg-primary' : 'bg-gray-50';
 
-            $out .= '<section class="self-start h-fit min-w-0 rounded-2xl border ' . $sectionCardClass . ' bg-white p-4 shadow-sm">';
+            $out .= '<section class="self-start h-fit min-w-0 rounded-2xl border '.$sectionCardClass.' bg-white p-4 shadow-sm">';
             $out .= '  <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-90">
-            <span class="h-2 w-2 rounded-full ' . $dotClass . '"></span>
-            ' . htmlspecialchars($section, ENT_QUOTES) . '
+            <span class="h-2 w-2 rounded-full '.$dotClass.'"></span>
+            '.htmlspecialchars($section, \ENT_QUOTES).'
         </h3>';
 
             $out .= '  <ul class="mt-3 space-y-1">';
@@ -2434,18 +2463,18 @@ class Statistics
                 $itemDotClass = $active ? 'bg-primary' : 'bg-gray-50 group-hover:bg-primary/60';
 
                 $out .= '<li>
-            <a href="' . htmlspecialchars($url, ENT_QUOTES) . '"
-               ' . ($active ? 'aria-current="page"' : '') . '
+            <a href="'.htmlspecialchars($url, \ENT_QUOTES).'"
+               '.($active ? 'aria-current="page"' : '').'
                class="group flex items-start justify-between gap-3 rounded-xl px-3 py-2 text-sm font-medium transition
-                      focus:outline-none focus:ring-2 focus:ring-primary/30 ' . $aClass . '">
+                      focus:outline-none focus:ring-2 focus:ring-primary/30 '.$aClass.'">
               <span class="flex items-start gap-2 min-w-0">
-                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full ' . $itemDotClass . '"></span>
-                <span class="leading-5 break-words">' . htmlspecialchars((string) $label, ENT_QUOTES) . '</span>
+                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full '.$itemDotClass.'"></span>
+                <span class="leading-5 break-words">'.htmlspecialchars((string) $label, \ENT_QUOTES).'</span>
               </span>';
 
                 if ($active) {
                     $out .= '<span class="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">'
-                        . htmlspecialchars(get_lang('Active'), ENT_QUOTES) .
+                        .htmlspecialchars(get_lang('Active'), \ENT_QUOTES).
                         '</span>';
                 }
 
@@ -2460,9 +2489,9 @@ class Statistics
 
         if (!empty($activeInfo)) {
             $out .= '<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-90">
-        <span class="font-semibold">' . htmlspecialchars(get_lang('You are here'), ENT_QUOTES) . ':</span>
+        <span class="font-semibold">'.htmlspecialchars(get_lang('You are here'), \ENT_QUOTES).':</span>
         <span class="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">'
-                . htmlspecialchars($activeInfo['section'], ENT_QUOTES) . ' · ' . htmlspecialchars($activeInfo['label'], ENT_QUOTES) .
+                .htmlspecialchars($activeInfo['section'], \ENT_QUOTES).' · '.htmlspecialchars($activeInfo['label'], \ENT_QUOTES).
                 '</span>
     </div>';
         }
@@ -2500,17 +2529,17 @@ class Statistics
      *
      * This method intentionally does not allow setting soft-deleted status (-1).
      *
-     * @throws \InvalidArgumentException
-     * @throws \RuntimeException
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     public static function updateUserActiveStatus(int $userId, int $active): bool
     {
         if ($userId <= 0) {
-            throw new \InvalidArgumentException('Invalid user ID.');
+            throw new InvalidArgumentException('Invalid user ID.');
         }
 
         if (!in_array($active, [0, 1], true)) {
-            throw new \InvalidArgumentException('Invalid active value.');
+            throw new InvalidArgumentException('Invalid active value.');
         }
 
         $userId = (int) $userId;
@@ -2528,14 +2557,14 @@ class Statistics
         ;
 
         if (0 === count($rows)) {
-            throw new \RuntimeException("User #{$userId} not found.");
+            throw new RuntimeException("User #{$userId} not found.");
         }
 
         $row = $rows[0];
         $currentActive = (int) ($row['active'] ?? 0);
 
         if ($currentActive === (int) USER_SOFT_DELETED) {
-            throw new \RuntimeException("User #{$userId} is soft-deleted and cannot be updated.");
+            throw new RuntimeException("User #{$userId} is soft-deleted and cannot be updated.");
         }
 
         if ($currentActive === $active) {
@@ -2578,7 +2607,8 @@ class Statistics
             ->setParameter('target_id', $targetUserId)
             ->setMaxResults(1)
             ->getQuery()
-            ->getArrayResult()[0] ?? null;
+            ->getArrayResult()[0] ?? null
+        ;
         if (empty($target)) {
             return [];
         }
@@ -2590,7 +2620,7 @@ class Statistics
             $fn = mb_strtolower(trim((string) ($target['firstname'] ?? '')), 'UTF-8');
             $ln = mb_strtolower(trim((string) ($target['lastname'] ?? '')), 'UTF-8');
 
-            if ($fn === '' && $ln === '') {
+            if ('' === $fn && '' === $ln) {
                 return [];
             }
 
@@ -2602,7 +2632,7 @@ class Statistics
             ;
         } elseif ('email' === $dupMode) {
             $em = mb_strtolower(trim((string) ($target['email'] ?? '')), 'UTF-8');
-            if ($em === '') {
+            if ('' === $em) {
                 return [];
             }
 
@@ -2626,10 +2656,11 @@ class Statistics
                 ->setParameter('field_id', $extraFieldId)
                 ->setMaxResults(1)
                 ->getQuery()
-                ->getArrayResult()[0] ?? null;
+                ->getArrayResult()[0] ?? null
+            ;
 
             $val = mb_strtolower(trim((string) ($rowVal['field_value'] ?? '')), 'UTF-8');
-            if ($val === '') {
+            if ('' === $val) {
                 return [];
             }
 
@@ -2683,7 +2714,8 @@ class Statistics
             ->orderBy('u.lastname')
             ->addOrderBy('u.firstname')
             ->getQuery()
-            ->getArrayResult();
+            ->getArrayResult()
+        ;
         if (empty($groups)) {
             return [];
         }
@@ -2748,13 +2780,13 @@ class Statistics
         $status = (int) ($u['status'] ?? 0);
 
         $first = (string) ($u['firstname'] ?? '');
-        $last  = (string) ($u['lastname'] ?? '');
+        $last = (string) ($u['lastname'] ?? '');
         $email = (string) ($u['email'] ?? '');
         $createdAt = (string) ($u['created_at'] ?? '');
 
         $createdAtLocal = $createdAt ? (string) api_get_local_time($createdAt) : '';
         $firstLogin = Tracking::get_first_connection_date($userId, DATE_TIME_FORMAT_LONG) ?: '';
-        $lastLogin  = Tracking::get_last_connection_date($userId, true, false, DATE_TIME_FORMAT_LONG) ?: '';
+        $lastLogin = Tracking::get_last_connection_date($userId, true, false, DATE_TIME_FORMAT_LONG) ?: '';
 
         $roleLabel = '';
         $map = api_get_status_langvars();
@@ -2771,15 +2803,15 @@ class Statistics
             : '';
 
         $idHtml = $keepBadge.Display::url(
-                (string) $userId,
-                api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$userId,
-                [
-                    'class' => 'text-primary underline hover:text-primary/80',
-                    'target' => '_self',
-                    'rel' => 'noopener',
-                    'title' => 'Open user details',
-                ]
-            );
+            (string) $userId,
+            api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$userId,
+            [
+                'class' => 'text-primary underline hover:text-primary/80',
+                'target' => '_self',
+                'rel' => 'noopener',
+                'title' => 'Open user details',
+            ]
+        );
 
         $row = [];
         $row[] = $idHtml;
@@ -2811,6 +2843,7 @@ class Statistics
             $fid = (int) ($fieldInfo['id'] ?? 0);
             if ($fid <= 0) {
                 $row[] = '';
+
                 continue;
             }
             $v = $extraValueObj->get_values_by_handler_and_field_id($userId, $fid, true);
@@ -2846,17 +2879,17 @@ class Statistics
             bool $disabled = false,
             string $title = ''
         ): string {
-            $h = htmlspecialchars($href, ENT_QUOTES, 'UTF-8');
-            $l = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+            $h = htmlspecialchars($href, \ENT_QUOTES, 'UTF-8');
+            $l = htmlspecialchars($label, \ENT_QUOTES, 'UTF-8');
 
             $confirmAttr = '';
-            if ($confirm !== '') {
-                $c = htmlspecialchars($confirm, ENT_QUOTES, 'UTF-8');
+            if ('' !== $confirm) {
+                $c = htmlspecialchars($confirm, \ENT_QUOTES, 'UTF-8');
                 $confirmAttr = ' onclick="return confirm(\''.$c.'\');"';
             }
 
-            $titleAttr = $title !== ''
-                ? ' title="'.htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'"'
+            $titleAttr = '' !== $title
+                ? ' title="'.htmlspecialchars($title, \ENT_QUOTES, 'UTF-8').'"'
                 : '';
 
             if ($disabled) {
@@ -2943,9 +2976,9 @@ class Statistics
      * Read a row value by trying multiple aliases.
      *
      * @param array<string, mixed> $row
-     * @param string[] $aliases
+     * @param string[]             $aliases
      */
-    function duplicateReportRowValue(array $row, array $aliases, mixed $default = ''): mixed
+    public function duplicateReportRowValue(array $row, array $aliases, mixed $default = ''): mixed
     {
         foreach ($aliases as $alias) {
             if (array_key_exists($alias, $row)) {
@@ -2956,4 +2989,126 @@ class Statistics
         return $default;
     }
 
+    /**
+     * How many of the given items have the value in the extra field (one count per stored value row, as the
+     * statistics pie charts have always counted).
+     *
+     * @param int[]      $itemIds
+     * @param string|int $value   a string is compared as such, an int as a number (the "value = 1" of a flag)
+     */
+    public static function countExtraFieldValues(int $fieldId, array $itemIds, int|string $value): int
+    {
+        if ([] === $itemIds) {
+            return 0;
+        }
+
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(v.id)')
+            ->from(ExtraFieldValues::class, 'v')
+            ->where('v.fieldValue = :value')
+            ->andWhere('v.itemId IN (:itemIds)')
+            ->andWhere('IDENTITY(v.field) = :fieldId')
+            ->setParameter('value', $value)
+            ->setParameter('itemIds', array_map('intval', $itemIds))
+            ->setParameter('fieldId', $fieldId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+    }
+
+    /**
+     * The values stored in the extra field for the given items.
+     *
+     * @param int[] $itemIds
+     *
+     * @return array<int, string|null>
+     */
+    public static function getExtraFieldValues(int $fieldId, array $itemIds): array
+    {
+        if ([] === $itemIds) {
+            return [];
+        }
+
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('v.fieldValue')
+            ->from(ExtraFieldValues::class, 'v')
+            ->where('v.itemId IN (:itemIds)')
+            ->andWhere('IDENTITY(v.field) = :fieldId')
+            ->orderBy('v.id')
+            ->setParameter('itemIds', array_map('intval', $itemIds))
+            ->setParameter('fieldId', $fieldId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+    }
+
+    /**
+     * The sessions whose display start or end date falls between two days (both included, as dates at midnight),
+     * optionally of one status and of one access URL, ordered by id.
+     *
+     * @param int|null $accessUrlId null: no access URL restriction
+     *
+     * @return array<int, array{id: int, category_id: int|null, status: int}>
+     */
+    public static function getSessionsByDisplayDates(
+        string $startDate,
+        string $endDate,
+        int $statusId = 0,
+        ?int $accessUrlId = null
+    ): array {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 'IDENTITY(s.category) AS category_id', 's.status AS status')
+            ->from(SessionEntity::class, 's')
+            ->where('(s.displayStartDate BETWEEN :start AND :end OR s.displayEndDate BETWEEN :start AND :end)')
+            ->setParameter('start', $startDate)
+            ->setParameter('end', $endDate)
+            ->orderBy('s.id')
+        ;
+        if ($statusId > 0) {
+            $qb->andWhere('s.status = :status')->setParameter('status', $statusId);
+        }
+        if (null !== $accessUrlId) {
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' rel WHERE rel.session = s AND IDENTITY(rel.url) = :urlId)'
+            )->setParameter('urlId', $accessUrlId);
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'id' => (int) $row['id'],
+                'category_id' => null === $row['category_id'] ? null : (int) $row['category_id'],
+                'status' => (int) $row['status'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * How many distinct students were registered in the session between the two UTC dates (inclusive), counting
+     * only the users that belong to the access URL.
+     */
+    public static function countSessionStudentsRegisteredBetween(
+        int $sessionId,
+        int $accessUrlId,
+        string $start,
+        string $end
+    ): int {
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(DISTINCT IDENTITY(su.user))')
+            ->from(SessionRelUser::class, 'su')
+            ->innerJoin(AccessUrlRelUser::class, 'au', 'WITH', 'au.user = su.user')
+            ->where('IDENTITY(au.url) = :urlId')
+            ->andWhere('su.relationType = :relationType')
+            ->andWhere('su.registeredAt >= :start')
+            ->andWhere('su.registeredAt <= :end')
+            ->andWhere('IDENTITY(su.session) = :sessionId')
+            ->setParameter('urlId', $accessUrlId)
+            ->setParameter('relationType', SessionEntity::STUDENT)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+    }
 }

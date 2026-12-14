@@ -1,0 +1,126 @@
+{
+ "duplicate": "refused",
+ "rows": [
+  1,
+  1
+ ],
+ "tables": {
+  "plugin_campusconnect_assignment": {
+   "charset": "utf8mb4",
+   "charsets": [
+    "ecs_scope|ascii|ascii_bin",
+    "resource_id|ascii|ascii_bin",
+    "course_key_hash|ascii|ascii_bin",
+    "course_name|utf8mb4|utf8mb4_unicode_ci",
+    "institution_name|utf8mb4|utf8mb4_unicode_ci"
+   ],
+   "collation": "utf8mb4_unicode_ci",
+   "columns": [
+    "id integer NOT NULL auto_increment",
+    "access_url_id integer NOT NULL",
+    "student_id integer NOT NULL",
+    "assigned_by integer NULL",
+    "ecs_scope string length=64 NOT NULL",
+    "resource_id string length=20 NOT NULL",
+    "owner_pid bigint NOT NULL",
+    "course_key_hash string length=64 NOT NULL",
+    "course_name string length=1024 NOT NULL",
+    "institution_name string length=255 NOT NULL",
+    "assigned_at datetime NOT NULL"
+   ],
+   "engine": "InnoDB",
+   "exists": true,
+   "foreignKeys": [
+    "fk_cc_assignment_actor (assigned_by) -> user (id) onDelete='SET NULL'",
+    "fk_cc_assignment_portal (access_url_id) -> access_url (id) onDelete='CASCADE'",
+    "fk_cc_assignment_student (student_id) -> user (id) onDelete='CASCADE'"
+   ],
+   "indexes": [
+    "INDEX IDX_710385D373444FD5 (access_url_id)",
+    "INDEX idx_cc_assignment_actor (assigned_by)",
+    "INDEX idx_cc_assignment_student (student_id)",
+    "PRIMARY PRIMARY (id)",
+    "UNIQUE uniq_cc_assignment (access_url_id,student_id,ecs_scope,resource_id)"
+   ],
+   "raw": [
+    "id|int(11)|NO||auto_increment|",
+    "access_url_id|int(11)|NO|||",
+    "student_id|int(11)|NO|||",
+    "assigned_by|int(11)|YES|NULL||",
+    "ecs_scope|char(64)|NO|||",
+    "resource_id|varchar(20)|NO|||",
+    "owner_pid|bigint(20)|NO|||",
+    "course_key_hash|char(64)|NO|||",
+    "course_name|varchar(1024)|NO|||",
+    "institution_name|varchar(255)|NO|||",
+    "assigned_at|datetime|NO|||"
+   ],
+   "realIndexes": [
+    "PRIMARY|id|0",
+    "idx_cc_assignment_actor|assigned_by|1",
+    "idx_cc_assignment_student|student_id|1",
+    "uniq_cc_assignment|access_url_id,student_id,ecs_scope,resource_id|0"
+   ]
+  },
+  "plugin_campusconnect_remote_enrolment": {
+   "charset": "utf8mb4",
+   "charsets": [
+    "ecs_scope|ascii|ascii_bin",
+    "catalogue_id|ascii|ascii_bin",
+    "cms_id|ascii|ascii_bin",
+    "lecture_id|utf8mb4|utf8mb4_unicode_ci",
+    "person_id|ascii|ascii_bin",
+    "membership_id|ascii|ascii_bin",
+    "state|ascii|ascii_bin"
+   ],
+   "collation": "utf8mb4_unicode_ci",
+   "columns": [
+    "assignment_id integer NOT NULL",
+    "access_url_id integer NOT NULL",
+    "student_id integer NOT NULL",
+    "ecs_scope string length=64 NOT NULL",
+    "owner_pid bigint NOT NULL",
+    "catalogue_id string length=20 NOT NULL",
+    "cms_id string length=20 NOT NULL",
+    "lecture_id string length=255 NOT NULL",
+    "sender_mid bigint NOT NULL",
+    "receiver_mid bigint NOT NULL",
+    "community_id bigint NOT NULL",
+    "person_id string length=64 NOT NULL",
+    "membership_id string length=20 NULL",
+    "state string length=24 NOT NULL",
+    "updated_at datetime NOT NULL"
+   ],
+   "engine": "InnoDB",
+   "exists": true,
+   "foreignKeys": [],
+   "indexes": [
+    "INDEX idx_cc_remote_portal_state (access_url_id,state)",
+    "PRIMARY PRIMARY (assignment_id)",
+    "UNIQUE uniq_cc_remote_person (person_id)"
+   ],
+   "raw": [
+    "assignment_id|int(11)|NO|||",
+    "access_url_id|int(11)|NO|||",
+    "student_id|int(11)|NO|||",
+    "ecs_scope|char(64)|NO|||",
+    "owner_pid|bigint(20)|NO|||",
+    "catalogue_id|varchar(20)|NO|||",
+    "cms_id|varchar(20)|NO|||",
+    "lecture_id|varchar(255)|NO|||",
+    "sender_mid|bigint(20)|NO|||",
+    "receiver_mid|bigint(20)|NO|||",
+    "community_id|bigint(20)|NO|||",
+    "person_id|varchar(64)|NO|||",
+    "membership_id|varchar(20)|YES|NULL||",
+    "state|varchar(24)|NO|||",
+    "updated_at|datetime|NO|||"
+   ],
+   "realIndexes": [
+    "PRIMARY|assignment_id|0",
+    "idx_cc_remote_portal_state|access_url_id,state|1",
+    "uniq_cc_remote_person|person_id|0"
+   ]
+  }
+ }
+}

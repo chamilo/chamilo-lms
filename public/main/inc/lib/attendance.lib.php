@@ -203,28 +203,6 @@ class Attendance
 
         return $qb->getQuery()->getResult();
 
-        /*$table = Database::get_course_table(TABLE_ATTENDANCE);
-        $course_id = (int) $course_id;
-        if (empty($course_id)) {
-            $course_id = api_get_course_int_id();
-        }
-
-        $session_id = !empty($session_id) ? (int) $session_id : api_get_session_id();
-        $condition_session = api_get_session_condition($session_id);
-
-        // Get attendance data
-        $sql = "SELECT iid, title, attendance_qualify_max
-                FROM $table
-                WHERE active = 1 $condition_session ";
-        $result = Database::query($sql);
-        $data = [];
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $data[$row['iid']] = $row;
-            }
-        }
-
-        return $data;*/
     }
 
     /**
@@ -256,30 +234,6 @@ class Attendance
         }
 
         return $qb->getQuery()->getSingleScalarResult();
-
-        $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
-        $session_id = api_get_session_id();
-        $condition_session = '';
-
-        $active_plus = '';
-        if ((isset($_GET['isStudentView']) && 'true' == $_GET['isStudentView']) ||
-            !api_is_allowed_to_edit(null, true)
-        ) {
-            $active_plus = ' AND att.active = 1';
-        }
-
-        $sql = "SELECT COUNT(att.iid) AS total_number_of_items
-                FROM $tbl_attendance att
-                WHERE
-                      active <> 2 $active_plus $condition_session  ";
-        /*$active = (int) $active;
-        if ($active === 1 || $active === 0) {
-            $sql .= "AND att.active = $active";
-        }*/
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        return (int) $obj->total_number_of_items;
     }
 
     /**
@@ -767,28 +721,6 @@ class Attendance
 
         return true;
 
-        /*$_course = api_get_course_info();
-        $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
-        $user_id = api_get_user_id();
-        $course_id = $_course['real_id'];
-
-        $attendanceId = (int) $attendanceId;
-        $sql = "UPDATE $tbl_attendance SET active = 2
-                WHERE c_id = $course_id AND id = '$attendanceId'";
-
-        $result = Database::query($sql);
-        $affected_rows = Database::affected_rows($result);
-        if (!empty($affected_rows)) {
-            // update row item property table
-            api_item_property_update(
-                $_course,
-                TOOL_ATTENDANCE,
-                $attendanceId,
-                "delete",
-                $user_id
-            );
-        }return $affected_rows;
-        */
     }
 
     /**
@@ -808,26 +740,6 @@ class Attendance
         $repo->update($attendance);
 
         return true;
-        /*
-
-        $attendanceId = (int) $attendanceId;
-        $sql = "UPDATE $tbl_attendance SET active = $status
-                WHERE c_id = $course_id AND id = '$attendanceId'";
-        $result = Database::query($sql);
-        $affected_rows = Database::affected_rows($result);
-        if (!empty($affected_rows)) {
-            // update row item property table
-            api_item_property_update(
-                $_course,
-                TOOL_ATTENDANCE,
-                $attendanceId,
-                $action,
-                $user_id
-            );
-        }
-
-        return $affected_rows;
-        */
     }
 
     /**
@@ -1174,20 +1086,6 @@ class Attendance
 
         return $attendance->getCalendars()->matching($criteria)->count();
 
-        /*$table = Database::get_course_table(TABLE_ATTENDANCE_CALENDAR);
-        $attendanceId = (int) $attendanceId;
-        $course_id = api_get_course_int_id();
-        $sql = "SELECT count(done_attendance) as count
-                FROM $table
-                WHERE
-                    attendance_id = '$attendanceId' AND
-                    done_attendance = 1
-                ";
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
-        $count = $row['count'];
-
-        return $count;*/
     }
 
     /**
@@ -2992,12 +2890,7 @@ class Attendance
                 </form>';
                 $content .= $form;
             } else {
-                $courseUsersUrl = api_get_path(WEB_CODE_PATH).'user/user.php?'.api_get_cidreq();
-                $course = api_get_course_entity();
-                if ($course && $course->hasResourceNode()) {
-                    $courseUsersUrl = api_get_path(WEB_PATH).'resources/course-users/'.
-                        $course->getResourceNode()->getId().'/?'.api_get_cidreq();
-                }
+                $courseUsersUrl = CourseManager::getCourseUsersUrl(api_get_course_int_id(), api_get_session_id());
 
                 $content .= Display::return_message(
                     '<a href="'.$courseUsersUrl.'">'.

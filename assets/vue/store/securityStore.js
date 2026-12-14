@@ -1,6 +1,6 @@
 import { defineStore } from "pinia"
 import { isEmpty } from "lodash"
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import securityService from "../services/securityService"
 import { usePlatformConfig } from "./platformConfig"
 
@@ -93,6 +93,21 @@ export const useSecurityStore = defineStore("security", () => {
   // who may be in the middle of filling a form. The store is actually cleared by
   // checkSession() the next time the router guard runs.
   const sessionLost = ref(false)
+
+  // Who this page was last loaded or signed in for. Other requests failing with the same 401 clear `user`
+  // (see checkSession) before or after the lost-session flag is raised, so the in-place re-login (see
+  // composables/auth/login.js) cannot compare the account that signs back in against `user`.
+  const lastAuthenticatedUserId = ref(null)
+
+  watch(
+    user,
+    (value) => {
+      if (value?.id) {
+        lastAuthenticatedUserId.value = value.id
+      }
+    },
+    { immediate: true },
+  )
 
   const platformConfigStore = usePlatformConfig()
 
@@ -250,6 +265,7 @@ export const useSecurityStore = defineStore("security", () => {
 
   return {
     user,
+    lastAuthenticatedUserId,
     setUser,
     isLoading,
     isAuthenticated,

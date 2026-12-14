@@ -23,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * CSV export for the migrated exercise global report.
  *
- * This intentionally mirrors public/main/exercise/exercise_global_report.php:
+ * This mirrors the former legacy exercise_global_report.php page:
  * it is course-scoped, platform-admin only, and uses the legacy exercise
  * scoring helper to keep the category totals aligned with existing reports.
  */

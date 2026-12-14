@@ -6,8 +6,11 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Query\QueryBuilder;
 use InvalidArgumentException;
+use ReflectionProperty;
 
 /**
  * Applies jqGrid search rules to a DBAL QueryBuilder, with the semantics of getWhereClause() in
@@ -82,7 +85,13 @@ final class GridFilterApplier
         }
         $qb->setParameter($parameter, $value);
 
-        return $sqlColumn.' '.self::OPERATORS[$filter->operator].' :'.$parameter;
+        $operator = self::OPERATORS[$filter->operator];
+        if (str_ends_with($operator, 'LIKE') && self::connectionOf($qb)->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+            // PostgreSQL has no LIKE on a number (the grid also searches integer columns such as a status).
+            $sqlColumn = 'CAST('.$sqlColumn.' AS TEXT)';
+        }
+
+        return $sqlColumn.' '.$operator.' :'.$parameter;
     }
 
     /**
@@ -96,5 +105,16 @@ final class GridFilterApplier
         }
 
         return $qb;
+    }
+
+    /**
+     * The connection the builder was instantiated with. QueryBuilder::getConnection() is deprecated in DBAL 3.x
+     * with no public replacement, and every caller builds its QueryBuilder from the connection to query.
+     */
+    private static function connectionOf(QueryBuilder $qb): Connection
+    {
+        $property = new ReflectionProperty(QueryBuilder::class, 'connection');
+
+        return $property->getValue($qb);
     }
 }

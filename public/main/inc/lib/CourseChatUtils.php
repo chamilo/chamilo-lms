@@ -9,6 +9,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CChatConnected;
@@ -232,11 +233,11 @@ class CourseChatUtils
             try {
                 try {
                     $em->getConnection()->executeStatement(
-                        'SELECT id FROM resource_node WHERE id = ? FOR UPDATE',
+                        'SELECT id FROM resource_node WHERE id = ?'.RowLock::forUpdate($em->getConnection()),
                         [$top->getId()]
                     );
                 } catch (\Throwable $e) {
-                    error_log('[CourseChat] mirror FOR UPDATE skipped: '.$e->getMessage());
+                    error_log('[CourseChat] mirror row lock skipped: '.$e->getMessage());
                 }
 
                 $fileNode = $docRepo->findChildDocumentFileByTitle($top, $fileTitle);

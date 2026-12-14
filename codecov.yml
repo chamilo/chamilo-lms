@@ -11,3 +11,4 @@ ignore:
   - "src/CourseBundle/DependencyInjection"
   - "src/CourseBundle/Component"
   - "src/LtiBundle"
+  - "src/CoreBundle/Migrations/Schema"

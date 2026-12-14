@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Installer\InstallerDatabase;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\InstallerState;
 use Chamilo\CoreBundle\Migrations\MigrationIssueReporter;
@@ -394,26 +395,27 @@ function get_config_param($param, $updatePath = '')
  */
 function get_config_param_from_db($param = '')
 {
-    $param = Database::escape_string($param);
-
-    $schemaManager = Database::getConnection()->createSchemaManager();
+    $connection = Database::getConnection();
+    $schemaManager = $connection->createSchemaManager();
 
     if ($schemaManager->tablesExist('settings_current')) {
-        $query = "SELECT * FROM settings_current WHERE variable = '$param'";
+        $table = 'settings_current';
     } elseif ($schemaManager->tablesExist('settings')) {
-        $query = "SELECT * FROM settings WHERE variable = '$param'";
+        $table = 'settings';
     } else {
         return null;
     }
 
-    if (false !== ($res = Database::query($query))) {
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_array($res);
-            return $row['selected_value'];
-        }
-    }
+    $value = $connection->createQueryBuilder()
+        ->select('selected_value')
+        ->from($table)
+        ->where('variable = :variable')
+        ->setMaxResults(1)
+        ->setParameter('variable', (string) $param)
+        ->executeQuery()
+        ->fetchOne();
 
-    return null;
+    return false === $value ? null : $value;
 }
 
 /**
@@ -435,9 +437,42 @@ function connectToDatabase(
     $username,
     $password,
     $databaseName,
-    $port = 3306
+    $port = 3306,
+    string $databaseType = InstallerDatabase::MYSQL,
+    string $sqlitePath = ''
 ): void
 {
+    $databaseType = InstallerDatabase::normalizeType($databaseType);
+
+    if (InstallerDatabase::SQLITE === $databaseType) {
+        // A SQLite database is a file: there is no server, user or database name.
+        Database::connect(
+            [
+                'driver' => 'pdo_sqlite',
+                'path' => $sqlitePath,
+            ]
+        );
+
+        return;
+    }
+
+    if (InstallerDatabase::POSTGRESQL === $databaseType) {
+        Database::connect(
+            [
+                'driver' => 'pdo_pgsql',
+                'host' => $host,
+                'port' => $port,
+                'user' => $username,
+                'password' => $password,
+                // PostgreSQL always connects to a database: "postgres" is the maintenance one,
+                // used to list and create the others.
+                'dbname' => $databaseName ?? 'postgres',
+            ]
+        );
+
+        return;
+    }
+
     Database::connect(
         [
             'driver' => 'pdo_mysql',
@@ -448,6 +483,34 @@ function connectToDatabase(
             'dbname' => $databaseName,
         ]
     );
+}
+
+/**
+ * The version of the database server the connection talks to, in the form DATABASE_SERVER_VERSION
+ * (MySQL/MariaDB, SQLite) or the serverVersion of DATABASE_URL (PostgreSQL, major only) expects.
+ * Null when it cannot be read: Doctrine then falls back to its default.
+ */
+function getInstallerDatabaseServerVersion(Connection $connection, string $databaseType): ?string
+{
+    try {
+        $version = $connection->fetchOne(InstallerDatabase::versionQuery($databaseType));
+    } catch (\Throwable $e) {
+        error_log('Could not detect DB server version: '.$e->getMessage());
+
+        return null;
+    }
+
+    if (!is_string($version) || '' === trim($version)) {
+        return null;
+    }
+
+    if (InstallerDatabase::POSTGRESQL === InstallerDatabase::normalizeType($databaseType)) {
+        $version = InstallerDatabase::majorVersion($version);
+
+        return '' === $version ? null : $version;
+    }
+
+    return trim($version);
 }
 
 /**
@@ -567,6 +630,27 @@ function display_requirements(
             'pdo_mysql',
             get_lang('Yes'),
             sprintf(get_lang('%s extension not available'), 'MySQL')
+        ),
+    ];
+    // SQLite and PostgreSQL are beta: only their own selection in the database step requires them.
+    $extensions[] = [
+        'title' => sprintf(get_lang('%s support'), 'SQLite (beta)'),
+        'url' => 'https://php.net/manual/en/ref.pdo-sqlite.php',
+        'status' => checkExtension(
+            'pdo_sqlite',
+            get_lang('Yes'),
+            sprintf(get_lang('%s extension not available'), 'SQLite'),
+            true
+        ),
+    ];
+    $extensions[] = [
+        'title' => sprintf(get_lang('%s support'), 'PostgreSQL (beta)'),
+        'url' => 'https://php.net/manual/en/ref.pdo-pgsql.php',
+        'status' => checkExtension(
+            'pdo_pgsql',
+            get_lang('Yes'),
+            sprintf(get_lang('%s extension not available'), 'PostgreSQL'),
+            true
         ),
     ];
     $extensions[] = [
@@ -1050,7 +1134,9 @@ function display_database_settings_form(
     string $dbUsernameForm,
     string $dbPassForm,
     string $dbNameForm,
-    int $dbPortForm = 3306
+    int $dbPortForm = 3306,
+    string $dbDriverForm = InstallerDatabase::MYSQL,
+    string $dbSqlitePathForm = ''
 ): array {
     if ('update' === $installType) {
         $dbHostForm = get_config_param('db_host');
@@ -1058,14 +1144,47 @@ function display_database_settings_form(
         $dbPassForm = get_config_param('db_password');
         $dbNameForm = get_config_param('main_database');
         $dbPortForm = get_config_param('db_port');
+        // Upgrades only exist for MySQL/MariaDB.
+        $dbDriverForm = InstallerDatabase::MYSQL;
+    }
+
+    $dbDriverForm = InstallerDatabase::normalizeType($dbDriverForm);
+    if ('' === trim($dbSqlitePathForm)) {
+        $dbSqlitePathForm = InstallerDatabase::DEFAULT_SQLITE_PATH;
     }
 
     $databaseExists = false;
     $databaseConnectionError = '';
     $connectionParams = null;
+    $manager = null;
+    $resolvedSqlitePath = '';
 
     try {
-        if ('update' === $installType) {
+        $extensionError = 'update' === $installType
+            ? null
+            : InstallerDatabase::missingExtensionMessage($dbDriverForm);
+
+        if (null !== $extensionError) {
+            throw new Exception($extensionError);
+        }
+
+        if (InstallerDatabase::SQLITE === $dbDriverForm) {
+            $resolved = InstallerDatabase::resolveSqlitePath($dbSqlitePathForm, api_get_path(SYMFONY_SYS_PATH));
+            $resolvedSqlitePath = $resolved['path'];
+            $errors = $resolved['errors'];
+            if ([] === $errors) {
+                $errors = InstallerDatabase::validateSqliteFile($resolvedSqlitePath);
+            }
+            if ([] !== $errors) {
+                throw new Exception(implode(' ', $errors));
+            }
+
+            connectToDatabase(null, null, null, null, 0, $dbDriverForm, $resolvedSqlitePath);
+            $manager = Database::getManager();
+            // Opens the file, so a database the PDO driver cannot use shows up here.
+            $manager->getConnection()->executeQuery('SELECT 1');
+            // The file is created by this check: whether it exists says nothing about its content.
+        } elseif ('update' === $installType) {
             connectToDatabase(
                 $dbHostForm,
                 $dbUsernameForm,
@@ -1093,13 +1212,18 @@ function display_database_settings_form(
                 $dbUsernameForm,
                 $dbPassForm,
                 null,
-                $dbPortForm
+                $dbPortForm,
+                $dbDriverForm
             );
 
             $manager = Database::getManager();
             $schemaManager = $manager->getConnection()->createSchemaManager();
             $databases = $schemaManager->listDatabases();
             $databaseExists = in_array($dbNameForm, $databases);
+
+            if (InstallerDatabase::POSTGRESQL === $dbDriverForm && !InstallerDatabase::isCitextAvailable($manager->getConnection())) {
+                throw new Exception(InstallerDatabase::citextRequiredMessage());
+            }
         }
     } catch (Exception $e) {
         $databaseConnectionError = $e->getMessage();
@@ -1116,6 +1240,9 @@ function display_database_settings_form(
         'dbUsernameForm' => $dbUsernameForm,
         'dbPassForm' => $dbPassForm,
         'dbNameForm' => $dbNameForm,
+        'dbDriverForm' => $dbDriverForm,
+        'dbSqlitePathForm' => $dbSqlitePathForm,
+        'dbSqliteResolvedPath' => $resolvedSqlitePath,
         'examplePassword' => api_generate_password(8, false),
         'dbExists' => $databaseExists,
         'dbConnError' => $databaseConnectionError,
@@ -1318,8 +1445,8 @@ function lockSettings()
     $settings = api_get_locked_settings();
     $table = Database::get_main_table(TABLE_MAIN_SETTINGS);
     foreach ($settings as $setting) {
-        $sql = "UPDATE $table SET access_url_locked = 1 WHERE variable  = '$setting'";
-        Database::query($sql);
+        // The installer sets the entity manager (Database::query() went through it); the connection is its one.
+        Database::getManager()->getConnection()->update($table, ['access_url_locked' => 1], ['variable' => $setting]);
     }
 }
 
@@ -1430,10 +1557,7 @@ function installSettings(
     }
 
     foreach ($settings as $variable => $value) {
-        $sql = "UPDATE settings
-                SET selected_value = '$value'
-                WHERE variable = '$variable'";
-        Database::query($sql);
+        Database::getManager()->getConnection()->update('settings', ['selected_value' => (string) $value], ['variable' => $variable]);
     }
     installProfileSettings($installationProfile);
 }
@@ -1520,6 +1644,31 @@ function setEnvDatabaseServerVersion(string $envFile, string $version): void
 
     file_put_contents($envFile, $contents);
     error_log("Pinned DATABASE_SERVER_VERSION=$version in $envFile");
+}
+
+/**
+ * Write the DATABASE_URL of a SQLite or PostgreSQL installation into an already-written .env.
+ * Doctrine reads it over the DATABASE_HOST, DATABASE_PORT, ... variables (see
+ * config/packages/doctrine.yaml), which stay in the file for MySQL/MariaDB.
+ */
+function setEnvDatabaseUrl(string $envFile, string $url): void
+{
+    $line = "DATABASE_URL='".escapeInstallerEnvValue($url)."'";
+
+    $contents = file_get_contents($envFile);
+    if (false === $contents) {
+        throw new \Exception("Could not read $envFile to set DATABASE_URL");
+    }
+
+    // The commented examples of .env.dist start with "# DATABASE_URL=": only a live line is replaced.
+    if (preg_match('/^DATABASE_URL=.*$/m', $contents)) {
+        $contents = preg_replace_callback('/^DATABASE_URL=.*$/m', static fn (): string => $line, $contents);
+    } else {
+        $contents = preg_replace_callback('/^(DATABASE_PASSWORD=.*)$/m', static fn (array $m): string => $m[1]."\n".$line, $contents, 1);
+    }
+
+    file_put_contents($envFile, $contents);
+    error_log('DATABASE_URL set in '.$envFile);
 }
 
 function installTools($container, $manager, $upgrade = false)

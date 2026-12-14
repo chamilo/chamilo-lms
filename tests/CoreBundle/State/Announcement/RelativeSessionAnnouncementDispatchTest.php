@@ -69,6 +69,37 @@ final class RelativeSessionAnnouncementDispatchTest extends AbstractApiTest
         }
     }
 
+    public function testDelayIsAddedToEachRegistrationAndMustFallBetweenTheRuleCreationAndNow(): void
+    {
+        $connection = $this->getEntityManager()->getConnection();
+        $portal = $this->getAccessUrl();
+        $portalId = $portal->getId();
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->setUrl($portal);
+        $service = self::getContainer()->get(RelativeSessionAnnouncementService::class);
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $connection->beginTransaction();
+
+        try {
+            $connection->update('settings', ['selected_value' => 'true'], ['access_url' => $portalId, 'category' => 'announcement', 'variable' => 'allow_scheduled_announcements']);
+            $this->getEntityManager()->clear();
+            $sessionId = $this->session($connection, $portalId, 30);
+            $this->rule($connection, $sessionId, $portalId, 2, $now->modify('-10 days'));
+            $due = [
+                'two days ago: due right now' => $this->enroll($connection, $sessionId, $this->user($connection, $portalId), Session::STUDENT, $now->modify('-2 days')),
+                'three days ago: due yesterday' => $this->enroll($connection, $sessionId, $this->user($connection, $portalId), Session::STUDENT, $now->modify('-3 days')),
+                'registered before the rule but due after it' => $this->enroll($connection, $sessionId, $this->user($connection, $portalId), Session::STUDENT, $now->modify('-11 days')),
+            ];
+            $this->enroll($connection, $sessionId, $this->user($connection, $portalId), Session::STUDENT, $now->modify('-1 day')); // due tomorrow
+            $this->enroll($connection, $sessionId, $this->user($connection, $portalId), Session::STUDENT, $now->modify('-13 days')); // due before the rule existed
+
+            self::assertSame(\count($due), $service->dispatch($portalId, $sessionId, true)['due']);
+        } finally {
+            $connection->rollBack();
+            $this->getEntityManager()->clear();
+        }
+    }
+
     private function session(Connection $connection, int $portalId, int $duration): int
     {
         $connection->executeStatement(

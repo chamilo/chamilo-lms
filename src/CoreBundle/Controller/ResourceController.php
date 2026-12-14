@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CoreBundle\Repository\TrackEDownloadsRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Html\TranslateHtmlLanguageService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -32,7 +33,6 @@ use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CToolRepository;
 use Chamilo\LtiBundle\Entity\ExternalTool;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
@@ -368,35 +368,40 @@ class ResourceController extends AbstractResourceController implements CourseCon
             ->addCriteria($criteria)
         ;
 
-        /** @var ArrayCollection|ResourceNode[] $children */
+        /** @var ResourceNode[] $children */
         $children = $qb->getQuery()->getResult();
-        $count = \count($children);
-        if (0 === $count) {
-            $params = $this->getResourceParams($request);
-            $params['id'] = $id;
 
-            $this->addFlash('warning', $this->trans('No files'));
+        // Access to the requested folder does not extend to its descendants: each file is checked on its own,
+        // and so is every folder between them, as hiding a folder leaves the visibility of its files unchanged.
+        $files = [];
+        $viewableFolders = [$resourceNode->getId() => true];
+        foreach ($children as $node) {
+            if (!$this->canViewFoldersAbove($node, $viewableFolders)) {
+                continue;
+            }
 
-            return $this->redirectToRoute('chamilo_core_resource_list', $params);
+            $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($node);
+
+            if ($resourceFile && $this->isGranted(ResourceFileVoter::DOWNLOAD, $resourceFile)) {
+                $files[] = [$node, $resourceFile];
+            }
+        }
+
+        if ([] === $files) {
+            throw $this->createNotFoundException($this->trans('No files'));
         }
 
         $response = new StreamedResponse(
-            function () use ($zipName, $children, $resourceFileHelper, $resourceNodeRepository): void {
+            function () use ($zipName, $files, $resourceNodeRepository): void {
                 // Define suitable options for ZipStream Archive.
                 $options = new Archive();
                 $options->setContentType('application/octet-stream');
                 // initialise zipstream with output zip filename and options.
                 $zip = new ZipStream($zipName, $options);
 
-                /** @var ResourceNode $node */
-                foreach ($children as $node) {
-                    $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($node);
-
-                    if ($resourceFile) {
-                        $stream = $resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
-                        $fileName = $resourceFile->getOriginalName();
-                        $zip->addFileFromStream($fileName, $stream);
-                    }
+                foreach ($files as [$node, $resourceFile]) {
+                    $stream = $resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
+                    $zip->addFileFromStream($resourceFile->getOriginalName(), $stream);
                 }
                 $zip->finish();
             }
@@ -726,6 +731,29 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $em->flush();
 
         return $this->json(['success' => true]);
+    }
+
+    /**
+     * Whether the user may view every folder between a downloaded folder and one of its descendants.
+     *
+     * @param array<int, bool> $viewableFolders verdicts already known, seeded with the downloaded folder
+     */
+    private function canViewFoldersAbove(ResourceNode $node, array &$viewableFolders): bool
+    {
+        $unchecked = [];
+        $parent = $node->getParent();
+        while (null !== $parent && !isset($viewableFolders[$parent->getId()])) {
+            $unchecked[] = $parent;
+            $parent = $parent->getParent();
+        }
+
+        $allowed = null !== $parent && $viewableFolders[$parent->getId()];
+        foreach (array_reverse($unchecked) as $folder) {
+            $allowed = $allowed && $this->isGranted(ResourceNodeVoter::VIEW, $folder);
+            $viewableFolders[$folder->getId()] = $allowed;
+        }
+
+        return $allowed;
     }
 
     private function processFile(Request $request, ResourceNode $resourceNode, ResourceFile $resourceFile, string $mode = 'show', string $filter = '', ?array $allUserInfo = null): mixed

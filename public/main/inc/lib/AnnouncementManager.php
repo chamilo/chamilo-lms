@@ -191,35 +191,6 @@ class AnnouncementManager
         ];
 
         return $repo->findBy($criteria);
-        /*
-        $tbl_announcement = Database::get_course_table(TABLE_ANNOUNCEMENT);
-        $tbl_item_property = Database::get_course_table(TABLE_ITEM_PROPERTY);
-
-        $sql = "SELECT DISTINCT
-                    announcement.id,
-                    announcement.title,
-                    announcement.content
-                FROM $tbl_announcement announcement
-                INNER JOIN $tbl_item_property i
-                ON (announcement.id = i.ref AND announcement.c_id = i.c_id)
-                WHERE
-                    i.tool='announcement' AND
-                    announcement.session_id  = '$session_id' AND
-                    announcement.c_id = $courseId AND
-                    i.c_id = $courseId
-                ORDER BY display_order DESC";
-        $rs = Database::query($sql);
-        $num_rows = Database::num_rows($rs);
-        if ($num_rows > 0) {
-            $list = [];
-            while ($row = Database::fetch_array($rs)) {
-                $list[] = $row;
-            }
-
-            return $list;
-        }
-
-        return false;*/
     }
 
     /**
@@ -602,39 +573,6 @@ class AnnouncementManager
     }
 
     /**
-     * @param array $courseInfo
-     *
-     * @return int
-     */
-    public static function getLastAnnouncementOrder($courseInfo)
-    {
-        if (empty($courseInfo)) {
-            return 0;
-        }
-
-        if (!isset($courseInfo['real_id'])) {
-            return 0;
-        }
-
-        return 0;
-
-        $courseId = $courseInfo['real_id'];
-        $table = Database::get_course_table(TABLE_ANNOUNCEMENT);
-        $sql = "SELECT MAX(display_order)
-                FROM $table
-                WHERE c_id = $courseId ";
-        $result = Database::query($sql);
-
-        $order = 0;
-        if (Database::num_rows($result)) {
-            $row = Database::fetch_array($result);
-            $order = (int) $row[0] + 1;
-        }
-
-        return $order;
-    }
-
-    /**
      * Store an announcement in the database (including its attached file if any).
      *
      * @param array  $courseInfo
@@ -1013,38 +951,6 @@ class AnnouncementManager
 
         return $qb->getQuery()->getResult();
 
-        /*
-        $tbl_announcement = Database::get_course_table(TABLE_ANNOUNCEMENT);
-        $tbl_item_property = Database::get_course_table(TABLE_ITEM_PROPERTY);
-
-        $sql = "SELECT DISTINCT
-                    announcement.c_id,
-                    count(announcement.id) count
-                FROM $tbl_announcement announcement
-                INNER JOIN $tbl_item_property ip
-                ON (announcement.id = ip.ref AND announcement.c_id = ip.c_id)
-                WHERE
-                    ip.tool='announcement' AND
-                    (
-                      ip.to_user_id = '$user_id' AND
-                      (ip.to_group_id='0' OR ip.to_group_id IS NULL)
-                    )
-                    AND ip.visibility='1'
-                    AND announcement.session_id  = 0
-                GROUP BY announcement.c_id";
-        $rs = Database::query($sql);
-        $num_rows = Database::num_rows($rs);
-        $result = [];
-        if ($num_rows > 0) {
-            while ($row = Database::fetch_assoc($rs)) {
-                if (empty($row['c_id'])) {
-                    continue;
-                }
-                $result[] = ['course' => api_get_course_info_by_id($row['c_id']), 'count' => $row['count']];
-            }
-        }
-
-        return $result;*/
     }
 
     /**
@@ -1297,60 +1203,6 @@ class AnnouncementManager
     ) {
         // @todo fix edition
         exit;
-        /*
-        $courseInfo = api_get_course_info();
-        $table = Database::get_course_table(TABLE_ANNOUNCEMENT_ATTACHMENT);
-        $return = 0;
-        $courseId = api_get_course_int_id();
-
-        if (is_array($file) && 0 == $file['error']) {
-            // TODO: This path is obsolete. The new document repository scheme should be kept in mind here.
-            $courseDir = $courseInfo['path'].'/upload/announcements';
-            $sys_course_path = api_get_path(SYS_COURSE_PATH);
-            $updir = $sys_course_path.$courseDir;
-
-            // Try to add an extension to the file if it hasn't one
-            $new_file_name = add_ext_on_mime(
-                stripslashes($file['name']),
-                $file['type']
-            );
-            // user's file name
-            $file_name = $file['name'];
-
-            if (!filter_extension($new_file_name)) {
-                $return = -1;
-                echo Display::return_message(
-                    get_lang('File upload failed: this file extension or file type is prohibited'),
-                    'error'
-                );
-            } else {
-                $new_file_name = uniqid('');
-                $new_path = $updir.'/'.$new_file_name;
-                copy($file['tmp_name'], $new_path);
-                $safe_file_comment = Database::escape_string($file_comment);
-                $safe_file_name = Database::escape_string($file_name);
-                $safe_new_file_name = Database::escape_string($new_file_name);
-                $id_attach = intval($id_attach);
-                $sql = "UPDATE $table SET
-                            filename = '$safe_file_name',
-                            comment = '$safe_file_comment',
-                            path = '$safe_new_file_name',
-                            size ='".intval($file['size'])."'
-                         WHERE iid = '$id_attach'";
-                $result = Database::query($sql);
-                if (false === $result) {
-                    $return = -1;
-                    echo Display::return_message(
-                        get_lang('The uploaded file could not be saved (perhaps a permission problem?)'),
-                        'error'
-                    );
-                } else {
-                    $return = 1;
-                }
-            }
-        }
-
-        return $return;*/
     }
 
     /**

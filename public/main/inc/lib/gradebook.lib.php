@@ -1,6 +1,12 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\SettingsCurrent;
+use Chamilo\CoreBundle\Entity\SkillRelGradebook;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CTool;
+
 /**
  * Class Gradebook.
  * This class provides methods for the notebook management.
@@ -45,58 +51,66 @@ class Gradebook extends Model
     public static function is_active($c_id = null)
     {
         $name = 'gradebook';
-        $table = Database::get_main_table(TABLE_MAIN_SETTINGS);
-        $sql = "SELECT * FROM $table
-            WHERE variable='course_hide_tools' AND subkey='$name'
-            LIMIT 1";
-        $result = Database::query($sql);
-        $setting = Database::store_result($result);
-        $setting = $setting[0] ?? [];
-        $inactive = isset($setting['selected_value']) && 'true' === $setting['selected_value'];
-
-        if ($inactive) {
+        $em = Container::getEntityManager();
+        $setting = $em->createQueryBuilder()
+            ->select('s.selectedValue')
+            ->from(SettingsCurrent::class, 's')
+            ->where('s.variable = :variable')
+            ->andWhere('s.subkey = :subkey')
+            ->setParameter('variable', 'course_hide_tools')
+            ->setParameter('subkey', $name)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if ('true' === ($setting[0]['selectedValue'] ?? null)) {
             return false;
         }
 
         $c_id = $c_id ? (int) $c_id : api_get_course_int_id();
-        $toolTable = Database::get_course_table(TABLE_TOOL_LIST);
-        $sql = "SELECT resource_node_id, session_id
-            FROM $toolTable
-            WHERE c_id = $c_id AND title = '$name'
-            LIMIT 1";
-        $result = Database::query($sql);
-        $item = Database::store_result($result, 'ASSOC');
+        $item = $em->createQueryBuilder()
+            ->select('IDENTITY(t.resourceNode) AS resourceNodeId', 'IDENTITY(t.session) AS sessionId')
+            ->from(CTool::class, 't')
+            ->where('IDENTITY(t.course) = :courseId')
+            ->andWhere('t.title = :name')
+            ->setParameter('courseId', $c_id)
+            ->setParameter('name', $name)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $item = $item[0] ?? null;
         if (empty($item)) {
             return true;
         }
 
-        $nodeId = (int) ($item['resource_node_id'] ?? 0);
+        $nodeId = (int) ($item['resourceNodeId'] ?? 0);
         if ($nodeId <= 0) {
             return true;
         }
 
         // Visibility is now stored in resource_link.visibility
-        $rlTable = Database::get_main_table('resource_link');
-        $sessionId = $item['session_id'] ?? null;
-
-        $sessionCondition = empty($sessionId)
-            ? "session_id IS NULL"
-            : "session_id = ".((int) $sessionId);
-
-        $sql = "SELECT visibility
-            FROM $rlTable
-            WHERE resource_node_id = $nodeId
-              AND c_id = $c_id
-              AND $sessionCondition
-              AND user_id IS NULL
-              AND usergroup_id IS NULL
-              AND group_id IS NULL
-              AND deleted_at IS NULL
-            ORDER BY id DESC
-            LIMIT 1";
-        $result = Database::query($sql);
-        $link = Database::store_result($result, 'ASSOC');
+        $sessionId = (int) ($item['sessionId'] ?? 0);
+        $qb = $em->createQueryBuilder()
+            ->select('rl.visibility')
+            ->from(ResourceLink::class, 'rl')
+            ->where('IDENTITY(rl.resourceNode) = :nodeId')
+            ->andWhere('IDENTITY(rl.course) = :courseId')
+            ->andWhere('rl.user IS NULL')
+            ->andWhere('rl.userGroup IS NULL')
+            ->andWhere('rl.group IS NULL')
+            ->andWhere('rl.deletedAt IS NULL')
+            ->setParameter('nodeId', $nodeId)
+            ->setParameter('courseId', $c_id)
+            ->orderBy('rl.id', 'DESC')
+            ->setMaxResults(1)
+        ;
+        if ($sessionId > 0) {
+            $qb->andWhere('IDENTITY(rl.session) = :sessionId')->setParameter('sessionId', $sessionId);
+        } else {
+            $qb->andWhere('rl.session IS NULL');
+        }
+        $link = $qb->getQuery()->getArrayResult();
         $link = $link[0] ?? null;
 
         if (empty($link) || !isset($link['visibility'])) {
@@ -239,16 +253,15 @@ class Gradebook extends Model
      */
     public function getSkillsByGradebook($id)
     {
-        $id = (int) $id;
-        $sql = "SELECT skill.id, skill.title as name
-                FROM {$this->table_skill} skill
-                INNER JOIN {$this->table_skill_rel_gradebook} skill_rel_gradebook
-                ON skill.id = skill_rel_gradebook.skill_id
-                WHERE skill_rel_gradebook.gradebook_id = $id";
-        $result = Database::query($sql);
-        $result = Database::store_result($result, 'ASSOC');
-
-        return $result;
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('skill.id AS id', 'skill.title AS name')
+            ->from(SkillRelGradebook::class, 'srg')
+            ->innerJoin('srg.skill', 'skill')
+            ->where('IDENTITY(srg.gradeBookCategory) = :id')
+            ->setParameter('id', (int) $id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**

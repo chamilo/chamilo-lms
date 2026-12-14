@@ -20,6 +20,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
+use const ARRAY_FILTER_USE_KEY;
+
 /**
  * Characterization tests for CourseRequestManager (public/main/inc/lib/course_request.lib.php).
  * Fixtures start with "cr3_".
@@ -131,9 +133,36 @@ final class CourseRequestTier3CharacterizationTest extends KernelTestCase
         $this->assertNull($info['category_code']);
         $this->assertNull($info['category_id']);
 
-        // Value types as PDO/mysqli deliver them to legacy callers.
-        $this->assertSame($this->row($noCat), array_intersect_key($info, $this->row($noCat)));
-        $this->assertSame(array_keys($this->row($noCat)), \array_slice(array_keys($info), 0, 15));
+        // Compare values and types without relying on the physical column order.
+        $row = $this->row($noCat);
+        $this->assertIsArray($row);
+        $actual = array_intersect_key($info, $row);
+        ksort($row);
+        ksort($actual);
+        $this->assertSame($row, $actual);
+
+        // Preserve the logical field order and the matching numeric indices.
+        $associative = array_filter($info, 'is_string', ARRAY_FILTER_USE_KEY);
+        $this->assertSame([
+            'id',
+            'user_id',
+            'category_id',
+            'code',
+            'course_language',
+            'title',
+            'description',
+            'tutor_name',
+            'visual_code',
+            'request_date',
+            'objetives',
+            'target_audience',
+            'status',
+            'info',
+            'exemplary_content',
+            'category_code',
+        ], array_keys($associative));
+        $this->assertSame(array_keys($associative), \array_slice(array_keys($info), 0, \count($associative)));
+        $this->assertSame(array_values($associative), array_filter($info, 'is_int', ARRAY_FILTER_USE_KEY));
 
         // Legacy callers get both the associative and the numeric keys.
         $this->assertArrayHasKey(0, $info);
@@ -311,6 +340,8 @@ final class CourseRequestTier3CharacterizationTest extends KernelTestCase
         $this->assertSame(COURSE_REQUEST_PENDING, (int) $this->row($other)['status']);
         $this->assertNotFalse($this->conn()->fetchOne('SELECT id FROM course WHERE code = ?', [$code]));
 
+        $this->assertFalse(CourseRequestManager::accept_course_request($id));
+        $this->assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM course WHERE code = ?', [$code]));
         $this->assertFalse(CourseRequestManager::accept_course_request(999999999));
     }
 

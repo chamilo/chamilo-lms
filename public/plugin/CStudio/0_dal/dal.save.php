@@ -16,11 +16,12 @@ function oel_tools_max_order($idPage)
     $idPage = (int) $idPage;
     $MaxOrder = 2;
 
-    $sqlMaxOrder = 'SELECT max(order_lst) as order_max FROM plugin_oel_tools_teachdoc ';
-    $sqlMaxOrder .= " WHERE id_parent = $idPage or id = $idPage ";
-
     $VDB = new VirtualDatabase();
-    $MaxOrder = $VDB->get_value_by_query($sqlMaxOrder, 'order_max');
+    $MaxOrder = $VDB->fetchValue(
+        'SELECT max(order_lst) as order_max FROM plugin_oel_tools_teachdoc WHERE id_parent = :id OR id = :id',
+        'order_max',
+        ['id' => $idPage]
+    );
 
     ++$MaxOrder;
 
@@ -71,10 +72,10 @@ function oel_tools_insert_element($titlenew, $idTopPage, $userId, $MaxOrder, $id
     $table = 'plugin_oel_tools_teachdoc';
 
     $VDB = new VirtualDatabase();
-    $result = $VDB->insert($table, $params);
+    $result = $VDB->insertRow($table, $params);
 
     if ($result) {
-        $objectId = $VDB->insert_id();
+        $objectId = $result;
     } else {
         $objectId = 'KO';
     }
@@ -91,11 +92,8 @@ function oel_tools_update_element_compo($GpsComps, $GpsStyle, $idPage): void
         'gpscomps' => $GpsComps,
         'gpsstyle' => $GpsStyle,
     ];
-    $whereConditions = [
-        'id = ?' => $idPage,
-    ];
     $VDB = new VirtualDatabase();
-    $VDB->update($table, $params, $whereConditions);
+    $VDB->updateRows($table, $params, ['id' => $idPage]);
     echo 'Compo - Saved OK';
 }
 
@@ -107,11 +105,8 @@ function oel_tools_save_element_compo($baseHtml, $baseCss, $idPage): void
         'base_html' => $baseHtml,
         'base_css' => $baseCss,
     ];
-    $whereConditions = [
-        'id = ?' => $idPage,
-    ];
     $VDB = new VirtualDatabase();
-    $VDB->update($table, $params, $whereConditions);
+    $VDB->updateRows($table, $params, ['id' => $idPage]);
 }
 
 function get_local_theme($idPageT)
@@ -122,20 +117,18 @@ function get_local_theme($idPageT)
 
     $VDB = new VirtualDatabase();
 
-    $sql = "SELECT id_parent FROM plugin_oel_tools_teachdoc 
-    WHERE id = $idPageT ";
-    $id_parent = $VDB->get_value_by_query($sql, 'id_parent');
+    $id_parent = $VDB->fetchValue('SELECT id_parent FROM plugin_oel_tools_teachdoc WHERE id = :id', 'id_parent', ['id' => $idPageT]);
 
     if ($id_parent > 0) {
-        $sql = "SELECT colors FROM plugin_oel_tools_teachdoc 
-        WHERE id = $id_parent ";
-        $localcolors = $VDB->get_value_by_query($sql, 'colors');
+        $localcolors = $VDB->fetchValue('SELECT colors FROM plugin_oel_tools_teachdoc WHERE id = :id', 'colors', ['id' => (int) $id_parent]);
     }
 
     if ('' == $localcolors) {
-        $sql = "SELECT colors FROM plugin_oel_tools_teachdoc 
-        WHERE id = $idPageT and  id_parent = 0";
-        $localcolors = $VDB->get_value_by_query($sql, 'colors');
+        $localcolors = $VDB->fetchValue(
+            'SELECT colors FROM plugin_oel_tools_teachdoc WHERE id = :id AND id_parent = 0',
+            'colors',
+            ['id' => $idPageT]
+        );
     }
 
     return $localcolors;
@@ -146,12 +139,9 @@ function get_local_quizz_theme($idPageT)
     $idPageT = (int) $idPageT;
     $localcolors = '';
 
-    $sql = "SELECT quizztheme FROM plugin_oel_tools_teachdoc 
-    WHERE id = $idPageT ";
-
     $VDB = new VirtualDatabase();
 
-    return $VDB->get_value_by_query($sql, 'quizztheme');
+    return $VDB->fetchValue('SELECT quizztheme FROM plugin_oel_tools_teachdoc WHERE id = :id', 'quizztheme', ['id' => $idPageT]);
 }
 
 function get_local_folder($idPageT)
@@ -162,19 +152,21 @@ function get_local_folder($idPageT)
 
     $VDBgetlocal = new VirtualDatabase();
 
-    $sql = "SELECT id_parent FROM plugin_oel_tools_teachdoc 
-    WHERE id = $idPageT ";
-    $id_parent = $VDBgetlocal->get_value_by_query($sql, 'id_parent');
+    $id_parent = $VDBgetlocal->fetchValue('SELECT id_parent FROM plugin_oel_tools_teachdoc WHERE id = :id', 'id_parent', ['id' => $idPageT]);
 
     if ($id_parent > 0) {
-        $sql = "SELECT local_folder FROM plugin_oel_tools_teachdoc 
-        WHERE id = $id_parent ";
-        $localfolder = $VDBgetlocal->get_value_by_query($sql, 'local_folder');
+        $localfolder = $VDBgetlocal->fetchValue(
+            'SELECT local_folder FROM plugin_oel_tools_teachdoc WHERE id = :id',
+            'local_folder',
+            ['id' => (int) $id_parent]
+        );
     }
     if ('' == $localfolder) {
-        $sql = "SELECT local_folder FROM plugin_oel_tools_teachdoc 
-        WHERE id = $idPageT and  id_parent = 0";
-        $localfolder = $VDBgetlocal->get_value_by_query($sql, 'local_folder');
+        $localfolder = $VDBgetlocal->fetchValue(
+            'SELECT local_folder FROM plugin_oel_tools_teachdoc WHERE id = :id AND id_parent = 0',
+            'local_folder',
+            ['id' => $idPageT]
+        );
     }
 
     return $localfolder;
@@ -185,25 +177,21 @@ function get_top_page_id($idPage)
     $idPage = (int) $idPage;
     $topPage = 0;
 
-    $sqlNS = 'SELECT id_parent FROM plugin_oel_tools_teachdoc ';
-    $sqlNS .= " WHERE id = $idPage ";
-
     $VDB = new VirtualDatabase();
 
-    return $VDB->get_value_by_query($sqlNS, 'id_parent');
+    return $VDB->fetchValue('SELECT id_parent FROM plugin_oel_tools_teachdoc WHERE id = :id', 'id_parent', ['id' => $idPage]);
 }
 
 function get_top_page_by_lpid($idLudiLP)
 {
     $idLudiLP = (int) $idLudiLP;
-    $sql = 'SELECT id FROM plugin_oel_tools_teachdoc ';
-    $sql .= " WHERE lp_id = $idLudiLP AND id_parent = 0 ";
-
-    $idLudiProject = '';
-
     $VDB = new VirtualDatabase();
 
-    return $VDB->get_value_by_query($sql, 'id');
+    return $VDB->fetchValue(
+        'SELECT id FROM plugin_oel_tools_teachdoc WHERE lp_id = :lp AND id_parent = 0',
+        'id',
+        ['lp' => $idLudiLP]
+    );
 }
 
 function range_all_pages($idTopPage, $idPage, $action): void
@@ -221,11 +209,10 @@ function range_all_pages($idTopPage, $idPage, $action): void
     $VDB = new VirtualDatabase();
     $table = 'plugin_oel_tools_teachdoc';
 
-    $sqlSubs = 'SELECT id FROM plugin_oel_tools_teachdoc ';
-    $sqlSubs .= " WHERE type_node <> -1 AND id_parent = $idTopPage ";
-    $sqlSubs .= ' ORDER BY order_lst, id';
-
-    $resultSubs = $VDB->query_to_array($sqlSubs);
+    $resultSubs = $VDB->fetchAll(
+        'SELECT id FROM plugin_oel_tools_teachdoc WHERE type_node <> -1 AND id_parent = :top ORDER BY order_lst, id',
+        ['top' => $idTopPage]
+    );
     $pageIds = [];
 
     foreach ($resultSubs as $PartSub) {
@@ -262,10 +249,7 @@ function range_all_pages($idTopPage, $idPage, $action): void
 
     foreach ($pageIds as $orderedPageId) {
         $orderedPageId = (int) $orderedPageId;
-        $sqlUpdate = "UPDATE $table ";
-        $sqlUpdate .= "SET order_lst = $indexOrder ";
-        $sqlUpdate .= "WHERE id = $orderedPageId AND id_parent = $idTopPage";
-        $VDB->query($sqlUpdate);
+        $VDB->updateRows($table, ['order_lst' => $indexOrder], ['id' => $orderedPageId, 'id_parent' => $idTopPage]);
 
         ++$indexOrder;
     }
@@ -325,10 +309,10 @@ function get_oel_tools_infos($idPageTop)
         'date_create' => '',
     ];
 
-    $sql = 'SELECT title, lp_id,local_folder,options,quizztheme,date_create FROM plugin_oel_tools_teachdoc ';
-    $sql .= "WHERE id = $idPageTop";
-
-    $result = $VDB->query_to_array($sql);
+    $result = $VDB->fetchAll(
+        'SELECT title, lp_id,local_folder,options,quizztheme,date_create FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        ['id' => $idPageTop]
+    );
     foreach ($result as $key => $Part) {
         $arrayKeys['lp_id'] = $Part['lp_id'];
         $arrayKeys['title'] = $Part['title'];
@@ -372,12 +356,9 @@ function get_oel_tools_options($idPage)
 {
     $options = '';
     $idPage = (int) $idPage;
-    $sql = 'SELECT options';
-    $sql .= ' FROM plugin_oel_tools_teachdoc ';
-    $sql .= " WHERE id = $idPage ";
     $VDB = new VirtualDatabase();
 
-    return $VDB->get_value_by_query($sql, 'options');
+    return $VDB->fetchValue('SELECT options FROM plugin_oel_tools_teachdoc WHERE id = :id', 'options', ['id' => $idPage]);
 }
 
 function get_oel_tools_editor($idPage)
@@ -399,12 +380,12 @@ function get_oel_tools_editor($idPage)
         'type_node' => 1,
     ];
 
-    $sql = 'SELECT title,base_html,base_css,gpscomps,gpsstyle,type_base,id_parent,colors,quizztheme,type_node,options';
-    $sql .= ' FROM plugin_oel_tools_teachdoc ';
-    $sql .= " WHERE id = $idPage ";
-
     $VDB = new VirtualDatabase();
-    $resultParts = $VDB->query_to_array($sql);
+    $resultParts = $VDB->fetchAll(
+        'SELECT title,base_html,base_css,gpscomps,gpsstyle,type_base,id_parent,colors,quizztheme,type_node,options'
+        .' FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        ['id' => $idPage]
+    );
 
     foreach ($resultParts as $key => $value) {
         $Part = $value;
@@ -445,8 +426,8 @@ function update_oel_tools_color($idPage, $colors_data): void
     $table = 'plugin_oel_tools_teachdoc';
     $params = ['colors' => $colors_data];
     $VDB = new VirtualDatabase();
-    $VDB->update($table, $params, ['id = ?' => $idPage]);
-    $VDB->update($table, $params, ['id_parent = ?' => $idPage]);
+    $VDB->updateRows($table, $params, ['id' => $idPage]);
+    $VDB->updateRows($table, $params, ['id_parent' => $idPage]);
 }
 
 function update_oel_tools_quizztheme($idPage, $quizztheme_data): void
@@ -456,8 +437,8 @@ function update_oel_tools_quizztheme($idPage, $quizztheme_data): void
     $table = 'plugin_oel_tools_teachdoc';
     $params = ['quizztheme' => $quizztheme_data];
     $VDB = new VirtualDatabase();
-    $VDB->update($table, $params, ['id = ?' => $idPage]);
-    $VDB->update($table, $params, ['id_parent = ?' => $idPage]);
+    $VDB->updateRows($table, $params, ['id' => $idPage]);
+    $VDB->updateRows($table, $params, ['id_parent' => $idPage]);
 }
 
 function get_oel_main_color_quizztheme($quizztheme)
@@ -493,27 +474,18 @@ function get_oel_main_color_quizztheme($quizztheme)
 
 function getCollectionContents($idPage): array
 {
+    $idPage = (int) $idPage;
     $result = [];
-    $sql = 'SELECT id, 
-    title,
-    type_node,
-    behavior,
-    colors,
-    local_folder,
-    base_html,
-    base_css,
-    gpscomps,
-    gpsstyle,
-    options
-    ';
-    $sql .= ' FROM plugin_oel_tools_teachdoc ';
-    $sql .= " WHERE type_node <> -1 and id = $idPage ";
+    $columns = 'id, title, type_node, behavior, colors, local_folder, base_html, base_css, gpscomps, gpsstyle, options';
 
     $ip = 0;
     $ipReal = 0;
 
     $VDB = new VirtualDatabase();
-    $resultOne = $VDB->query_to_array($sql);
+    $resultOne = $VDB->fetchAll(
+        'SELECT '.$columns.' FROM plugin_oel_tools_teachdoc WHERE type_node <> -1 AND id = :id',
+        ['id' => $idPage]
+    );
 
     foreach ($resultOne as $key => $row) {
         if ('' == $row['colors']) {
@@ -540,22 +512,10 @@ function getCollectionContents($idPage): array
 
     ++$ip;
     ++$ipReal;
-    $sqlSubs = 'SELECT id, 
-    title,
-    type_node, 
-    behavior, 
-    colors,
-    local_folder, 
-    base_html,
-    base_css,
-    gpscomps,
-    gpsstyle,
-    options
-    ';
-    $sqlSubs .= 'FROM plugin_oel_tools_teachdoc ';
-    $sqlSubs .= " WHERE type_node <> -1 AND id_parent = $idPage ORDER BY order_lst ";
-
-    $resultSubs = $VDB->query_to_array($sqlSubs);
+    $resultSubs = $VDB->fetchAll(
+        'SELECT '.$columns.' FROM plugin_oel_tools_teachdoc WHERE type_node <> -1 AND id_parent = :id ORDER BY order_lst',
+        ['id' => $idPage]
+    );
 
     foreach ($resultSubs as $key => $rowS) {
         if ('' == $rowS['colors']) {
@@ -614,16 +574,9 @@ function oel_add_ctr_rights($idPage): void
 function get_collection_oel_tools_logs($filter = ''): array
 {
     $result = [];
-    $sql = 'SELECT id, 
-    id_user,
-    id_page, 
-    id_project, 
-    type_log,
-    title, logs,
-    date_create,
-    result ';
-    $sql .= ' FROM plugin_oel_tools_logs ';
+    $sql = 'SELECT id, id_user, id_page, id_project, type_log, title, logs, date_create, result FROM plugin_oel_tools_logs ';
 
+    // The filter only picks one of two fixed conditions.
     if ('admin' == $filter) {
         $sql .= " WHERE logs LIKE 'export_%' AND type_log = 2 LIMIT 20 ";
     } else {
@@ -633,7 +586,7 @@ function get_collection_oel_tools_logs($filter = ''): array
     $ip = 0;
 
     $VDB = new VirtualDatabase();
-    $resultOne = $VDB->query_to_array($sql);
+    $resultOne = $VDB->fetchAll($sql);
 
     foreach ($resultOne as $key => $row) {
         $ip = $row['id'];
@@ -655,8 +608,77 @@ function get_collection_oel_tools_logs($filter = ''): array
 function update_collection_oel_tools_logs($idLog): void
 {
     $idLog = (int) $idLog;
-    $sqlU = 'UPDATE plugin_oel_tools_logs SET send_xapi = 1 ';
-    $sqlU .= " WHERE id = $idLog ";
     $VDB = new VirtualDatabase();
-    $VDB->query($sqlU);
+    $VDB->updateRows('plugin_oel_tools_logs', ['send_xapi' => 1], ['id' => $idLog]);
+}
+
+/**
+ * Stored HTML and CSS of a page; empty strings when the page does not exist.
+ *
+ * @return array{base_html: mixed, base_css: mixed}
+ */
+function get_oel_tools_page_base($idPage): array
+{
+    $VDB = new VirtualDatabase();
+    $base = ['base_html' => '', 'base_css' => ''];
+    $rows = $VDB->fetchAll(
+        'SELECT base_html, base_css FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        ['id' => (int) $idPage]
+    );
+    foreach ($rows as $row) {
+        $base = ['base_html' => $row['base_html'], 'base_css' => $row['base_css']];
+    }
+
+    return $base;
+}
+
+/**
+ * Learning path (c_lp.iid) of a project, 0 when it has none.
+ */
+function get_oel_tools_project_lp_id($idPage): int
+{
+    return (int) (new VirtualDatabase())->fetchValue(
+        'SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        'lp_id',
+        ['id' => (int) $idPage]
+    );
+}
+
+/**
+ * Stores the options of a page of the project $idPageTop (or of the project itself when $idPage is 0): a page of
+ * another project is never touched.
+ */
+function update_oel_tools_options($idPageTop, $idPage, string $options): void
+{
+    $VDB = new VirtualDatabase();
+    if ((int) $idPage > 0) {
+        $VDB->updateRows('plugin_oel_tools_teachdoc', ['options' => $options], ['id' => (int) $idPage, 'id_parent' => (int) $idPageTop]);
+
+        return;
+    }
+    $VDB->updateRows('plugin_oel_tools_teachdoc', ['options' => $options], ['id' => (int) $idPageTop]);
+}
+
+/**
+ * Renames a page of the project $idPageTop (or the project itself): a page of another project is never touched.
+ */
+function update_oel_tools_page_infos($idPage, $idPageTop, string $title, $behavior, $leveldoc): void
+{
+    (new VirtualDatabase())->execute(
+        'UPDATE plugin_oel_tools_teachdoc SET title = :title, behavior = :behavior, leveldoc = :leveldoc'
+        .' WHERE id = :page AND (id = :top OR id_parent = :top)',
+        ['title' => $title, 'behavior' => (int) $behavior, 'leveldoc' => (int) $leveldoc, 'page' => (int) $idPage, 'top' => (int) $idPageTop]
+    );
+}
+
+/**
+ * Deletes (type_node -1) a page of the project $idPageTop, or the project itself: a page of another project is never
+ * touched.
+ */
+function hide_oel_tools_page($idPage, $idPageTop): void
+{
+    (new VirtualDatabase())->execute(
+        'UPDATE plugin_oel_tools_teachdoc SET type_node = -1 WHERE id = :page AND (id = :top OR id_parent = :top)',
+        ['page' => (int) $idPage, 'top' => (int) $idPageTop]
+    );
 }

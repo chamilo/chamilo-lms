@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\NamedLock;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyAutoInvitation;
@@ -138,14 +139,14 @@ final readonly class SurveyInvitationDelivery
     {
         $connection = $this->entityManager->getConnection();
         $key = 'survey_'.substr(hash('sha256', ($connection->getParams()['dbname'] ?? '').':'.$survey->getIid().':'.$course->getId().':'.($session?->getId() ?? 0)), 0, 50);
-        if (1 !== (int) $connection->fetchOne('SELECT GET_LOCK(?, 5)', [$key])) {
+        if (!NamedLock::acquire($connection, $key, 5)) {
             throw new ConflictHttpException('Survey invitations are being processed. Please try again.');
         }
 
         try {
             return $callback();
         } finally {
-            $connection->fetchOne('SELECT RELEASE_LOCK(?)', [$key]);
+            NamedLock::release($connection, $key);
         }
     }
 

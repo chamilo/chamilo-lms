@@ -2992,6 +2992,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Posts required to complete a forum thread',
                     'comment' => 'Show learners a progress bar in each forum thread, which reaches 100% once they have posted this number of messages in it. Posts waiting for moderation are counted. Set to 0 to hide the progress bar.',
                 ],
+                [
+                    'name' => 'share_forums_in_sessions',
+                    'title' => 'Show the base course forum threads in sessions',
+                    'comment' => 'Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course.',
+                ],
             ],
             'gradebook' => [
                 [
@@ -3475,6 +3480,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'dynamic_client_registration',
                     'title' => 'Enable OAuth Dynamic Client Registration beyond MCP',
                     'comment' => 'Allows Dynamic Client Registration to request any scope registered by a Chamilo OAuth resource server. When disabled, self-registration remains limited to MCP. Resource access is always restricted separately by each client\'s allowed resource list.',
+                ],
+                [
+                    'name' => 'open_badges3_self_service',
+                    'title' => 'Allow learners to request Open Badges 3.0',
+                    'comment' => 'Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately.',
                 ],
                 [
                     'name' => 'mcp_enabled',

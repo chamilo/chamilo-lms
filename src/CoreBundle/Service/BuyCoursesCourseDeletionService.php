@@ -245,12 +245,13 @@ final class BuyCoursesCourseDeletionService
                 }
 
                 // Keep the purchase history even if a plugin event subscriber was not loaded.
+                $deletedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
                 $this->connection->update(
                     Database::get_main_table('plugin_buycourses_subscription_course'),
                     [
                         'status' => 'deleted',
-                        'deleted_at' => $this->connection->fetchOne('SELECT UTC_TIMESTAMP()'),
-                        'updated_at' => $this->connection->fetchOne('SELECT UTC_TIMESTAMP()'),
+                        'deleted_at' => $deletedAt,
+                        'updated_at' => $deletedAt,
                         'last_action' => 'course_deleted',
                     ],
                     ['id' => (int) $row['subscription_course_id']]

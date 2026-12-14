@@ -216,38 +216,7 @@ class learnpathItem
                 $this->children[] = $row['iid'];
             }
 
-            /*
-                    // Xapian full text search does not work
-                    // and if the option is activated it generates an error
-                    // So I comment this part of the code to avoid unnecesary errors
-                        // Get search_did.
-                        if ('true' === api_get_setting('search_enabled')) {
-                            $tbl_se_ref = Database::get_main_table(TABLE_MAIN_SEARCH_ENGINE_REF);
-                            $sql = 'SELECT *
-                                    FROM %s
-                                    WHERE
-                                        course_code=\'%s\' AND
-                                        tool_id=\'%s\' AND
-                                        ref_id_high_level=%s AND
-                                        ref_id_second_level=%d
-                                    LIMIT 1';
-                            // TODO: Verify if it's possible to assume the actual course instead
-                            // of getting it from db.
-                            $sql = sprintf(
-                                $sql,
-                                $tbl_se_ref,
-                                api_get_course_id(),
-                                TOOL_LEARNPATH,
-                                $this->lp_id,
-                                $id
-                            );
-                            $res = Database::query($sql);
-                            if (Database::num_rows($res) > 0) {
-                                $se_ref = Database::fetch_array($res);
-                                $this->search_did = (int) $se_ref['search_did'];
-                            }
-                        }
-            */
+            // The search_did is not loaded: the Xapian full text search is not supported.
         }
     }
 
@@ -1846,15 +1815,6 @@ class learnpathItem
         $perc = 100;
         // Time from the course
         $tc = $timeTotalCourse;
-        /*if (!empty($sessionId) && $sessionId != 0) {
-            $sql = "SELECT hours, perc FROM plugin_licences_course_session WHERE session_id = $sessionId";
-            $res = Database::query($sql);
-            if (Database::num_rows($res) > 0) {
-                $aux = Database::fetch_assoc($res);
-                $perc = $aux['perc'];
-                $tc = $aux['hours'] * 60;
-            }
-        }*/
         // Percentage of the learning paths
         $pl = 0;
         if (!empty($timeTotalCourse)) {
@@ -4232,134 +4192,6 @@ class learnpathItem
                 Database::insert($ivaTable, $params);
             }
         }
-    }
-
-    /**
-     * Adds an audio file attached to the current item (store on disk and in db).
-     *
-     * @return bool
-     */
-    public function addAudio()
-    {
-        $course_info = api_get_course_info();
-        $userId = api_get_user_id();
-
-        $folderDocument = create_unexisting_directory(
-            $course_info,
-            $userId,
-            0,
-            0,
-            0,
-            null,
-            '/audio',
-            get_lang('Audio'),
-            0,
-            false,
-            false
-        );
-
-        /*$filepath = api_get_path(SYS_COURSE_PATH).$course_info['path'].'/document/';
-        if (!is_dir($filepath.'audio')) {
-            mkdir(
-                $filepath.'audio',
-                api_get_permissions_for_new_directories()
-            );
-            DocumentManager::addDocument(
-                $course_info,
-                '/audio',
-                'folder',
-                0,
-                'audio'
-            );
-        }*/
-
-        $key = 'file';
-        if (!isset($_FILES[$key]['name']) || !isset($_FILES[$key]['tmp_name'])) {
-            return false;
-        }
-
-        $document = null;
-        /*$document = DocumentManager::upload_document(
-            $_FILES,
-            null,
-            null,
-            null,
-            0,
-            'rename',
-            false,
-            true,
-            'file',
-            false,
-            $folderDocument->getIid(),
-        );*/
-
-        if ($document) {
-            $name = '/audio/'.$document->getResourceNode()->getResourceFiles()->first()->getOriginalName();
-            // Store the mp3 file in the lp_item table.
-            $table = Database::get_course_table(TABLE_LP_ITEM);
-            $sql = "UPDATE $table SET
-                        audio = '".Database::escape_string($name)."'
-                    WHERE iid = ".(int) $this->db_id;
-            Database::query($sql);
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Removes the relation between the current item and an audio file. The file
-     * is only removed from the lp_item table, but remains in the document table
-     * and directory.
-     *
-     * @return bool
-     */
-    public function removeAudio()
-    {
-        $courseInfo = api_get_course_info();
-
-        if (empty($this->db_id) || empty($courseInfo)) {
-            return false;
-        }
-
-        Container::getEntityManager()->createQueryBuilder()
-            ->update(CLpItem::class, 'i')
-            ->set('i.audio', ':audio')
-            ->where('i.iid = :itemId')
-            ->setParameter('audio', '')
-            ->setParameter('itemId', (int) $this->db_id)
-            ->getQuery()
-            ->execute();
-    }
-
-    /**
-     * Adds an audio file to the current item, using a file already in documents.
-     *
-     * @param int $documentId
-     *
-     * @return string
-     */
-    public function add_audio_from_documents($documentId)
-    {
-        $courseInfo = api_get_course_info();
-        $documentData = DocumentManager::get_document_data_by_id($documentId, $courseInfo['code']);
-
-        $path = '';
-        if (!empty($documentData)) {
-            $path = $documentData['path'];
-            // Store the mp3 file in the lp_item table.
-            Container::getEntityManager()->createQueryBuilder()
-                ->update(CLpItem::class, 'i')
-                ->set('i.audio', ':audio')
-                ->where('i.iid = :itemId')
-                ->setParameter('audio', (string) $path)
-                ->setParameter('itemId', (int) $this->db_id)
-                ->getQuery()
-                ->execute();
-        }
-
-        return $path;
     }
 
     /**

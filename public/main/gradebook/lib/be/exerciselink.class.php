@@ -87,7 +87,7 @@ class ExerciseLink extends AbstractLink
         $exerciseInLP = Container::getEntityManager()->createQueryBuilder()
             ->select('e.iid AS iid', 'e.title AS title')
             ->from(CQuiz::class, 'e')
-            ->innerJoin(CLpItem::class, 'i', 'WITH', 'e.iid = i.path')
+            ->innerJoin(CLpItem::class, 'i', 'WITH', "i.path = CONCAT(e.iid, '')")
             ->where('i.itemType = :itemType')
             ->setParameter('itemType', 'quiz')
             ->getQuery()

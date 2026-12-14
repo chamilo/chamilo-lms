@@ -6,10 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\PluginBundle\CampusConnect;
 
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Doctrine\DBAL\Connection;
 use RuntimeException;
 
 use const FILTER_VALIDATE_URL;
+
+require_once __DIR__.'/CampusConnectSchema.php';
 
 /** Durable outbound requests. ECS delivery is not evidence of remote enrolment. */
 final class RemoteEnrolment
@@ -23,7 +26,7 @@ final class RemoteEnrolment
 
     public function install(): void
     {
-        $this->db->executeStatement((string) file_get_contents(__DIR__.'/remote_enrolment_schema.sql'));
+        CampusConnectSchema::createRemoteEnrolmentTable($this->db);
     }
 
     public function available(): bool
@@ -139,7 +142,7 @@ final class RemoteEnrolment
         // Probe the authorised endpoint before recording a write intent.
         $client->sentMemberships();
         $this->db->transactional(function () use ($assignment, $route, $portal, $id): void {
-            $current = $this->db->fetchAssociative('SELECT * FROM '.AssignmentStore::TABLE.' WHERE access_url_id = ? AND id = ? FOR UPDATE', [$portal, $id]);
+            $current = $this->db->fetchAssociative('SELECT * FROM '.AssignmentStore::TABLE.' WHERE access_url_id = ? AND id = ?'.RowLock::forUpdate($this->db), [$portal, $id]);
             if (false === $current || $current !== $assignment || null !== $this->find($portal, $id)) {
                 throw new RuntimeException('Assignment changed or already has a remote request.');
             }

@@ -1,7 +1,9 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use ChamiloSession as Session;
 
@@ -19,14 +21,36 @@ use ChamiloSession as Session;
 function getCustomTabs()
 {
     $urlId = api_get_current_access_url_id();
-    $tableSettingsCurrent = Database::get_main_table(TABLE_MAIN_SETTINGS);
-    $sql = "SELECT * FROM $tableSettingsCurrent
-            WHERE
-                variable = 'show_tabs' AND
-                subkey LIKE 'custom_tab_%' AND access_url = $urlId ";
-    $result = Database::query($sql);
+    $rows = Container::getEntityManager()->createQueryBuilder()
+        ->select(
+            's.id AS id',
+            'IDENTITY(s.url) AS access_url',
+            'IDENTITY(s.valueTemplate) AS value_template_id',
+            's.variable AS variable',
+            's.subkey AS subkey',
+            's.type AS type',
+            's.category AS category',
+            's.selectedValue AS selected_value',
+            's.title AS title',
+            's.comment AS comment',
+            's.scope AS scope',
+            's.subkeytext AS subkeytext',
+            's.accessUrlLocked AS access_url_locked',
+            's.accessUrlChangeable AS access_url_changeable',
+            's.confidential AS confidential'
+        )
+        ->from(SettingsCurrent::class, 's')
+        ->where('s.variable = :variable')
+        ->andWhere('s.subkey LIKE :subkey')
+        ->andWhere('s.url = :urlId')
+        ->setParameter('variable', 'show_tabs')
+        ->setParameter('subkey', 'custom_tab_%')
+        ->setParameter('urlId', $urlId)
+        ->getQuery()
+        ->getArrayResult()
+    ;
     $customTabs = [];
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($rows as $row) {
         $shouldAdd = true;
         if (false !== strpos($row['subkey'], Plugin::TAB_FILTER_NO_STUDENT) && api_is_student()) {
             $shouldAdd = false;

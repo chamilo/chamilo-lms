@@ -349,12 +349,6 @@ class Thematic
         $plan = $repo->findOneBy($criteria);
         $em = Database::getManager();
         // check thematic plan type already exists
-        /*$sql = "SELECT id FROM $tbl_thematic_plan
-                WHERE
-                    c_id = $course_id AND
-                    thematic_id = $thematic_id AND
-                    description_type = '$description_type'";
-        $rs = Database::query($sql);*/
         if ($plan) {
             $plan
                 ->setTitle($title)
@@ -436,40 +430,6 @@ class Thematic
 
         return false;
 
-        /*$_course = api_get_course_info();
-        // definition database table
-        $tbl_thematic_plan = Database::get_course_table(TABLE_THEMATIC_PLAN);
-
-        // protect data
-        $thematic_id = intval($thematic_id);
-        $description_type = intval($description_type);
-        $user_id = api_get_user_id();
-        $course_info = api_get_course_info();
-        $course_id = $course_info['real_id'];
-
-        // get thematic plan id
-        $thematic_plan_data = $this->get_thematic_plan_data($thematic_id, $description_type);
-        $thematic_plan_id = $thematic_plan_data[0]['id'];
-
-        // delete
-        $sql = "DELETE FROM $tbl_thematic_plan
-                WHERE
-                    c_id = $course_id AND
-                    thematic_id = $thematic_id AND
-                    description_type = $description_type ";
-        $result = Database::query($sql);
-        $affected_rows = Database::affected_rows($result);*/
-        /*
-        if ($affected_rows) {
-            /*api_item_property_update(
-                $_course,
-                'thematic_plan',
-                $thematic_plan_id,
-                'ThematicPlanDeleted',
-                $user_id
-            );
-        }*/
-
         return $affected_rows;
     }
 
@@ -511,111 +471,6 @@ class Thematic
         $em->flush();
 
         return true;
-
-        /*$_course = api_get_course_info();
-        $thematic_data = self::getThematicList(api_get_course_id());
-        $table = Database::get_course_table(TABLE_THEMATIC_ADVANCE);
-
-        $affected_rows = 0;
-        $user_id = api_get_user_id();*/
-
-        /*$all = [];
-        if (!empty($thematic_data)) {
-            foreach ($thematic_data as $thematic) {
-                $thematic_id = $thematic['id'];
-                if (!empty($thematic_advance_data[$thematic['id']])) {
-                    foreach ($thematic_advance_data[$thematic['id']] as $thematic_advance) {
-                        $all[] = $thematic_advance['id'];
-                    }
-                }
-            }
-        }*/
-        $error = null;
-        $a_thematic_advance_ids = [];
-        $course_id = api_get_course_int_id();
-        $sessionId = api_get_session_id();
-
-        /*if (!empty($thematic_data)) {
-            foreach ($thematic_data as $thematic) {
-                $my_affected_rows = 0;
-                $thematic_id = $thematic['id'];
-                if (!empty($thematic_advance_data[$thematic['id']])) {
-                    foreach ($thematic_advance_data[$thematic['id']] as $thematic_advance) {
-                        $item_info = api_get_item_property_info(
-                            api_get_course_int_id(),
-                            'thematic_advance',
-                            $thematic_advance['id'],
-                            $sessionId
-                        );
-
-                        if ($item_info['session_id'] == $sessionId) {
-                            $a_thematic_advance_ids[] = $thematic_advance['id'];
-                            // update done thematic for previous advances ((done_advance = 1))
-                            $upd = "UPDATE $table SET
-                                    done_advance = 1
-                                    WHERE c_id = $course_id AND id = ".$thematic_advance['id'].' ';
-                            $result = Database::query($upd);
-                            $my_affected_rows = Database::affected_rows($result);
-                            $affected_rows += $my_affected_rows;
-                            //if ($my_affected_rows) {
-                            api_item_property_update(
-                                $_course,
-                                'thematic_advance',
-                                $thematic_advance['id'],
-                                'ThematicAdvanceDone',
-                                $user_id
-                            );
-                            //}
-                            if ($thematic_advance['id'] == $thematic_advance_id) {
-                                break 2;
-                            }
-                        }
-                    }
-                }
-            }
-        }*/
-
-        // Update done thematic for others advances (done_advance = 0)
-        if (!empty($a_thematic_advance_ids) && count($a_thematic_advance_ids) > 0) {
-            $diff = array_diff($all, $a_thematic_advance_ids);
-            if (!empty($diff)) {
-                $upd = "UPDATE $table SET done_advance = 0
-                        WHERE iid IN(".implode(',', $diff).') ';
-                Database::query($upd);
-            }
-
-            // update item_property
-            /*$tbl_item_property = Database::get_course_table(TABLE_ITEM_PROPERTY);
-            $sql = "SELECT ref FROM $tbl_item_property
-                    WHERE
-                        c_id = $course_id AND
-                        tool='thematic_advance' AND
-                        lastedit_type='ThematicAdvanceDone' AND
-                        session_id = $sessionId ";
-            // get all thematic advance done
-            $rs_thematic_done = Database::query($sql);
-            if (Database::num_rows($rs_thematic_done) > 0) {
-                while ($row_thematic_done = Database::fetch_array($rs_thematic_done)) {
-                    $ref = $row_thematic_done['ref'];
-                    if (in_array($ref, $a_thematic_advance_ids)) {
-                        continue;
-                    }
-                    // update items
-                    $sql = "UPDATE $tbl_item_property SET
-                                lastedit_date='".api_get_utc_datetime()."',
-                                lastedit_type='ThematicAdvanceUpdated',
-                                lastedit_user_id = $user_id
-                            WHERE
-                                c_id = $course_id AND
-                                tool='thematic_advance' AND
-                                ref=$ref AND
-                                session_id = $sessionId  ";
-                    Database::query($sql);
-                }
-            }*/
-        }
-
-        return $affected_rows;
     }
 
     /**

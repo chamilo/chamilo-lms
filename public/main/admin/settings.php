@@ -7,6 +7,7 @@
  */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\SettingsCurrentRepository;
 use ChamiloSession as Session;
 
 /**
@@ -37,7 +38,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? '') && 'Search' === ($_GET['categor
 }
 
 // Database table definitions.
-$table_settings_current = Database::get_main_table(TABLE_MAIN_SETTINGS);
+$settingsCurrentRepository = Container::$container->get(SettingsCurrentRepository::class);
 
 // Setting breadcrumbs.
 $interbreadcrumb[] = ['url' => api_get_path(WEB_PATH).'admin', 'name' => get_lang('Administration')];
@@ -168,14 +169,7 @@ if (
                 continue;
             }
 
-            $key = Database::escape_string($key);
-            $sql = "UPDATE $table_settings_current
-                    SET selected_value = 'false'
-                    WHERE
-                        variable = '".$key."' AND
-                        access_url = ".(int) $url_id." AND
-                        type IN ('checkbox', 'radio')";
-            Database::query($sql);
+            $settingsCurrentRepository->resetCheckboxAndRadioValues($key, (int) $url_id);
         }
 
         // Save the settings.
@@ -229,14 +223,12 @@ if (
 
                 api_set_setting($key, $value, null, null, $url_id);
             } else {
-                $sql = "SELECT subkey FROM $table_settings_current
-                        WHERE variable = '$key'";
-                $res = Database::query($sql);
+                $subkeys = $settingsCurrentRepository->findSubkeysByVariable($key);
 
-                while ($row_subkeys = Database::fetch_array($res)) {
+                foreach ($subkeys as $subkey) {
                     if (
-                        (isset($value[$row_subkeys['subkey']]) && 'false' === api_get_setting($key, $row_subkeys['subkey'])) ||
-                        (!isset($value[$row_subkeys['subkey']]) && 'true' === api_get_setting($key, $row_subkeys['subkey']))
+                        (isset($value[$subkey]) && 'false' === api_get_setting($key, $subkey)) ||
+                        (!isset($value[$subkey]) && 'true' === api_get_setting($key, $subkey))
                     ) {
                         $keys[] = $key;
                         break;

@@ -272,6 +272,22 @@ abstract class AbstractResource implements ResourceInterface
         return $this->parentResource;
     }
 
+    /**
+     * Whether the resource node hangs directly from the node of the given course, as the
+     * course-level items (groups, group categories) do. Read from the stored tree, never from
+     * the transient parent set with setParent().
+     */
+    public function isDirectChildOfCourse(Course $course): bool
+    {
+        $parentNode = $this->resourceNode?->getParent();
+        $courseNode = $course->getResourceNode();
+
+        return null !== $parentNode
+            && null !== $courseNode
+            && null !== $parentNode->getId()
+            && $parentNode->getId() === $courseNode->getId();
+    }
+
     public function hasResourceNode(): bool
     {
         return $this->resourceNode instanceof ResourceNode;

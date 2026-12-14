@@ -168,10 +168,7 @@ Feature: Work tool
   # "Register" is not shown when she is already subscribed, and she is left subscribed for the other files.
   Scenario: Subscribe acostea to TEMP so she can send work
     Given I am a platform administrator
-    And I am on "/main/user/subscribe_user.php?keyword=acostea&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait very long for the page to be loaded
+    And I make sure "acostea" is subscribed to the course with id 3 with status 5
 
   Scenario: Send work as student
     Given I am not logged

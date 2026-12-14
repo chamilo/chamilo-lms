@@ -68,12 +68,12 @@ final class LpAccessControlTest extends KernelTestCase
         return (int) $this->conn()->lastInsertId();
     }
 
-    private function link(int $nodeId, int $courseId, int $type): void
+    private function link(int $nodeId, int $courseId, int $type, ?int $sessionId = null): void
     {
         $this->conn()->executeStatement(
             'INSERT INTO resource_link (resource_node_id, c_id, session_id, visibility, display_order, resource_type_group, created_at, updated_at)
-             VALUES (?, ?, NULL, 2, 0, ?, NOW(), NOW())',
-            [$nodeId, $courseId, $type]
+             VALUES (?, ?, ?, 2, 0, ?, NOW(), NOW())',
+            [$nodeId, $courseId, $sessionId, $type]
         );
     }
 
@@ -85,7 +85,7 @@ final class LpAccessControlTest extends KernelTestCase
     /**
      * @return array{int, int} lp id, root item id
      */
-    private function lp(int $courseId): array
+    private function lp(int $courseId, ?int $sessionId = null): array
     {
         $this->conn()->executeStatement(
             "INSERT INTO c_lp (lp_type, title, path, force_commit, content_maker, content_license, js_lib, debug, theme,
@@ -96,7 +96,7 @@ final class LpAccessControlTest extends KernelTestCase
         $lpId = (int) $this->conn()->lastInsertId();
         $node = $this->node('lc2_lp', 40);
         $this->conn()->executeStatement('UPDATE c_lp SET resource_node_id = ? WHERE iid = ?', [$node, $lpId]);
-        $this->link($node, $courseId, 40);
+        $this->link($node, $courseId, 40, $sessionId);
 
         $em = $this->getEntityManager();
         $root = (new CLpItem())
@@ -173,6 +173,13 @@ final class LpAccessControlTest extends KernelTestCase
         $this->sessionCourseUser($sid, $studentId, SessionEntity::STUDENT);
 
         return $sid;
+    }
+
+    private function setCurrentSession(int $sessionId): void
+    {
+        $session = Container::getSession();
+        $this->assertInstanceOf(Session::class, $session);
+        $session->set('sid', $sessionId);
     }
 
     private function sessionUser(int $sid, int $userId, int $type): void
@@ -377,6 +384,37 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertFalse(learnpath::lpBelongsToCurrentCourse(-5));
     }
 
+    public function testSessionSpecificLpIsAcceptedOnlyInThatSession(): void
+    {
+        $studentId = $this->user();
+        $sessionA = $this->sessionWithStudent($studentId);
+        $sessionB = $this->sessionWithStudent($studentId);
+        [$lpId] = $this->lp(self::COURSE_ID, $sessionB);
+
+        $this->setCurrentSession($sessionA);
+        $this->assertFalse(learnpath::lpBelongsToCurrentCourse($lpId), 'a link in another session must not grant access');
+
+        $this->setCurrentSession(0);
+        $this->assertFalse(learnpath::lpBelongsToCurrentCourse($lpId), 'a session link is not a base-course link');
+
+        $this->setCurrentSession($sessionB);
+        $this->assertTrue(learnpath::lpBelongsToCurrentCourse($lpId), 'the exact session link grants access');
+    }
+
+    public function testBaseCourseLpIsAcceptedWithinASession(): void
+    {
+        $studentId = $this->user();
+        $sessionId = $this->sessionWithStudent($studentId);
+        $otherSessionId = $this->sessionWithStudent($studentId);
+        [$lpId] = $this->lp(self::COURSE_ID);
+        $nodeId = (int) $this->conn()->fetchOne('SELECT resource_node_id FROM c_lp WHERE iid = ?', [$lpId]);
+        $this->link($nodeId, self::COURSE_ID, 40, $otherSessionId);
+
+        $this->setCurrentSession($sessionId);
+
+        $this->assertTrue(learnpath::lpBelongsToCurrentCourse($lpId), 'base-course learning paths are shared into sessions');
+    }
+
     public function testCategoryGuardFollowsTheCourseLink(): void
     {
         $own = $this->category(self::COURSE_ID);
@@ -534,6 +572,21 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertStringContainsString('lpItemBelongsToLp', $this->caseBlock('add_audio'));
     }
 
+    /**
+     * The audio of an item is stored by the builder. The legacy upload used to answer "File upload succeeded!"
+     * while storing nothing (addAudio() could never create the document), so the page must no longer write
+     * anything: it only checks the item and sends the teacher to the builder.
+     */
+    public function testAudioActionStoresNothingAndDoesNotClaimSuccess(): void
+    {
+        $block = $this->caseBlock('add_audio');
+        foreach (['File upload succeeded', 'addAudio', 'removeAudio', 'add_audio_from_documents', '$_FILES'] as $needle) {
+            $this->assertStringNotContainsString($needle, $block, $needle);
+        }
+        $this->assertStringContainsString('redirectToModernTeacherPage', $block);
+        $this->assertStringNotContainsString('function addAudio', $this->source('public/main/lp/learnpathItem.class.php'));
+    }
+
     public function testStatsOfAnotherUserAreForTeachersOnly(): void
     {
         $code = $this->source('public/main/lp/lp_stats.php');
@@ -558,7 +611,101 @@ final class LpAccessControlTest extends KernelTestCase
     {
         // Pre-existing guard (89b1e7aeb04): the controller ignores a lp_id not linked to the current course.
         $code = $this->source('public/main/lp/lp_controller.php');
-        $this->assertStringContainsString('getFirstResourceLinkFromCourseSession($course)', $code);
+        $this->assertStringContainsString('learnpath::lpBelongsToCurrentCourse($lpId) ? $lpRepo->find($lpId) : null', $code);
+    }
+
+    /**
+     * api_protect_course_script() checks the course of the query string; a cid or sid of the body would make the
+     * course check of the learning path run against a course the user was never checked for.
+     */
+    #[DataProvider('pagesBoundToTheCheckedCourse')]
+    public function testCourseAndSessionComeFromTheCheckedContext(string $path): void
+    {
+        $code = $this->source($path);
+        $this->assertDoesNotMatchRegularExpression('/\$_(REQUEST|POST)\[\'(cid|sid)\'\]/', $code, $path);
+        $this->assertStringContainsString('= api_get_course_int_id();', $code, $path);
+        $this->assertStringContainsString('= api_get_session_id();', $code, $path);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function pagesBoundToTheCheckedCourse(): array
+    {
+        return [
+            'lp_controller' => ['public/main/lp/lp_controller.php'],
+            'lp_view' => ['public/main/lp/lp_view.php'],
+        ];
+    }
+
+    /**
+     * The controller checks lp_id of $_REQUEST (the body or a cookie wins); the included pages read the query string,
+     * the body or $_REQUEST. A request naming two learning paths must be refused before the lookup.
+     */
+    public function testControllerRefusesTwoDifferentLearningPathIds(): void
+    {
+        $code = $this->source('public/main/lp/lp_controller.php');
+        $guard = strpos($code, "[\$_GET['lp_id'] ?? null, \$_POST['lp_id'] ?? null, \$_REQUEST['lp_id'] ?? null]");
+        $this->assertNotFalse($guard);
+        $this->assertStringContainsString("if (count(array_unique(array_map('intval', \$lpIdSources))) > 1) {\n    api_not_allowed(true);", $code);
+        $this->assertLessThan(strpos($code, 'lpBelongsToCurrentCourse($lpId)'), $guard);
+    }
+
+    /**
+     * A refused lp_id must not fall back to the learning path cached in the session, and an item id of the request
+     * (shown by the item preview) must belong to the checked learning path.
+     */
+    public function testControllerDropsTheSessionPathAndForeignItems(): void
+    {
+        $code = $this->source('public/main/lp/lp_controller.php');
+        $this->assertMatchesRegularExpression('/\} else \{\s*\/\/[^\n]*\n\s*\$lp_found = false;\s*\$oLP = null;/', $code);
+        $this->assertStringContainsString(
+            'if ($lpItem && (null === $lp || (int) $lpItem->getLp()->getIid() !== (int) $lp->getIid())) {',
+            $code
+        );
+    }
+
+    /**
+     * The player renders the learning path object of the session: it must be the one checked for the course. The
+     * exercise score is written on an item id of the request: it must belong to that learning path.
+     */
+    public function testPlayerUsesTheCheckedLearningPathAndItsItems(): void
+    {
+        $code = $this->source('public/main/lp/lp_view.php');
+        $this->assertStringContainsString(
+            'if (!$oLP instanceof learnpath || (int) $oLP->get_id() !== (int) $lp->getIid()) {',
+            $code
+        );
+        $this->assertStringContainsString('learnpath::lpItemBelongsToLp($safe_item_id, $safe_id)', $code);
+    }
+
+    public function testCreationFormOnlyAcceptsACategoryOfTheCourse(): void
+    {
+        $code = $this->source('public/main/lp/lp_add.php');
+        $this->assertStringContainsString('if (!isset($items[$categoryId])) {', $code);
+        $this->assertStringNotContainsString("\$request->request->get('category_id')", $code);
+    }
+
+    public function testPlayerPageOnlyLoadsLearningPathsOfTheCurrentCourse(): void
+    {
+        $this->assertStringContainsString(
+            'learnpath::lpBelongsToCurrentCourse($lp_id) ? $lpRepo->find($lp_id) : null',
+            $this->source('public/main/lp/lp_view.php')
+        );
+    }
+
+    /**
+     * The settings form saves the learning path the controller checked, never one loaded again from a request id, and
+     * only a category the form offered (those of the current course).
+     */
+    public function testSettingsFormSavesTheCheckedLearningPathAndACategoryOfTheCourse(): void
+    {
+        $code = $this->source('public/main/lp/lp_edit.php');
+        $this->assertStringNotContainsString("getInt('lp_id')", $code);
+        $this->assertStringNotContainsString('$lpRepo->find(', $code);
+        $this->assertMatchesRegularExpression('/if \(!isset\(\$lp\) \|\| !\$lp instanceof CLp\) \{\s*api_not_allowed\(true\);/', $code);
+        $this->assertStringContainsString('$lpId = (int) $lp->getIid();', $code);
+        $this->assertStringContainsString('if ($categoryId > 0 && isset($items[$categoryId])) {', $code);
     }
 
     public function testRequestValuesAreNotEchoedRawInTheSearchLinks(): void

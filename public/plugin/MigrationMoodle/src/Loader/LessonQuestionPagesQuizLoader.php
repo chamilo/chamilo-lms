@@ -17,7 +17,7 @@ class LessonQuestionPagesQuizLoader implements LoaderInterface
     /**
      * Load the data and return the ID inserted.
      *
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      * @throws \Exception
      *
      * @return int
@@ -34,7 +34,7 @@ class LessonQuestionPagesQuizLoader implements LoaderInterface
         $exercise->updateRandomAnswers(0);
         $exercise->updateResultsDisabled(0);
         $exercise->updateExpiredTime(0);
-        $exercise->updateTextWhenFinished('');
+        $exercise->setTextWhenFinished('');
         $exercise->updateDisplayCategoryName(1);
         $exercise->updatePassPercentage(0);
         $exercise->setQuestionSelectionType(1);
@@ -46,9 +46,11 @@ class LessonQuestionPagesQuizLoader implements LoaderInterface
 
         $quizId = $exercise->save();
 
-        $tblLpItem = \Database::get_course_table(TABLE_LP_ITEM);
-
-        \Database::query("UPDATE $tblLpItem SET path = '$quizId' WHERE iid = {$incomingData['item_id']}");
+        \Database::getConnection()->update(
+            \Database::get_course_table(TABLE_LP_ITEM),
+            ['path' => (string) $quizId],
+            ['iid' => (int) $incomingData['item_id']]
+        );
 
         return $quizId;
     }

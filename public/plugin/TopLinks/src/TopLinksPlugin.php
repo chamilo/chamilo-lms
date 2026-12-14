@@ -8,7 +8,10 @@ use Chamilo\CourseBundle\Entity\CShortcut;
 use Chamilo\PluginBundle\TopLinks\Entity\TopLink;
 use Chamilo\PluginBundle\TopLinks\Entity\TopLinkRelShortcut;
 use Chamilo\PluginBundle\TopLinks\Entity\TopLinkRelTool;
-use Doctrine\ORM\Tools\SchemaTool;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 
 require_once __DIR__.'/Entity/Repository/TopLinkRelShortcutRepository.php';
 require_once __DIR__.'/Entity/TopLinkRelShortcut.php';
@@ -187,8 +190,7 @@ class TopLinksPlugin extends Plugin
         }
 
         if ([] !== $missingMetadata) {
-            $schemaTool = new SchemaTool($em);
-            $schemaTool->createSchema($missingMetadata);
+            PluginSchemaHelper::create($em, $missingMetadata);
         }
 
         $this->ensureShortcutRelationTable();
@@ -259,16 +261,19 @@ class TopLinksPlugin extends Plugin
             return;
         }
 
-        $connection->executeStatement(
-            'CREATE TABLE toplinks_link_rel_shortcut (
-                id INT AUTO_INCREMENT NOT NULL,
-                link_id INT NOT NULL,
-                shortcut_id INT NOT NULL,
-                INDEX IDX_TOPLINKS_REL_SHORTCUT_LINK (link_id),
-                UNIQUE INDEX UNIQ_TOPLINKS_REL_SHORTCUT_SHORTCUT (shortcut_id),
-                PRIMARY KEY(id)
-            ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB'
-        );
+        $table = new Table('toplinks_link_rel_shortcut');
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('link_id', Types::INTEGER);
+        $table->addColumn('shortcut_id', Types::INTEGER);
+        $table->setPrimaryKey(['id']);
+        $table->addIndex(['link_id'], 'IDX_TOPLINKS_REL_SHORTCUT_LINK');
+        $table->addUniqueIndex(['shortcut_id'], 'UNIQ_TOPLINKS_REL_SHORTCUT_SHORTCUT');
+        // Options of the MySQL family; the other platforms ignore them.
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     private function dropPluginTables(): void
@@ -316,11 +321,19 @@ class TopLinksPlugin extends Plugin
             return;
         }
 
-        $connection->executeStatement(
-            'DELETE shortcut
+        // Selected first and deleted by id: a multi-table DELETE ... JOIN is MySQL-only.
+        $shortcutIds = $connection->fetchFirstColumn(
+            'SELECT shortcut.id
             FROM c_shortcut shortcut
             INNER JOIN toplinks_link_rel_shortcut relation ON relation.shortcut_id = shortcut.id'
         );
+        foreach (array_chunk(array_map('intval', $shortcutIds), 500) as $chunk) {
+            $connection->executeStatement(
+                'DELETE FROM c_shortcut WHERE id IN (:ids)',
+                ['ids' => $chunk],
+                ['ids' => ArrayParameterType::INTEGER]
+            );
+        }
         $connection->executeStatement('DELETE FROM toplinks_link_rel_shortcut');
     }
 

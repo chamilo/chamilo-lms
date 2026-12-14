@@ -136,7 +136,7 @@ class ZipPackageImporter extends H5pPackageImporter
      */
     protected function validateEnoughSpace(int $packageSize): void
     {
-        $freeSpace = @disk_free_space($this->courseStoragePath);
+        $freeSpace = \function_exists('disk_free_space') ? @disk_free_space($this->courseStoragePath) : false;
 
         if (false !== $freeSpace && $packageSize > $freeSpace) {
             throw new Exception('Not enough disk space to store package.');

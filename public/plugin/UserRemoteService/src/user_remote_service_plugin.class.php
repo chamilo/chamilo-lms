@@ -1,8 +1,11 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\PluginBundle\UserRemoteService\UserRemoteService;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
 
 class UserRemoteServicePlugin extends Plugin
 {
@@ -78,25 +81,32 @@ class UserRemoteServicePlugin extends Plugin
 
     public function install()
     {
-        // TODO(db-neutral): DDL (CREATE TABLE IF NOT EXISTS), not expressible in DQL nor the DBAL query builder
-        Database::query(
-            sprintf(
-                'CREATE TABLE IF NOT EXISTS %s (
-                    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                    title LONGTEXT NOT NULL,
-                    url LONGTEXT NOT NULL,
-                    roles LONGTEXT DEFAULT NULL,
-                    icon VARCHAR(100) DEFAULT NULL
-                )',
-                Database::get_main_table(self::TABLE)
-            )
-        );
+        $tableName = Database::get_main_table(self::TABLE);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$tableName])) {
+            return;
+        }
+
+        $table = new Table($tableName);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('title', Types::TEXT);
+        $table->addColumn('url', Types::TEXT);
+        $table->addColumn('roles', Types::TEXT, ['notnull' => false, 'default' => null]);
+        $table->addColumn('icon', Types::STRING, ['length' => 100, 'notnull' => false, 'default' => null]);
+        $table->setPrimaryKey(['id']);
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     public function uninstall()
     {
-        // TODO(db-neutral): DDL (DROP TABLE IF EXISTS), not expressible in DQL nor the DBAL query builder
-        Database::query('DROP TABLE IF EXISTS '.Database::get_main_table(self::TABLE));
+        $tableName = Database::get_main_table(self::TABLE);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$tableName])) {
+            $schemaManager->dropTable($tableName);
+        }
     }
 
     public function salt()

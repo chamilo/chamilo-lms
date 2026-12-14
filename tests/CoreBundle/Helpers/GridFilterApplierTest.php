@@ -11,6 +11,10 @@ use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridOrder;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Query\QueryBuilder;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -114,5 +118,21 @@ final class GridFilterApplierTest extends TestCase
         }
         $this->expectException(InvalidArgumentException::class);
         new GridOrder('name', 'asc; DROP', ['name']);
+    }
+
+    private function predicateOn(AbstractPlatform $platform, string $operator): string
+    {
+        $connection = $this->createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn($platform);
+
+        return (string) GridFilterApplier::predicate(new QueryBuilder($connection), new GridFilter('status', $operator, '1'), ['status' => 's.status']);
+    }
+
+    public function testPostgreSqlCastsTheColumnOfALikeRuleToTextAndMySqlKeepsItAsIs(): void
+    {
+        $this->assertSame('CAST(s.status AS TEXT) LIKE :grid_filter', $this->predicateOn(new PostgreSQLPlatform(), 'cn'));
+        $this->assertSame('CAST(s.status AS TEXT) NOT LIKE :grid_filter', $this->predicateOn(new PostgreSQLPlatform(), 'nc'));
+        $this->assertSame('s.status = :grid_filter', $this->predicateOn(new PostgreSQLPlatform(), 'eq'));
+        $this->assertSame('s.status LIKE :grid_filter', $this->predicateOn(new MySQLPlatform(), 'cn'));
     }
 }

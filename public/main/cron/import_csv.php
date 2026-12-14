@@ -5,10 +5,19 @@
 // It uses deprecated tables, functions and settings.
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
+use Chamilo\CourseBundle\Entity\CGroupRelTutor;
+use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CItemProperty;
 use Chamilo\PluginBundle\StudentFollowUp\Entity\CarePost;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\ORM\AbstractQuery;
 use Fhaculty\Graph\Graph;
 use Monolog\Handler\BufferHandler;
 use Monolog\Handler\ErrorLogHandler;
@@ -446,8 +455,15 @@ class ImportCsv
     public function updateUsersEmails()
     {
         if (true === $this->getUpdateEmailToDummy()) {
-            $sql = "UPDATE user SET email = CONCAT(username,'@example.com') WHERE roles NOT LIKE '%ROLE_ADMIN%' AND roles NOT LIKE '%ROLE_GLOBAL_ADMIN%'";
-            Database::query($sql);
+            Database::getManager()
+                ->createQuery(
+                    "UPDATE ".User::class." u
+                     SET u.email = CONCAT(u.username, '@example.com')
+                     WHERE u.roles NOT LIKE :admin AND u.roles NOT LIKE :globalAdmin"
+                )
+                ->setParameter('admin', '%ROLE_ADMIN%')
+                ->setParameter('globalAdmin', '%ROLE_GLOBAL_ADMIN%')
+                ->execute();
         }
     }
 
@@ -1315,18 +1331,7 @@ class ImportCsv
                                 "Delete event # $calendarId because session # $calendarSessionId doesn't exist"
                             );
 
-                            $sql = "DELETE FROM c_calendar_event
-                                    WHERE iid = $calendarId AND session_id = $calendarSessionId";
-                            Database::query($sql);
-                            $this->logger->addInfo($sql);
-
-                            $sql = "DELETE FROM c_item_property
-                                    WHERE
-                                        tool = 'calendar_event' AND
-                                        ref = $calendarSessionId AND
-                                        session_id = $calendarSessionId";
-                            Database::query($sql);
-                            $this->logger->addInfo($sql);
+                            $this->deleteCalendarEvent($calendarId);
                         }
                     }
                 } else {
@@ -2680,7 +2685,6 @@ class ImportCsv
     ) {
         $data = Import::csv_reader($file);
 
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
         $careerIdList = [];
         $userIdList = [];
         if (!empty($data)) {
@@ -2719,12 +2723,6 @@ class ImportCsv
 
                 //$studentInfo = api_get_user_info($studentId);
 
-                /*$sql = "SELECT id FROM $userTable WHERE id = $studentId";
-                $result = Database::query($sql);
-                if (empty(Database::num_rows($result))) {
-                    $this->logger->addInfo("Student chamilo id not found: $studentId row data StudentId: ".$row['StudentId']);
-                    continue;
-                }*/
 
                 $careerId = $row['CareerId'];
 
@@ -2770,15 +2768,7 @@ class ImportCsv
                 $extraData = !empty($userCareerData['extra_data']) ? UnserializeApi::unserialize('not_allowed_classes', $userCareerData['extra_data']) : [];
 
                 //$teacherInfo = api_get_user_info_from_username($row['TeacherUsername']);
-                $sql = "SELECT firstname, lastname FROM $userTable
-                        WHERE username='".Database::escape_string($row['TeacherUsername'])."'";
-                $result = Database::query($sql);
-
-                $teacherName = $row['TeacherUsername'];
-                if (Database::num_rows($result)) {
-                    $teacherInfo = Database::fetch_array($result);
-                    $teacherName = $teacherInfo['firstname'].' '.$teacherInfo['lastname'];
-                }
+                $teacherName = $this->getTeacherDisplayName($row['TeacherUsername']);
 
                 $extraData[$row['CourseId']][$row['ResultId']] = [
                     'Description' => $row['Description'],
@@ -3019,39 +3009,16 @@ class ImportCsv
                     continue;
                 }
 
-                $sql = "SELECT * FROM ".Database::get_main_table(TABLE_MAIN_COURSE_USER)."
-                        WHERE
-                            user_id = ".$userId." AND
-                            c_id = '".$courseInfo['real_id']."'
-                        ";
-                $result = Database::query($sql);
-                $rows = Database::num_rows($result);
-                if ($rows > 0) {
-                    $userCourseData = Database::fetch_assoc($result);
-                    if (!empty($userCourseData)) {
-                        $teacherBackup[$userId][$courseInfo['code']] = $userCourseData;
-                    }
+                $userCourseData = $this->getCourseRelUserRow($userId, (int) $courseInfo['real_id']);
+                if (!empty($userCourseData)) {
+                    $teacherBackup[$userId][$courseInfo['code']] = $userCourseData;
                 }
 
-                $sql = "SELECT * FROM ".Database::get_course_table(TABLE_GROUP_USER)."
-                        WHERE
-                            user_id = ".$userId." AND
-                            c_id = '".$courseInfo['real_id']."'
-                        ";
-
-                $result = Database::query($sql);
-                while ($groupData = Database::fetch_assoc($result)) {
+                foreach ($this->getGroupRelUserRows($userId, (int) $courseInfo['real_id']) as $groupData) {
                     $groupBackup['user'][$userId][$courseInfo['code']][$groupData['group_id']] = $groupData;
                 }
 
-                $sql = "SELECT * FROM ".Database::get_course_table(TABLE_GROUP_TUTOR)."
-                        WHERE
-                            user_id = ".$userId." AND
-                            c_id = '".$courseInfo['real_id']."'
-                        ";
-
-                $result = Database::query($sql);
-                while ($groupData = Database::fetch_assoc($result)) {
+                foreach ($this->getGroupRelTutorRows($userId, (int) $courseInfo['real_id']) as $groupData) {
                     $groupBackup['tutor'][$userId][$courseInfo['code']][$groupData['group_id']] = $groupData;
                 }
 
@@ -3080,13 +3047,8 @@ class ImportCsv
         echo 'Dumping tables'.PHP_EOL;
 
         // User
-        $table = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "DELETE FROM $table
-                WHERE roles NOT LIKE '%ROLE_ADMIN%'
-                  AND roles NOT LIKE '%ROLE_GLOBAL_ADMIN%'
-                  AND status <> ".ANONYMOUS;
-        Database::query($sql);
-        echo $sql.PHP_EOL;
+        $this->deleteNonAdminUsers();
+        echo 'Users deleted (except administrators and the anonymous user)'.PHP_EOL;
 
         // Truncate tables
         $truncateTables = [
@@ -3159,7 +3121,6 @@ class ImportCsv
             Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION),
             Database::get_course_table(TABLE_SURVEY_INVITATION),
             Database::get_course_table(TABLE_SURVEY_ANSWER),
-            Database::get_course_table(TABLE_SURVEY_QUESTION_GROUP),
             Database::get_course_table(TABLE_SURVEY_REPORT),
             Database::get_course_table(TABLE_GLOSSARY),
             Database::get_course_table(TABLE_LINK),
@@ -3175,16 +3136,193 @@ class ImportCsv
             Database::get_course_table(TABLE_DROPBOX_PERSON),
         ];
 
-        foreach ($truncateTables as $table) {
-            $sql = "TRUNCATE $table";
-            Database::query($sql);
-            echo $sql.PHP_EOL;
+        foreach ($this->truncateExistingTables($truncateTables) as $table) {
+            echo "TRUNCATE $table".PHP_EOL;
         }
 
-        $table = Database::get_course_table(TABLE_ITEM_PROPERTY);
-        $sql = "DELETE FROM $table WHERE tool = 'calendar_event'";
-        Database::query($sql);
-        echo $sql.PHP_EOL;
+        $this->deleteCalendarEventLinks();
+        echo 'Calendar event links deleted'.PHP_EOL;
+    }
+
+    /**
+     * Deletes every user except administrators and the anonymous user.
+     */
+    private function deleteNonAdminUsers(): void
+    {
+        Database::getManager()
+            ->createQuery(
+                "DELETE ".User::class." u
+                 WHERE u.roles NOT LIKE :admin AND u.roles NOT LIKE :globalAdmin AND u.status <> :anonymous"
+            )
+            ->setParameter('admin', '%ROLE_ADMIN%')
+            ->setParameter('globalAdmin', '%ROLE_GLOBAL_ADMIN%')
+            ->setParameter('anonymous', User::ANONYMOUS)
+            ->execute();
+    }
+
+    /**
+     * Truncates the given tables that still exist (the 1.11 tables of the list that Chamilo 2
+     * dropped are skipped instead of failing the whole reset).
+     *
+     * MySQL/MariaDB refuse to TRUNCATE a table that a foreign key references, so on those platforms the foreign
+     * key checks are off while the tables are emptied (and back on afterwards, even on failure). The other
+     * platforms keep the plain TRUNCATE statements, as before.
+     *
+     * @param string[] $tables
+     *
+     * @return string[] the tables that were truncated
+     */
+    private function truncateExistingTables(array $tables, ?Connection $connection = null): array
+    {
+        $connection ??= Database::getManager()->getConnection();
+        $schemaManager = $connection->createSchemaManager();
+        $platform = $connection->getDatabasePlatform();
+        $isMySql = $platform instanceof AbstractMySQLPlatform;
+
+        $truncated = [];
+        if ($isMySql) {
+            $connection->executeStatement('SET FOREIGN_KEY_CHECKS=0');
+        }
+
+        try {
+            foreach (array_unique($tables) as $table) {
+                if (!$schemaManager->tablesExist([$table])) {
+                    continue;
+                }
+                $connection->executeStatement($platform->getTruncateTableSQL($connection->quoteIdentifier($table)));
+                $truncated[] = $table;
+            }
+        } finally {
+            if ($isMySql) {
+                $connection->executeStatement('SET FOREIGN_KEY_CHECKS=1');
+            }
+        }
+
+        return $truncated;
+    }
+
+    /**
+     * Deletes the resource links of every calendar event (Chamilo 2 replacement of the
+     * c_item_property rows with tool = 'calendar_event').
+     */
+    private function deleteCalendarEventLinks(): void
+    {
+        $em = Database::getManager();
+        $nodeIds = array_column(
+            $em->createQuery(
+                'SELECT IDENTITY(e.resourceNode) AS nodeId FROM '.CCalendarEvent::class.' e WHERE e.resourceNode IS NOT NULL'
+            )->getScalarResult(),
+            'nodeId'
+        );
+        if ([] === $nodeIds) {
+            return;
+        }
+
+        $em->createQuery('DELETE '.ResourceLink::class.' rl WHERE rl.resourceNode IN (:nodeIds)')
+            ->setParameter('nodeIds', array_map('intval', $nodeIds), ArrayParameterType::INTEGER)
+            ->execute();
+    }
+
+    /**
+     * Deletes a calendar event and its resource links (Chamilo 2 keeps no c_item_property for it).
+     */
+    private function deleteCalendarEvent(int $eventId): void
+    {
+        $em = Database::getManager();
+        $nodeId = $em->createQuery(
+            'SELECT IDENTITY(e.resourceNode) FROM '.CCalendarEvent::class.' e WHERE e.iid = :id'
+        )
+            ->setParameter('id', $eventId)
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_SINGLE_SCALAR);
+
+        if (null !== $nodeId) {
+            $em->createQuery('DELETE '.ResourceLink::class.' rl WHERE rl.resourceNode = :node')
+                ->setParameter('node', (int) $nodeId)
+                ->execute();
+        }
+
+        $em->createQuery('DELETE '.CCalendarEvent::class.' e WHERE e.iid = :id')
+            ->setParameter('id', $eventId)
+            ->execute();
+    }
+
+    /**
+     * "Firstname Lastname" of the user with this username, or the username itself when unknown.
+     */
+    private function getTeacherDisplayName(string $username): string
+    {
+        $row = Database::getManager()
+            ->createQuery('SELECT u.firstname AS firstname, u.lastname AS lastname FROM '.User::class.' u WHERE u.username = :username')
+            ->setParameter('username', $username)
+            ->setMaxResults(1)
+            ->getOneOrNullResult();
+
+        return null === $row ? $username : $row['firstname'].' '.$row['lastname'];
+    }
+
+    /**
+     * The course subscription row of a user, with the column names of the course_rel_user table
+     * (the backup is read back by those names).
+     *
+     * @return array<string, mixed>
+     */
+    private function getCourseRelUserRow(int $userId, int $courseId): array
+    {
+        $rows = Database::getManager()
+            ->createQuery(
+                'SELECT cru.id AS id, IDENTITY(cru.user) AS user_id, IDENTITY(cru.course) AS c_id,
+                        cru.relationType AS relation_type, cru.status AS status, cru.visibility AS visibility,
+                        cru.tutor AS is_tutor, cru.sort AS sort, cru.userCourseCat AS user_course_cat,
+                        cru.legalAgreement AS legal_agreement, cru.progress AS progress
+                 FROM '.CourseRelUser::class.' cru
+                 WHERE cru.user = :userId AND cru.course = :courseId
+                 ORDER BY cru.id ASC'
+            )
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->setMaxResults(1)
+            ->getArrayResult();
+
+        return $rows[0] ?? [];
+    }
+
+    /**
+     * Groups of the course a user is a member of, with the column names of c_group_rel_user.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function getGroupRelUserRows(int $userId, int $courseId): array
+    {
+        return Database::getManager()
+            ->createQuery(
+                'SELECT g.iid AS iid, g.cId AS c_id, IDENTITY(g.user) AS user_id, IDENTITY(g.group) AS group_id,
+                        g.status AS status, g.role AS role, g.readyAutogroup AS ready_autogroup
+                 FROM '.CGroupRelUser::class.' g
+                 WHERE g.user = :userId AND g.cId = :courseId
+                 ORDER BY g.iid ASC'
+            )
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->getArrayResult();
+    }
+
+    /**
+     * Groups of the course a user is a tutor of, with the column names of c_group_rel_tutor.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function getGroupRelTutorRows(int $userId, int $courseId): array
+    {
+        return Database::getManager()
+            ->createQuery(
+                'SELECT g.iid AS iid, g.cId AS c_id, IDENTITY(g.user) AS user_id, IDENTITY(g.group) AS group_id
+                 FROM '.CGroupRelTutor::class.' g
+                 WHERE g.user = :userId AND g.cId = :courseId
+                 ORDER BY g.iid ASC'
+            )
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->getArrayResult();
     }
 
     /**

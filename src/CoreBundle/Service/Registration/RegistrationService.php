@@ -578,7 +578,7 @@ class RegistrationService
                 $after['message'] = $t('You can now create your course');
             }
             $createLabel = 'true' === api_get_setting('course_validation') ? 'Create a course request' : 'Create a course';
-            $after['primary'] = ['label' => $t($createLabel), 'url' => '/main/create_course/add_course.php'];
+            $after['primary'] = ['label' => $t($createLabel), 'url' => '/resources/courses/new'];
             if ('true' !== api_get_setting('course_validation')) {
                 $after['secondary'] = ['label' => $t('Next'), 'url' => '/home'];
             }

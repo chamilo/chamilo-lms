@@ -38,10 +38,7 @@ Feature: Student view
   # the direct page ("Register" is not shown when she already is), then check her ROLE in the Users tool.
   Scenario: Subscribe the teacher to the course
     Given I am a platform administrator
-    And I am on "/main/user/subscribe_user.php?keyword=mmosquera&type=1&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait very long for the page to be loaded
+    And I make sure "mmosquera" is subscribed to the course with id 3 with status 1
     # Verify the ROLE, not merely that a subscription happened. A learner subscription would satisfy a bare
     # "subscribed" check just as well, which is how this fixture once spent a whole CI run doing the wrong thing while
     # reporting success (2026-08-26): all 22 teacher scenarios below then failed on a missing "Switch to student view".

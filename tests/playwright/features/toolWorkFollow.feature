@@ -58,10 +58,7 @@ Feature: Follow an assignment
   # file had. Idempotent ("Register" is not shown when she already is), and she stays subscribed for the others.
   Scenario: Subscribe the learner to TEMP
     Given I am a platform administrator
-    And I am on "/main/user/subscribe_user.php?keyword=acostea&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait very long for the page to be loaded
+    And I make sure "acostea" is subscribed to the course with id 3 with status 5
 
   Scenario: A learner does not get the follow toggle
     Given I am not logged

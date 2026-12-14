@@ -58,7 +58,7 @@ function get_users($from, $number_of_items, $column, $direction)
     $limit = null;
     $from = (int) $from;
     $number_of_items = (int) $number_of_items;
-    $limit = 'LIMIT '.$from.','.$number_of_items;
+    $limit = [$from, $number_of_items];
 
     $students = CourseManager::get_user_list_from_course_code(
         $courseCode,

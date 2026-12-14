@@ -80,15 +80,17 @@ abstract class BaseScript
      */
     private function isLoadedId($id, $taskName)
     {
-        $row = \Database::fetch_assoc(
-            \Database::query(
-                "SELECT COUNT(pmi.id) AS nbr
-                    FROM plugin_migrationmoodle_item pmi
-                    INNER JOIN plugin_migrationmoodle_task pmt ON pmi.task_id = pmt.id
-                    WHERE pmt.name = '$taskName' AND pmi.loaded_id = $id"
-            )
-        );
+        $count = \Database::getConnection()->createQueryBuilder()
+            ->select('COUNT(pmi.id)')
+            ->from('plugin_migrationmoodle_item', 'pmi')
+            ->innerJoin('pmi', 'plugin_migrationmoodle_task', 'pmt', 'pmi.task_id = pmt.id')
+            ->where('pmt.name = :task')
+            ->andWhere('pmi.loaded_id = :loaded')
+            ->setParameter('task', $taskName)
+            ->setParameter('loaded', (int) $id)
+            ->executeQuery()
+            ->fetchOne();
 
-        return $row['nbr'] > 0;
+        return (int) $count > 0;
     }
 }

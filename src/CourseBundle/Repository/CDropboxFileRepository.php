@@ -31,7 +31,9 @@ final class CDropboxFileRepository extends ResourceRepository
         $conn = $this->getEntityManager()->getConnection();
         $sid = (int) ($sid ?? 0);
 
-        $sql = <<<'SQL'
+        $user = $conn->quoteIdentifier('user');
+        // One row per file and recipient: the names are joined in PHP (GROUP_CONCAT is not portable SQL).
+        $sql = <<<SQL
         SELECT
             f.iid               AS id,
             f.title             AS title,
@@ -39,31 +41,40 @@ final class CDropboxFileRepository extends ResourceRepository
             f.filesize          AS filesize,
             f.last_upload_date  AS lastUploadDate,
             f.cat_id            AS catId,
-            COALESCE(
-                GROUP_CONCAT(DISTINCT TRIM(CONCAT(u.firstname, ' ', u.lastname)) SEPARATOR ', '),
-                ''
-            )                   AS recipients
+            TRIM(CONCAT(u.firstname, ' ', u.lastname)) AS recipient
         FROM c_dropbox_file f
         LEFT JOIN c_dropbox_person p
                ON p.c_id = f.c_id
               AND p.file_id = f.iid
               AND p.user_id <> f.uploader_id
-        LEFT JOIN `user` u
+        LEFT JOIN {$user} u
                ON u.id = p.user_id
         WHERE f.c_id = :cid
           AND f.session_id = :sid
           AND f.uploader_id = :uid
           AND f.cat_id = :categoryId
-        GROUP BY f.iid
-        ORDER BY f.last_upload_date DESC, f.iid DESC
+        ORDER BY f.last_upload_date DESC, f.iid DESC, recipient ASC
     SQL;
 
-        return $conn->fetchAllAssociative($sql, [
+        $files = [];
+        foreach ($conn->fetchAllAssociative($sql, [
             'cid' => $cid,
             'sid' => $sid,
             'uid' => $uid,
             'categoryId' => $categoryId,
-        ]);
+        ]) as $row) {
+            $recipient = $row['recipient'];
+            unset($row['recipient']);
+            $files[$row['id']] ??= $row + ['recipients' => []];
+            if (null !== $recipient && !\in_array($recipient, $files[$row['id']]['recipients'], true)) {
+                $files[$row['id']]['recipients'][] = $recipient;
+            }
+        }
+
+        return array_map(
+            static fn (array $file): array => ['recipients' => implode(', ', $file['recipients'])] + $file,
+            array_values($files)
+        );
     }
 
     /**
@@ -76,7 +87,8 @@ final class CDropboxFileRepository extends ResourceRepository
         $conn = $this->getEntityManager()->getConnection();
         $sid = (int) ($sid ?? 0);
 
-        $sql = <<<'SQL'
+        $user = $conn->quoteIdentifier('user');
+        $sql = <<<SQL
         SELECT
             f.iid               AS id,
             f.title             AS title,
@@ -89,7 +101,7 @@ final class CDropboxFileRepository extends ResourceRepository
         INNER JOIN c_dropbox_file f
                 ON f.iid = p.file_id
                AND f.c_id = p.c_id
-        LEFT JOIN `user` u
+        LEFT JOIN {$user} u
                ON u.id = f.uploader_id
         WHERE p.c_id = :cid
           AND p.user_id = :uid

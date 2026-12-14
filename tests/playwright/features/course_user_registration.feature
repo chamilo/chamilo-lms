@@ -4,42 +4,29 @@ Feature: Subscribe users to the course
     Given I am a platform administrator
 
   Scenario: Subscribe "amann" as student to the course "TEMP"
-    Given I am on "/main/user/subscribe_user.php?keyword=amann&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I should see "Aimee"
-    Then I follow "Register"
-    And wait very long for the page to be loaded
-    Then I should not see an error
+    Given I make sure "amann" is subscribed to the course with id 3 with status 5
 
   Scenario: Unsubscribe user "amann" the course "TEMP"
-    Given I am on "/main/user/user.php?cid=3"
+    Given I am on course "TEMP" homepage
     And I wait for the page to be loaded
-    Then I should see "Aimee"
-    Then I follow "Unsubscribe"
-    And I confirm the popup
-    And wait very long for the page to be loaded
-    Then I should not see an error
+    And I follow the course tool "Users"
+    And I wait for the page to be loaded
+    And I click the "[title='Search']" element
+    And I fill in the following:
+      | search | amann |
+    And I press "Search"
+    And I wait for the page to be loaded
+    Then I should see "amann"
+    And I click the "[title='Unsubscribe']" icon in the row for "amann"
+    And I press "Yes"
+    And I wait for the page to be loaded
+    Then I should not see "amann"
 
   Scenario: Subscribe "acostea" as student to the course "TEMP" (leave it subscribed for further tests)
-    Given I am on "/main/user/subscribe_user.php?keyword=acostea&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I should see "Andrea"
-    Then I follow "Register"
-    And wait very long for the page to be loaded
-    Then I should not see an error
+    Given I make sure "acostea" is subscribed to the course with id 3 with status 5
 
   Scenario: Subscribe "fapple" as student to the course "TEMP" (leave it subscribed for further tests)
-    Given I am on "/main/user/subscribe_user.php?keyword=fapple&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I should see "Fiona"
-    Then I follow "Register"
-    And wait very long for the page to be loaded
-    Then I should not see an error
+    Given I make sure "fapple" is subscribed to the course with id 3 with status 5
 
   Scenario: Subscribe "amann" again as student to the course "TEMP" (leave it subscribed for further tests)
-    Given I am on "/main/user/subscribe_user.php?keyword=amann&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I should see "Aimee"
-    Then I follow "Register"
-    And wait very long for the page to be loaded
-    Then I should not see an error
+    Given I subscribe "amann" to the course with id 3 with status 5

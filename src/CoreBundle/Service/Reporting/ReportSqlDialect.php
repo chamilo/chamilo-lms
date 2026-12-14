@@ -106,6 +106,88 @@ final readonly class ReportSqlDialect
         throw $this->unsupported();
     }
 
+    /**
+     * The larger of two values, NULL as soon as one of them is NULL (MySQL's GREATEST(a, b)). PostgreSQL's GREATEST()
+     * ignores NULLs, so it is guarded; SQLite's scalar MAX(a, b) already returns NULL for a NULL argument.
+     */
+    public function greatest(string $first, string $second): string
+    {
+        $this->assertColumn($first);
+        $this->assertColumn($second);
+
+        if ($this->platform instanceof MySQLPlatform) {
+            return "GREATEST($first, $second)";
+        }
+        if ($this->platform instanceof PostgreSQLPlatform) {
+            return "CASE WHEN $first IS NULL OR $second IS NULL THEN NULL ELSE GREATEST($first, $second) END";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "MAX($first, $second)";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
+     * The two columns joined by a space, a NULL one skipped (MySQL's CONCAT_WS(' ', a, b)): "First Last", "Last" or "First".
+     */
+    public function concatWords(string $first, string $second): string
+    {
+        $this->assertColumn($first);
+        $this->assertColumn($second);
+
+        if ($this->platform instanceof MySQLPlatform || $this->platform instanceof PostgreSQLPlatform) {
+            return "CONCAT_WS(' ', $first, $second)";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "TRIM(COALESCE($first, '') || ' ' || COALESCE($second, ''))";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
+     * A UNIX timestamp column as a "Y-m-d H:i:s" date time, in the time zone of the database session for MySQL and
+     * PostgreSQL (like MySQL's FROM_UNIXTIME()) and in UTC for SQLite.
+     */
+    public function fromUnixTime(string $column): string
+    {
+        $this->assertColumn($column);
+
+        if ($this->platform instanceof MySQLPlatform) {
+            return "FROM_UNIXTIME($column)";
+        }
+        if ($this->platform instanceof PostgreSQLPlatform) {
+            return "CAST(TO_TIMESTAMP($column) AS TIMESTAMP)";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "DATETIME($column, 'unixepoch')";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
+     * The distinct values of a column in ascending order, joined by ", " (MySQL's GROUP_CONCAT(DISTINCT x ORDER BY x
+     * SEPARATOR ', ')); an aggregate expression.
+     */
+    public function groupConcatDistinct(string $column): string
+    {
+        $this->assertColumn($column);
+
+        if ($this->platform instanceof MySQLPlatform) {
+            return "GROUP_CONCAT(DISTINCT $column ORDER BY $column SEPARATOR ', ')";
+        }
+        if ($this->platform instanceof PostgreSQLPlatform) {
+            return "STRING_AGG(DISTINCT CAST($column AS TEXT), ', ' ORDER BY CAST($column AS TEXT))";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "GROUP_CONCAT(DISTINCT $column)";
+        }
+
+        throw $this->unsupported();
+    }
+
     private function assertColumn(string $column): void
     {
         $identifier = self::IDENTIFIER;

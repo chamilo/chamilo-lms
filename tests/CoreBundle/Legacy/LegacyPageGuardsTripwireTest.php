@@ -49,7 +49,6 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/exercise/hotspot_actionscript.as.php' => 4,
             'public/main/exercise/hotspot_actionscript_admin.as.php' => 5,
             'public/main/exercise/hotspot_answers.as.php' => 6,
-            'public/main/exercise/hotspot_save.inc.php' => 1,
             'public/main/exercise/live_stats.php' => 4,
             'public/main/exercise/overview.php' => 5,
             'public/main/exercise/question_pool.php' => 12,
@@ -82,23 +81,13 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/gradebook/lib/GradebookUtils.php' => 16,
             'public/main/gradebook/personal_stats.php' => 2,
             'public/main/gradebook/user_stats.php' => 2,
-            'public/main/inc/ajax/exercise.ajax.php' => 8,
+            'public/main/inc/ajax/exercise.ajax.php' => 7,
             'public/main/inc/ajax/gradebook.ajax.php' => 4,
             'public/main/inc/ajax/model.ajax.php' => 8,
             'public/main/inc/ajax/work.ajax.php' => 4,
             'public/main/inc/lib/attendance.lib.php' => 2,
             'public/main/inc/lib/exercise.lib.php' => 6,
             'public/main/plagiarism/compilatio/upload.php' => 1,
-            'public/main/survey/create_meeting.php' => 2,
-            'public/main/survey/create_new_survey.php' => 4,
-            'public/main/survey/edit_meeting.php' => 4,
-            'public/main/survey/meeting.php' => 4,
-            'public/main/survey/preview.php' => 3,
-            'public/main/survey/question.php' => 7,
-            'public/main/survey/survey.php' => 10,
-            'public/main/survey/survey_invite.php' => 3,
-            'public/main/survey/survey_list.php' => 12,
-            'public/main/survey/survey_question.php' => 1,
             'public/main/work/work.lib.php' => 12,
             'public/main/work/work_list_all.php' => 10,
             'public/plugin/CourseLegal/start.php' => 3,
@@ -120,7 +109,9 @@ final class LegacyPageGuardsTripwireTest extends TestCase
     public function testTheStatisticsAjaxScopesTheSessionsByDateChartsToTheCurrentUrl(): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/statistics.ajax.php');
-        $this->assertStringContainsString('SELECT session_id FROM \'.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION)', $source);
+        // The URL scope itself lives in Statistics::getSessionsByDisplayDates() (W5ReportQueriesTest runs it).
+        $this->assertStringContainsString('Statistics::getSessionsByDisplayDates(', $source);
+        $this->assertStringContainsString('api_is_multiple_url_enabled() ? (int) api_get_current_access_url_id() : null', $source);
     }
 
     public function testTheLearningPathSearchLinksEncodeTheEchoedQuery(): void

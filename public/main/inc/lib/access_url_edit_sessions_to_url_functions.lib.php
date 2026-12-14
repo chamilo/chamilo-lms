@@ -1,5 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
+
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Framework\Container;
 /**
  * Definition of the Accessurleditsessiontourl class.
  */
@@ -29,7 +32,6 @@ class Accessurleditsessionstourl
      */
     public function search_sessions($needle, $id)
     {
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
         $xajax_response = new xajaxResponse();
         $return = '';
 
@@ -37,15 +39,20 @@ class Accessurleditsessionstourl
             // xajax send utf8 data. Data in db can be non-utf8
             $charset = api_get_system_encoding();
             $needle = api_convert_encoding($needle, $charset, 'utf-8');
-            $needle = Database::escape_string($needle);
-            // search sessions where username or firstname or lastname begins likes $needle
-            $sql = 'SELECT id, title FROM '.$tbl_session.' u
-                    WHERE (title LIKE "'.$needle.'%")
-                    ORDER BY title, id
-                    LIMIT 11';
-            $rs = Database::query($sql);
+            // search sessions where title begins like $needle
+            $rs = Container::getEntityManager()->createQueryBuilder()
+                ->select('s.id AS id', 's.title AS title')
+                ->from(Session::class, 's')
+                ->where('LOWER(s.title) LIKE :prefix')
+                ->orderBy('s.title', 'ASC')
+                ->addOrderBy('s.id', 'ASC')
+                ->setMaxResults(11)
+                ->setParameter('prefix', addcslashes(mb_strtolower($needle), '%_\\').'%')
+                ->getQuery()
+                ->getArrayResult()
+            ;
             $i = 0;
-            while ($session = Database::fetch_array($rs)) {
+            foreach ($rs as $session) {
                 $i++;
                 if ($i <= 10) {
                     $return .= '<a href="#" onclick="add_user_to_url(\''.addslashes($session['id']).'\',\''.addslashes($session['title']).' ('.addslashes($session['id']).')'.'\')">'.$session['title'].' </a><br />';

@@ -1,6 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Doctrine\DBAL\Query\QueryBuilder;
+
 class SearchCourseWidget
 {
     public const MAX_RESULTS = 50;
@@ -277,37 +279,20 @@ class SearchCourseWidget
             return [];
         }
 
-        $searchTerm = Database::escape_string($searchTerm);
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-        $whereVisibility = $this->getVisibilityWhereClause();
-
-        $sql = "
-            SELECT
-                id,
-                code,
-                visual_code,
-                title,
-                tutor_name,
-                subscribe,
-                unsubscribe,
-                registration_code,
-                visibility
-            FROM $courseTable
-            WHERE ($whereVisibility)
-              AND deleted_at IS NULL
-              AND (
-                    code LIKE '%$searchTerm%'
-                 OR visual_code LIKE '%$searchTerm%'
-                 OR title LIKE '%$searchTerm%'
-                 OR tutor_name LIKE '%$searchTerm%'
-              )
-            ORDER BY title ASC, visual_code ASC
-            LIMIT ".self::MAX_RESULTS;
+        $qb = Database::getConnection()->createQueryBuilder();
+        $qb->select('id', 'code', 'visual_code', 'title', 'tutor_name', 'subscribe', 'unsubscribe', 'registration_code', 'visibility')
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE))
+            ->where('('.$this->getVisibilityExpression($qb).')')
+            ->andWhere('deleted_at IS NULL')
+            ->andWhere('(code LIKE :term OR visual_code LIKE :term OR title LIKE :term OR tutor_name LIKE :term)')
+            ->orderBy('title', 'ASC')
+            ->addOrderBy('visual_code', 'ASC')
+            ->setMaxResults(self::MAX_RESULTS)
+            ->setParameter('term', '%'.$searchTerm.'%');
 
         $result = [];
-        $resultSet = Database::query($sql);
 
-        while ($row = Database::fetch_assoc($resultSet)) {
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
             $code = (string) $row['code'];
             $result[$code] = [
                 'id' => (int) $row['id'],
@@ -335,31 +320,30 @@ class SearchCourseWidget
             return [];
         }
 
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-        $userCourseTable = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $userId = (int) $userId;
-
-        $sql = "
-            SELECT
-                course.code,
-                course.visual_code,
-                course.title,
-                course.tutor_name,
-                course.directory,
-                course.subscribe,
-                course.unsubscribe,
-                course_rel_user.status,
-                course_rel_user.sort,
-                course_rel_user.user_course_cat
-            FROM $courseTable course
-            INNER JOIN $userCourseTable course_rel_user ON course.id = course_rel_user.c_id
-            WHERE course_rel_user.user_id = $userId
-            ORDER BY course_rel_user.sort ASC";
+        $rows = Database::getConnection()->createQueryBuilder()
+            ->select(
+                'course.code',
+                'course.visual_code',
+                'course.title',
+                'course.tutor_name',
+                'course.directory',
+                'course.subscribe',
+                'course.unsubscribe',
+                'course_rel_user.status',
+                'course_rel_user.sort',
+                'course_rel_user.user_course_cat'
+            )
+            ->from(Database::get_main_table(TABLE_MAIN_COURSE), 'course')
+            ->innerJoin('course', Database::get_main_table(TABLE_MAIN_COURSE_USER), 'course_rel_user', 'course.id = course_rel_user.c_id')
+            ->where('course_rel_user.user_id = :user')
+            ->orderBy('course_rel_user.sort', 'ASC')
+            ->setParameter('user', (int) $userId)
+            ->executeQuery()
+            ->fetchAllAssociative();
 
         $result = [];
-        $resultSet = Database::query($sql);
 
-        while ($row = Database::fetch_assoc($resultSet)) {
+        foreach ($rows as $row) {
             $code = (string) $row['code'];
             $result[$code] = [
                 'code' => $code,
@@ -378,18 +362,24 @@ class SearchCourseWidget
         return $result;
     }
 
-    private function getVisibilityWhereClause(): string
+    private function getVisibilityExpression(QueryBuilder $qb): string
     {
+        $qb->setParameter('open_world', COURSE_VISIBILITY_OPEN_WORLD);
+
         if (api_is_anonymous()) {
-            return 'visibility = '.COURSE_VISIBILITY_OPEN_WORLD;
+            return 'visibility = :open_world';
         }
+
+        $qb->setParameter('open_platform', COURSE_VISIBILITY_OPEN_PLATFORM)
+            ->setParameter('registered', COURSE_VISIBILITY_REGISTERED)
+            ->setParameter('subscribe_allowed', SUBSCRIBE_ALLOWED);
 
         return implode(
             ' OR ',
             [
-                'visibility = '.COURSE_VISIBILITY_OPEN_WORLD,
-                'visibility = '.COURSE_VISIBILITY_OPEN_PLATFORM,
-                '(visibility = '.COURSE_VISIBILITY_REGISTERED.' AND subscribe = '.SUBSCRIBE_ALLOWED.')',
+                'visibility = :open_world',
+                'visibility = :open_platform',
+                '(visibility = :registered AND subscribe = :subscribe_allowed)',
             ]
         );
     }

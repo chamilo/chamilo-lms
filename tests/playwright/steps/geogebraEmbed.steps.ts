@@ -6,25 +6,6 @@ const editorId = "item_content"
 const sourceFor = (id: string) =>
   `https://www.geogebra.org/material/iframe/id/${id}/width/800/height/500/border/888888/sdz/true`
 
-// The seeds do not enrol the seeded users in TEMP, so subscribe them here. The picker is
-// server-rendered and only lists users not yet enrolled, so a missing link means "already
-// enrolled" as soon as the page has loaded: no need to poll for it.
-When("I enroll {string} in the GeoGebra fixture course with status {int}", async ({ page }, username: string, status: number) => {
-  const current = new URL(page.url())
-  const cid = current.pathname.match(/^\/course\/(\d+)\/home$/)?.[1] ?? current.searchParams.get("cid")
-  if (!cid || !/^\d+$/.test(cid) || ![1, 5].includes(status)) throw new Error("Invalid GeoGebra fixture course context.")
-  await page.goto(`/main/user/subscribe_user.php?keyword=${encodeURIComponent(username)}&type=${status}&cid=${cid}`)
-  // The rows show names, not usernames: rely on the keyword filter and refuse an ambiguous match.
-  const register = page.locator('a[href*="Registerister=yes"]')
-  const count = await register.count()
-  if (count > 1) throw new Error(`Keyword "${username}" matches several users.`)
-  if (1 === count) {
-    await register.click()
-    // The reloaded picker no longer lists an enrolled user.
-    await expect(register).toHaveCount(0)
-  }
-})
-
 When("I open the GeoGebra document creation form", async ({ page }) => {
   await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
   // Keep automated tests independent of the third-party service.

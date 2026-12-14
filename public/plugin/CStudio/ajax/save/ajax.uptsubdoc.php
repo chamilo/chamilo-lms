@@ -11,6 +11,8 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
     require_once '../../0_dal/dal.global_lib.php';
 
     require_once '../../0_dal/dal.vdatabase.php';
+
+    require_once '../../0_dal/dal.save.php';
     $VDB = new VirtualDatabase();
 
     require_once '../inc/functions.php';
@@ -33,24 +35,14 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
     $user = $VDB->w_api_get_user_info();
     $userId = $user['id'];
 
-    $table = 'plugin_oel_tools_teachdoc';
-
     // Only a page of the project checked above: the project itself, or one of its pages.
     if (666 == $actionP) {
-        $params = [
-            'type_node' => '-1',
-        ];
-        $result = $VDB->update($table, $params, ['id = ? AND (id = ? OR id_parent = ?)' => [$idPage, $idPageHtmlTop, $idPageHtmlTop]]);
+        hide_oel_tools_page($idPage, $idPageHtmlTop);
 
         echo 'OK';
     } else {
         if ('' != $titleP) {
-            $params = [
-                'title' => $titleP,
-                'behavior' => $behavior,
-                'leveldoc' => $leveldoc,
-            ];
-            $result = $VDB->update($table, $params, ['id = ? AND (id = ? OR id_parent = ?)' => [$idPage, $idPageHtmlTop, $idPageHtmlTop]]);
+            update_oel_tools_page_infos($idPage, $idPageHtmlTop, $titleP, $behavior, $leveldoc);
 
             echo 'OK';
         } else {

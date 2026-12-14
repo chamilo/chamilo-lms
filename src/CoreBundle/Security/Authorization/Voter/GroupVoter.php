@@ -14,8 +14,6 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CourseBundle\Entity\CGroup;
-use Chamilo\CourseBundle\Repository\CGroupRepository;
-use Doctrine\ORM\EntityManager;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -38,21 +36,18 @@ class GroupVoter extends Voter
     private AccessDecisionManagerInterface $accessDecisionManager;
     private CourseGroupToolAccess $groupToolAccess;
     private CidReqHelper $cidReqHelper;
+    private CourseRepository $courseRepository;
 
     public function __construct(
-        // EntityManager $entityManager,
-        // CourseRepository $courseManager,
-        // CGroupRepository $groupManager,
         AccessDecisionManagerInterface $accessDecisionManager,
         CourseGroupToolAccess $groupToolAccess,
-        CidReqHelper $cidReqHelper
+        CidReqHelper $cidReqHelper,
+        CourseRepository $courseRepository
     ) {
-        // $this->entityManager = $entityManager;
-        // $this->courseManager = $courseManager;
-        // $this->groupManager = $groupManager;
         $this->accessDecisionManager = $accessDecisionManager;
         $this->groupToolAccess = $groupToolAccess;
         $this->cidReqHelper = $cidReqHelper;
+        $this->courseRepository = $courseRepository;
     }
 
     public static function viewToolAttribute(CourseGroupTool $tool): string
@@ -94,11 +89,10 @@ class GroupVoter extends Voter
         /** @var CGroup $group */
         $group = $subject;
 
-        // The group's parent is the course.
-        /** @var Course $course */
-        $course = $group->getParent();
+        // The group's own course, from the stored tree: the transient parent can be set to any course.
+        $course = $this->findCourseOfGroup($group);
 
-        if ($course->isHidden()) {
+        if (null === $course || $course->isHidden()) {
             return false;
         }
 
@@ -157,5 +151,15 @@ class GroupVoter extends Voter
         }
 
         return CourseGroupTool::tryFrom(substr($attribute, \strlen(self::VIEW_TOOL_PREFIX)));
+    }
+
+    private function findCourseOfGroup(CGroup $group): ?Course
+    {
+        $courseNode = $group->getResourceNode()?->getParent();
+        if (null === $courseNode) {
+            return null;
+        }
+
+        return $this->courseRepository->findOneBy(['resourceNode' => $courseNode]);
     }
 }

@@ -231,6 +231,11 @@ class IndexBlocksController extends BaseController
     {
         return [
             [
+                'class' => 'item-security-open-badges3',
+                'route' => ['name' => 'AdminOpenBadge3'],
+                'label' => $this->translator->trans('Open Badges 3.0'),
+            ],
+            [
                 'class' => 'item-security-antivirus',
                 'route' => ['name' => 'AdminAntivirusScans'],
                 'label' => $this->translator->trans('Antivirus scan report'),
@@ -280,22 +285,22 @@ class IndexBlocksController extends BaseController
         if ($this->isAdmin) {
             $items[] = [
                 'class' => 'item-user-export',
-                'url' => '/main/admin/user_export.php',
+                'route' => ['name' => 'AdminUserExport'],
                 'label' => $this->translator->trans('Export users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import-update',
-                'url' => '/main/admin/user_update_import.php',
+                'route' => ['name' => 'AdminUserUpdateImport'],
                 'label' => $this->translator->trans('Edit users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import-anonymize',
-                'url' => '/main/admin/user_anonymize_import.php',
+                'route' => ['name' => 'AdminUserAnonymizeImport'],
                 'label' => $this->translator->trans('Anonymise users list'),
             ];
 
@@ -328,7 +333,7 @@ class IndexBlocksController extends BaseController
         } else {
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [
@@ -364,13 +369,8 @@ class IndexBlocksController extends BaseController
             if ('true' === $this->settingsManager->getSetting('session.allow_session_admin_extra_access')) {
                 $items[] = [
                     'class' => 'item-user-import-update',
-                    'url' => '/main/admin/user_update_import.php',
+                    'route' => ['name' => 'AdminUserUpdateImport'],
                     'label' => $this->translator->trans('Edit users list'),
-                ];
-                $items[] = [
-                    'class' => 'item-user-export',
-                    'url' => '/main/admin/user_export.php',
-                    'label' => $this->translator->trans('Export users list'),
                 ];
             }
         }
@@ -414,51 +414,51 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-course-add',
-            'url' => '/main/admin/course_add.php',
+            'route' => ['name' => 'AdminCourseAdd'],
             'label' => $this->translator->trans('Add course'),
         ];
 
         if ('true' === $this->settingsManager->getSetting('course.course_validation')) {
             $items[] = [
                 'class' => 'item-course-request',
-                'url' => '/main/admin/course_request_review.php',
+                'url' => '/admin/course-requests/pending',
                 'label' => $this->translator->trans('Review incoming course requests'),
             ];
             $items[] = [
                 'class' => 'item-course-request-accepted',
-                'url' => '/main/admin/course_request_accepted.php',
+                'url' => '/admin/course-requests/accepted',
                 'label' => $this->translator->trans('Accepted course requests'),
             ];
             $items[] = [
                 'class' => 'item-course-request-rejected',
-                'url' => '/main/admin/course_request_rejected.php',
+                'url' => '/admin/course-requests/rejected',
                 'label' => $this->translator->trans('Rejected course requests'),
             ];
         }
 
         $items[] = [
             'class' => 'item-course-export',
-            'url' => '/main/admin/course_export.php',
+            'route' => ['name' => 'AdminCourseExport'],
             'label' => $this->translator->trans('Export courses'),
         ];
         $items[] = [
             'class' => 'item-course-import',
-            'url' => '/main/admin/course_import.php',
+            'route' => ['name' => 'AdminCourseImport'],
             'label' => $this->translator->trans('Import courses list'),
         ];
         $items[] = [
             'class' => 'item-course-category',
-            'url' => '/main/admin/course_category.php',
+            'url' => '/admin/course-categories',
             'label' => $this->translator->trans('Course categories'),
         ];
         $items[] = [
             'class' => 'item-course-subscription',
-            'url' => '/main/admin/subscribe_user2course.php',
+            'url' => '/admin/course-enrollment',
             'label' => $this->translator->trans('Add a user to a course'),
         ];
         $items[] = [
             'class' => 'item-course-subscription-import',
-            'url' => '/main/admin/course_user_import.php',
+            'url' => '/admin/course-user-import',
             'label' => $this->translator->trans('Import users list'),
         ];
         // $items[] = [

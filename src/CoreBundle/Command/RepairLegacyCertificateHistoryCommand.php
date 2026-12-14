@@ -7,6 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Command;
 
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Helpers\InsertIfAbsentHelper;
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use RuntimeException;
@@ -236,32 +239,30 @@ final class RepairLegacyCertificateHistoryCommand extends Command
         $connection->beginTransaction();
 
         try {
-            $connection->executeStatement(
-                'INSERT INTO gradebook_certificate_legacy_reference (
-                    certificate_id,
-                    legacy_user_id,
-                    cat_id,
-                    score_certificate,
-                    created_at,
-                    path_certificate,
-                    imported_at
-                 )
-                 SELECT
-                    id,
-                    user_id,
-                    cat_id,
-                    score_certificate,
-                    created_at,
-                    path_certificate,
-                    UTC_TIMESTAMP()
-                 FROM '.$sourceTable.'
-                 ON DUPLICATE KEY UPDATE
-                    legacy_user_id = VALUES(legacy_user_id),
-                    cat_id = VALUES(cat_id),
-                    score_certificate = VALUES(score_certificate),
-                    created_at = VALUES(created_at),
-                    path_certificate = VALUES(path_certificate)'
+            $importedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+            $sourceRows = $connection->fetchAllAssociative(
+                'SELECT id, user_id, cat_id, score_certificate, created_at, path_certificate FROM '.$sourceTable
             );
+            foreach ($sourceRows as $sourceRow) {
+                $certificateId = (int) $sourceRow['id'];
+                $reference = [
+                    'legacy_user_id' => $sourceRow['user_id'],
+                    'cat_id' => $sourceRow['cat_id'],
+                    'score_certificate' => $sourceRow['score_certificate'],
+                    'created_at' => $sourceRow['created_at'],
+                    'path_certificate' => $sourceRow['path_certificate'],
+                ];
+                // Upsert: keep the first imported_at of an already referenced certificate.
+                $inserted = InsertIfAbsentHelper::insert(
+                    $connection,
+                    'gradebook_certificate_legacy_reference',
+                    ['certificate_id' => $certificateId, 'imported_at' => $importedAt] + $reference,
+                    ['certificate_id'],
+                );
+                if (!$inserted) {
+                    $connection->update('gradebook_certificate_legacy_reference', $reference, ['certificate_id' => $certificateId]);
+                }
+            }
 
             foreach ($preparedFiles as $certificateId => $file) {
                 $connection->update(

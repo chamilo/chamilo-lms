@@ -173,10 +173,7 @@ if ($form->validate()) {
             $userId = api_get_user_id();
             $allowed = false;
             if ($sessionId > 0) {
-                $sessionInfo = api_get_session_info($sessionId);
-                if (!empty($sessionInfo)
-                    && ($userId == $sessionInfo['session_admin_id'] || $userId == $sessionInfo['id_coach'])
-                ) {
+                if (SessionManager::cantEditSession($sessionId)) {
                     $allowed = SessionManager::relation_session_course_exist($sessionId, $courseId);
                 }
             } else {

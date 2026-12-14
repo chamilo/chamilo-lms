@@ -1111,6 +1111,7 @@ class AdvancedSubscriptionPlugin extends Plugin implements HookPluginInterface
         $params['is_connected'] = null;
 
         $urlParams = array_merge($params, ['user_id' => $userId]);
+        $urlParams['v'] = $this->generateHash($this->getOpenSessionHashData($urlParams));
 
         $url = api_get_path(WEB_PLUGIN_PATH);
         $url .= 'advanced_subscription/src/open_session.php?';
@@ -1121,6 +1122,25 @@ class AdvancedSubscriptionPlugin extends Plugin implements HookPluginInterface
             .'\',\'AdvancedSubscriptionTerms\', \'toolbar=no,location=no,'
             .'status=no,menubar=no,scrollbars=yes,resizable=yes,width=700px,'
             .'height=600px\', \'100\' ))';
+    }
+
+    /**
+     * Data signed in the open session url.
+     *
+     * @param array $params
+     *
+     * @return array
+     */
+    public function getOpenSessionHashData($params)
+    {
+        return [
+            'action' => 'open_session',
+            'sessionId' => isset($params['session_id']) ? (int) $params['session_id'] : 0,
+            'currentUserId' => 0,
+            'studentUserId' => isset($params['user_id']) ? (int) $params['user_id'] : 0,
+            'queueId' => 0,
+            'newStatus' => isset($params['profile_completed']) ? (int) $params['profile_completed'] : 0,
+        ];
     }
 
     /**

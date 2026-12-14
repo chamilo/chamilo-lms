@@ -65,12 +65,11 @@ class CourseRelUserVoter extends Voter
 
     private function canView(TokenInterface $token, CourseRelUser $subject, User $user): bool
     {
-        // Teachers and session managers (and admins, who inherit both) may view any subscription;
-        // any other user only their own.
-        if ($this->accessDecisionManager->decide($token, ['ROLE_TEACHER']) || $this->accessDecisionManager->decide($token, ['ROLE_SESSION_MANAGER'])) {
+        if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
             return true;
         }
 
-        return $subject->getUser() === $user;
+        // Same scope as the collection: subscriptions of a course the user is subscribed to.
+        return $subject->getUser() === $user || $subject->getCourse()->hasSubscriptionByUser($user);
     }
 }

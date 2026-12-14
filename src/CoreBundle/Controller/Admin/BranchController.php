@@ -31,6 +31,8 @@ class BranchController extends BaseController
             ->where('IDENTITY(b.url) = :accessUrlId')
             ->setParameter('accessUrlId', $accessUrlId)
             ->groupBy('b.id')
+            ->addGroupBy('b.title')
+            ->addGroupBy('b.description')
             ->orderBy('b.title', 'ASC')
         ;
 

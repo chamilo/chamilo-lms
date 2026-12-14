@@ -1,0 +1,236 @@
+<?php
+
+/* For licensing terms, see /license.txt */
+
+declare(strict_types=1);
+
+namespace Chamilo\Tests\CoreBundle\Doctrine\Dbal;
+
+use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerMiddleware;
+use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerSqlRewriter;
+use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerSwappedStatement;
+use Doctrine\DBAL\Driver\PDO\MySQL\Driver as MySqlDriver;
+use Doctrine\DBAL\Driver\PDO\PgSQL\Driver as PgSqlDriver;
+use Doctrine\DBAL\Driver\PDO\SQLSrv\Driver as SqlSrvDriver;
+use Doctrine\DBAL\Driver\Result;
+use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\ParameterType;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The raw SQL of the legacy code is written for MySQL/MariaDB: SQL Server (beta) has no LIMIT, no backticks and
+ * a reserved table name "user". Only SQL Server gets the rewritten statement.
+ */
+final class SqlServerSqlRewriterTest extends TestCase
+{
+    #[DataProvider('rewrittenProvider')]
+    public function testRewritesWhatSqlServerRefuses(string $sql, string $expected): void
+    {
+        self::assertSame($expected, SqlServerSqlRewriter::rewrite($sql));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function rewrittenProvider(): iterable
+    {
+        yield 'limit without order' => [
+            'SELECT id FROM course LIMIT 10',
+            'SELECT id FROM course ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY',
+        ];
+
+        yield 'limit after order' => [
+            'SELECT id FROM course ORDER BY title LIMIT 10',
+            'SELECT id FROM course ORDER BY title OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY',
+        ];
+
+        yield 'limit offset, count' => [
+            'SELECT id FROM course ORDER BY id LIMIT 20, 10',
+            'SELECT id FROM course ORDER BY id OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY',
+        ];
+
+        yield 'limit count offset' => [
+            'SELECT id FROM course ORDER BY id LIMIT 10 OFFSET 20',
+            'SELECT id FROM course ORDER BY id OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY',
+        ];
+
+        yield 'limit with positional parameters keeps their order' => [
+            'SELECT id FROM course ORDER BY id LIMIT ?, ?',
+            'SELECT id FROM course ORDER BY id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY',
+        ];
+
+        yield 'limit with a named parameter' => [
+            'SELECT id FROM course WHERE a = :a LIMIT :max',
+            'SELECT id FROM course WHERE a = :a ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT :max ROWS ONLY',
+        ];
+
+        yield 'lower case limit' => [
+            'select id from course limit 1',
+            'select id from course ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY',
+        ];
+
+        yield 'limit in a subquery with its own order by, outer without' => [
+            'SELECT * FROM (SELECT id FROM course ORDER BY id LIMIT 5) t',
+            'SELECT * FROM (SELECT id FROM course ORDER BY id OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY) t',
+        ];
+
+        yield 'an order by of the outer query does not count for the subquery' => [
+            'SELECT * FROM (SELECT id FROM course LIMIT 5) t ORDER BY id',
+            'SELECT * FROM (SELECT id FROM course ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY) t ORDER BY id',
+        ];
+
+        yield 'backtick identifiers' => [
+            'SELECT `id`, `order` FROM `course` WHERE `c``d` = 1',
+            'SELECT [id], [order] FROM [course] WHERE [c`d] = 1',
+        ];
+
+        yield 'user table after from' => ['SELECT * FROM user u WHERE u.id = 1', 'SELECT * FROM [user] u WHERE u.id = 1'];
+
+        yield 'user table joined' => [
+            'SELECT 1 FROM c INNER JOIN user u ON u.id = c.user_id',
+            'SELECT 1 FROM c INNER JOIN [user] u ON u.id = c.user_id',
+        ];
+
+        yield 'user table in a from list' => ['SELECT 1 FROM c, user u WHERE u.id = 1', 'SELECT 1 FROM c, [user] u WHERE u.id = 1'];
+
+        yield 'user table written user.id' => ['SELECT user.id FROM user', 'SELECT [user].id FROM [user]'];
+
+        yield 'date function' => [
+            'SELECT DATE(a.created_at) AS day FROM a GROUP BY DATE(a.created_at) ORDER BY DATE(a.created_at)',
+            'SELECT CAST(a.created_at AS DATE) AS day FROM a GROUP BY CAST(a.created_at AS DATE) ORDER BY CAST(a.created_at AS DATE)',
+        ];
+
+        yield 'date function around another function' => ['SELECT DATE(COALESCE(a, b)) FROM t', 'SELECT CAST(COALESCE(a, b) AS DATE) FROM t'];
+
+        yield 'insert and update' => [
+            'INSERT INTO user (id) VALUES (1); UPDATE user SET active = 1',
+            'INSERT INTO [user] (id) VALUES (1); UPDATE [user] SET active = 1',
+        ];
+    }
+
+    #[DataProvider('untouchedProvider')]
+    public function testLeavesTheRestAlone(string $sql): void
+    {
+        self::assertSame($sql, SqlServerSqlRewriter::rewrite($sql));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function untouchedProvider(): iterable
+    {
+        yield 'a user column' => ['SELECT user FROM c WHERE c.user = 1'];
+
+        yield 'a string literal' => ["SELECT 'FROM user LIMIT 1 `x`' AS t"];
+
+        yield 'a quoted identifier' => ['SELECT "limit", [user] FROM t'];
+
+        yield 'a comment' => ["SELECT 1 -- FROM user LIMIT 5\n FROM t"];
+
+        yield 'sql the orm generates for sql server' => [
+            'SELECT t0.id FROM [user] t0 ORDER BY t0.id OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY',
+        ];
+
+        yield 'a column named like the keyword' => ['SELECT c.limit_value, c.username FROM c'];
+
+        yield 'a string that ends with a backslash' => ["SELECT 'C:\\' AS p FROM user_x"];
+
+        yield 'a column or type named date' => ['SELECT a.date, CAST(x AS DATE) FROM t a'];
+
+        yield 'a limit that is not followed by a number' => ['SELECT 1 FROM t LIMIT ALL'];
+    }
+
+    /**
+     * DBAL expands named parameters into positional ones first, so "LIMIT :lim OFFSET :off" reaches the driver as
+     * "LIMIT ? OFFSET ?": the rewritten OFFSET-first form takes its values in the opposite order.
+     */
+    #[DataProvider('swapProvider')]
+    public function testReportsTheLimitPlaceholdersThatTradePlaces(string $sql, array $expectedSwaps): void
+    {
+        self::assertSame($expectedSwaps, SqlServerSqlRewriter::rewriteWithSwaps($sql)[1]);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<int>}>
+     */
+    public static function swapProvider(): iterable
+    {
+        yield 'count then offset' => ['SELECT 1 FROM t ORDER BY a LIMIT ? OFFSET ?', [1]];
+
+        yield 'placeholders before it shift the position' => ['SELECT 1 FROM t WHERE a = ? AND b = ? ORDER BY a LIMIT ? OFFSET ?', [3]];
+
+        yield 'offset then count keeps its order' => ['SELECT 1 FROM t ORDER BY a LIMIT ?, ?', []];
+
+        yield 'only the count is a placeholder' => ['SELECT 1 FROM t WHERE a = ? ORDER BY a LIMIT ?', []];
+
+        yield 'a literal offset' => ['SELECT 1 FROM t ORDER BY a LIMIT ? OFFSET 10', []];
+
+        yield 'two limits in one statement' => [
+            'SELECT * FROM (SELECT a FROM t ORDER BY a LIMIT ? OFFSET ?) x WHERE b = ? ORDER BY b LIMIT ? OFFSET ?',
+            [1, 4],
+        ];
+    }
+
+    public function testTheSwappedStatementExchangesTheBoundValues(): void
+    {
+        $recorder = new class implements Statement {
+            /**
+             * @var array<int|string, mixed>
+             */
+            public array $bound = [];
+
+            public array $executed = [];
+
+            public function bindValue($param, $value, $type = ParameterType::STRING)
+            {
+                $this->bound[$param] = $value;
+
+                return true;
+            }
+
+            public function bindParam($param, &$variable, $type = ParameterType::STRING, $length = null)
+            {
+                $this->bound[$param] = $variable;
+
+                return true;
+            }
+
+            public function execute($params = null): Result
+            {
+                $this->executed = $params ?? [];
+
+                return $this->createStub(Result::class);
+            }
+        };
+
+        $statement = new SqlServerSwappedStatement($recorder, [3]);
+        $statement->bindValue(1, 'a', ParameterType::STRING);
+        $statement->bindValue(2, 'b', ParameterType::STRING);
+        $statement->bindValue(3, 25, ParameterType::INTEGER);    // the count, first in the original SQL
+        $statement->bindValue(4, 50, ParameterType::INTEGER);    // the offset
+
+        ksort($recorder->bound);
+        self::assertSame([1 => 'a', 2 => 'b', 3 => 50, 4 => 25], $recorder->bound, 'The offset now comes first.');
+    }
+
+    public function testStatementsWithoutKeywordsAreReturnedUnchanged(): void
+    {
+        $sql = 'SELECT t0.id FROM course t0 WHERE t0.id = ?';
+
+        self::assertSame($sql, SqlServerSqlRewriter::rewrite($sql));
+    }
+
+    public function testOnlyTheSqlServerDriverIsWrapped(): void
+    {
+        $middleware = new SqlServerMiddleware();
+
+        $mysql = new MySqlDriver();
+        $postgres = new PgSqlDriver();
+        self::assertSame($mysql, $middleware->wrap($mysql), 'MySQL/MariaDB keeps the SQL it was given.');
+        self::assertSame($postgres, $middleware->wrap($postgres));
+
+        $sqlServer = new SqlSrvDriver();
+        self::assertNotSame($sqlServer, $middleware->wrap($sqlServer));
+    }
+}

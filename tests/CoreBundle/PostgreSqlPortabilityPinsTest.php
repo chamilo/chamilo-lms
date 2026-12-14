@@ -30,7 +30,10 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
     {
         $source = $this->source(RoomController::class);
 
-        self::assertStringContainsString("->groupBy('r.id')\n            ->addGroupBy('b.id')", $source);
+        // PostgreSQL accepts the primary key alone; SQL Server wants every selected non-aggregate column grouped.
+        foreach (['r.id', 'r.title', 'r.description', 'r.floorNumber', 'r.capacity', 'b.id', 'b.title'] as $column) {
+            self::assertMatchesRegularExpression('~->(?:groupBy|addGroupBy)\(\''.preg_quote($column, '~').'\'\)~', $source, $column.' must be grouped.');
+        }
     }
 
     public function testWhoIsOnlineSelectsItsSortColumnWhenDistinct(): void

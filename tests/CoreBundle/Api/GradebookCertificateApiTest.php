@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class GradebookCertificateApiTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
+    use GradebookApiTestTrait;
 
     /**
      * @return array{course: Course, otherCourse: Course, teacher: User, s1: User, s2: User, s3: User, outsider: User, client: Client, rootId: int}
@@ -99,6 +100,8 @@ final class GradebookCertificateApiTest extends AbstractApiTest
      */
     private function get(Client $client, string $path, Course $course, array $extra = []): array
     {
+        $this->gbSelectClient($client);
+
         return $client->request('GET', $path.$this->query($course, $extra), [
             'headers' => ['Accept' => 'application/json'],
         ])->toArray(false);
@@ -111,6 +114,8 @@ final class GradebookCertificateApiTest extends AbstractApiTest
      */
     private function post(Client $client, string $path, ?Course $course, array $payload): array
     {
+        $this->gbSelectClient($client);
+
         return $client->request('POST', $path.(null === $course ? '' : $this->query($course)), [
             'headers' => ['Accept' => 'application/json', 'Content-Type' => 'application/json'],
             'json' => $payload,
@@ -126,6 +131,17 @@ final class GradebookCertificateApiTest extends AbstractApiTest
         $this->assertResponseIsSuccessful();
 
         return (int) $data['categoryId'];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function myCertificates(User $user): array
+    {
+        $client = $this->client($user);
+        $this->gbSelectClient($client);
+
+        return $client->request('GET', '/api/gradebook/my-certificates', ['headers' => ['Accept' => 'application/json']])->toArray(false);
     }
 
     private function seedCertificate(array $ctx, User $student, ?DateTime $expiry = null): int
@@ -462,13 +478,13 @@ final class GradebookCertificateApiTest extends AbstractApiTest
         $this->seedCertificate($ctx, $ctx['s1']);
         $this->seedCertificate($ctx, $ctx['s2']);
 
-        $mine = $this->client($ctx['s1'])->request('GET', '/api/gradebook/my-certificates', ['headers' => ['Accept' => 'application/json']])->toArray(false);
+        $mine = $this->myCertificates($ctx['s1']);
 
         $this->assertResponseIsSuccessful();
         $this->assertCount(1, $mine['courseCertificates']);
         $this->assertSame([], $mine['sessionCertificates']);
 
-        $none = $this->client($ctx['s3'])->request('GET', '/api/gradebook/my-certificates', ['headers' => ['Accept' => 'application/json']])->toArray(false);
+        $none = $this->myCertificates($ctx['s3']);
         $this->assertSame([], $none['courseCertificates']);
     }
 
@@ -480,7 +496,7 @@ final class GradebookCertificateApiTest extends AbstractApiTest
         $em->getRepository(GradebookCategory::class)->find($ctx['rootId'])->setGenerateCertificates(false);
         $em->flush();
 
-        $mine = $this->client($ctx['s1'])->request('GET', '/api/gradebook/my-certificates', ['headers' => ['Accept' => 'application/json']])->toArray(false);
+        $mine = $this->myCertificates($ctx['s1']);
 
         $this->assertSame([], $mine['courseCertificates']);
     }

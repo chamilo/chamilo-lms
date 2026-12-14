@@ -50,6 +50,11 @@ if (isset($_GET['lg'])) {
 */
 
 $idPageT = get_int_from('id');
+if (!oel_ctr_rights_project($idPageT)) {
+    echo 'KOERRORPRINT';
+
+    exit;
+}
 $havePdf = get_int_from('generepdf');
 $idPageT = get_int_from('id');
 $eppn = get_string_from('eppn');

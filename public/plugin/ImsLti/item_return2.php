@@ -43,6 +43,10 @@ try {
         throw new Exception('LTI tool not found');
     }
 
+    if (!api_is_allowed_to_edit() || !$course || !ImsLtiPlugin::existsToolInCourse($ltiTool->getId(), $course)) {
+        throw new Exception(get_lang('NotAllowed'));
+    }
+
     if ($payload['iss'] !== $ltiTool->getClientId()) {
         throw new Exception('Consumer not valid');
     }

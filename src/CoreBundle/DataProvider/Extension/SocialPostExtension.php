@@ -11,6 +11,7 @@ use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\SocialPost;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Doctrine\ORM\QueryBuilder;
@@ -81,7 +82,8 @@ final readonly class SocialPostExtension implements QueryCollectionExtensionInte
                             \sprintf(
                                 'SELECT 1 FROM %s membership
                                 WHERE membership.user = :current_user
-                                    AND membership.usergroup = %s.groupReceiver',
+                                    AND membership.usergroup = %s.groupReceiver
+                                    AND membership.relationType IN (:member_relation_types)',
                                 UsergroupRelUser::class,
                                 $alias
                             )
@@ -94,6 +96,12 @@ final readonly class SocialPostExtension implements QueryCollectionExtensionInte
             ->setParameter('wall_types', [SocialPost::TYPE_WALL_POST, SocialPost::TYPE_WALL_COMMENT])
             ->setParameter('friend_relation_type', UserRelUser::USER_RELATION_TYPE_FRIEND)
             ->setParameter('group_type', SocialPost::TYPE_GROUP_MESSAGE)
+            ->setParameter('member_relation_types', [
+                Usergroup::GROUP_USER_PERMISSION_ADMIN,
+                Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+                Usergroup::GROUP_USER_PERMISSION_READER,
+                Usergroup::GROUP_USER_PERMISSION_HRM,
+            ])
         ;
     }
 }

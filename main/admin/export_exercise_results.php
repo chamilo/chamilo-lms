@@ -168,6 +168,30 @@ if ($form->validate()) {
         $sessionId = (int) $values['session_id'];
         $courseId = (int) $values['selected_course'];
         $exerciseId = (int) $values['exerciseId'];
+
+        if (!api_is_platform_admin()) {
+            $userId = api_get_user_id();
+            $allowed = false;
+            if ($sessionId > 0) {
+                $sessionInfo = api_get_session_info($sessionId);
+                if (!empty($sessionInfo)
+                    && ($userId == $sessionInfo['session_admin_id'] || $userId == $sessionInfo['id_coach'])
+                ) {
+                    $allowed = SessionManager::relation_session_course_exist($sessionId, $courseId);
+                }
+            } else {
+                foreach (CourseManager::get_course_list_of_user_as_course_admin($userId) as $course) {
+                    if ((int) $course['real_id'] === $courseId) {
+                        $allowed = true;
+                    }
+                }
+            }
+
+            if (!$allowed) {
+                api_not_allowed(true);
+            }
+        }
+
         $filterDates = [
             'start_date' => (!empty($values['start_date']) ? $values['start_date'] : ''),
             'end_date' => (!empty($values['end_date']) ? $values['end_date'] : ''),

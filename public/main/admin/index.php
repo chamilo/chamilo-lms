@@ -179,7 +179,7 @@ if (api_is_platform_admin()) {
     $items[] = ['url' => '/admin/course-import', 'label' => get_lang('Import courses list')];
     $items[] = ['url' => '/admin/course-categories', 'label' => get_lang('Course categories')];
     $items[] = ['url' => '/admin/course-enrollment', 'label' => get_lang('Add a user to a course')];
-    $items[] = ['url' => 'course_user_import.php', 'label' => get_lang('Import users list')];
+    $items[] = ['url' => '/admin/course-user-import', 'label' => get_lang('Import users list')];
 
     if ('true' === api_get_setting('gradebook_enable_grade_model')) {
         $items[] = ['url' => 'grade_models.php', 'label' => get_lang('Grading model')];

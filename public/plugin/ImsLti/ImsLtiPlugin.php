@@ -522,7 +522,7 @@ class ImsLtiPlugin extends Plugin
     /**
      * @return ImsLtiServiceResponse|null
      */
-    public function processServiceRequest()
+    public function processServiceRequest(array $allowedEvaluationIds = [])
     {
         $xml = $this->getRequestXmlElement();
 
@@ -531,6 +531,7 @@ class ImsLtiPlugin extends Plugin
         }
 
         $request = ImsLtiServiceRequestFactory::create($xml);
+        $request->setAllowedEvaluationIds($allowedEvaluationIds);
 
         return $request->process();
     }

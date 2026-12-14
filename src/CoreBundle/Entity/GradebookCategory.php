@@ -27,8 +27,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 #[ApiResource(
     operations: [
-        new Get(security: "is_granted('ROLE_USER')"),
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('VIEW', object.getCourse())"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
         new Post(security: "is_granted('ROLE_TEACHER')"),
         new Put(security: "is_granted('ROLE_TEACHER')"),
         new Delete(security: "is_granted('ROLE_TEACHER')"),

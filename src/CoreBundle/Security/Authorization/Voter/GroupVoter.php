@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
@@ -98,11 +97,8 @@ class GroupVoter extends Voter
 
         // The coaches of the course in the current session use every group tool, as the teachers do.
         if (self::VIEW === $attribute || null !== self::toolFromAttribute($attribute)) {
-            $session = $this->cidReqHelper->getDoctrineSessionEntity();
-            if ($session instanceof Session
-                && $session->hasCourse($course)
-                && $user instanceof User
-                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course))
+            if ($user instanceof User
+                && $this->groupToolAccess->isCoachInSession($user, $course, $this->cidReqHelper->getDoctrineSessionEntity())
             ) {
                 return true;
             }

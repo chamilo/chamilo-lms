@@ -1714,6 +1714,7 @@ final class ChatController extends AbstractController
     private function buildPresenceMap(array $ids): array
     {
         $map = [];
+        $visibleIds = array_flip(whoIsOnlineFilterUserIds(array_filter($ids, static fn ($id): bool => (int) $id > 0)));
 
         foreach ($ids as $id) {
             $id = (int) $id;
@@ -1726,6 +1727,12 @@ final class ChatController extends AbstractController
             }
 
             if ($id <= 0) {
+                continue;
+            }
+
+            if (!isset($visibleIds[$id])) {
+                $map[$id] = 0;
+
                 continue;
             }
 

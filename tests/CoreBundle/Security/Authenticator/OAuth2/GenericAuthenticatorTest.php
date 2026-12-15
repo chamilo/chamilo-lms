@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Security\Authenticator\OAuth2;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
@@ -35,8 +36,8 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationExc
 /**
  * The generic OAuth2 login links an existing account by its stored oauth2_id, or by the
  * username claim only when the account is already enrolled in the provider. It never
- * gives an existing account a login method or an access URL: access_url_rel_user and
- * user_auth_source decide where it may log in.
+ * gives an existing account an access URL: access_url_rel_user and user_auth_source
+ * decide where it may log in, and a refused login leaves the account untouched.
  */
 final class GenericAuthenticatorTest extends TestCase
 {
@@ -76,25 +77,59 @@ final class GenericAuthenticatorTest extends TestCase
         }
     }
 
-    public function testBoundAccountGetsNoMethodNorUrlOnAnotherUrl(): void
+    public function testBoundAccountOfAnotherUrlIsRefusedUntouched(): void
     {
         $otherUrl = new AccessUrl();
         (new ReflectionProperty(AccessUrl::class, 'id'))->setValue($otherUrl, 2);
 
-        $existing = $this->user(3, 'jdoe', []);
+        $existing = $this->user(3, 'jdoe', [], member: false);
         $existing->addAuthSourceByAuthentication(UserAuthSource::OAUTH2, $otherUrl);
 
-        $result = $this->load($existing, holderIds: [3]);
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+
+        try {
+            $this->load($existing, holderIds: [3]);
+        } finally {
+            self::assertSame('J', $existing->getFirstname());
+            self::assertSame([], $existing->getAuthSourcesAuthentications($this->url));
+            self::assertFalse($this->url->hasUser($existing));
+        }
+    }
+
+    /**
+     * With allow_existing_user_match_by_username, the admin trusts the provider's usernames:
+     * an account of this URL without password login is linked and gets the method, so the
+     * login also passes the auth source check.
+     */
+    public function testTrustedUsernameLinksAnAccountOfThisUrlAndEnrollsIt(): void
+    {
+        $existing = $this->user(3, 'jdoe', [UserAuthSource::LDAP]);
+
+        $result = $this->load($existing, holderIds: [], trustUsername: true);
 
         self::assertSame($existing, $result);
-        self::assertSame([], $existing->getAuthSourcesAuthentications($this->url));
-        self::assertFalse($this->url->hasUser($existing));
+        self::assertContains(UserAuthSource::OAUTH2, $existing->getAuthSourcesAuthentications($this->url));
+        self::assertSame([[$existing, 'subject-jdoe']], $this->bound);
+    }
+
+    public function testTrustedUsernameDoesNotLinkAnAccountOfAnotherUrl(): void
+    {
+        $existing = $this->user(3, 'jdoe', [], member: false);
+
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+
+        try {
+            $this->load($existing, holderIds: [], trustUsername: true);
+        } finally {
+            self::assertSame([], $this->bound);
+            self::assertSame([], $existing->getAuthSourcesAuthentications($this->url));
+        }
     }
 
     /**
      * @param array<int, int> $holderIds
      */
-    private function load(User $existing, array $holderIds): User
+    private function load(User $existing, array $holderIds, bool $trustUsername = false): User
     {
         $userRepo = $this->createStub(UserRepository::class);
         $userRepo->method('findOneBy')->willReturnCallback(
@@ -133,9 +168,9 @@ final class GenericAuthenticatorTest extends TestCase
                                 'enabled' => true,
                                 'allow_create_new_users' => true,
                                 'allow_update_user_info' => true,
-                                'allow_existing_user_match_by_username' => false,
+                                'allow_existing_user_match_by_username' => $trustUsername,
                                 'resource_owner_username_field' => 'preferred_username',
-                                'resource_owner_firstname_field' => null,
+                                'resource_owner_firstname_field' => 'given_name',
                                 'resource_owner_lastname_field' => null,
                                 'resource_owner_email_field' => null,
                                 'resource_owner_status_field' => null,
@@ -155,7 +190,7 @@ final class GenericAuthenticatorTest extends TestCase
 
         $client = $this->createStub(OAuth2ClientInterface::class);
         $client->method('fetchUserFromToken')->willReturn(
-            new GenericResourceOwner(['sub' => 'subject-jdoe', 'preferred_username' => 'jdoe'], 'sub')
+            new GenericResourceOwner(['sub' => 'subject-jdoe', 'preferred_username' => 'jdoe', 'given_name' => 'Token'], 'sub')
         );
 
         $authenticator = (new ReflectionClass(GenericAuthenticator::class))->newInstanceWithoutConstructor();
@@ -176,10 +211,14 @@ final class GenericAuthenticatorTest extends TestCase
     /**
      * @param array<int, string> $authentications
      */
-    private function user(int $id, string $username, array $authentications): User
+    private function user(int $id, string $username, array $authentications, bool $member = true): User
     {
         $user = (new User())->setUsername($username)->setFirstname('J')->setLastname('Doe')->setEmail($username.'@example.com');
         (new ReflectionProperty(User::class, 'id'))->setValue($user, $id);
+
+        if ($member) {
+            $user->setPortal((new AccessUrlRelUser())->setUser($user)->setUrl($this->url));
+        }
 
         foreach ($authentications as $authentication) {
             $user->addAuthSourceByAuthentication($authentication, $this->url);
@@ -192,6 +231,7 @@ final class GenericAuthenticatorTest extends TestCase
     {
         $value = $this->createStub(ExtraFieldValues::class);
         $value->method('getItemId')->willReturn($itemId);
+        $value->method('getFieldValue')->willReturn('subject-jdoe');
 
         return $value;
     }

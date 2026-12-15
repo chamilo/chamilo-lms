@@ -94,6 +94,8 @@ class GenericAuthenticator extends AbstractAuthenticator
         $user = $this->federatedIdentityHelper->findBoundUser(self::EXTRA_FIELD_OAUTH2_ID, $resourceOwnerId);
 
         if (null !== $user) {
+            $this->federatedIdentityHelper->assertMayLogIn($user, UserAuthSource::OAUTH2);
+
             if ($providerParams['allow_update_user_info']) {
                 $this->saveUserInfo($user, $resourceOwnerData, $providerParams, false);
 
@@ -112,16 +114,18 @@ class GenericAuthenticator extends AbstractAuthenticator
         $claimMatch = $this->userRepository->findOneBy(['username' => $username]);
 
         // The username is a token-asserted claim. The admin may declare this provider's
-        // usernames trustworthy, to link any account that is not a password account.
-        // Otherwise only an account already enrolled in this provider is linked.
+        // usernames trustworthy, to link an account of the current URL that is not a
+        // password account. Otherwise only an account already enrolled in this provider is linked.
         $mayMatchByUsername = (bool) ($providerParams['allow_existing_user_match_by_username'] ?? false);
 
         if (null !== $claimMatch
             && $mayMatchByUsername
             && !$claimMatch->hasAuthSourceByAuthentication(UserAuthSource::PLATFORM)
             && null === $this->federatedIdentityHelper->getStoredSubject($claimMatch, self::EXTRA_FIELD_OAUTH2_ID)
+            && $this->federatedIdentityHelper->belongsToCurrentUrl($claimMatch)
         ) {
             $user = $claimMatch;
+            $user->addAuthSourceByAuthentication(UserAuthSource::OAUTH2, $this->accessUrlHelper->getCurrent());
             $this->federatedIdentityHelper->bind($user, self::EXTRA_FIELD_OAUTH2_ID, $resourceOwnerId);
         } else {
             $user = $this->federatedIdentityHelper->resolve(

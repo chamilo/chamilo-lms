@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Security\Authenticator;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
@@ -109,8 +110,9 @@ final class SsoPasswordTest extends TestCase
     }
 
     /**
-     * An account that also logs in with a password and that the administrator enrolled in
-     * the provider: the only kind of existing account an SSO login may reach.
+     * An account of the current URL that also logs in with a password and that the
+     * administrator enrolled in the provider: the only kind of existing account an SSO
+     * login may reach.
      */
     private function createExistingUser(string $provider): User
     {
@@ -122,6 +124,7 @@ final class SsoPasswordTest extends TestCase
             ->addAuthSourceByAuthentication($provider, $this->createAccessUrl())
         ;
         (new ReflectionProperty(User::class, 'id'))->setValue($user, 2);
+        $user->setPortal((new AccessUrlRelUser())->setUser($user)->setUrl($this->createAccessUrl()));
 
         return $user;
     }
@@ -178,6 +181,7 @@ final class SsoPasswordTest extends TestCase
     {
         $repository = $this->createStub(UserRepository::class);
         $repository->method('findOneBy')->willReturn($existingUser);
+        $repository->method('findBy')->willReturn(null === $existingUser ? [] : [$existingUser]);
         $repository->method('getRootUser')->willReturn($this->createRootUser());
 
         return $repository;

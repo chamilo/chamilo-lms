@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
@@ -92,6 +93,30 @@ final class FederatedIdentityHelperTest extends TestCase
         self::assertSame($enrolled, $helper->resolve(UserAuthSource::KEYCLOAK, self::FIELD, 'subject-5', $enrolled));
     }
 
+    public function testBoundAccountOutsideTheUrlCannotLogIn(): void
+    {
+        $bound = $this->user(7, [UserAuthSource::KEYCLOAK], member: false);
+
+        $helper = $this->helper(subjectOwners: ['subject-7' => 7], users: [7 => $bound]);
+
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+
+        $helper->resolve(UserAuthSource::KEYCLOAK, self::FIELD, 'subject-7', null);
+    }
+
+    public function testEnrolledAccountOutsideTheUrlIsNotBound(): void
+    {
+        $enrolled = $this->user(5, [UserAuthSource::KEYCLOAK], member: false);
+        $valuesRepo = $this->createMock(ExtraFieldValuesRepository::class);
+        $valuesRepo->expects(self::never())->method('updateItemData');
+
+        $helper = $this->helper(valuesRepo: $valuesRepo);
+
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+
+        $helper->resolve(UserAuthSource::KEYCLOAK, self::FIELD, 'subject-5', $enrolled);
+    }
+
     public function testNoAccountMeansTheCallerCreatesOne(): void
     {
         self::assertNull($this->helper()->resolve(UserAuthSource::KEYCLOAK, self::FIELD, 'new-subject', null));
@@ -156,10 +181,14 @@ final class FederatedIdentityHelperTest extends TestCase
     /**
      * @param array<int, string> $authentications
      */
-    private function user(int $id, array $authentications): User
+    private function user(int $id, array $authentications, bool $member = true): User
     {
         $user = (new User())->setUsername('user'.$id);
         $this->setId($user, $id);
+
+        if ($member) {
+            $user->setPortal((new AccessUrlRelUser())->setUser($user)->setUrl($this->url));
+        }
 
         foreach ($authentications as $authentication) {
             $user->addAuthSourceByAuthentication($authentication, $this->url);

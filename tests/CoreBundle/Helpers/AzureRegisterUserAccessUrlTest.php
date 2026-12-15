@@ -28,16 +28,22 @@ use ReflectionClass;
 use ReflectionProperty;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 
 /**
  * access_url_rel_user and user_auth_source decide where an account may log in. An Azure
- * login links an existing account found by existing_user_verification_order (BT#23449),
- * but gives it the Azure method only on a URL it already belongs to, and never adds it
- * to the URL.
+ * login links an existing account found by existing_user_verification_order (BT#23449)
+ * and gives it the Azure method only on a URL it already belongs to. On another URL the
+ * login is refused before it changes the account.
  */
 final class AzureRegisterUserAccessUrlTest extends TestCase
 {
     private AccessUrl $url;
+
+    /**
+     * @var array<int, ?string> values written to the extra fields
+     */
+    private array $writes = [];
 
     protected function setUp(): void
     {
@@ -57,14 +63,20 @@ final class AzureRegisterUserAccessUrlTest extends TestCase
     }
 
     #[DataProvider('updateUsersProvider')]
-    public function testAccountOutsideTheUrlGetsNeitherTheMethodNorTheUrl(bool $updateUsers): void
+    public function testAccountOutsideTheUrlIsRefusedUntouched(bool $updateUsers): void
     {
         $user = $this->existingUser();
 
-        $this->register($user, $updateUsers);
+        try {
+            $this->register($user, $updateUsers);
+            self::fail('An Azure login must not reach an account of another URL.');
+        } catch (CustomUserMessageAuthenticationException) {
+        }
 
+        self::assertSame('jdoe@contoso.com', $user->getUsername());
         self::assertSame([UserAuthSource::PLATFORM], $user->getAuthSourcesAuthentications($this->url));
         self::assertFalse($this->url->hasUser($user));
+        self::assertSame([], $this->writes);
     }
 
     /**
@@ -101,6 +113,13 @@ final class AzureRegisterUserAccessUrlTest extends TestCase
 
         $valuesRepo = $this->createStub(ExtraFieldValuesRepository::class);
         $valuesRepo->method('findByVariableAndValue')->willReturn([]);
+        $valuesRepo->method('updateItemData')->willReturnCallback(
+            function (ExtraField $field, User $user, ?string $data): null {
+                $this->writes[] = $data;
+
+                return null;
+            }
+        );
 
         $userRepo = $this->createStub(UserRepository::class);
         $userRepo->method('findByEmailCaseInsensitive')->willReturn($existingUser);

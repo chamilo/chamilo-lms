@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
@@ -26,6 +27,8 @@ readonly class FederatedIdentityHelper
     public const string FIELD_KEYCLOAK_ID = 'keycloak_id';
     public const string FIELD_FACEBOOK_ID = 'facebook_id';
 
+    private const string NOT_LINKED_MESSAGE = 'This account is not linked to this login method. Please contact the portal administrators.';
+
     public function __construct(
         private ExtraFieldRepository $extraFieldRepo,
         private ExtraFieldValuesRepository $extraFieldValuesRepo,
@@ -34,7 +37,9 @@ readonly class FederatedIdentityHelper
     ) {}
 
     /**
-     * Returns the account to log in, or null when the caller has to create one.
+     * Returns the account to log in, or null when the caller has to create one. An
+     * existing account is returned only if it may log in here, so the caller can write
+     * to it.
      *
      * @param string    $authentication the UserAuthSource authentication of the provider
      * @param string    $fieldVariable  the user extra field holding the provider subject
@@ -49,6 +54,8 @@ readonly class FederatedIdentityHelper
         $boundUser = $this->findBoundUser($fieldVariable, $subject);
 
         if (null !== $boundUser) {
+            $this->assertMayLogIn($boundUser, $authentication);
+
             return $boundUser;
         }
 
@@ -56,19 +63,39 @@ readonly class FederatedIdentityHelper
             return null;
         }
 
-        $enrolled = \in_array(
-            $authentication,
-            $claimMatch->getAuthSourcesAuthentications($this->accessUrlHelper->getCurrent()),
-            true
-        );
-
-        if (!$enrolled || null !== $this->getStoredSubject($claimMatch, $fieldVariable)) {
-            throw new CustomUserMessageAuthenticationException('This account is not linked to this login method. Please contact the portal administrators.');
+        if (null !== $this->getStoredSubject($claimMatch, $fieldVariable)) {
+            throw new CustomUserMessageAuthenticationException(self::NOT_LINKED_MESSAGE);
         }
+
+        $this->assertMayLogIn($claimMatch, $authentication);
 
         $this->bind($claimMatch, $fieldVariable, $subject);
 
         return $claimMatch;
+    }
+
+    /**
+     * access_url_rel_user and user_auth_source decide where an existing account may log
+     * in. Checked before any write, so a refused login leaves the account untouched.
+     */
+    public function assertMayLogIn(User $user, string $authentication): void
+    {
+        $currentUrl = $this->accessUrlHelper->getCurrent();
+
+        $enrolled = \in_array($authentication, $user->getAuthSourcesAuthentications($currentUrl), true);
+
+        if (!$enrolled || !$this->belongsToCurrentUrl($user)) {
+            throw new CustomUserMessageAuthenticationException(self::NOT_LINKED_MESSAGE);
+        }
+    }
+
+    public function belongsToCurrentUrl(User $user): bool
+    {
+        $currentUrlId = $this->accessUrlHelper->getCurrent()?->getId();
+
+        return $user->getPortals()->exists(
+            static fn (int $key, AccessUrlRelUser $relation): bool => $relation->getUrl()?->getId() === $currentUrlId
+        );
     }
 
     public function findBoundUser(string $fieldVariable, string $subject): ?User

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Security\Authenticator\OAuth2;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
@@ -59,24 +60,23 @@ final class KeycloakAuthenticatorTest extends TestCase
 
     /**
      * access_url_rel_user and user_auth_source decide where an account may log in: a
-     * Keycloak login on another URL must not add the account to it.
+     * Keycloak login on another URL is refused before it changes the account.
      */
-    public function testBoundAccountGetsNoMethodNorUrlOnAnotherUrl(): void
+    public function testBoundAccountOfAnotherUrlIsRefusedUntouched(): void
     {
         $homeUrl = $this->url(1);
         $otherUrl = $this->url(2);
 
-        $user = (new User())
-            ->setUsername('jdoe')
-            ->addAuthSourceByAuthentication(UserAuthSource::KEYCLOAK, $homeUrl)
-        ;
-        (new ReflectionProperty($user, 'id'))->setValue($user, 5);
-        $homeUrl->addUser($user);
+        $user = $this->member(5, 'jdoe', $homeUrl);
 
-        $result = $this->load($user, 'subject-jdoe', [5], $otherUrl);
+        try {
+            $this->load($user, 'subject-jdoe', [5], $otherUrl);
+            self::fail('A Keycloak login must not reach an account of another URL.');
+        } catch (CustomUserMessageAuthenticationException) {
+        }
 
-        self::assertSame($user, $result);
-        self::assertSame([], $result->getAuthSourcesAuthentications($otherUrl));
+        self::assertSame('jdoe@example.com', $user->getEmail());
+        self::assertSame([], $user->getAuthSourcesAuthentications($otherUrl));
         self::assertFalse($otherUrl->hasUser($user));
     }
 
@@ -113,9 +113,10 @@ final class KeycloakAuthenticatorTest extends TestCase
         $extraFieldRepo->method('findByVariable')->willReturn($this->createStub(ExtraField::class));
         $valuesRepo = $this->createStub(ExtraFieldValuesRepository::class);
         $valuesRepo->method('findByVariableAndValue')->willReturnCallback(
-            fn (): array => array_map(function (int $id): ExtraFieldValues {
+            fn (): array => array_map(function (int $id) use ($subject): ExtraFieldValues {
                 $value = $this->createStub(ExtraFieldValues::class);
                 $value->method('getItemId')->willReturn($id);
+                $value->method('getFieldValue')->willReturn($subject);
 
                 return $value;
             }, $holderIds)
@@ -133,6 +134,19 @@ final class KeycloakAuthenticatorTest extends TestCase
         return (new ReflectionMethod($authenticator, 'userLoader'))
             ->invoke($authenticator, new AccessToken(['access_token' => 'token']))
         ;
+    }
+
+    private function member(int $id, string $username, AccessUrl $url): User
+    {
+        $user = (new User())
+            ->setUsername($username)
+            ->setEmail($username.'@example.com')
+            ->addAuthSourceByAuthentication(UserAuthSource::KEYCLOAK, $url)
+        ;
+        (new ReflectionProperty($user, 'id'))->setValue($user, $id);
+        $user->setPortal((new AccessUrlRelUser())->setUser($user)->setUrl($url));
+
+        return $user;
     }
 
     private function url(int $id): AccessUrl

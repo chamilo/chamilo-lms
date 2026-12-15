@@ -19,6 +19,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NonUniqueResultException;
 use Exception;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 
 readonly class AzureAuthenticatorHelper
 {
@@ -49,6 +50,8 @@ readonly class AzureAuthenticatorHelper
         'mailNickname',
         'id',
     ];
+
+    private const string NOT_LINKED_MESSAGE = 'This account is not linked to this login method. Please contact the portal administrators.';
 
     protected array $providerParams;
 
@@ -100,12 +103,14 @@ readonly class AzureAuthenticatorHelper
         } else {
             $user = $existingUser;
 
-            // access_url_rel_user and user_auth_source decide where an account may log in:
-            // an existing account gets the Azure method only on a URL it already belongs to.
+            // access_url_rel_user decides where an account may log in. Checked before any
+            // write: an existing account gets the Azure method only on a URL it belongs to.
             $currentUrl = $this->accessUrlHelper->getCurrent();
-            if ($this->belongsToUrl($user, $currentUrl)) {
-                $user->addAuthSourceByAuthentication(UserAuthSource::AZURE, $currentUrl);
+            if (!$this->belongsToUrl($user, $currentUrl)) {
+                throw new CustomUserMessageAuthenticationException(self::NOT_LINKED_MESSAGE);
             }
+
+            $user->addAuthSourceByAuthentication(UserAuthSource::AZURE, $currentUrl);
 
             if (!$this->providerParams['update_users']) {
                 $this->entityManager->flush();

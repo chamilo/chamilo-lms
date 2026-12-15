@@ -101,7 +101,7 @@ $user_image_pdf_size = 80;
 if (isset($_GET['action'])) {
     switch ($_GET['action']) {
         case 'set_tutor':
-            if (!$canEdit) {
+            if (!$canEdit || !Security::check_token('get', null, 'tutor')) {
                 api_not_allowed();
             }
             $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : null;
@@ -1156,7 +1156,8 @@ function modify_filter($user_id, $row, $data)
             if (STUDENT == $data['user_status_in_course']) {
                 $result .= Display::url(
                     Display::getMdiIcon($isTutor ? ActionIcon::ACCEPT : ActionIcon::REJECT, 'ch-tool-icon text-xl', ICON_SIZE_MEDIUM, null, $text),
-                    'user.php?'.api_get_cidreq().'&action=set_tutor&is_tutor='.$isTutor.'&user_id='.$user_id.'&type='.$type,
+                    'user.php?'.api_get_cidreq().'&action=set_tutor&is_tutor='.$isTutor.'&user_id='.$user_id.'&type='.$type
+                        .'&tutor_sec_token='.Security::get_existing_token('tutor'),
                     ['class' => $disabled]
                 );
             }

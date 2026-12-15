@@ -28,13 +28,8 @@ if (is_array($_GET) && count($_GET) > 0) {
             case 'accept':
                 $useRole = $userGroupModel->get_user_group_role(api_get_user_id(), $value);
 
-                if (in_array(
-                    $useRole,
-                    [
-                        GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                        GROUP_USER_PERMISSION_PENDING_INVITATION,
-                    ]
-                )) {
+                // Only an invitation sent by a group admin or moderator can be accepted by the user.
+                if (GROUP_USER_PERMISSION_PENDING_INVITATION == $useRole) {
                     $userGroupModel->update_user_role(api_get_user_id(), $value, GROUP_USER_PERMISSION_READER);
 
                     Display::addFlash(

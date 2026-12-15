@@ -132,6 +132,11 @@ class SocialController extends AbstractController
         UserRepository $userRepo,
         LanguageRepository $languageRepo
     ): JsonResponse {
+        $currentUser = $this->getUser();
+        if (!$currentUser instanceof User || ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         if (!$this->isTermsConditionsEnabled($settingsManager)) {
             return $this->json($this->getEmptyTermsResponse('1' === (string) $request->query->get('accepted', '0')));
         }

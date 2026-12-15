@@ -677,6 +677,19 @@ class MessageManager
             // message for user friend
             //@todo it's possible to edit a message? yes, only for groups
             if (!empty($editMessageId)) {
+                $editedMessage = Database::fetch_array(
+                    Database::query("SELECT user_sender_id, group_id FROM $table WHERE id = $editMessageId"),
+                    'ASSOC'
+                );
+                if (empty($editedMessage)
+                    || empty($group_id)
+                    || $group_id !== (int) $editedMessage['group_id']
+                    || !($user_sender_id === (int) $editedMessage['user_sender_id']
+                        || api_is_platform_admin()
+                        || (new UserGroup())->isGroupModerator($group_id, $user_sender_id))
+                ) {
+                    return false;
+                }
                 $query = " UPDATE $table SET
                               update_date = '".$now."',
                               content = '".Database::escape_string($content)."'

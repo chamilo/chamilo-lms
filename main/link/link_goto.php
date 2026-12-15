@@ -17,8 +17,9 @@
 require_once __DIR__.'/../inc/global.inc.php';
 $this_section = SECTION_COURSES;
 
-$linkId = isset($_GET['link_id']) ? $_GET['link_id'] : 0;
+api_protect_course_script(true);
 
+$linkId = isset($_GET['link_id']) ? (int) $_GET['link_id'] : 0;
 $linkInfo = Link::getLinkInfo($linkId);
 if ($linkInfo) {
     $linkUrl = html_entity_decode(Security::remove_XSS($linkInfo['url']));

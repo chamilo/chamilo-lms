@@ -45257,3 +45257,6 @@ msgstr "cursus"
 msgid "You have been enrolled in %s"
 msgstr "U bent ingeschreven in %s"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Bewerken is beperkt tot geregistreerde gebruikers. Zorg ervoor dat u zich eerst officieel abonneert op deze cursus vanuit de cursuscatalogus. U gebruikt deze momenteel als gast."

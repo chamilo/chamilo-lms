@@ -43177,3 +43177,6 @@ msgstr "पाठ्यक्रम"
 msgid "You have been enrolled in %s"
 msgstr "आपको %s में नामांकित किया गया है"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "संपादन पंजीकृत उपयोगकर्ताओं तक सीमित है। कृपया सुनिश्चित करें कि आप पहले पाठ्यक्रम सूची से इस पाठ्यक्रम की आधिकारिक सदस्यता ले लें। आप इसे वर्तमान में अतिथि के रूप में उपयोग कर रहे हैं।"

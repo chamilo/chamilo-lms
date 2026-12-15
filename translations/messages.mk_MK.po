@@ -43181,3 +43181,6 @@ msgstr "курс"
 msgid "You have been enrolled in %s"
 msgstr "Запишани сте во %s"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Уредувањето е ограничено само за регистрирани корисници. Ве молиме прво официјално претплатете се на овој курс од каталогот на курсеви. Моментално го користите како гостин."

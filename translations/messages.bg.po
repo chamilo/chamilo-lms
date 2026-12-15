@@ -15155,9 +15155,6 @@ msgstr "Настройване на разширенията"
 msgid "There are not questions for this survey"
 msgstr "Няма въпроси в тази анкета."
 
-msgid "Allow learners to delete their own publications"
-msgstr "Разрешаване на курсистите да изтриват свои собствени публикации."
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Моля, потвърдете вашия избор. Изтриването на всички файлове не може да се отмени, файловете се изтриват безвъзвратно."
 
@@ -39960,8 +39957,8 @@ msgstr "Активиране на правно уведомление"
 msgid "Agreement content"
 msgstr "Съдържание на споразумението"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Разрешаване на обучаемите да изтриват собствената си публикация"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Разрешаване на обучаемите да редактират или изтриват собствената си публикация (до оценяването)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Разрешаване на обучаемите да редактират дневния ред"

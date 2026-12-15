@@ -15154,9 +15154,6 @@ msgstr "Konfiguro shtesat"
 msgid "There are not questions for this survey"
 msgstr "Nuk ka pyetje për këtë anketë"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Lejo nxënësit të fshijnë publikimet e tyre"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Ju lutemi konfirmoni zgjedhjen tuaj. Kjo do të fshijë të gjitha skedarët pa mundësi rikthimi"
 
@@ -39958,8 +39955,8 @@ msgstr "Aktivizo njoftimin ligjor"
 msgid "Agreement content"
 msgstr "Përmbajtja e marrëveshjes"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Lejo nxënësit të fshijnë botimin e tyre"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Lejo nxënësit të modifikojnë ose fshijnë botimin e tyre (deri sa të vlerësohet)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Lejo nxënësit të ndryshojnë agjendën"

@@ -15150,9 +15150,6 @@ msgstr "Stilla viðføst"
 msgid "There are not questions for this survey"
 msgstr "Tað eru ongir spurningar til henda kanningin"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Leyp lernarunum at sletta tey teirra egnu útgávur"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Vinarliga staðfest títt val. Hetta slettur allar fílur uttan møguleika til endurheimting"
 
@@ -39954,8 +39951,8 @@ msgstr "Aktivera løgfrøðiliga kunngerð"
 msgid "Agreement content"
 msgstr "Innihald av sáttmála"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Lat næmingar strika egnar útgávur"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Lat næmingar broyta ella strika egnar útgávur (til tær eru mett)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Lat næmingar rætta dagskrá"

@@ -45381,3 +45381,6 @@ msgstr "Unable to read import file."
 
 msgid "Analyze user's learning"
 msgstr "Analyze user's learning"
+
+msgid "accepted result"
+msgstr "accepted result"

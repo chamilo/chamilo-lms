@@ -45873,3 +45873,6 @@ msgstr "Impossible de lire le fichier d’importation."
 
 msgid "Analyze user's learning"
 msgstr "Analyser l’apprentissage de l’apprenant"
+
+msgid "accepted result"
+msgstr "résultat accepté"

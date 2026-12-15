@@ -45372,3 +45372,6 @@ msgstr ""
 
 msgid "Analyze user's learning"
 msgstr ""
+
+msgid "accepted result"
+msgstr ""

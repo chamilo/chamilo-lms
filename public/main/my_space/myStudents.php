@@ -46,7 +46,7 @@ $currentUrl = api_get_self().'?student='.$studentId.'&course='.$courseCode.'&sid
     .'&origin='.$origin.'&details='.$details.'&cid='.$courseId;
 $allowMessages = ('true' === api_get_setting('message.private_messages_about_user'));
 $workingTime = api_get_setting('work.considered_working_time');
-$workingTimeEdit = api_get_setting('workflows.allow_working_time_edition');
+$workingTimeEdit = 'true' === api_get_setting('workflows.allow_working_time_edition');
 
 $allowToQualify = api_is_allowed_to_edit(null, true) ||
     api_is_course_tutor() ||
@@ -220,9 +220,17 @@ if (!empty($details)) {
     }
 }
 
+// The working time of a learner can only be changed in a course that the user manages.
+$canEditWorkingTime = $workingTimeEdit
+    && null !== $course
+    && ($hasWideTrackingScope
+        || CourseManager::isCourseTeacher(api_get_user_id(), $course->getId())
+        || 1 === (int) CourseManager::get_tutor_in_course_status(api_get_user_id(), $course->getId())
+        || (!empty($sessionId) && api_is_coach($sessionId, $course->getId())));
+
 switch ($action) {
     case 'add_work_time':
-        if (false === $workingTimeEdit) {
+        if (!$canEditWorkingTime) {
             api_not_allowed(true);
         }
         $workingTime = $_GET['time'] ?? '';
@@ -233,7 +241,7 @@ switch ($action) {
         header('Location: '.$currentUrl);
         exit;
     case 'remove_work_time':
-        if (false === $workingTimeEdit) {
+        if (!$canEditWorkingTime) {
             api_not_allowed(true);
         }
         $workingTime = $_GET['time'] ?? '';
@@ -2295,7 +2303,7 @@ if (empty($details)) {
                     $time = $field->getValue();
                     echo '<td class="text-center">';
                     echo $time;
-                    if ($workingTimeEdit && $showOnce) {
+                    if ($canEditWorkingTime && $showOnce) {
                         $showOnce = false;
                         echo '&nbsp;'.Display::url(
                                 get_lang('Add time'),

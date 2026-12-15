@@ -62,12 +62,12 @@ if (empty($_GET['category'])) {
     $_GET['category'] = 'Platform';
 }
 $watermark_deleted = false;
-if (isset($_GET['delete_watermark'])) {
+if (isset($_GET['delete_watermark']) && Security::check_token('get', null, 'admin_delete')) {
     $watermark_deleted = PDF::delete_watermark();
     Display::addFlash(Display::return_message(get_lang('FileDeleted')));
 }
 
-if (isset($_GET['action']) && $_GET['action'] == 'delete_grading') {
+if (isset($_GET['action']) && $_GET['action'] == 'delete_grading' && Security::check_token('get', null, 'admin_delete')) {
     $id = intval($_GET['id']);
     api_delete_setting_option($id);
 }

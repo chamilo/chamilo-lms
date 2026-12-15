@@ -69,6 +69,7 @@ final readonly class PortfolioCommentFormProcessor implements ProcessorInterface
         $currentUser = $this->getPortfolioCurrentUser($this->userHelper);
         $course = $this->cidReqHelper->getDoctrineCourseEntity();
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $this->assertPortfolioWriteAccess($this->security, $currentUser, $course, $session);
         if ($course instanceof Course && !$this->canReadPortfolioCourse(
             $this->security,
             $this->userHelper,

@@ -6454,5 +6454,6 @@
     "Restore default prompt": "\u6062\u590d\u9ed8\u8ba4\u63d0\u793a\u8bcd",
     "Errors": "\u9519\u8bef",
     "Terms": "\u672f\u8bed",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u4f7f\u7528 AI \u751f\u6210\u672f\u8bed\u8868\u5efa\u8bae\uff0c\u5ba1\u6838/\u7f16\u8f91\u7ed3\u679c\uff0c\u7136\u540e\u5bfc\u5165\u5230\u8bfe\u7a0b\u672f\u8bed\u8868\u3002"
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u4f7f\u7528 AI \u751f\u6210\u672f\u8bed\u8868\u5efa\u8bae\uff0c\u5ba1\u6838/\u7f16\u8f91\u7ed3\u679c\uff0c\u7136\u540e\u5bfc\u5165\u5230\u8bfe\u7a0b\u672f\u8bed\u8868\u3002",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "\u7f16\u8f91\u4ec5\u9650\u4e8e\u6ce8\u518c\u7528\u6237\u3002\u8bf7\u5148\u4ece\u8bfe\u7a0b\u76ee\u5f55\u6b63\u5f0f\u8ba2\u9605\u672c\u8bfe\u7a0b\u3002\u60a8\u76ee\u524d\u4ee5\u8bbf\u5ba2\u8eab\u4efd\u4f7f\u7528\u5b83\u3002"
 }

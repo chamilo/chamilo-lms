@@ -47372,3 +47372,5 @@ msgstr "Términos"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Xenera suxerencies de glosariu con IA, revisa/edita'l resultáu y dempués impórtalu nel glosariu del cursu."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "La edición ta llendada a los usuarios rexistrados. Por favor, asegúrate de soscribite oficialmente a esti cursu primero dende'l catálogu de cursos. Estás usándolo anguaño como convidáu."

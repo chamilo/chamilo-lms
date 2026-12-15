@@ -6454,5 +6454,6 @@
     "Restore default prompt": "Varsay\u0131lan istemi geri y\u00fckle",
     "Errors": "Hatalar",
     "Terms": "Terimler",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Yapay zek\u00e2 ile s\u00f6zl\u00fck \u00f6nerileri olu\u015fturun, sonucu g\u00f6zden ge\u00e7irip/d\u00fczenleyin, ard\u0131ndan ders s\u00f6zl\u00fc\u011f\u00fcne aktar\u0131n."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Yapay zek\u00e2 ile s\u00f6zl\u00fck \u00f6nerileri olu\u015fturun, sonucu g\u00f6zden ge\u00e7irip/d\u00fczenleyin, ard\u0131ndan ders s\u00f6zl\u00fc\u011f\u00fcne aktar\u0131n.",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "D\u00fczenleme yaln\u0131zca kay\u0131tl\u0131 kullan\u0131c\u0131larla s\u0131n\u0131rl\u0131d\u0131r. L\u00fctfen \u00f6nce kurs katalo\u011fundan bu kursa resmen abone olun. \u015eu anda misafir olarak kullan\u0131yorsunuz."
 }

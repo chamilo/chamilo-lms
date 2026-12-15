@@ -6454,5 +6454,6 @@
     "Restore default prompt": "\u00d1awpaq promptta kutichiy",
     "Errors": "Pantasqakuna",
     "Terms": "Simikuna",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AIwan glosario yuyaychasqakunata ruway, resultadota qhaway/allichay, chaymantataq kursu glosarioman importay."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AIwan glosario yuyaychasqakunata ruway, resultadota qhaway/allichay, chaymantataq kursu glosarioman importay.",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Llamk'apuyqa qillqasqa ruraqkunallapaqmi. Ama hina kaychu, \u00f1awpaqtaqa kay yachachinata qillqachikuy kawsay qillqachina wasimanta. Kunanqa qhawaykachkaqmi kanki."
 }

@@ -43181,3 +43181,9 @@ msgstr "kurzus"
 msgid "You have been enrolled in %s"
 msgstr "Beiratkozták ide: %s"
 
+
+msgid "Display users' online status"
+msgstr "Felhasználók online állapotának megjelenítése"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ki láthatja az online felhasználók listáját. „Nem” esetén a felhasználók csak barátaik és csevegőpartnereik online állapotát látják."

@@ -43181,3 +43181,9 @@ msgstr "kurs"
 msgid "You have been enrolled in %s"
 msgstr "Siz %s-də qeydiyyatdan keçmisiniz"
 
+
+msgid "Display users' online status"
+msgstr "İstifadəçilərin onlayn statusunu göstər"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Onlayn istifadəçilərin siyahısını kimlərin görə biləcəyi. «Xeyr» seçildikdə istifadəçilər yalnız dostlarının və çat kontaktlarının onlayn statusunu görür."

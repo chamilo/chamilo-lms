@@ -43196,3 +43196,9 @@ msgstr "kurz"
 msgid "You have been enrolled in %s"
 msgstr "Boli ste zapísaní do %s"
 
+
+msgid "Display users' online status"
+msgstr "Zobrazovať online stav používateľov"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kto môže vidieť zoznam online používateľov. Pri voľbe „Nie“ vidia používatelia iba online stav svojich priateľov a kontaktov v chate."

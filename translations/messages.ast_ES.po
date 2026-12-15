@@ -43183,3 +43183,9 @@ msgstr "cursu"
 msgid "You have been enrolled in %s"
 msgstr "Matriculáronte en %s"
 
+
+msgid "Display users' online status"
+msgstr "Amosar l'estáu en llinia de los usuarios"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Quién pue ver la llista d'usuarios en llinia. Col valor «Non», los usuarios namái ven l'estáu en llinia de los sos amigos y contautos de chat."

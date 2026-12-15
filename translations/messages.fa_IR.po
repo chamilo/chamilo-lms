@@ -43181,3 +43181,9 @@ msgstr "درس"
 msgid "You have been enrolled in %s"
 msgstr "شما در %s ثبت‌نام شده‌اید"
 
+
+msgid "Display users' online status"
+msgstr "نمایش وضعیت آنلاین کاربران"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "چه کسانی می‌توانند فهرست کاربران آنلاین را ببینند. با گزینه «خیر»، کاربران فقط وضعیت آنلاین دوستان و مخاطبان گفت‌وگوی خود را می‌بینند."

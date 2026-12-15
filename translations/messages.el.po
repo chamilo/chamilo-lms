@@ -43196,3 +43196,9 @@ msgstr "μάθημα"
 msgid "You have been enrolled in %s"
 msgstr "Έχετε εγγραφεί στο %s"
 
+
+msgid "Display users' online status"
+msgstr "Εμφάνιση της κατάστασης σύνδεσης των χρηστών"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ποιος μπορεί να δει τη λίστα των συνδεδεμένων χρηστών. Με την επιλογή «Όχι», οι χρήστες βλέπουν μόνο την κατάσταση σύνδεσης των φίλων και των επαφών συνομιλίας τους."

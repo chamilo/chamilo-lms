@@ -43181,3 +43181,9 @@ msgstr "강좌"
 msgid "You have been enrolled in %s"
 msgstr "%s에 등록되었습니다"
 
+
+msgid "Display users' online status"
+msgstr "사용자 온라인 상태 표시"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "온라인 사용자 목록을 볼 수 있는 대상입니다. \"아니오\"를 선택하면 사용자는 친구와 채팅 연락처의 온라인 상태만 볼 수 있습니다."

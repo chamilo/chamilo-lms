@@ -43182,3 +43182,9 @@ msgstr "kursus"
 msgid "You have been enrolled in %s"
 msgstr "Teid on registreeritud: %s"
 
+
+msgid "Display users' online status"
+msgstr "Kuva kasutajate võrgusoleku olek"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kes näeb võrgus olevate kasutajate nimekirja. Valikuga „Ei“ näevad kasutajad ainult oma sõprade ja vestluskontaktide võrgusoleku olekut."

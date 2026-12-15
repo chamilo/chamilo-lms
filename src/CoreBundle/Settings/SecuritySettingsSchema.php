@@ -54,6 +54,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             'security_block_inactive_users_immediately' => 'false',
             'password_requirements' => '',
             'allow_online_users_by_status' => '',
+            'showonline' => 'no',
             'security_session_cookie_samesite_none' => 'false',
             'session_expiration_warning_enabled' => 'false',
             'session_expiration_warning_seconds' => '180',
@@ -128,6 +129,18 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             ->add('security_block_inactive_users_immediately', YesNoType::class)
             ->add('password_requirements', TextareaType::class)
             ->add('allow_online_users_by_status', TextareaType::class)
+            ->add(
+                'showonline',
+                ChoiceType::class,
+                [
+                    'choices' => [
+                        'No' => 'no',
+                        'Course' => 'course',
+                        'Users' => 'users',
+                        'World' => 'world',
+                    ],
+                ]
+            )
             ->add('security_session_cookie_samesite_none', YesNoType::class)
             ->add('session_expiration_warning_enabled', YesNoType::class)
             ->add('session_expiration_warning_seconds', TextType::class)

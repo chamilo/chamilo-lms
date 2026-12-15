@@ -43183,3 +43183,9 @@ msgstr "课程"
 msgid "You have been enrolled in %s"
 msgstr "您已加入 %s"
 
+
+msgid "Display users' online status"
+msgstr "显示用户在线状态"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "谁可以查看在线用户列表。选择“否”时，用户只能看到其好友和聊天联系人的在线状态。"

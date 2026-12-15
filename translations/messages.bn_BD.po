@@ -43177,3 +43177,9 @@ msgstr "কোর্স"
 msgid "You have been enrolled in %s"
 msgstr "আপনাকে %s-এ নথিভুক্ত করা হয়েছে"
 
+
+msgid "Display users' online status"
+msgstr "ব্যবহারকারীদের অনলাইন অবস্থা দেখান"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "কারা অনলাইন ব্যবহারকারীদের তালিকা দেখতে পারবে। \"না\" নির্বাচন করলে ব্যবহারকারীরা শুধু তাদের বন্ধু ও চ্যাট পরিচিতদের অনলাইন অবস্থা দেখতে পাবে।"

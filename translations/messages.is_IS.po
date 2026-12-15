@@ -43182,3 +43182,9 @@ msgstr "námskeið"
 msgid "You have been enrolled in %s"
 msgstr "Þú hefur verið skráð(ur) í %s"
 
+
+msgid "Display users' online status"
+msgstr "Sýna nettengingarstöðu notenda"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Hverjir geta séð lista yfir notendur á netinu. Með „Nei“ sjá notendur aðeins nettengingarstöðu vina sinna og spjallsambanda."

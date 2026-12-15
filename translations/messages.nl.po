@@ -45257,3 +45257,9 @@ msgstr "cursus"
 msgid "You have been enrolled in %s"
 msgstr "U bent ingeschreven in %s"
 
+
+msgid "Display users' online status"
+msgstr "Online-status van gebruikers weergeven"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Wie de lijst van online gebruikers kan zien. Bij „Nee” zien gebruikers alleen de online-status van hun vrienden en chatcontacten."

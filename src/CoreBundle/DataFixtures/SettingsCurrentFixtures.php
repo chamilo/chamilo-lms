@@ -745,11 +745,6 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Show the number of courses in each category in the courses categories on the homepage',
                 ],
                 [
-                    'name' => 'showonline',
-                    'title' => "Who's Online",
-                    'comment' => 'Display the number of persons that are online?',
-                ],
-                [
                     'name' => 'time_limit_whosonline',
                     'title' => 'Time limit on Who Is Online',
                     'comment' => 'This time limit defines for how many minutes after his last action a user will be considered *online*',
@@ -3395,6 +3390,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'allow_online_users_by_status',
                     'title' => 'Filter users that can be seen as online',
                     'comment' => 'Limits online user visibility to specific user roles.',
+                ],
+                [
+                    'name' => 'showonline',
+                    'title' => "Display users' online status",
+                    'comment' => 'Who can see the list of online users. With "No", users only see the online status of their friends and chat contacts.',
                 ],
                 [
                     'name' => 'anonymous_autoprovisioning',

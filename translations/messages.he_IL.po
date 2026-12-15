@@ -43194,3 +43194,9 @@ msgstr "קורס"
 msgid "You have been enrolled in %s"
 msgstr "נרשמת ל-%s"
 
+
+msgid "Display users' online status"
+msgstr "הצגת מצב החיבור של משתמשים"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "מי יכול לראות את רשימת המשתמשים המחוברים. עם האפשרות \"לא\", משתמשים רואים רק את מצב החיבור של החברים ואנשי הקשר שלהם בצ'אט."

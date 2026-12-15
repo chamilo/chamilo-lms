@@ -43181,3 +43181,9 @@ msgstr "cúrsa"
 msgid "You have been enrolled in %s"
 msgstr "Tá tú cláraithe i %s"
 
+
+msgid "Display users' online status"
+msgstr "Taispeáin stádas ar líne na n-úsáideoirí"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Cé a fhéadfaidh liosta na n-úsáideoirí ar líne a fheiceáil. Leis an rogha „Níl“, ní fheiceann úsáideoirí ach stádas ar líne a gcairde agus a dteagmhálaithe comhrá."

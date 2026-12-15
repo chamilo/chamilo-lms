@@ -115,6 +115,13 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
+        // Deleted documents stay reachable only to the teachers and coaches managing them.
+        if ($this->isDeletedDocumentNode($resourceNode)) {
+            $currentUser = $token->getUser();
+
+            return $currentUser instanceof User && $this->managesDocumentCourse($resourceNode, $currentUser);
+        }
+
         if (self::VIEW === $attribute && $this->canViewOwnStudentPublicationRelatedResource($resourceNode, $token)) {
             return true;
         }
@@ -934,6 +941,49 @@ class ResourceNodeVoter extends Voter
             }
 
             return false;
+        }
+
+        return false;
+    }
+
+    private function isDeletedDocumentNode(ResourceNode $resourceNode): bool
+    {
+        $documentRepo = $this->entityManager->getRepository(CDocument::class);
+        $node = $resourceNode;
+        while ($node instanceof ResourceNode) {
+            $resourceType = $node->getResourceType();
+            if ('files' !== $resourceType->getTitle() || 'document' !== $resourceType->getTool()->getTitle()) {
+                return false;
+            }
+
+            if (null === $documentRepo->findOneBy(['resourceNode' => $node])) {
+                return true;
+            }
+
+            $node = $node->getParent();
+        }
+
+        return false;
+    }
+
+    private function managesDocumentCourse(ResourceNode $resourceNode, User $user): bool
+    {
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            $linkCourse = $link->getCourse();
+            if (!$linkCourse instanceof Course) {
+                continue;
+            }
+
+            if ($linkCourse->hasUserAsTeacher($user)) {
+                return true;
+            }
+
+            $linkSession = $link->getSession();
+            if ($linkSession instanceof Session
+                && ($linkSession->hasUserAsGeneralCoach($user) || $linkSession->hasCourseCoachInCourse($user, $linkCourse))
+            ) {
+                return true;
+            }
         }
 
         return false;

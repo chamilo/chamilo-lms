@@ -810,6 +810,9 @@
                   >
                     <span class="font-semibold">{{ t("Correct answer") }}:</span>
                     {{ formula.expectedAnswer }}
+                    <span v-if="formula.expectedRange">
+                      [{{ formula.expectedRange[0] }} - {{ formula.expectedRange[1] }}]
+                    </span>
                   </div>
                 </div>
                 <div

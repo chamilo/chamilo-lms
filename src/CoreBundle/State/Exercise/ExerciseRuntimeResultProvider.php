@@ -1618,6 +1618,12 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
                 'name' => $formula['name'],
                 'studentAnswer' => $showStudentAnswers ? $studentValue : '',
                 'expectedAnswer' => $showExpectedAnswers ? $this->formatCalculatedValue($expected, (int) $formula['decimals']) : null,
+                'expectedRange' => $showExpectedAnswers && (float) $formula['tolerance'] > 0
+                    ? [
+                        $this->formatCalculatedValue($min, (int) $formula['decimals']),
+                        $this->formatCalculatedValue($max, (int) $formula['decimals']),
+                    ]
+                    : null,
                 'correct' => $showExpectedAnswers ? $correct : null,
                 'score' => $formula['score'],
             ];

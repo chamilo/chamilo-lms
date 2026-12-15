@@ -74,7 +74,8 @@ function save_data($skills)
             }
             $skill['a'] = 'add';
             $saved_id = $skill['id'];
-            $skill['id'] = null;
+            // No id at all: the database generates it. An explicit NULL only works on MySQL/MariaDB.
+            unset($skill['id']);
             $skill['short_code'] = '';
             $skill['icon'] = '';
             $skill['updated_at'] = api_get_utc_datetime();

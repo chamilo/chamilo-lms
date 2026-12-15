@@ -47,6 +47,21 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
         self::assertStringContainsString("\$columns[\$column].' AS HIDDEN sort_value'", $source);
     }
 
+    /**
+     * MariaDB turns a NULL id into the next AUTO_INCREMENT value; PostgreSQL refuses it ("null value in column id
+     * violates not-null constraint"). The importer found out on a real pg site: the first skill of the CSV failed.
+     * The id is left out of the insert so that the database generates it.
+     */
+    public function testSkillsImportLeavesTheIdToTheDatabase(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../public/main/skills/skills_import.php');
+
+        self::assertStringContainsString("unset(\$skill['id']);", $source);
+        self::assertDoesNotMatchRegularExpression('/\[\'id\'\]\s*=\s*null\s*;/', $source, 'An explicit NULL id fails on PostgreSQL.');
+        // The id of the file still maps a skill to its parent, so it is read before it is dropped.
+        self::assertLessThan(strpos($source, "unset(\$skill['id']);"), strpos($source, "\$saved_id = \$skill['id'];"));
+    }
+
     private function source(string $class): string
     {
         return (string) file_get_contents((new ReflectionClass($class))->getFileName());

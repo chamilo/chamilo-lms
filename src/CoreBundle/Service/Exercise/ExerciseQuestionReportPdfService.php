@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 use ApiPlatform\Metadata\Get;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseQuestionStats;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseReportByQuestion;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\State\Exercise\ExerciseQuestionStatsProvider;
 use Chamilo\CoreBundle\State\Exercise\ExerciseReportByQuestionProvider;
 use Mpdf\Mpdf;
@@ -70,7 +71,7 @@ final readonly class ExerciseQuestionReportPdfService
             'format' => 'A4',
             'mode' => 'utf-8',
             'tempDir' => sys_get_temp_dir(),
-        ]);
+        ], SafeMpdfHttpClient::container());
         $pdf->SetTitle($title);
         $pdf->WriteHTML($html);
 

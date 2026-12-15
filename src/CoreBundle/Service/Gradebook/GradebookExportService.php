@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\Gradebook;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookEvaluationResults;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookLearnerReport;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookReport;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DOMDocument;
@@ -521,7 +522,7 @@ final readonly class GradebookExportService
             'mode' => 'utf-8',
             'orientation' => $orientation,
             'tempDir' => sys_get_temp_dir(),
-        ]);
+        ], SafeMpdfHttpClient::container());
         $pdf->SetTitle($title);
         $pdf->WriteHTML($html);
 

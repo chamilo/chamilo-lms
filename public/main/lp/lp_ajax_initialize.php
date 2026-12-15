@@ -41,6 +41,9 @@ function initializeItem($lpId, $user_id, $view_id, $next_item, $startTime = 0)
      * - a real item ID
      */
     $mylp = learnpath::getLpFromSession(api_get_course_int_id(), $lpId, $user_id);
+
+    // Use the view of the current user's learning path, not the requested one.
+    $view_id = (int) $mylp->get_view_id();
     $mylp->set_current_item($next_item);
     if ($debug) {
         error_log('In initialize_item() - new item is '.$next_item);

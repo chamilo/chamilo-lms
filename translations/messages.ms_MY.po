@@ -15153,9 +15153,6 @@ msgstr "Konfigurasi sambungan"
 msgid "There are not questions for this survey"
 msgstr "Tiada soalan untuk tinjauan ini"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Benarkan pelajar memadam penerbitan mereka sendiri"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Sila sahkan pilihan anda. Ini akan memadam semua fail tanpa kemungkinan pemulihan"
 
@@ -39958,8 +39955,8 @@ msgstr "Aktifkan notis undang-undang"
 msgid "Agreement content"
 msgstr "Kandungan perjanjian"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Benarkan pelajar memadam penerbitan mereka sendiri"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Benarkan pelajar mengedit atau memadam penerbitan mereka sendiri (sehingga digred)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Benarkan pelajar mengedit agenda"

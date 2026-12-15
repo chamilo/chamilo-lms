@@ -15154,9 +15154,6 @@ msgstr "တိုးချဲ့မှုများကို ဖွဲ့စ�
 msgid "There are not questions for this survey"
 msgstr "ဤစစ်တမ်းအတွက် မေးခွန်းများမရှိပါ"
 
-msgid "Allow learners to delete their own publications"
-msgstr "သင်ယူသူများအား ၎င်းတို့၏ကိုယ်ပိုင်ထုတ်ဝေမှုများကို ဖျက်ခွင့်ပြုပါ"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "သင့်ရွေးချယ်မှုကို အတည်ပြုပါ။ ၎င်းသည် ပြန်လည်ရယူရန်ဖြစ်နိုင်ခြေမရှိဘဲ ဖိုင်အားလုံးကို ဖျက်မည်ဖြစ်သည်"
 
@@ -39958,8 +39955,8 @@ msgstr "ဥပဒေဆိုင်ရာ အသိပေးချက် ဖွ�
 msgid "Agreement content"
 msgstr "သဘောတူညီချက် အကြောင်းအရာ"
 
-msgid "Allow learners to delete their own publication"
-msgstr "သင်ယူသူများအား ကိုယ်ပိုင်ထုတ်ဝေမှု ဖျက်ခွင့်ပေးရန်"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "သင်ယူသူများအား ကိုယ်ပိုင်ထုတ်ဝေမှုများကို တည်းဖြတ်ခွင့် (သို့) ဖျက်ခွင့်ပေးရန် (အမှတ်မပေးမီ)"
 
 msgid "Allow learners to edit agenda"
 msgstr "သင်ယူသူများအား အစီအစဉ်ဇယား တည်းဖြတ်ခွင့်ပေးရန်"

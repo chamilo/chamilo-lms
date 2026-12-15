@@ -15162,9 +15162,6 @@ msgstr "הגדר הרחבות"
 msgid "There are not questions for this survey"
 msgstr "אין שאלות עבור הסקר הזה"
 
-msgid "Allow learners to delete their own publications"
-msgstr "אפשר ללומדים למחוק את הפרסומים שלהם"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "אנא אשר את בחירתך. פעולה זו תמחק את כל הקבצים ללא אפשרות לשחזור"
 
@@ -39971,8 +39968,8 @@ msgstr "הפעל הודעה משפטית"
 msgid "Agreement content"
 msgstr "תוכן ההסכם"
 
-msgid "Allow learners to delete their own publication"
-msgstr "אפשר ללומדים למחוק את הפרסום שלהם"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "אפשר ללומדים לערוך או למחוק את הפרסומים שלהם (עד שהם נבדקים)"
 
 msgid "Allow learners to edit agenda"
 msgstr "אפשר ללומדים לערוך את סדר היום"

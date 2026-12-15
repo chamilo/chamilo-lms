@@ -15150,9 +15150,6 @@ msgstr "გაფართოებების კონფიგურაც�
 msgid "There are not questions for this survey"
 msgstr "ამ გამოკითხვისთვის შეკითხვები არ არის"
 
-msgid "Allow learners to delete their own publications"
-msgstr "მიეცით სწავლებლებს უფლება წაშალონ საკუთარი გამოქვეყნებები"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "გთხოვთ დაადასტუროთ თქვენი არჩევანი. ეს წაშლის ყველა ფაილს აღდგენის შეუძლებლობის გარეშე"
 
@@ -39954,8 +39951,8 @@ msgstr "იურიდიული შეტყობინების გა�
 msgid "Agreement content"
 msgstr "შეთანხმების შინაარსი"
 
-msgid "Allow learners to delete their own publication"
-msgstr "მოსწავლეებს საკუთარი პუბლიკაციის წაშლის უფლება"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "მოსწავლეებს საკუთარი პუბლიკაციების რედაქტირების ან წაშლის უფლება (სანამ შეფასდება)"
 
 msgid "Allow learners to edit agenda"
 msgstr "მოსწავლეებს დღის წესრიგის რედაქტირების უფლება"

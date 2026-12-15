@@ -3904,7 +3904,7 @@
     "AI helpers": "AI \u52a9\u624b",
     "Activate legal notice": "\u542f\u7528\u6cd5\u5f8b\u58f0\u660e",
     "Agreement content": "\u534f\u8bae\u5185\u5bb9",
-    "Allow learners to delete their own publication": "\u5141\u8bb8\u5b66\u5458\u5220\u9664\u81ea\u5df1\u7684\u53d1\u5e03\u5185\u5bb9",
+    "Allow learners to edit or delete their own submissions (until graded)": "\u5141\u8bb8\u5b66\u5458\u7f16\u8f91\u6216\u5220\u9664\u81ea\u5df1\u7684\u53d1\u5e03\u5185\u5bb9\uff08\u76f4\u5230\u8bc4\u5206\u524d\uff09",
     "Allow learners to edit agenda": "\u5141\u8bb8\u5b66\u5458\u7f16\u8f91\u65e5\u7a0b",
     "Allow learners to edit announcements": "\u5141\u8bb8\u7528\u6237\u7f16\u8f91\u8bfe\u7a0b\u516c\u544a",
     "Allow learners to validate their own attendance": "\u5141\u8bb8\u5b66\u5458\u786e\u8ba4\u81ea\u5df1\u7684\u51fa\u52e4",

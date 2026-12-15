@@ -45378,3 +45378,6 @@ msgstr "Missing required CSV column: Status."
 
 msgid "Unable to read import file."
 msgstr "Unable to read import file."
+
+msgid "Analyze user's learning"
+msgstr "Analyze user's learning"

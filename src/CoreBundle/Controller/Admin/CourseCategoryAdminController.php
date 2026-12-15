@@ -31,6 +31,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const COURSEMANAGER;
+
 /** The administrative tree uses the same categories as the catalogue API. */
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/admin/course-category-data', name: 'admin_course_category_')]

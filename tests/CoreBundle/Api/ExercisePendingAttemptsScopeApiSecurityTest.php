@@ -19,6 +19,7 @@ use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use DateTimeZone;
 
 /**
  * The pending attempts report shows the name, official code, score and IP of every learner
@@ -146,7 +147,7 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
             ->setTrackExercise($attempt)
             ->setQuestionId(1)
             ->setMarks(1.0)
-            ->setInsertDate(new DateTime('2026-03-04 05:06:07'))
+            ->setInsertDate(new DateTime('2026-03-04 05:06:07', new DateTimeZone('UTC')))
             ->setAuthor((int) $context['teacher']->getId())
             ->setTeacherComment('')
             ->setSessionId(0)

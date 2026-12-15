@@ -20,23 +20,23 @@ final class StudentFollowUpDdlTest extends TestCase
     use PluginDdlScenarioTrait;
 
     private const RAW_COLUMNS = [
-        'id|int(11)|NO||auto_increment|',
-        'insert_user_id|int(11)|NO|||',
-        'user_id|int(11)|NO|||',
-        'parent_id|int(11)|YES|NULL||',
+        'id|int|NO||auto_increment|',
+        'insert_user_id|int|NO|||',
+        'user_id|int|NO|||',
+        'parent_id|int|YES|||',
         'title|longtext|NO|||',
-        'content|longtext|YES|NULL||',
-        'external_care_id|varchar(255)|YES|NULL||',
-        'created_at|datetime|YES|NULL||(DC2Type:datetime)',
-        'updated_at|datetime|YES|NULL||(DC2Type:datetime)',
-        'private|tinyint(1)|NO|||',
-        'external_source|tinyint(1)|NO|||',
+        'content|longtext|YES|||',
+        'external_care_id|varchar(255)|YES|||',
+        'created_at|datetime|YES|||(DC2Type:datetime)',
+        'updated_at|datetime|YES|||(DC2Type:datetime)',
+        'private|tinyint|NO|||',
+        'external_source|tinyint|NO|||',
         'tags|longtext|NO|||(DC2Type:array)',
         'attachment|varchar(255)|NO|||',
-        'lft|int(11)|YES|NULL||',
-        'rgt|int(11)|YES|NULL||',
-        'lvl|int(11)|YES|NULL||',
-        'root|int(11)|YES|NULL||',
+        'lft|int|YES|||',
+        'rgt|int|YES|||',
+        'lvl|int|YES|||',
+        'root|int|YES|||',
     ];
 
     public static function tearDownAfterClass(): void

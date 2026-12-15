@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\OpenBadge3IssuedCredential;
 use Chamilo\CoreBundle\Entity\OpenBadge3Issuer;
 use Chamilo\CoreBundle\Entity\OpenBadge3Operation;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\LockMode;
@@ -163,7 +164,7 @@ final readonly class OpenBadge3OperationService
             if ($issuer->getStatusValidUntil() <= (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+2 hours')) {
                 $this->issuerService->refresh($portalId, $key);
             }
-            $id = $connection->fetchOne('SELECT id FROM open_badge3_operation WHERE portal_id = ? AND state = ? ORDER BY requested_at ASC, id ASC LIMIT 1 FOR UPDATE', [$portalId, 'pending']);
+            $id = $connection->fetchOne('SELECT id FROM open_badge3_operation WHERE portal_id = ? AND state = ? ORDER BY requested_at ASC, id ASC LIMIT 1'.RowLock::forUpdate($connection), [$portalId, 'pending']);
             if (false === $id) {
                 $connection->commit();
 

@@ -257,7 +257,6 @@ switch ($action) {
         echo json_encode($courseListToSelect);
         break;
     case 'get_basic_course_documents_list':
-    case 'get_basic_course_documents_form':
         $courseId = isset($_GET['course']) ? (int) $_GET['course'] : 0;
         $sessionId = isset($_GET['session']) ? (int) $_GET['session'] : 0;
         $currentUser = api_get_user_entity();
@@ -374,17 +373,6 @@ switch ($action) {
             $table->display();
         }
 
-        if ('get_basic_course_documents_form' === $action) {
-            $form = new FormValidator('get_basic_course_documents_form_'.$session->getId());
-            $form->addMultipleUpload(
-                api_get_path(WEB_AJAX_PATH).'document.ajax.php?'
-                    .api_get_cidreq_params($course->getId(), $session->getId())
-                    .'&a=upload_file&curdirpath='.$folderName,
-                ''
-            );
-
-            $form->display();
-        }
         break;
     case 'delete_basic_course_documents':
         $curdirpath = isset($_GET['curdirpath']) ? Security::remove_XSS($_GET['curdirpath']) : null;

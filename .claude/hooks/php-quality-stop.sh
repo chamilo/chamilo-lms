@@ -7,7 +7,10 @@
 set -uo pipefail
 
 input=$(cat)
-cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
+# The session's current directory, not CLAUDE_PROJECT_DIR: in a git worktree they differ.
+cwd=$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)
+cd "${cwd:-${CLAUDE_PROJECT_DIR:-.}}" || exit 0
+cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 
 # Modified, added and untracked PHP files that still exist. With -z, a rename gives "R  new\0old".
 files=()
@@ -27,7 +30,26 @@ if [ ${#files[@]} -eq 0 ]; then
     exit 0
 fi
 
-read -ra php <<<"${CHAMILO_PHP:-php}"
+if [ ! -f vendor/bin/ecs ] || [ ! -f vendor/bin/psalm ]; then
+    echo '{"systemMessage": "php-quality-stop.sh: no vendor/bin/ecs or vendor/bin/psalm in '"$PWD"' (run composer install), ECS and Psalm were skipped."}'
+    exit 0
+fi
+
+php_cmd=${CHAMILO_PHP:-php}
+# A container runner (docker exec -w <dir>) points at the main checkout: point it at the worktree.
+main_top=$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null)
+if [ -n "$main_top" ] && [ "$PWD" != "$main_top" ] && grep -Eq '(^|[[:space:]])(-w|--workdir)[[:space:]=]' <<<"$php_cmd"; then
+    case "$PWD" in
+        "$main_top"/*)
+            php_cmd=$(sed -E "s#((^|[[:space:]])(-w|--workdir)[[:space:]=]+)([^[:space:]]+)#\1\4/${PWD#"$main_top"/}#" <<<"$php_cmd")
+            ;;
+        *)
+            echo '{"systemMessage": "php-quality-stop.sh: the PHP container cannot see '"$PWD"', ECS and Psalm were skipped."}'
+            exit 0
+            ;;
+    esac
+fi
+read -ra php <<<"$php_cmd"
 
 # Without PHP, stop_hook_active cannot be read and a failing check would block every stop.
 if ! "${php[@]}" -v >/dev/null 2>&1; then

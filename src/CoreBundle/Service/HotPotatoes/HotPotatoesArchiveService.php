@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\ResourceFileHelper;
@@ -107,7 +108,7 @@ final readonly class HotPotatoesArchiveService
                 throw new AccessDeniedHttpException('The group does not belong to this course.');
             }
             $group->setParent($course);
-            if (!$this->security->isGranted(GroupVoter::VIEW, $group)) {
+            if (!$this->security->isGranted(GroupVoter::viewToolAttribute(CourseGroupTool::DOCUMENTS), $group)) {
                 throw new AccessDeniedHttpException('Access to this group is denied.');
             }
         }

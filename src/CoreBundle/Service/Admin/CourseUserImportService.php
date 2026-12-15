@@ -117,7 +117,7 @@ final readonly class CourseUserImportService
             if ([] !== $relations) {
                 $row['relationId'] = (int) $relations[0]['id'];
                 $row['role'] = (string) $relations[0]['status'];
-                if (1 !== \count($relations) || 0 !== (int) $relations[0]['relationType'] || !\in_array((int) $relations[0]['status'], [COURSEMANAGER, STUDENT], true)) {
+                if (1 !== \count($relations) || 0 !== (int) $relations[0]['relationType'] || !\in_array((int) $relations[0]['status'], [CourseRelUser::TEACHER, CourseRelUser::STUDENT], true)) {
                     $blocked[$row['userId']] = true;
                     $results[] = $row + ['status' => 'skipped', 'message' => 'Special or duplicate course relations are protected.'];
                 } else {
@@ -248,7 +248,7 @@ final readonly class CourseUserImportService
 
     private function removalProtection(int $userId, int $courseId, int $portal, array $relations): ?string
     {
-        if (1 !== \count($relations) || 0 !== (int) $relations[0]['relationType'] || !\in_array((int) $relations[0]['status'], [COURSEMANAGER, STUDENT], true)) {
+        if (1 !== \count($relations) || 0 !== (int) $relations[0]['relationType'] || !\in_array((int) $relations[0]['status'], [CourseRelUser::TEACHER, CourseRelUser::STUDENT], true)) {
             return 'Special or duplicate course relations are protected.';
         }
         if ('true' === api_get_setting('catalog.course_subscription_in_user_s_session')) {

@@ -15,16 +15,16 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "id_user|int(11)|YES|NULL||",
-     "id_page|int(11)|NO|0||",
-     "id_project|int(11)|NO|0||",
-     "type_log|tinyint(4)|NO|0||",
-     "title|longtext|YES|NULL||",
-     "logs|longtext|YES|NULL||",
-     "result|tinyint(4)|NO|0||",
-     "date_create|int(11)|YES|NULL||",
-     "send_xapi|tinyint(4)|YES|NULL||"
+     "id|int|NO||auto_increment|",
+     "id_user|int|YES|||",
+     "id_page|int|NO|0||",
+     "id_project|int|NO|0||",
+     "type_log|tinyint|NO|0||",
+     "title|longtext|YES|||",
+     "logs|longtext|YES|||",
+     "result|tinyint|NO|0||",
+     "date_create|int|YES|||",
+     "send_xapi|tinyint|YES|||"
     ]
    },
    "plugin_oel_tools_teachdoc": {
@@ -35,13 +35,13 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "id_user|int(11)|YES|NULL||",
+     "id|int|NO||auto_increment|",
+     "id_user|int|YES|||",
      "title|longtext|NO|||",
      "colors|varchar(25)|NO|||",
      "options|longtext|NO|||",
      "quizztheme|varchar(25)|NO|||",
-     "leveldoc|tinyint(4)|NO|0||"
+     "leveldoc|tinyint|NO|0||"
     ]
    },
    "plugin_oel_tools_token": {
@@ -52,9 +52,9 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "id_user|int(11)|YES|NULL||",
-     "token|varchar(50)|YES|NULL||"
+     "id|int|NO||auto_increment|",
+     "id_user|int|YES|||",
+     "token|varchar(50)|YES|||"
     ]
    }
   }
@@ -67,16 +67,16 @@
    "PRIMARY PRIMARY (id)"
   ],
   "raw": [
-   "id|int(11)|NO||auto_increment|",
-   "id_user|int(11)|YES|NULL||",
-   "id_page|int(11)|NO|0||",
-   "id_project|int(11)|NO|0||",
-   "type_log|tinyint(4)|NO|0||",
-   "title|longtext|YES|NULL||",
-   "logs|longtext|YES|NULL||",
-   "date_create|int(11)|YES|NULL||",
-   "send_xapi|tinyint(4)|YES|NULL||",
-   "result|tinyint(4)|NO|0||"
+   "id|int|NO||auto_increment|",
+   "id_user|int|YES|||",
+   "id_page|int|NO|0||",
+   "id_project|int|NO|0||",
+   "type_log|tinyint|NO|0||",
+   "title|longtext|YES|||",
+   "logs|longtext|YES|||",
+   "date_create|int|YES|||",
+   "send_xapi|tinyint|YES|||",
+   "result|tinyint|NO|0||"
   ]
  },
  "_embed_access": {
@@ -104,11 +104,11 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "c_id|int(11)|YES|NULL||",
-     "session_id|int(11)|YES|NULL||",
-     "content|text|YES|NULL||",
-     "filename|varchar(255)|YES|NULL||"
+     "id|int|NO||auto_increment|",
+     "c_id|int|YES|||",
+     "session_id|int|YES|||",
+     "content|text|YES|||",
+     "filename|varchar(255)|YES|||"
     ]
    },
    "session_rel_course_rel_user_legal": {
@@ -119,15 +119,15 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "user_id|int(11)|YES|NULL||",
-     "c_id|int(11)|YES|NULL||",
-     "session_id|int(11)|YES|NULL||",
-     "web_agreement|varchar(255)|YES|NULL||",
-     "web_agreement_date|datetime|YES|NULL||",
-     "mail_agreement|varchar(255)|YES|NULL||",
-     "mail_agreement_date|datetime|YES|NULL||",
-     "mail_agreement_link|varchar(255)|YES|NULL||"
+     "id|int|NO||auto_increment|",
+     "user_id|int|YES|||",
+     "c_id|int|YES|||",
+     "session_id|int|YES|||",
+     "web_agreement|varchar(255)|YES|||",
+     "web_agreement_date|datetime|YES|||",
+     "mail_agreement|varchar(255)|YES|||",
+     "mail_agreement_date|datetime|YES|||",
+     "mail_agreement_link|varchar(255)|YES|||"
     ]
    }
   },
@@ -150,26 +150,26 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "id_user|int(11)|YES|NULL||",
+     "id|int|NO||auto_increment|",
+     "id_user|int|YES|||",
      "title|longtext|NO|||",
-     "id_parent|int(11)|YES|NULL||",
-     "order_lst|int(11)|YES|NULL||",
-     "type_node|int(11)|YES|NULL||",
-     "type_base|int(11)|YES|NULL||",
+     "id_parent|int|YES|||",
+     "order_lst|int|YES|||",
+     "type_node|int|YES|||",
+     "type_base|int|YES|||",
      "colors|varchar(25)|NO|||",
      "quizztheme|varchar(25)|NO|||",
-     "id_url|int(11)|YES|NULL||",
-     "lp_id|int(11)|YES|NULL||",
-     "behavior|tinyint(4)|NO|0||",
-     "leveldoc|tinyint(4)|NO|0||",
+     "id_url|int|YES|||",
+     "lp_id|int|YES|||",
+     "behavior|tinyint|NO|0||",
+     "leveldoc|tinyint|NO|0||",
      "local_folder|varchar(255)|NO|||",
      "date_create|varchar(12)|NO|||",
      "base_html|longtext|NO|||",
      "base_css|longtext|NO|||",
      "gpscomps|longtext|NO|||",
      "gpsstyle|longtext|NO|||",
-     "recent_save|tinyint(4)|NO|0||",
+     "recent_save|tinyint|NO|0||",
      "options|longtext|NO|||"
     ]
    },
@@ -181,9 +181,9 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "id_user|int(11)|YES|NULL||",
-     "token|varchar(50)|YES|NULL||"
+     "id|int|NO||auto_increment|",
+     "id_user|int|YES|||",
+     "token|varchar(50)|YES|||"
     ]
    }
   },
@@ -210,7 +210,7 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
+     "id|int|NO||auto_increment|",
      "term|varchar(255)|NO|||",
      "definition|longtext|NO|||"
     ]
@@ -237,9 +237,9 @@
      "UNIQUE UNIQ_EMBED_REGISTRY_SHORTCUT_SHORTCUT (shortcut_id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "course_id|int(11)|NO|||",
-     "shortcut_id|int(11)|NO|||"
+     "id|int|NO||auto_increment|",
+     "course_id|int|NO|||",
+     "shortcut_id|int|NO|||"
     ]
    }
   },
@@ -261,12 +261,12 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(10) unsigned|NO||auto_increment|",
-     "code|text|YES|NULL||",
-     "title|text|YES|NULL||",
-     "validity_duration|int(11)|YES|NULL||",
-     "comment|text|YES|NULL||",
-     "date_manual_on|int(11)|YES|NULL||"
+     "id|int unsigned|NO||auto_increment|",
+     "code|text|YES|||",
+     "title|text|YES|||",
+     "validity_duration|int|YES|||",
+     "comment|text|YES|||",
+     "date_manual_on|int|YES|||"
     ]
    },
    "justification_document_rel_users": {
@@ -277,11 +277,11 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(10) unsigned|NO||auto_increment|",
-     "justification_document_id|int(11)|NO|||",
-     "file_path|varchar(255)|YES|NULL||",
-     "user_id|int(11)|YES|NULL||",
-     "date_validity|date|YES|NULL||"
+     "id|int unsigned|NO||auto_increment|",
+     "justification_document_id|int|NO|||",
+     "file_path|varchar(255)|YES|||",
+     "user_id|int|YES|||",
+     "date_validity|date|YES|||"
     ]
    }
   },
@@ -306,13 +306,13 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "title|varchar(255)|NO|''||",
-     "description|longtext|YES|NULL||",
-     "total_hours|int(11)|NO|0||",
-     "minutes_per_day|int(11)|NO|0||",
-     "disabled|int(11)|YES|0||",
-     "author_id|int(11)|NO|||"
+     "id|int|NO||auto_increment|",
+     "title|varchar(255)|NO|||",
+     "description|longtext|YES|||",
+     "total_hours|int|NO|0||",
+     "minutes_per_day|int|NO|0||",
+     "disabled|int|YES|0||",
+     "author_id|int|NO|||"
     ]
    },
    "learning_calendar_control_point": {
@@ -323,10 +323,10 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "user_id|int(11)|NO|||",
+     "id|int|NO||auto_increment|",
+     "user_id|int|NO|||",
      "control_date|date|NO|||",
-     "control_value|int(11)|NO|||",
+     "control_value|int|NO|||",
      "created_at|datetime|NO|||",
      "updated_at|datetime|NO|||"
     ]
@@ -339,12 +339,12 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "title|varchar(255)|YES|''||",
-     "calendar_id|int(11)|NO|||",
+     "id|int|NO||auto_increment|",
+     "title|varchar(255)|YES|||",
+     "calendar_id|int|NO|||",
      "start_date|date|NO|||",
      "end_date|date|NO|||",
-     "type|int(11)|NO|||"
+     "type|int|NO|||"
     ]
    },
    "learning_calendar_user": {
@@ -355,9 +355,9 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "user_id|int(11)|NO|||",
-     "calendar_id|int(11)|NO|||"
+     "id|int|NO||auto_increment|",
+     "user_id|int|NO|||",
+     "calendar_id|int|NO|||"
     ]
    }
   },
@@ -388,11 +388,11 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "task_id|int(11)|NO|||",
+     "id|int|NO||auto_increment|",
+     "task_id|int|NO|||",
      "hash|varchar(255)|NO|||",
-     "extracted_id|int(11)|NO|||",
-     "loaded_id|int(11)|NO|||"
+     "extracted_id|int|NO|||",
+     "loaded_id|int|NO|||"
     ]
    },
    "plugin_migrationmoodle_task": {
@@ -403,7 +403,7 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
+     "id|int|NO||auto_increment|",
      "name|varchar(255)|NO|||"
     ]
    }
@@ -433,11 +433,11 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
-     "task_id|int(11)|NO|||",
+     "id|int|NO||auto_increment|",
+     "task_id|int|NO|||",
      "hash|varchar(255)|NO|||",
-     "extracted_id|int(11)|NO|||",
-     "loaded_id|int(11)|NO|||"
+     "extracted_id|int|NO|||",
+     "loaded_id|int|NO|||"
     ]
    },
    "plugin_migrationmoodle_task": {
@@ -448,7 +448,7 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(11)|NO||auto_increment|",
+     "id|int|NO||auto_increment|",
      "name|varchar(255)|NO|||"
     ]
    }
@@ -472,17 +472,17 @@
      "UNIQUE package_id (package_id)"
     ],
     "raw": [
-     "id|int(10) unsigned|NO||auto_increment|",
+     "id|int unsigned|NO||auto_increment|",
      "pens_version|varchar(255)|NO|||",
      "package_type|varchar(255)|NO|||",
      "package_type_version|varchar(255)|NO|||",
      "package_format|varchar(255)|NO|||",
      "package_id|varchar(255)|NO|||",
      "client|varchar(255)|NO|||",
-     "vendor_data|text|YES|NULL||",
+     "vendor_data|text|YES|||",
      "package_name|varchar(255)|NO|||",
      "created_at|datetime|NO|||",
-     "updated_at|datetime|YES|NULL||"
+     "updated_at|datetime|YES|||"
     ]
    }
   },
@@ -504,9 +504,9 @@
      "UNIQUE user_id (user_id)"
     ],
     "raw": [
-     "id|int(10) unsigned|NO||auto_increment|",
-     "user_id|int(10) unsigned|NO|0||",
-     "url|varchar(2048)|NO|''||"
+     "id|int unsigned|NO||auto_increment|",
+     "user_id|int unsigned|NO|0||",
+     "url|varchar(2048)|NO|||"
     ]
    }
   },
@@ -528,9 +528,9 @@
      "PRIMARY PRIMARY (id)"
     ],
     "raw": [
-     "id|int(10) unsigned|NO||auto_increment|",
+     "id|int unsigned|NO||auto_increment|",
      "page_class|varchar(255)|NO|||",
-     "user_id|int(10) unsigned|NO|||",
+     "user_id|int unsigned|NO|||",
      "visualization_datetime|datetime|NO|||"
     ]
    }

@@ -45369,3 +45369,6 @@ msgstr ""
 
 msgid "Unable to read import file."
 msgstr ""
+
+msgid "Analyze user's learning"
+msgstr ""

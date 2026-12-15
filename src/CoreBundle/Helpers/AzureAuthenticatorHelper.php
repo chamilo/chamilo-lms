@@ -217,16 +217,7 @@ readonly class AzureAuthenticatorHelper
             $selectedOrder = array_values(array_filter($selectedOrder, fn (int $position): bool => 3 === $position));
         }
 
-        $user = $this->matchUserByOrder($azureUserData, $selectedOrder, $singleTenant);
-
-        // The object id is decisive: an account bound to another object id is not this person.
-        $storedUid = null !== $user ? $this->getStoredAzureUid($user) : null;
-
-        if (null !== $storedUid && '' !== $storedUid && $storedUid !== (string) $azureUserData['id']) {
-            return null;
-        }
-
-        return $user;
+        return $this->matchUserByOrder($azureUserData, $selectedOrder, $singleTenant);
     }
 
     /**

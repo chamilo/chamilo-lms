@@ -1,5 +1,6 @@
 {
     "Edit this word selection question using the modern exercise editor.": "Edit this word selection question using the modern exercise editor.",
+    "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.": "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.",
     "Select words": "Select words",
     "Not marked": "Not marked",
     "Word groups": "Word groups",
@@ -3179,7 +3180,7 @@
     "Who changed": "Who changed",
     "Wiki categories are disabled for this course.": "Wiki categories are disabled for this course.",
     "Wiki categories enabled": "Wiki categories enabled",
-    "Wiki html strict filtering": "Wiki html strict filtering",
+    "Wiki html permissive filtering": "Wiki html permissive filtering",
     "Wiki settings": "Wiki settings",
     "Wiki settings updated": "Wiki settings updated",
     "Without category": "Without category",

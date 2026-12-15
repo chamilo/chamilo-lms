@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
@@ -88,6 +89,32 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
         }
 
         return new RedirectResponse($this->router->generate('index'));
+    }
+
+    /**
+     * Whether the provider flags the email address as verified (e.g. the "email_verified" claim).
+     */
+    protected function isEmailVerified(array $claims): bool
+    {
+        return true === filter_var($claims['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Find the single local user with this email, if any.
+     */
+    protected function findUserByEmail(?string $email): ?User
+    {
+        if (empty($email)) {
+            return null;
+        }
+
+        $users = $this->userRepository->findBy(['email' => $email]);
+
+        if (\count($users) > 1) {
+            throw new CustomUserMessageAuthenticationException('User authentication method not allowed');
+        }
+
+        return $users[0] ?? null;
     }
 
     /**

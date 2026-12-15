@@ -20,6 +20,7 @@ use League\OAuth2\Client\Token\AccessToken;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 use TheNetworg\OAuth2\Client\Provider\Azure;
 
@@ -56,6 +57,13 @@ class AzureAuthenticator extends AbstractAuthenticator
      */
     protected function userLoader(AccessToken $accessToken): User
     {
+        $providerParams = $this->authenticationConfigHelper->getOAuthProviderConfig($this->providerName);
+        $tenant = strtolower(trim((string) ($providerParams['tenant'] ?? '')));
+
+        if ('' === $tenant || \in_array($tenant, ['common', 'organizations', 'consumers'], true)) {
+            throw new CustomUserMessageAuthenticationException('Azure authentication requires a configured tenant');
+        }
+
         /** @var Azure $provider */
         $provider = $this->client->getOAuth2Provider();
 
@@ -76,9 +84,7 @@ class AzureAuthenticator extends AbstractAuthenticator
             throw new BadRequestHttpException('The id field is empty in Azure AD and is needed to set the unique Azure ID for this user.');
         }
 
-        $providerParams = $this->authenticationConfigHelper->getOAuthProviderConfig($this->providerName);
-
-        $user = $this->azureHelper->registerUser($me);
+        $user = $this->azureHelper->registerUser($me, true);
 
         $roleActions = $this->azureHelper->getUpdateActionByRole();
 

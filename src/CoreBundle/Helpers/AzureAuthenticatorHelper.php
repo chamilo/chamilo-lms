@@ -17,6 +17,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NonUniqueResultException;
 use Exception;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 
 readonly class AzureAuthenticatorHelper
 {
@@ -66,7 +67,7 @@ readonly class AzureAuthenticatorHelper
      * @throws NonUniqueResultException
      * @throws Exception
      */
-    public function registerUser(array $azureUserInfo): User
+    public function registerUser(array $azureUserInfo, bool $isLogin = false): User
     {
         if (empty($azureUserInfo)) {
             throw new BadRequestHttpException('User info not found.');
@@ -84,7 +85,7 @@ readonly class AzureAuthenticatorHelper
             $preferredLanguage,
         ] = $this->formatUserData($azureUserInfo);
 
-        $existingUser = $this->getUserByVerificationOrder($azureUserInfo);
+        $existingUser = $this->getUserByVerificationOrder($azureUserInfo, $isLogin);
 
         $existingLanguage = '';
         if (null === $existingUser) {
@@ -185,9 +186,9 @@ readonly class AzureAuthenticatorHelper
         );
     }
 
-    public function getUserByVerificationOrder(array $azureUserData): ?User
+    public function getUserByVerificationOrder(array $azureUserData, bool $isLogin = false): ?User
     {
-        $selectedOrder = $this->getExistingUserVerificationOrder();
+        $selectedOrder = array_unique([3, ...$this->getExistingUserVerificationOrder()]);
 
         $organisationEmailField = $this->getOrganizationEmailField();
         $azureIdField = $this->getAzureIdField();
@@ -210,7 +211,13 @@ readonly class AzureAuthenticatorHelper
             }
         }
 
-        return $this->userRepository->findOneBy(['email' => $azureUserData['mail']]);
+        $user = $this->userRepository->findOneBy(['email' => $azureUserData['mail']]);
+
+        if ($isLogin && $user && !$user->hasAuthSourceByAuthentication(UserAuthSource::AZURE)) {
+            throw new CustomUserMessageAuthenticationException('User authentication method not allowed');
+        }
+
+        return $user;
     }
 
     public function getExistingUserVerificationOrder(): array

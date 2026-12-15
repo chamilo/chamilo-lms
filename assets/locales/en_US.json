@@ -5437,5 +5437,13 @@
     "Missing required CSV column: UserName.": "Missing required CSV column: UserName.",
     "Missing required CSV column: CourseCode.": "Missing required CSV column: CourseCode.",
     "Missing required CSV column: Status.": "Missing required CSV column: Status.",
-    "Unable to read import file.": "Unable to read import file."
+    "Unable to read import file.": "Unable to read import file.",
+    "Recycle bin": "Recycle bin",
+    "Deleted at": "Deleted at",
+    "Deleted documents can be restored until they are permanently removed.": "Deleted documents can be restored until they are permanently removed.",
+    "No deleted documents": "No deleted documents",
+    "Restore this document and its contents?": "Restore this document and its contents?",
+    "Document restored": "Document restored",
+    "Document permanently removed": "Document permanently removed",
+    "Could not load recycle bin": "Could not load recycle bin"
 }

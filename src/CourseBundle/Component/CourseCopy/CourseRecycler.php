@@ -9,6 +9,8 @@ namespace Chamilo\CourseBundle\Component\CourseCopy;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course as CoreCourse;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleBin;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -35,7 +37,9 @@ final class CourseRecycler
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly string $courseCode,
-        private readonly int $courseId
+        private readonly int $courseId,
+        private readonly ?DocumentRecycleBin $documentRecycleBin = null,
+        private readonly ?User $actor = null,
     ) {}
 
     /**
@@ -57,8 +61,8 @@ final class CourseRecycler
             $this->recycleGeneric($isFull, CCalendarEvent::class, $selected['event'] ?? []);
             $this->recycleGeneric($isFull, CAnnouncement::class, $selected['announcement'] ?? []);
 
-            // Documents
-            $this->recycleGeneric($isFull, CDocument::class, $selected['document'] ?? [], deleteFiles: true);
+            // Documents stay in the course recycle bin until a teacher or the purge command removes them.
+            $this->recycleDocuments($isFull, $selected['document'] ?? []);
 
             // Forums & forum categories
             $this->recycleGeneric($isFull, CForum::class, $selected['forum'] ?? [], cascadeHeavy: true);
@@ -163,6 +167,29 @@ final class CourseRecycler
         }
         if ($scormCleanup && CLp::class === $entityClass) {
             $this->cleanupScormDirsForLpIds($ids);
+        }
+    }
+
+    /**
+     * @param array<int|string, mixed> $idsMap
+     */
+    private function recycleDocuments(bool $isFull, array $idsMap): void
+    {
+        if (!$this->documentRecycleBin instanceof DocumentRecycleBin || !$this->actor instanceof User) {
+            $this->recycleGeneric($isFull, CDocument::class, $idsMap, deleteFiles: true);
+
+            return;
+        }
+
+        $ids = $isFull ? null : $this->ids($idsMap);
+        if (!$isFull && [] === $ids) {
+            return;
+        }
+
+        foreach ($this->fetchResourcesForCourse(CDocument::class, $ids) as $resource) {
+            if ($resource instanceof CDocument) {
+                $this->documentRecycleBin->archiveInCourse($resource, $this->courseRef(), $this->actor);
+            }
         }
     }
 

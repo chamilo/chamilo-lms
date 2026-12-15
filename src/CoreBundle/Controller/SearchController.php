@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -69,6 +70,7 @@ final class SearchController extends AbstractController
         private readonly RequestStack $requestStack,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly XapianPortalInventory $portalInventory,
+        private readonly DocumentRecycleAccess $documentRecycleAccess,
     ) {}
 
     #[Route(
@@ -523,6 +525,11 @@ final class SearchController extends AbstractController
             $data['searchFieldValues'] = $indexed['searchFieldValues'];
         }
         if ($entity instanceof CDocument) {
+            if (isset($this->documentRecycleAccess)
+                && DocumentRecycleAccess::DENY === $this->documentRecycleAccess->decide($node, $user)
+            ) {
+                return null;
+            }
             if ('folder' === $entity->getFiletype() || !$node->hasResourceFile()) {
                 return null;
             }

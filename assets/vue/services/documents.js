@@ -369,6 +369,31 @@ export default {
   },
 
   /**
+   * Documents a teacher has deleted and can still restore.
+   * @returns {Promise<{items: Array<Object>}>}
+   */
+  async listRecycleBin() {
+    return baseService.get("/api/documents/recycle-bin")
+  },
+
+  /**
+   * @param {number|string} archiveId
+   * @returns {Promise<Object>}
+   */
+  async restoreRecycleBin(archiveId) {
+    return baseService.post(`/api/documents/recycle-bin/${Number(archiveId)}/restore`, {})
+  },
+
+  /**
+   * Permanently removes one archived document and its files.
+   * @param {number|string} archiveId
+   * @returns {Promise<Object>}
+   */
+  async purgeRecycleBin(archiveId) {
+    return baseService.post(`/api/documents/recycle-bin/${Number(archiveId)}/purge`, {})
+  },
+
+  /**
    * Fetches the storage quota usage for a course.
    * @param {number|string} courseId
    * @param {Object} [params={}]

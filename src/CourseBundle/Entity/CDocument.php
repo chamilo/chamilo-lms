@@ -43,6 +43,7 @@ use Chamilo\CoreBundle\Entity\ResourceShowCourseResourcesInSessionInterface;
 use Chamilo\CoreBundle\Filter\CidFilter;
 use Chamilo\CoreBundle\Filter\SidFilter;
 use Chamilo\CoreBundle\State\DocumentCollectionStateProvider;
+use Chamilo\CoreBundle\State\DocumentRecycleProcessor;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -158,7 +159,10 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('VIEW', object.resourceNode)",
             name: 'api_documents_lp_usage'
         ),
-        new Delete(security: "is_granted('DELETE', object.resourceNode)"),
+        new Delete(
+            processor: DocumentRecycleProcessor::class,
+            security: "is_granted('DELETE', object.resourceNode)",
+        ),
         new Post(
             controller: CreateDocumentFileAction::class,
             openapi: new Operation(

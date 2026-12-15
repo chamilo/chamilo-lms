@@ -57,6 +57,7 @@ use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Search\Xapian\SearchIndexPathResolver;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleBin;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
@@ -358,6 +359,11 @@ class Container
     public static function getDocumentRepository(): CDocumentRepository
     {
         return self::$container->get(CDocumentRepository::class);
+    }
+
+    public static function getDocumentRecycleBin(): DocumentRecycleBin
+    {
+        return self::$container->get(DocumentRecycleBin::class);
     }
 
     public static function getQuizCategoryRepository(): CQuizCategoryRepository

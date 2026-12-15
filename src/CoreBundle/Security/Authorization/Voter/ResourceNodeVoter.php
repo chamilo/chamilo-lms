@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -89,6 +90,7 @@ class ResourceNodeVoter extends Voter
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
         private readonly CourseGroupToolAccessHelper $groupToolAccess,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly DocumentRecycleAccess $documentRecycleAccess,
     ) {}
 
     public static function getReaderMask(): int
@@ -140,6 +142,14 @@ class ResourceNodeVoter extends Voter
         }
 
         $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
+
+        $deletedDocument = $this->documentRecycleAccess->decide($resourceNode, $token->getUser());
+        if (DocumentRecycleAccess::DENY === $deletedDocument) {
+            return false;
+        }
+        if (DocumentRecycleAccess::ALLOW === $deletedDocument) {
+            return true;
+        }
 
         if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
             return false;

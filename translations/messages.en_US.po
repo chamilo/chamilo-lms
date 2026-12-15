@@ -45378,3 +45378,27 @@ msgstr "Missing required CSV column: Status."
 
 msgid "Unable to read import file."
 msgstr "Unable to read import file."
+
+msgid "Recycle bin"
+msgstr "Recycle bin"
+
+msgid "Deleted at"
+msgstr "Deleted at"
+
+msgid "Deleted documents can be restored until they are permanently removed."
+msgstr "Deleted documents can be restored until they are permanently removed."
+
+msgid "No deleted documents"
+msgstr "No deleted documents"
+
+msgid "Restore this document and its contents?"
+msgstr "Restore this document and its contents?"
+
+msgid "Document restored"
+msgstr "Document restored"
+
+msgid "Document permanently removed"
+msgstr "Document permanently removed"
+
+msgid "Could not load recycle bin"
+msgstr "Could not load recycle bin"

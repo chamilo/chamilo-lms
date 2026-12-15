@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
@@ -15,6 +16,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleBin;
 use Chamilo\CourseBundle\Component\CourseCopy\BackupArchive;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Builder\Cc13Capabilities;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Builder\Cc13Export;
@@ -564,8 +566,13 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     }
 
     #[Route('/recycle/execute', name: 'recycle_execute', methods: ['POST'])]
-    public function recycleExecute(Request $req, EntityManagerInterface $em, CidReqHelper $cidReqHelper): JsonResponse
-    {
+    public function recycleExecute(
+        Request $req,
+        EntityManagerInterface $em,
+        CidReqHelper $cidReqHelper,
+        DocumentRecycleBin $documentRecycleBin,
+        UserHelper $userHelper,
+    ): JsonResponse {
         $this->setDebugFromRequest($req);
 
         try {
@@ -594,7 +601,12 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 return $this->jsonError('Invalid course id', 400);
             }
 
-            $recycler = new CourseRecycler($em, $courseCode, $courseId);
+            $actor = $userHelper->getCurrent();
+            if (!$actor instanceof User) {
+                return $this->jsonError('Authentication required.', 403);
+            }
+
+            $recycler = new CourseRecycler($em, $courseCode, $courseId, $documentRecycleBin, $actor);
             $recycler->recycle($type, $resourcesMap);
 
             return $this->json([

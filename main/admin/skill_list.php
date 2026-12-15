@@ -158,7 +158,7 @@ switch ($action) {
         /* View */
         $skill = new Skill();
         $skillList = $skill->get_all();
-        $extraFieldSearchTagId = isset($_REQUEST['tag_id']) ? $_REQUEST['tag_id'] : 0;
+        $extraFieldSearchTagId = isset($_REQUEST['tag_id']) ? (int) $_REQUEST['tag_id'] : 0;
 
         if ($extraFieldSearchTagId) {
             $skills = [];

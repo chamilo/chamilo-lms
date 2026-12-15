@@ -31,7 +31,7 @@ $interbreadcrumb[] = [
 $surveyId = isset($_GET['survey_id']) ? (int) $_GET['survey_id'] : null;
 $surveyData = SurveyManager::get_survey($surveyId);
 
-if (empty($surveyData)) {
+if (empty($surveyData) || (int) $surveyData['c_id'] !== api_get_course_int_id()) {
     api_not_allowed(true);
 }
 
@@ -170,8 +170,15 @@ if ($form->validate()) {
 
         if (isset($values[$name]) && !empty($values[$name])) {
             $id = '';
-            if (isset($values[$name.'_question_id'])) {
-                $id = $values[$name.'_question_id'];
+            if (isset($values[$name.'_question_id']) && '' !== $values[$name.'_question_id']) {
+                $id = (int) $values[$name.'_question_id'];
+                $questionTable = Database::get_course_table(TABLE_SURVEY_QUESTION);
+                $sql = "SELECT iid FROM $questionTable
+                        WHERE iid = $id AND survey_id = ".(int) $surveyData['iid']."
+                        AND c_id = ".api_get_course_int_id();
+                if ($id <= 0 || 0 === Database::num_rows(Database::query($sql))) {
+                    api_not_allowed(true);
+                }
             }
 
             $date = $values[$name];
@@ -213,8 +220,8 @@ if ($form->validate()) {
         foreach ($dates as $date) {
             $formattedDate = $date['start'].'@@'.$date['end'];
             if (!empty($date['id'])) {
-                $questionId = $date['id'];
-                $sql = "UPDATE $questionTable SET survey_question = '$formattedDate'
+                $questionId = (int) $date['id'];
+                $sql = "UPDATE $questionTable SET survey_question = '".Database::escape_string($formattedDate)."'
                         WHERE iid = $questionId";
                 Database::query($sql);
             } else {

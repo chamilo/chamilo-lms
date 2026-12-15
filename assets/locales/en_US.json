@@ -5437,5 +5437,13 @@
     "Missing required CSV column: UserName.": "Missing required CSV column: UserName.",
     "Missing required CSV column: CourseCode.": "Missing required CSV column: CourseCode.",
     "Missing required CSV column: Status.": "Missing required CSV column: Status.",
-    "Unable to read import file.": "Unable to read import file."
+    "Unable to read import file.": "Unable to read import file.",
+    "Disable custom CSS": "Disable custom CSS",
+    "Custom CSS setting saved": "Custom CSS setting saved",
+    "This theme contains custom CSS": "This theme contains custom CSS",
+    "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview.": "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview.",
+    "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes.": "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes.",
+    "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator.": "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator.",
+    "I trust the source of this theme": "I trust the source of this theme",
+    "Confirm that you trust the source of this theme before importing custom CSS.": "Confirm that you trust the source of this theme before importing custom CSS."
 }

@@ -68,6 +68,7 @@ class ExceptionController extends AbstractController
 
         // Resolve theme-aware asset URLs
         $cssUrl = $this->themeHelper->getThemeAssetUrl('colors.css', true); // still theme-aware
+        $customCssUrl = $this->themeHelper->getCustomCssUrl(true);
         $logoUrl = $this->themeHelper->getPreferredLogoUrl('header', true);  // absolute but invalid host may persist
 
         // Fix: if the generated logo URL contains the invalid host, rebuild it with main AccessUrl
@@ -80,6 +81,7 @@ class ExceptionController extends AbstractController
         return $this->render('@ChamiloCore/Exception/undefined_url.html.twig', [
             'host' => $host,
             'cssUrl' => $cssUrl,
+            'customCssUrl' => $customCssUrl,
             'logoUrl' => $logoUrl,
         ]);
     }

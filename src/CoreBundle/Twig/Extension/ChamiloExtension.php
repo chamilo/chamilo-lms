@@ -77,6 +77,11 @@ class ChamiloExtension extends AbstractExtension
             new TwigFunction('theme_asset', $this->getThemeAssetUrl(...)),
             new TwigFunction('theme_asset_link_tag', $this->getThemeAssetLinkTag(...), ['is_safe' => ['html']]),
             new TwigFunction(
+                'theme_custom_css_link_tag',
+                $this->themeHelper->getCustomCssLinkTag(...),
+                ['is_safe' => ['html']]
+            ),
+            new TwigFunction(
                 'theme_asset_script_tag',
                 $this->themeHelper->getThemeAssetScriptTag(...),
                 ['is_safe' => ['html']]

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Helpers\LogoutUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TotpSecretCipher;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -67,7 +68,7 @@ final class RequiredTwoFactorLoginTest extends WebTestCase
             $recovery = $crawler->filter('ol li')->first()->text();
             $client->request('GET', '/account/home');
             self::assertResponseIsSuccessful();
-            $client->request('GET', '/logout');
+            $client->request('GET', self::getContainer()->get(LogoutUrlHelper::class)->getPath(), [], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
             $client->jsonRequest('POST', '/login_json', ['username' => $username, 'password' => $username, 'totp' => $code], $headers);
             self::assertResponseStatusCodeSame(401);
             $client->jsonRequest('POST', '/login_json', ['username' => $username, 'password' => $username], $headers);
@@ -80,7 +81,7 @@ final class RequiredTwoFactorLoginTest extends WebTestCase
             $session = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
             self::assertTrue($session['isAuthenticated']);
             self::assertSame($username, $session['user']['username']);
-            $client->request('GET', '/logout');
+            $client->request('GET', self::getContainer()->get(LogoutUrlHelper::class)->getPath(), [], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
             $client->jsonRequest('POST', '/login_json', ['username' => $username, 'password' => $username, 'totp' => $recovery], $headers);
             self::assertResponseStatusCodeSame(401);
             $reloaded = self::getContainer()->get(UserRepository::class)->find($id);
@@ -135,7 +136,7 @@ final class RequiredTwoFactorLoginTest extends WebTestCase
             $session = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
             self::assertTrue($session['isAuthenticated']);
             self::assertSame($username, $session['user']['username']);
-            $client->request('GET', '/logout');
+            $client->request('GET', self::getContainer()->get(LogoutUrlHelper::class)->getPath(), [], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
             $client->request('GET', '/check-session', [], [], $headers);
             self::assertResponseStatusCodeSame(401);
         } finally {

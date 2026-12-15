@@ -167,6 +167,7 @@ security:
             logout:
                 path: /logout
                 target: /
+                enable_csrf: true
             switch_user: true
             json_login:
                 check_path: /login_json

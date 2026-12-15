@@ -28,7 +28,7 @@
             <a title="{{ "My certificates"|trans }}" href="{{ path('my_certificates_vue_entrypoint') }}">
                 <em class="fa fa-graduation-cap" aria-hidden="true"></em> {{ "My certificates"|trans }}
             </a>
-            <a id="logout_button" title="{{ "Logout"|trans }}" href="{{ path('logout') }) }}" >
+            <a id="logout_button" title="{{ "Logout"|trans }}" href="{{ path('logout', {'_csrf_token': csrf_token('logout')}) }}" >
                 <em class="fa fa-sign-out"></em> {{ "Logout"|trans }}
             </a>
         </li>

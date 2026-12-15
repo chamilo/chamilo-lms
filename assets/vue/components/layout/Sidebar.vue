@@ -83,6 +83,7 @@ import { useRoute } from "vue-router"
 import { useSecurityStore } from "../../store/securityStore"
 import { useSidebarMenu } from "../../composables/sidebarMenu"
 import { usePlatformConfig } from "../../store/platformConfig"
+import { resolveLogoutUrl } from "../../utils/logoutUrl"
 import PageList from "../page/PageList.vue"
 import BaseSidebarPanelMenu from "../basecomponents/BaseSidebarPanelMenu.vue"
 import CategoryLinks from "../page/CategoryLinks.vue"
@@ -120,7 +121,7 @@ const hideLogoutButton = computed(() => {
 })
 
 const sidebarLogoutUrl = computed(() => {
-  return externalLogoutBehaviour.value?.logoutUrl || "/logout"
+  return resolveLogoutUrl(externalLogoutBehaviour.value?.logoutUrl, platformConfigStore.logoutUrl)
 })
 
 const sidebarLogoutTitle = computed(() => {
@@ -218,7 +219,7 @@ function handleLogoutClick(event) {
   }
 
   if (!behaviour.disabled) {
-    window.location.href = behaviour.logoutUrl || "/logout"
+    window.location.href = resolveLogoutUrl(behaviour.logoutUrl, platformConfigStore.logoutUrl)
   }
 }
 

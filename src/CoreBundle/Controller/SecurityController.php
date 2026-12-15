@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\ValidationToken;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\LogoutUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\ValidationTokenHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -77,6 +78,7 @@ class SecurityController extends AbstractController
         private readonly LoginRedirectResolver $loginRedirectResolver,
         private readonly TwoFactorCredentials $twoFactorCredentials,
         private readonly TwoFactorPolicy $twoFactorPolicy,
+        private readonly LogoutUrlHelper $logoutUrlHelper,
     ) {}
 
     #[Route('/login_json', name: 'login_json', methods: ['POST'])]
@@ -400,7 +402,7 @@ class SecurityController extends AbstractController
                 'lifetime' => 0,
                 'warningSeconds' => 0,
                 'expiresAt' => 0,
-                'logoutUrl' => '/logout',
+                'logoutUrl' => $this->logoutUrlHelper->getPath(),
             ]);
 
             $response->headers->set('Cache-Control', 'no-store, private');
@@ -439,7 +441,7 @@ class SecurityController extends AbstractController
             'lifetime' => $lifetime,
             'warningSeconds' => $warningSeconds,
             'expiresAt' => $lifetime > 0 ? $now + $lifetime : 0,
-            'logoutUrl' => '/logout',
+            'logoutUrl' => $this->logoutUrlHelper->getPath(),
         ]);
 
         $response->headers->set('Cache-Control', 'no-store, private');

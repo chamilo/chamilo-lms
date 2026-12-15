@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\EventSubscriber;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\LogoutUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -27,6 +28,7 @@ final readonly class TemporaryPasswordGuardSubscriber implements EventSubscriber
         private TemporaryPasswordPolicy $policy,
         private UrlGeneratorInterface $router,
         private UserRepository $users,
+        private LogoutUrlHelper $logoutUrl,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -51,7 +53,7 @@ final readonly class TemporaryPasswordGuardSubscriber implements EventSubscriber
             }
             if (!$actor instanceof User) {
                 $this->tokenStorage->setToken(null);
-                $response = new RedirectResponse($this->router->generate('logout'), 303);
+                $response = new RedirectResponse($this->logoutUrl->getPath(), 303);
                 $response->headers->set(self::BLOCKED_HEADER, '1');
                 $event->setResponse($response);
 
@@ -96,7 +98,7 @@ final readonly class TemporaryPasswordGuardSubscriber implements EventSubscriber
             || 'json' === $request->getRequestFormat() || 'json' === $request->getPreferredFormat()) {
             $response = new JsonResponse(['error' => $expired ? 'temporary_password_expired' : 'password_change_required'], 403);
         } else {
-            $response = new RedirectResponse($this->router->generate($expired ? 'logout' : 'chamilo_core_account_change_password'), 303);
+            $response = new RedirectResponse($expired ? $this->logoutUrl->getPath() : $this->router->generate('chamilo_core_account_change_password'), 303);
         }
         $response->headers->set(self::BLOCKED_HEADER, '1');
         $response->headers->set('Cache-Control', 'private, no-store');

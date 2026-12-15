@@ -14,6 +14,8 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
   const ldapAuth = ref(null)
   const casAuth = ref(null)
   const forcedLoginMethod = ref(null)
+  // Logout link with the CSRF token the logout firewall requires
+  const logoutUrl = ref("/logout")
 
   function isValidConfiguration(data) {
     return (
@@ -76,6 +78,7 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
       ldapAuth.value = data.ldap_auth
       casAuth.value = data.cas_auth ?? null
       forcedLoginMethod.value = data.forced_login_method
+      logoutUrl.value = data.logout_url || "/logout"
     } catch (error) {
       // Keep the last successfully loaded configuration after a transient error.
       console.error("[PlatformConfig] Unable to initialize platform settings", error)
@@ -112,6 +115,7 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
     ldapAuth,
     casAuth,
     forcedLoginMethod,
+    logoutUrl,
     setStudentViewEnabled,
   }
 })

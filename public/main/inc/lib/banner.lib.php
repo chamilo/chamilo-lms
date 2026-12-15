@@ -101,13 +101,28 @@ function accessToWhoIsOnline()
 {
     $user_id = api_get_user_id();
     $course_id = api_get_course_int_id();
-    $access = false;
-    if (('true' === api_get_setting('showonline', 'world') && !$user_id) ||
-        ('true' === api_get_setting('showonline', 'users') && $user_id) ||
-        ('true' === api_get_setting('showonline', 'course') && $user_id && $course_id)
-    ) {
-        $access = true;
+    $isUser = $user_id && !api_is_anonymous();
+
+    // showonline is a single value or a comma-separated list (world, users, course).
+    $setting = api_get_setting('showonline');
+    $levels = [];
+    if (is_array($setting)) {
+        foreach ($setting as $level => $value) {
+            if (is_string($level)) {
+                if (in_array(strtolower((string) $value), ['true', '1', strtolower($level)], true)) {
+                    $levels[] = strtolower($level);
+                }
+            } else {
+                $levels[] = strtolower(trim((string) $value));
+            }
+        }
+    } else {
+        $levels = array_map('trim', explode(',', strtolower((string) $setting)));
     }
+
+    $access = in_array('world', $levels, true) ||
+        ($isUser && in_array('users', $levels, true)) ||
+        ($isUser && $course_id && in_array('course', $levels, true));
 
     if (true === $access) {
         $profileList = api_get_setting('security.allow_online_users_by_status', true);

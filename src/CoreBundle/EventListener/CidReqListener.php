@@ -117,7 +117,9 @@ class CidReqListener
                 /** @var Course $courseFromSession */
                 $courseFromSession = $sessionHandler->get('course');
                 if ($courseFromSession instanceof Course && $courseId === $courseFromSession->getId()) {
-                    $course = $courseFromSession;
+                    // The copy kept in the PHP session holds the members of the course as they were
+                    // when it was stored: load the course again.
+                    $course = $this->entityManager->find(Course::class, $courseFromSession->getId());
                     $courseInfo = (array) $sessionHandler->get('_course');
                 }
             }

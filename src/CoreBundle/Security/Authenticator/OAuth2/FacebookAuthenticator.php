@@ -82,10 +82,17 @@ class FacebookAuthenticator extends AbstractAuthenticator
             ->setLastname($resourceOwner->getLastName())
             // ->setLocale($resourceOwner->getLocale())
             ->setEmail($resourceOwner->getEmail())
-            ->setUsername($this->changeToValidChamiloLogin($resourceOwner->getEmail()))
             ->setStatus(STUDENT)
             ->setRoleFromStatus(STUDENT)
         ;
+
+        // A changed e-mail may give a username that belongs to another account: keep the current one.
+        $username = $this->changeToValidChamiloLogin((string) $resourceOwner->getEmail());
+        $usernameHolder = $this->userRepository->findOneBy(['username' => $username]);
+
+        if (null === $usernameHolder || $usernameHolder === $user) {
+            $user->setUsername($username);
+        }
 
         // access_url_rel_user and user_auth_source decide where an existing account may
         // log in: only a new account gets them, on the current URL.

@@ -81,13 +81,56 @@ final class KeycloakAuthenticatorTest extends TestCase
     }
 
     /**
-     * @param array<int, int> $holderIds users that hold the subject in keycloak_id
+     * A username renamed at the provider may belong to another local account: the bound
+     * account keeps its own, instead of breaking the unique username on every login.
      */
-    private function load(User $existing, string $subject, array $holderIds, AccessUrl $currentUrl): User
+    public function testRenamedUsernameHeldByAnotherAccountIsNotTaken(): void
     {
+        $url = $this->url(1);
+        $alice = $this->member(5, 'alice', $url);
+        $bob = $this->member(6, 'bob', $url);
+
+        $result = $this->load($alice, 'subject-alice', [5], $url, preferredUsername: 'bob', otherUsers: [$bob]);
+
+        self::assertSame($alice, $result);
+        self::assertSame('alice', $alice->getUsername());
+        self::assertSame('bob', $bob->getUsername());
+    }
+
+    public function testRenamedUsernameIsAppliedWhenFree(): void
+    {
+        $url = $this->url(1);
+        $alice = $this->member(5, 'alice', $url);
+
+        $this->load($alice, 'subject-alice', [5], $url, preferredUsername: 'alice.new');
+
+        self::assertSame('alice.new', $alice->getUsername());
+    }
+
+    /**
+     * @param array<int, int>  $holderIds  users that hold the subject in keycloak_id
+     * @param array<int, User> $otherUsers
+     */
+    private function load(
+        User $existing,
+        string $subject,
+        array $holderIds,
+        AccessUrl $currentUrl,
+        ?string $preferredUsername = null,
+        array $otherUsers = [],
+    ): User {
+        $users = [$existing, ...$otherUsers];
         $userRepo = $this->createStub(UserRepository::class);
         $userRepo->method('findOneBy')->willReturnCallback(
-            static fn (array $criteria): ?User => $existing->getUsername() === ($criteria['username'] ?? null) ? $existing : null
+            static function (array $criteria) use ($users): ?User {
+                foreach ($users as $user) {
+                    if ($user->getUsername() === ($criteria['username'] ?? null)) {
+                        return $user;
+                    }
+                }
+
+                return null;
+            }
         );
         $userRepo->method('find')->willReturnCallback(
             static fn (int $id): ?User => $existing->getId() === $id ? $existing : null
@@ -97,7 +140,7 @@ final class KeycloakAuthenticatorTest extends TestCase
         $client->method('fetchUserFromToken')->willReturn(
             new KeycloakResourceOwner([
                 'sub' => $subject,
-                'preferred_username' => $existing->getUsername(),
+                'preferred_username' => $preferredUsername ?? $existing->getUsername(),
                 'email' => 'someone@example.com',
                 'given_name' => 'Some',
                 'family_name' => 'One',

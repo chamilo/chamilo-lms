@@ -32,8 +32,8 @@ class KeycloakAuthenticator extends AbstractAuthenticator
         $subject = (string) $resourceOwner->getId();
         $username = $resourceOwner->getUsername() ?: $subject;
 
-        $claimMatch = $this->userRepository->findOneBy(['username' => $username])
-            ?: $this->userRepository->findOneBy(['username' => $subject]);
+        $usernameHolder = $this->userRepository->findOneBy(['username' => $username]);
+        $claimMatch = $usernameHolder ?: $this->userRepository->findOneBy(['username' => $subject]);
 
         $user = $this->federatedIdentityHelper->resolve(
             UserAuthSource::KEYCLOAK,
@@ -55,10 +55,14 @@ class KeycloakAuthenticator extends AbstractAuthenticator
             ->setFirstname($resourceOwner->getFirstName())
             ->setLastname($resourceOwner->getLastName())
             ->setEmail($resourceOwner->getEmail())
-            ->setUsername($username)
             ->setStatus(STUDENT)
             ->setRoleFromStatus(STUDENT)
         ;
+
+        // A username renamed at the provider may belong to another account: keep the current one.
+        if (null === $usernameHolder || $usernameHolder === $user) {
+            $user->setUsername($username);
+        }
 
         // access_url_rel_user and user_auth_source decide where an existing account may
         // log in: only a new account gets them, on the current URL.

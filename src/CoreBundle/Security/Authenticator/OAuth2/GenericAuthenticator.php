@@ -12,13 +12,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
-use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
-use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Badge\OAuth2Badge;
 use Doctrine\ORM\EntityManagerInterface;
-use ExtraField;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use League\OAuth2\Client\Provider\GenericResourceOwner;
 use League\OAuth2\Client\Token\AccessToken;
@@ -46,8 +43,6 @@ class GenericAuthenticator extends AbstractAuthenticator
         AccessUrlHelper $urlHelper,
         EntityManagerInterface $entityManager,
         LoggerInterface $logger,
-        protected readonly ExtraFieldRepository $extraFieldRepository,
-        protected readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         protected readonly AccessUrlRepository $accessUrlRepository,
     ) {
         parent::__construct(
@@ -94,72 +89,75 @@ class GenericAuthenticator extends AbstractAuthenticator
             throw new UnexpectedValueException('Value for the resource owner identifier not found at the configured key');
         }
 
-        $fieldType = (int) ExtraField::getExtraFieldTypeFromString('user');
-        $extraField = $this->extraFieldRepository->findByVariable($fieldType, self::EXTRA_FIELD_OAUTH2_ID);
+        $resourceOwnerId = (string) $resourceOwnerId;
 
-        $existingUserExtraFieldValue = $this->extraFieldValuesRepository->findByVariableAndValue(
-            $extraField,
-            $resourceOwnerId
-        );
+        $user = $this->federatedIdentityHelper->findBoundUser(self::EXTRA_FIELD_OAUTH2_ID, $resourceOwnerId);
 
-        if (null === $existingUserExtraFieldValue) {
-            $username = $this->getValueByKey(
-                $resourceOwnerData,
-                $providerParams['resource_owner_username_field'],
-                "oauth2user_$resourceOwnerId"
-            );
-
-            /** @var User $user */
-            $user = $this->userRepository->findOneBy(['username' => $username]);
-
-            // The username is a token-asserted claim. Linking a federated login to a
-            // pre-existing account by username lets an attacker who controls that claim
-            // at the IdP take the account over, so it is only done when the admin has
-            // explicitly declared this provider's usernames trustworthy. A password
-            // account is never matched this way.
-            $mayMatchByUsername = (bool) ($providerParams['allow_existing_user_match_by_username'] ?? false);
-
-            if (!$user
-                || !$mayMatchByUsername
-                || $user->hasAuthSourceByAuthentication(UserAuthSource::PLATFORM)
-            ) {
-                if (!$providerParams['allow_create_new_users']) {
-                    throw new AuthenticationException('This user doesn\'t have an account yet and auto-provisioning is not enabled. Please contact this portal administration team to request access.');
-                }
-
-                // set default values, real values are set in self::updateUserInfo method
-                $user = (new User())
-                    ->setFirstname('OAuth2 User default firstname')
-                    ->setLastname('OAuth2 User default firstname')
-                    ->setEmail('oauth2user_'.$resourceOwnerId.'@'.(gethostname() ?: 'localhost'))
-                    ->setUsername($username)
-                    ->setPlainPassword(bin2hex(random_bytes(32)))
-                    ->setStatus(STUDENT)
-                    ->setCreatorId($this->userRepository->getRootUser()->getId())
-                ;
-            }
-
-            $this->saveUserInfo($user, $resourceOwnerData, $providerParams);
-
-            $this->extraFieldValuesRepository->updateItemData(
-                $extraField,
-                $user,
-                $resourceOwnerId
-            );
-
-            $this->updateUrls($user, $resourceOwnerData, $providerParams);
-        } else {
-            /** @var User $user */
-            $user = $this->userRepository->find(
-                $existingUserExtraFieldValue->getItemId()
-            );
-
+        if (null !== $user) {
             if ($providerParams['allow_update_user_info']) {
-                $this->saveUserInfo($user, $resourceOwnerData, $providerParams);
+                $this->saveUserInfo($user, $resourceOwnerData, $providerParams, false);
 
                 $this->updateUrls($user, $resourceOwnerData, $providerParams);
             }
+
+            return $user;
         }
+
+        $username = $this->getValueByKey(
+            $resourceOwnerData,
+            $providerParams['resource_owner_username_field'],
+            "oauth2user_$resourceOwnerId"
+        );
+
+        $claimMatch = $this->userRepository->findOneBy(['username' => $username]);
+
+        // The username is a token-asserted claim. The admin may declare this provider's
+        // usernames trustworthy, to link any account that is not a password account.
+        // Otherwise only an account already enrolled in this provider is linked.
+        $mayMatchByUsername = (bool) ($providerParams['allow_existing_user_match_by_username'] ?? false);
+
+        if (null !== $claimMatch
+            && $mayMatchByUsername
+            && !$claimMatch->hasAuthSourceByAuthentication(UserAuthSource::PLATFORM)
+            && null === $this->federatedIdentityHelper->getStoredSubject($claimMatch, self::EXTRA_FIELD_OAUTH2_ID)
+        ) {
+            $user = $claimMatch;
+            $this->federatedIdentityHelper->bind($user, self::EXTRA_FIELD_OAUTH2_ID, $resourceOwnerId);
+        } else {
+            $user = $this->federatedIdentityHelper->resolve(
+                UserAuthSource::OAUTH2,
+                self::EXTRA_FIELD_OAUTH2_ID,
+                $resourceOwnerId,
+                $claimMatch
+            );
+        }
+
+        $isNewUser = null === $user;
+
+        if ($isNewUser) {
+            if (!$providerParams['allow_create_new_users']) {
+                throw new AuthenticationException('This user doesn\'t have an account yet and auto-provisioning is not enabled. Please contact this portal administration team to request access.');
+            }
+
+            // set default values, real values are set in self::updateUserInfo method
+            $user = (new User())
+                ->setFirstname('OAuth2 User default firstname')
+                ->setLastname('OAuth2 User default firstname')
+                ->setEmail('oauth2user_'.$resourceOwnerId.'@'.(gethostname() ?: 'localhost'))
+                ->setUsername($username)
+                ->setPlainPassword(bin2hex(random_bytes(32)))
+                ->setStatus(STUDENT)
+                ->setCreatorId($this->userRepository->getRootUser()->getId())
+            ;
+        }
+
+        $this->saveUserInfo($user, $resourceOwnerData, $providerParams, $isNewUser);
+
+        if ($isNewUser) {
+            $this->federatedIdentityHelper->bind($user, self::EXTRA_FIELD_OAUTH2_ID, $resourceOwnerId);
+        }
+
+        $this->updateUrls($user, $resourceOwnerData, $providerParams);
 
         return $user;
     }
@@ -167,7 +165,7 @@ class GenericAuthenticator extends AbstractAuthenticator
     /**
      * Set user information from the resource owner's data or the user itself.
      */
-    public function saveUserInfo(User $user, array $resourceOwnerData, array $providerParams): void
+    public function saveUserInfo(User $user, array $resourceOwnerData, array $providerParams, bool $isNewUser): void
     {
         $status = $this->getUserStatus($resourceOwnerData, $user->getStatus(), $providerParams);
 
@@ -200,18 +198,21 @@ class GenericAuthenticator extends AbstractAuthenticator
                     $user->getEmail()
                 )
             )
-            ->addAuthSourceByAuthentication(
-                UserAuthSource::OAUTH2,
-                $this->accessUrlHelper->getCurrent()
-            )
             ->setStatus($status)
             ->setRoleFromStatus($status)
         ;
 
+        // access_url_rel_user and user_auth_source decide where an existing account may
+        // log in: only a new account gets them, on the current URL.
+        if ($isNewUser) {
+            $user->addAuthSourceByAuthentication(UserAuthSource::OAUTH2, $this->accessUrlHelper->getCurrent());
+        }
+
         $this->userRepository->updateUser($user);
 
-        $url = $this->accessUrlHelper->getCurrent();
-        $url->addUser($user);
+        if ($isNewUser) {
+            $this->accessUrlHelper->getCurrent()->addUser($user);
+        }
 
         $this->entityManager->flush();
     }

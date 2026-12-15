@@ -15153,9 +15153,6 @@ msgstr "Konfigurasi ekstensi"
 msgid "There are not questions for this survey"
 msgstr "Tidak ada pertanyaan untuk survei ini"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Izinkan pelajar menghapus publikasi mereka sendiri"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Harap konfirmasi pilihan Anda. Ini akan menghapus semua file tanpa kemungkinan pemulihan"
 
@@ -39955,8 +39952,8 @@ msgstr "Aktifkan pemberitahuan hukum"
 msgid "Agreement content"
 msgstr "Konten perjanjian"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Izinkan peserta didik menghapus publikasi mereka sendiri"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Izinkan peserta didik mengedit atau menghapus publikasi mereka sendiri (sampai dinilai)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Izinkan peserta didik mengedit agenda"

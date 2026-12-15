@@ -15155,9 +15155,6 @@ msgstr "Konfigurer udvidelser"
 msgid "There are not questions for this survey"
 msgstr "Der er ingen spørgsmål til denne undersøgelse"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Tillad elever at slette deres egne publikationer"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Bekræft venligst dit valg. Dette vil slette alle filer uden mulighed for gendannelse"
 
@@ -39957,8 +39954,8 @@ msgstr "Aktivér juridisk meddelelse"
 msgid "Agreement content"
 msgstr "Aftaleindhold"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Tillad kursister at slette deres egen publikation"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tillad kursister at redigere eller slette deres egen publikation (indtil den er bedømt)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Tillad kursister at redigere dagsorden"

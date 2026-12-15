@@ -15155,9 +15155,6 @@ msgstr "Määritä lisäosat"
 msgid "There are not questions for this survey"
 msgstr "Tässä kyselyssä ei ole kysymyksiä"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Salli oppilaiden poistaa omat julkaisunsa"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Vahvista valintasi. Tämä poistaa kaikki tiedostot palautusmahdollisuuden ilman"
 
@@ -39957,8 +39954,8 @@ msgstr "Aktivoi oikeudellinen ilmoitus"
 msgid "Agreement content"
 msgstr "Sopimuksen sisältö"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Salli oppijoiden poistaa omat julkaisunsa"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Salli oppijoiden muokata tai poistaa omat julkaisunsa (kunnes arvosteltu)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Salli oppijoiden muokata kalenteria"

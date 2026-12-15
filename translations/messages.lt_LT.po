@@ -15155,9 +15155,6 @@ msgstr "Konfigūruoti plėtinius"
 msgid "There are not questions for this survey"
 msgstr "Šioje apklausoje nėra klausimų"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Leisti besimokantiesiems ištrinti savo publikacijas"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Prašome patvirtinti pasirinkimą. Tai ištrins visus failus be atkūrimo galimybės"
 
@@ -39956,8 +39953,8 @@ msgstr "Aktyvuoti teisinį pranešimą"
 msgid "Agreement content"
 msgstr "Sutarties turinys"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Leisti mokiniams ištrinti savo publikaciją"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Leisti mokiniams redaguoti arba ištrinti savo publikacijas (kol neįvertintos)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Leisti mokiniams redaguoti darbotvarkę"

@@ -15150,9 +15150,6 @@ msgstr "Configurâ estension"
 msgid "There are not questions for this survey"
 msgstr "Nò je domande par che indagine"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Lassâ che i students scjopìn lis lur publicazion"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Conferme la tô scelt. Che a scjoparà ducj i file senz porsibilità di ricovrî"
 
@@ -39951,8 +39948,8 @@ msgstr "Ative l'avîs legâl"
 msgid "Agreement content"
 msgstr "Contignût dal acuardi"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Permet ai studients di cancelâ lis lôr publicazions"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permet ai studients di modificâ o cancelâ lis lôr publicazions (fin che no son valutadis)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Permet ai studients di modificâ l'agenda"

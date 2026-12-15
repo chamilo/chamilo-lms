@@ -15155,9 +15155,6 @@ msgstr "Yapaykuna kuraq"
 msgid "There are not questions for this survey"
 msgstr "Manam preguntakuna kanchu kay enquistapi"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Yachasqakunaq willakuykunata q'echayta munay"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr " electionkunaq qhispichiy. Kayqa tukuy willakuykunata q'echay phatkichisqalla"
 
@@ -39957,8 +39954,8 @@ msgstr "Kamachiy willayta kachariy"
 msgid "Agreement content"
 msgstr "Rimanakuy qillqa"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Yachakuqkuna kikinkupa willayninkuta chinkachinankupaq saqiy"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Yachakuqkuna kikinkupa willayninkuta huknachanankupaq utaq chinkachinankupaq saqiy (chaninchakunankama)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Yachakuqkuna agenda ruwanankupaq saqiy"

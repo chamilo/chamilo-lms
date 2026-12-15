@@ -15150,9 +15150,6 @@ msgstr "توسیعي تنظیم کړئ"
 msgid "There are not questions for this survey"
 msgstr "د دې سروې لپاره پوښتنې نشته"
 
-msgid "Allow learners to delete their own publications"
-msgstr "زدکړیالانو ته اجازه ورکړئ چې خپل خپلې خپرې شوې لیکنې حذف کړي"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "خپل انتخاب تصدیق کړئ. دا به ټولې فایلونه پرته له بیا ترلاسه کولو امکان حذف کړي"
 
@@ -39951,8 +39948,8 @@ msgstr "قانوني خبرتیا فعال کړئ"
 msgid "Agreement content"
 msgstr "د تړون منځپانګه"
 
-msgid "Allow learners to delete their own publication"
-msgstr "زده‌کوونکو ته اجازه ورکړئ چې خپل خپرونه ړنګ کړي"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "زده‌کوونکو ته اجازه ورکړئ چې خپل خپرونې سمون او حذف کړي (تر هغه چې نمرې نه وي ورکړل شوي)"
 
 msgid "Allow learners to edit agenda"
 msgstr "زده‌کوونکو ته اجازه ورکړئ چې اجنډا سمه کړي"

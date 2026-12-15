@@ -15150,9 +15150,6 @@ msgstr "Panga upanuzi"
 msgid "There are not questions for this survey"
 msgstr "Hakuna maswali kwa uchunguzi huu"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Ruhusu wanafunzi kufuta machapisho yao wenyewe"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Tafadhali thibitisha chaguo lako. Hii itafuta faili zote bila uwezekano wa kurejesha"
 
@@ -39951,8 +39948,8 @@ msgstr "Washa taarifa ya kisheria"
 msgid "Agreement content"
 msgstr "Maudhui ya makubaliano"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Ruhusu wanafunzi kufuta machapisho yao"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Ruhusu wanafunzi kuhariri au kufuta machapisho yao wenyewe (hadi yapewe alama)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Ruhusu wanafunzi kuhariri ajenda"

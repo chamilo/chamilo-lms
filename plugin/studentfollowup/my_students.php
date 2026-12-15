@@ -45,6 +45,14 @@ if (!$isAdmin) {
     $fullSessionList = SessionManager::getSessionsCoachedByUser($currentUserId);
 }
 
+// Only the sessions the user follows can be selected.
+if (!$isAdmin
+    && !empty($sessionId)
+    && !in_array($sessionId, array_map('intval', array_column($fullSessionList, 'id')), true)
+) {
+    api_not_allowed(true);
+}
+
 if (!empty($sessionId)) {
     $userList = SessionManager::get_users_by_session($sessionId);
     $userList = array_column($userList, 'user_id');

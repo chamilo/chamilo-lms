@@ -1057,18 +1057,20 @@ final readonly class ExerciseAttemptScoringService
 
         $score = 0.0;
         foreach ($parsed['formulas'] as $formula) {
-            $studentValue = (string) ($studentValues[$formula['name']] ?? '');
-            if ('' === $studentValue || !is_numeric($studentValue)) {
-                continue;
-            }
-
-            [, $min, $max] = $this->evaluateCalculatedFormula(
+            [$expected, $min, $max] = $this->evaluateCalculatedFormula(
                 (string) $formula['formula'],
                 $variableValues,
                 (float) $formula['tolerance'],
                 (string) $formula['toleranceType'],
                 (int) $formula['decimals']
             );
+            // A formula may use the result of a previous one (e.g. [=total] = result + c), as in the legacy tool.
+            $variableValues[$formula['name']] = $expected;
+
+            $studentValue = (string) ($studentValues[$formula['name']] ?? '');
+            if ('' === $studentValue || !is_numeric($studentValue)) {
+                continue;
+            }
 
             if ((float) $studentValue >= $min && (float) $studentValue <= $max) {
                 $score += (float) $formula['score'];

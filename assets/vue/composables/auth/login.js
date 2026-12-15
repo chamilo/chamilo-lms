@@ -87,7 +87,14 @@ function hardRedirect(target) {
   window.location.replace(path + (qs ? `?${qs}` : "") + (hash ? `#${hash}` : ""))
 }
 
-export function useLogin() {
+/**
+ * @param {Object} [options]
+ * @param {boolean} [options.inPlace=false] Re-authenticate without leaving the current page (used by the
+ *   session-lost dialog): the route's redirect parameter and the login destination are ignored. When the same
+ *   user signs back in, the page just goes on; when somebody else does, the whole app is reloaded so nothing
+ *   loaded for the previous user stays on screen.
+ */
+export function useLogin({ inPlace = false } = {}) {
   const route = useRoute()
   const router = useRouter()
   const securityStore = useSecurityStore()
@@ -116,7 +123,12 @@ export function useLogin() {
     isLoginLdap = false,
   }) {
     isLoading.value = true
-    requires2FA.value = false
+    if (!totp) {
+      requires2FA.value = false
+    }
+
+    // Who the page was loaded for, to tell a re-login from a switch of account.
+    const previousUserId = securityStore.user?.id ?? securityStore.lastAuthenticatedUserId ?? null
 
     try {
       // Prepare payload as expected by securityService
@@ -129,7 +141,7 @@ export function useLogin() {
       }
 
       // Add returnUrl if exists in query param, but sanitize it first
-      const rawReturnUrl = route.query.redirect?.toString() || null
+      const rawReturnUrl = inPlace ? null : route.query.redirect?.toString() || null
       const safeReturnUrl = rawReturnUrl ? normalizeRedirectUrl(rawReturnUrl) : null
       if (safeReturnUrl) {
         payload.returnUrl = safeReturnUrl
@@ -176,8 +188,14 @@ export function useLogin() {
         return { success: true, redirect: target }
       }
 
+      if (responseData.requires2FAEnrolment && responseData.redirect) {
+        applyUserLocale(responseData)
+        window.location.href = normalizeRedirectUrl(responseData.redirect.toString()) || "/"
+        return { success: true }
+      }
+
       // External redirect param (apply locale before navigating)
-      if (route.query.redirect) {
+      if (!inPlace && route.query.redirect) {
         applyUserLocale(responseData)
 
         const rawRedirect = route.query.redirect.toString()
@@ -198,8 +216,18 @@ export function useLogin() {
         return { success: true }
       }
 
-      // Save user info
-      securityStore.setUser(responseData)
+      // Save user info; the login destination is not part of it
+      const { afterLogin, ...userData } = responseData
+
+      if (inPlace && (null === previousUserId || String(userData.id) !== String(previousUserId))) {
+        // Another account signed in on a page loaded for someone else: do not keep that page's data
+        // (stores, forms, caches) around, rebuild the whole app from the server's point of view.
+        window.location.replace("/")
+
+        return { success: true, userChanged: true }
+      }
+
+      securityStore.setUser(userData)
       resetSessionNotice()
       securityStore.clearSessionLost()
 
@@ -207,6 +235,10 @@ export function useLogin() {
       applyUserLocale(responseData)
 
       await platformConfigurationStore.initialize()
+
+      if (inPlace) {
+        return { success: true, userChanged: false }
+      }
 
       // Redirect again if redirect param still exists (after login)
       if (route.query.redirect) {
@@ -219,48 +251,8 @@ export function useLogin() {
         }
       }
 
-      // Default platform redirect after login
-      const setting = platformConfigurationStore.getSetting("registration.redirect_after_login")
-      let target = "/"
-
-      if (setting && typeof setting === "string") {
-        try {
-          const map = JSON.parse(setting)
-          const roles = responseData.roles || []
-
-          const getProfile = () => {
-            if (roles.includes("ROLE_ADMIN")) return "ADMIN"
-            if (roles.includes("ROLE_SESSION_MANAGER")) return "SESSIONADMIN"
-            if (roles.includes("ROLE_TEACHER")) return "COURSEMANAGER"
-            if (roles.includes("ROLE_STUDENT_BOSS")) return "STUDENT_BOSS"
-            if (roles.includes("ROLE_DRH")) return "DRH"
-            if (roles.includes("ROLE_INVITEE")) return "INVITEE"
-            if (roles.includes("ROLE_STUDENT")) return "STUDENT"
-            return null
-          }
-
-          const profile = getProfile()
-          const value = profile && map[profile] ? map[profile] : ""
-
-          switch (value) {
-            case "user_portal.php":
-            case "index.php":
-              target = "/home"
-              break
-            case "main/auth/courses.php":
-              target = "/courses"
-              break
-            case "":
-            case null:
-              target = "/"
-              break
-            default:
-              target = `/${String(value).replace(/^\/+/, "")}`
-          }
-        } catch (error) {
-          console.warn("[redirect_after_login] Malformed JSON:", error)
-        }
-      }
+      // Destination computed by the server from the login redirect settings
+      const target = normalizeRedirectUrl(afterLogin?.toString()) || "/"
 
       const isLegacyTarget = target.includes(".php") || target.startsWith("/main/")
       if (isLegacyTarget) {
@@ -268,7 +260,7 @@ export function useLogin() {
         return { success: true, redirect: target }
       }
 
-      await router.replace({ path: target })
+      await router.replace(target)
 
       return { success: true }
     } catch (error) {

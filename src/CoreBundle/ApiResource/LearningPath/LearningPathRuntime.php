@@ -95,6 +95,12 @@ final class LearningPathRuntime
     public bool $isCStudioContent = false;
 
     #[Groups(['learning_path_runtime:read'])]
+    public bool $isToolboxContent = false;
+
+    #[Groups(['learning_path_runtime:read'])]
+    public bool $isToolboxPreview = false;
+
+    #[Groups(['learning_path_runtime:read'])]
     public string $menuLocation = 'left';
 
     #[Groups(['learning_path_runtime:read'])]
@@ -150,6 +156,18 @@ final class LearningPathRuntime
 
     #[Groups(['learning_path_runtime:read'])]
     public string $contentUrl = '';
+
+    #[Groups(['learning_path_runtime:read'])]
+    public int $videoResumeItemViewId = 0;
+
+    #[Groups(['learning_path_runtime:read'])]
+    public int $videoResumePosition = 0;
+
+    #[Groups(['learning_path_runtime:read'])]
+    public bool $externalLinkRequiresNewTab = false;
+
+    #[Groups(['learning_path_runtime:read'])]
+    public string $externalLinkOpenUrl = '';
 
     /**
      * @var array<string, mixed>

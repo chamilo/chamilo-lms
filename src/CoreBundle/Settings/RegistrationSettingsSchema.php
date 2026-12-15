@@ -28,7 +28,7 @@ class RegistrationSettingsSchema extends AbstractSettingsSchema
                 'allow_terms_conditions' => 'false',
                 'student_autosubscribe' => '',
                 'teacher_autosubscribe' => '',
-                'drh_autosubscribe' => '',
+                'hrm_autosubscribe' => '',
                 'sessionadmin_autosubscribe' => '',
                 'platform_unsubscribe_allowed' => 'false',
                 'required_extra_fields_in_inscription' => '',
@@ -40,6 +40,10 @@ class RegistrationSettingsSchema extends AbstractSettingsSchema
                 'extldap_config' => '',
                 'user_hide_never_expire_option' => 'false',
                 'allow_invitation_registration' => 'false',
+                'firstname_required' => 'true',
+                'on_user_creation_automatically_add_access_to_login_only_url' => 'false',
+                'user_temp_password' => 'false',
+                'user_temp_password_limit' => '1800',
             ])
             ->setTransformer('required_profile_fields', new ArrayToIdentifierTransformer())
             ->setTransformer('extendedprofile_registration', new ArrayToIdentifierTransformer())
@@ -97,7 +101,7 @@ class RegistrationSettingsSchema extends AbstractSettingsSchema
             ->add('allow_terms_conditions', YesNoType::class)
             ->add('student_autosubscribe')
             ->add('teacher_autosubscribe')
-            ->add('drh_autosubscribe')
+            ->add('hrm_autosubscribe')
             ->add('sessionadmin_autosubscribe')
             ->add('platform_unsubscribe_allowed', YesNoType::class)
             ->add('required_extra_fields_in_inscription', TextareaType::class)
@@ -111,6 +115,10 @@ class RegistrationSettingsSchema extends AbstractSettingsSchema
             ->add('extldap_config', TextareaType::class)
             ->add('user_hide_never_expire_option', YesNoType::class)
             ->add('allow_invitation_registration', YesNoType::class)
+            ->add('firstname_required', YesNoType::class)
+            ->add('on_user_creation_automatically_add_access_to_login_only_url', YesNoType::class)
+            ->add('user_temp_password', YesNoType::class)
+            ->add('user_temp_password_limit')
         ;
 
         $this->updateFormFieldsFromSettingsInfo($builder);

@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Repository\Node;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -60,11 +61,15 @@ class CourseRepositoryTest extends AbstractApiTest
 
         $this->assertFalse($category->hasAsset());
 
+        $languageRepo = self::getContainer()->get(LanguageRepository::class);
+        $language = $languageRepo->findByIsoCode('en_US') ?? $languageRepo->findByIsoCode('en');
+        $this->assertNotNull($language);
+
         $course = (new Course())
             ->setTitle('test julio')
             ->setCreator($this->getUser('admin'))
             ->addAccessUrl($this->getAccessUrl())
-            ->setCourseLanguage('en')
+            ->setCourseLanguageEntity($language)
             ->setDescription('desc')
             ->setShowScore(0)
             ->setDiskQuota(0)
@@ -90,6 +95,8 @@ class CourseRepositoryTest extends AbstractApiTest
         $this->assertSame('test julio (TESTJULIO)', $course->getTitleAndCode());
         $this->assertSame('TESTJULIO', $course->getCode());
         $this->assertSame(1, $course->getCategories()->count());
+        $this->assertSame($language->getId(), $course->getCourseLanguageEntity()?->getId());
+        $this->assertSame($language->getIsocode(), $course->getCourseLanguage());
         $this->assertNotNull($course->getLastVisit());
         $this->assertNotNull($course->getCreationDate());
     }
@@ -98,6 +105,11 @@ class CourseRepositoryTest extends AbstractApiTest
     {
         $course = $this->createCourse('Test course');
         $this->assertSame('TESTCOURSE', $course->getCode());
+        $this->assertNotNull($course->getCourseLanguageEntity());
+        $this->assertNotSame('', $course->getCourseLanguage());
+
+        $courseData = self::getContainer()->get(CourseRepository::class)->findCourseAsArray($course->getId());
+        $this->assertSame($course->getCourseLanguage(), $courseData['courseLanguage']);
 
         $course = $this->createCourse('Test course');
         $this->assertSame('TESTCOURSE1', $course->getCode());
@@ -117,8 +129,9 @@ class CourseRepositoryTest extends AbstractApiTest
 
         $this->assertSame($courseCountBefore + 1, $courseRepo->count([]));
 
-        // One CTool per entry of ToolChain::addToolsInCourse()'s hardcoded list.
-        $this->assertCount(28, $course->getTools());
+        // One CTool per entry of ToolChain::addToolsInCourse()'s hardcoded list (28), plus the
+        // 'user' handler, which the 'member' alias maps onto a second CTool.
+        $this->assertCount(29, $course->getTools());
 
         // Check resource links for each Tool
         foreach ($course->getTools() as $tool) {
@@ -166,6 +179,31 @@ class CourseRepositoryTest extends AbstractApiTest
 
         $courses = $courseRepo->getCoursesByUser($student, $this->getAccessUrl());
         $this->assertCount(1, $courses);
+    }
+
+    /**
+     * The course template picker, the question pool and the "My space" reports use this list as "the
+     * courses this user teaches". A teacher must not get the other courses of the portal from it.
+     */
+    public function testGetCoursesInfoByUserOnlyListsTheCoursesOfTheUser(): void
+    {
+        /** @var CourseRepository $courseRepo */
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+        $suffix = bin2hex(random_bytes(4));
+
+        $teacher = $this->createUser('info_teacher_'.$suffix, '', '', 'ROLE_TEACHER');
+        $ownCourse = $this->createCourse('Own course '.$suffix);
+        $ownCourse->addSubscriptionForUser($teacher, 0, '', CourseRelUser::TEACHER);
+        $courseRepo->update($ownCourse);
+        $otherCourse = $this->createCourse('Other course '.$suffix);
+
+        $ids = array_column(
+            $courseRepo->getCoursesInfoByUser($teacher, $this->getAccessUrl(), CourseRelUser::TEACHER, $suffix),
+            'id'
+        );
+
+        $this->assertSame([$ownCourse->getId()], $ids);
+        $this->assertNotContains($otherCourse->getId(), $ids);
     }
 
     public function testGetSubscribedUsers(): void
@@ -272,6 +310,47 @@ class CourseRepositoryTest extends AbstractApiTest
             ->request('GET', \sprintf('/course/%s/home', $course->getId()))
         ;
         $this->assertResponseIsSuccessful();
+    }
+
+    public function testSubscriptionChecksDoNotLoadWholeRoster(): void
+    {
+        /** @var CourseRepository $courseRepo */
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+
+        $course = $this->createCourse('Roster course');
+        $teacher = $this->createUser('roster_teacher', 'roster_teacher');
+        $student = $this->createUser('roster_student', 'roster_student');
+        $other = $this->createUser('roster_other', 'roster_other');
+
+        $course->addSubscriptionForUser($teacher, 0, null, CourseRelUser::TEACHER);
+        $course->addSubscriptionForUser($student, 0, null, CourseRelUser::STUDENT);
+        $courseRepo->update($course);
+
+        $em = $this->getEntityManager();
+        $courseId = $course->getId();
+        $teacherId = $teacher->getId();
+        $studentId = $student->getId();
+        $otherId = $other->getId();
+        $em->clear();
+
+        // Fresh entities: the subscriptions collection of the course is not loaded.
+        $course = $em->find(Course::class, $courseId);
+        $teacher = $em->find($teacher::class, $teacherId);
+        $student = $em->find($student::class, $studentId);
+        $other = $em->find($other::class, $otherId);
+
+        $this->assertTrue($course->hasUserAsTeacher($teacher));
+        $this->assertFalse($course->hasUserAsTeacher($student));
+        $this->assertFalse($course->hasUserAsTeacher($other));
+        $this->assertTrue($course->hasUserAsStudent($student));
+        $this->assertFalse($course->hasUserAsStudent($teacher));
+        $this->assertNotNull($course->getSubscriptionByUser($student));
+        $this->assertNull($course->getSubscriptionByUser($other));
+        $this->assertCount(1, $course->getTeachersSubscriptions());
+        $this->assertSame($teacherId, $course->getTeachersSubscriptions()->first()->getUser()->getId());
+
+        // None of the checks above had to hydrate the whole roster.
+        $this->assertFalse($course->getUsers()->isInitialized());
     }
 
     public function testCourseRegisteredVisibility(): void

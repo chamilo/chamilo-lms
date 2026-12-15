@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Legal;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -65,7 +66,7 @@ class LegalController
             // Generic concurrency control: lock the language row.
             // This prevents two concurrent saves for the same language.
             $conn->executeStatement(
-                'SELECT id FROM language WHERE id = :id FOR UPDATE',
+                'SELECT id FROM language WHERE id = :id'.RowLock::forUpdate($conn),
                 ['id' => $languageId]
             );
 

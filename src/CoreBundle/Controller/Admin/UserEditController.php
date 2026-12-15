@@ -17,6 +17,8 @@ use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use CourseManager;
 use Database;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,12 +33,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use UserManager;
 
+use const ENT_HTML5;
+use const ENT_QUOTES;
 use const FILTER_VALIDATE_EMAIL;
 use const UPLOAD_ERR_OK;
 
@@ -126,6 +131,7 @@ final class UserEditController extends AbstractController
             'westernNameOrder' => api_is_western_name_order(),
             'loginIsEmail' => $loginIsEmail,
             'emailRequired' => 'true' === api_get_setting('registration', 'email'),
+            'firstnameRequired' => 'false' !== api_get_setting('registration.firstname_required'),
             'hideNeverExpireOption' => $hideNeverExpireOption,
             'adminsCanSetUsersPass' => $adminsCanSetUsersPass,
             'hideFields' => $hideFields,
@@ -138,6 +144,7 @@ final class UserEditController extends AbstractController
             'emailTemplateTypes' => $this->buildEmailTemplateTypes(),
             'loginAsToken' => $this->csrfTokenManager->getToken('login_as')->getValue(),
             'canLoginAs' => $this->canLoginAs($currentUser, $user),
+            'twoFactorResetUrl' => $this->canResetTwoFactor($currentUser, $user) ? $this->generateUrl('admin_user_two_factor_reset', ['id' => $userId]) : null,
             'user' => [
                 'id' => $user->getId(),
                 'firstname' => $user->getFirstname(),
@@ -185,9 +192,9 @@ final class UserEditController extends AbstractController
         $adminsCanSetUsersPass = 'true' === api_get_setting('security.admins_can_set_users_pass');
         $loginIsEmail = 'true' === api_get_setting('login_is_email');
 
-        $firstname = trim((string) $payload->get('firstname', ''));
-        $lastname = trim((string) $payload->get('lastname', ''));
-        if ('' === $firstname || '' === $lastname) {
+        $firstname = self::sanitizePlainText((string) $payload->get('firstname', ''));
+        $lastname = self::sanitizePlainText((string) $payload->get('lastname', ''));
+        if ('' === $lastname || ('' === $firstname && 'false' !== api_get_setting('registration.firstname_required'))) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
 
@@ -219,14 +226,14 @@ final class UserEditController extends AbstractController
 
         $roles = array_values(array_unique(array_map(
             'api_normalize_role_code',
-            array_filter((array) $payload->all('roles'), 'strlen')
+            array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
         if ([] === $roles || !UserManager::areRolesAllowedInUserForm($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
         $newStatus = api_status_from_roles($roles);
 
-        if (DRH === $newStatus && CourseManager::is_user_subscribed_in_course($userId)) {
+        if (HRM === $newStatus && CourseManager::is_user_subscribed_in_course($userId)) {
             return $this->json([
                 'error' => $this->translator->trans('The status of this user cannot be changed to human resources manager.'),
             ], Response::HTTP_CONFLICT);
@@ -284,8 +291,8 @@ final class UserEditController extends AbstractController
             }
         }
 
-        $officialCode = trim((string) $payload->get('officialCode', ''));
-        $phone = trim((string) $payload->get('phone', ''));
+        $officialCode = self::sanitizePlainText((string) $payload->get('officialCode', ''));
+        $phone = self::sanitizePlainText((string) $payload->get('phone', ''));
         $locale = (string) $payload->get('locale', $user->getLocale());
         $active = $hideFields
             ? $user->getActive()
@@ -428,8 +435,9 @@ final class UserEditController extends AbstractController
             '',
             (bool) $sendMail,
             $resetPassword,
-            null,
-            $emailTemplate
+            $user->getAddress(),
+            $emailTemplate,
+            applyTemporaryPasswordPolicy: true
         );
 
         UserManager::subscribeUserToBossList(
@@ -502,7 +510,7 @@ final class UserEditController extends AbstractController
 
     /**
      * Combines the legacy escalation check (api_global_admin_can_edit_admin -- role-hierarchy
-     * based: a session admin may not edit a global admin, a subtree-scoped global admin may not
+     * based: a session admin may not edit an administrator, a subtree-scoped global admin may not
      * edit an unrestricted one) with AccessUrlScopeHelper::canEditUser() (multi-URL tenant
      * scoping: the two users must share at least one access URL). Both are required, per an
      * explicit decision to combine both models rather than pick one -- they close different
@@ -527,6 +535,43 @@ final class UserEditController extends AbstractController
         }
 
         return null;
+    }
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/admin/user-two-factor/{id}', name: 'admin_user_two_factor_reset', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function resetTwoFactor(int $id, Request $request, TwoFactorCredentials $credentials, TwoFactorPolicy $policy): Response
+    {
+        $user = $this->userRepository->find($id);
+        if (!$user instanceof User) {
+            throw $this->createNotFoundException();
+        }
+        $actor = $this->getCurrentUser();
+        if (!$this->canResetTwoFactor($actor, $user) || null !== $this->denyIfCannotEditTargetUser($user)) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($request->isMethod('POST')) {
+            if (!$this->csrfTokenManager->isTokenValid(new CsrfToken('admin_two_factor_'.$id, (string) $request->request->get('_token', '')))) {
+                throw $this->createAccessDeniedException();
+            }
+            $force = $request->request->getBoolean('force');
+            if ($force && !$policy->enabled()) {
+                throw $this->createAccessDeniedException();
+            }
+            $credentials->reset($user, $force, (int) $actor->getId());
+            $this->addFlash('success', $this->translator->trans('Two-factor authentication has been reset.'));
+
+            return $this->redirectToRoute('admin_user_two_factor_reset', ['id' => $id]);
+        }
+        $response = $this->render('@ChamiloCore/Account/two_factor_reset.html.twig', ['target' => $user, 'can_force' => $policy->enabled()]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
+    }
+
+    private function canResetTwoFactor(User $actor, User $target): bool
+    {
+        return $this->isGranted('ROLE_ADMIN') && !$this->isGranted('IS_IMPERSONATOR') && $actor->getId() !== $target->getId()
+            && (!$target->isAdmin() && !$target->isSuperAdmin() || $actor->isSuperAdmin());
     }
 
     private function getCurrentUser(): User
@@ -588,10 +633,7 @@ final class UserEditController extends AbstractController
             if (UserAuthSource::PLATFORM === $key) {
                 continue;
             }
-            if (UserAuthSource::CAS === $key && 'true' !== api_get_setting('cas_activate')) {
-                continue;
-            }
-            $map[$key] = $key;
+            $map[$key] = UserAuthSource::CAS === $key ? 'CAS' : $key;
         }
 
         return $map;
@@ -811,6 +853,16 @@ final class UserEditController extends AbstractController
      * Mirrors FormValidator's mobile_phone_number_filter(): strips '+', '(', ')'
      * and left-trims leading zeros, before the exactly-11-digits rule is checked.
      */
+    private static function sanitizePlainText(string $value): string
+    {
+        $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $value = preg_replace('#<\s*(script|style)\b[^>]*>.*?<\s*/\s*\1\s*>#is', '', $value) ?? $value;
+        $value = strip_tags($value);
+        $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $value) ?? $value;
+
+        return trim($value);
+    }
+
     private static function filterMobilePhoneNumber(string $value): string
     {
         return ltrim(str_replace(['+', '(', ')'], '', $value), '0');

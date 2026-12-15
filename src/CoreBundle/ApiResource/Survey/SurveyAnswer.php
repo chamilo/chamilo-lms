@@ -120,10 +120,16 @@ final class SurveyAnswer
     public array $pages = [];
 
     /**
-     * @var array<string, mixed>
+     * @var array<int|string, mixed>
      */
     #[Groups(['survey_answer:read'])]
     public array $answers = [];
+
+    /**
+     * @var array<int, array<string, mixed>>
+     */
+    #[Groups(['survey_answer:read'])]
+    public array $personalityProfile = [];
 
     /**
      * @var array<int, array<string, mixed>>

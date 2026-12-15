@@ -6,9 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authenticator;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Exception;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
@@ -27,6 +30,7 @@ class LoginTokenAuthenticator extends AbstractAuthenticator
         protected readonly UserRepository $userRepository,
         protected readonly RouterInterface $router,
         protected readonly JWTTokenManagerInterface $jwtManager,
+        protected readonly LoginRedirectResolver $loginRedirectResolver,
     ) {}
 
     public function supports(Request $request): ?bool
@@ -59,7 +63,14 @@ class LoginTokenAuthenticator extends AbstractAuthenticator
         $passport = new SelfValidatingPassport(
             new UserBadge(
                 $username,
-                fn (string $username) => $this->userRepository->findOneBy(['username' => $username])
+                function (string $username): ?User {
+                    $user = $this->userRepository->findOneBy(['username' => $username]);
+                    if ($user instanceof User && $user->mustChangePassword()) {
+                        throw new AuthenticationException('Password change required.');
+                    }
+
+                    return $user;
+                }
             )
         );
         $passport->setAttribute('source', self::SOURCE);
@@ -69,7 +80,16 @@ class LoginTokenAuthenticator extends AbstractAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        return null;
+        // Returning a response stops the authenticator chain: otherwise the firewall's JWT
+        // authenticator would also handle this bearer token and re-check the user's auth
+        // source without the login-token exemption (see UserAuthSourceListener).
+        $user = $token->getUser();
+
+        // The login-only URL sends the user to this portal: tell it where to land, from this portal's own
+        // settings (registration.redirect_after_login, workflows.go_to_course_after_login), as a direct login does.
+        return new JsonResponse([
+            'afterLogin' => $user instanceof User ? $this->loginRedirectResolver->resolve($user) : null,
+        ]);
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response

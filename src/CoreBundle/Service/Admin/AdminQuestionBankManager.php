@@ -17,11 +17,13 @@ use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
+use const COURSEMANAGER;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 
@@ -392,9 +394,9 @@ final readonly class AdminQuestionBankManager
 
             $items[] = [
                 'id' => $questionId,
-                'titleHtml' => $this->sanitizeRichText($question->getQuestion()),
+                'titleHtml' => Security::remove_XSS($question->getQuestion(), COURSEMANAGER),
                 'titleText' => trim(strip_tags($question->getQuestion())),
-                'descriptionHtml' => $this->sanitizeRichText((string) $question->getDescription()),
+                'descriptionHtml' => Security::remove_XSS((string) $question->getDescription(), COURSEMANAGER),
                 'descriptionText' => trim(strip_tags((string) $question->getDescription())),
                 'type' => $type,
                 'typeLabel' => $this->getQuestionTypeLabel($type),
@@ -643,7 +645,7 @@ final readonly class AdminQuestionBankManager
             }
 
             $items[] = [
-                'html' => $this->sanitizeRichText($answerText),
+                'html' => Security::remove_XSS($answerText, COURSEMANAGER),
                 'text' => trim(strip_tags($answerText)),
                 'correct' => 0 !== (int) $answer->getCorrect(),
                 'score' => (float) $answer->getPonderation(),
@@ -811,37 +813,5 @@ final readonly class AdminQuestionBankManager
             ['type' => 30, 'label' => 'Answer in Office document', 'icon' => 'file_upload_question.png'],
             ['type' => 31, 'label' => 'Page break', 'icon' => 'page_end.png'],
         ];
-    }
-
-    private function sanitizeRichText(string $html): string
-    {
-        if ('' === trim($html)) {
-            return '';
-        }
-
-        $html = (string) preg_replace('#<(script|style|iframe|object|embed|form|input|button|meta|link|base)[^>]*>.*?</\1>#is', '', $html);
-        $html = strip_tags(
-            $html,
-            '<div><p><br><strong><b><em><i><u><s><ul><ol><li><span><mark><img><a><table><thead><tbody><tfoot><tr><th><td><blockquote><h1><h2><h3><h4><h5><h6><sub><sup><code><pre>'
-        );
-        $html = (string) preg_replace('/\s(?:on[a-z]+|style|srcdoc)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-        $html = (string) preg_replace_callback(
-            '/\s(href|src)\s*=\s*(["\'])(.*?)\2/i',
-            static function (array $matches): string {
-                $attribute = strtolower((string) $matches[1]);
-                $value = trim((string) $matches[3]);
-                $lowerValue = strtolower($value);
-                $allowedDataImage = 'src' === $attribute && 1 === preg_match('#^data:image/(?:png|gif|jpe?g|webp);base64,#i', $value);
-
-                if (!$allowedDataImage && preg_match('#^(?:javascript|vbscript|data):#i', $lowerValue)) {
-                    return '';
-                }
-
-                return ' '.$attribute.'="'.htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"';
-            },
-            $html
-        );
-
-        return trim($html);
     }
 }

@@ -28,6 +28,8 @@ use const JSON_THROW_ON_ERROR;
 )]
 final class RepairGradebookStructureCommand extends Command
 {
+    use DryRunByDefaultTrait;
+
     private const string SOURCE = 'legacy_course_completion_rule';
     private const string SOURCE_DATA_SHA256 = '20d36aeea40353265e15cdc4a07128108c98db18bc64b8e5bc8d52a080bc9436';
     private const int LINK_EXERCISE = 1;
@@ -43,10 +45,10 @@ final class RepairGradebookStructureCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Validate every change and roll the transaction back.')
             ->addOption('course-id', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Limit processing to one or more Chamilo 2 course IDs.')
             ->addOption('category-id', null, InputOption::VALUE_REQUIRED, 'Use this gradebook category. Valid only with one --course-id.')
         ;
+        $this->addApplyOptions();
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -54,7 +56,18 @@ final class RepairGradebookStructureCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('Repair gradebook structure');
 
-        $dryRun = (bool) $input->getOption('dry-run');
+        try {
+            $apply = $this->isApply($input);
+            if ($apply) {
+                $this->requireExpectedCountOption($input);
+            }
+        } catch (Throwable $e) {
+            $io->error($e->getMessage());
+
+            return Command::FAILURE;
+        }
+
+        $dryRun = !$apply;
         $courseIds = array_values(array_unique(array_filter(array_map(
             static fn (mixed $value): int => (int) $value,
             (array) $input->getOption('course-id')
@@ -160,6 +173,14 @@ final class RepairGradebookStructureCommand extends Command
                 }
             }
 
+            $plannedChanges = $summary['repaired_exercise_links'] + $summary['created_exercise_links'] + $summary['created_work_links']
+                + $summary['created_forum_links'] + $summary['updated_weights'];
+
+            if ($apply && 0 === $summary['conflicts']) {
+                // Checked before the commit: a mismatch rolls the whole transaction back (see the catch below).
+                $this->assertExpectedCount($input, $plannedChanges);
+            }
+
             if ($dryRun || $summary['conflicts'] > 0) {
                 $this->connection->rollBack();
             } else {
@@ -167,7 +188,8 @@ final class RepairGradebookStructureCommand extends Command
             }
 
             $io->definitionList(
-                ['Mode' => $dryRun ? 'dry-run' : 'write'],
+                ['Mode' => $dryRun ? 'dry-run (read-only, default)' : 'write (--apply)'],
+                ['Planned changes (use as --expected-count)' => $plannedChanges],
                 ['Selected courses' => $summary['selected_courses']],
                 ['Processed courses' => $summary['processed_courses']],
                 ['Skipped incomplete' => $summary['skipped_incomplete']],
@@ -190,7 +212,7 @@ final class RepairGradebookStructureCommand extends Command
 
             $io->success(
                 $dryRun
-                ? 'Gradebook structure dry-run completed without changing data.'
+                ? \sprintf('Gradebook structure dry-run completed without changing data. To write, re-run with --apply --expected-count=%d.', $plannedChanges)
                 : 'Gradebook structure was repaired successfully.'
             );
 
@@ -221,17 +243,10 @@ INNER JOIN extra_field_values efv ON efv.field_id = ef.id
 INNER JOIN course c ON c.id = efv.item_id
 WHERE ef.item_type = :itemType
   AND ef.variable = :variable
-  AND JSON_VALID(efv.field_value) = 1
-  AND (
-      JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.source')) = :source
-      OR JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.legacy_source_sha256')) = :sourceDataSha256
-  )
 SQL;
         $params = [
             'itemType' => ExtraField::COURSE_FIELD_TYPE,
             'variable' => CourseCompletionRuleEvaluator::COURSE_RULE_FIELD_VARIABLE,
-            'source' => self::SOURCE,
-            'sourceDataSha256' => self::SOURCE_DATA_SHA256,
         ];
         $types = [];
 
@@ -243,7 +258,18 @@ SQL;
 
         $sql .= ' ORDER BY c.id';
 
-        return $this->connection->executeQuery($sql, $params, $types)->fetchAllAssociative();
+        // The JSON documents are inspected here: JSON functions are not portable SQL.
+        return array_values(array_filter(
+            $this->connection->executeQuery($sql, $params, $types)->fetchAllAssociative(),
+            static function (array $row): bool {
+                $rule = json_decode((string) $row['field_value'], true);
+
+                return \is_array($rule) && (
+                    (isset($rule['source']) && \is_scalar($rule['source']) && self::SOURCE === (string) $rule['source'])
+                    || (isset($rule['legacy_source_sha256']) && \is_scalar($rule['legacy_source_sha256']) && self::SOURCE_DATA_SHA256 === (string) $rule['legacy_source_sha256'])
+                );
+            }
+        ));
     }
 
     private function validateForcedCategory(int $categoryId, int $courseId): int
@@ -293,24 +319,30 @@ SQL;
                     continue;
                 }
 
-                $linkType = match ($type) {
-                    'exercise' => self::LINK_EXERCISE,
-                    'work' => self::LINK_STUDENT_PUBLICATION,
-                    'forum' => self::LINK_FORUM_THREAD,
-                    default => null,
+                [$linkType, $resourceTable] = match ($type) {
+                    'exercise' => [self::LINK_EXERCISE, 'c_quiz'],
+                    'work' => [self::LINK_STUDENT_PUBLICATION, 'c_student_publication'],
+                    'forum' => [self::LINK_FORUM_THREAD, 'c_forum_thread'],
+                    default => [null, null],
                 };
-                if (null === $linkType) {
+                if (null === $linkType || null === $resourceTable) {
                     continue;
                 }
 
-                $ids = array_values(array_unique(array_filter([$resourceId, $sourceId])));
-                if ([] === $ids) {
+                $resourceNodeIds = [];
+                foreach (array_values(array_unique(array_filter([$resourceId, $sourceId]))) as $legacyResourceId) {
+                    $resourceNodeId = $this->getResourceNodeId($resourceTable, (int) $legacyResourceId);
+                    if (null !== $resourceNodeId) {
+                        $resourceNodeIds[] = $resourceNodeId;
+                    }
+                }
+                if ([] === $resourceNodeIds) {
                     continue;
                 }
 
                 $scores[$categoryId] += (int) $this->connection->fetchOne(
                     'SELECT COUNT(*) FROM gradebook_link WHERE category_id = :categoryId AND type = :type AND ref_id IN (:ids)',
-                    ['categoryId' => $categoryId, 'type' => $linkType, 'ids' => $ids],
+                    ['categoryId' => $categoryId, 'type' => $linkType, 'ids' => $resourceNodeIds],
                     ['ids' => ArrayParameterType::INTEGER]
                 );
             }
@@ -382,17 +414,26 @@ SQL;
             return;
         }
 
-        $ids = array_values(array_unique(array_filter([$resourceId, $sourceId])));
+        $resourceNodeId = $this->getResourceNodeId('c_quiz', $resourceId);
+        if (null === $resourceNodeId) {
+            ++$summary['conflicts'];
+            $io->warning(\sprintf('Exercise %d has no resource node.', $resourceId));
+
+            return;
+        }
+
+        $sourceResourceNodeId = null !== $sourceId ? $this->getResourceNodeId('c_quiz', $sourceId) : null;
+        $ids = array_values(array_unique(array_filter([$resourceNodeId, $sourceResourceNodeId])));
         $links = $this->connection->executeQuery(
             'SELECT id, ref_id, weight FROM gradebook_link WHERE category_id = :categoryId AND type = :type AND ref_id IN (:ids) ORDER BY id',
             ['categoryId' => $categoryId, 'type' => self::LINK_EXERCISE, 'ids' => $ids],
             ['ids' => ArrayParameterType::INTEGER]
         )->fetchAllAssociative();
 
-        $targetLinks = array_values(array_filter($links, static fn (array $link): bool => (int) $link['ref_id'] === $resourceId));
-        $sourceLinks = null === $sourceId || $sourceId === $resourceId
+        $targetLinks = array_values(array_filter($links, static fn (array $link): bool => (int) $link['ref_id'] === $resourceNodeId));
+        $sourceLinks = null === $sourceResourceNodeId || $sourceResourceNodeId === $resourceNodeId
             ? []
-            : array_values(array_filter($links, static fn (array $link): bool => (int) $link['ref_id'] === $sourceId));
+            : array_values(array_filter($links, static fn (array $link): bool => (int) $link['ref_id'] === $sourceResourceNodeId));
 
         if (\count($targetLinks) > 1 || \count($sourceLinks) > 1 || ([] !== $targetLinks && [] !== $sourceLinks)) {
             ++$summary['conflicts'];
@@ -409,13 +450,13 @@ SQL;
         }
 
         if (1 === \count($sourceLinks)) {
-            $this->connection->update('gradebook_link', ['ref_id' => $resourceId, 'weight' => $weight], ['id' => (int) $sourceLinks[0]['id']]);
+            $this->connection->update('gradebook_link', ['ref_id' => $resourceNodeId, 'weight' => $weight], ['id' => (int) $sourceLinks[0]['id']]);
             ++$summary['repaired_exercise_links'];
 
             return;
         }
 
-        $this->createLink(self::LINK_EXERCISE, $resourceId, $categoryId, $courseId, $weight);
+        $this->createLink(self::LINK_EXERCISE, $resourceNodeId, $categoryId, $courseId, $weight);
         ++$summary['created_exercise_links'];
     }
 
@@ -437,9 +478,17 @@ SQL;
             return;
         }
 
+        $resourceNodeId = $this->getResourceNodeId($resourceTable, $resourceId);
+        if (null === $resourceNodeId) {
+            ++$summary['conflicts'];
+            $io->warning(\sprintf('%s %d has no resource node.', ucfirst($label), $resourceId));
+
+            return;
+        }
+
         $links = $this->connection->fetchAllAssociative(
             'SELECT id, weight FROM gradebook_link WHERE category_id = :categoryId AND type = :type AND ref_id = :refId ORDER BY id',
-            ['categoryId' => $categoryId, 'type' => $linkType, 'refId' => $resourceId]
+            ['categoryId' => $categoryId, 'type' => $linkType, 'refId' => $resourceNodeId]
         );
         if (\count($links) > 1) {
             ++$summary['conflicts'];
@@ -454,7 +503,7 @@ SQL;
             return;
         }
 
-        $this->createLink($linkType, $resourceId, $categoryId, $courseId, $weight);
+        $this->createLink($linkType, $resourceNodeId, $categoryId, $courseId, $weight);
         if ('work' === $label) {
             ++$summary['created_work_links'];
         } else {
@@ -498,11 +547,25 @@ SQL;
         return 1 === $count;
     }
 
-    private function createLink(int $type, int $refId, int $categoryId, int $courseId, float $weight): void
+    private function getResourceNodeId(string $table, int $resourceId): ?int
+    {
+        $resourceNodeId = $this->connection->fetchOne(
+            \sprintf('SELECT resource_node_id FROM %s WHERE iid = :resourceId', $table),
+            ['resourceId' => $resourceId]
+        );
+
+        if (false === $resourceNodeId || null === $resourceNodeId || (int) $resourceNodeId <= 0) {
+            return null;
+        }
+
+        return (int) $resourceNodeId;
+    }
+
+    private function createLink(int $type, int $resourceNodeId, int $categoryId, int $courseId, float $weight): void
     {
         $this->connection->insert('gradebook_link', [
             'type' => $type,
-            'ref_id' => $refId,
+            'ref_id' => $resourceNodeId,
             'category_id' => $categoryId,
             'created_at' => date('Y-m-d H:i:s'),
             'weight' => $weight,

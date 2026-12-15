@@ -10,11 +10,15 @@ use ApiPlatform\Doctrine\Orm\State\CollectionProvider;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\PartialPaginatorInterface;
 use ApiPlatform\State\ProviderInterface;
+use Chamilo\CoreBundle\ApiResource\CourseTool;
 use Chamilo\CoreBundle\DataTransformer\CourseToolDataTranformer;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
+use Chamilo\CoreBundle\Helpers\SessionCourseCopyHelper;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
+use Chamilo\CoreBundle\Service\CourseToolCustomizationService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\AbstractPlugin;
 use Chamilo\CoreBundle\Tool\AbstractTool;
@@ -33,7 +37,7 @@ use Throwable;
 use const JSON_ERROR_NONE;
 
 /**
- * @template-implements ProviderInterface<CTool>
+ * @template-implements ProviderInterface<CourseTool>
  */
 final class CToolStateProvider implements ProviderInterface
 {
@@ -49,11 +53,15 @@ final class CToolStateProvider implements ProviderInterface
         private readonly ToolChain $toolChain,
         protected RequestStack $requestStack,
         private readonly PluginHelper $pluginHelper,
+        private readonly CourseToolCustomizationService $customization,
+        private readonly CourseToolAccessPolicy $toolAccessPolicy,
+        private readonly SessionCourseCopyHelper $sessionCourseCopyHelper,
     ) {
         $this->transformer = new CourseToolDataTranformer(
             $this->requestStack,
             $this->entityManager,
-            $this->toolChain
+            $this->toolChain,
+            $this->customization,
         );
     }
 
@@ -75,13 +83,20 @@ final class CToolStateProvider implements ProviderInterface
             return [];
         }
 
-        $isAllowToEdit = $user && ($user->isAdmin() || $user->hasRole('ROLE_CURRENT_COURSE_TEACHER'));
+        $isPlatformAdmin = $user && $this->security->isGranted('ROLE_ADMIN');
+        $isAllowToEdit = $user && (
+            $isPlatformAdmin
+                || $user->hasRole('ROLE_CURRENT_COURSE_TEACHER')
+        );
         $isAllowToEditBack = $isAllowToEdit;
         $isAllowToSessionEdit = $user && (
-            $user->isAdmin()
+            $isPlatformAdmin
                 || $user->hasRole('ROLE_CURRENT_COURSE_TEACHER')
                 || $user->hasRole('ROLE_CURRENT_COURSE_SESSION_TEACHER')
         );
+
+        // A session coach reaches the maintenance tool only to copy the course to another session.
+        $canCopyToOtherSession = $user && $this->sessionCourseCopyHelper->canCopyFrom($course, $session);
 
         $allowVisibilityInSession = $this->settingsManager->getSetting('session.allow_edit_tool_visibility_in_session');
         $hiddenToolsFromTeachers = $this->getHiddenToolsFromTeachers();
@@ -130,6 +145,15 @@ final class CToolStateProvider implements ProviderInterface
             $resolvedName = $resolved['name'];
             $legacyPlugin = $resolved['plugin'] ?? null;
 
+            if ('teams' === $resolvedName && !$this->pluginHelper->isPluginEnabled('Teams')) {
+                continue;
+            }
+
+            if ('forum' === $resolvedName && !$isPlatformAdmin
+                && !$this->toolAccessPolicy->canAccessForum((int) $course->getId(), $user instanceof User ? $user : null)) {
+                continue;
+            }
+
             if ($this->shouldHideToolFromTeacher($cTool, $resolvedName, $hiddenToolsFromTeachers, $user)) {
                 continue;
             }
@@ -142,7 +166,9 @@ final class CToolStateProvider implements ProviderInterface
                 continue;
             }
 
-            if (!$isAllowToEdit && 'admin' === $toolModel->getCategory()) {
+            $isSessionCopyTool = $canCopyToOtherSession && 'course_maintenance' === $resolvedName;
+
+            if (!$isAllowToEdit && !$isSessionCopyTool && 'admin' === $toolModel->getCategory()) {
                 continue;
             }
 
@@ -173,7 +199,7 @@ final class CToolStateProvider implements ProviderInterface
                 continue;
             }
 
-            if (!$isAllowToEdit || 'studentview' === $studentView) {
+            if (!$isSessionCopyTool && (!$isAllowToEdit || 'studentview' === $studentView)) {
                 $firstLink = $resourceLinks->first();
                 if (!$firstLink) {
                     continue;
@@ -590,7 +616,7 @@ final class CToolStateProvider implements ProviderInterface
 
     private function isCurrentUserTeacherAffectedByHiddenTools(?User $user): bool
     {
-        if (null === $user || $user->isAdmin()) {
+        if (null === $user || $this->security->isGranted('ROLE_ADMIN')) {
             return false;
         }
 

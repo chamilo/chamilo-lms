@@ -25,7 +25,11 @@ $printHeaders = 'learnpath' === $origin;
 $id = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0; //exe id
 $action     = $_GET['action'] ?? ($_REQUEST['action'] ?? null);
 $exportType = $_GET['export_type'] ?? null;
-$exportTypeAllResults = ($action === 'export' && in_array($exportType, ['all_results', 'result_pdf'], true));
+// Skips the access checks below: only ExerciseLib::getAttemptPdfHtml() (already authorized, in-process) may ask for
+// it. The export_type request parameter alone must never grant it, or any attempt could be read without a login.
+$exportTypeAllResults = ($action === 'export'
+    && in_array($exportType, ['all_results', 'result_pdf'], true)
+    && ExerciseLib::isInternalAttemptExport());
 
 if (empty($id)) {
     api_not_allowed(true);
@@ -53,7 +57,12 @@ if (!$exportTypeAllResults) {
             api_not_allowed($printHeaders);
         }
     } else {
-        api_protect_course_script($printHeaders, false, true);
+        api_protect_course_script($printHeaders, false, TOOL_QUIZ);
+
+        // The access checks below apply to the current course, so the attempt must belong to it.
+        if ((int) ($track_exercise_info['c_id'] ?? 0) !== api_get_course_int_id()) {
+            api_not_allowed($printHeaders);
+        }
     }
 }
 
@@ -99,7 +108,7 @@ $is_allowedToEdit =
     api_is_allowed_to_edit(null, true) ||
     api_is_course_tutor() ||
     api_is_session_admin() ||
-    api_is_drh() ||
+    api_is_hrm() ||
     api_is_student_boss() ||
     $exportTypeAllResults;
 
@@ -347,25 +356,9 @@ if ($show_results || $show_only_total_score || $showTotalScoreAndUserChoicesInLa
 $i = $totalScore = $totalWeighting = 0;
 $arrques = [];
 $arrans = [];
-$user_restriction = $is_allowedToEdit ? '' : " AND user_id= $student_id ";
-$sql = "SELECT attempts.question_id, answer
-        FROM $TBL_TRACK_ATTEMPT as attempts
-        INNER JOIN $TBL_TRACK_EXERCISES AS stats_exercises
-        ON stats_exercises.exe_id = attempts.exe_id
-        INNER JOIN $TBL_EXERCISE_QUESTION AS quizz_rel_questions
-        ON
-            quizz_rel_questions.quiz_id = stats_exercises.exe_exo_id AND
-            quizz_rel_questions.question_id = attempts.question_id
-        INNER JOIN $TBL_QUESTIONS AS questions
-        ON
-            questions.iid = quizz_rel_questions.question_id
-        WHERE
-            attempts.exe_id = $id $user_restriction
-		GROUP BY quizz_rel_questions.question_order, attempts.question_id";
-$result = Database::query($sql);
 $question_list_from_database = [];
 $exerciseResult = [];
-while ($row = Database::fetch_array($result)) {
+foreach (ExerciseLib::getAttemptAnswersInQuizOrder((int) $id, $is_allowedToEdit ? null : (int) $student_id) as $row) {
     $question_list_from_database[] = $row['question_id'];
     $exerciseResult[$row['question_id']] = $row['answer'];
 }
@@ -621,7 +614,7 @@ foreach ($questionList as $questionId) {
 
     $comnt = null;
     if ($show_results) {
-        if ($is_allowedToEdit && false == $locked && !api_is_drh() && $isCoachAllowedToEdit) {
+        if ($is_allowedToEdit && false == $locked && !api_is_hrm() && $isCoachAllowedToEdit) {
             $isFeedbackAllowed = true;
         } elseif (!$isCoachAllowedToEdit && $allowCoachFeedbackExercises) {
             $isFeedbackAllowed = true;
@@ -1110,6 +1103,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 2,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
             'origin' => $origin,
             'details' => 'true',
@@ -1126,6 +1120,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 1,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
         ]);
 
@@ -1194,7 +1189,7 @@ if ('student_progress' == $origin) {
 } elseif ('myprogress' == $origin) {
         ?>
     <button type="button" class="save"
-            onclick="top.location.href='../auth/my_progress.php?cid=<?php echo api_get_course_int_id(); ?>'"
+            onclick="top.location.href='/reporting/my-progress?<?php echo http_build_query(['courseId' => api_get_course_int_id(), 'sessionId' => api_get_session_id()]); ?>'"
             value="<?php echo get_lang('Quit test'); ?>">
         <?php echo get_lang('Quit test'); ?>
     </button>

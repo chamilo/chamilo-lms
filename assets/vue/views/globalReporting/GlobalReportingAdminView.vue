@@ -9,16 +9,14 @@
     </Message>
 
     <GlobalReportingToolbar
+      :title="t('Admin view')"
+      icon="admin-settings"
       :show-print="true"
       :show-csv="hasCurrentReport && report.total > 0 && report.meta.canExportCsv"
       :csv-loading="exportFormat === 'csv'"
       @print="printReport"
       @export-csv="downloadExport('csv')"
     />
-
-    <header class="border-b border-gray-25 pb-3">
-      <h1 class="text-2xl font-semibold text-gray-90">{{ t("Admin view") }}</h1>
-    </header>
 
     <section class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm md:p-5">
       <h2 class="mb-4 text-lg font-semibold text-gray-90">{{ t("Available reports") }}</h2>
@@ -212,7 +210,7 @@
             v-if="report.meta.supportsReset !== false"
             :label="t('Reset')"
             icon="refresh"
-            type="plain"
+            type="tertiary-alternative"
             @click="resetFilters"
           />
           <BaseButton
@@ -599,83 +597,13 @@
         {{ t("No results found") }}
       </div>
 
-      <article
-        v-for="boss in report.items"
-        :key="boss.id"
-        class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm md:p-5"
-      >
-        <header class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-25 pb-3">
-          <div>
-            <h3 class="text-lg font-semibold text-gray-90">{{ boss.fullName }}</h3>
-            <p class="mt-1 text-sm text-gray-50">
-              {{ boss.username }}
-              <span v-if="boss.locale"> · {{ formatLanguage(boss.locale) }}</span>
-            </p>
-          </div>
-
-          <BaseButton
-            :label="t('Add learner')"
-            icon="account-multiple-plus"
-            type="success"
-            :to-url="boss.addLearnerUrl"
-          />
-        </header>
-
-        <div class="mt-4">
-          <h4 class="mb-3 text-sm font-semibold text-gray-90">{{ t("Learners") }}</h4>
-
-          <div
-            v-if="!Array.isArray(boss.learners) || boss.learners.length === 0"
-            class="rounded-lg bg-gray-10 p-4 text-sm text-gray-50"
-          >
-            {{ t("No results found") }}
-          </div>
-
-          <div
-            v-else
-            class="overflow-x-auto"
-          >
-            <table class="w-full border-collapse text-sm">
-              <thead>
-                <tr class="border-b border-gray-25 bg-gray-10 text-start text-gray-70">
-                  <th class="px-3 py-2 font-semibold">{{ t("Learner") }}</th>
-                  <th class="px-3 py-2 font-semibold">{{ t("Username") }}</th>
-                  <th class="px-3 py-2 font-semibold">{{ t("Active") }}</th>
-                  <th class="px-3 py-2 text-end font-semibold">{{ t("Details") }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="learner in boss.learners"
-                  :key="learner.id"
-                  class="border-b border-gray-15 last:border-b-0"
-                >
-                  <td class="px-3 py-2 text-gray-90">{{ learner.fullName }}</td>
-                  <td class="px-3 py-2 text-gray-70">{{ learner.username }}</td>
-                  <td class="px-3 py-2">
-                    <span
-                      class="inline-flex rounded-full px-2 py-1 text-xs font-semibold"
-                      :class="learner.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
-                    >
-                      {{ t(learner.active ? "Active" : "Inactive") }}
-                    </span>
-                  </td>
-                  <td class="px-3 py-2 text-end">
-                    <BaseButton
-                      :label="t('Details')"
-                      icon="next"
-                      only-icon
-                      size="small"
-                      type="primary-alternative"
-                      :route="studentBossLearnerRoute(learner)"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </article>
+      <GlobalReportingStudentBossColumns
+        v-else
+        :bosses="report.items"
+        :can-add-learners="Boolean(report.meta.canAddLearners)"
+        :learner-route="studentBossLearnerRoute"
+        @learner-added="loadReport"
+      />
 
       <div
         v-if="report.total > filters.itemsPerPage"
@@ -716,41 +644,12 @@
         {{ t("No session matched") }}
       </div>
 
-      <article
-        v-for="tutor in report.items"
-        :key="tutor.id"
-        class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
-      >
-        <header class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-25 pb-3">
-          <div>
-            <h3 class="font-semibold text-gray-90">{{ tutor.tutor }}</h3>
-            <p class="text-sm text-gray-50">@{{ tutor.username }}</p>
-          </div>
-          <span class="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700">
-            {{ tutor.sessions.length }} {{ t("Sessions") }}
-          </span>
-        </header>
-
-        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <a
-            v-for="session in tutor.sessions"
-            :key="session.id"
-            :href="session.url"
-            class="rounded-xl border border-gray-25 bg-gray-10 p-3 transition hover:border-primary hover:bg-white"
-          >
-            <div class="font-medium text-gray-90">{{ session.title }}</div>
-            <div class="mt-2 flex items-center justify-between gap-3 text-sm">
-              <span :class="dateStatusClass(session.startDate)">
-                {{ formatDateTime(session.startDate, true) }}
-              </span>
-              <span class="text-gray-40">→</span>
-              <span :class="dateStatusClass(session.endDate)">
-                {{ formatDateTime(session.endDate, true) }}
-              </span>
-            </div>
-          </a>
-        </div>
-      </article>
+      <GlobalReportingTutorPlanningTable
+        v-else
+        :end-date="filters.endDate"
+        :start-date="filters.startDate"
+        :tutors="report.items"
+      />
     </section>
 
     <section
@@ -810,13 +709,13 @@
                 type="primary-alternative"
                 :route="learnerDetailRoute(data)"
               />
-              <a
+              <BaseAppLink
                 v-else-if="column.type === 'link' && data[column.urlKey]"
-                :href="data[column.urlKey]"
-                class="text-primary hover:underline"
+                :url="data[column.urlKey]"
+                class="table-link"
               >
                 {{ formatValue(data[column.key], column.type) }}
-              </a>
+              </BaseAppLink>
               <span
                 v-else-if="column.type === 'date-status'"
                 :class="dateStatusClass(data[column.key])"
@@ -853,8 +752,11 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import { useLocale } from "../../composables/locale"
 import globalReportingService from "../../services/globalReportingService"
+import GlobalReportingStudentBossColumns from "./GlobalReportingStudentBossColumns.vue"
 import GlobalReportingToolbar from "./GlobalReportingToolbar.vue"
+import GlobalReportingTutorPlanningTable from "./GlobalReportingTutorPlanningTable.vue"
 import AdminMetric from "./GlobalReportingAdminMetric.vue"
 
 const props = defineProps({
@@ -867,6 +769,8 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 const { locale, t } = useI18n()
+const { getLanguageName, fetchLanguageNameFromApi } = useLocale()
+const langMap = reactive({})
 const loading = ref(false)
 const exportFormat = ref("")
 const errorMessage = ref("")
@@ -903,6 +807,7 @@ const routeNameBySection = {
   "admin-users": "GlobalReportingAdminUsers",
   "admin-sessions": "GlobalReportingAdminSessions",
   "admin-courses": "GlobalReportingAdminCourses",
+  "expired-certificates": "GlobalReportingExpiredCertificates",
   "learning-results": "GlobalReportingLearningResults",
   "session-results": "GlobalReportingSessionResults",
   "access-overview": "GlobalReportingAccessOverview",
@@ -1162,7 +1067,18 @@ function studentBossLearnerRoute(learner) {
 }
 
 function formatLanguage(value) {
-  return String(value || "-").replaceAll("_", "-")
+  if (!value) {
+    return "-"
+  }
+  if (!langMap[value]) {
+    langMap[value] = getLanguageName(value)
+    fetchLanguageNameFromApi(value)
+      .then((name) => {
+        if (name) langMap[value] = name
+      })
+      .catch(() => {})
+  }
+  return langMap[value]
 }
 
 function printReport() {
@@ -1273,10 +1189,24 @@ function formatDateTime(value, dateOnly = false) {
     return String(value)
   }
 
-  return new Intl.DateTimeFormat(String(locale.value || "en-US").replace("_", "-"), {
-    dateStyle: "medium",
-    ...(dateOnly ? {} : { timeStyle: "short" }),
-  }).format(date)
+  // Only the first segment is a real BCP-47 primary language subtag (e.g.
+  // "fr" out of "fr_61"). Some accounts carry a Chamilo sub-language isocode
+  // (e.g. "fr_61" instead of "fr_FR"), and passing that whole string to
+  // Intl.DateTimeFormat throws a RangeError that would otherwise crash this
+  // component's render with no visible error.
+  const intlLocale = String(locale.value || "en-US").split(/[_-]/)[0] || "en"
+
+  try {
+    return new Intl.DateTimeFormat(intlLocale, {
+      dateStyle: "medium",
+      ...(dateOnly ? {} : { timeStyle: "short" }),
+    }).format(date)
+  } catch {
+    return new Intl.DateTimeFormat("en", {
+      dateStyle: "medium",
+      ...(dateOnly ? {} : { timeStyle: "short" }),
+    }).format(date)
+  }
 }
 
 function dateStatusClass(value) {

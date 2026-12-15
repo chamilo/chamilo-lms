@@ -56,6 +56,13 @@ class AllowIframes extends HTMLPurifier_Filter
      */
     protected function postFilterCallback($matches)
     {
+        if (preg_match('/(?:^|\s)src="([^"]*)"/', $matches[1], $source)) {
+            $geoGebraIframe = self::buildGeoGebraIframe($source[1]);
+            if (null !== $geoGebraIframe) {
+                return $geoGebraIframe;
+            }
+        }
+
         // Domain Whitelist
         $hostName = [];
         preg_match('#https?://(.*)#i', api_get_path(WEB_PATH), $hostName);
@@ -78,5 +85,18 @@ class AllowIframes extends HTMLPurifier_Filter
         }
 
         return '';
+    }
+
+    /**
+     * Only accept the canonical public material iframe created by the editor.
+     * Rebuild the attributes rather than forwarding the purified image attributes.
+     */
+    public static function buildGeoGebraIframe(string $source): ?string
+    {
+        if (!preg_match('#\Ahttps://www\.geogebra\.org/material/iframe/id/[A-Za-z0-9]{1,64}/width/800/height/500/border/888888/sdz/true\z#', $source)) {
+            return null;
+        }
+
+        return '<iframe src="'.$source.'" title="GeoGebra" width="800" height="500" style="border:0;max-width:100%" sandbox="allow-scripts allow-same-origin" loading="lazy" referrerpolicy="no-referrer"></iframe>';
     }
 }

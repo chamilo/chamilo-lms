@@ -1,0 +1,165 @@
+<?php
+
+/* For licensing terms, see /license.txt */
+
+declare(strict_types=1);
+
+namespace Chamilo\Tests\CoreBundle\Service\Reporting;
+
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SqlitePlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
+use InvalidArgumentException;
+use LogicException;
+use PHPUnit\Framework\TestCase;
+
+class ReportSqlDialectTest extends TestCase
+{
+    public function testMySqlAndMariaDbExpressions(): void
+    {
+        foreach ([new MySQLPlatform(), new MariaDBPlatform()] as $platform) {
+            $d = new ReportSqlDialect($platform);
+            $this->assertSame("DATE_FORMAT(login_date, '%Y-%m')", $d->dateFormat('login_date', '%Y-%m'));
+            $this->assertSame("DATE_FORMAT(l.login_date, '%w')", $d->dateFormat('l.login_date', '%w'));
+            $this->assertSame('TIMESTAMPDIFF(SECOND, l.login_date, l.logout_date)', $d->secondsBetween('l.login_date', 'l.logout_date'));
+            $this->assertSame('LEAST(GREATEST(x, 0), 60)', $d->clamp('x', 0, 60));
+        }
+    }
+
+    public function testPostgreSqlExpressions(): void
+    {
+        $d = new ReportSqlDialect(new PostgreSQLPlatform());
+        $this->assertSame("TO_CHAR(login_date, 'YYYY-MM')", $d->dateFormat('login_date', '%Y-%m'));
+        $this->assertSame("TO_CHAR(login_date, 'YYYY-MM-DD')", $d->dateFormat('login_date', '%Y-%m-%d'));
+        $this->assertSame("TO_CHAR(login_date, 'HH24')", $d->dateFormat('login_date', '%H'));
+        $this->assertSame('CAST(EXTRACT(DOW FROM login_date) AS TEXT)', $d->dateFormat('login_date', '%w'));
+        $this->assertSame(
+            'CAST(TRUNC(EXTRACT(EPOCH FROM (logout_date - login_date))) AS BIGINT)',
+            $d->secondsBetween('login_date', 'logout_date')
+        );
+        $this->assertSame('LEAST(GREATEST(x, 0), 60)', $d->clamp('x', 0, 60));
+    }
+
+    public function testSqliteExpressions(): void
+    {
+        $d = new ReportSqlDialect(new SqlitePlatform());
+        $this->assertSame("strftime('%Y-%m', login_date)", $d->dateFormat('login_date', '%Y-%m'));
+        $this->assertSame(
+            "(CAST(strftime('%s', logout_date) AS INTEGER) - CAST(strftime('%s', login_date) AS INTEGER))",
+            $d->secondsBetween('login_date', 'logout_date')
+        );
+        $this->assertSame('MIN(MAX(x, 0), 60)', $d->clamp('x', 0, 60));
+    }
+
+    /**
+     * MySQL's GREATEST(a, b) is NULL when one argument is NULL; PostgreSQL's ignores NULLs, so it is guarded to give
+     * the same answer, and SQLite's scalar MAX(a, b) is already NULL for a NULL argument.
+     */
+    public function testGreatestKeepsTheMySqlNullSemanticsOnEveryPlatform(): void
+    {
+        $this->assertSame(
+            'GREATEST(COALESCE(a.x, a.y), b.z)',
+            (new ReportSqlDialect(new MySQLPlatform()))->greatest('COALESCE(a.x, a.y)', 'b.z')
+        );
+        $this->assertSame(
+            'CASE WHEN a.x IS NULL OR b.z IS NULL THEN NULL ELSE GREATEST(a.x, b.z) END',
+            (new ReportSqlDialect(new PostgreSQLPlatform()))->greatest('a.x', 'b.z')
+        );
+        $this->assertSame('MAX(a.x, b.z)', (new ReportSqlDialect(new SqlitePlatform()))->greatest('a.x', 'b.z'));
+    }
+
+    public function testGreatestRejectsAnUnexpectedExpression(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new ReportSqlDialect(new MySQLPlatform()))->greatest('a.x', '1); DROP TABLE x; --');
+    }
+
+    public function testNameJoinUnixTimeAndGroupConcatExpressions(): void
+    {
+        $mysql = new ReportSqlDialect(new MySQLPlatform());
+        $this->assertSame("CONCAT_WS(' ', user.firstname, user.lastname)", $mysql->concatWords('user.firstname', 'user.lastname'));
+        $this->assertSame('FROM_UNIXTIME(item_view.start_time)', $mysql->fromUnixTime('item_view.start_time'));
+        $this->assertSame("GROUP_CONCAT(DISTINCT course.title ORDER BY course.title SEPARATOR ', ')", $mysql->groupConcatDistinct('course.title'));
+
+        $pg = new ReportSqlDialect(new PostgreSQLPlatform());
+        $this->assertSame("CONCAT_WS(' ', a, b)", $pg->concatWords('a', 'b'));
+        $this->assertSame('CAST(TO_TIMESTAMP(t) AS TIMESTAMP)', $pg->fromUnixTime('t'));
+        $this->assertSame("STRING_AGG(DISTINCT CAST(x AS TEXT), ', ' ORDER BY CAST(x AS TEXT))", $pg->groupConcatDistinct('x'));
+
+        $sqlite = new ReportSqlDialect(new SqlitePlatform());
+        $this->assertSame("TRIM(COALESCE(a, '') || ' ' || COALESCE(b, ''))", $sqlite->concatWords('a', 'b'));
+        $this->assertSame("DATETIME(t, 'unixepoch')", $sqlite->fromUnixTime('t'));
+        $this->assertSame('GROUP_CONCAT(DISTINCT x)', $sqlite->groupConcatDistinct('x'));
+
+        $unknown = new ReportSqlDialect(new SQLServerPlatform());
+        foreach ([fn () => $unknown->concatWords('a', 'b'), fn () => $unknown->fromUnixTime('t'), fn () => $unknown->groupConcatDistinct('x')] as $call) {
+            try {
+                $call();
+                $this->fail('An unsupported platform must be rejected.');
+            } catch (LogicException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        $this->expectException(InvalidArgumentException::class);
+        $mysql->fromUnixTime('t); DROP TABLE user; --');
+    }
+
+    public function testUnknownPlatformIsRejected(): void
+    {
+        $d = new ReportSqlDialect(new SQLServerPlatform());
+        $this->expectException(LogicException::class);
+        $d->secondsBetween('a', 'b');
+    }
+
+    public function testUnknownPlatformIsRejectedForDateFormat(): void
+    {
+        $this->expectException(LogicException::class);
+        (new ReportSqlDialect(new SQLServerPlatform()))->dateFormat('a', '%Y');
+    }
+
+    public function testUnknownPlatformIsRejectedForClamp(): void
+    {
+        $this->expectException(LogicException::class);
+        (new ReportSqlDialect(new SQLServerPlatform()))->clamp('a', 0, 1);
+    }
+
+    public function testColumnsAreValidated(): void
+    {
+        $d = new ReportSqlDialect(new MySQLPlatform());
+        $this->assertSame(
+            'TIMESTAMPDIFF(SECOND, a, COALESCE(b, c))',
+            $d->secondsBetween('a', 'COALESCE(b, c)')
+        );
+        $this->expectException(InvalidArgumentException::class);
+        $d->secondsBetween('a', 'b); DROP TABLE user; --');
+    }
+
+    public function testFormatIsValidated(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new ReportSqlDialect(new MySQLPlatform()))->dateFormat('a', "%Y'); DROP");
+    }
+
+    public function testWeekdayTokenCannotBeMixedOnPostgreSql(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new ReportSqlDialect(new PostgreSQLPlatform()))->dateFormat('a', '%Y %w');
+    }
+
+    public function testSessionTimeLimitBuildsTheSameCapAsTheLegacyFragment(): void
+    {
+        $d = new ReportSqlDialect(new MySQLPlatform());
+        $this->assertSame(
+            SessionTimeLimit::sqlForSeconds('l.login_date', 'l.logout_date', 360),
+            SessionTimeLimit::sqlForSecondsWithDialect($d, 'l.login_date', 'l.logout_date', 360)
+        );
+        $this->assertSame(
+            SessionTimeLimit::sqlForSeconds('login_date', 'COALESCE(logout_date, login_date)', 0),
+            SessionTimeLimit::sqlForSecondsWithDialect($d, 'login_date', 'COALESCE(logout_date, login_date)', -5)
+        );
+    }
+}

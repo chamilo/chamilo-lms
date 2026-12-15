@@ -22,6 +22,8 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesEntrypoints;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -33,6 +35,7 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Entity\CToolbox;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
@@ -109,6 +112,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             || (CLp::SCORM_TYPE === $lp->getLpType()
                 && !str_starts_with(strtolower($lp->getPath()), 'teachcs-'));
         $result->titleAsHtml = $this->settingEnabled('editor.save_titles_as_html');
+        $result->toolboxEnabled = $this->aiFeatureAccessHelper->isToolboxEnabledForCourse((int) $course->getId());
 
         if ($catalogOnly) {
             $documents = $this->findContextDocuments($course, $session, $group);
@@ -637,7 +641,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
     private function normalizeResourceType(string $itemType): string
     {
         return match ($itemType) {
-            'document', 'video', 'quiz', 'link', 'student_publication', 'forum', 'thread', 'survey' => $itemType,
+            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $itemType,
             default => '',
         };
     }
@@ -712,6 +716,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
         $audioRows = [];
         $documentRows = [];
         $videoRows = [];
+        $hotPotatoesRows = [];
         $folderRows = [];
         foreach ($documents as $resource) {
             if (!$resource instanceof CDocument) {
@@ -719,6 +724,26 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             }
 
             $fileType = strtolower(trim($resource->getFiletype()));
+            if (HotPotatoesArchiveService::isHotPotatoesDocument($resource)) {
+                foreach (HotPotatoesEntrypoints::forDocument($resource) as $entrypoint) {
+                    $row = $this->resourceRow(
+                        $resource,
+                        'hotpotatoes',
+                        $course,
+                        $session,
+                        $group,
+                        $includeLaunchUrls,
+                    );
+                    $row['entrypoint'] = $entrypoint;
+                    $row['title'] .= ' — '.$entrypoint;
+                    if ($includeLaunchUrls && '' !== ($row['launchUrl'] ?? '')) {
+                        $row['launchUrl'] .= '&entrypoint='.rawurlencode($entrypoint);
+                    }
+                    $hotPotatoesRows[] = $row;
+                }
+
+                continue;
+            }
             $row = $this->resourceRow($resource, 'document', $course, $session, $group, $includeLaunchUrls);
             $resourceNode = $resource->getResourceNode();
             $row['fileType'] = $fileType;
@@ -800,7 +825,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
 
         $assignments = [];
         foreach ($this->findContextResources(CStudentPublication::class, $course, $session, $group) as $resource) {
-            if (!$resource instanceof CStudentPublication || null !== $resource->getPublicationParent()) {
+            if (!$resource instanceof CStudentPublication || 'folder' !== $resource->getFiletype()) {
                 continue;
             }
             $assignments[] = $this->resourceRow(
@@ -849,6 +874,27 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             $surveys[] = $row;
         }
 
+        $toolboxItems = [];
+        if ($this->aiFeatureAccessHelper->isToolboxEnabledForCourse((int) $course->getId())) {
+            foreach ($this->findContextResources(CToolbox::class, $course, $session, $group) as $resource) {
+                if (!$resource instanceof CToolbox) {
+                    continue;
+                }
+
+                $link = $this->getContextResourceLink($resource, $course, $session, $group);
+                $version = $resource->getCurrentVersionEntity();
+                $published = $link instanceof ResourceLink
+                    && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility();
+                $ready = null !== $version
+                    && $version->hasGeneratedSource()
+                    && $version->getLearningPath() instanceof CLp;
+                $row = $this->resourceRow($resource, 'toolbox', $course, $session, $group, false);
+                $row['visible'] = $published;
+                $row['canAdd'] = $ready;
+                $toolboxItems[] = $row;
+            }
+        }
+
         return [
             'documents' => [
                 'files' => $this->buildNestedResources([...$folderRows, ...$documentRows]),
@@ -858,11 +904,13 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             ],
             'audio' => ['items' => $audioRows],
             'tests' => ['items' => $tests],
+            'hotpotatoes' => ['items' => $hotPotatoesRows],
             'links' => ['items' => array_values($linkGroups)],
             'assignments' => ['items' => $assignments],
             'forums' => ['items' => $forumRows],
             'sections' => ['items' => []],
             'surveys' => ['items' => $surveys],
+            'toolbox' => ['items' => $toolboxItems],
             'certificate' => ['items' => []],
         ];
     }
@@ -997,7 +1045,8 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             $resource instanceof CStudentPublication,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
-            $resource instanceof CSurvey => (int) $resource->getIid(),
+            $resource instanceof CSurvey,
+            $resource instanceof CToolbox => (int) $resource->getIid(),
             default => 0,
         };
         $title = match (true) {
@@ -1007,7 +1056,8 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             $resource instanceof CStudentPublication,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
-            $resource instanceof CSurvey => $resource->getTitle(),
+            $resource instanceof CSurvey,
+            $resource instanceof CToolbox => $resource->getTitle(),
             default => '',
         };
 
@@ -1032,6 +1082,18 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
         ?Session $session,
         ?CGroup $group,
     ): string {
+        if ($resource instanceof CDocument && 'hotpotatoes' === $resourceType) {
+            $nodeId = (int) ($course->getResourceNode()?->getId() ?? 0);
+            if ($nodeId <= 0) {
+                return '';
+            }
+
+            return $this->appendQuery(
+                '/resources/exercise/'.$nodeId.'/hotpotatoes/'.$resource->getIid(),
+                ['cid' => (int) $course->getId(), 'sid' => $session?->getId() ?? 0, 'gid' => $group?->getIid() ?? 0],
+            );
+        }
+
         if ($resource instanceof CDocument && \in_array($resourceType, ['document', 'video'], true)) {
             return $this->buildDocumentResourceUrl($resource, $course, $session, $group, true);
         }

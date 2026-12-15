@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Service\Update\UpdatePostApplyChecker;
 use Chamilo\CoreBundle\Service\Update\UpdatePostApplyCommandRunner;
 use Chamilo\CoreBundle\Service\Update\UpdatePreflightChecker;
 use Chamilo\CoreBundle\Service\Update\UpdateStagingManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -31,10 +32,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class UpdateSelfUpdateCompatibilityTest extends TestCase
 {
     /**
-     * @dataProvider legacyConstructorSignatures
-     *
      * @param string[] $legacyParameterNames
      */
+    #[DataProvider('legacyConstructorSignatures')]
     public function testUpdaterConstructorsRemainCompatibleWithPreviouslyCompiledContainer(
         string $className,
         array $legacyParameterNames

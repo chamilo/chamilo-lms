@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Exercise;
 
+use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use CourseManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -22,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * CSV export for the migrated exercise global report.
  *
- * This intentionally mirrors public/main/exercise/exercise_global_report.php:
+ * This mirrors the former legacy exercise_global_report.php page:
  * it is course-scoped, platform-admin only, and uses the legacy exercise
  * scoring helper to keep the category totals aligned with existing reports.
  */
@@ -58,7 +59,7 @@ final readonly class ExerciseGlobalReportExportService
             }
 
             foreach ($rows as $row) {
-                fputcsv($handle, $row);
+                fputcsv($handle, CsvFormulaEscaper::escapeRow($row));
             }
 
             fclose($handle);
@@ -264,9 +265,7 @@ final readonly class ExerciseGlobalReportExportService
      */
     private function getExercises(int $courseId): array
     {
-        $activeFilter = $this->tableHasColumn('c_quiz', 'active') ? 'AND q.active <> -1' : '';
-
-        $sql = <<<SQL
+        $sql = <<<'SQL'
 SELECT DISTINCT q.iid, q.title
 FROM c_quiz q
 INNER JOIN resource_node rn
@@ -275,7 +274,6 @@ INNER JOIN resource_link rl
     ON rl.resource_node_id = rn.id
 WHERE rl.c_id = :courseId
     AND rl.deleted_at IS NULL
-    {$activeFilter}
 ORDER BY q.iid ASC
 SQL;
 
@@ -365,16 +363,6 @@ SQL;
                 require_once $file;
             }
         }
-    }
-
-    private function tableHasColumn(string $table, string $column): bool
-    {
-        $rows = $this->connection
-            ->executeQuery(\sprintf('SHOW COLUMNS FROM %s LIKE :column', $table), ['column' => $column])
-            ->fetchAllAssociative()
-        ;
-
-        return [] !== $rows;
     }
 
     private function trans(string $key): string

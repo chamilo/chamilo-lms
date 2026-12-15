@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
@@ -55,33 +56,26 @@ final class ForumProcessor implements ProcessorInterface
         private readonly SettingsManager $settingsManager,
         private readonly UploadFilenamePolicy $uploadFilenamePolicy,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CForum|JsonResponse
     {
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
+        $request = $this->getCurrentRequest($this->requestStack);
 
         $payload = $this->getJsonData($request);
         $operationName = (string) $operation->getName();
+        $this->assertGroupForumAccess($this->security, $this->cidReqHelper->getDoctrineGroupEntity());
         if ('toggle_forum_subscription' !== $operationName) {
             $this->assertTeacher($this->security);
         }
 
         if ('create_forum' === $operationName) {
-            $course = $this->getCourse($this->cidReqHelper);
-            $session = $this->cidReqHelper->getDoctrineSessionEntity();
-            $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
-            $parentResourceNodeId = $this->getRequiredInt($payload, 'parentResourceNodeId');
-            $this->assertParentResourceNodeIsWritableInForumContext(
+            [$course, $session, $group, $parentResourceNodeId] = $this->getForumCreationContext(
                 $this->entityManager,
+                $this->cidReqHelper,
                 $this->security,
-                $parentResourceNodeId,
-                $course,
-                $session,
-                $group,
+                $payload,
             );
 
             if ($this->getOptionalInt($payload, 'categoryId') <= 0) {
@@ -133,14 +127,9 @@ final class ForumProcessor implements ProcessorInterface
     {
         $this->assertEditableForumResource($forum->getResourceNode(), $this->security);
 
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
+        $request = $this->getCurrentRequest($this->requestStack);
 
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
 
         $this->applyPayloadToForum($forum, $payload, false, $course, $session, $group);
         $this->entityManager->persist($forum);
@@ -176,10 +165,7 @@ final class ForumProcessor implements ProcessorInterface
     {
         $this->assertEditableForumResource($forum->getResourceNode(), $this->security);
 
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
+        $request = $this->getCurrentRequest($this->requestStack);
 
         $course = $this->getCourse($this->cidReqHelper);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
@@ -203,14 +189,9 @@ final class ForumProcessor implements ProcessorInterface
     {
         $this->assertEditableForumResource($forum->getResourceNode(), $this->security);
 
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
+        $request = $this->getCurrentRequest($this->requestStack);
 
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
         $position = $this->moveForumResource($forum, $course, $session, $group, (string) ($payload['direction'] ?? ''));
         $this->entityManager->flush();
 
@@ -228,10 +209,7 @@ final class ForumProcessor implements ProcessorInterface
      */
     private function toggleForumSubscription(CForum $forum, array $payload): JsonResponse
     {
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
-            throw new BadRequestHttpException('Request is missing.');
-        }
+        $request = $this->getCurrentRequest($this->requestStack);
 
         $course = $this->getCourse($this->cidReqHelper);
         if ($this->areForumPostNotificationsHidden($this->entityManager, $course)) {
@@ -364,6 +342,10 @@ final class ForumProcessor implements ProcessorInterface
             throw new BadRequestHttpException('Start date must be before the end date.');
         }
 
+        // Keep the existing mode when older clients omit the new property.
+        $questionAnswer = $this->getBoolean($payload, 'questionAnswer', $forum->isQuestionAnswer());
+        $forum->setQuestionAnswer($questionAnswer);
+
         $forum
             ->setTitle($this->getRequiredText($payload, 'title', 255))
             ->setForumComment($this->getOptionalText($payload, 'comment'))
@@ -371,7 +353,7 @@ final class ForumProcessor implements ProcessorInterface
             ->setAllowEdit($this->getBooleanAsInt($payload, 'studentsCanEdit'))
             ->setApprovalDirectPost((string) $this->getBooleanAsInt($payload, 'requiresApproval'))
             ->setAllowAttachments($this->getBooleanAsInt($payload, 'allowAttachments', 1))
-            ->setAllowNewThreads($this->getBooleanAsInt($payload, 'allowNewThreads', 1))
+            ->setAllowNewThreads($questionAnswer ? 0 : $this->getBooleanAsInt($payload, 'allowNewThreads', 1))
             ->setDefaultView($this->getDefaultView($payload, $forum, $isCreate))
             ->setForumOfGroup((string) $this->getOptionalInt($payload, 'groupForum'))
             ->setForumGroupPublicPrivate($this->getGroupVisibility($payload, $forum))

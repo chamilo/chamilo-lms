@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Event\ExerciseQuestionAnsweredEvent;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptLogService;
 use Chamilo\CourseBundle\Entity\CDocument;
 use ChamiloSession as Session;
 use Doctrine\Persistence\ObjectRepository;
@@ -30,6 +31,14 @@ switch ($action) {
     case 'get_exercise_by_course':
         $course_id = (isset($_GET['course_id']) && !empty($_GET['course_id'])) ? (int) $_GET['course_id'] : 0;
         $session_id = (!empty($_GET['session_id'])) ? (int) $_GET['session_id'] : 0;
+        // The access check above was made for the current course: listing the tests (drafts included) of another
+        // course requires being its teacher (or a platform admin).
+        if ($course_id !== (int) api_get_course_int_id()
+            && !api_is_platform_admin()
+            && !CourseManager::isCourseTeacher($currentUserId, $course_id)
+        ) {
+            api_not_allowed(true);
+        }
         $data = [];
         $onlyActiveExercises = !(api_is_platform_admin(true) || api_is_course_admin());
         $results = ExerciseLib::get_all_exercises_for_course_id(
@@ -174,6 +183,9 @@ switch ($action) {
 
         // 1. Setting variables needed by jqgrid
         $exercise_id = (int) $_GET['exercise_id'];
+        if (!ExerciseLib::exerciseBelongsToCourse($exercise_id, (int) $course_id, (int) api_get_session_id())) {
+            break;
+        }
         $page = (int) $_REQUEST['page']; //page
         $limit = (int) $_REQUEST['rows']; //quantity of rows
         $sidx = (int) $_REQUEST['sidx']; //index to filter
@@ -188,21 +200,11 @@ switch ($action) {
             $sidx = 1;
         }
 
-        $track_exercise = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $track_attempt = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-
         $minutes = (int) $_REQUEST['minutes'];
-        $now = time() - 60 * $minutes;
-        $now = api_get_utc_datetime($now);
+        $since = new DateTime(api_get_utc_datetime(time() - 60 * $minutes));
 
-        $where_condition = " orig_lp_id = 0 AND exe_exo_id = $exercise_id AND start_date > '$now' ";
-        $sql = "SELECT COUNT(DISTINCT exe_id)
-                FROM $track_exercise
-                WHERE $where_condition ";
-        $result = Database::query($sql);
-        $count = Database::fetch_row($result);
-        $count = $count[0];
+        $allRows = ExerciseLib::getLiveAttemptRows($exercise_id, $since, $sidx, $sord);
+        $count = count($allRows);
 
         //3. Calculating first, end, etc
         $total_pages = 0;
@@ -221,46 +223,7 @@ switch ($action) {
             $start = 0;
         }
 
-        $sql = "SELECT
-                    exe_id,
-                    exe_user_id,
-                    firstname,
-                    lastname,
-                    aa.status,
-                    start_date,
-                    max_score,
-                    score/max_score as score,
-                    exe_duration,
-                    questions_to_check,
-                    orig_lp_id
-                FROM $user_table u
-                INNER JOIN (
-                    SELECT
-                        t.exe_id,
-                        t.exe_user_id,
-                        status,
-                        start_date,
-                        max_score,
-                        score/max_score as score,
-                        exe_duration,
-                        questions_to_check,
-                        orig_lp_id
-                    FROM  $track_exercise  t
-                    LEFT JOIN $track_attempt a
-                    ON (a.exe_id = t.exe_id AND t.exe_user_id = a.user_id)
-                    WHERE t.status = 'incomplete' AND $where_condition
-                    GROUP BY exe_user_id
-                ) as aa
-                ON aa.exe_user_id = u.id
-                WHERE u.active <> ".USER_SOFT_DELETED."
-                ORDER BY $sidx $sord
-                LIMIT $start, $limit";
-
-        $result = Database::query($sql);
-        $results = [];
-        while ($row = Database::fetch_assoc($result)) {
-            $results[] = $row;
-        }
+        $results = $limit > 0 ? array_slice($allRows, $start, $limit) : $allRows;
 
         $oExe = new Exercise();
         $oExe->read($exercise_id);
@@ -273,24 +236,6 @@ switch ($action) {
 
         if (!empty($results)) {
             foreach ($results as $row) {
-                $sql = "SELECT SUM(count_question_id) as count_question_id
-                        FROM (
-                            SELECT 1 as count_question_id
-                            FROM $track_attempt a
-                            WHERE
-                              user_id = {$row['exe_user_id']} AND
-                              exe_id = {$row['exe_id']}
-                            GROUP by question_id
-                        ) as count_table";
-                $result_count = Database::query($sql);
-                $count_questions = Database::fetch_array(
-                    $result_count,
-                    'ASSOC'
-                );
-                $count_questions = $count_questions['count_question_id'];
-
-                $row['count_questions'] = $count_questions;
-
                 $response->rows[$i]['id'] = $row['exe_id'];
                 if (!empty($oExe->expired_time)) {
                     $remaining = strtotime($row['start_date']) +
@@ -322,33 +267,6 @@ switch ($action) {
         }
         echo json_encode($response);
         break;
-    case 'update_exercise_list_order':
-        if (api_is_allowed_to_edit(null, true)) {
-            // Close the session as we don't need it any further
-            session_write_close();
-
-            $new_list = $_REQUEST['exercise_list'];
-            $table = Database::get_course_table(TABLE_QUIZ_ORDER);
-            $counter = 1;
-            //Drop all
-            $sql = "DELETE FROM $table WHERE session_id = $session_id AND c_id = $course_id";
-            Database::query($sql);
-            // Insert all
-            foreach ($new_list as $new_order_id) {
-                Database::insert(
-                    $table,
-                    [
-                        'exercise_order' => $counter,
-                        'session_id' => $session_id,
-                        'exercise_id' => (int) $new_order_id,
-                        'c_id' => $course_id,
-                    ]
-                );
-                $counter++;
-            }
-            echo Display::return_message(get_lang('Saved.'), 'confirmation');
-        }
-        break;
     case 'update_question_order':
         $course_info = api_get_course_info_by_id($course_id);
         $isAllowedToEdit = api_is_allowed_to_edit(null, true);
@@ -361,7 +279,7 @@ switch ($action) {
         if (empty($exercise_id)) {
             return Display::return_message(get_lang('Error'), 'error');
         }
-        if ($isAllowedToEdit) {
+        if ($isAllowedToEdit && ExerciseLib::exerciseBelongsToCourse($exercise_id, (int) $course_id, (int) api_get_session_id())) {
             $new_question_list = $_POST['question_id_list'];
             $TBL_QUESTIONS = Database::get_course_table(TABLE_QUIZ_TEST_QUESTION);
             $counter = 1;
@@ -387,6 +305,13 @@ switch ($action) {
         $objExercise = Session::read('objExercise');
 
         if (empty($objExercise) || empty($exeId)) {
+            echo 0;
+            exit;
+        }
+
+        // The attempt must belong to the current user.
+        $reminderStatInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+        if (empty($reminderStatInfo) || (int) $reminderStatInfo['exe_user_id'] !== (int) $currentUserId) {
             echo 0;
             exit;
         }
@@ -547,6 +472,16 @@ switch ($action) {
 
         // Getting information of the current exercise.
         $exercise_stat_info = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+
+        // The attempt must exist and belong to the current user.
+        if (empty($exercise_stat_info) || (int) $exercise_stat_info['exe_user_id'] !== (int) $currentUserId) {
+            echo json_encode(['error' => true]);
+            if ($debug) {
+                error_log("User $currentUserId cannot save attempt #$exeId: not found or not the owner");
+            }
+            exit;
+        }
+
         $exercise_id = $exercise_stat_info['exe_exo_id'];
         $attemptList = [];
 
@@ -571,6 +506,18 @@ switch ($action) {
         }
 
         Session::write('exe_id', $exeId);
+
+        $attemptLogManager = Container::getEntityManager();
+        $attemptForLog = $attemptLogManager->find(TrackEExercise::class, (int) $exeId);
+        $attemptLogService = null;
+        if ($attemptForLog instanceof TrackEExercise
+            && (int) $attemptForLog->getUser()->getId() === (int) $currentUserId
+            && (int) $attemptForLog->getCourse()->getId() === (int) $course_id
+            && (int) ($attemptForLog->getSession()?->getId() ?? 0) === (int) $session_id
+            && (int) ($attemptForLog->getQuiz()?->getIid() ?? 0) === (int) $exercise_id
+        ) {
+            $attemptLogService = new ExerciseAttemptLogService($attemptLogManager);
+        }
 
         // Updating Reminder algorithm.
         if (ONE_PER_PAGE == $objExercise->type) {
@@ -883,12 +830,30 @@ switch ($action) {
                 Events::EXERCISE_QUESTION_ANSWERED
             );
 
+            if (null !== $attemptLogService) {
+                $attemptLogService->record(
+                    $attemptForLog,
+                    (int) $my_question_id,
+                    'saved',
+                    [
+                        'choice' => $my_choice,
+                        'degreeCertainty' => $myChoiceDegreeCertainty,
+                        'hotspot' => $hot_spot_coordinates[$my_question_id] ?? null,
+                    ],
+                    (int) $questionDuration,
+                );
+            }
+
             // Destruction of the Question object
             unset($objQuestionTmp);
             if ($debug) {
                 error_log('---------- end question ------------');
             }
         } // end foreach question_list
+        if (null !== $attemptLogService) {
+            $attemptLogManager->flush();
+        }
+
         if ($debug) {
             error_log('Finished questions loop in save_exercise_by_now');
         }
@@ -943,6 +908,13 @@ switch ($action) {
 
         if (!$questionId || !$exerciseId) {
             break;
+        }
+
+        // Exercise::read() and Question::read() do not scope by course.
+        if (!ExerciseLib::exerciseBelongsToCourse($exerciseId, (int) $course_id, (int) api_get_session_id())
+            || !ExerciseLib::questionBelongsToCourse($questionId, (int) $course_id, (int) api_get_session_id())
+        ) {
+            api_not_allowed(true);
         }
 
         $objExercise = new Exercise();
@@ -1151,7 +1123,11 @@ switch ($action) {
         session_write_close();
 
         $track = ExerciseLib::get_exercise_track_exercise_info((int) $exeId);
-        if (empty($track)) {
+        // Only the owner can sign an attempt, in the current course.
+        if (empty($track)
+            || (int) $track['exe_user_id'] !== (int) $currentUserId
+            || (int) $track['c_id'] !== (int) $course_id
+        ) {
             echo 'Exercise attempt was not found.';
             exit;
         }
@@ -1196,7 +1172,9 @@ switch ($action) {
                     }
                 }
                 foreach ($fileList as $file) {
-                    $tmpFile = disable_dangerous_file(api_replace_dangerous_char($file['name']));
+                    // Chunks of one user live under their own prefix: the "done" phase would otherwise read (and
+                    // unlink) any file of the shared archive directory named like the posted file.
+                    $tmpFile = 'exa_'.$currentUserId.'_'.disable_dangerous_file(api_replace_dangerous_char($file['name']));
                     file_put_contents(
                         $tempDirectory.$tmpFile,
                         fopen($file['tmp_name'], 'r'),
@@ -1243,7 +1221,7 @@ switch ($action) {
                 if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
                     // Same sanitization as the "send" phase, so the path stays inside the
                     // archive directory and still matches the chunk written there.
-                    $chunkName = disable_dangerous_file(api_replace_dangerous_char($file['name'] ?? $originalName));
+                    $chunkName = 'exa_'.$currentUserId.'_'.disable_dangerous_file(api_replace_dangerous_char($file['name'] ?? $originalName));
                     $tmpPath = api_get_path(SYS_ARCHIVE_PATH).$chunkName;
                 }
 
@@ -1258,6 +1236,8 @@ switch ($action) {
                 $node = new ResourceNode();
                 $node->setTitle($originalName);
                 $node->setResourceType($resourceType);
+                // The uploader reads the file back until it is attached to the attempt.
+                $node->setCreator(api_get_user_entity($currentUserId));
                 $em->persist($node);
 
                 $resourceFile = new ResourceFile();

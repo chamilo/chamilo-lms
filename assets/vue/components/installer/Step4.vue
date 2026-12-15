@@ -21,58 +21,69 @@
       class="RequirementContent mb-4"
     />
 
-    <div class="field">
-      <FloatLabel variant="on">
-        <InputText
-          v-model="installerData.stepData.dbHostForm"
-          input-id="dbHostForm"
-          maxlength="50"
-          name="dbHostForm"
-          type="text"
-        />
-        <label
-          v-text="t('Database host')"
-          for="dbHostForm"
-        />
-      </FloatLabel>
-      <small v-text="t('ex. localhost')" />
-    </div>
+    <template v-if="'update' !== installerData.installType">
+      <BaseSelect
+        id="dbDriverForm_alt"
+        v-model="installerData.stepData.dbDriverForm"
+        :label="t('Database system')"
+        :options="databaseSystems"
+        name="dbDriverForm_alt"
+        option-label="label"
+        option-value="value"
+      />
 
-    <div class="field">
-      <FloatLabel variant="on">
-        <InputText
-          v-model="installerData.stepData.dbPortForm"
-          input-id="dbPortForm"
-          maxlength="25"
-          name="dbPortForm"
-          type="number"
-        />
-        <label
-          v-text="t('Port')"
-          for="dbPortForm"
-        />
-      </FloatLabel>
-      <small v-text="t('ex. 3306')" />
-    </div>
+      <input
+        v-model="installerData.stepData.dbDriverForm"
+        name="dbDriverForm"
+        type="hidden"
+      />
 
-    <div class="field">
-      <FloatLabel variant="on">
-        <InputText
-          v-model="installerData.stepData.dbUsernameForm"
-          input-id="dbUsernameForm"
-          maxlength="25"
-          name="dbUsernameForm"
-          type="text"
-        />
-        <label
-          v-text="t('Database user')"
-          for="dbUsernameForm"
-        />
-      </FloatLabel>
-      <small v-text="t('ex. root')" />
-    </div>
+      <Message
+        v-if="isBeta"
+        id="db_beta_notice"
+        :closable="false"
+        class="mb-4"
+        severity="warn"
+      >
+        {{ t("Support for SQLite and PostgreSQL is experimental: do not use it in production.") }}
+      </Message>
+    </template>
 
-    <div class="field">
+    <BaseInputText
+      v-if="!isSqlite"
+      id="dbHostForm"
+      v-model="installerData.stepData.dbHostForm"
+      :help-text="t('ex. localhost')"
+      :label="t('Database host')"
+      maxlength="50"
+      name="dbHostForm"
+    />
+
+    <BaseInputText
+      v-if="!isSqlite"
+      id="dbPortForm"
+      v-model="installerData.stepData.dbPortForm"
+      :help-text="isPostgresql ? t('ex. 5432') : t('ex. 3306')"
+      :label="t('Port')"
+      maxlength="25"
+      name="dbPortForm"
+      type="number"
+    />
+
+    <BaseInputText
+      v-if="!isSqlite"
+      id="dbUsernameForm"
+      v-model="installerData.stepData.dbUsernameForm"
+      :help-text="t('ex. root')"
+      :label="t('Database user')"
+      maxlength="25"
+      name="dbUsernameForm"
+    />
+
+    <div
+      v-if="!isSqlite"
+      class="field"
+    >
       <FloatLabel variant="on">
         <Password
           v-model="installerData.stepData.dbPassForm"
@@ -89,50 +100,63 @@
       <small v-text="t('ex. {0}', [installerData.stepData.examplePassword])" />
     </div>
 
-    <div class="field">
-      <FloatLabel variant="on">
-        <InputText
-          v-model="installerData.stepData.dbNameForm"
-          input-id="dbNameForm"
-          maxlength="25"
-          name="dbNameForm"
-          type="text"
-        />
-        <label
-          v-text="t('Database name')"
-          for="dbNameForm"
-        />
-      </FloatLabel>
-      <small v-if="'update' !== installerData.installType">
-        {{
-          t(
-            "Only letters, digits and underscore (_) are allowed in the database name. Invalid characters will be removed automatically.",
-          )
-        }}
-      </small>
-    </div>
+    <BaseInputText
+      v-if="isSqlite"
+      id="dbSqlitePathForm"
+      v-model="installerData.stepData.dbSqlitePathForm"
+      :help-text="
+        t(
+          'The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite',
+        )
+      "
+      :label="t('Database file')"
+      maxlength="255"
+      name="dbSqlitePathForm"
+    />
+
+    <BaseInputText
+      v-else
+      id="dbNameForm"
+      v-model="installerData.stepData.dbNameForm"
+      :help-text="
+        'update' !== installerData.installType
+          ? t(
+              'Only letters, digits and underscore (_) are allowed in the database name. Invalid characters will be removed automatically.',
+            ) +
+            (isPostgresql
+              ? ' ' +
+                t(
+                  'The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here.',
+                )
+              : '')
+          : ''
+      "
+      :label="t('Database name')"
+      maxlength="25"
+      name="dbNameForm"
+    />
 
     <div
       v-if="'update' !== installerData.installType"
       class="formgroup-inline"
     >
       <div class="field">
-        <Button
+        <BaseButton
           :label="t('Check database connection')"
-          class="p-button-outlined"
-          icon="mdi mdi-database-sync"
+          icon="refresh"
+          is-submit
           name="step3"
-          type="submit"
+          type="primary-alternative"
           value="step3"
         />
       </div>
     </div>
 
     <Message
-      v-if="installerData.stepData.dbExists"
+      v-if="installerData.stepData.dbExists && !isSqlite"
       :closable="false"
       severity="warn"
-      style="margin-bottom: 8px"
+      class="mb-2"
     >
       <span
         v-html="
@@ -151,11 +175,15 @@
     >
       <table>
         <tbody>
-          <tr>
+          <tr v-if="isSqlite">
+            <td v-text="t('Database file')" />
+            <td v-text="installerData.stepData.connParams.path" />
+          </tr>
+          <tr v-if="!isSqlite">
             <td v-text="t('Database host')" />
             <td v-text="installerData.stepData.connParams.host" />
           </tr>
-          <tr>
+          <tr v-if="!isSqlite">
             <td v-text="t('Database port')" />
             <td v-text="installerData.stepData.connParams.port" />
           </tr>
@@ -183,7 +211,7 @@
       </table>
     </Message>
     <Message
-      v-else
+      v-else-if="!needsRecheck"
       id="db_status"
       :closable="false"
       severity="error"
@@ -200,21 +228,21 @@
 
     <div class="formgroup-inline">
       <div class="field">
-        <Button
+        <BaseButton
           :label="t('Previous')"
-          class="p-button-secondary"
-          icon="mdi mdi-page-previous"
+          icon="back"
+          is-submit
           name="step2"
-          type="submit"
+          type="tertiary-alternative"
         />
       </div>
-      <Button
+      <BaseButton
         :disabled="!installerData.stepData.connParams"
         :label="t('Next')"
-        class="p-button-success"
-        icon="mdi mdi-page-next"
+        icon="next"
+        is-submit
         name="step4"
-        type="submit"
+        type="success"
       />
       <input
         id="is_executable"
@@ -227,19 +255,63 @@
 </template>
 
 <script setup>
-import { inject } from "vue"
+import { computed, inject, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 
 import FloatLabel from "primevue/floatlabel"
-import InputText from "primevue/inputtext"
 import Password from "primevue/password"
-import Button from "primevue/button"
 import Message from "primevue/message"
 import SectionHeader from "../layout/SectionHeader.vue"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseSelect from "../basecomponents/BaseSelect.vue"
 
 const { t } = useI18n()
 
 const installerData = inject("installerData")
+
+// MySQL/MariaDB is the default. SQLite and PostgreSQL are beta, for new installations only.
+const databaseSystems = [
+  { value: "mysql", label: t("MySQL / MariaDB") },
+  { value: "sqlite", label: t("SQLite (beta)") },
+  { value: "postgresql", label: t("PostgreSQL (beta)") },
+]
+
+if (!installerData.value.stepData.dbDriverForm) {
+  installerData.value.stepData.dbDriverForm = "mysql"
+}
+
+const isSqlite = computed(() => "sqlite" === installerData.value.stepData.dbDriverForm)
+const isPostgresql = computed(() => "postgresql" === installerData.value.stepData.dbDriverForm)
+const isBeta = computed(() => isSqlite.value || isPostgresql.value)
+
+// The last connection check belongs to the system it was made with: after changing it, the check must be
+// run again, so the previous result is dropped instead of letting the user go on with a stale one.
+const needsRecheck = ref(false)
+
+watch(
+  () => installerData.value.stepData.dbDriverForm,
+  (newDriver, oldDriver) => {
+    if (newDriver === oldDriver) {
+      return
+    }
+
+    needsRecheck.value = true
+    installerData.value.stepData.connParams = null
+    installerData.value.stepData.dbConnError = ""
+
+    if ("postgresql" === newDriver && ["", "3306"].includes(String(installerData.value.stepData.dbPortForm))) {
+      installerData.value.stepData.dbPortForm = "5432"
+    } else if ("postgresql" !== newDriver && "5432" === String(installerData.value.stepData.dbPortForm)) {
+      installerData.value.stepData.dbPortForm = "3306"
+    }
+  },
+)
+
+// The server sends the port as a number; BaseInputText expects a string.
+if (null !== installerData.value.stepData.dbPortForm && undefined !== installerData.value.stepData.dbPortForm) {
+  installerData.value.stepData.dbPortForm = String(installerData.value.stepData.dbPortForm)
+}
 
 // Normalize database name on the client so it matches backend sanitization.
 // We only allow letters, digits and underscore. Other characters are stripped.

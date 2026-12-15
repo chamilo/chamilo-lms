@@ -164,6 +164,14 @@
                                 {% endif %}
                                 <div class="flex flex-wrap items-center gap-2">
                                     {{ meeting.action_links|raw }}
+                                    {% if analytics_base_url and meeting.analytics_eligible and meeting.status == 0 and meeting.group_id == analytics_group_id %}
+                                    <a href="{{ (analytics_base_url ~ '&meeting_id=' ~ meeting.analytics_meeting_id)|e('html_attr') }}"
+                                       class="inline-flex items-center justify-center rounded-lg p-2 text-primary hover:bg-support-2"
+                                       title="{{ 'LearningAnalytics'|get_plugin_lang('BBBPlugin')|e('html_attr') }}"
+                                       aria-label="{{ 'LearningAnalytics'|get_plugin_lang('BBBPlugin')|e('html_attr') }}">
+                                        <em class="mdi mdi-chart-line" aria-hidden="true"></em>
+                                    </a>
+                                    {% endif %}
                                 </div>
                             </div>
                         </td>

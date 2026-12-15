@@ -30,12 +30,22 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
         return [
             'security' => [
                 [
+                    'variable' => '2fa_force_roles',
+                    'json_example' => [
+                        'roles' => ['ADMIN', 'GLOBAL_ADMIN'],
+                        'include_inherited_roles' => true,
+                        'grace_period_days' => 0,
+                        'enforce_for_sso' => false,
+                        'exempt_usernames' => [],
+                    ],
+                ],
+                [
                     'variable' => 'mcp_allowed_roles',
                     'json_example' => [
                         'ADMIN' => true,
                         'COURSEMANAGER' => true,
                         'STUDENT' => false,
-                        'DRH' => false,
+                        'HRM' => false,
                         'SESSIONADMIN' => false,
                         'STUDENT_BOSS' => false,
                         'INVITEE' => false,
@@ -125,6 +135,8 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                             'session_admin' => true,
                             'search' => true,
                             'question_manager' => false,
+                            'pending_assignments' => false,
+                            'pending_corrections' => false,
                         ],
                         'topbar' => [
                             'topbar_my_certificates' => true,
@@ -155,6 +167,43 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'topbar_my_certificates' => true,
                                 'topbar_my_custom_certificate' => false,
                                 'topbar_skills' => true,
+                            ],
+                        ],
+                        'HRM' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'my_courses' => false,
+                            ],
+                        ],
+                        'COURSEMANAGER' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'pending_corrections' => true,
+                            ],
+                        ],
+                        'STUDENT_BOSS' => [
+                            'menu' => [
+                                'reporting' => true,
+                            ],
+                        ],
+                        'ROLE_QUESTION_MANAGER' => [
+                            'menu' => [
+                                'question_manager' => true,
+                            ],
+                        ],
+                        'INVITEE' => [
+                            'menu' => [
+                                'social' => false,
+                                'reporting' => false,
+                            ],
+                        ],
+                        'STUDENT' => [
+                            'menu' => [
+                                'reporting' => false,
+                                'pending_assignments' => true,
+                            ],
+                            'topbar' => [
+                                'topbar_skills' => false,
                             ],
                         ],
                     ],
@@ -321,6 +370,11 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'size' => '720x1280',
                                 'token_cost' => 3000,
                             ],
+                            'audio' => [
+                                'model' => 'gpt-4o-mini-tts',
+                                'voice' => 'alloy',
+                                'token_cost' => 2000,
+                            ],
                             'document' => [
                                 'url' => 'https://api.openai.com/v1/chat/completions',
                                 'model' => 'gpt-4o',
@@ -337,7 +391,39 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'url' => 'https://api.openai.com/v1/files',
                             ],
                         ],
-                        // resto de providers igual
+                        'gemini' => [
+                            'api_key' => 'GEMINI_KEY',
+                            'monthly_token_limit' => 10000,
+                            'text' => [
+                                'url' => 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
+                                'model' => 'gemini-3.8-flash',
+                                'temperature' => 0.7,
+                                'max_output_tokens' => 1000,
+                            ],
+                            'audio' => [
+                                'model' => 'gemini-3.8-flash-tts',
+                                'voice' => 'Kore',
+                                'token_cost' => 2000,
+                            ],
+                        ],
+                        'grok' => [
+                            'api_key' => 'GROK_KEY',
+                            'monthly_token_limit' => 10000,
+                            'daily_token_limit' => 2000,
+                            'text' => [
+                                'url' => 'https://api.x.ai/v1/chat/completions',
+                                'model' => 'grok-4.5',
+                                'temperature' => 0.7,
+                                'max_tokens' => 1000,
+                                'timeout' => 180,
+                            ],
+                            'audio' => [
+                                'url' => 'https://api.x.ai/v1/tts',
+                                'voice' => 'eve',
+                                'language' => 'auto',
+                                'token_cost' => 2000,
+                            ],
+                        ],
                     ],
                 ],
             ],
@@ -389,6 +475,12 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                 ],
             ],
             'course' => [
+                [
+                    'variable' => 'tool_access_rules',
+                    'json_example' => [
+                        ['course_id' => 13, 'tool' => 'forum', 'field' => 'tool_access_age', 'operator' => 'gte', 'value' => 18],
+                    ],
+                ],
                 [
                     'variable' => 'course_log_hide_columns',
                     'json_example' => ['columns' => [1, 9]],
@@ -766,7 +858,7 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                     'json_example' => [
                         'COURSEMANAGER' => 'courses',
                         'STUDENT' => 'courses',
-                        'DRH' => '',
+                        'HRM' => '',
                         'SESSIONADMIN' => 'admin-dashboard',
                         'STUDENT_BOSS' => 'main/my_space/student.php',
                         'INVITEE' => 'courses',

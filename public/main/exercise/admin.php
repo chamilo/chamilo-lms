@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
 use ChamiloSession as Session;
 
 /**
@@ -65,6 +66,31 @@ if (!$is_allowedToEdit) {
 $exerciseId = isset($_GET['exerciseId']) ? (int) $_GET['exerciseId'] : 0;
 if (0 === $exerciseId && isset($_POST['exerciseId'])) {
     $exerciseId = (int) $_POST['exerciseId'];
+}
+
+// Exercise::read() and Question::read() do not scope by course: every id of the request must be one of the
+// current course (and session), or a teacher of any course could read, edit, copy or delete another course's content.
+$requestedQuestionIds = [
+    $_GET['editQuestion'] ?? 0,
+    $_GET['modifyQuestion'] ?? 0,
+    $_GET['modifyAnswers'] ?? 0,
+    $_GET['deleteQuestion'] ?? 0,
+    $_REQUEST['clone_question'] ?? 0,
+    $_GET['mad_admin'] ?? 0,
+    $_GET['hotspotadmin'] ?? 0,
+];
+if ($exerciseId > 0
+    && !ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+) {
+    Exercise::cleanSessionVariables();
+    api_not_allowed(true);
+}
+foreach ($requestedQuestionIds as $requestedQuestionId) {
+    if (!empty($requestedQuestionId)
+        && !ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+    ) {
+        api_not_allowed(true);
+    }
 }
 
 $newQuestion = $_GET['newQuestion'] ?? 0;
@@ -133,6 +159,15 @@ $_course = api_get_course_info();
 
 // tables used in the exercise tool.
 if (!empty($_GET['action']) && 'exportqti2' === $_GET['action'] && !empty($_GET['questionId'])) {
+    // Only export a question of the current course (and session), not any question id.
+    $questionInCourse = Container::getQuestionRepository()->findInCourseContext(
+        (int) $_GET['questionId'],
+        api_get_course_entity(),
+        api_get_session_entity()
+    );
+    if (null === $questionInCourse) {
+        api_not_allowed(true);
+    }
     require_once 'export/qti2/qti2_export.php';
     $export = export_question_qti($_GET['questionId'], true);
     $qid = (int) $_GET['questionId'];
@@ -163,6 +198,14 @@ if (empty($objExercise)) {
     Session::erase('objExercise');
     header('Location: '.api_get_path(WEB_CODE_PATH).'exercise/exercise.php?'.api_get_cidreq());
     exit;
+}
+
+// The exercise kept in the session may come from another course context.
+if ((int) $objExercise->getId() > 0
+    && !ExerciseLib::exerciseBelongsToCourse((int) $objExercise->getId(), api_get_course_int_id(), $sessionId)
+) {
+    Exercise::cleanSessionVariables();
+    api_not_allowed(true);
 }
 
 // Exercise can be edited in their course.

@@ -30,6 +30,7 @@ $interbreadcrumb[] = [
     'url' => 'index.php',
     'name' => get_lang('Administration'),
 ];
+$interbreadcrumb[] = ['url' => '/admin/analytics', 'name' => get_lang('Analytics')];
 
 Display::display_header($toolName);
 echo Display::page_header($toolName);
@@ -61,7 +62,7 @@ $actionBar = Display::toolbarAction(
         ]),
         Display::toolbarButton(
             get_lang('Back'),
-            api_get_path(WEB_CODE_PATH).'admin/index.php',
+            api_get_path(WEB_PATH).'admin/analytics',
             'arrow-left',
             'secondary-outline'
         ),
@@ -113,6 +114,7 @@ function renderReportsCatalog(): void
         echo '<div class="overflow-x-auto">';
         echo '<table class="data_table w-full">';
         echo '<thead><tr>';
+        echo '<th>'.get_lang('ID').'</th>';
         echo '<th>'.get_lang('Report').'</th>';
         echo '<th>'.get_lang('Description').'</th>';
         echo '<th>'.get_lang('Canonical URL').'</th>';
@@ -127,6 +129,7 @@ function renderReportsCatalog(): void
             $roles = renderRoleBadges($report['roles'] ?? []);
 
             echo '<tr>';
+            echo '<td><code>'.Security::remove_XSS((string) $report['id']).'</code></td>';
             echo '<td class="font-semibold">'.Security::remove_XSS($report['title']).'</td>';
             echo '<td>'.Security::remove_XSS($report['description'] ?? '').'</td>';
             $canonicalLinkAttributes = '';
@@ -247,7 +250,7 @@ function renderCourseContextDialog(): void
             'noResultsLabel' => get_lang('No results available'),
             'errorLabel' => get_lang('An error occurred'),
         ],
-        JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
     );
 
     echo '<script>window.reportCatalogContextConfig = '.$jsConfig.';</script>';

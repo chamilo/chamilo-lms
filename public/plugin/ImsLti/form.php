@@ -25,6 +25,10 @@ $session = api_get_session_entity();
 $course = api_get_course_entity();
 $user = api_get_user_entity(api_get_user_id());
 
+if (!$course || !ImsLtiPlugin::existsToolInCourse($tool->getId(), $course)) {
+    api_not_allowed(true);
+}
+
 $pluginPath = api_get_path(WEB_PLUGIN_PATH).'ImsLti/';
 $toolUserId = ImsLtiPlugin::getLaunchUserIdClaim($tool, $user);
 $platformDomain = str_replace(['https://', 'http://'], '', api_get_setting('InstitutionUrl'));
@@ -80,7 +84,7 @@ if ($tool->isSharingEmail()) {
     $params['lis_person_contact_email_primary'] = $user->getEmail();
 }
 
-if (DRH === $user->getStatus()) {
+if (HRM === $user->getStatus()) {
     $scopeMentor = ImsLtiPlugin::getRoleScopeMentor($user, $tool);
 
     if (!empty($scopeMentor)) {

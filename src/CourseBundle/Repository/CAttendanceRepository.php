@@ -12,6 +12,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CAttendance>
+ */
 final class CAttendanceRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

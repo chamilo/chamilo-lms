@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\ApiResource\LearningPath;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\OpenApi\Model\Operation;
+use ApiPlatform\OpenApi\Model\Parameter;
 use Chamilo\CoreBundle\Controller\Api\LearningPathScormPackageAction;
 use Chamilo\CoreBundle\Controller\Api\LearningPathScormRuntimePackageAction;
 
@@ -19,7 +20,10 @@ use Chamilo\CoreBundle\Controller\Api\LearningPathScormRuntimePackageAction;
             requirements: ['lpId' => '\d+'],
             controller: LearningPathScormPackageAction::class,
             openapi: new Operation(
-                summary: 'Download the original package of a SCORM learning path',
+                summary: 'Download the original or offline-preview package of a SCORM learning path',
+                parameters: [
+                    new Parameter(name: 'offline', in: 'query', description: 'Add an offline navigation page to a copy of the package.', required: false, schema: ['type' => 'boolean', 'default' => false]),
+                ],
             ),
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             output: false,

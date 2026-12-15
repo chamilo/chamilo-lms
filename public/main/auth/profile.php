@@ -20,6 +20,10 @@ use ChamiloSession as Session;
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
 
+// Replaced by the account edit page. The code below stays as a reference for the features still to port (#9621).
+header('Location: '.api_get_path(WEB_PATH).'account/edit');
+exit;
+
 $this_section = SECTION_MYPROFILE;
 $allowSocialTool = 'true' == api_get_setting('allow_social_tool');
 if ($allowSocialTool) {
@@ -87,7 +91,6 @@ EOF;
 }
 
 $tool_name = get_lang('View my e-portfolio');
-$table_user = Database::get_main_table(TABLE_MAIN_USER);
 
 /*
  * Get initial values for all fields.
@@ -136,7 +139,9 @@ $form->applyFilter(['lastname', 'firstname'], 'stripslashes');
 $form->applyFilter(['lastname', 'firstname'], 'trim');
 $form->applyFilter(['lastname', 'firstname'], 'html_filter');
 $form->addRule('lastname', get_lang('Required field'), 'required');
-$form->addRule('firstname', get_lang('Required field'), 'required');
+if ('false' !== api_get_setting('registration.firstname_required')) {
+    $form->addRule('firstname', get_lang('Required field'), 'required');
+}
 
 //    USERNAME
 $form->addElement(
@@ -378,6 +383,15 @@ if ($form->validate()) {
 
     $wrong_current_password = false;
     $user_data = $form->getSubmitValues(1);
+
+    // Keep the stored theme unless the value is one of the themes the select offers.
+    if (isset($user_data['theme'])
+        && '' !== $user_data['theme']
+        && !array_key_exists($user_data['theme'], api_get_themes())
+    ) {
+        unset($user_data['theme']);
+    }
+
     $user_data['item_id'] = api_get_user_id();
     $user = api_get_user_entity(api_get_user_id());
 
@@ -567,8 +581,8 @@ if ($form->validate()) {
         ['competences', 'diplomas', 'openarea', 'teach', 'openid', 'address']
     );
 
-    // build SQL query
-    $sql = "UPDATE $table_user SET";
+    // Collect the columns to update.
+    $changes = [];
     unset($user_data['api_key_generate']);
 
     foreach ($user_data as $key => $value) {
@@ -577,7 +591,7 @@ if ($form->validate()) {
         } elseif (false !== strpos($key, 'remove_extra_')) {
         } else {
             if (in_array($key, $available_values_to_modify)) {
-                $sql .= " $key = '".Database::escape_string($value)."',";
+                $changes[$key] = $value;
             }
         }
     }
@@ -586,25 +600,24 @@ if ($form->validate()) {
     // Change email
     if ($allow_users_to_change_email_with_no_password) {
         if (isset($changeemail) && in_array('email', $available_values_to_modify)) {
-            $sql .= " email = '".Database::escape_string($changeemail)."' ";
+            $changes['email'] = $changeemail;
         }
         if (isset($password) && in_array('password', $available_values_to_modify)) {
             $changePassword = true;
         }
     } else {
         if (isset($changeemail) && !isset($password) && in_array('email', $available_values_to_modify)) {
-            $sql .= " email = '".Database::escape_string($changeemail)."'";
+            $changes['email'] = $changeemail;
         } else {
             if (isset($password) && in_array('password', $available_values_to_modify)) {
                 if (isset($changeemail) && in_array('email', $available_values_to_modify)) {
-                    $sql .= " email = '".Database::escape_string($changeemail)."' ";
+                    $changes['email'] = $changeemail;
                 }
                 $changePassword = true;
             }
         }
     }
 
-    $sql = rtrim($sql, ',');
     if ($changePassword && !empty($password)) {
         UserManager::updatePassword(api_get_user_id(), $password);
     }
@@ -612,11 +625,10 @@ if ($form->validate()) {
     if (!in_array('officialcode', $profileList) &&
         isset($user_data['official_code'])
     ) {
-        $sql .= ", official_code = '".Database::escape_string($user_data['official_code'])."'";
+        $changes['official_code'] = $user_data['official_code'];
     }
 
-    $sql .= " WHERE id  = '".api_get_user_id()."'";
-    Database::query($sql);
+    UserManager::updateOwnProfileFields((int) api_get_user_id(), $changes);
 
     if (isset($user_data['language']) && !empty($user_data['language'])) {
         // _locale_user is set in the UserLocaleListener during login

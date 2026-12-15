@@ -14,10 +14,14 @@ use DateTime;
 use DateTimeZone;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<TrackEOnline>
+ */
 class TrackEOnlineRepository extends ServiceEntityRepository
 {
     public function __construct(
@@ -43,7 +47,7 @@ class TrackEOnlineRepository extends ServiceEntityRepository
             ->andWhere('t.loginDate >= :limitDate')
             ->setParameter('userId', $userId)
             ->setParameter('accessUrlId', $accessUrl->getId())
-            ->setParameter('limitDate', $onlineTime)
+            ->setParameter('limitDate', $onlineTime, Types::DATETIME_MUTABLE)
             ->setMaxResults(1)
         ;
 
@@ -114,6 +118,44 @@ class TrackEOnlineRepository extends ServiceEntityRepository
             // existing row and both tried to create one; the other request already marked the
             // user online an instant ago, so there is nothing left to do here.
         }
+    }
+
+    /**
+     * Ids of the users with the given status that are inside a course right now (track_e_online.c_id is 0 when a
+     * user is not in a course).
+     *
+     * @return int[]
+     */
+    public function findLoginUserIdsInCourse(int $userStatus): array
+    {
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('o.loginUserId AS userId')
+            ->from(TrackEOnline::class, 'o')
+            ->innerJoin(User::class, 'u', 'WITH', 'u.id = o.loginUserId')
+            ->where('o.cId > 0')
+            ->andWhere('u.status = :status')
+            ->setParameter('status', $userStatus)
+            ->orderBy('o.loginId')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(static fn (array $row): int => (int) $row['userId'], $rows);
+    }
+
+    /**
+     * Marks the user as outside any course in every portal (the course is set again when the user enters one).
+     */
+    public function leaveCourse(int $userId): void
+    {
+        $this->getEntityManager()->createQueryBuilder()
+            ->update(TrackEOnline::class, 'o')
+            ->set('o.cId', 0)
+            ->where('o.loginUserId = :user')
+            ->setParameter('user', $userId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     public function removeOnlineSessionsByUser(int $userId): void

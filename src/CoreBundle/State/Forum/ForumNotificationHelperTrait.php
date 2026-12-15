@@ -9,9 +9,12 @@ namespace Chamilo\CoreBundle\State\Forum;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
 use Chamilo\CourseBundle\Entity\CForumNotification;
@@ -261,12 +264,41 @@ trait ForumNotificationHelperTrait
         User $author,
         MessageHelper $messageHelper,
         CidReqHelper $cidReqHelper,
+        ForumParticipationSettingsHelper $participationSettings,
     ): int {
         if (!$this->canSendForumNotification($course, $session, $forum, $thread, $post)) {
             return 0;
         }
 
-        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $forum, $thread, $author);
+        // Subscription messages contain an excerpt and an author. For participation-restricted
+        // threads, do not broadcast replies to subscribers who may not have participated yet.
+        // Keep notifications for the opening question and for ordinary forums.
+        if ($forum->isQuestionAnswer()) {
+            if (ForumQuestionAnswer::openingPostId($entityManager, $thread) !== $post->getIid()) {
+                return 0;
+            }
+        } elseif ($participationSettings->areRepliesHiddenUntilParticipation($course)) {
+            $openingId = $entityManager->createQueryBuilder()
+                ->select('p.iid')
+                ->from(CForumPost::class, 'p')
+                ->andWhere('p.thread = :thread')
+                ->andWhere('p.forum = :forum')
+                ->andWhere('p.visible = true')
+                ->andWhere('(p.status IS NULL OR p.status = :validated)')
+                ->setParameter('thread', $thread->getIid())
+                ->setParameter('forum', $forum->getIid())
+                ->setParameter('validated', CForumPost::STATUS_VALIDATED)
+                ->orderBy('p.postDate', 'ASC')
+                ->addOrderBy('p.iid', 'ASC')
+                ->setMaxResults(1)
+                ->getQuery()->getSingleColumnResult()
+            ;
+            if ([] === $openingId || (int) $openingId[0] !== $post->getIid()) {
+                return 0;
+            }
+        }
+
+        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author);
         if ([] === $recipientIds) {
             return 0;
         }
@@ -313,6 +345,7 @@ trait ForumNotificationHelperTrait
     private function getForumNotificationRecipientIds(
         EntityManagerInterface $entityManager,
         Course $course,
+        ?Session $session,
         CForum $forum,
         CForumThread $thread,
         User $author,
@@ -336,10 +369,44 @@ trait ForumNotificationHelperTrait
         $authorId = (int) $author->getId();
         $recipientIds = array_values(array_unique(array_map('intval', $recipientIds)));
 
+        // A post made from a session is only seen in that session, also in a thread of the base course
+        // that forum.share_forums_in_sessions shows there, whose subscribers can come from the base
+        // course or from other sessions.
+        if ($session instanceof Session && [] !== $recipientIds) {
+            $recipientIds = array_values(array_intersect($recipientIds, $this->getSessionMemberIds($entityManager, $course, $session)));
+        }
+
         return array_values(array_filter(
             $recipientIds,
             static fn (int $recipientId): bool => $recipientId > 0 && $recipientId !== $authorId,
         ));
+    }
+
+    /**
+     * @return int[] the users of the course in the session, and the users of the session itself (general coaches, HR managers)
+     */
+    private function getSessionMemberIds(EntityManagerInterface $entityManager, Course $course, Session $session): array
+    {
+        $courseUserIds = $entityManager->createQueryBuilder()
+            ->select('IDENTITY(rel.user) AS userId')
+            ->from(SessionRelCourseRelUser::class, 'rel')
+            ->andWhere('rel.course = :course')
+            ->andWhere('rel.session = :session')
+            ->setParameter('course', (int) $course->getId())
+            ->setParameter('session', (int) $session->getId())
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        $sessionUserIds = $entityManager->createQueryBuilder()
+            ->select('IDENTITY(rel.user) AS userId')
+            ->from(SessionRelUser::class, 'rel')
+            ->andWhere('rel.session = :session')
+            ->setParameter('session', (int) $session->getId())
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', array_merge($courseUserIds, $sessionUserIds));
     }
 
     private function buildForumNotificationContent(

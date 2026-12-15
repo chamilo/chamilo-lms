@@ -8,14 +8,18 @@ require_once __DIR__.'/0_dal/dal.global_lib.php';
 
 require_once __DIR__.'/teachdoc_hub.php';
 
-require_once __DIR__.'0_dal/dal.vdatabase.php';
+require_once __DIR__.'/0_dal/dal.vdatabase.php';
 $VDB = new VirtualDatabase();
 
 require_once __DIR__.'/inc/csrf_token.php';
 
+// Same rule as oel_tools_teachdoc_link.php: the plugin only works on the portals where it is enabled.
+if (!teachdoc_hub::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $language = 'en';
-$platformLanguage = api_get_interface_language();
-$iso = api_get_language_isocode($platformLanguage);
+$iso = api_get_language_isocode();
 
 if (!api_is_anonymous()) {
     $user = api_get_user_info();
@@ -49,19 +53,19 @@ $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $table = 'plugin_oel_tools_teachdoc';
 
 $idurl = api_get_current_access_url_id();
-$UrlWhere = '';
-if ((api_is_platform_admin() || api_is_session_admin()) && api_get_multiple_access_url()) {
-    $UrlWhere = " AND id_url = $idurl ";
-}
-
-$sql = "SELECT * FROM $table WHERE id_parent = 0 AND id_user = $userId $UrlWhere ORDER BY title";
 if (isset($_GET['id'])) {
-    $sql = "SELECT * FROM $table  WHERE id <> $id AND id_user = $userId $UrlWhere LIMIT 2";
+    $terms = $VDB->fetchAll(
+        "SELECT * FROM $table WHERE id <> :id AND id_user = :user LIMIT 2",
+        ['id' => $id, 'user' => $userId]
+    );
+} else {
+    $terms = $VDB->fetchAll(
+        "SELECT * FROM $table WHERE id_parent = 0 AND id_user = :user ORDER BY title",
+        ['user' => $userId]
+    );
 }
 
-$result = $VDB->query_to_array($sql);
-
-$countData = count($result);
+$countData = count($terms);
 
 $action = isset($_GET['action']) ? $VDB->remove_XSS($_GET['action']) : 'add';
 
@@ -77,8 +81,7 @@ if ('delete' === $action) {
 $term = null;
 
 if ($id > 0) {
-    $result = Database::query("SELECT * FROM $table WHERE id = $id AND id_user = $userId ");
-    $term = Database::fetch_array($result, 'ASSOC');
+    $term = $VDB->fetchAll("SELECT * FROM $table WHERE id = :id AND id_user = :user", ['id' => $id, 'user' => $userId])[0] ?? false;
     if (empty($term)) {
         api_not_allowed(true);
     }
@@ -145,7 +148,7 @@ switch ($action) {
                 'id_url' => $idurl,
             ];
 
-            $result = Database::insert($table, $params);
+            $result = $VDB->insertRow($table, $params);
             if ($result) {
                 Display::addFlash(Display::return_message(get_lang('Added')));
             }
@@ -168,7 +171,7 @@ switch ($action) {
             $params = [
                 'title' => $values['title'],
             ];
-            Database::update($table, $params, ['id = ?' => $id]);
+            $VDB->updateRows($table, $params, ['id' => $id]);
             Display::addFlash(Display::return_message(get_lang('Updated')));
 
             header('Location: '.api_get_self());
@@ -180,7 +183,7 @@ switch ($action) {
 
     case 'delete':
         if (!empty($term)) {
-            Database::delete($table, ['id = ?' => $id]);
+            $VDB->deleteRows($table, ['id' => $id]);
             Display::addFlash(Display::return_message(get_lang('Deleted')));
             header('Location: '.api_get_self());
 

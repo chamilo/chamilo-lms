@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Level;
 use Chamilo\CoreBundle\Entity\Skill;
@@ -15,6 +18,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLink;
@@ -22,15 +26,21 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
+use Doctrine\ORM\OptimisticLockException;
+use Doctrine\ORM\ORMException;
 use Fhaculty\Graph\Graph;
 use Fhaculty\Graph\Vertex;
 
 class SkillModel extends Model
 {
+    /**
+     * @var string[]
+     */
     public $columns = [
         'id',
         'title',
         'description',
+        'acquirable',
         'access_url_id',
         'updated_at',
         'short_code',
@@ -47,7 +57,9 @@ class SkillModel extends Model
     public string $table_gradebook;
     public string $sessionTable;
 
-    /** Array of colours by depth, for the coffee wheel. Each depth has 4 col */
+    /**
+     * Array of colours by depth, for the coffee wheel. Each depth has 4 col.
+     */
     /*var $colours = array(
       0 => array('#f9f0ab', '#ecc099', '#e098b0', '#ebe378'),
       1 => array('#d5dda1', '#4a5072', '#8dae43', '#72659d'),
@@ -90,35 +102,32 @@ class SkillModel extends Model
         $skill = Database::getManager()->find(Skill::class, $id);
 
         // @todo fix badges icons
-        //$path = api_get_path(WEB_UPLOAD_PATH).'badges/';
+        // $path = api_get_path(WEB_UPLOAD_PATH).'badges/';
         $path = '';
         /*if (!empty($result['icon'])) {
-            $iconSmall = sprintf(
-                '%s-small.png',
-                sha1($result['name'])
-            );
-
-            $iconBig = sprintf(
-                '%s.png',
-                sha1($result['name'])
-            );
-
-            $iconMini = $path.$iconSmall;
-            $iconSmall = $path.$iconSmall;
-            $iconBig = $path.$iconBig;
-        } else {
-            $iconMini = Display::returnIconPath('badges-default.png', ICON_SIZE_MEDIUM);
-            $iconSmall = Display::returnIconPath('badges-default.png', ICON_SIZE_BIG);
-            $iconBig = Display::returnIconPath('badges-default.png', ICON_SIZE_HUGE);
-        }*/
+         * $iconSmall = sprintf(
+         * '%s-small.png',
+         * sha1($result['name'])
+         * );
+         * $iconBig = sprintf(
+         * '%s.png',
+         * sha1($result['name'])
+         * );
+         * $iconMini = $path.$iconSmall;
+         * $iconSmall = $path.$iconSmall;
+         * $iconBig = $path.$iconBig;
+         * } else {
+         * $iconMini = Display::returnIconPath('badges-default.png', ICON_SIZE_MEDIUM);
+         * $iconSmall = Display::returnIconPath('badges-default.png', ICON_SIZE_BIG);
+         * $iconBig = Display::returnIconPath('badges-default.png', ICON_SIZE_HUGE);
+         * }*/
 
         /*$result['icon_mini'] = $iconMini;
-        $result['icon_small'] = $iconSmall;
-        $result['icon_big'] = $iconBig;
-
-        $result['img_mini'] = Display::img($iconBig, $result['title'], ['width' => ICON_SIZE_MEDIUM]);
-        $result['img_big'] = Display::img($iconBig, $result['name']);
-        $result['img_small'] = Display::img($iconSmall, $result['name']);*/
+         * $result['icon_small'] = $iconSmall;
+         * $result['icon_big'] = $iconBig;
+         * $result['img_mini'] = Display::img($iconBig, $result['title'], ['width' => ICON_SIZE_MEDIUM]);
+         * $result['img_big'] = Display::img($iconBig, $result['name']);
+         * $result['img_small'] = Display::img($iconSmall, $result['name']);*/
         $result['title'] = $skill->getTitle();
         $result['short_code'] = $skill->getShortCode();
 
@@ -181,13 +190,8 @@ class SkillModel extends Model
     }
 
     /**
-     * @param $skills
+     * @param mixed  $skills
      * @param string $imageSize mini|small|big
-     * @param string $style
-     * @param bool $showBadge
-     * @param bool $showTitle
-     *
-     * @return string
      */
     public function processSkillListSimple(
         $skills,
@@ -202,15 +206,21 @@ class SkillModel extends Model
         }
 
         $imageParams = '';
+
         switch ($imageSize) {
             case 'mini':
                 $imageParams = '?w='.ICON_SIZE_MEDIUM;
+
                 break;
+
             case 'small':
                 $imageParams = '?w='.ICON_SIZE_BIG;
+
                 break;
+
             case 'big':
                 $imageParams = '?w='.ICON_SIZE_HUGE;
+
                 break;
         }
 
@@ -282,8 +292,6 @@ class SkillModel extends Model
         return $html;
     }
 
-
-
     /**
      * Append a query param string like "w=64" to a URL, preserving existing query strings.
      */
@@ -293,7 +301,7 @@ class SkillModel extends Model
             return $url;
         }
 
-        $separator = (false !== strpos($url, '?')) ? '&' : '?';
+        $separator = (str_contains($url, '?')) ? '&' : '?';
 
         return $url.$separator.$param;
     }
@@ -331,13 +339,14 @@ class SkillModel extends Model
         /** @var Skill $skill */
         foreach ($skills as $skill) {
             if (!$skill->getIcon()) {
-               //continue;
+                // continue;
             }
 
             $skillsInfo[] = [
                 'id' => $skill->getId(),
                 'title' => $skill->getTitle(),
                 'description' => $skill->getDescription(),
+                'acquirable' => $skill->isAcquirable(),
                 'access_url_id' => $skill->getAccessUrlId(),
                 'updated_at' => $skill->getUpdatedAt()->format('Y-m-d H:i:s'),
                 'short_code' => $skill->getShortCode(),
@@ -367,42 +376,41 @@ class SkillModel extends Model
         $id = null,
         $parent_id = null
     ) {
-        $id_condition = '';
-        if (!empty($id)) {
-            $id = (int) $id;
-            $id_condition = " WHERE s.id = $id";
-        }
-
-        if (!empty($parent_id)) {
-            $parent_id = (int) $parent_id;
-            if (empty($id_condition)) {
-                $id_condition = " WHERE ss.parent_id = $parent_id";
-            } else {
-                $id_condition = " AND ss.parent_id = $parent_id";
-            }
-        }
-
         $skillRepo = Container::getSkillRepository();
         $assetRepo = Container::getAssetRepository();
 
-        $sql = "SELECT
-                    s.id,
-                    s.title,
-                    s.description,
-                    ss.parent_id,
-                    ss.relation_type,
-                    s.icon,
-                    s.short_code,
-                    s.status
-                FROM {$this->table} s
-                INNER JOIN {$this->table_skill_rel_skill} ss
-                ON (s.id = ss.skill_id) $id_condition
-                ORDER BY ss.id, ss.parent_id";
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                's.id AS id',
+                's.title AS title',
+                's.description AS description',
+                's.acquirable AS acquirable',
+                'IDENTITY(ss.parent) AS parent_id',
+                'ss.relationType AS relation_type',
+                's.icon AS icon',
+                's.shortCode AS short_code',
+                's.status AS status'
+            )
+            ->from(SkillRelSkill::class, 'ss')
+            ->innerJoin('ss.skill', 's')
+            ->orderBy('ss.id', 'ASC')
+            ->addOrderBy('ss.parent', 'ASC')
+        ;
 
-        $result = Database::query($sql);
+        if (!empty($id)) {
+            $qb->where('s.id = :skillId')->setParameter('skillId', (int) $id);
+        }
+
+        if (!empty($parent_id)) {
+            $qb->andWhere('IDENTITY(ss.parent) = :parentId')->setParameter('parentId', (int) $parent_id);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
         $skills = [];
-        if (Database::num_rows($result)) {
-            while ($row = Database::fetch_assoc($result)) {
+        if (!empty($rows)) {
+            foreach ($rows as $row) {
+                $row['acquirable'] = (int) $row['acquirable'];
+                $row['parent_id'] = null === $row['parent_id'] ? null : (int) $row['parent_id'];
                 $skillId = (int) $row['id'];
                 $skill = $skillRepo->find($skillId);
 
@@ -429,10 +437,10 @@ class SkillModel extends Model
         // Load all children of the parent_id
         if (!empty($skills) && !empty($parent_id)) {
             foreach ($skills as $skill) {
-                $children = self::get_all($load_user_data, $user_id, $id, $skill['id']);
+                $children = $this->getAllSkills($load_user_data, $user_id, $id, $skill['id']);
                 if (!empty($children)) {
-                    //$skills = array_merge($skills, $children);
-                    $skills = $skills + $children;
+                    // $skills = array_merge($skills, $children);
+                    $skills += $children;
                 }
             }
         }
@@ -448,14 +456,53 @@ class SkillModel extends Model
     public function getGradebooksBySkill($skill_id)
     {
         $skill_id = (int) $skill_id;
-        $sql = "SELECT g.* FROM {$this->table_gradebook} g
-                INNER JOIN {$this->table_skill_rel_gradebook} sg
-                ON g.id = sg.gradebook_id
-                WHERE sg.skill_id = $skill_id";
-        $result = Database::query($sql);
-        $result = Database::store_result($result, 'ASSOC');
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'g.id AS id',
+                'IDENTITY(g.user) AS user_id',
+                'IDENTITY(g.course) AS c_id',
+                'IDENTITY(g.parent) AS parent_id',
+                'IDENTITY(g.session) AS session_id',
+                'IDENTITY(g.gradeModel) AS grade_model_id',
+                'IDENTITY(g.document) AS document_id',
+                'g.title AS title',
+                'g.description AS description',
+                'g.weight AS weight',
+                'g.visible AS visible',
+                'g.certifMinScore AS certif_min_score',
+                'g.locked AS locked',
+                'g.defaultLowestEvalExclude AS default_lowest_eval_exclude',
+                'g.generateCertificates AS generate_certificates',
+                'g.certificateValidityPeriod AS certificate_validity_period',
+                'g.isRequirement AS is_requirement',
+                'g.depends AS depends',
+                'g.minimumToValidate AS minimum_to_validate',
+                'g.gradeBooksToValidateInDependence AS gradebooks_to_validate_in_dependence',
+                'g.allowSkillsBySubcategory AS allow_skills_by_subcategory',
+                'g.calculationMode AS calculation_mode'
+            )
+            ->from(SkillRelGradebook::class, 'sg')
+            ->innerJoin('sg.gradeBookCategory', 'g')
+            ->where('IDENTITY(sg.skill) = :skillId')
+            ->setParameter('skillId', $skill_id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        return $result;
+        // The raw table row held every column as a plain scalar: integers for ids and flags, a string for the mode.
+        $intKeys = [
+            'user_id', 'c_id', 'parent_id', 'session_id', 'grade_model_id', 'document_id', 'visible',
+            'default_lowest_eval_exclude', 'generate_certificates', 'is_requirement',
+        ];
+        foreach ($rows as &$row) {
+            foreach ($intKeys as $key) {
+                $row[$key] = null === $row[$key] ? null : (int) $row[$key];
+            }
+            $row['calculation_mode'] = $row['calculation_mode']->value;
+        }
+        unset($row);
+
+        return $rows;
     }
 
     /**
@@ -503,6 +550,8 @@ class SkillModel extends Model
 
     /**
      * Gets all parents from from the wanted skill.
+     *
+     * @param mixed $skillId
      */
     public function get_parents($skillId)
     {
@@ -534,7 +583,7 @@ class SkillModel extends Model
                 }
                 $skill['data'] = $skillData;
                 $skill_info2 = $skillRelSkill->getSkillInfo($skill['skill_id']);
-                $parentId = isset($skill_info2['parent_id']) ? isset($skill_info2['parent_id']) : 0;
+                $parentId = isset($skill_info2['parent_id']) ?: 0;
                 $skill['data']['parent_id'] = $parentId;
             }
 
@@ -546,8 +595,6 @@ class SkillModel extends Model
 
     /**
      * Adds a new skill.
-     *
-     * @param array $params
      *
      * @return bool|null
      */
@@ -563,9 +610,10 @@ class SkillModel extends Model
 
         $skillRelSkill = new SkillRelSkillModel();
 
-        // Saving name, description
+        // Saving name, description and acquisition behavior.
         $params['access_url_id'] = api_get_current_access_url_id();
         $params['icon'] = '';
+        $params['acquirable'] = !empty($params['acquirable']) ? 1 : 0;
 
         $skill_id = $this->save($params);
         $em = Database::getManager();
@@ -590,7 +638,7 @@ class SkillModel extends Model
                 }
             }
 
-            if (!empty($params['gradebook_id'])) {
+            if ($skill->isAcquirable() && !empty($params['gradebook_id'])) {
                 foreach ($params['gradebook_id'] as $gradebook_id) {
                     $skillRelGradebook = (new SkillRelGradebook())
                         ->setGradeBookCategory($repoGradebook->find($gradebook_id))
@@ -635,7 +683,12 @@ class SkillModel extends Model
         $skills = $category->getSkills();
         if (!empty($skills)) {
             foreach ($skills as $skill) {
-                $skillId = $skill->getSkill()->getId();
+                $skillEntity = $skill->getSkill();
+                if (!$skillEntity instanceof Skill || !$skillEntity->isAcquirable()) {
+                    continue;
+                }
+
+                $skillId = $skillEntity->getId();
                 $hasSkill = $this->userHasSkill(
                     $userId,
                     $skillId,
@@ -652,14 +705,13 @@ class SkillModel extends Model
                         'session_id' => $sessionId ? (int) $sessionId : null,
                         'validation_status' => 1,
                         'argumentation' => '',
-                        'argumentation_author_id' => $userId
+                        'argumentation_author_id' => $userId,
                     ];
                     $skill_rel_user->save($params);
 
                     $user = Database::getManager()->find(User::class, (int) $userId);
-                    $skillEntity = Database::getManager()->find(Skill::class, (int) $skillId);
 
-                    if ($user instanceof User && $skillEntity instanceof Skill) {
+                    if ($user instanceof User) {
                         $this->notifySkillAssignedToUser($user, $skillEntity, (int) $userId);
                     }
                 }
@@ -670,20 +722,16 @@ class SkillModel extends Model
     }
 
     /* Deletes a skill */
-    public function delete($id)
+    public function delete($id): void
     {
         /*$params = array('skill_id' => $skill_id);
-
-        $skillRelSkill     = new SkillRelSkill();
-        $skills = $skillRelSkill->get_all(array('where'=>array('skill_id = ?' =>$skill_id)));
-
-        $skill_rel_profile     = new SkillRelProfile();
-        $skillRelGradebook = new SkillRelGradebook();
-        $skill_rel_user     = new SkillRelUser();
-
-        $this->delete($skill_id);
-
-        $skillRelGradebook->delete($params);*/
+         * $skillRelSkill     = new SkillRelSkill();
+         * $skills = $skillRelSkill->get_all(array('where'=>array('skill_id = ?' =>$skill_id)));
+         * $skill_rel_profile     = new SkillRelProfile();
+         * $skillRelGradebook = new SkillRelGradebook();
+         * $skill_rel_user     = new SkillRelUser();
+         * $this->delete($skill_id);
+         * $skillRelGradebook->delete($params);*/
     }
 
     public function edit(array $params)
@@ -693,6 +741,7 @@ class SkillModel extends Model
         }
 
         $params['gradebook_id'] = $params['gradebook_id'] ?? [];
+        $params['acquirable'] = !empty($params['acquirable']) ? 1 : 0;
 
         $skillRelSkill = new SkillRelSkillModel();
         $skillRelGradebook = new SkillRelGradebookModel();
@@ -719,13 +768,17 @@ class SkillModel extends Model
                         'skill_id' => $skillId,
                         'parent_id' => $parent_id,
                         'relation_type' => $params['relation_type'] ?? 0,
-                        //'level'         => $params['level'],
+                        // 'level'         => $params['level'],
                     ];
                     $skillRelSkill->updateBySkill($attributes);
                 }
             }
 
-            $skillRelGradebook->updateGradeBookListBySkill($skillId, $params['gradebook_id']);
+            $skillRelGradebook->updateGradeBookListBySkill(
+                $skillId,
+                $params['gradebook_id'],
+                1 === $params['acquirable']
+            );
 
             return $skillId;
         }
@@ -736,12 +789,6 @@ class SkillModel extends Model
     /**
      * Get user's skills.
      *
-     * @param int   $userId
-     * @param ?bool $getSkillData
-     * @param ?int  $courseId
-     * @param ?int  $sessionId
-     *
-     * @return array
      * @throws Exception
      */
     public function getUserSkills(int $userId, ?bool $getSkillData = false, ?int $courseId = 0, ?int $sessionId = 0): array
@@ -751,29 +798,36 @@ class SkillModel extends Model
         $courseId = (int) $courseId;
         $sessionId = (int) $sessionId;
 
-        $courseCondition = '';
-        if (!empty($courseId)) {
-            $courseCondition = " AND course_id = $courseId ";
-        }
+        $qb = $em->createQueryBuilder()
+            ->select(
+                'DISTINCT s.id AS id',
+                'u.id AS issue',
+                'u.acquiredSkillAt AS acquired_skill_at',
+                'IDENTITY(u.course) AS course_id'
+            )
+            ->from(SkillRelUser::class, 'u')
+            ->innerJoin('u.skill', 's')
+            ->where('IDENTITY(u.user) = :userId')
+            ->andWhere('u.status = :status')
+            ->setParameter('userId', $userId)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+        ;
 
-        $sessionCondition = '';
         if (!empty($sessionId)) {
-            $sessionCondition = " AND session_id = $sessionId ";
+            $qb->andWhere('IDENTITY(u.session) = :sessionId')->setParameter('sessionId', $sessionId);
         }
 
-        $sql = 'SELECT DISTINCT
-                    s.id,
-                    u.id as issue,
-                    u.acquired_skill_at,
-                    u.course_id
-                FROM '.$this->table_skill_rel_user.' u
-                INNER JOIN '.$this->table.' s
-                ON u.skill_id = s.id
-                WHERE
-                    user_id = '.$userId.' '.$sessionCondition.' '.$courseCondition;
+        if (!empty($courseId)) {
+            $qb->andWhere('IDENTITY(u.course) = :courseId')->setParameter('courseId', $courseId);
+        }
 
-        $result = Database::query($sql);
-        $skills = Database::store_result($result, 'ASSOC');
+        $skills = $qb->getQuery()->getArrayResult();
+        foreach ($skills as &$skillRow) {
+            // The raw table row held the date as a string and the course id as an integer.
+            $skillRow['acquired_skill_at'] = $skillRow['acquired_skill_at']->format('Y-m-d H:i:s');
+            $skillRow['course_id'] = null === $skillRow['course_id'] ? null : (int) $skillRow['course_id'];
+        }
+        unset($skillRow);
         $skillList = [];
         if (!empty($skills)) {
             foreach ($skills as $skill) {
@@ -859,14 +913,6 @@ class SkillModel extends Model
         return $subTable;
     }
 
-    /**
-     * @param int $userId
-     * @param int $courseId
-     * @param int $sessionId
-     * @param bool $addTitle
-     *
-     * @return array
-     */
     public function getUserSkillsTable(int $userId, int $courseId = 0, int $sessionId = 0, bool $addTitle = true): array
     {
         $skills = $this->getUserSkills($userId, true, $courseId, $sessionId);
@@ -994,6 +1040,7 @@ class SkillModel extends Model
                     // Getting "root" vertex
                     $root = $graph->getVertex(1);
                     $table .= '<tr>';
+
                     /** @var Vertex $vertex */
                     foreach ($root->getVerticesEdgeTo() as $vertex) {
                         $data = $vertex->getAttribute('graphviz.data');
@@ -1018,11 +1065,12 @@ class SkillModel extends Model
                     // Getting "root" vertex
                     $root = $graph->getVertex(1);
                     $table = '';
+
                     /** @var Vertex $vertex */
                     foreach ($root->getVerticesEdgeTo() as $vertex) {
                         $data = $vertex->getAttribute('graphviz.data');
 
-                        $label = htmlspecialchars((string) ($data['title'] ?? ''), ENT_QUOTES, 'UTF-8');
+                        $label = htmlspecialchars((string) ($data['title'] ?? ''), \ENT_QUOTES, 'UTF-8');
                         $skillTable = $this->processVertex($vertex, $skills, 2);
 
                         $table .= '<div class="skill-user-tracking-category" style="clear:both; margin-bottom:8px;">';
@@ -1118,8 +1166,8 @@ class SkillModel extends Model
 
                 // If a short code was defined, send the short code to replace
                 // skill title (to shorten the text in the wheel)
-                if (!empty($skill['short_code']) &&
-                    'false' === api_get_setting('show_full_skill_name_on_skill_wheel')
+                if (!empty($skill['short_code'])
+                    && 'false' === api_get_setting('show_full_skill_name_on_skill_wheel')
                 ) {
                     $skill['data']['short_code'] = $skill['short_code'];
                 }
@@ -1216,6 +1264,10 @@ class SkillModel extends Model
      * @param int skill id
      * @param bool return a flat array or not
      * @param int depth of the skills
+     * @param null|mixed $user_id
+     * @param null|mixed $skill_id
+     * @param mixed      $return_flat_array
+     * @param mixed      $main_depth
      *
      * @return string json
      */
@@ -1311,105 +1363,18 @@ class SkillModel extends Model
     public function getUserSkillRanking($user_id)
     {
         $user_id = (int) $user_id;
-        $sql = "SELECT count(skill_id) count
-                FROM {$this->table} s
-                INNER JOIN {$this->table_skill_rel_user} su
-                ON (s.id = su.skill_id)
-                WHERE user_id = $user_id";
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            $result = Database::fetch_row($result);
 
-            return $result[0];
-        }
-
-        return false;
-    }
-
-    /**
-     * @param $start
-     * @param $limit
-     * @param $sidx
-     * @param $sord
-     * @param $where_condition
-     *
-     * @return array
-     */
-    public function getUserListSkillRanking(
-        $start,
-        $limit,
-        $sidx,
-        $sord,
-        $where_condition
-    ) {
-        $start = (int) $start;
-        $limit = (int) $limit;
-
-        /*  ORDER BY $sidx $sord */
-        $sql = "SELECT *, @rownum:=@rownum+1 rank FROM (
-                    SELECT u.id as user_id, firstname, lastname, count(username) skills_acquired
-                    FROM {$this->table} s INNER JOIN {$this->table_skill_rel_user} su
-                    ON (s.id = su.skill_id)
-                    INNER JOIN {$this->table_user} u
-                    ON u.id = su.user_id, (SELECT @rownum:=0) r
-                    WHERE 1=1 AND u.active <> ".USER_SOFT_DELETED." $where_condition
-                    GROUP BY username
-                    ORDER BY skills_acquired desc
-                    LIMIT $start , $limit)  AS T1, (SELECT @rownum:=0) r";
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            return Database::store_result($result, 'ASSOC');
-        }
-
-        return [];
-    }
-
-    /**
-     * @return int
-     */
-    public function getUserListSkillRankingCount()
-    {
-        $sql = "SELECT count(*) FROM (
-                    SELECT count(distinct 1)
-                    FROM {$this->table} s
-                    INNER JOIN {$this->table_skill_rel_user} su
-                    ON (s.id = su.skill_id)
-                    INNER JOIN {$this->table_user} u
-                    ON u.id = su.user_id
-                    GROUP BY username
-                 ) as T1";
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            $result = Database::fetch_row($result);
-
-            return $result[0];
-        }
-
-        return 0;
-    }
-
-    /**
-     * @param string $courseCode
-     *
-     * @return int
-     */
-    public function getCountSkillsByCourse($courseCode)
-    {
-        $cid = api_get_course_int_id($courseCode);
-        $sql = "SELECT count(skill_id) as count
-                FROM {$this->table_gradebook} g
-                INNER JOIN {$this->table_skill_rel_gradebook} sg
-                ON g.id = sg.gradebook_id
-                WHERE c_id = '$cid'";
-
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            $result = Database::fetch_row($result);
-
-            return $result[0];
-        }
-
-        return 0;
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(su.id)')
+            ->from(SkillRelUser::class, 'su')
+            ->innerJoin('su.skill', 's')
+            ->where('IDENTITY(su.user) = :userId')
+            ->andWhere('su.status = :status')
+            ->setParameter('userId', $user_id)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
     }
 
     /**
@@ -1420,17 +1385,18 @@ class SkillModel extends Model
     public function getCoursesBySkill($skillId)
     {
         $skillId = (int) $skillId;
-        $sql = "SELECT c.title, c.code
-                FROM {$this->table_gradebook} g
-                INNER JOIN {$this->table_skill_rel_gradebook} sg
-                ON g.id = sg.gradebook_id
-                INNER JOIN {$this->table_course} c
-                ON c.code = g.course_code
-                WHERE sg.skill_id = $skillId
-                AND (g.session_id IS NULL OR g.session_id = 0)";
-        $result = Database::query($sql);
 
-        return Database::store_result($result, 'ASSOC');
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('c.title AS title', 'c.code AS code')
+            ->from(SkillRelGradebook::class, 'sg')
+            ->innerJoin('sg.gradeBookCategory', 'g')
+            ->innerJoin('g.course', 'c')
+            ->where('IDENTITY(sg.skill) = :skillId')
+            ->andWhere('(g.session IS NULL OR IDENTITY(g.session) = 0)')
+            ->setParameter('skillId', $skillId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -1451,12 +1417,13 @@ class SkillModel extends Model
         $whereConditions = [
             'user_id = ? ' => (int) $userId,
             'AND skill_id = ? ' => (int) $skillId,
+            'AND status = ? ' => SkillRelUser::STATUS_ACQUIRED,
         ];
 
         if ($courseId > 0) {
             $whereConditions['AND course_id = ? '] = $courseId;
             if ($sessionId > 0) {
-                $whereConditions['AND session_id = ? '] = $sessionId ? $sessionId : null;
+                $whereConditions['AND session_id = ? '] = $sessionId ?: null;
             } else {
                 $whereConditions['AND session_id IS NULL'] = null;
             }
@@ -1498,7 +1465,7 @@ class SkillModel extends Model
         $skillRelProfileTable = Database::get_main_table(TABLE_MAIN_SKILL_REL_PROFILE);
 
         $result = Database::select(
-            'COUNT( DISTINCT `skill_id`) AS qty',
+            'COUNT( DISTINCT skill_id) AS qty',
             $skillRelProfileTable,
             [
                 'where' => [
@@ -1538,28 +1505,33 @@ class SkillModel extends Model
 
         $list = [];
 
-        $sql = "SELECT
-                    course.id c_id,
-                    course.title c_name,
-                    course.directory c_directory,
-                    user.id as user_id,
-                    user.lastname,
-                    user.firstname,
-                    user.username,
-                    skill.id skill_id,
-                    sru.acquired_skill_at
-                FROM {$this->table_skill_rel_user} AS sru
-                INNER JOIN {$this->table_course}
-                ON sru.course_id = course.id
-                INNER JOIN {$this->table_user}
-                ON sru.user_id = user.id
-                INNER JOIN {$this->table}
-                ON sru.skill_id = skill.id
-                WHERE course.id = $courseId";
+        $rows = $em->createQueryBuilder()
+            ->select(
+                'c.id AS c_id',
+                'c.title AS c_name',
+                'c.directory AS c_directory',
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username',
+                'skill.id AS skill_id',
+                'sru.acquiredSkillAt AS acquired_skill_at'
+            )
+            ->from(SkillRelUser::class, 'sru')
+            ->innerJoin('sru.course', 'c')
+            ->innerJoin('sru.user', 'u')
+            ->innerJoin('sru.skill', 'skill')
+            ->where('c.id = :courseId')
+            ->andWhere('sru.status = :status')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        $result = Database::query($sql);
-
-        while ($row = Database::fetch_assoc($result)) {
+        foreach ($rows as $row) {
+            // The raw table row held the date as a string.
+            $row['acquired_skill_at'] = $row['acquired_skill_at']->format('Y-m-d H:i:s');
             $skill = $em->find(Skill::class, $row['skill_id']);
             $row['skill_title'] = $skill->getTitle();
             $list[] = $row;
@@ -1586,33 +1558,79 @@ class SkillModel extends Model
         $em = Database::getManager();
 
         $list = [];
-        $sql = "SELECT
-                    course.id c_id,
-                    course.title c_name,
-                    course.directory c_directory,
-                    user.id as user_id,
-                    user.lastname,
-                    user.firstname,
-                    user.username,
-                    skill.id skill_id,
-                    sru.acquired_skill_at
-                FROM {$this->table_skill_rel_user} AS sru
-                INNER JOIN {$this->table_course}
-                ON sru.course_id = course.id
-                INNER JOIN {$this->table_user}
-                ON sru.user_id = user.id
-                INNER JOIN {$this->table}
-                ON sru.skill_id = skill.id
-                WHERE skill.id = $skillId ";
+        $rows = $em->createQueryBuilder()
+            ->select(
+                'c.id AS c_id',
+                'c.title AS c_name',
+                'c.directory AS c_directory',
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username',
+                'skill.id AS skill_id',
+                'sru.acquiredSkillAt AS acquired_skill_at'
+            )
+            ->from(SkillRelUser::class, 'sru')
+            ->innerJoin('sru.course', 'c')
+            ->innerJoin('sru.user', 'u')
+            ->innerJoin('sru.skill', 'skill')
+            ->where('skill.id = :skillId')
+            ->andWhere('sru.status = :status')
+            ->setParameter('skillId', $skillId)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        $result = Database::query($sql);
-        while ($row = Database::fetch_assoc($result)) {
+        foreach ($rows as $row) {
+            // The raw table row held the date as a string.
+            $row['acquired_skill_at'] = $row['acquired_skill_at']->format('Y-m-d H:i:s');
             $skill = $em->find(Skill::class, $row['skill_id']);
             $row['skill_title'] = $skill->getTitle();
             $list[] = $row;
         }
 
         return $list;
+    }
+
+    /**
+     * Skills a user has acquired, with the course they were acquired in (null when acquired outside any course),
+     * oldest relation first.
+     *
+     * @return array<int, array{skill_id: int, skill_title: string, acquired_skill_at: string, title: ?string, course_id: ?int}>
+     */
+    public function listAcquiredByUser(int $userId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select(
+                'skill.id AS skill_id',
+                'skill.title AS skill_title',
+                'sru.acquiredSkillAt AS acquired_skill_at',
+                'c.title AS title',
+                'c.id AS course_id'
+            )
+            ->from(SkillRelUser::class, 'sru')
+            ->innerJoin('sru.skill', 'skill')
+            ->leftJoin('sru.course', 'c')
+            ->where('IDENTITY(sru.user) = :userId')
+            ->andWhere('sru.status = :status')
+            ->orderBy('sru.id', 'ASC')
+            ->setParameter('userId', $userId)
+            ->setParameter('status', SkillRelUser::STATUS_ACQUIRED)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(
+            static fn (array $row): array => [
+                'skill_id' => (int) $row['skill_id'],
+                'skill_title' => (string) $row['skill_title'],
+                'acquired_skill_at' => $row['acquired_skill_at']->format('Y-m-d H:i:s'),
+                'title' => null === $row['title'] ? null : (string) $row['title'],
+                'course_id' => null === $row['course_id'] ? null : (int) $row['course_id'],
+            ],
+            $rows
+        );
     }
 
     /**
@@ -1626,18 +1644,17 @@ class SkillModel extends Model
     {
         $skillId = (int) $skillId;
 
-        $sql = "SELECT s.id, s.title
-                FROM {$this->table_gradebook} g
-                INNER JOIN {$this->table_skill_rel_gradebook} sg
-                ON g.id = sg.gradebook_id
-                INNER JOIN {$this->sessionTable} s
-                ON g.session_id = s.id
-                WHERE sg.skill_id = $skillId
-                AND g.session_id > 0";
-
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id', 's.title AS title')
+            ->from(SkillRelGradebook::class, 'sg')
+            ->innerJoin('sg.gradeBookCategory', 'g')
+            ->innerJoin('g.session', 's')
+            ->where('IDENTITY(sg.skill) = :skillId')
+            ->andWhere('s.id > 0')
+            ->setParameter('skillId', $skillId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -1673,10 +1690,12 @@ class SkillModel extends Model
 
                     return true;
                 }
+
                 break;
+
             case STUDENT_BOSS:
                 $studentBosses = $toUser->getFriendsByRelationType(UserRelUser::USER_RELATION_TYPE_BOSS);
-                //$studentBosses = $userRepo->getStudentBosses($toUser);
+                // $studentBosses = $userRepo->getStudentBosses($toUser);
                 foreach ($studentBosses as $studentBoss) {
                     if ($studentBoss->getFriend()->getId() !== $fromUser->getId()) {
                         continue;
@@ -1684,9 +1703,11 @@ class SkillModel extends Model
 
                     return true;
                 }
+
                 break;
+
             case DRH:
-                return UserManager::is_user_followed_by_drh(
+                return UserManager::is_user_followed_by_hrm(
                     $toUser->getId(),
                     $fromUser->getId()
                 );
@@ -1787,8 +1808,8 @@ class SkillModel extends Model
                     );
                 }
 
-                if (api_is_drh()) {
-                    return UserManager::is_user_followed_by_drh(
+                if (api_is_hrm()) {
+                    return UserManager::is_user_followed_by_hrm(
                         $studentId,
                         $currentUserId
                     );
@@ -1804,6 +1825,7 @@ class SkillModel extends Model
      *
      * @param int $userId
      * @param int level
+     * @param mixed $level
      *
      * @return array
      */
@@ -1813,6 +1835,10 @@ class SkillModel extends Model
         $skills = [];
 
         foreach ($achievedSkills as $achievedSkill) {
+            if (!$achievedSkill->isAcquired()) {
+                continue;
+            }
+
             $skill = $achievedSkill->getSkill();
 
             if (empty($level)) {
@@ -1885,11 +1911,40 @@ class SkillModel extends Model
 
         $allGradeBooks = $objGradebook->find('all');
 
-        // This procedure is for check if there is already a Skill with no Parent (Root by default)
+        // Resolve course names in one query so categories with identical titles remain distinguishable.
+        $courseIds = [];
+        foreach ($allGradeBooks as $gradebook) {
+            $courseId = (int) ($gradebook['c_id'] ?? 0);
+            if ($courseId > 0) {
+                $courseIds[$courseId] = $courseId;
+            }
+        }
+
+        $courseTitles = [];
+        if (!empty($courseIds)) {
+            $courses = Database::getManager()
+                ->getRepository(Course::class)
+                ->findBy(['id' => array_values($courseIds)])
+            ;
+            foreach ($courses as $course) {
+                $courseTitles[(int) $course->getId()] = $course->getTitle();
+            }
+        }
+
         $gradeBookList = [];
         foreach ($allGradeBooks as $gradebook) {
-            $gradeBookList[$gradebook['id']] = $gradebook['title'];
+            $gradebookId = (int) $gradebook['id'];
+            $courseId = (int) ($gradebook['c_id'] ?? 0);
+            $courseTitle = $courseTitles[$courseId] ?? '';
+            $categoryTitle = trim((string) ($gradebook['title'] ?? ''));
+            if ('' === $categoryTitle) {
+                $categoryTitle = (string) $gradebookId;
+            }
+
+            $gradeBookList[$gradebookId] = ('' !== $courseTitle ? $courseTitle.' — ' : '')
+                .$categoryTitle.' (#'.$gradebookId.')';
         }
+        natcasesort($gradeBookList);
 
         $translateUrl = api_get_path(WEB_CODE_PATH).'skills/skill_translate.php?';
         $translateNameButton = '';
@@ -1923,16 +1978,35 @@ class SkillModel extends Model
 
         $form->addSelect(
             'gradebook_id',
-            [get_lang('Assessments'), get_lang('With Certificate')],
+            get_lang('Assessments'),
             $gradeBookList,
-            ['id' => 'gradebook_id', 'multiple' => 'multiple', 'size' => 10]
+            [
+                'id' => 'gradebook_id',
+                'multiple' => 'multiple',
+                'class' => 'w-full',
+                'data-placeholder' => get_lang('Please select an option'),
+                'size' => 10,
+            ]
         );
         $form->addTextarea('description', get_lang('Description'), ['id' => 'description', 'rows' => 7]);
+        $form->addCheckBox('acquirable', get_lang('Acquirable'), get_lang('Yes'));
         $form->addTextarea('criteria', get_lang('Criteria to earn the badge'), ['id' => 'criteria', 'rows' => 7]);
 
         // EXTRA FIELDS
         $extraField = new ExtraField('skill');
         $returnParams = $extraField->addElements($form, $skillId);
+
+        // Both legacy skill forms already render this code on document ready.
+        $returnParams['jquery_ready_content'] = ($returnParams['jquery_ready_content'] ?? '').'
+            var $gradebookSelect = $("#gradebook_id");
+            if ($gradebookSelect.length && $.fn.select2 && !$gradebookSelect.data("select2")) {
+                $gradebookSelect.select2({
+                    width: "100%",
+                    closeOnSelect: false,
+                    placeholder: $gradebookSelect.attr("data-placeholder")
+                });
+            }
+        ';
 
         if (empty($skillInfo)) {
             $form->addButtonCreate(get_lang('Add'));
@@ -1989,9 +2063,11 @@ class SkillModel extends Model
     /**
      * Assign a user with a SkilRelItem object.
      *
-     * @param int $typeId see ITEM_TYPE_* constants
-     * @param int $itemId
-     * @param int $userId
+     * @param int   $typeId    see ITEM_TYPE_* constants
+     * @param int   $itemId
+     * @param int   $userId
+     * @param mixed $resultId
+     * @param mixed $addHeader
      */
     public static function addSkillsToUserForm(
         FormValidator $form,
@@ -2000,7 +2076,7 @@ class SkillModel extends Model
         $userId,
         $resultId = 0,
         $addHeader = false
-    ) {
+    ): void {
         $allowSkillInTools = ('true' === api_get_setting('skill.allow_skill_rel_items'));
         if ($allowSkillInTools && !empty($typeId) && !empty($itemId) && !empty($userId)) {
             $em = Database::getManager();
@@ -2015,6 +2091,7 @@ class SkillModel extends Model
             }
 
             $skills = '';
+
             /** @var SkillRelItem $skillRelItem */
             foreach ($items as $skillRelItem) {
                 $criteria = [
@@ -2073,9 +2150,9 @@ class SkillModel extends Model
      * @param int $typeId see ITEM_TYPE_* constants
      * @param int $itemId
      *
-     * @throws Exception
-     *
      * @return array
+     *
+     * @throws Exception
      */
     public static function addSkillsToForm(FormValidator $form, $typeId, $itemId = 0)
     {
@@ -2090,6 +2167,7 @@ class SkillModel extends Model
             $items = $em->getRepository(SkillRelItem::class)->findBy(
                 ['itemId' => $itemId, 'itemType' => $typeId]
             );
+
             /** @var SkillRelItem $skillRelItem */
             foreach ($items as $skillRelItem) {
                 $skillList[$skillRelItem->getSkill()->getId()] = $skillRelItem->getSkill()->getTitle();
@@ -2159,53 +2237,68 @@ class SkillModel extends Model
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }
+
                 break;
+
             case ITEM_TYPE_HOTPOTATOES:
                 break;
+
             case ITEM_TYPE_LINK:
                 /** @var CLink $item */
                 $item = $em->getRepository(CLink::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }
+
                 break;
+
             case ITEM_TYPE_LEARNPATH:
                 /** @var CLp $item */
                 $item = $em->getRepository(CLp::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }
+
                 break;
+
             case ITEM_TYPE_GRADEBOOK:
                 break;
+
             case ITEM_TYPE_STUDENT_PUBLICATION:
                 /** @var CStudentPublication $item */
                 $item = $em->getRepository(CStudentPublication::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }
+
                 break;
-            //ITEM_TYPE_FORUM', 7);
+
+                // ITEM_TYPE_FORUM', 7);
             case ITEM_TYPE_ATTENDANCE:
                 /** @var CAttendance $item */
                 $item = $em->getRepository(CAttendance::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }
+
                 break;
+
             case ITEM_TYPE_SURVEY:
                 /** @var CSurvey $item */
                 $item = $em->getRepository(CSurvey::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = strip_tags($item->getTitle());
                 }
+
                 break;
+
             case ITEM_TYPE_FORUM_THREAD:
                 /** @var CForumThread $item */
                 $item = $em->getRepository(CForumThread::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }
+
                 break;
         }
 
@@ -2258,7 +2351,7 @@ class SkillModel extends Model
      * @param int $itemId
      * @param int $typeId
      */
-    public static function deleteSkillsFromItem($itemId, $typeId)
+    public static function deleteSkillsFromItem($itemId, $typeId): void
     {
         $allowSkillInTools = ('true' === api_get_setting('skill.allow_skill_rel_items'));
         if ($allowSkillInTools) {
@@ -2286,9 +2379,9 @@ class SkillModel extends Model
      * @param int           $typeId
      * @param int           $itemId
      *
-     * @throws \Doctrine\ORM\OptimisticLockException
+     * @throws OptimisticLockException
      */
-    public static function saveSkills($form, $typeId, $itemId)
+    public static function saveSkills($form, $typeId, $itemId): void
     {
         $allowSkillInTools = ('true' === api_get_setting('skill.allow_skill_rel_items'));
         if ($allowSkillInTools) {
@@ -2324,7 +2417,7 @@ class SkillModel extends Model
                 foreach ($skills as $skillId) {
                     /** @var Skill $skill */
                     $skill = $em->getRepository(Skill::class)->find($skillId);
-                    if ($skill) {
+                    if ($skill instanceof Skill && $skill->isAcquirable()) {
                         if (!$skill->hasItem($typeId, $itemId)) {
                             $skillRelItem = new SkillRelItem();
                             $skillRelItem
@@ -2364,9 +2457,9 @@ class SkillModel extends Model
      * @param int   $courseId
      * @param int   $sessionId
      *
-     * @throws \Doctrine\ORM\OptimisticLockException
-     *
      * @return bool
+     *
+     * @throws OptimisticLockException
      */
     public static function saveSkillsToCourse($skills, $courseId, $sessionId)
     {
@@ -2415,7 +2508,7 @@ class SkillModel extends Model
 
                 /** @var Skill $skill */
                 $skill = $em->getRepository(Skill::class)->find($skillId);
-                if ($skill) {
+                if ($skill instanceof Skill && $skill->isAcquirable()) {
                     if (!$skill->hasCourseAndSession($item)) {
                         $skill->addToCourse($item);
                         $em->persist($skill);
@@ -2464,8 +2557,8 @@ class SkillModel extends Model
     }
 
     /**
-     * @throws \Doctrine\ORM\ORMException
-     * @throws \Doctrine\ORM\OptimisticLockException
+     * @throws ORMException
+     * @throws OptimisticLockException
      */
     public function addSkillToUserBadge(
         User $user,
@@ -2474,31 +2567,59 @@ class SkillModel extends Model
         string $argumentation,
         int $authorId
     ): ?SkillRelUser {
+        if (!$skill->isAcquirable()) {
+            return null;
+        }
+
         $showLevels = ('false' === api_get_setting('skill.hide_skill_levels'));
 
         $entityManager = Database::getManager();
 
         $skillUserRepo = $entityManager->getRepository(SkillRelUser::class);
 
-        $criteria = ['user' => $user, 'skill' => $skill];
-        $result = $skillUserRepo->findOneBy($criteria);
+        $activeAssignment = $skillUserRepo->findOneBy([
+            'user' => $user,
+            'skill' => $skill,
+            'status' => SkillRelUser::STATUS_ACQUIRED,
+        ]);
 
-        if (null !== $result) {
+        if ($activeAssignment instanceof SkillRelUser) {
             return null;
         }
 
         $skillLevelRepo = $entityManager->getRepository(Level::class);
 
-        $skillUser = (new SkillRelUser())
-            ->setUser($user)
-            ->setSkill($skill)
+        $skillUser = $skillUserRepo->findOneBy(
+            [
+                'user' => $user,
+                'skill' => $skill,
+                'course' => null,
+                'session' => null,
+                'status' => SkillRelUser::STATUS_REMOVED,
+            ],
+            ['id' => 'DESC']
+        );
+
+        if (!$skillUser instanceof SkillRelUser) {
+            $skillUser = (new SkillRelUser())
+                ->setUser($user)
+                ->setSkill($skill)
+            ;
+        }
+
+        $skillUser
+            ->setStatus(SkillRelUser::STATUS_ACQUIRED)
             ->setArgumentation($argumentation)
             ->setArgumentationAuthorId($authorId)
         ;
 
+        $skillUser->setLastStatusUpdateUserId($authorId);
+
         if ($showLevels && !empty($levelId)) {
             $level = $skillLevelRepo->find($levelId);
-            $skillUser->setAcquiredLevel($level);
+            if ($level instanceof Level) {
+                $skillUser->setAcquiredLevel($level);
+            }
         }
 
         $entityManager->persist($skillUser);
@@ -2572,7 +2693,7 @@ class SkillModel extends Model
         return 'true' === $normalized || '1' === $normalized;
     }
 
-    public static function setBackPackJs(&$htmlHeadXtra)
+    public static function setBackPackJs(&$htmlHeadXtra): void
     {
         $backpack = 'https://backpack.openbadges.org/';
         $configBackpack = api_get_setting('skill.openbadges_backpack');
@@ -2586,58 +2707,44 @@ class SkillModel extends Model
         $htmlHeadXtra[] = '<script src="'.$backpack.'issuer.js"></script>';
     }
 
-    public static function exportBadge(Skill $skill, SkillRelUser $skillRelUser, string $urlToRedirect)
+    public static function exportBadge(Skill $skill, SkillRelUser $skillRelUser, string $urlToRedirect, int $version = 2): void
     {
-        $imageContent = '';
-        if ($skill->hasAsset()) {
-            $assetRepo = Container::getAssetRepository();
-            $imageContent = $assetRepo->getAssetContent($skill->getAsset());
-        } else {
-            $defaultBadge = api_get_path(SYS_PUBLIC_PATH).'img/icons/128/badges-default.png';
-            $imageContent = @file_get_contents($defaultBadge) ?: '';
+        $currentUser = api_get_user_entity();
+        if (null === $currentUser
+            || ($currentUser->getId() !== $skillRelUser->getUser()->getId() && !api_is_platform_admin())
+            || $skill->getId() !== $skillRelUser->getSkill()?->getId()
+            || !$skillRelUser->isAcquired()
+        ) {
+            api_not_allowed(true);
+
+            return;
         }
 
-        if (empty($imageContent)) {
-            Display::addFlash(
-                Display::return_message(
-                    get_lang("Unable to load the badge's image."),
-                    'error'
-                )
-            );
-            api_location($urlToRedirect);
-        }
-
-        $output = $imageContent;
-
-        // Try to embed OpenBadges assertion. If it fails, still download a valid PNG.
         try {
-            $png = new PNGImageBaker($imageContent);
+            $output = (new OpenBadgeExportPolicy(Database::getManager()))->bakeLegacy($skillRelUser, (int) api_get_current_access_url_id(), $version);
+        } catch (Throwable $exception) {
+            error_log('[OpenBadges] Export failed: '.$exception->getMessage());
+            http_response_code(503);
+            header('Content-Type: text/plain; charset=utf-8');
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store');
+            echo 'Unable to export this badge. Check its metadata and PNG image configuration.';
 
-            // Always attempt to add/replace the OpenBadges chunk
-            $candidate = $png->addChunk('tEXt', 'openbadges', SkillRelUserModel::getAssertionUrl($skillRelUser));
-
-            // Verify the resulting PNG contains readable badge info
-            $verify = $png->extractBadgeInfo($candidate);
-            if (is_array($verify)) {
-                $output = $candidate;
-            }
-        } catch (\Throwable $e) {
-            // Keep original PNG on any error
-            $output = $imageContent;
+            exit;
         }
 
         // Build a friendly filename
         $base = $skill->getShortCode() ?: ('skill-'.$skill->getId());
         $base = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $base);
-        $filename = $base.'.png';
+        $filename = $base.'-v'.$version.'.png';
 
         header('Content-Type: image/png');
         header('Content-Disposition: attachment; filename="'.$filename.'"');
         header('X-Content-Type-Options: nosniff');
-        header('Cache-Control: private, max-age=0, must-revalidate');
-        header('Pragma: public');
+        header('Cache-Control: private, no-store');
 
         echo $output;
+
         exit;
     }
 
@@ -2663,7 +2770,7 @@ class SkillModel extends Model
         }
 
         // Force it to be a path
-        if ($url[0] !== '/') {
+        if ('/' !== $url[0]) {
             $url = '/'.$url;
         }
 

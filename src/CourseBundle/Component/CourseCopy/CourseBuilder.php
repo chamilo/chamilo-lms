@@ -75,6 +75,8 @@ use stdClass;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
 
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 use const PHP_URL_PATH;
 
 /**
@@ -226,6 +228,18 @@ class CourseBuilder
         if ('' === $html) {
             return;
         }
+        // The legacy parser ignores extensionless paths, including modern resource URLs.
+        if (false !== stripos($html, 'document/files/')) {
+            $attributes = DocumentManager::parse_HTML_attributes($html, ['src', 'href', 'url', '@import', 'poster', 'value']);
+            foreach ($attributes as $values) {
+                foreach ($values as $url) {
+                    if (null !== $this->getLocalDocumentUuid($url)) {
+                        $this->addDocumentList([[$url, 'local', 'abs']]);
+                    }
+                }
+            }
+        }
+
         $documentList = DocumentManager::get_resources_from_source_html($html);
         $this->addDocumentList($documentList);
     }
@@ -254,12 +268,31 @@ class CourseBuilder
             }
 
             $course = $resolved;
+            if (null === $session && api_get_session_id() > 0) {
+                $session = $this->em->getRepository(SessionEntity::class)->find(api_get_session_id());
+                if (!$session instanceof SessionEntity) {
+                    return;
+                }
+            }
         }
 
         $need = [];
+        $uuids = [];
 
         foreach ($this->documentsAddedInText as $item) {
             [$url, $scope, $type] = $item; // url, scope(local/remote), type(rel/abs/url)
+
+            $uuid = $this->getLocalDocumentUuid((string) $url);
+            if (null !== $uuid) {
+                $uuids[$uuid] = true;
+
+                continue;
+            }
+
+            // A modern URL must be matched by its UUID, never by a filename from another portal.
+            if (preg_match('~(?:^|/)document/files/[0-9a-f-]{16,64}/(?:view|download|link)(?:[/?#]|$)~i', (string) $url)) {
+                continue;
+            }
 
             // Only process local document-style URLs.
             if ('local' !== $scope || !\in_array($type, ['rel', 'abs'], true)) {
@@ -287,22 +320,57 @@ class CourseBuilder
             }
         }
 
-        if (empty($need)) {
+        if ([] === $need && [] === $uuids) {
             return;
         }
 
         $paths = array_keys($need);
 
-        $iids = $this->resolveDocumentIidsByRelativePaths($course, $session, $paths);
+        $iids = $this->resolveDocumentIidsByRelativePaths($course, $session, $paths, array_keys($uuids));
         if (empty($iids)) {
             $this->trace('COURSE_BUILD: no referenced documents matched in repository (paths_count='.\count($paths).')');
             return;
         }
 
-        $sid = (int) ($session?->getId() ?? api_get_session_id());
-        $cid = (int) $course->getId();
+        $this->build_documents_with_repo($course, $session, $this->withBaseContent, $iids);
+    }
 
-        $this->build_documents($sid, $cid, $this->withBaseContent, $iids);
+    /**
+     * Recognize local modern document URLs without resolving a foreign resource by filename.
+     */
+    private function getLocalDocumentUuid(string $url): ?string
+    {
+        $url = trim(html_entity_decode($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        if (false === stripos($url, 'document/files/') || str_starts_with($url, '//')) {
+            return null;
+        }
+
+        if (preg_match('~^[a-z][a-z0-9+.-]*:~i', $url)) {
+            $base = rtrim(api_get_path(WEB_PATH), '/').'/';
+            if (!str_starts_with($url, $base)) {
+                return null;
+            }
+            $url = substr($url, \strlen($base));
+        }
+
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!\is_string($path)) {
+            return null;
+        }
+
+        // Installations below a URL prefix generate root-relative resource links with that prefix.
+        if (str_starts_with($path, '/') && !str_starts_with($path, '/r/document/') && !str_starts_with($path, '/document/')) {
+            $basePath = rtrim((string) parse_url(api_get_path(WEB_PATH), PHP_URL_PATH), '/');
+            if ('' !== $basePath && str_starts_with($path, $basePath.'/')) {
+                $path = substr($path, \strlen($basePath));
+            }
+        }
+
+        if (preg_match('~^/?(?:r/)?document/files/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:view|download|link)/?$~iD', $path, $matches)) {
+            return strtolower($matches[1]);
+        }
+
+        return null;
     }
 
     /**
@@ -401,15 +469,17 @@ class CourseBuilder
      * Resolve document IIDs by comparing computed "relative display paths" with the given list.
      *
      * @param array<int,string> $relativePaths
+     * @param list<string> $resourceUuids
      *
      * @return array<int>
      */
     private function resolveDocumentIidsByRelativePaths(
         CourseEntity $course,
         ?SessionEntity $session,
-        array $relativePaths
+        array $relativePaths,
+        array $resourceUuids = []
     ): array {
-        if (empty($relativePaths)) {
+        if ([] === $relativePaths && [] === $resourceUuids) {
             return [];
         }
 
@@ -420,7 +490,7 @@ class CourseBuilder
                 $need[$p] = true;
             }
         }
-        if (empty($need)) {
+        if ([] === $need && [] === $resourceUuids) {
             return [];
         }
 
@@ -434,8 +504,31 @@ class CourseBuilder
         $courseRoot = $course->getResourceNode();
 
         $iids = [];
+        $wantedUuids = array_fill_keys($resourceUuids, true);
+        $ancestorIds = [];
 
         foreach ($docs as $doc) {
+            $node = $doc->getResourceNode();
+            if ($node instanceof ResourceNode
+                && isset($wantedUuids[strtolower((string) $node->getUuid())])
+                && $this->hasActiveDocumentExportLink($node, $course, $session)
+            ) {
+                $iids[] = (int) $doc->getIid();
+                // Only ancestors of a document matched in the authorized course/session query.
+                $parent = $node->getParent();
+                while ($parent instanceof ResourceNode && $parent !== $courseRoot && $parent !== $documentsRoot) {
+                    $parentId = (int) $parent->getId();
+                    if (isset($ancestorIds[$parentId])) {
+                        break;
+                    }
+                    $ancestorIds[$parentId] = true;
+                    $parent = $parent->getParent();
+                }
+            }
+
+            if ([] === $need) {
+                continue;
+            }
             $documentBase = $this->resolveDocumentExportBaseNode(
                 $doc,
                 $documentsRoot instanceof ResourceNode ? $documentsRoot : null,
@@ -458,7 +551,41 @@ class CourseBuilder
             }
         }
 
+        foreach ($docs as $doc) {
+            $node = $doc->getResourceNode();
+            if ('folder' === $doc->getFiletype()
+                && $node instanceof ResourceNode
+                && isset($ancestorIds[(int) $node->getId()])
+                && $this->hasActiveDocumentExportLink($node, $course, $session)
+            ) {
+                $iids[] = (int) $doc->getIid();
+            }
+        }
+
         return array_values(array_unique($iids));
+    }
+
+    private function hasActiveDocumentExportLink(ResourceNode $node, CourseEntity $course, ?SessionEntity $session): bool
+    {
+        foreach ($node->getResourceLinks() as $link) {
+            if ($link->getCourse()?->getId() !== $course->getId()
+                || null !== $link->getDeletedAt()
+                || null !== $link->getEndVisibilityAt()
+                || null !== $link->getGroup()
+                || null !== $link->getUser()
+                || null !== $link->getUserGroup()
+            ) {
+                continue;
+            }
+            $linkedSession = $link->getSession();
+            if ($linkedSession?->getId() === $session?->getId()
+                || (null !== $session && $this->withBaseContent && null === $linkedSession)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -585,21 +712,21 @@ class CourseBuilder
                         $ids
                     );
 
-                    if ($discardOrphanQuestions) {
-                        $this->build_quiz_questions(
-                            $legacyCourse,
-                            $courseEntity,
-                            $sessionEntity,
-                            $neededQuestionIds
-                        );
-                    } else {
-                        $this->build_quiz_questions(
-                            $legacyCourse,
-                            $courseEntity,
-                            $sessionEntity,
+                    $questionIds = $neededQuestionIds;
+
+                    if (!$discardOrphanQuestions) {
+                        $questionIds = array_values(array_unique(array_merge(
+                            $questionIds,
                             $this->getAllQuizQuestionIds($courseEntity, $sessionEntity)
-                        );
+                        )));
                     }
+
+                    $this->build_quiz_questions(
+                        $legacyCourse,
+                        $courseEntity,
+                        $sessionEntity,
+                        $questionIds
+                    );
                 }
 
                 if ('quiz_questions' === $toolKey) {
@@ -789,6 +916,8 @@ class CourseBuilder
             }
         }
 
+        $lpDocumentIds = [];
+
         foreach ($lps as $lp) {
             $iid = (int) ($lp->getIid() ?? 0);
             if ($iid <= 0) {
@@ -821,6 +950,16 @@ class CourseBuilder
 
                 $ref = (string) $it->getRef();
                 $path = (string) $it->getPath();
+
+                // Native LP document and video items both reference CDocument.iid in path.
+                // Keep those dependencies even when an old/migrated document is missing
+                // the ResourceLink used by the regular course-document query.
+                if (\in_array($itemTypeLower, ['document', 'video'], true) && ctype_digit($path)) {
+                    $documentId = (int) $path;
+                    if ($documentId > 0) {
+                        $lpDocumentIds[$documentId] = true;
+                    }
+                }
 
                 $rawItemsById[$itemId] = [
                     'id' => $itemId,
@@ -908,6 +1047,7 @@ class CourseBuilder
                 $raw = $row['path'] ?? ($row['ref'] ?? ($row['identifierref'] ?? ''));
                 switch ($t) {
                     case 'document':
+                    case 'video':
                         $addLinked($linked, 'document', $raw);
                         break;
                     case 'quiz':
@@ -997,6 +1137,16 @@ class CourseBuilder
 
             $legacyCourse->resources[RESOURCE_LEARNPATH][$iid] =
                 $this->mkLegacyItem(RESOURCE_LEARNPATH, $iid, $payload, ['items', 'linked_resources']);
+        }
+
+        if (!empty($lpDocumentIds)) {
+            $this->build_documents_with_repo(
+                $courseEntity,
+                $sessionEntity,
+                $this->withBaseContent,
+                array_keys($lpDocumentIds),
+                true
+            );
         }
 
         // Optional: pack “scorm” folder (legacy parity)
@@ -1119,7 +1269,7 @@ class CourseBuilder
         foreach ($linkRepo->findBy(['category' => $cat]) as $l) {
             $links[] = [
                 'type' => method_exists($l, 'getType') ? (int) $l->getType() : 0,
-                'ref_id' => method_exists($l, 'getRefId') ? (int) $l->getRefId() : 0,
+                'ref_id' => $this->getGradebookLegacyRefId($l),
                 'weight' => method_exists($l, 'getWeight') ? (float) $l->getWeight() : 0.0,
                 'visible' => method_exists($l, 'getVisible') ? (int) $l->getVisible() : 1,
                 'locked' => method_exists($l, 'getLocked') ? (int) $l->getLocked() : 0,
@@ -1137,6 +1287,31 @@ class CourseBuilder
             'evaluations' => $evaluations,
             'links' => $links,
         ];
+    }
+
+    private function getGradebookLegacyRefId(GradebookLink $link): int
+    {
+        $resourceClass = match ((int) $link->getType()) {
+            LINK_EXERCISE, LINK_HOTPOTATOES => CQuiz::class,
+            LINK_STUDENTPUBLICATION => CStudentPublication::class,
+            LINK_LEARNPATH => CLp::class,
+            LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,
+            LINK_ATTENDANCE => CAttendance::class,
+            LINK_SURVEY => CSurvey::class,
+            default => null,
+        };
+
+        if (null === $resourceClass) {
+            return 0;
+        }
+
+        $resource = Database::getManager()->getRepository($resourceClass)->findOneBy([
+            'resourceNode' => $link->getResourceNode(),
+        ]);
+
+        return \is_object($resource) && method_exists($resource, 'getIid')
+            ? (int) ($resource->getIid() ?? 0)
+            : 0;
     }
 
     /**
@@ -1185,7 +1360,6 @@ class CourseBuilder
         $qb
             ->andWhere('w.filetype = :ft')
             ->setParameter('ft', 'folder')
-            ->andWhere('w.publicationParent IS NULL')
             ->andWhere('w.active IN (0,1)')
             ->distinct()
             ->groupBy('w.iid')
@@ -1249,6 +1423,8 @@ class CourseBuilder
 
             if ($assignment instanceof CStudentPublicationAssignment) {
                 $params['enable_qualification'] = (bool) ($assignment->getEnableQualification() ?? false);
+                $params['allow_multiple_files'] = $assignment->getAllowMultipleFiles();
+                $params['max_submissions'] = $assignment->getMaxSubmissions();
 
                 $expiresOn = $assignment->getExpiresOn();
                 $endsOn = $assignment->getEndsOn();
@@ -1788,10 +1964,11 @@ class CourseBuilder
             $iid = (int) $term->getIid();
             $title = (string) $term->getTitle();
             $desc = (string) ($term->getDescription() ?? '');
+            $categoryTitle = $term->getCategory()?->getTitle() ?? '';
 
             $this->findAndSetDocumentsInText($desc);
 
-            $legacy = new Glossary($iid, $title, $desc, 0);
+            $legacy = new Glossary($iid, $title, $desc, 0, $categoryTitle);
             $this->course->add_resource($legacy);
         }
     }
@@ -1812,7 +1989,13 @@ class CourseBuilder
         }
 
         $repo = Container::getCourseDescriptionRepository();
-        $qb = $this->getResourcesByCourseQbFromRepo($repo, $courseEntity, $sessionEntity, $this->withBaseContent);
+        $qb = $repo->getResourcesByCourse(
+            $courseEntity,
+            $sessionEntity,
+            displayOnlyPublished: false,
+            displayOrder: true,
+            withBaseContentOverride: $this->withBaseContent
+        )->addOrderBy('resource.iid', 'ASC');
 
         if (!empty($ids)) {
             $qb->andWhere('resource.iid IN (:ids)')
@@ -1823,7 +2006,7 @@ class CourseBuilder
         /** @var CCourseDescription[] $rows */
         $rows = $qb->getQuery()->getResult();
 
-        foreach ($rows as $row) {
+        foreach ($rows as $position => $row) {
             $iid = (int) $row->getIid();
             $title = (string) ($row->getTitle() ?? '');
             $html = (string) ($row->getContent() ?? '');
@@ -1833,7 +2016,7 @@ class CourseBuilder
 
             $this->findAndSetDocumentsInText($html);
 
-            $export = new CourseDescription($iid, $title, $html, $type, $progress, $language);
+            $export = new CourseDescription($iid, $title, $html, $type, $progress, $language, $position);
             $this->course->add_resource($export);
         }
     }
@@ -2157,6 +2340,7 @@ class CourseBuilder
                 'one_question_per_page' => (bool) $s->getOneQuestionPerPage(),
                 'survey_version' => (string) ($s->getSurveyVersion() ?? ''),
                 'visible_results' => $s->getVisibleResults(),
+                'results_hidden_from_teacher' => $s->isResultsHiddenFromTeacher(),
                 'is_mandatory' => (bool) $s->isMandatory(),
                 'display_question_number' => (bool) $s->isDisplayQuestionNumber(),
                 'survey_type' => (int) $s->getSurveyType(),
@@ -2323,6 +2507,7 @@ class CourseBuilder
                 'save_correct_answers' => (int) ($quiz->getSaveCorrectAnswers() ?? 0),
                 'propagate_neg' => (int) $quiz->getPropagateNeg(),
                 'hide_question_title' => (bool) $quiz->isHideQuestionTitle(),
+                'hide_question_type' => (bool) $quiz->isHideQuestionType(),
                 'hide_question_number' => (int) $quiz->getHideQuestionNumber(),
                 'question_selection_type' => (int) ($quiz->getQuestionSelectionType() ?? 0),
                 'access_condition' => (string) ($quiz->getAccessCondition() ?? ''),
@@ -2942,6 +3127,7 @@ class CourseBuilder
                 'forum_category' => (int) ($f->getForumCategory()?->getIid() ?? 0),
                 'allow_anonymous' => (int) ($f->getAllowAnonymous() ?? 0),
                 'allow_edit' => (int) ($f->getAllowEdit() ?? 0),
+                'question_answer' => $f->isQuestionAnswer(),
                 'approval_direct_post' => (string) ($f->getApprovalDirectPost() ?? '0'),
                 'allow_attachments' => (int) ($f->getAllowAttachments() ?? 1),
                 'allow_new_threads' => (int) ($f->getAllowNewThreads() ?? 1),
@@ -3173,7 +3359,8 @@ class CourseBuilder
         ?CourseEntity $course,
         ?SessionEntity $session,
         bool $withBaseContent,
-        array $idList = []
+        array $idList = [],
+        bool $allowRelationFallback = false
     ): void {
         if (!$course instanceof CourseEntity) {
             return;
@@ -3188,6 +3375,45 @@ class CourseBuilder
 
         /** @var CDocument[] $docs */
         $docs = $qb->getQuery()->getResult();
+
+        // LP items are an authoritative relation owned by an already-authorized LP.
+        // Some migrated/legacy media documents can still be referenced by the LP while
+        // lacking the ResourceLink required by the normal context query. Only callers
+        // that obtained ids from such an internal relation may enable this fallback.
+        if ($allowRelationFallback && !empty($idList)) {
+            $wantedIds = array_values(array_unique(array_filter(
+                array_map('intval', $idList),
+                static fn (int $id): bool => $id > 0
+            )));
+
+            $foundIds = [];
+            foreach ($docs as $doc) {
+                $foundIds[(int) $doc->getIid()] = true;
+            }
+
+            $missingIds = array_values(array_filter(
+                $wantedIds,
+                static fn (int $id): bool => !isset($foundIds[$id])
+            ));
+
+            if (!empty($missingIds)) {
+                /** @var CDocument[] $fallbackDocs */
+                $fallbackDocs = $this->em->createQueryBuilder()
+                    ->select('doc')
+                    ->from(CDocument::class, 'doc')
+                    ->andWhere('doc.iid IN (:ids)')
+                    ->setParameter('ids', $missingIds)
+                    ->getQuery()
+                    ->getResult()
+                ;
+
+                foreach ($fallbackDocs as $doc) {
+                    if ($doc instanceof CDocument) {
+                        $docs[] = $doc;
+                    }
+                }
+            }
+        }
 
         $documentsRoot = $this->docRepo->getCourseDocumentsRootNode($course);
         $courseRoot = $course->getResourceNode();

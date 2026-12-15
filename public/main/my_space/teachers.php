@@ -33,7 +33,7 @@ $sleepingDays = isset($_GET['sleeping_days']) ? (int) $_GET['sleeping_days'] : n
 $webCodePath = api_get_path(WEB_CODE_PATH);
 
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_PATH).'reporting',
+    'url' => '/reporting',
     'name' => get_lang('Reporting'),
 ];
 
@@ -41,13 +41,6 @@ if (isset($_GET['user_id']) && '' !== $_GET['user_id'] && !isset($_GET['type']))
     $interbreadcrumb[] = [
         'url' => 'teachers.php',
         'name' => get_lang('Teachers'),
-    ];
-}
-
-if (isset($_GET['user_id']) && '' !== $_GET['user_id'] && isset($_GET['type']) && 'coach' === $_GET['type']) {
-    $interbreadcrumb[] = [
-        'url' => 'coaches.php',
-        'name' => get_lang('Tutors'),
     ];
 }
 
@@ -96,7 +89,7 @@ function get_users($from, $limit, $column, $direction)
     $drhLoaded = false;
     $students = [];
 
-    if (api_is_drh() && api_drh_can_access_all_session_content()) {
+    if (api_is_hrm() && api_hrm_can_access_all_session_content()) {
         $students = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus(
             'drh_all',
             api_get_user_id(),
@@ -248,13 +241,13 @@ $actionsLeft .= Display::url(
         32,
         get_lang('View my progress')
     ),
-    $webCodePath.'auth/my_progress.php'
+    '/reporting/my-progress'
 );
 // 1) Main MySpace navigation with "Teachers" as current section.
 $actionsLeft .= Display::mySpaceMenu('teachers');
 
 // 2) Extra action for DRH: skills report.
-if (api_is_drh()) {
+if (api_is_hrm()) {
     $actionsLeft .= Display::url(
         Display::getMdiIcon(
             'badge-account-horizontal',

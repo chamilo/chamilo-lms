@@ -8,8 +8,11 @@ namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGlossary;
+use Chamilo\CourseBundle\Entity\CGlossaryCategory;
+use Chamilo\CourseBundle\Repository\CGlossaryCategoryRepository;
 use Chamilo\CourseBundle\Repository\CGlossaryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use PDF;
@@ -23,13 +26,15 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 
-final class ExportGlossaryToDocumentsAction
+final class ExportGlossaryToDocumentsAction extends BaseResourceFileAction
 {
     public function __invoke(
         Request $request,
         CGlossaryRepository $repo,
+        CGlossaryCategoryRepository $categoryRepository,
         EntityManagerInterface $em,
         TranslatorInterface $translator,
+        CidReqHelper $cidReqHelper,
     ): Response {
         $data = json_decode((string) $request->getContent(), true) ?: [];
 
@@ -41,28 +46,35 @@ final class ExportGlossaryToDocumentsAction
             $resourceLinkListRaw = json_decode($resourceLinkListRaw, true) ?: [];
         }
 
-        $resourceLinkList = $this->normalizeResourceLinks($resourceLinkListRaw);
+        $resourceLinkList = $this->buildResourceLinkListFromContext(
+            $cidReqHelper,
+            \is_array($resourceLinkListRaw) ? $resourceLinkListRaw : [],
+        );
 
-        // cid/sid are top-level body fields, not part of resourceLinkList (which
-        // only ever carries visibility) -- same shape as CreateCGlossaryAction.
-        $cid = (int) ($data['cid'] ?? 0);
-        $sid = isset($data['sid']) ? (int) $data['sid'] : 0;
+        $categoryId = (int) ($data['categoryId'] ?? 0);
 
-        $course = null;
-        $session = null;
+        // The course and session come from the context that authorized the request, never from the body.
+        $course = $cidReqHelper->requireDoctrineCourseEntity();
+        $session = $cidReqHelper->getDoctrineSessionEntity();
 
-        if ($cid > 0) {
-            $course = $em->getRepository(Course::class)->find($cid);
-        }
-        if ($sid > 0) {
-            $session = $em->getRepository(Session::class)->find($sid);
+        if ($parentResourceNodeId > 0) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em);
         }
 
-        if (!$course instanceof Course) {
-            throw new BadRequestHttpException('Course not found.');
+        $category = null;
+        if ($categoryId > 0) {
+            $category = $categoryRepository->findInCourseContext($categoryId, $course, $session);
+            if (!$category instanceof CGlossaryCategory) {
+                throw new BadRequestHttpException('Glossary category not found in the current course/session context.');
+            }
         }
 
         $qb = $repo->getResourcesByCourse($course, $session, null, null, true, true);
+        if ($category instanceof CGlossaryCategory) {
+            $qb->andWhere('resource.category = :category')
+                ->setParameter('category', (int) $category->getIid())
+            ;
+        }
 
         // The alias used by getResourcesByCourse() is "resource" (as seen in GetGlossaryCollectionController).
         $qb->orderBy('resource.title', 'ASC');
@@ -70,7 +82,7 @@ final class ExportGlossaryToDocumentsAction
         /** @var CGlossary[] $glossaryItems */
         $glossaryItems = $qb->getQuery()->getResult();
 
-        $pdfFilePath = $this->generatePdfFile($glossaryItems, $course, $session, $translator);
+        $pdfFilePath = $this->generatePdfFile($glossaryItems, $course, $session, $category, $translator);
 
         if (empty($pdfFilePath) || !file_exists($pdfFilePath)) {
             throw new BadRequestHttpException('The glossary PDF could not be generated.');
@@ -112,39 +124,13 @@ final class ExportGlossaryToDocumentsAction
     }
 
     /**
-     * @return array<int, array{cid:int,sid:int,gid:int,visibility:int}>
-     */
-    private function normalizeResourceLinks(mixed $links): array
-    {
-        if (!\is_array($links)) {
-            return [];
-        }
-
-        $normalized = [];
-
-        foreach ($links as $link) {
-            if (!\is_array($link)) {
-                continue;
-            }
-
-            $normalized[] = [
-                'cid' => (int) ($link['cid'] ?? 0),
-                'sid' => (int) ($link['sid'] ?? 0),
-                'gid' => (int) ($link['gid'] ?? 0),
-                'visibility' => (int) ($link['visibility'] ?? 0),
-            ];
-        }
-
-        return $normalized;
-    }
-
-    /**
      * @param CGlossary[] $glossaryItems
      */
     private function generatePdfFile(
         array $glossaryItems,
         Course $course,
         ?Session $session,
+        ?CGlossaryCategory $selectedCategory,
         TranslatorInterface $translator,
     ): string {
         $date = date('Y-m-d');
@@ -168,22 +154,39 @@ final class ExportGlossaryToDocumentsAction
         }
         $html .= '<div class="muted">'.htmlspecialchars($meta, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</div>';
 
-        $html .= '<table>';
-        $html .= '<tr>';
-        $html .= '<th>'.$translator->trans('Term').'</th>';
-        $html .= '<th>'.$translator->trans('Term definition').'</th>';
-        $html .= '</tr>';
-
-        foreach ($glossaryItems as $item) {
-            $term = htmlspecialchars((string) $item->getTitle(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            $def = htmlspecialchars((string) ($item->getDescription() ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-
-            $html .= '<tr>';
-            $html .= '<td>'.$term.'</td>';
-            $html .= '<td>'.$def.'</td>';
-            $html .= '</tr>';
+        if ($selectedCategory instanceof CGlossaryCategory) {
+            $html .= '<h2>'.htmlspecialchars($selectedCategory->getTitle(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</h2>';
         }
-        $html .= '</table>';
+
+        $grouped = [];
+        foreach ($glossaryItems as $item) {
+            $categoryTitle = $item->getCategory()?->getTitle() ?? $translator->trans('No category');
+            $grouped[$categoryTitle][] = $item;
+        }
+        uksort($grouped, 'strnatcasecmp');
+
+        foreach ($grouped as $categoryTitle => $items) {
+            if (!$selectedCategory instanceof CGlossaryCategory) {
+                $html .= '<h2>'.htmlspecialchars($categoryTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</h2>';
+            }
+
+            $html .= '<table>';
+            $html .= '<tr>';
+            $html .= '<th>'.$translator->trans('Term').'</th>';
+            $html .= '<th>'.$translator->trans('Term definition').'</th>';
+            $html .= '</tr>';
+
+            foreach ($items as $item) {
+                $term = htmlspecialchars((string) $item->getTitle(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $def = htmlspecialchars((string) ($item->getDescription() ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+                $html .= '<tr>';
+                $html .= '<td>'.$term.'</td>';
+                $html .= '<td>'.$def.'</td>';
+                $html .= '</tr>';
+            }
+            $html .= '</table>';
+        }
 
         return (new PDF())
             ->content_to_pdf(

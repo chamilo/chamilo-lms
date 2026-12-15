@@ -9,7 +9,7 @@
       :route="gradebookReturnRoute"
       icon="back"
       only-icon
-      type="primary-text"
+      type="tertiary-alternative-text"
     />
     <BaseButton
       v-if="showNewCertificateButton"
@@ -24,7 +24,7 @@
       :label="t('Upload')"
       icon="file-upload"
       only-icon
-      type="black"
+      type="tertiary-alternative"
       @click="goToUploadFile"
     />
     <BaseButton
@@ -42,7 +42,7 @@
       :label="t('Back')"
       icon="back"
       only-icon
-      type="gray"
+      type="tertiary-alternative-text"
       @click="back"
     />
     <BaseButton
@@ -72,7 +72,8 @@
     <BaseButton
       v-if="showNewFolderButton"
       :label="t('New folder')"
-      icon="folder-plus"
+      icon="folder-generic"
+      badge-icon="star"
       only-icon
       type="success"
       @click="openNew"
@@ -81,6 +82,7 @@
       v-if="showNewDrawingButton"
       :label="t('New drawing')"
       icon="shape"
+      badge-icon="star"
       only-icon
       type="success"
       @click="goToNewDrawing"
@@ -106,7 +108,7 @@
       :label="t('Slideshow')"
       icon="view-gallery"
       only-icon
-      type="black"
+      type="tertiary-alternative"
       @click="showSlideShowWithFirstImage"
     />
     <BaseButton
@@ -114,14 +116,15 @@
       :label="t('Usage')"
       icon="usage"
       only-icon
-      type="black"
+      type="tertiary-alternative"
       @click="showUsageDialog"
     />
     <BaseButton
       v-if="showDownloadAllButton && !hideDownloadIcon"
       :disabled="isDownloadingAll"
       :label="t('Download all')"
-      icon="download"
+      icon="folder-generic"
+      badge-icon="arrow-down"
       only-icon
       type="primary"
       @click="downloadAllItems"
@@ -131,7 +134,7 @@
       :label="t('Generate media')"
       icon="robot"
       only-icon
-      type="black"
+      type="tertiary-alternative"
       @click="goToGenerateMedia"
     />
   </SectionHeader>
@@ -334,12 +337,10 @@
             :icon="slotProps.data.iid === defaultCertificateId ? 'certificate-selected' : 'certificate-not-selected'"
             :disabled="isSettingDefaultCertificate"
             :title="
-              slotProps.data.iid === defaultCertificateId
-                ? t('Default certificate')
-                : t('Set as default certificate')
+              slotProps.data.iid === defaultCertificateId ? t('Default certificate') : t('Set as default certificate')
             "
             size="small"
-            type="slotProps.data.iid === defaultCertificateId ? 'success' : 'black'"
+            :type="slotProps.data.iid === defaultCertificateId ? 'success' : 'tertiary-alternative'"
             @click="selectAsDefaultCertificate(slotProps.data)"
           />
           <BaseButton
@@ -375,6 +376,13 @@
     />
     <BaseButton
       :disabled="!selectedItems || !selectedItems.length"
+      :label="t('Move')"
+      icon="folder-move"
+      type="secondary"
+      @click="openMoveSelectedDialog"
+    />
+    <BaseButton
+      :disabled="!selectedItems || !selectedItems.length"
       :label="t('Delete selected')"
       icon="delete"
       type="danger"
@@ -392,7 +400,7 @@
 
   <BaseDialogConfirmCancel
     v-model:is-visible="isMoveDialogVisible"
-    :title="t('Move document')"
+    :title="isBulkMove ? t('Move') : t('Move document')"
     @confirm-clicked="moveDocument"
     @cancel-clicked="isMoveDialogVisible = false"
   >
@@ -652,32 +660,37 @@
     v-model:is-visible="showTemplateFormModal"
     :cancel-label="t('Cancel')"
     :confirm-label="t('Save')"
+    :show-header-close-button="false"
     :title="t('Add as a template')"
     @confirm-clicked="submitTemplateForm"
-    @cancel-clicked="showTemplateFormModal = false"
+    @cancel-clicked="closeTemplateForm"
   >
-    <form @submit.prevent="submitTemplateForm">
-      <FloatLabel variant="on">
-        <InputText
-          id="templateTitle"
-          v-model.trim="templateFormData.title"
-          class="form-control"
-          required
-        />
-        <label
-          for="templateTitle"
-          v-text="t('Name')"
-        />
-      </FloatLabel>
-      <small
-        v-if="submitted && !templateFormData.title"
-        class="p-error"
-        v-text="t('Title is required')"
+    <form
+      class="flex flex-col gap-4"
+      @submit.prevent="submitTemplateForm"
+    >
+      <BaseInputText
+        id="templateTitle"
+        v-model="templateFormData.title"
+        :error-text="t('Title is required')"
+        :form-submitted="submitted"
+        :is-invalid="submitted && !templateFormData.title.trim()"
+        :label="t('Name')"
+        name="template_title"
+        required
+        show-required-marker
       />
       <BaseFileUpload
-        id="post-file"
+        id="template-thumbnail"
+        accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif"
+        :error-text="t('Required field')"
+        :field-label="t('Image')"
+        :help-text="t('Only PNG, JPG or GIF images allowed')"
+        :is-invalid="submitted && !selectedFile"
         :label="t('File upload')"
-        accept="image/*"
+        name="thumbnail"
+        required
+        show-required-marker
         size="small"
         @file-selected="selectedFile = $event"
       />
@@ -741,6 +754,7 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import { useSecurityStore } from "../../store/securityStore"
 import prettyBytes from "pretty-bytes"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import { useDocumentActionButtons } from "../../composables/document/documentActionButtons"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
@@ -821,6 +835,8 @@ const { relativeDatetime } = useFormatDate()
 const { isAllowedToEdit } = useIsAllowedToEdit({ tutor: true, coach: true, sessionCoach: true })
 const folders = ref([])
 const selectedFolder = ref(null)
+const isBulkMove = ref(false)
+const isMoving = ref(false)
 const isDownloading = ref(false)
 const isDeleteWarningLpDialogVisible = ref(false)
 const lpListWarning = ref([])
@@ -1332,9 +1348,8 @@ function createNewFolder() {
   if (item.value.title?.trim()) {
     if (!item.value.id) {
       item.value.filetype = "folder"
+      // Course context and default visibility derived server-side from the gated session course.
       item.value.parentResourceNodeId = route.params.node
-      // Course context derived server-side from the gated session course.
-      item.value.resourceLinkList = JSON.stringify([{ visibility: RESOURCE_LINK_PUBLISHED }])
 
       tableLoading.value = true
       store.dispatch("documents/createWithFormData", item.value).then(() => {
@@ -1777,62 +1792,45 @@ function getDocumentsRootNodeId() {
   return normalizeResourceNodeId(node?.id) || fallback
 }
 
-async function fetchFolders(nodeId = null, parentPath = "") {
+async function fetchFolders(nodeId = null) {
   const rootId = normalizeResourceNodeId(nodeId) ?? getDocumentsRootNodeId()
+  const foldersList = [{ label: t("Documents"), value: rootId }]
 
-  const foldersList = [
-    {
-      label: t("Documents"),
-      value: rootId,
-    },
-  ]
+  if (!rootId) return foldersList
 
   try {
-    const nodesToFetch = [{ id: rootId, path: parentPath }]
-    let depth = 0
-    const maxDepth = 10
+    const seenNodeIds = new Set([rootId])
+    const maxPages = 10
+    let page = 1
 
-    while (nodesToFetch.length > 0 && depth < maxDepth) {
-      const currentNode = nodesToFetch.shift()
-      const currentNodeId = normalizeResourceNodeId(currentNode?.id)
-
-      if (!currentNodeId) {
-        depth++
-        continue
-      }
-
-      const { items } = await documentsService.listDocuments({
-        loadNode: 1,
+    while (page <= maxPages) {
+      // Query the course folder collection once per page instead of once per folder.
+      const { items, nextPageParams } = await documentsService.listDocuments({
         filetype: ["folder"],
-        "resourceNode.parent": currentNodeId,
         cid: unref(cid),
         sid: unref(sid),
         gid: unref(gid),
-        page: 1,
+        page,
         itemsPerPage: 200,
       })
 
-      const members = items || []
+      for (const folder of items || []) {
+        if (folder.filetype !== "folder") continue
 
-      members.forEach((folder) => {
         const folderNodeId =
           normalizeResourceNodeId(folder?.resourceNode?.id) ?? normalizeResourceNodeId(folder?.resourceNodeId)
+        if (!folderNodeId || seenNodeIds.has(folderNodeId)) continue
 
-        if (!folderNodeId) {
-          return
-        }
-
-        const fullPath = `${currentNode.path}/${folder.title}`.replace(/^\/+/, "")
-
+        seenNodeIds.add(folderNodeId)
         foldersList.push({
-          label: fullPath,
+          label: String(folder.fullPath || folder.title || ""),
           value: folderNodeId,
         })
+      }
 
-        nodesToFetch.push({ id: folderNodeId, path: fullPath })
-      })
-
-      depth++
+      const nextPage = Number(nextPageParams?.page)
+      if (!Number.isSafeInteger(nextPage) || nextPage <= page) break
+      page = nextPage
     }
 
     return foldersList
@@ -1848,7 +1846,18 @@ async function loadAllFolders() {
 }
 
 async function openMoveDialog(document) {
+  if (isMoving.value) return
+  isBulkMove.value = false
   item.value = document
+  selectedFolder.value = null
+  await loadAllFolders()
+  isMoveDialogVisible.value = true
+}
+
+async function openMoveSelectedDialog() {
+  if (isMoving.value || !selectedItems.value.length) return
+  isBulkMove.value = true
+  item.value = {}
   selectedFolder.value = null
   await loadAllFolders()
   isMoveDialogVisible.value = true
@@ -1863,27 +1872,45 @@ async function moveDocument() {
       return
     }
 
-    const currentParentId =
-      normalizeResourceNodeId(item.value?.resourceNode?.parent?.id) ??
-      normalizeResourceNodeId(item.value?.resourceNode?.parent)
+    if (isMoving.value) return
+    isMoving.value = true
 
-    if (currentParentId && String(currentParentId) === String(parentId)) {
-      notification.showErrorNotification(t("The document is already in this folder"))
-      return
+    const context = { cid: unref(cid), sid: unref(sid), gid: unref(gid) }
+
+    if (isBulkMove.value) {
+      const documents = selectedItems.value.filter((document) => canEdit(document))
+      if (documents.length !== selectedItems.value.length) {
+        notification.showErrorNotification(t("Error moving the document"))
+        return
+      }
+
+      await documentsService.moveSelectedDocuments(
+        documents.map((document) => document.iid),
+        parentId,
+        context,
+      )
+      unselectAll()
+    } else {
+      const currentParentId =
+        normalizeResourceNodeId(item.value?.resourceNode?.parent?.id) ??
+        normalizeResourceNodeId(item.value?.resourceNode?.parent)
+
+      if (currentParentId && String(currentParentId) === String(parentId)) {
+        notification.showErrorNotification(t("The document is already in this folder"))
+        return
+      }
+
+      await documentsService.moveDocument(item.value.iid, parentId, context)
     }
 
-    await documentsService.moveDocument(item.value.iid, parentId, {
-      cid: unref(cid),
-      sid: unref(sid),
-      gid: unref(gid),
-    })
-
-    notification.showSuccessNotification(t("Document moved successfully"))
+    notification.showSuccessNotification(isBulkMove.value ? t("Saved") : t("Document moved successfully"))
     isMoveDialogVisible.value = false
     triggerTableLoad()
   } catch (error) {
     console.error("[Documents] Error moving document:", error.response || error)
-    notification.showErrorNotification(t("Error moving the document"))
+    notification.showErrorNotification(error?.response?.data?.detail || t("Error moving the document"))
+  } finally {
+    isMoving.value = false
   }
 }
 
@@ -2093,7 +2120,8 @@ const isDocumentTemplate = async (documentId) => {
     return data.isTemplate
   } catch (error) {
     console.error("[Documents] Error verifying template status:", error)
-    return false
+    notification.showErrorNotification(t("Error submitting the form"))
+    return null
   }
 }
 
@@ -2113,13 +2141,29 @@ const getTemplateIcon = (documentId) => {
   return document && document.template ? "template-selected" : "template-not-selected"
 }
 
+const resetTemplateForm = () => {
+  submitted.value = false
+  templateFormData.value.title = ""
+  selectedFile.value = null
+}
+
+const closeTemplateForm = () => {
+  showTemplateFormModal.value = false
+  currentDocumentId.value = null
+  resetTemplateForm()
+}
+
 const openTemplateForm = async (documentId) => {
   const isTemplate = await isDocumentTemplate(documentId)
+  if (isTemplate === null) {
+    return
+  }
 
   if (isTemplate) {
     await deleteDocumentTemplate(documentId)
     triggerTableLoad()
   } else {
+    resetTemplateForm()
     currentDocumentId.value = documentId
     showTemplateFormModal.value = true
   }
@@ -2127,9 +2171,9 @@ const openTemplateForm = async (documentId) => {
 
 const submitTemplateForm = async () => {
   submitted.value = true
+  templateFormData.value.title = templateFormData.value.title.trim()
 
   if (!templateFormData.value.title || !selectedFile.value) {
-    notification.showErrorNotification(t("The title and thumbnail are required"))
     return
   }
 
@@ -2138,18 +2182,19 @@ const submitTemplateForm = async () => {
     formData.append("title", templateFormData.value.title)
     formData.append("thumbnail", selectedFile.value)
     formData.append("refDoc", currentDocumentId.value)
-    formData.append("cid", cid)
 
     await documentsService.createDocumentTemplate(formData)
 
     notification.showSuccessNotification(t("Template created successfully"))
-    templateFormData.value.title = ""
-    selectedFile.value = null
-    showTemplateFormModal.value = false
+    closeTemplateForm()
     triggerTableLoad()
   } catch (error) {
     console.error("[Documents] Error submitting template form:", error)
-    notification.showErrorNotification(t("Error submitting the form"))
+    const data = error?.response?.data
+    const detail = data?.error || data?.detail || data?.["hydra:description"]
+    notification.showErrorNotification(
+      [400, 409].includes(error?.response?.status) && typeof detail === "string" ? detail : t("Error submitting the form"),
+    )
   }
 }
 

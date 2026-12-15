@@ -30,7 +30,7 @@ $notebookTable->addColumn('session_id', 'integer', ['unsigned' => true]);
 $notebookTable->addColumn('user_id', 'integer', ['unsigned' => true]);
 $notebookTable->addColumn('student_id', 'integer', ['unsigned' => true]);
 $notebookTable->addColumn('course', 'string');
-$notebookTable->addColumn('title', 'string');
+$notebookTable->addColumn('title', 'text');
 $notebookTable->addColumn('description', 'text');
 $notebookTable->addColumn('creation_date', 'datetime');
 $notebookTable->addColumn('update_date', 'datetime');
@@ -38,8 +38,8 @@ $notebookTable->addColumn('status', 'integer', ['unsigned' => true]);
 $notebookTable->addIndex(['c_id']);
 $notebookTable->setPrimaryKey(['id']);
 
-$queries = $pluginSchema->toSql($platform);
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }

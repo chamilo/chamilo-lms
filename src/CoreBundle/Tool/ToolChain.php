@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceType;
 use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Entity\ToolResourceRight;
+use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CTool;
@@ -147,6 +148,7 @@ class ToolChain
             'course_description',
             'document',
             'learnpath',
+            'toolbox',
             'link',
             'quiz',
             'announcement',
@@ -192,6 +194,9 @@ class ToolChain
             }
 
             $visibility = isset($activeToolsOnCreate[$courseToolName]);
+            if ('toolbox' === $courseToolName) {
+                $visibility = $visibility && (new AiFeatureAccessHelper($this->settingsManager))->isToolboxEnabledForCourse((int) $course->getId());
+            }
             $linkVisibility = $visibility ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT;
 
             if (\in_array($courseToolName, ['course_setting', 'course_maintenance'], true)) {

@@ -294,7 +294,7 @@
 # so all 6 scenarios get the 15-minute budget the Before hook in
 # common.steps.ts grants: the 4 session-creation scenarios and the teardown
 # are smaller, but each still submits several legacy full-page-reload forms.
-@common @long-scenario @specialcase1
+@common @long-scenario @specialcases @specialcase1
 Feature: Special case 1 — course/session creation
   In order to validate a realistic multi-course, multi-session platform setup
   As an administrator
@@ -303,30 +303,45 @@ Feature: Special case 1 — course/session creation
   Scenario: Create courses, multilingual documents, exercises, forum, learning path and assessment activity
     Given I am a platform administrator
 
-    When I am on "/main/admin/course_add.php"
+    When I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "Testing course en"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    And I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    And I submit the administrative course creation form
+    And I wait for the page to be loaded
+    # Keyword-scoped list, not the bare post-create redirect: course_add.php
+    # lands on the unfiltered admin course list, and this platform (confirmed
+    # live on testparkur.beeznest.com) already has 130+ real courses — a new
+    # course does not necessarily land on page 1 of that list, so asserting
+    # against the raw redirect page is a false negative on a busy install
+    # even though creation succeeded. Same keyword-list pattern this file's
+    # own Teardown scenario already uses to find a row reliably.
+    Given I am on "/admin/course-list?keyword=Testing+course+en"
     And I wait for the page to be loaded
     Then I should see "Testing course en"
 
-    When I am on "/main/admin/course_add.php"
+    When I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "Special"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
+    And I select administrative course category "Language skills"
     And I click the "input[name='sticky']" element
-    And I press "submit"
+    And I submit the administrative course creation form
+    And I wait for the page to be loaded
+    # See the comment on the previous course's same pattern above.
+    Given I am on "/admin/course-list?keyword=Special"
     And I wait for the page to be loaded
     Then I should see "Special"
 
-    When I am on "/main/admin/course_add.php"
+    When I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "Testing course fr"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "Français" from "course_language"
-    And I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "Français"
+    And I submit the administrative course creation form
+    And I wait for the page to be loaded
+    # See the comment on the first course's same pattern above.
+    Given I am on "/admin/course-list?keyword=Testing+course+fr"
     And I wait for the page to be loaded
     Then I should see "Testing course fr"
 
@@ -377,7 +392,7 @@ Feature: Special case 1 — course/session creation
     And I press "Poursuivre avec la création de questions"
     And I wait for the page content to settle
 
-    And I follow the question type "Multiple choice"
+    And I follow the question type "Question à réponse unique (QRU)"
     And I wait for the page content to settle
     And I fill in "question" with "QRU Question"
     And I fill in the answer 1 text with "Option A"
@@ -442,32 +457,34 @@ Feature: Special case 1 — course/session creation
     And I wait for the page to be loaded
     Then I should see "Course discussions"
 
-    When I press "Ajouter un forum"
-    And I fill in the following:
-      | forum_title | General forum |
-    # "forum-comment" with a HYPHEN, not the legacy "forum_comment" with an
-    # underscore: the Vue forum tool's "Ajouter un forum" DIALOG names its
-    # description editor `id="forum-comment"` (and sets no `name` attribute at
-    # all, so the id is the only way in) — confirmed live by dumping every
-    # textarea plus `window.tinymce.editors` with the dialog open. The
-    # underscore form belongs to the LEGACY full-page route
-    # /main/forum/index.php?action=add_forum, which toolForum.feature uses
-    # instead (and which is also why that file uses the different "I fill in
-    # editor field ..." step). Getting this wrong fails as "Could not find an
-    # id for field with locator: forum_comment", because resolveField()'s
-    # getByLabel("Description") tier matches a wrapper element that has no id.
-    And I fill in tinymce field "forum-comment" with "General discussion forum"
+    # Title + description in one retriable unit: TinyMCE's init silently stalls on loaded CI runners
+    # (see the step in common.steps.ts); the dialog id is "forum-comment" (hyphen), not the legacy "forum_comment".
+    When I open the forum dialog with "Ajouter un forum" and fill title "General forum" and description "General discussion forum"
     And I press "Créer ce forum"
     And I wait for the page to be loaded
     Then I should see "General forum"
 
     # Learning Path "LP Test": add introduction, both exercises, final —
     # in that order — then a prerequisite on "final"
+    #
+    # Real CI failure, root-caused via a live DOM dump (not guessed): once
+    # the earlier install-blocking bugs were fixed, this scenario ran far
+    # enough for the first time to actually reach this step, and "I click
+    # the 'span.mdi-plus' element" never opens the LP-create form at all —
+    # confirmed live that the LP list page (a fresh, empty one included) has
+    # NO span.mdi-plus element anywhere on it. The real "add new learning
+    # path" control is a plain, labelled PrimeVue button
+    # (LpList.vue: `t("Create new learning path")`, which renders as
+    # "Créer un parcours" inside this French course) — matching the
+    # convention every other button click in this file already uses. This
+    # step was simply never correct; every previous CI run failed earlier
+    # (at the install stage), so it had never actually been exercised until
+    # now.
     Given I am on course "TESTINGCOURSEFR" homepage
     And I wait for the page to be loaded
     When I follow "Parcours d'apprentissage"
-    And I wait for the page to be loaded
-    And I click the "span.mdi-plus" element
+    And I wait for the page content to settle
+    And I press "Créer un parcours"
     And I wait for the page to be loaded
     # "lp-title" (the real id), NOT the visible label "Learning path name":
     # resolveField()'s label tier is the LAST resort and matches the RENDERED
@@ -486,6 +503,10 @@ Feature: Special case 1 — course/session creation
     And I switch the LP resource panel to "Exercices"
     And I add LP item "QRU and Image Selection exercise" from the resource panel
     And I wait for the page content to settle
+    # The builder selects the added item, which hides the resource list, and
+    # disables its tool buttons until the add ends: switching the panel again
+    # waits for the add and brings the list back.
+    And I switch the LP resource panel to "Exercices"
     And I add LP item "Open question exercise" from the resource panel
     And I wait for the page content to settle
     And I switch the LP resource panel to "Documents"
@@ -525,15 +546,11 @@ Feature: Special case 1 — course/session creation
     # UI and passes in CI, so its field ids are reused verbatim here rather than
     # re-derived: gradebook-evaluation-title / -weight / -max-score.
     #
-    # The control is clicked by ICON CLASS (mdi-certificate), NOT by the label
-    # "Add classroom activity" that toolAssessments.feature can use: this
-    # scenario works inside "Testing course fr", where the whole interface
-    # renders in French, so an English button label cannot match. Verified live
-    # that the Assessments toolbar buttons are icon-only with a localized
-    # `title` and a locale-independent icon class —
-    # `<button title="Add a category">` is mdi-folder-plus and
-    # `<button title="Add classroom activity">` is mdi-certificate.
-    And I click the "span.mdi-certificate" element
+    # Pressed by its ENGLISH label even in this French course: the button's title is one of the
+    # strings the app does not translate (the sibling "Add a category" one is "Ajouter une
+    # catégorie"). The old `span.mdi-certificate` click is ambiguous: the certificate link in
+    # the same page renders the same icon, and the CI run never opened the dialog.
+    And I press "Add classroom activity"
     And I wait for the page content to settle
     And I fill in the following:
       | gradebook-evaluation-title     | Course validation |

@@ -12,12 +12,14 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
+use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Repository\CQuizQuestionCategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use ZipArchive;
@@ -40,7 +42,21 @@ final readonly class ExerciseQti2ImportService
     private const UNIQUE_ANSWER = 1;
     private const MULTIPLE_ANSWER = 2;
     private const FILL_IN_BLANKS = 3;
+    private const MATCHING = 4;
     private const FREE_ANSWER = 5;
+    private const MULTIPLE_ANSWER_COMBINATION = 9;
+    private const UNIQUE_ANSWER_NO_OPTION = 10;
+    private const UNIQUE_ANSWER_IMAGE = 17;
+    private const HOTSPOT = 6;
+    private const GRAPHIC_ORDER = 7;
+    private const ORAL = 13;
+    private const UPLOAD = 23;
+    private const MULTIPLE_ANSWER_TRUE_FALSE = 11;
+    private const MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE = 12;
+    private const MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY = 22;
+    private const MULTIPLE_ANSWER_DROPDOWN = 29;
+    private const DRAGGABLE = 18;
+    private const MATCHING_DRAGGABLE = 19;
 
     /**
      * @var array<int, string>
@@ -50,11 +66,26 @@ final readonly class ExerciseQti2ImportService
         self::MULTIPLE_ANSWER => 'Multiple answer',
         self::FREE_ANSWER => 'Free answer',
         self::FILL_IN_BLANKS => 'Fill in blanks',
+        self::MATCHING => 'Matching',
+        self::MULTIPLE_ANSWER_COMBINATION => 'Exact combination',
+        self::UNIQUE_ANSWER_NO_OPTION => 'Unique answer with unknown',
+        self::UNIQUE_ANSWER_IMAGE => 'Unique answer with images',
+        self::MULTIPLE_ANSWER_DROPDOWN => 'Multiple answer dropdown',
+        self::MULTIPLE_ANSWER_TRUE_FALSE => 'Multiple answer true/false',
+        self::MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE => 'Multiple answer combination true/false',
+        self::MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY => 'True false degree of certainty',
+        self::MATCHING_DRAGGABLE => 'Matching draggable',
+        self::DRAGGABLE => 'Sequence ordering',
+        self::HOTSPOT => 'Hotspot',
+        self::GRAPHIC_ORDER => 'Graphic ordering (legacy)',
+        self::ORAL => 'Oral expression',
+        self::UPLOAD => 'Upload answer',
     ];
 
     public function __construct(
         private EntityManagerInterface $entityManager,
         private CQuizQuestionCategoryRepository $questionCategoryRepository,
+        private ?Qti2QuestionImageMedia $questionImageMedia = null,
     ) {}
 
     /**
@@ -80,20 +111,66 @@ final readonly class ExerciseQti2ImportService
             throw new BadRequestHttpException('No valid QTI2 questions were found in the uploaded file.');
         }
 
-        $quiz = $this->createExercise(
-            '' !== $package['name'] ? $package['name'] : $this->buildExerciseTitle($uploadedFile),
-            $course,
-            $session,
-            (string) $package['description'],
-            'Random' === $package['orderType'],
-        );
-
-        $result = $this->createQuestions($quiz, $package['questions'], $course, $session);
-        if (0 === $result['importedCount']) {
-            throw new BadRequestHttpException('No valid QTI2 questions were imported.');
+        $archive = new ZipArchive();
+        if (true !== $archive->open($uploadedFile->getPathname())) {
+            throw new BadRequestHttpException('The uploaded ZIP file could not be opened.');
         }
 
-        $this->entityManager->flush();
+        try {
+            $mediaCount = 0;
+            $mediaBytes = 0;
+            for ($index = 0; $index < $archive->numFiles; ++$index) {
+                $entry = $archive->statIndex($index);
+                if (!\is_array($entry) || !str_starts_with((string) ($entry['name'] ?? ''), 'qti_media/')) {
+                    continue;
+                }
+                ++$mediaCount;
+                $mediaBytes += (int) ($entry['size'] ?? 0);
+                if ($mediaCount > 40 || $mediaBytes > 20 * 1024 * 1024) {
+                    throw new BadRequestHttpException('The QTI image archive exceeds supported limits.');
+                }
+            }
+            foreach ($package['questions'] as $questionData) {
+                $specialType = (int) ($questionData['type'] ?? 0);
+                if (\in_array($specialType, [self::HOTSPOT, self::GRAPHIC_ORDER], true)
+                    && \is_array($questionData['special_item'] ?? null)) {
+                    Qti2SpecialQuestionItem::validateImage($questionData['special_item'], $archive);
+                }
+                if (self::UNIQUE_ANSWER_IMAGE !== $specialType) {
+                    continue;
+                }
+                if (null === $this->questionImageMedia) {
+                    throw new BadRequestHttpException('QTI image import requires the image storage service.');
+                }
+                $hasImage = false;
+                foreach ($questionData['answer'] ?? [] as $answer) {
+                    $html = (string) ($answer['value'] ?? '');
+                    $hasImage = $hasImage || false !== stripos($html, '<img');
+                    $this->questionImageMedia->validateImportedHtml($html, $archive);
+                }
+                if (!$hasImage) {
+                    throw new BadRequestHttpException('A QTI image-choice question has no images.');
+                }
+            }
+            $quiz = $this->createExercise(
+                '' !== $package['name'] ? $package['name'] : $this->buildExerciseTitle($uploadedFile),
+                $course,
+                $session,
+                (string) $package['description'],
+                'Random' === $package['orderType'],
+            );
+
+            $result = $this->createQuestions($quiz, $package['questions'], $course, $session, $archive);
+            if (0 === $result['importedCount']) {
+                throw new BadRequestHttpException('No valid QTI2 questions were imported.');
+            }
+
+            $this->entityManager->flush();
+        } catch (InvalidArgumentException $error) {
+            throw new BadRequestHttpException('QTI image import failed: '.$error->getMessage(), $error);
+        } finally {
+            $archive->close();
+        }
 
         return [
             'quiz' => $quiz,
@@ -124,7 +201,7 @@ final readonly class ExerciseQti2ImportService
         try {
             for ($index = 0; $index < $zip->numFiles; ++$index) {
                 $name = (string) $zip->getNameIndex($index);
-                if ('' === $name || str_ends_with($name, '/')) {
+                if ('' === $name || str_ends_with($name, '/') || str_starts_with($name, 'qti_media/')) {
                     continue;
                 }
 
@@ -207,6 +284,7 @@ final readonly class ExerciseQti2ImportService
             'textEntryInteraction',
             'feedbackInline',
             'matchInteraction',
+            'orderInteraction',
             'extendedTextInteraction',
             'itemBody',
             'br',
@@ -233,6 +311,11 @@ final readonly class ExerciseQti2ImportService
                         'title' => $node->getAttribute('title'),
                         'category' => $node->getAttribute('category'),
                         'type' => null,
+                        'matching_draggable' => Qti2MatchingTypeMarker::isDraggable($node->getAttribute('label')),
+                        'unique_unknown' => Qti2UniqueAnswerUnknownMarker::isMarked($node->getAttribute('label')),
+                        'unique_answer_image' => Qti2QuestionImageMedia::LABEL === $node->getAttribute('label'),
+                        'multiple_dropdown' => 'chamilo:multiple-answer-dropdown' === $node->getAttribute('label'),
+                        'true_false_type' => Qti2TrueFalseItem::type($node->getAttribute('label')),
                         'subtype' => null,
                         'description' => null,
                         'response_text' => null,
@@ -255,6 +338,10 @@ final readonly class ExerciseQti2ImportService
                     if (!$this->hasCurrentQuestion($package, $currentQuestionIdent)) {
                         break;
                     }
+                    if (self::MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY === ($package['questions'][$currentQuestionIdent]['true_false_type'] ?? null)
+                        && str_ends_with($node->getAttribute('identifier'), Qti2TrueFalseItem::CERTAINTY_SUFFIX)) {
+                        break;
+                    }
 
                     $currentAnswerId = $node->getAttribute('identifier');
                     $cardinality = $node->getAttribute('cardinality');
@@ -267,9 +354,15 @@ final readonly class ExerciseQti2ImportService
                     }
 
                     if ('multiple' === $cardinality) {
-                        $package['questions'][$currentQuestionIdent]['type'] = self::MULTIPLE_ANSWER;
+                        $package['questions'][$currentQuestionIdent]['type'] = !empty($package['questions'][$currentQuestionIdent]['multiple_dropdown'])
+                            ? self::MULTIPLE_ANSWER_DROPDOWN
+                            : self::MULTIPLE_ANSWER;
                     } elseif ('single' === $cardinality) {
-                        $package['questions'][$currentQuestionIdent]['type'] = self::UNIQUE_ANSWER;
+                        $package['questions'][$currentQuestionIdent]['type'] = !empty($package['questions'][$currentQuestionIdent]['unique_unknown'])
+                            ? self::UNIQUE_ANSWER_NO_OPTION
+                            : (!empty($package['questions'][$currentQuestionIdent]['unique_answer_image'])
+                                ? self::UNIQUE_ANSWER_IMAGE
+                                : self::UNIQUE_ANSWER);
                     }
 
                     break;
@@ -328,10 +421,32 @@ final readonly class ExerciseQti2ImportService
 
                     break;
 
+                case 'orderInteraction':
+                    if ($this->hasCurrentQuestion($package, $currentQuestionIdent)) {
+                        $rows = Qti2OrderingItem::read($node);
+                        $package['questions'][$currentQuestionIdent]['type'] = self::DRAGGABLE;
+                        $package['questions'][$currentQuestionIdent]['ordered_items'] = $rows;
+                    }
+
+                    break;
+
                 case 'matchInteraction':
                     if ($this->hasCurrentQuestion($package, $currentQuestionIdent)) {
-                        // The legacy importer detected matching but did not save it in the supported list.
-                        $package['questions'][$currentQuestionIdent]['type'] = 4;
+                        if (self::MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY === ($package['questions'][$currentQuestionIdent]['true_false_type'] ?? null)
+                            && str_ends_with($node->getAttribute('responseIdentifier'), Qti2TrueFalseItem::CERTAINTY_SUFFIX)) {
+                            break;
+                        }
+                        // Restore type 19 only when the exporter included Chamilo's QTI item label.
+                        $markedType = $package['questions'][$currentQuestionIdent]['true_false_type'] ?? null;
+                        if (null !== $markedType) {
+                            $package['questions'][$currentQuestionIdent]['type'] = $markedType;
+                            $package['questions'][$currentQuestionIdent]['true_false_items'] = Qti2TrueFalseItem::read($node, $markedType);
+                        } else {
+                            $package['questions'][$currentQuestionIdent]['type'] =
+                                !empty($package['questions'][$currentQuestionIdent]['matching_draggable'])
+                                    ? self::MATCHING_DRAGGABLE
+                                    : self::MATCHING;
+                        }
                     }
 
                     break;
@@ -386,6 +501,12 @@ final readonly class ExerciseQti2ImportService
                         if ('' !== $answerId) {
                             $package['questions'][$currentQuestionIdent]['weighting'][$answerId] = $node->getAttribute('mappedValue');
                         }
+                        if (str_starts_with($currentAnswerId, 'fill_')) {
+                            $package['questions'][$currentQuestionIdent]['blank_weighting'][$currentAnswerId][] = $node->getAttribute('mappedValue');
+                            if ('false' === $node->getAttribute('caseSensitive')) {
+                                $package['questions'][$currentQuestionIdent]['fib_case_insensitive'] = true;
+                            }
+                        }
                     }
 
                     break;
@@ -422,6 +543,20 @@ final readonly class ExerciseQti2ImportService
                         }
                     } else {
                         $package['questions'][$currentQuestionIdent]['statement'] = $currentQuestionItemBody;
+                    }
+
+                    break;
+
+                case 'responseProcessing':
+                    // A multiple response scored all or nothing on its correct response is an Exact combination.
+                    if ($this->hasCurrentQuestion($package, $currentQuestionIdent)
+                        && self::MULTIPLE_ANSWER === ($package['questions'][$currentQuestionIdent]['type'] ?? null)
+                    ) {
+                        $combinationScore = Qti2ExactCombinationWriter::readScore($node);
+                        if (null !== $combinationScore) {
+                            $package['questions'][$currentQuestionIdent]['type'] = self::MULTIPLE_ANSWER_COMBINATION;
+                            $package['questions'][$currentQuestionIdent]['combination_score'] = $combinationScore;
+                        }
                     }
 
                     break;
@@ -493,6 +628,26 @@ final readonly class ExerciseQti2ImportService
             }
         }
 
+        foreach ($document->getElementsByTagName('assessmentItem') as $item) {
+            if (!$item instanceof DOMElement) {
+                continue;
+            }
+            $identifier = $item->getAttribute('identifier');
+            if ('' === $identifier || !isset($package['questions'][$identifier])) {
+                continue;
+            }
+            $special = Qti2SpecialQuestionItem::read($item);
+            if (null !== $special) {
+                $package['questions'][$identifier]['type'] = $special['type'];
+                $package['questions'][$identifier]['special_item'] = $special;
+            } elseif (str_starts_with($item->getAttribute('label'), 'chamilo:hotspot')
+                || \in_array($item->getAttribute('label'), ['chamilo:oral-expression', 'chamilo:upload-answer'], true)
+                || $item->getElementsByTagName('hotspotInteraction')->length > 0
+                || $item->getElementsByTagName('graphicOrderInteraction')->length > 0
+                || $item->getElementsByTagName('uploadInteraction')->length > 0) {
+                $package['questions'][$identifier]['special_item_invalid'] = true;
+            }
+        }
         $this->postProcessFibQuestions($package['questions']);
     }
 
@@ -554,6 +709,13 @@ final readonly class ExerciseQti2ImportService
                 continue;
             }
 
+            // A span without attributes only wraps text (Chamilo exports the text around the blanks that way).
+            if ('span' === $childName && !$childNode->hasAttributes()) {
+                $content .= $childNode->textContent;
+
+                continue;
+            }
+
             if (!\in_array($childName, $nonHtmlTagsToAvoid, true)) {
                 $content .= '<'.$childName;
                 foreach ($childNode->attributes ?? [] as $attribute) {
@@ -611,34 +773,46 @@ final readonly class ExerciseQti2ImportService
                 continue;
             }
 
-            $subtype = $question['subtype'] ?? null;
-            if ('LISTBOX_FILL' === $subtype) {
-                $options = \is_array($question['fib_options'] ?? null) ? $question['fib_options'] : [];
-                foreach ($options as $responseId => $data) {
-                    $correct = (string) ($data['correct'] ?? '');
-                    $wrongs = \is_array($data['wrongs'] ?? null) ? $data['wrongs'] : [];
-                    $final = [];
-                    if ('' !== $correct) {
-                        $final[] = $correct;
-                    }
-                    foreach ($wrongs as $wrong) {
-                        $wrong = trim((string) $wrong);
-                        if ('' === $wrong || $wrong === $correct) {
-                            continue;
+            // Each blank is rebuilt from its own interaction, so menus (inlineChoiceInteraction) and typed
+            // blanks (textEntryInteraction) can be mixed in one question; its score is kept in order.
+            $options = \is_array($question['fib_options'] ?? null) ? $question['fib_options'] : [];
+            $corrects = \is_array($question['correct_answers'] ?? null) ? $question['correct_answers'] : [];
+            $blankWeights = \is_array($question['blank_weighting'] ?? null) ? $question['blank_weighting'] : [];
+            $weights = [];
+            $text = preg_replace_callback(
+                '/\*\*claroline_start\*\*(.*?)\*\*claroline_end\*\*/s',
+                static function (array $match) use ($options, $corrects, $blankWeights, &$weights): string {
+                    $responseId = $match[1];
+                    if (isset($options[$responseId])) {
+                        $correct = (string) ($options[$responseId]['correct'] ?? '');
+                        $wrongs = \is_array($options[$responseId]['wrongs'] ?? null) ? $options[$responseId]['wrongs'] : [];
+                        $final = '' !== $correct ? [$correct] : [];
+                        foreach ($wrongs as $wrong) {
+                            $wrong = trim((string) $wrong);
+                            if ('' !== $wrong && $wrong !== $correct) {
+                                $final[] = $wrong;
+                            }
                         }
-                        $final[] = $wrong;
+                        $blank = '['.implode('|', $final).']';
+                    } elseif (str_starts_with($responseId, 'fill_') && isset($corrects[$responseId])) {
+                        $blank = '['.trim((string) $corrects[$responseId]).']';
+                    } elseif (str_starts_with($responseId, 'fill_')) {
+                        $blank = '[]';
+                    } else {
+                        return $match[0];
                     }
-                    $text = str_replace('**claroline_start**'.$responseId.'**claroline_end**', '['.implode('|', $final).']', $text);
-                }
-            } else {
-                $corrects = \is_array($question['correct_answers'] ?? null) ? $question['correct_answers'] : [];
-                foreach ($corrects as $responseId => $answerValue) {
-                    if (!str_starts_with((string) $responseId, 'fill_')) {
-                        continue;
-                    }
-                    $text = str_replace('**claroline_start**'.$responseId.'**claroline_end**', '['.trim((string) $answerValue).']', $text);
-                }
-            }
+
+                    $scores = array_filter(
+                        array_map(static fn (mixed $value): string => str_replace(',', '.', trim((string) $value)), (array) ($blankWeights[$responseId] ?? [])),
+                        'is_numeric'
+                    );
+                    $weights[] = [] !== $scores ? max(array_map('floatval', $scores)) : null;
+
+                    return $blank;
+                },
+                $text
+            ) ?? $text;
+            $question['blank_weights'] = $weights;
 
             $question['response_text'] = preg_replace('/\*\*claroline_start\*\*fill_[^*]+\*\*claroline_end\*\*/', '[]', $text) ?? $text;
         }
@@ -690,7 +864,7 @@ final readonly class ExerciseQti2ImportService
      *
      * @return array{importedCount: int, skippedCount: int, errors: array<int, string>}
      */
-    private function createQuestions(CQuiz $quiz, array $questions, Course $course, ?Session $session): array
+    private function createQuestions(CQuiz $quiz, array $questions, Course $course, ?Session $session, ?ZipArchive $archive = null): array
     {
         $importedCount = 0;
         $skippedCount = 0;
@@ -699,6 +873,40 @@ final readonly class ExerciseQti2ImportService
 
         foreach ($questions as $identifier => $questionData) {
             $questionType = (int) ($questionData['type'] ?? 0);
+            if (!empty($questionData['special_item_invalid'])) {
+                ++$skippedCount;
+                $errors[] = \sprintf('QTI question %s skipped because its special interaction is invalid.', (string) $identifier);
+
+                continue;
+            }
+            if (null !== ($questionData['true_false_type'] ?? null)
+                && (!\in_array($questionType, [self::MULTIPLE_ANSWER_TRUE_FALSE, self::MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE, self::MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY], true)
+                    || !\is_array($questionData['true_false_items'] ?? null))) {
+                ++$skippedCount;
+                $errors[] = \sprintf('QTI question %s skipped because its True/False item is invalid.', (string) $identifier);
+
+                continue;
+            }
+            if (!empty($questionData['unique_answer_image']) && self::UNIQUE_ANSWER_IMAGE !== $questionType) {
+                ++$skippedCount;
+                $errors[] = \sprintf('QTI question %s skipped because its image-choice structure is invalid.', (string) $identifier);
+
+                continue;
+            }
+            if (!empty($questionData['multiple_dropdown']) && self::MULTIPLE_ANSWER_DROPDOWN !== $questionType) {
+                ++$skippedCount;
+                $errors[] = \sprintf('QTI question %s skipped because its multiple-answer dropdown is invalid.', (string) $identifier);
+
+                continue;
+            }
+            if (!empty($questionData['unique_unknown'])
+                && (self::UNIQUE_ANSWER_NO_OPTION !== $questionType
+                    || !Qti2UniqueAnswerUnknownMarker::hasValidUnknownChoice($questionData))) {
+                ++$skippedCount;
+                $errors[] = \sprintf('QTI question %s skipped because its fixed unknown answer is invalid.', (string) $identifier);
+
+                continue;
+            }
             if (!isset(self::SUPPORTED_TYPES[$questionType])) {
                 ++$skippedCount;
 
@@ -713,6 +921,32 @@ final readonly class ExerciseQti2ImportService
                 continue;
             }
 
+            if (self::DRAGGABLE === $questionType && !\is_array($questionData['ordered_items'] ?? null)) {
+                ++$skippedCount;
+                $errors[] = \sprintf('QTI question %s skipped because its orderInteraction is invalid.', (string) $identifier);
+
+                continue;
+            }
+
+            $matchingRows = null;
+            if (\in_array($questionType, [self::MATCHING, self::MATCHING_DRAGGABLE], true)) {
+                $matchingRows = $this->buildMatchingAnswerRows($questionData);
+                if ([] === $matchingRows['items']) {
+                    ++$skippedCount;
+                    $errors[] = \sprintf('QTI question %s skipped because it has no matching associations.', (string) $identifier);
+
+                    continue;
+                }
+            }
+
+            $special = $questionData['special_item'] ?? null;
+            if (\in_array($questionType, [self::HOTSPOT, self::GRAPHIC_ORDER, self::ORAL, self::UPLOAD], true)
+                && (!\is_array($special) || (int) ($special['type'] ?? 0) !== $questionType)) {
+                ++$skippedCount;
+                $errors[] = \sprintf('QTI question %s skipped because its graphic or upload interaction is invalid.', (string) $identifier);
+
+                continue;
+            }
             $description = (string) ($questionData['description'] ?? '');
             $question = $this->createQuestion($quiz, $course, $session, $title, $description, $questionType, 0.0, $questionOrder);
             $category = $this->findOrCreateQuestionCategory((string) ($questionData['category'] ?? ''), $course, $session);
@@ -723,10 +957,47 @@ final readonly class ExerciseQti2ImportService
             if (self::FILL_IN_BLANKS === $questionType) {
                 [$answerString, $totalWeight] = $this->buildFibAnswerString($questionData);
                 $question->setPonderation($totalWeight);
+                if (true === ($questionData['fib_case_insensitive'] ?? false)) {
+                    $question->setExtra('case:false');
+                }
                 $this->createSingleAnswer($question, $answerString, 0, '', $totalWeight, 1);
             } elseif (self::FREE_ANSWER === $questionType) {
                 $question->setPonderation($this->scoreFromValue($questionData['weighting'][0] ?? 0));
+            } elseif (\in_array($questionType, [self::ORAL, self::UPLOAD], true)) {
+                $question->setPonderation((float) $special['score']);
+            } elseif (\in_array($questionType, [self::HOTSPOT, self::GRAPHIC_ORDER], true)) {
+                if (null === $archive || null === $this->questionImageMedia) {
+                    throw new BadRequestHttpException('QTI hotspot import requires the question image storage service.');
+                }
+                $this->entityManager->flush();
+                $this->questionImageMedia->importQuestionImage($question, $archive, (string) $special['image']);
+                $totalWeight = 0.0;
+                foreach ($special['zones'] as $position => $zone) {
+                    $answer = $this->createSingleAnswer($question, $zone['answer'], 0, '', (float) $zone['score'], $position + 1);
+                    $answer->setHotspotType($zone['hotspotType'])->setHotspotCoordinates($zone['coordinates']);
+                    $totalWeight += (float) $zone['score'];
+                }
+                $question->setPonderation($totalWeight > 0 ? $totalWeight : (float) $special['score']);
+            } elseif (null !== $matchingRows) {
+                $this->createMatchingAnswers($question, $matchingRows);
+            } elseif (self::DRAGGABLE === $questionType) {
+                $this->createDraggableAnswers($question, $questionData['ordered_items']);
+            } elseif (\in_array($questionType, [self::MULTIPLE_ANSWER_TRUE_FALSE, self::MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE, self::MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY], true)) {
+                $this->createTrueFalseAnswers($question, $questionData['true_false_items']);
+            } elseif (self::MULTIPLE_ANSWER_COMBINATION === $questionType) {
+                $this->createExactCombinationAnswers($question, $questionData);
             } else {
+                if (self::UNIQUE_ANSWER_IMAGE === $questionType) {
+                    if (null === $archive || null === $this->questionImageMedia) {
+                        throw new BadRequestHttpException('QTI image import requires the image storage service.');
+                    }
+                    $this->entityManager->flush();
+                    foreach ($questionData['answer'] ?? [] as $answerId => $answer) {
+                        $questionData['answer'][$answerId]['value'] = QtiImportHtmlSanitizer::sanitize(
+                            $this->questionImageMedia->importHtml((string) ($answer['value'] ?? ''), $archive, $question)
+                        );
+                    }
+                }
                 $this->createChoiceAnswers($question, $questionData);
             }
 
@@ -781,6 +1052,43 @@ final readonly class ExerciseQti2ImportService
     }
 
     /**
+     * @param array{items: list<array{answer: string, choice: int}>, scores: array{float, float, float}, score: float} $data
+     */
+    private function createTrueFalseAnswers(CQuizQuestion $question, array $data): void
+    {
+        $optionIds = [];
+        $certainty = self::MULTIPLE_ANSWER_TRUE_FALSE_DEGREE_CERTAINTY === (int) $question->getType();
+        $titles = $certainty
+            ? [1 => 'True', 2 => 'False', 3 => '50%', 4 => '60%', 5 => '70%', 6 => '80%', 7 => '90%', 8 => '100%']
+            : [1 => 'True', 2 => 'False', 3 => "Don't know"];
+        foreach ($titles as $position => $title) {
+            $option = new CQuizQuestionOption();
+            $option->setQuestion($question)->setTitle($title)->setPosition($position);
+            $this->entityManager->persist($option);
+            $optionIds[$position] = $option;
+        }
+        // Answer.correct stores the actual option iid rather than its position.
+        $this->entityManager->flush();
+        $combination = self::MULTIPLE_ANSWER_COMBINATION_TRUE_FALSE === (int) $question->getType();
+        $total = $combination ? $data['score'] : $data['scores'][0] * \count($data['items']);
+        $question->setPonderation($total);
+        if (!$combination) {
+            $question->setExtra(implode(':', array_map('strval', $data['scores'])));
+        }
+        foreach ($data['items'] as $index => $item) {
+            $choiceId = (int) $optionIds[$item['choice']]->getIid();
+            $this->createSingleAnswer(
+                $question,
+                $item['answer'],
+                $choiceId,
+                '',
+                $combination && 0 === $index ? $data['score'] : 0.0,
+                $index + 1
+            );
+        }
+    }
+
+    /**
      * @param array<string, mixed> $questionData
      */
     private function createChoiceAnswers(CQuizQuestion $question, array $questionData): void
@@ -794,7 +1102,9 @@ final readonly class ExerciseQti2ImportService
 
         foreach ($answerList as $key => $answerData) {
             $answerData = \is_array($answerData) ? $answerData : [];
-            $answerValue = $this->formatHtml((string) ($answerData['value'] ?? ''));
+            $answerValue = self::UNIQUE_ANSWER_IMAGE === (int) $question->getType()
+                ? QtiImportHtmlSanitizer::sanitize((string) ($answerData['value'] ?? ''))
+                : $this->formatHtml((string) ($answerData['value'] ?? ''));
             $answerFeedback = $this->formatHtml((string) ($answerData['feedback'] ?? ''));
             $isCorrect = \in_array((string) $key, array_map('strval', $correctAnswerIds), true);
             $weight = $defaultWeight;
@@ -802,17 +1112,171 @@ final readonly class ExerciseQti2ImportService
                 $weight = $this->scoreFromValue($questionData['weighting'][(string) $key]);
             }
 
-            $this->createSingleAnswer($question, $answerValue, $isCorrect ? 1 : 0, $answerFeedback, $weight, $position);
+            $unknown = self::UNIQUE_ANSWER_NO_OPTION === (int) $question->getType()
+                && Qti2UniqueAnswerUnknownMarker::UNKNOWN_IDENTIFIER === (string) $key;
+            if ($unknown) {
+                $weight = 0.0;
+                $isCorrect = false;
+                $answerValue = QtiImportHtmlSanitizer::sanitize($answerValue);
+            }
+            $this->createSingleAnswer(
+                $question,
+                $answerValue,
+                $isCorrect ? 1 : 0,
+                $answerFeedback,
+                $weight,
+                $unknown ? Qti2UniqueAnswerUnknownMarker::UNKNOWN_POSITION : $position
+            );
             if ($isCorrect) {
                 $totalCorrectWeight += $weight;
             }
-            ++$position;
+            if (!$unknown) {
+                ++$position;
+            }
         }
 
         $question->setPonderation($totalCorrectWeight);
     }
 
-    private function createSingleAnswer(CQuizQuestion $question, string $answerText, int $correct, string $comment, float $weight, int $position): void
+    /**
+     * @param array{orientation: string, items: list<array{answer: string, target: int, weight: float}>} $data
+     */
+    private function createDraggableAnswers(CQuizQuestion $question, array $data): void
+    {
+        $items = $data['items'];
+        $count = \count($items);
+        $question->setExtra($data['orientation']);
+        for ($position = 1; $position <= $count; ++$position) {
+            $this->createSingleAnswer($question, (string) $position, 0, '', 0.0, $position);
+        }
+        $score = 0.0;
+        foreach ($items as $index => $item) {
+            $weight = $item['weight'];
+            $this->createSingleAnswer($question, $item['answer'], $item['target'], '', $weight, $count + $index + 1);
+            $score += $weight;
+        }
+        $question->setPonderation($score);
+    }
+
+    /**
+     * Exact combination answers: the whole question score is stored on the first answer, the others weigh 0.
+     *
+     * @param array<string, mixed> $questionData
+     */
+    private function createExactCombinationAnswers(CQuizQuestion $question, array $questionData): void
+    {
+        $answerList = \is_array($questionData['answer'] ?? null) ? $questionData['answer'] : [];
+        $correctAnswersRaw = $questionData['correct_answers'] ?? null;
+        $correctAnswerIds = array_map('strval', \is_array($correctAnswersRaw) ? array_values($correctAnswersRaw) : []);
+        $score = $this->scoreFromValue($questionData['combination_score'] ?? 0);
+        $position = 1;
+
+        foreach ($answerList as $key => $answerData) {
+            $answerData = \is_array($answerData) ? $answerData : [];
+            $this->createSingleAnswer(
+                $question,
+                $this->formatHtml((string) ($answerData['value'] ?? '')),
+                \in_array((string) $key, $correctAnswerIds, true) ? 1 : 0,
+                $this->formatHtml((string) ($answerData['feedback'] ?? '')),
+                1 === $position ? $score : 0.0,
+                $position
+            );
+            ++$position;
+        }
+
+        $question->setPonderation($score);
+    }
+
+    /**
+     * Stores a matchInteraction the way Chamilo stores Matching questions: one row per option
+     * (second simpleMatchSet, correct = 0) followed by one row per item to match (first simpleMatchSet),
+     * whose "correct" field holds the iid of the option it must be associated with.
+     *
+     * @param array{options: array<int, string>, items: array<int, array{answer: string, option: int, weight: float}>} $rows
+     */
+    private function createMatchingAnswers(CQuizQuestion $question, array $rows): void
+    {
+        $optionAnswers = [];
+        $position = 1;
+
+        foreach ($rows['options'] as $optionText) {
+            $optionAnswers[$position] = $this->createSingleAnswer($question, $optionText, 0, '', 0.0, $position);
+            ++$position;
+        }
+
+        // The items reference the options by iid, so the options must have one first.
+        $this->entityManager->flush();
+
+        $totalWeight = 0.0;
+        foreach ($rows['items'] as $item) {
+            $optionIid = (int) $optionAnswers[$item['option']]->getIid();
+            $this->createSingleAnswer($question, $item['answer'], $optionIid, '', $item['weight'], $position);
+            $totalWeight += $item['weight'];
+            ++$position;
+        }
+
+        $question->setPonderation($totalWeight);
+    }
+
+    /**
+     * @param array<string, mixed> $questionData
+     *
+     * @return array{options: array<int, string>, items: array<int, array{answer: string, option: int, weight: float}>}
+     */
+    private function buildMatchingAnswerRows(array $questionData): array
+    {
+        $sets = \is_array($questionData['answer'] ?? null) ? array_values($questionData['answer']) : [];
+        $leftChoices = \is_array($sets[0] ?? null) ? $sets[0] : [];
+        $rightChoices = \is_array($sets[1] ?? null) ? $sets[1] : [];
+        $weights = \is_array($questionData['weighting'] ?? null) ? $questionData['weighting'] : [];
+        $defaultWeight = $this->scoreFromValue($questionData['default_weighting'] ?? 0);
+
+        // Associations are "<source> <target>" directed pairs, the source being an item of the first set.
+        $matches = [];
+        $correctAnswers = \is_array($questionData['correct_answers'] ?? null) ? $questionData['correct_answers'] : [];
+        foreach ($correctAnswers as $pair) {
+            $pair = (string) $pair;
+            $parts = preg_split('/\s+/', trim($pair)) ?: [];
+            if (2 !== \count($parts)) {
+                continue;
+            }
+            [$source, $target] = $parts;
+            if (isset($rightChoices[$source], $leftChoices[$target])) {
+                [$source, $target] = [$target, $source];
+            }
+            if (isset($leftChoices[$source], $rightChoices[$target]) && !isset($matches[$source])) {
+                $matches[$source] = [
+                    'target' => $target,
+                    'weight' => \array_key_exists($pair, $weights) ? $this->scoreFromValue($weights[$pair]) : $defaultWeight,
+                ];
+            }
+        }
+
+        $options = [];
+        $optionPositions = [];
+        foreach ($rightChoices as $choiceId => $choiceText) {
+            $options[] = QtiImportHtmlSanitizer::sanitize($this->formatHtml((string) $choiceText));
+            $optionPositions[(string) $choiceId] = \count($options);
+        }
+
+        $items = [];
+        foreach ($leftChoices as $choiceId => $choiceText) {
+            // Chamilo cannot store an item without a correct option, so such distractors are dropped.
+            $match = $matches[(string) $choiceId] ?? null;
+            if (null === $match) {
+                continue;
+            }
+            $items[] = [
+                'answer' => QtiImportHtmlSanitizer::sanitize($this->formatHtml((string) $choiceText)),
+                'option' => $optionPositions[$match['target']],
+                'weight' => $match['weight'],
+            ];
+        }
+
+        return ['options' => $options, 'items' => $items];
+    }
+
+    private function createSingleAnswer(CQuizQuestion $question, string $answerText, int $correct, string $comment, float $weight, int $position): CQuizAnswer
     {
         $answer = new CQuizAnswer();
         $answer
@@ -824,6 +1288,8 @@ final readonly class ExerciseQti2ImportService
             ->setPosition($position)
         ;
         $this->entityManager->persist($answer);
+
+        return $answer;
     }
 
     /**
@@ -852,7 +1318,8 @@ final readonly class ExerciseQti2ImportService
 
         $existing = $this->parseExistingFibMeta($text);
         if (null !== $existing) {
-            return $existing;
+            // The text comes from the package: clean its HTML, keeping the blanks.
+            return QtiImportHtmlSanitizer::sanitizeFillBlanksAnswer($existing[0], (float) $existing[1]);
         }
 
         $text = str_replace('::', '', $text);
@@ -863,7 +1330,18 @@ final readonly class ExerciseQti2ImportService
         $sizes = [];
         $total = 0.0;
 
-        foreach ($matches[0] ?? [] as $blankRaw) {
+        // Scores read from each blank's own mapping, when they can be matched to the blanks of the text.
+        $blankWeights = [];
+        if (\is_array($questionData['blank_weights'] ?? null)) {
+            foreach ($questionData['blank_weights'] as $blankWeight) {
+                $blankWeights[] = is_numeric($blankWeight) ? (float) $blankWeight : null;
+            }
+        }
+        if (\count($blankWeights) !== \count($matches[0])) {
+            $blankWeights = [];
+        }
+
+        foreach ($matches[0] as $blankIndex => $blankRaw) {
             $inside = trim((string) $blankRaw, '[]');
             $correct = $inside;
             if (str_contains($correct, '||')) {
@@ -875,7 +1353,9 @@ final readonly class ExerciseQti2ImportService
             }
             $correct = trim((string) $correct);
             $weight = 1.0;
-            if ('' !== $correct && \array_key_exists($correct, $weightsMap)) {
+            if (isset($blankWeights[$blankIndex]) && is_finite($blankWeights[$blankIndex])) {
+                $weight = $blankWeights[$blankIndex];
+            } elseif ('' !== $correct && \array_key_exists($correct, $weightsMap)) {
                 $weight = $this->scoreFromValue($weightsMap[$correct]);
             }
             $weights[] = $weight;
@@ -889,7 +1369,8 @@ final readonly class ExerciseQti2ImportService
 
         $text .= ':0@0';
 
-        return [$text, $total];
+        // The text comes from the package: clean its HTML, keeping the blanks.
+        return QtiImportHtmlSanitizer::sanitizeFillBlanksAnswer($text, (float) $total);
     }
 
     /**

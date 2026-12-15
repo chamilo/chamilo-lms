@@ -38,33 +38,63 @@ $interbreadcrumb[] = [
 
 $orig_param = '&origin=resume_session';
 
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-$tbl_session_rel_class = Database::get_main_table(TABLE_MAIN_SESSION_CLASS);
 $em = Database::getManager();
 $sessionCategory = $session->getCategory();
 
-$action = $_GET['action'] ?? null;
+$action = $_POST['action'] ?? null;
 $url_id = api_get_current_access_url_id();
+
+// Keep the token of the session: regenerating it on every request would invalidate the one of the page that
+// sent the request. Every action below changes data and is a POST form carrying the token: legacy pages are not
+// covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+if (null !== $action && !Security::check_token('post')) {
+    api_not_allowed(true);
+}
+
+$selfUrl = api_get_self().'?id_session='.$sessionId;
+$confirmMessage = addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES));
+// A button that posts one action on one id (the id is a course id, a course code or a user id).
+$postButton = static function (
+    string $action,
+    string $field,
+    string $value,
+    string $icon,
+    string $title,
+    bool $confirm = false
+) use ($selfUrl, $token, $confirmMessage): string {
+    return '<form method="post" action="'.$selfUrl.'" style="display: inline"'
+        .($confirm ? ' onsubmit="return confirm(\''.$confirmMessage.'\');"' : '').'>'
+        .'<input type="hidden" name="action" value="'.api_htmlentities($action, ENT_QUOTES).'">'
+        .'<input type="hidden" name="'.$field.'" value="'.api_htmlentities($value, ENT_QUOTES).'">'
+        .'<input type="hidden" name="sec_token" value="'.$token.'">'
+        .'<button type="submit" class="p-0 border-0 bg-transparent inline-flex items-center" title="'.api_htmlentities($title, ENT_QUOTES).'">'.$icon.'</button>'
+        .'</form>';
+};
 
 switch ($action) {
     case 'move_up':
-        SessionManager::moveUp($sessionId, $_GET['course_id']);
-        header('Location: resume_session.php?id_session='.$sessionId);
+        SessionManager::moveUp($sessionId, (int) ($_POST['course_id'] ?? 0));
+        header('Location: '.$selfUrl);
 
         exit;
 
         break;
 
     case 'move_down':
-        SessionManager::moveDown($sessionId, $_GET['course_id']);
-        header('Location: resume_session.php?id_session='.$sessionId);
+        SessionManager::moveDown($sessionId, (int) ($_POST['course_id'] ?? 0));
+        header('Location: '.$selfUrl);
 
         exit;
 
         break;
 
     case 'add_user_to_url':
-        $user_id = $_REQUEST['user_id'];
+        // Giving a user access to this URL is not a session management right (a session coach reaches this page).
+        if (!api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
+        $user_id = (int) ($_POST['user_id'] ?? 0);
         $result = UrlManager::add_user_to_url($user_id, $url_id);
         $user_info = api_get_user_info($user_id);
         if ($result) {
@@ -75,47 +105,28 @@ switch ($action) {
                 )
             );
         }
+        header('Location: '.$selfUrl);
 
-        break;
+        exit;
 
     case 'delete':
         // Delete course from session.
-        $idChecked = isset($_GET['idChecked']) ? $_GET['idChecked'] : null;
+        $idChecked = $_POST['idChecked'] ?? null;
         if (is_array($idChecked)) {
-            $usersToDelete = [];
             foreach ($idChecked as $courseCode) {
-                // forcing the escape_string
-                $courseInfo = api_get_course_info($courseCode);
-                SessionManager::unsubscribe_course_from_session(
-                    $sessionId,
-                    $courseInfo['real_id']
-                );
+                $courseInfo = api_get_course_info((string) $courseCode);
+                if (!empty($courseInfo['real_id'])) {
+                    SessionManager::unsubscribe_course_from_session($sessionId, (int) $courseInfo['real_id']);
+                }
             }
         }
 
-        if (!empty($_GET['class'])) {
-            $class = (int) $_GET['class'];
-            $result = Database::query(
-                "DELETE FROM $tbl_session_rel_class
-                       WHERE session_id = $sessionId AND class_id = $class"
-            );
-            $nbr_affected_rows = Database::affected_rows($result);
-            Database::query(
-                "UPDATE $tbl_session
-                        SET nbr_classes = nbr_classes - $nbr_affected_rows
-                        WHERE id = $sessionId"
-            );
-        }
-
-        if (!empty($_GET['user'])) {
-            SessionManager::unsubscribe_user_from_session(
-                $sessionId,
-                $_GET['user']
-            );
+        if (!empty($_POST['user'])) {
+            SessionManager::unsubscribe_user_from_session($sessionId, (int) $_POST['user']);
         }
 
         Display::addFlash(Display::return_message(get_lang('Update successful')));
-        header('Location: resume_session.php?id_session='.$sessionId);
+        header('Location: '.$selfUrl);
 
         exit;
 
@@ -164,6 +175,10 @@ $courseListToShow .= '<div class="overflow-x-auto">';
 $courseListToShow .= '<table id="session-list-course" class="min-w-full divide-y divide-gray-20 text-sm">';
 $courseListToShow .= '<thead class="bg-gray-10 text-start text-gray-70"><tr>';
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Course title').'</th>';
+$theoreticalTimeEnabled = 'true' === api_get_setting('tracking.display_theoretical_time');
+if ($theoreticalTimeEnabled) {
+    $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Theoretical time').'</th>';
+}
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Course tutor').'</th>';
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Room').'</th>';
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Users number').'</th>';
@@ -171,11 +186,12 @@ $courseListToShow .= '<th class="px-4 py-3 font-semibold text-end">'.get_lang('D
 $courseListToShow .= '</tr></thead><tbody class="divide-y divide-gray-20 bg-white">';
 
 if (0 === $session->getNbrCourses()) {
-    $courseListToShow .= '<tr><td colspan="5" class="px-4 py-10 text-center text-sm text-gray-50">'.get_lang('No course for this session').'</td></tr>';
+    $courseListToShow .= '<tr><td colspan="'.($theoreticalTimeEnabled ? 6 : 5).'" class="px-4 py-10 text-center text-sm text-gray-50">'.get_lang('No course for this session').'</td></tr>';
 } else {
     $count = 0;
     $courses = $session->getCourses();
     $allowSkills = 'true' === api_get_setting('skill.allow_skill_rel_items');
+    $totalTheoreticalTime = 0;
 
     /** @var SessionRelCourse $sessionRelCourse */
     foreach ($courses as $sessionRelCourse) {
@@ -220,30 +236,26 @@ if (0 === $session->getNbrCourses()) {
         }
 
         if (SessionManager::orderCourseIsEnabled()) {
-            $courseActions .= Display::url(
-                Display::getMdiIcon(
-                    ActionIcon::UP,
-                    !$count ? 'ch-tool-icon-disabled' : 'ch-tool-icon',
-                    null,
-                    ICON_SIZE_SMALL,
-                    get_lang('Move up')
-                ),
-                !$count ? '#' : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_up',
-                ['class' => 'inline-flex items-center']
+            $upIcon = Display::getMdiIcon(
+                ActionIcon::UP,
+                !$count ? 'ch-tool-icon-disabled' : 'ch-tool-icon',
+                null,
+                ICON_SIZE_SMALL,
+                get_lang('Move up')
             );
-            $courseActions .= Display::url(
-                Display::getMdiIcon(
-                    ActionIcon::DOWN,
-                    $count + 1 == count($courses) ? 'ch-tool-icon-disabled' : 'ch-tool-icon',
-                    null,
-                    ICON_SIZE_SMALL,
-                    get_lang('Move down')
-                ),
-                $count + 1 == count($courses)
-                    ? '#'
-                    : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_down',
-                ['class' => 'inline-flex items-center']
+            $courseActions .= !$count
+                ? Display::url($upIcon, '#', ['class' => 'inline-flex items-center'])
+                : $postButton('move_up', 'course_id', (string) $courseId, $upIcon, get_lang('Move up'));
+            $downIcon = Display::getMdiIcon(
+                ActionIcon::DOWN,
+                $count + 1 == count($courses) ? 'ch-tool-icon-disabled' : 'ch-tool-icon',
+                null,
+                ICON_SIZE_SMALL,
+                get_lang('Move down')
             );
+            $courseActions .= $count + 1 == count($courses)
+                ? Display::url($downIcon, '#', ['class' => 'inline-flex items-center'])
+                : $postButton('move_down', 'course_id', (string) $courseId, $downIcon, get_lang('Move down'));
         }
 
         $courseActions .= Display::url(
@@ -258,12 +270,12 @@ if (0 === $session->getNbrCourses()) {
         );
         $courseActions .= Display::url(
             Display::getMdiIcon('archive-arrow-up', 'ch-tool-icon', null, 22, get_lang('Import users list')),
-            $codePath."user/user_import.php?action=import&cid=$courseId&sid=$sessionId",
+            CourseManager::getCourseUsersUrl((int) $courseId, (int) $sessionId, 'import'),
             ['class' => 'inline-flex items-center']
         );
         $courseActions .= Display::url(
             Display::getMdiIcon('archive-arrow-down', 'ch-tool-icon', null, 22, get_lang('Export users of a course')),
-            $codePath."user/user_export.php?file_type=csv&course_session=$courseCode:$sessionId&addcsvheader=1",
+            CourseManager::getCourseUsersUrl((int) $courseId, (int) $sessionId),
             ['class' => 'inline-flex items-center']
         );
         $courseReportingUrl = api_get_path(WEB_PATH).'resources/course-reporting/?'.http_build_query([
@@ -277,17 +289,17 @@ if (0 === $session->getNbrCourses()) {
             ['class' => 'inline-flex items-center']
         );
         $courseActions .= Display::url(
-            Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, 22, get_lang('Edit')),
+            Display::getMdiIcon('account-tie-outline', 'ch-tool-icon', null, 22, get_lang('Course tutor')),
             $codePath."session/session_course_edit.php?id_session=$sessionId&page=resume_session.php&course_code=$courseCode$orig_param",
             ['class' => 'inline-flex items-center']
         );
-        $courseActions .= Display::url(
+        $courseActions .= $postButton(
+            'delete',
+            'idChecked[]',
+            (string) $courseCode,
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, 22, get_lang('Delete')),
-            api_get_self()."?id_session=$sessionId&action=delete&idChecked[]=$courseCode",
-            [
-                'class' => 'inline-flex items-center',
-                'onclick' => "javascript:if(!confirm('".get_lang('Please confirm your choice')."')) return false;",
-            ]
+            get_lang('Delete'),
+            true
         );
 
         $courseListToShow .= '<tr class="hover:bg-gray-10">';
@@ -296,12 +308,29 @@ if (0 === $session->getNbrCourses()) {
             $courseUrl,
             ['class' => 'hover:underline']
         ).'</td>';
+        if ($theoreticalTimeEnabled) {
+            // Minutes stored in the course extra field "theoretical_time".
+            $theoreticalTime = CourseManager::get_course_extra_field_value('theoretical_time', $courseCode);
+            $theoreticalMinutes = is_numeric($theoreticalTime) ? (int) $theoreticalTime : 0;
+            $totalTheoreticalTime += $theoreticalMinutes;
+            $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'
+                .sprintf('%02d:%02d', intdiv($theoreticalMinutes, 60), $theoreticalMinutes % 60).'</td>';
+        }
         $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.($namesOfTutors ? implode('<br>', $namesOfTutors) : get_lang('none')).'</td>';
         $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($roomLabel, ENT_QUOTES).'</td>';
         $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.$numberOfUsers.'</td>';
         $courseListToShow .= '<td class="px-4 py-3 align-middle"><div class="flex flex-wrap items-center justify-end gap-2">'.$courseActions.'</div></td>';
         $courseListToShow .= '</tr>';
         $count++;
+    }
+
+    if ($theoreticalTimeEnabled) {
+        $courseListToShow .= '<tr class="font-semibold">';
+        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'.get_lang('Total').'</td>';
+        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'
+            .sprintf('%02d:%02d', intdiv($totalTheoreticalTime, 60), $totalTheoreticalTime % 60).'</td>';
+        $courseListToShow .= '<td class="px-4 py-3">-</td><td class="px-4 py-3">-</td><td class="px-4 py-3">-</td><td class="px-4 py-3"></td>';
+        $courseListToShow .= '</tr>';
     }
 }
 
@@ -352,10 +381,13 @@ if (!empty($sessionRelUsers)) {
             .$sessionId
         );
 
-        $removeLink = Display::url(
+        $removeLink = $postButton(
+            'delete',
+            'user',
+            (string) $userId,
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, 22, get_lang('Delete')),
-            api_get_self().'?id_session='.$sessionId.'&action=delete&user='.$userId,
-            ['onclick' => "javascript:if(!confirm('".get_lang('Please confirm your choice')."')) return false;"]
+            get_lang('Delete'),
+            true
         );
 
         $addUserToUrlLink = '';

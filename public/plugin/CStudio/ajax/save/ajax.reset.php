@@ -14,8 +14,12 @@ require_once '../../inc/csrf_token.php';
 require_once '../../0_dal/dal.vdatabase.php';
 $VDB = new VirtualDatabase();
 
+require_once '../inc/functions.php';
+
+cstudio_require_post();
+
 $iduser = (int) $VDB->w_api_get_user_id();
 $cotk = 're'.uuidToken(30);
 
 $table = 'plugin_oel_tools_token';
-$VDB->update($table, ['token' => $cotk], ['id_user = ?' => $iduser]);
+$VDB->updateRows($table, ['token' => $cotk], ['id_user' => $iduser]);

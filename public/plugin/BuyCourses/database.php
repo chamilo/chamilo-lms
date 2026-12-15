@@ -31,9 +31,12 @@ if (!function_exists('buycourses_plugin_table')) {
      */
     function buycourses_plugin_table_has_rows(string $table): bool
     {
-        $result = Database::query("SELECT 1 FROM $table LIMIT 1");
-
-        return false !== $result && Database::num_rows($result) > 0;
+        return false !== Database::getConnection()->createQueryBuilder()
+            ->select('1')
+            ->from($table)
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
     }
 }
 
@@ -396,15 +399,16 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_S
     $servicesNodeTable->addColumn('gateway_checkout_session_id', Types::STRING, ['length' => 255, 'notnull' => false]);
     $servicesNodeTable->addColumn('gateway_subscription_id', Types::STRING, ['length' => 255, 'notnull' => false]);
     $servicesNodeTable->addColumn('gateway_last_event_id', Types::STRING, ['length' => 255, 'notnull' => false]);
+    $servicesNodeTable->addColumn('gateway_transaction_id', Types::STRING, ['length' => 255, 'notnull' => false]);
     $servicesNodeTable->addColumn('buyer_country', Types::STRING, ['length' => 2, 'notnull' => false]);
     $servicesNodeTable->addColumn('buyer_postcode', Types::STRING, ['length' => 32, 'notnull' => false]);
     $servicesNodeTable->addColumn('buyer_ip', Types::STRING, ['length' => 45, 'notnull' => false]);
     $servicesNodeTable->addColumn('buyer_ip_country', Types::STRING, ['length' => 2, 'notnull' => false]);
-    $servicesNodeTable->addColumn('buyer_vat_number', Types::STRING, ['length' => 64, 'notnull' => false]);
+    $servicesNodeTable->addColumn('buyer_vat_number', Types::STRING, ['length' => 255, 'notnull' => false]);
     $servicesNodeTable->addColumn('buyer_vat_valid', Types::BOOLEAN, ['notnull' => false]);
     $servicesNodeTable->addColumn('buyer_business_name', Types::STRING, ['length' => 255, 'notnull' => false]);
     $servicesNodeTable->addColumn('buyer_business_address', Types::TEXT, ['notnull' => false]);
-    $servicesNodeTable->addColumn('vat_treatment', Types::STRING, ['length' => 128, 'notnull' => false]);
+    $servicesNodeTable->addColumn('vat_treatment', Types::STRING, ['length' => 255, 'notnull' => false]);
     $servicesNodeTable->addColumn('vat_rate', Types::DECIMAL, ['precision' => 5, 'scale' => 2, 'notnull' => false]);
     $servicesNodeTable->addColumn('vat_evidence_json', Types::TEXT, ['notnull' => false]);
     $servicesNodeTable->addColumn('invoice', Types::INTEGER, ['default' => 0]);
@@ -493,11 +497,11 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_G
     $globalTable->addColumn('seller_address', Types::STRING);
     $globalTable->addColumn('seller_country', Types::STRING, ['length' => 2, 'notnull' => false]);
     $globalTable->addColumn('seller_postcode', Types::STRING, ['length' => 32, 'notnull' => false]);
-    $globalTable->addColumn('seller_vat_number', Types::STRING, ['length' => 64, 'notnull' => false]);
+    $globalTable->addColumn('seller_vat_number', Types::STRING, ['length' => 255, 'notnull' => false]);
     $globalTable->addColumn('seller_vat_registered', Types::BOOLEAN, ['default' => false]);
     $globalTable->addColumn('seller_annual_eu_tbe_turnover', Types::DECIMAL, ['precision' => 12, 'scale' => 2, 'default' => '0.00']);
     $globalTable->addColumn('vat_geoip_provider', Types::STRING, ['length' => 32, 'default' => 'none']);
-    $globalTable->addColumn('vat_maxmind_account_id', Types::STRING, ['length' => 64, 'notnull' => false]);
+    $globalTable->addColumn('vat_maxmind_account_id', Types::STRING, ['length' => 255, 'notnull' => false]);
     $globalTable->addColumn('vat_maxmind_license_key', Types::STRING, ['length' => 255, 'notnull' => false]);
     $globalTable->addColumn('seller_email', Types::STRING);
     $globalTable->addColumn('next_number_invoice', Types::INTEGER);
@@ -543,7 +547,7 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_C
     );
     $couponTable->addColumn('code', Types::STRING);
     $couponTable->addColumn('discount_type', Types::INTEGER);
-    $couponTable->addColumn('discount_amount', Types::INTEGER);
+    $couponTable->addColumn('discount_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2]);
     $couponTable->addColumn('valid_start', Types::DATETIME_MUTABLE);
     $couponTable->addColumn('valid_end', Types::DATETIME_MUTABLE);
     $couponTable->addColumn('delivered', Types::INTEGER);
@@ -595,7 +599,7 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_S
         ['unsigned' => true]
     );
     $subscriptionTable->addColumn('currency_id', Types::INTEGER);
-    $subscriptionTable->addColumn('price', Types::DECIMAL);
+    $subscriptionTable->addColumn('price', Types::DECIMAL, ['precision' => 10, 'scale' => 2]);
     $subscriptionTable->addColumn('tax_perc', Types::INTEGER);
     $subscriptionTable->setPrimaryKey(['product_type', 'product_id', 'duration']);
 }
@@ -614,15 +618,15 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_S
     $subscriptionSaleTable->addColumn('product_type', Types::INTEGER);
     $subscriptionSaleTable->addColumn('product_name', Types::STRING);
     $subscriptionSaleTable->addColumn('product_id', Types::INTEGER);
-    $subscriptionSaleTable->addColumn('price', Types::DECIMAL);
-    $subscriptionSaleTable->addColumn('price_without_tax', Types::DECIMAL, ['notnull' => false]);
+    $subscriptionSaleTable->addColumn('price', Types::DECIMAL, ['precision' => 10, 'scale' => 2]);
+    $subscriptionSaleTable->addColumn('price_without_tax', Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => false]);
     $subscriptionSaleTable->addColumn('tax_perc', Types::INTEGER, ['notnull' => false]);
-    $subscriptionSaleTable->addColumn('tax_amount', Types::DECIMAL, ['notnull' => false]);
+    $subscriptionSaleTable->addColumn('tax_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => false]);
     $subscriptionSaleTable->addColumn('status', Types::INTEGER);
     $subscriptionSaleTable->addColumn('payment_type', Types::INTEGER);
     $subscriptionSaleTable->addColumn('invoice', Types::INTEGER, ['default' => 0]);
-    $subscriptionSaleTable->addColumn('price_without_discount', Types::DECIMAL);
-    $subscriptionSaleTable->addColumn('discount_amount', Types::DECIMAL);
+    $subscriptionSaleTable->addColumn('price_without_discount', Types::DECIMAL, ['precision' => 10, 'scale' => 2]);
+    $subscriptionSaleTable->addColumn('discount_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2]);
     $subscriptionSaleTable->addColumn('subscription_end', Types::DATETIME_MUTABLE);
     $subscriptionSaleTable->addColumn('expired', Types::BOOLEAN, ['default' => 0]);
     $subscriptionSaleTable->setPrimaryKey(['id']);
@@ -677,6 +681,20 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_S
     $stripeTable->setPrimaryKey(['id']);
 }
 
+if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_BTCPAY))) {
+    $btcpayTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_BTCPAY));
+    $btcpayTable->addColumn(
+        'id',
+        Types::INTEGER,
+        ['autoincrement' => true, 'unsigned' => true]
+    );
+    $btcpayTable->addColumn('server_url', Types::STRING, ['length' => 2048]);
+    $btcpayTable->addColumn('store_id', Types::STRING, ['length' => 255]);
+    $btcpayTable->addColumn('api_key', Types::STRING, ['length' => 512]);
+    $btcpayTable->addColumn('webhook_secret', Types::STRING, ['length' => 255]);
+    $btcpayTable->setPrimaryKey(['id']);
+}
+
 if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_TPV_CECABANK))) {
     $tpvCecabankTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_TPV_CECABANK));
     $tpvCecabankTable->addColumn(
@@ -691,7 +709,7 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_T
     $tpvCecabankTable->addColumn('cypher', Types::STRING);
     $tpvCecabankTable->addColumn('exponent', Types::STRING);
     $tpvCecabankTable->addColumn('supported_payment', Types::STRING);
-    $tpvCecabankTable->addColumn('url', Types::STRING);
+    $tpvCecabankTable->addColumn('url', Types::TEXT);
     $tpvCecabankTable->setPrimaryKey(['id']);
 }
 
@@ -754,15 +772,67 @@ if (false === $sm->tablesExist($subscriptionCourseTableName)) {
     $subscriptionCourseTable->addIndex(['status'], 'idx_buycourses_subscription_course_status');
 }
 
-$queries = $pluginSchema->toSql($platform);
+
+if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER))) {
+    $reminderTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER));
+    $reminderTable->addColumn('id', Types::INTEGER, ['autoincrement' => true, 'unsigned' => true]);
+    $reminderTable->addColumn('days_after', Types::INTEGER, ['unsigned' => true]);
+    $reminderTable->addColumn('subject', Types::TEXT);
+    $reminderTable->addColumn('body', Types::TEXT);
+    $reminderTable->addColumn('discount_type', Types::INTEGER, ['unsigned' => true, 'notnull' => false]);
+    $reminderTable->addColumn('discount_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => false]);
+    $reminderTable->addColumn('discount_valid_days', Types::INTEGER, ['unsigned' => true, 'notnull' => false]);
+    $reminderTable->addColumn('active', Types::BOOLEAN, ['default' => true]);
+    $reminderTable->addColumn('created_at', Types::DATETIME_MUTABLE);
+    $reminderTable->addColumn('updated_at', Types::DATETIME_MUTABLE);
+    $reminderTable->setPrimaryKey(['id']);
+    $reminderTable->addIndex(['days_after'], 'idx_buycourses_reminder_days');
+    $reminderTable->addIndex(['active'], 'idx_buycourses_reminder_active');
+}
+
+if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_ITEM))) {
+    $reminderItemTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_ITEM));
+    $reminderItemTable->addColumn('id', Types::INTEGER, ['autoincrement' => true, 'unsigned' => true]);
+    $reminderItemTable->addColumn('reminder_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderItemTable->addColumn('product_type', Types::INTEGER, ['unsigned' => true]);
+    $reminderItemTable->addColumn('product_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderItemTable->setPrimaryKey(['id']);
+    $reminderItemTable->addUniqueIndex(['reminder_id', 'product_type', 'product_id'], 'uniq_buycourses_reminder_item');
+    $reminderItemTable->addIndex(['product_type', 'product_id'], 'idx_buycourses_reminder_item_product');
+}
+
+if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_SENT))) {
+    $reminderSentTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_SENT));
+    $reminderSentTable->addColumn('id', Types::INTEGER, ['autoincrement' => true, 'unsigned' => true]);
+    $reminderSentTable->addColumn('reminder_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderSentTable->addColumn('sale_kind', Types::STRING, ['length' => 16]);
+    $reminderSentTable->addColumn('sale_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderSentTable->addColumn('coupon_id', Types::INTEGER, ['unsigned' => true, 'notnull' => false]);
+    $reminderSentTable->addColumn('sent_at', Types::DATETIME_MUTABLE);
+    $reminderSentTable->setPrimaryKey(['id']);
+    $reminderSentTable->addUniqueIndex(['reminder_id', 'sale_kind', 'sale_id'], 'uniq_buycourses_reminder_sent');
+    $reminderSentTable->addIndex(['sale_kind', 'sale_id'], 'idx_buycourses_reminder_sent_sale');
+}
+
+// DBAL creates a table in utf8 (utf8mb3) when no character set is given: name the one the platform uses everywhere else.
+foreach ($pluginSchema->getTables() as $pluginTable) {
+    $pluginTable->addOption('engine', 'InnoDB');
+    $pluginTable->addOption('charset', 'utf8mb4');
+    $pluginTable->addOption('collation', 'utf8mb4_unicode_ci');
+}
+
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }
 
 if ($globalConfigNeedsInfoEmailExtra) {
     $globalTableName = Database::get_main_table(BuyCoursesPlugin::TABLE_GLOBAL_CONFIG);
-    Database::query("ALTER TABLE $globalTableName ADD COLUMN info_email_extra TEXT");
+    $currentGlobalTable = $sm->introspectTable($globalTableName);
+    $newGlobalTable = clone $currentGlobalTable;
+    $newGlobalTable->addColumn('info_email_extra', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+    \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::alterTable($connection, $sm->createComparator()->compareTables($currentGlobalTable, $newGlobalTable));
 }
 
 // Insert data
@@ -776,6 +846,7 @@ $culqiTable = Database::get_main_table(BuyCoursesPlugin::TABLE_CULQI);
 $globalTable = Database::get_main_table(BuyCoursesPlugin::TABLE_GLOBAL_CONFIG);
 $tpvRedsysTable = Database::get_main_table(BuyCoursesPlugin::TABLE_TPV_REDSYS);
 $stripeTable = Database::get_main_table(BuyCoursesPlugin::TABLE_STRIPE);
+$btcpayTable = Database::get_main_table(BuyCoursesPlugin::TABLE_BTCPAY);
 
 $paypalExtraField = Database::select(
     '*',
@@ -858,6 +929,18 @@ if (!buycourses_plugin_table_has_rows($stripeTable)) {
             'account_id' => '',
             'secret_key' => '',
             'endpoint_secret' => '',
+        ]
+    );
+}
+
+if (!buycourses_plugin_table_has_rows($btcpayTable)) {
+    Database::insert(
+        $btcpayTable,
+        [
+            'server_url' => '',
+            'store_id' => '',
+            'api_key' => '',
+            'webhook_secret' => '',
         ]
     );
 }

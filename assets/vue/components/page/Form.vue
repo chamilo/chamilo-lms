@@ -75,6 +75,8 @@
       />
     </div>
 
+    <PageLayoutSchema class="mt-8" />
+
     <Dialog
       v-model:visible="previewVisible"
       :header="t('Preview')"
@@ -147,6 +149,7 @@ import isEmpty from "lodash/isEmpty"
 import { useI18n } from "vue-i18n"
 import pageCategoryService from "../../services/pageCategoryService"
 import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
+import PageLayoutSchema from "./PageLayoutSchema.vue"
 
 const props = defineProps({
   modelValue: { type: Object, default: () => ({}) },
@@ -156,12 +159,13 @@ const emit = defineEmits(["update:modelValue", "submit"])
 
 const { t } = useI18n()
 
-const locales = ref(
-  (window.languages || []).map((l) => ({
+const locales = ref([
+  { originalName: t("All languages"), isocode: "all" },
+  ...(window.languages || []).map((l) => ({
     originalName: l.originalName || l.original_name || l.english_name,
     isocode: l.isocode,
   })),
-)
+])
 const categories = ref([])
 const findAllPageCategories = async () => (categories.value = await pageCategoryService.findAll())
 

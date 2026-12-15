@@ -63,18 +63,21 @@ $showGlossary = false;
 
 switch ($glossaryExtraTools) {
     case 'exercise':
+    case 'document_and_exercise':
         // Only show in standalone exercises, not when launched from LP
         $showGlossary = ('learnpath' !== $origin);
 
         break;
 
     case 'lp':
+    case 'document_and_lp':
         // Only show when the exercise is launched from a learning path
         $showGlossary = ('learnpath' === $origin);
 
         break;
 
     case 'exercise_and_lp':
+    case 'document_and_exercise_and_lp':
     case 'true':
         // Show in both standalone exercises and LP context
         $showGlossary = true;
@@ -221,7 +224,6 @@ $logInfo = [
 Event::registerLog($logInfo);
 
 $error = '';
-$exercise_attempt_table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
 
 /*  Teacher takes an exam and want to see a preview,
     we delete the objExercise from the session in order to get the latest
@@ -230,6 +232,13 @@ if (api_is_allowed_to_edit(null, true)
     && isset($_GET['preview']) && 1 == $_GET['preview']
 ) {
     Session::erase('objExercise');
+}
+
+// The test must be one of the current course (and session): Exercise::read() does not scope by course and a test
+// kept in the PHP session may come from another course.
+if ($exerciseId > 0 && !ExerciseLib::exerciseBelongsToCourse($exerciseId, (int) $courseId, (int) $sessionId)) {
+    Exercise::cleanSessionVariables();
+    api_not_allowed(true);
 }
 
 // 1. Loading the $objExercise variable
@@ -769,12 +778,7 @@ if ($time_control) {
             // First we update the attempt to today
             /* How the expired time is changed into "track_e_exercises" table,
                then the last attempt for this student should be changed too */
-            $sql = "UPDATE $exercise_attempt_table SET
-                      tms = '".api_get_utc_datetime()."'
-                    WHERE
-                        exe_id = '".$exercise_stat_info['exe_id']."' AND
-                        tms = '".$last_attempt_date."' ";
-            Database::query($sql);
+            Event::moveExerciseAttemptDate((int) $exercise_stat_info['exe_id'], (string) $last_attempt_date, api_get_utc_datetime());
 
             // Sessions that contain the expired time
             $_SESSION['expired_time'][$current_expired_time_key] = $clock_expired_time;
@@ -784,7 +788,6 @@ if ($time_control) {
                 error_log('7.7. $new_expired_time_in_seconds: '.$new_expired_time_in_seconds);
                 error_log('7.8. $expected_time1: '.$expected_time);
                 error_log('7.9. $clock_expired_time: '.$clock_expired_time);
-                error_log('7.10. $sql: '.$sql);
                 error_log('7.11. Setting the $_SESSION[expired_time]: '.$_SESSION['expired_time'][$current_expired_time_key]);
             }
         }
@@ -808,13 +811,7 @@ if ($time_control) {
     // Sends the exercise form when the expired time is finished.
     $htmlHeadXtra[] = $objExercise->showTimeControlJS($time_left);
     if (isset($exe_id) && $time_left <= 0) {
-        Database::query('
-        UPDATE '.Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES)."
-        SET status = 'completed',
-            exe_date = FROM_UNIXTIME(LEAST(UNIX_TIMESTAMP('".Database::escape_string($clock_expired_time)."'), UNIX_TIMESTAMP()))
-        WHERE exe_id = ".(int) $exe_id."
-          AND status = 'incomplete'
-    ");
+        ExerciseLib::completeExpiredAttempt((int) $exe_id, (string) $clock_expired_time);
 
         $resultUrl = 'exercise_result.php?'.$resultBaseQuery;
         header('Location: '.$resultUrl);
@@ -2223,6 +2220,12 @@ foreach ($questionList as $questionId) {
             false,
             true
         );
+        if ($objExercise->showQuestionMaxScore && $q && !in_array((int) $q->type, [MEDIA_QUESTION, PAGE_BREAK], true)) {
+            echo Display::div(
+                get_lang('Maximum score').': '.(float) $q->selectWeighting(),
+                ['class' => 'question-max-score']
+            );
+        }
     } else {
         echo Display::return_message(get_lang('You already answered the question'));
     }

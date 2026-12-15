@@ -16,8 +16,6 @@ $courseCode = isset($_GET['course_code']) ? Security::remove_XSS($_GET['course_c
 $selectCat = isset($_GET['selectcat']) ? (int) $_GET['selectcat'] : 0;
 
 $course_info = api_get_course_info($courseCode);
-$tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-$tbl_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
 
 $session_id = api_get_session_id();
 $courseRealId = (int) $course_info['real_id'];
@@ -36,6 +34,7 @@ if (0 == $session_id) {
     $all_categories = Category::loadSessionCategories(null, $session_id);
 }
 
+GradebookUtils::protectElementInCurrentCourse('CATE', $selectCat);
 $category = Category::load($selectCat);
 
 $url = api_get_self()
@@ -82,6 +81,8 @@ if (isset($typeSelected) && '0' != $typeSelected) {
         $addvalues = $addform->exportValues();
         // The selected item is always a database id: never trust the posted value as-is.
         $selectLinkId = isset($addvalues['select_link']) ? (int) $addvalues['select_link'] : 0;
+        // The target gradebook is posted back by the form: it must belong to the current course.
+        GradebookUtils::protectElementInCurrentCourse('CATE', $addvalues['select_gradebook'] ?? 0);
         $link = LinkFactory::create($typeSelected);
         $link->set_user_id(api_get_user_id());
         // Set course code *and* id
@@ -141,22 +142,19 @@ if (isset($typeSelected) && '0' != $typeSelected) {
                 api_not_allowed(true);
             }
 
+            $resourceNodeId = (int) ($thread->getResourceNode()?->getId() ?? 0);
+            if ($resourceNodeId <= 0) {
+                api_not_allowed(true);
+            }
+
             $course_id = api_get_course_int_id();
-            $sql_l = 'SELECT count(*) FROM '.$tbl_link.'
-                      WHERE
-                            ref_id='.$selectLinkId.' AND
-                            c_id='.$course_id.' AND
-                            type = 5;';
-            $res_l = Database::query($sql_l);
-            $row = Database::fetch_row($res_l);
-            if (0 == $row[0]) {
+            if (0 == GradebookUtils::countForumThreadLinks($resourceNodeId, $course_id)) {
                 $link->add();
-                $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                            thread_qualify_max= "'.api_float_val($addvalues['weight_mask']).'",
-                            thread_weight= "'.api_float_val($addvalues['weight_mask']).'",
-                            thread_title_qualify = "'.Database::escape_string($thread->getTitle()).'"
-						WHERE iid ='.$selectLinkId;
-                Database::query($sql);
+                GradebookUtils::setForumThreadQualification(
+                    $selectLinkId,
+                    api_float_val($addvalues['weight_mask']),
+                    $thread->getTitle()
+                );
             }
         }
 

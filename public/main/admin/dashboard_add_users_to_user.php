@@ -71,6 +71,7 @@ function search_users($needle, $type = 'multiple')
     $xajax_response = new xajaxResponse();
     $return = '';
     if (!empty($needle) && !empty($type)) {
+        $searchTerm = $needle.'%';
         $assigned_users_to_hrm = [];
 
         switch ($userStatus) {
@@ -81,7 +82,7 @@ function search_users($needle, $type = 'multiple')
             case DRH:
             case PLATFORM_ADMIN:
             default:
-                $assigned_users_to_hrm = UserManager::get_users_followed_by_drh($user_id);
+                $assigned_users_to_hrm = UserManager::get_users_followed_by_hrm($user_id);
 
                 break;
         }
@@ -105,7 +106,7 @@ function search_users($needle, $type = 'multiple')
                     FROM $tbl_user user
                     LEFT JOIN $tbl_access_url_rel_user au ON (au.user_id = user.id)
                     WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE '$needle%' AND
+                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE :needle AND
                         status NOT IN(".DRH.', '.SESSIONADMIN.', '.STUDENT_BOSS.") AND
                         user.id NOT IN ($user_anonymous, $current_user_id, $user_id)
                         $without_assigned_users AND
@@ -116,14 +117,14 @@ function search_users($needle, $type = 'multiple')
             $sql = "SELECT id as user_id, username, lastname, firstname
                     FROM $tbl_user user
                     WHERE user.active <> ".USER_SOFT_DELETED." AND
-                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE '$needle%' AND
+                        ".(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE :needle AND
                         status NOT IN(".DRH.', '.SESSIONADMIN.', '.STUDENT_BOSS.") AND
                         id NOT IN ($user_anonymous, $current_user_id, $user_id)
                     $without_assigned_users
                     $order_clause
             ";
         }
-        $rs = Database::query($sql);
+        $rs = Database::getConnection()->executeQuery($sql, ['needle' => $searchTerm]);
         $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
 
         if ('single' == $type) {
@@ -136,9 +137,9 @@ function search_users($needle, $type = 'multiple')
                     WHERE user.active <> '.USER_SOFT_DELETED.' AND
                         access_url_id = '.$access_url_id.'  AND
                         (
-                            username LIKE "'.$needle.'%" OR
-                            firstname LIKE "'.$needle.'%" OR
-                            lastname LIKE "'.$needle.'%"
+                            username LIKE :usernameNeedle OR
+                            firstname LIKE :firstnameNeedle OR
+                            lastname LIKE :lastnameNeedle
                         ) AND ';
 
             switch ($userStatus) {
@@ -154,7 +155,14 @@ function search_users($needle, $type = 'multiple')
 
             $sql .= " $order_clause LIMIT 11";
 
-            $rs = Database::query($sql);
+            $rs = Database::getConnection()->executeQuery(
+                $sql,
+                [
+                    'usernameNeedle' => $searchTerm,
+                    'firstnameNeedle' => $searchTerm,
+                    'lastnameNeedle' => $searchTerm,
+                ]
+            );
             $i = 0;
             while ($user = Database :: fetch_array($rs)) {
                 $i++;
@@ -431,64 +439,23 @@ switch ($userStatus) {
     case DRH:
     case PLATFORM_ADMIN:
     default:
-        $assigned_users_to_hrm = UserManager::get_users_followed_by_drh($user_id);
+        $assigned_users_to_hrm = UserManager::get_users_followed_by_hrm($user_id);
 
         break;
 }
 
 $assigned_users_id = array_keys($assigned_users_to_hrm);
-$without_assigned_users = '';
-if (count($assigned_users_id) > 0) {
-    $without_assigned_users = ' user.id NOT IN('.implode(',', $assigned_users_id).') AND ';
-}
 
-$search_user = '';
-$needle = '';
-if (!empty($firstLetterUser)) {
-    $needle = Database::escape_string($firstLetterUser);
-    $search_user = 'AND '.(api_sort_by_first_name() ? 'firstname' : 'lastname')." LIKE '$needle%'";
-}
-
-$sqlConditions = null;
-if (!empty($conditions)) {
-    $temp_conditions = [];
-    foreach ($conditions as $field => $value) {
-        $field = Database::escape_string($field);
-        $value = Database::escape_string($value);
-        $temp_conditions[] = $field.' LIKE \'%'.$value.'%\'';
-    }
-    if (!empty($temp_conditions)) {
-        $sqlConditions .= implode(' AND ', $temp_conditions);
-    }
-    if (!empty($sqlConditions)) {
-        $sqlConditions = " AND $sqlConditions";
-    }
-}
-
-if (api_is_multiple_url_enabled()) {
-    $sql = "SELECT user.id as user_id, username, lastname, firstname
-            FROM $tbl_user user
-            LEFT JOIN $tbl_access_url_rel_user au
-            ON (au.user_id = user.id)
-            WHERE user.active <> ".USER_SOFT_DELETED." AND
-                $without_assigned_users
-                user.id NOT IN ($user_anonymous, $current_user_id, $user_id) AND
-                status NOT IN(".DRH.', '.SESSIONADMIN.', '.ANONYMOUS.") $search_user AND
-                access_url_id = ".api_get_current_access_url_id()."
-                $sqlConditions
-            ORDER BY firstname";
-} else {
-    $sql = "SELECT id as user_id, username, lastname, firstname
-            FROM $tbl_user user
-            WHERE user.active <> -1 AND
-                $without_assigned_users
-                id NOT IN ($user_anonymous, $current_user_id, $user_id) AND
-                status NOT IN(".DRH.', '.SESSIONADMIN.', '.ANONYMOUS.")
-                $search_user
-                $sqlConditions
-            ORDER BY firstname ";
-}
-$result = Database::query($sql);
+$users = UserManager::getUsersToAssignToHrManager(
+    $user_id,
+    $user_anonymous,
+    $current_user_id,
+    $assigned_users_id,
+    api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null,
+    $firstLetterUser,
+    api_sort_by_first_name() ? 'firstname' : 'lastname',
+    $conditions
+);
 ?>
 <form name="formulaire" method="post" action="<?php echo api_get_self(); ?>?user=<?php echo $user_id; ?>" class="form-horizontal w-full w-100" <?php if ($ajax_search) {
     echo ' onsubmit="valide();"';
@@ -506,7 +473,7 @@ $result = Database::query($sql);
             <div id="ajax_list_users_multiple">
                 <select id="origin" ondblclick="moveItem(document.getElementById(&quot;origin&quot;), document.getElementById(&quot;destination&quot;))" class="form-control h-96 w-full min-w-0 rounded-xl border-gray-25 text-body-2 text-gray-90" name="NoAssignedUsersList[]" multiple="multiple" size="15">
                     <?php
-                    while ($enreg = Database::fetch_array($result)) {
+                    foreach ($users as $enreg) {
                         $person_name = api_get_person_name($enreg['firstname'], $enreg['lastname']); ?>
                         <option value="<?php echo $enreg['user_id']; ?>" <?php echo 'title="'.htmlspecialchars($person_name, ENT_QUOTES).'"'; ?>>
                         <?php echo $person_name.' ('.$enreg['username'].')'; ?>

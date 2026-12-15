@@ -26,6 +26,7 @@ $annee_base = date('Y');
 $tool_name = get_lang('LDAP Import');
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];
+$interbreadcrumb[] = ['url' => '/admin/courses', 'name' => get_lang('Course management')];
 
 $htmlHeadXtra[] = '<script>
 var buttoncheck = 1;
@@ -150,7 +151,7 @@ if (empty($annee) && empty($course)) {
         foreach ($UserList as $user_id) {
             CourseManager::subscribeUser($user_id, $courseInfo['real_id']);
         }
-        header('Location: course_information.php?id='.$courseInfo['real_id']);
+        header('Location: /admin/course-information/'.(int) $courseInfo['real_id']);
         exit;
     } else {
         $message = get_lang('No user added');

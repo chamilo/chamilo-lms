@@ -4,9 +4,18 @@
 
 use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Entity\ExtraField as EntityExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\Skill;
+use Chamilo\CoreBundle\Entity\Tag;
+use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ConditionOptionsAdapter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\ORM\QueryBuilder;
 
 class ExtraField extends Model
 {
@@ -633,33 +642,37 @@ class ExtraField extends Model
      */
     public function get_handler_field_info_by_tags($variable)
     {
-        $variable = Database::escape_string($variable);
-        $sql = "SELECT * FROM {$this->table}
-                WHERE
-                    variable = '$variable' AND
-                    item_type = $this->itemType";
-        $result = Database::query($sql);
-        $extraFieldRepo = Container::getExtraFieldRepository();
-        if (Database::num_rows($result)) {
-            $row = Database::fetch_assoc($result);
-            $extraFieldId = $row['id'];
-            /** @var EntityExtraField $extraField */
-            $extraField = $extraFieldRepo->find($extraFieldId);
-            $row['display_text'] = $extraField->getDisplayText();
-
-            // All the tags of the field
-            $sql = "SELECT * FROM $this->table_field_tag
-                    WHERE field_id='".$extraFieldId."'
-                    ORDER BY id ASC";
-            $result = Database::query($sql);
-            while ($option = Database::fetch_assoc($result)) {
-                $row['options'][$option['id']] = $option;
-            }
-
-            return $row;
+        $row = $this->fieldRowByVariable($variable);
+        if (null === $row) {
+            return false;
         }
 
-        return false;
+        $extraFieldId = $row['id'];
+        $extraFieldRepo = Container::getExtraFieldRepository();
+        /** @var EntityExtraField $extraField */
+        $extraField = $extraFieldRepo->find($extraFieldId);
+        $row['display_text'] = $extraField->getDisplayText();
+
+        // All the tags of the field
+        $tags = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                't.id AS id',
+                'IDENTITY(t.field) AS field_id',
+                't.tag AS tag',
+                't.count AS count'
+            )
+            ->from(Tag::class, 't')
+            ->where('IDENTITY(t.field) = :fieldId')
+            ->setParameter('fieldId', (int) $extraFieldId)
+            ->orderBy('t.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        foreach ($tags as $tag) {
+            $row['options'][$tag['id']] = $tag;
+        }
+
+        return $row;
     }
 
     /**
@@ -669,27 +682,109 @@ class ExtraField extends Model
      */
     public function getFieldInfoByFieldId($fieldId)
     {
-        $fieldId = (int) $fieldId;
-        $sql = "SELECT * FROM {$this->table}
-                WHERE
-                    id = '$fieldId' AND
-                    item_type = $this->itemType";
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            $row = Database::fetch_assoc($result);
-
-            // All the options of the field
-            $sql = "SELECT * FROM $this->table_field_options
-                    WHERE field_id='".$fieldId."'
-                    ORDER BY option_order ASC";
-            $result = Database::query($sql);
-            while ($option = Database::fetch_array($result)) {
-                $row['options'][$option['id']] = $option;
-            }
-
-            return $row;
-        } else {
+        $row = $this->fieldRowsQueryBuilder()
+            ->where('f.id = :id')
+            ->andWhere('f.itemType = :itemType')
+            ->setParameter('id', (int) $fieldId)
+            ->setParameter('itemType', (int) $this->itemType)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
+        if (null === $row) {
             return false;
+        }
+
+        $row = $this->toLegacyFieldRow($row);
+        $this->addOptionsToFieldRow($row);
+
+        return $row;
+    }
+
+    /**
+     * Every column of the extra_field table, aliased to the snake_case keys the legacy callers read.
+     */
+    private function fieldRowsQueryBuilder(): QueryBuilder
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'f.id AS id',
+                'f.itemType AS item_type',
+                'f.valueType AS value_type',
+                'f.variable AS variable',
+                'f.description AS description',
+                'f.displayText AS display_text',
+                'f.helperText AS helper_text',
+                'f.defaultValue AS default_value',
+                'f.fieldOrder AS field_order',
+                'f.visibleToSelf AS visible_to_self',
+                'f.visibleToOthers AS visible_to_others',
+                'f.changeable AS changeable',
+                'f.filter AS filter',
+                'f.createdAt AS created_at',
+                'f.autoRemove AS auto_remove'
+            )
+            ->from(EntityExtraField::class, 'f')
+        ;
+    }
+
+    /**
+     * The raw table row used to come back with 0/1 flags and the creation date as a string: keep that shape.
+     */
+    private function toLegacyFieldRow(array $row): array
+    {
+        foreach (['visible_to_self', 'visible_to_others', 'changeable', 'filter', 'auto_remove'] as $flag) {
+            if (null !== $row[$flag]) {
+                $row[$flag] = (int) $row[$flag];
+            }
+        }
+        if ($row['created_at'] instanceof DateTimeInterface) {
+            $row['created_at'] = $row['created_at']->format('Y-m-d H:i:s');
+        }
+
+        return $row;
+    }
+
+    /**
+     * The legacy row of the field of this item type having that variable, null if there is none.
+     */
+    private function fieldRowByVariable($variable): ?array
+    {
+        $row = $this->fieldRowsQueryBuilder()
+            ->where('f.variable = :variable')
+            ->andWhere('f.itemType = :itemType')
+            ->setParameter('variable', (string) $variable)
+            ->setParameter('itemType', (int) $this->itemType)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
+
+        return null === $row ? null : $this->toLegacyFieldRow($row);
+    }
+
+    /**
+     * Sets $row['options'] to the options of the field, keyed by id and ordered by option_order. Each option is
+     * both associative and numerically indexed, as Database::fetch_array() returned it.
+     */
+    private function addOptionsToFieldRow(array &$row): void
+    {
+        $options = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'o.id AS id',
+                'IDENTITY(o.field) AS field_id',
+                'o.value AS option_value',
+                'o.displayText AS display_text',
+                'o.priority AS priority',
+                'o.priorityMessage AS priority_message',
+                'o.optionOrder AS option_order'
+            )
+            ->from(ExtraFieldOptions::class, 'o')
+            ->where('IDENTITY(o.field) = :fieldId')
+            ->setParameter('fieldId', (int) $row['id'])
+            ->orderBy('o.optionOrder', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        foreach ($options as $option) {
+            $row['options'][$option['id']] = array_merge($option, array_values($option));
         }
     }
 
@@ -922,21 +1017,17 @@ class ExtraField extends Model
             $order_field_options_by = func_get_arg(1);
         }
 
-        $options = Database::parse_conditions(['where' => $options]);
-
-        if (empty($options)) {
-            $options .= ' WHERE item_type = '.$this->itemType;
-        } else {
-            $options .= ' AND item_type = '.$this->itemType;
-        }
-
-        $sql = "SELECT * FROM $this->table
-                $options
-                ORDER BY field_order ASC
-        ";
-
-        $result = Database::query($sql);
-        $extraFields = Database::store_result($result, 'ASSOC');
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from($this->table)
+            ->where('item_type = :itemType')
+            ->setParameter('itemType', (int) $this->itemType)
+            ->orderBy('field_order', 'ASC')
+        ;
+        // The caller's conditions use the "where" format of the legacy parser: they are translated, with bound
+        // values, and anything outside the columns of the table is rejected.
+        (new ConditionOptionsAdapter())->apply($qb, ['where' => $options], $this->columns, 'ef_cond');
+        $extraFields = $qb->executeQuery()->fetchAllAssociative();
 
         if (!empty($extraFields)) {
             $option = new ExtraFieldOption($this->type);
@@ -2067,29 +2158,6 @@ class ExtraField extends Model
     }
 
     /**
-     * @param string $type
-     *
-     * @return array
-     */
-    public function get_all_extra_field_by_type($type)
-    {
-        // all the information of the field
-        $sql = "SELECT * FROM {$this->table}
-                WHERE
-                    value_type = '".Database::escape_string($type)."' AND
-                    item_type = $this->itemType
-                ";
-        $result = Database::query($sql);
-
-        $return = [];
-        while ($row = Database::fetch_array($result)) {
-            $return[] = $row['id'];
-        }
-
-        return $return;
-    }
-
-    /**
      * @param int $id
      */
     public function get_field_type_by_id($id)
@@ -2166,8 +2234,8 @@ class ExtraField extends Model
      */
     public function save($params, $showQuery = false)
     {
-        $fieldInfo = self::get_handler_field_info_by_field_variable($params['variable']);
         $params = $this->clean_parameters($params);
+        $fieldInfo = self::get_handler_field_info_by_field_variable($params['variable']);
         $params['item_type'] = $this->itemType;
 
         if ($fieldInfo) {
@@ -2191,35 +2259,20 @@ class ExtraField extends Model
      */
     public function get_handler_field_info_by_field_variable($variable)
     {
-        $variable = Database::escape_string($variable);
-        $sql = "SELECT * FROM {$this->table}
-                WHERE
-                    variable = '$variable' AND
-                    item_type = $this->itemType";
-        $result = Database::query($sql);
-        if (Database::num_rows($result)) {
-            $extraFieldRepo = Container::getExtraFieldRepository();
-            $row = Database::fetch_assoc($result);
-            if ($row) {
-                $extraFieldId = $row['id'];
-                /** @var EntityExtraField $extraField */
-                $field = $extraFieldRepo->find($extraFieldId);
-                $row['display_text'] = $field->getDisplayText();
-
-                // All the options of the field
-                $sql = "SELECT * FROM $this->table_field_options
-                        WHERE field_id='".$extraFieldId."'
-                        ORDER BY option_order ASC";
-                $result = Database::query($sql);
-                while ($option = Database::fetch_array($result)) {
-                    $row['options'][$option['id']] = $option;
-                }
-
-                return $row;
-            }
+        $row = $this->fieldRowByVariable($variable);
+        if (null === $row) {
+            return false;
         }
 
-        return false;
+        $extraFieldRepo = Container::getExtraFieldRepository();
+        /** @var EntityExtraField $field */
+        $field = $extraFieldRepo->find($row['id']);
+        $row['display_text'] = $field->getDisplayText();
+
+        // All the options of the field
+        $this->addOptionsToFieldRow($row);
+
+        return $row;
     }
 
     /**
@@ -2250,19 +2303,16 @@ class ExtraField extends Model
      */
     public function get_max_field_order()
     {
-        $sql = "SELECT MAX(field_order)
-                FROM {$this->table}
-                WHERE
-                    item_type = '.$this->itemType.'";
-        $res = Database::query($sql);
+        $maxOrder = Container::getEntityManager()->createQueryBuilder()
+            ->select('MAX(f.fieldOrder)')
+            ->from(EntityExtraField::class, 'f')
+            ->where('f.itemType = :itemType')
+            ->setParameter('itemType', (int) $this->itemType)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        $order = 0;
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_row($res);
-            $order = $row[0] + 1;
-        }
-
-        return $order;
+        return (int) $maxOrder + 1;
     }
 
     /**
@@ -2273,11 +2323,12 @@ class ExtraField extends Model
         $params = $this->clean_parameters($params);
         if (isset($params['id'])) {
             $fieldOption = new ExtraFieldOption($this->type);
-            $params['field_id'] = $params['id'];
-            if (empty($params['value_type'])) {
-                $params['value_type'] = $this->type;
+            $optionParams = $params;
+            $optionParams['field_id'] = $params['id'];
+            if (empty($optionParams['value_type'])) {
+                $optionParams['value_type'] = $this->type;
             }
-            $fieldOption->save($params, $showQuery);
+            $fieldOption->save($optionParams, $showQuery);
         }
 
         return parent::update($params, $showQuery);
@@ -2775,6 +2826,95 @@ class ExtraField extends Model
 
     public function processExtraFieldSearch($values, $form, $alias, $condition = 'OR')
     {
+        [$filter, $fields, $defaults] = $this->collectSearchRules($values, $form);
+
+        $result = $this->getExtraFieldRules($filter, 'extra_', $condition);
+        $conditionArray = $result['condition_array'];
+
+        $whereCondition = '';
+        $extraCondition = '';
+        if (!empty($conditionArray)) {
+            $extraCondition = ' ( ';
+            $extraCondition .= implode(' AND ', $conditionArray);
+            $extraCondition .= ' ) ';
+        }
+        $whereCondition .= $extraCondition;
+        $conditions = $this->parseConditions(
+            [
+                'where' => $whereCondition,
+                'extra' => $result['extra_fields'],
+            ],
+            $alias
+        );
+
+        return ['condition' => $conditions, 'fields' => $fields, 'defaults' => $defaults];
+    }
+
+    /**
+     * Same search as processExtraFieldSearch() but as ExtraFieldFilter objects (to apply with ExtraFieldFilterApplier)
+     * instead of SQL fragments. The rules are the ones the legacy code built from the same form values: a field of
+     * the user that is visible and filterable, a value that is not empty; one text or select field with several
+     * values matches any of them as a substring, a tag field matches any of the tags, the first select of a double
+     * select never filtered (as before), and the fields are ANDed.
+     *
+     * @return array{filters: list<ExtraFieldFilter>, fields: array, defaults: array}
+     */
+    public function processExtraFieldSearchFilters($values, $form): array
+    {
+        [$filter, $fields, $defaults, $infoByVariable] = $this->collectSearchRules($values, $form);
+
+        $filters = [];
+        foreach ($filter->rules ?? [] as $rule) {
+            $info = $infoByVariable[str_replace('extra_', '', $rule->field)] ?? null;
+            if (null === $info) {
+                continue;
+            }
+            $fieldId = (int) $info['id'];
+            $data = $rule->data;
+
+            switch ((int) $info['value_type']) {
+                case self::FIELD_TYPE_DOUBLE_SELECT:
+                    // Only a value without "#" ever produced a condition (LIKE '')
+                    if (is_string($data) && false === strpos($data, '#')) {
+                        $filters[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, 'eq', ['']);
+                    }
+
+                    break;
+                case self::FIELD_TYPE_TAG:
+                    // A tag value that is not a list never filtered
+                    if (is_array($data)) {
+                        $tags = array_values(array_map('strval', array_filter($data, 'is_scalar')));
+                        if ([] !== $tags) {
+                            $filters[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, 'in', $tags);
+                        }
+                    }
+
+                    break;
+                default:
+                    $list = array_values(array_map('strval', array_filter((array) $data, 'is_scalar')));
+                    if ([] === $list) {
+                        break;
+                    }
+                    $filters[] = new ExtraFieldFilter(
+                        $fieldId,
+                        self::FIELD_TYPE_SELECT === (int) $info['value_type'] ? ExtraFieldFilter::OPTION : ExtraFieldFilter::VALUE,
+                        'in',
+                        $list
+                    );
+
+                    break;
+            }
+        }
+
+        return ['filters' => $filters, 'fields' => $fields, 'defaults' => $defaults];
+    }
+
+    /**
+     * Reads the search form values: the rules (stdClass with groupOp and rules), the non empty "extra_" values, the
+     * defaults to show again in the form, and the visible filterable fields of the type by variable.
+     */
+    private function collectSearchRules($values, $form): array
+    {
         // Parse params.
         $fields = [];
         foreach ($values as $key => $value) {
@@ -2790,6 +2930,7 @@ class ExtraField extends Model
 
         $extraFieldsAll = $this->get_all(['visible_to_self = ? AND filter = ?' => [1, 1]], 'option_order');
         $extraFieldsType = array_column($extraFieldsAll, 'value_type', 'variable');
+        $infoByVariable = array_column($extraFieldsAll, null, 'variable');
         $extraFields = array_column($extraFieldsAll, 'variable');
         $filter = new stdClass();
         $defaults = [];
@@ -2831,26 +2972,7 @@ class ExtraField extends Model
             }
         }
 
-        $result = $this->getExtraFieldRules($filter, 'extra_', $condition);
-        $conditionArray = $result['condition_array'];
-
-        $whereCondition = '';
-        $extraCondition = '';
-        if (!empty($conditionArray)) {
-            $extraCondition = ' ( ';
-            $extraCondition .= implode(' AND ', $conditionArray);
-            $extraCondition .= ' ) ';
-        }
-        $whereCondition .= $extraCondition;
-        $conditions = $this->parseConditions(
-            [
-                'where' => $whereCondition,
-                'extra' => $result['extra_fields'],
-            ],
-            $alias
-        );
-
-        return ['condition' => $conditions, 'fields' => $fields, 'defaults' => $defaults];
+        return [$filter, $fields, $defaults, $infoByVariable];
     }
 
     /**
@@ -2992,10 +3114,10 @@ class ExtraField extends Model
         if ('cn' === $oper || 'nc' === $oper || 'in' === $oper || 'ni' === $oper) {
             if (is_array($val)) {
                 $escaped = array_map(static fn ($item) => Database::escape_string(trim($item)), $val);
-                $result = '"%'.implode(';', $escaped).'%"';
+                $result = "'%".implode(';', $escaped)."%'";
                 foreach ($val as $item) {
                     $item = Database::escape_string(trim($item));
-                    $result .= ' '.$conditionBetweenOptions.' '.$col.' LIKE "%'.$item.'%"';
+                    $result .= ' '.$conditionBetweenOptions.' '.$col." LIKE '%".$item."%'";
                 }
                 $val = $result;
 
@@ -3129,7 +3251,7 @@ class ExtraField extends Model
                                 foreach ($extra_info['data'] as $data) {
                                     $data = Database::escape_string($data);
                                     $key = $counter.$newCounter;
-                                    $whereTag[] = ' tag'.$key.'.tag LIKE "%'.$data.'%" ';
+                                    $whereTag[] = ' tag'.$key.".tag LIKE '%".$data."%' ";
                                     $inject_joins .= "
                                         INNER JOIN $this->table_field_rel_tag tag_rel$key
                                         ON (
@@ -3321,19 +3443,17 @@ class ExtraField extends Model
      */
     public function getAllUserPerTag($fieldId, $tag)
     {
-        $tagRelUserTable = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
-        $tag = Database::escape_string($tag);
-        $fieldId = (int) $fieldId;
-
-        $sql = "SELECT user_id
-                FROM {$this->table_field_tag} f INNER JOIN $tagRelUserTable ft
-                ON tag_id = f.id
-                WHERE tag = '$tag' AND f.field_id = $fieldId;
-        ";
-
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(ft.user) AS user_id')
+            ->from(UserRelTag::class, 'ft')
+            ->innerJoin('ft.tag', 'f')
+            ->where('f.tag = :tag')
+            ->andWhere('IDENTITY(f.field) = :fieldId')
+            ->setParameter('tag', (string) $tag)
+            ->setParameter('fieldId', (int) $fieldId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -3344,19 +3464,17 @@ class ExtraField extends Model
      */
     public function getAllSkillPerTag($fieldId, $tagId)
     {
-        $skillTable = Database::get_main_table(TABLE_MAIN_SKILL);
-        $tagRelExtraTable = Database::get_main_table(TABLE_MAIN_EXTRA_FIELD_REL_TAG);
-        $fieldId = (int) $fieldId;
-        $tagId = (int) $tagId;
-
-        $sql = "SELECT s.id
-                FROM $skillTable s INNER JOIN $tagRelExtraTable t
-                ON t.item_id = s.id
-                WHERE tag_id = $tagId AND t.field_id = $fieldId;
-        ";
-
-        $result = Database::query($sql);
-        $result = Database::store_result($result, 'ASSOC');
+        $result = Container::getEntityManager()->createQueryBuilder()
+            ->select('s.id AS id')
+            ->from(ExtraFieldRelTag::class, 't')
+            ->innerJoin(Skill::class, 's', 'WITH', 's.id = t.itemId')
+            ->where('IDENTITY(t.tag) = :tagId')
+            ->andWhere('IDENTITY(t.field) = :fieldId')
+            ->setParameter('tagId', (int) $tagId)
+            ->setParameter('fieldId', (int) $fieldId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
         $skillList = [];
         foreach ($result as $index => $value) {
@@ -3384,36 +3502,49 @@ class ExtraField extends Model
         $id = $extraFieldInfo['id'];
         $tagId = $extraFieldInfoTag['id'];
 
-        $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $tagRelExtraTable = Database::get_main_table(TABLE_MAIN_EXTRA_FIELD_REL_TAG);
-        $tagTable = Database::get_main_table(TABLE_MAIN_TAG);
-        $optionsTable = Database::get_main_table(TABLE_EXTRA_FIELD_OPTIONS);
-        $cleanOptions = [];
-        foreach ($options as $option) {
-            $cleanOptions[] = Database::escape_string($option);
-        }
-        $cleanOptions = array_filter($cleanOptions);
+        $cleanOptions = array_filter(array_map('strval', $options));
 
         if (empty($cleanOptions)) {
             return [];
         }
 
-        $value = implode("','", $cleanOptions);
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                't.id AS id',
+                'IDENTITY(t.field) AS field_id',
+                't.tag AS tag',
+                't.count AS count',
+                'v.fieldValue AS value',
+                'o.displayText AS display_text'
+            )
+            ->distinct()
+            ->from(ExtraFieldRelTag::class, 'te')
+            ->innerJoin(
+                Tag::class,
+                't',
+                'WITH',
+                't.id = IDENTITY(te.tag) AND IDENTITY(te.field) = IDENTITY(t.field) AND IDENTITY(te.field) = :tagId'
+            )
+            ->innerJoin(
+                ExtraFieldValues::class,
+                'v',
+                'WITH',
+                'te.itemId = v.itemId AND IDENTITY(v.field) = :fieldId'
+            )
+            ->innerJoin(ExtraFieldOptions::class, 'o', 'WITH', 'o.value = v.fieldValue')
+            ->where('v.fieldValue IN (:values)')
+            ->setParameter('tagId', (int) $tagId)
+            ->setParameter('fieldId', (int) $id)
+            ->setParameter('values', array_values($cleanOptions))
+            ->orderBy('o.optionOrder')
+            ->addOrderBy('t.tag')
+        ;
+        if (!Container::getEntityManager()->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+            // SELECT DISTINCT only sorts on selected columns (PostgreSQL).
+            $qb->addSelect('o.optionOrder AS option_order');
+        }
 
-        $sql = "SELECT DISTINCT t.*, v.field_value as value, o.display_text
-                FROM $tagRelExtraTable te
-                INNER JOIN $tagTable t
-                ON (t.id = te.tag_id AND te.field_id = t.field_id AND te.field_id = $tagId)
-                INNER JOIN $table v
-                ON (te.item_id = v.item_id AND v.field_id = $id)
-                INNER JOIN $optionsTable o
-                ON (o.option_value = v.field_value)
-                WHERE v.field_value IN ('".$value."')
-                ORDER BY o.option_order, t.tag
-               ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result);
+        return $qb->getQuery()->getArrayResult();
     }
 
     public static function getExtraFieldTypesWithFiles(): array

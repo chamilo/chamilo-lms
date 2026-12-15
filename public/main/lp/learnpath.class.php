@@ -16,10 +16,13 @@ use Chamilo\CoreBundle\Helpers\SafeHttpClientHelper;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Repository\TrackEDefaultRepository;
+use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
+use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
@@ -29,7 +32,10 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
+use Chamilo\CourseBundle\Entity\CLpIvInteraction;
+use Chamilo\CourseBundle\Entity\CLpIvObjective;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
+use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
@@ -38,6 +44,7 @@ use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CLpRelUserRepository;
 use ChamiloSession as Session;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\ORM\QueryBuilder;
 use PhpZip\ZipFile;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -183,7 +190,8 @@ class learnpath
                 $this->scormUrl = Container::getAssetRepository()->getAssetUrl($asset).'/'.$entity->getPath().'/';
             }
 
-            $this->accumulateScormTime = $entity->getAccumulateWorkTime();
+            $this->accumulateScormTime = $entity->getAccumulateScormTime();
+            $this->accumulateWorkTime = $entity->getAccumulateWorkTime();
 
             if (!empty($entity->getPublishedOn())) {
                 $this->published_on = $entity->getPublishedOn()->format('Y-m-d H:i:s');
@@ -214,17 +222,15 @@ class learnpath
             $lp_table = Database::get_course_table(TABLE_LP_VIEW);
 
             // Selecting by view_count descending allows to get the highest view_count first.
-            $sql = "SELECT * FROM $lp_table
-                    WHERE
-                        c_id = $course_id AND
-                        lp_id = $lp_id AND
-                        user_id = $user_id
-                        $session
-                    ORDER BY view_count DESC";
-            $res = Database::query($sql);
+            $rows = self::lpViewQueryBuilder((int) $course_id, [(int) $lp_id], (int) $user_id, (int) $session_id)
+                ->addSelect('v.viewCount AS view_count', 'v.lastItem AS last_item', 'v.progress AS progress')
+                ->addSelect('IDENTITY(v.session) AS session_id')
+                ->orderBy('v.viewCount', 'DESC')
+                ->getQuery()
+                ->getArrayResult();
 
-            if (Database::num_rows($res) > 0) {
-                $row = Database::fetch_array($res);
+            if (!empty($rows)) {
+                $row = $rows[0];
                 $this->attempt = $row['view_count'];
                 $this->lp_view_id = $row['iid'];
                 $this->last_item_seen = $row['last_item'];
@@ -310,16 +316,22 @@ class learnpath
                     // Get last viewing vars.
                     $itemViewTable = Database::get_course_table(TABLE_LP_ITEM_VIEW);
                     // This query should only return one or zero result.
-                    $sql = "SELECT lp_item_id, status
-                            FROM $itemViewTable
-                            WHERE
-                                lp_view_id = ".$this->get_view_id()." AND
-                                lp_item_id IN ('".$lp_item_id_list_to_string."')
-                            ORDER BY view_count DESC ";
+                    $itemViewRows = Container::getEntityManager()->createQueryBuilder()
+                        ->select('IDENTITY(iv.item) AS lp_item_id', 'iv.status AS status')
+                        ->from(CLpItemView::class, 'iv')
+                        ->where('IDENTITY(iv.view) = :viewId')
+                        ->andWhere('IDENTITY(iv.item) IN (:itemIds)')
+                        ->setParameter('viewId', (int) $this->get_view_id())
+                        ->setParameter('itemIds', array_map('intval', $lp_item_id_list))
+                        ->orderBy('iv.viewCount', 'DESC')
+                        ->getQuery()
+                        ->getArrayResult();
                     $status_list = [];
-                    $res = Database::query($sql);
-                    while ($row = Database:: fetch_array($res)) {
-                        $status_list[$row['lp_item_id']] = $row['status'];
+                    foreach ($itemViewRows as $row) {
+                        // Rows come by view_count descending: keep the first one (the latest attempt).
+                        if (!isset($status_list[$row['lp_item_id']])) {
+                            $status_list[$row['lp_item_id']] = $row['status'];
+                        }
                     }
 
                     foreach ($lp_item_id_list as $item_id) {
@@ -469,10 +481,37 @@ class learnpath
             ->setMaxScore($maxScore)
             ->setMaxTimeAllowed($maxTimeAllowed)
             ->setPrerequisite($prerequisites)
-            //->setDisplayOrder($display_order + 1)
             //->setNextItemId((int) $next)
             //->setPreviousItemId($previous)
         ;
+
+        // previous_item_id/next_item_id are the left/right values of the nested tree (Gedmo): the position among
+        // the items is only given by display_order. Insert after $previousId when it is an item of this learning
+        // path (the items after it move one place down), otherwise add the item at the end.
+        $connection = Database::getManager()->getConnection();
+        $lpIdForOrder = (int) $this->get_id();
+        $previousId = (int) $previousId;
+        $displayOrder = null;
+        if ($previousId > 0) {
+            $previousOrder = $connection->fetchOne(
+                'SELECT display_order FROM c_lp_item WHERE iid = ? AND lp_id = ?',
+                [$previousId, $lpIdForOrder]
+            );
+            if (false !== $previousOrder) {
+                $connection->executeStatement(
+                    'UPDATE c_lp_item SET display_order = display_order + 1 WHERE lp_id = ? AND display_order > ?',
+                    [$lpIdForOrder, (int) $previousOrder]
+                );
+                $displayOrder = (int) $previousOrder + 1;
+            }
+        }
+        if (null === $displayOrder) {
+            $displayOrder = 1 + (int) $connection->fetchOne(
+                'SELECT MAX(display_order) FROM c_lp_item WHERE lp_id = ?',
+                [$lpIdForOrder]
+            );
+        }
+        $lpItem->setDisplayOrder($displayOrder);
 
         if (!empty($parent))  {
             $lpItem->setParent($parent);
@@ -485,52 +524,6 @@ class learnpath
         if ($new_item_id) {
             // @todo fix upload audio.
             // Upload audio.
-            /*if (!empty($_FILES['mp3']['name'])) {
-                // Create the audio folder if it does not exist yet.
-                $filepath = api_get_path(SYS_COURSE_PATH).$_course['path'].'/document/';
-                if (!is_dir($filepath.'audio')) {
-                    mkdir(
-                        $filepath.'audio',
-                        api_get_permissions_for_new_directories()
-                    );
-                    DocumentManager::addDocument(
-                        $_course,
-                        '/audio',
-                        'folder',
-                        0,
-                        'audio',
-                        '',
-                        0,
-                        true,
-                        null,
-                        $sessionId,
-                        $userId
-                    );
-                }
-
-                $file_path = handle_uploaded_document(
-                    $_course,
-                    $_FILES['mp3'],
-                    api_get_path(SYS_COURSE_PATH).$_course['path'].'/document',
-                    '/audio',
-                    $userId,
-                    '',
-                    '',
-                    '',
-                    '',
-                    false
-                );
-
-                // Getting the filename only.
-                $file_components = explode('/', $file_path);
-                $file = $file_components[count($file_components) - 1];
-
-                // Store the mp3 file in the lp_item table.
-                $sql = "UPDATE $tbl_lp_item SET
-                          audio = '".Database::escape_string($file)."'
-                        WHERE iid = '".intval($new_item_id)."'";
-                Database::query($sql);
-            }*/
         }
 
         return $new_item_id;
@@ -608,15 +601,6 @@ class learnpath
                 break;
             case 'manual':
             default:
-                /*$get_max = "SELECT MAX(display_order)
-                            FROM $tbl_lp WHERE c_id = $course_id";
-                $res_max = Database::query($get_max);
-                if (Database::num_rows($res_max) < 1) {
-                    $dsp = 1;
-                } else {
-                    $row = Database::fetch_array($res_max);
-                    $dsp = $row[0] + 1;
-                }*/
 
                 $category = null;
                 if (!empty($categoryId)) {
@@ -633,7 +617,12 @@ class learnpath
                     ->setPublishedOn($published_on)
                     ->setExpiredOn($expired_on)
                     ->setParent($courseEntity)
-                    ->addCourseLink($courseEntity, $sessionEntity)
+                    ->addCourseLink(
+                        $courseEntity,
+                        $sessionEntity,
+                        visibility: Container::$container->get(ResourceDefaultVisibilityHelper::class)
+                            ->getResourceLinkVisibility(ResourceDefaultVisibilityHelper::LEARNING_PATH, $courseEntity)
+                    )
                 ;
                 $lpRepo->createLp($lp);
 
@@ -877,15 +866,25 @@ class learnpath
         if (empty($id) || empty($course_id)) {
             return false;
         }
-        $lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $sql = "SELECT * FROM $lp_item
-                WHERE parent_item_id = $id";
-        $res = Database::query($sql);
-        while ($row = Database::fetch_array($res)) {
-            $num += $this->delete_children_items($row['iid']);
-            $sql = "DELETE FROM $lp_item
-                    WHERE iid = ".$row['iid'];
-            Database::query($sql);
+        $em = Container::getEntityManager();
+        $childIds = array_column(
+            $em->createQueryBuilder()
+                ->select('i.iid AS iid')
+                ->from(CLpItem::class, 'i')
+                ->where('IDENTITY(i.parent) = :parentId')
+                ->setParameter('parentId', $id)
+                ->getQuery()
+                ->getArrayResult(),
+            'iid'
+        );
+        foreach ($childIds as $childId) {
+            $num += $this->delete_children_items($childId);
+            $em->createQueryBuilder()
+                ->delete(CLpItem::class, 'i')
+                ->where('i.iid = :itemId')
+                ->setParameter('itemId', (int) $childId)
+                ->getQuery()
+                ->execute();
             $num++;
         }
 
@@ -922,17 +921,19 @@ class learnpath
         $em = Database::getManager();
         $repo->removeFromTree($item);
         $em->flush();
-        $lp_item = Database::get_course_table(TABLE_LP_ITEM);
 
         //Removing prerequisites since the item will not longer exist
-        $sql_all = "UPDATE $lp_item SET prerequisite = ''
-                    WHERE prerequisite = '$id'";
-        Database::query($sql_all);
+        $em->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.prerequisite', ':empty')
+            ->where('i.prerequisite = :itemId')
+            ->setParameter('empty', '')
+            ->setParameter('itemId', (string) $id)
+            ->getQuery()
+            ->execute();
 
-        $sql = "UPDATE $lp_item
-                SET previous_item_id = ".$this->getLastInFirstLevel()."
-                WHERE lp_id = {$this->lp_id} AND item_type = '".TOOL_LP_FINAL_ITEM."'";
-        Database::query($sql);
+        // previous_item_id is the left value of the nested tree (Gedmo TreeLeft), maintained by removeFromTree()
+        // above: it must not be overwritten with an item id here (it used to be set to getLastInFirstLevel()).
 
         // Remove the indexed document without querying the legacy search_engine_ref schema.
         if ('true' === api_get_setting('search_enabled') && !empty($searchDid)) {
@@ -949,149 +950,6 @@ class learnpath
                 );
             }
         }
-    }
-
-    /**
-     * Updates an item's content in place.
-     *
-     * @param int    $id               Element ID
-     * @param int    $parent           Parent item ID
-     * @param int    $previous         Previous item ID
-     * @param string $title            Item title
-     * @param string $description      Item description
-     * @param string $prerequisites    Prerequisites (optional)
-     * @param array  $audio            The array resulting of the $_FILES[mp3] element
-     * @param int    $max_time_allowed
-     * @param string $url
-     *
-     * @return bool True on success, false on error
-     */
-    public function edit_item(
-        $id,
-        $parent,
-        $previous,
-        $title,
-        $description,
-        $prerequisites = '0',
-        $audio = [],
-        $max_time_allowed = 0,
-        $url = ''
-    ) {
-        $_course = api_get_course_info();
-        $id = (int) $id;
-
-        if (empty($id) || empty($_course)) {
-            return false;
-        }
-        $repo = Container::getLpItemRepository();
-        /** @var CLpItem $item */
-        $item = $repo->find($id);
-        if (null === $item) {
-            return false;
-        }
-
-        $item
-            ->setTitle($title)
-            ->setDescription($description)
-            ->setPrerequisite($prerequisites)
-            ->setMaxTimeAllowed((int) $max_time_allowed)
-        ;
-
-        $em = Database::getManager();
-        if (!empty($parent)) {
-            $parent = $repo->find($parent);
-            $item->setParent($parent);
-        } else {
-            $item->setParent(null);
-        }
-
-        if (!empty($previous)) {
-            $previous = $repo->find($previous);
-            $repo->persistAsNextSiblingOf( $item, $previous);
-        } else {
-            $em->persist($item);
-        }
-
-        $em->flush();
-
-        if ('link' === $item->getItemType()) {
-            $link = new Link();
-            $linkId = $item->getPath();
-            $link->updateLink($linkId, $url);
-        }
-    }
-
-    /**
-     * Updates an item's prereq in place.
-     *
-     * @param int    $id              Element ID
-     * @param string $prerequisite_id Prerequisite Element ID
-     * @param int    $minScore        Prerequisite min score
-     * @param int    $maxScore        Prerequisite max score
-     *
-     * @return bool True on success, false on error
-     */
-    public function edit_item_prereq($id, $prerequisite_id, $minScore = 0, $maxScore = 100)
-    {
-        $id = (int) $id;
-
-        if (empty($id)) {
-            return false;
-        }
-        $prerequisite_id = (int) $prerequisite_id;
-
-        if (empty($minScore) || $minScore < 0) {
-            $minScore = 0;
-        }
-
-        if (empty($maxScore) || $maxScore < 0) {
-            $maxScore = 100;
-        }
-
-        $minScore = (float) $minScore;
-        $maxScore = (float) $maxScore;
-
-        if (empty($prerequisite_id)) {
-            $prerequisite_id = 'NULL';
-            $minScore = 0;
-            $maxScore = 100;
-        }
-
-        $table = Database::get_course_table(TABLE_LP_ITEM);
-        $sql = " UPDATE $table
-                 SET
-                    prerequisite = $prerequisite_id ,
-                    prerequisite_min_score = $minScore ,
-                    prerequisite_max_score = $maxScore
-                 WHERE iid = $id";
-        Database::query($sql);
-
-        return true;
-    }
-
-    /**
-     * Get the specific prefix index terms of this learning path.
-     *
-     * @param string $prefix
-     *
-     * @return array Array of terms
-     */
-    public function get_common_index_terms_by_prefix($prefix)
-    {
-        $terms = get_specific_field_values_list_by_prefix(
-            $prefix,
-            $this->cc,
-            TOOL_LEARNPATH,
-            $this->lp_id
-        );
-        $prefix_terms = [];
-        if (!empty($terms)) {
-            foreach ($terms as $term) {
-                $prefix_terms[] = $term['value'];
-            }
-        }
-
-        return $prefix_terms;
     }
 
     /**
@@ -1318,11 +1176,18 @@ class learnpath
     public function getLastInFirstLevel()
     {
         try {
+            // First-level items hang from the root item of the learning path (only the root has no parent).
+            $root = Container::getLpItemRepository()->getRootItem((int) $this->lp_id);
+            if (null === $root) {
+                return 0;
+            }
+
             $lastId = Database::getManager()
                 ->createQuery('SELECT i.iid FROM Chamilo\CourseBundle\Entity\CLpItem i
-                WHERE i.lp = :lp AND i.parent IS NULL AND i.itemType != :type ORDER BY i.displayOrder DESC')
+                WHERE i.lp = :lp AND i.parent = :root AND i.itemType != :type
+                ORDER BY i.displayOrder DESC, i.iid DESC')
                 ->setMaxResults(1)
-                ->setParameters(['lp' => $this->lp_id, 'type' => TOOL_LP_FINAL_ITEM])
+                ->setParameters(['lp' => $this->lp_id, 'root' => (int) $root->getIid(), 'type' => TOOL_LP_FINAL_ITEM])
                 ->getSingleScalarResult();
 
             return $lastId;
@@ -1339,27 +1204,21 @@ class learnpath
             return [];
         }
 
-        $lpTable = Database::get_course_table(TABLE_LP_MAIN);
-        $resourceNodeTable = 'resource_node';
-
-        $sql = "
-            SELECT DISTINCT candidate_lp.iid, candidate_lp.title
-            FROM $lpTable current_lp
-            INNER JOIN $resourceNodeTable current_rn
-                ON current_rn.id = current_lp.resource_node_id
-            INNER JOIN $resourceNodeTable candidate_rn
-                ON candidate_rn.parent_id = current_rn.parent_id
-            INNER JOIN $lpTable candidate_lp
-                ON candidate_lp.resource_node_id = candidate_rn.id
-            WHERE current_lp.iid = $lpId
-                AND candidate_lp.iid <> $lpId
-            ORDER BY candidate_lp.title ASC
-        ";
-
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT candidate_lp.iid AS iid', 'candidate_lp.title AS title')
+            ->from(CLp::class, 'current_lp')
+            ->innerJoin('current_lp.resourceNode', 'current_rn')
+            ->innerJoin(ResourceNode::class, 'candidate_rn', 'WITH', 'IDENTITY(candidate_rn.parent) = IDENTITY(current_rn.parent)')
+            ->innerJoin(CLp::class, 'candidate_lp', 'WITH', 'IDENTITY(candidate_lp.resourceNode) = candidate_rn.id')
+            ->where('current_lp.iid = :lpId')
+            ->andWhere('candidate_lp.iid <> :lpId')
+            ->setParameter('lpId', $lpId)
+            ->orderBy('candidate_lp.title', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
         $options = [];
 
-        while ($row = Database::fetch_assoc($result)) {
+        foreach ($rows as $row) {
             $options[(int) $row['iid']] = $row['title'];
         }
 
@@ -1660,26 +1519,12 @@ class learnpath
             return '';
         }
 
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $tbl_lp_item_view = Database::get_course_table(TABLE_LP_ITEM_VIEW);
         $itemViewId = (int) ($item->db_item_view_id ?? 0);
         $row = [];
 
         if ($itemViewId > 0) {
             // Getting all the information about the item.
-            $sql = "SELECT lp_view.status
-                    FROM $tbl_lp_item as lpi
-                    INNER JOIN $tbl_lp_item_view as lp_view
-                    ON (lpi.iid = lp_view.lp_item_id)
-                    WHERE
-                        lp_view.iid = $itemViewId AND
-                        lpi.iid = $lpItemId
-                    ";
-            $result = Database::query($sql);
-            $row = Database::fetch_assoc($result);
-            if (!is_array($row)) {
-                $row = [];
-            }
+            $row = self::getItemViewRow($itemViewId, $lpItemId);
         }
 
         $output = '';
@@ -1712,8 +1557,15 @@ class learnpath
                     $autostart_audio = 'true';
             }
 
-            $file = api_get_path(SYS_COURSE_PATH).$courseInfo['path'].'/document'.$audio;
-            $url = api_get_path(WEB_COURSE_PATH).$courseInfo['path'].'/document'.$audio.'?'.api_get_cidreq();
+            // The audio is a document of the course: resolve it by its path (the old structure stored only the
+            // file name, kept in the "audio" folder) and use the URL of its resource file.
+            $audioDocument = $this->findAudioDocument($courseInfo, (string) $audio);
+            if (null === $audioDocument) {
+                return '';
+            }
+
+            $file = $audio;
+            $url = Container::getDocumentRepository()->getResourceFileUrl($audioDocument);
 
             $player = Display::getMediaPlayer(
                 $file,
@@ -1732,6 +1584,43 @@ class learnpath
         }
 
         return $output;
+    }
+
+    /**
+     * Finds the course document of an item audio by walking its path through the folders of the course
+     * (e.g. "/audio/file.mp3"); the old structure stored only the file name, kept in the "audio" folder.
+     */
+    private function findAudioDocument(array $courseInfo, string $audio): ?CDocument
+    {
+        $course = api_get_course_entity((int) $courseInfo['real_id']);
+        if (null === $course || !$course->hasResourceNode()) {
+            return null;
+        }
+        $session = api_get_session_entity(api_get_session_id());
+        $repo = Container::getDocumentRepository();
+
+        $candidates = [explode('/', trim($audio, '/'))];
+        if (!str_contains(trim($audio, '/'), '/')) {
+            $candidates[] = ['audio', trim($audio, '/')];
+        }
+
+        foreach ($candidates as $segments) {
+            $node = $course->getResourceNode();
+            $document = null;
+            foreach ($segments as $segment) {
+                $document = $repo->findCourseResourceByTitle($segment, $node, $course, $session);
+                if (!$document instanceof CDocument || !$document->hasResourceNode()) {
+                    $document = null;
+                    break;
+                }
+                $node = $document->getResourceNode();
+            }
+            if (null !== $document && $document->getResourceNode()->hasResourceFile()) {
+                return $document;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -1836,80 +1725,58 @@ class learnpath
                 )) {
                 return false;
             }
+        }
 
-            $prerequisite = $lp->getPrerequisite();
-            $is_visible = true;
+        // The prerequisite and the availability dates apply to every path, in a category or not.
+        $prerequisite = $lp->getPrerequisite();
+        $is_visible = true;
 
-            $isBlocked = self::isBlockedByPrerequisite(
-                $student_id,
-                $prerequisite,
-                $course,
-                $sessionId
-            );
+        $isBlocked = self::isBlockedByPrerequisite(
+            $student_id,
+            $prerequisite,
+            $course,
+            $sessionId
+        );
 
-            if ($isBlocked) {
-                $is_visible = false;
-            }
+        if ($isBlocked) {
+            $is_visible = false;
+        }
 
-            // Also check the time availability of the LP
-            if ($is_visible) {
-                // Adding visibility restrictions
-                if (null !== $lp->getPublishedOn()) {
-                    if ($now < $lp->getPublishedOn()->getTimestamp()) {
-                        $is_visible = false;
-                    }
-                }
-                // Blocking empty start times see BT#2800
-                global $_custom;
-                if (isset($_custom['lps_hidden_when_no_start_date']) &&
-                    $_custom['lps_hidden_when_no_start_date']
-                ) {
-                    if (null !== $lp->getPublishedOn()) {
-                        $is_visible = false;
-                    }
-                }
-
-                if (null !== $lp->getExpiredOn()) {
-                    if ($now > $lp->getExpiredOn()->getTimestamp()) {
-                        $is_visible = false;
-                    }
-                }
-            }
-
-            if ($is_visible) {
-                $subscriptionSettings = self::getSubscriptionSettings();
-
-                // Check if the subscription users/group to a LP is ON
-                if (1 == $lp->getSubscribeUsers() &&
-                    true === $subscriptionSettings['allow_add_users_to_lp']
-                ) {
-                    // Try group
+        // Also check the time availability of the LP
+        if ($is_visible) {
+            // Adding visibility restrictions
+            if (null !== $lp->getPublishedOn()) {
+                if ($now < $lp->getPublishedOn()->getTimestamp()) {
                     $is_visible = false;
-                    // Checking only the user visibility
-                    $userVisibility = self::isUserSubscribedToLp($lp, $student_id, $course, $session);
-
-                    if (true === $userVisibility) {
-                        return true;
-                    }
-
-                    // Try with groups
-                    $groupVisibility = self::isGroupSubscribedToLp($lp, $student_id, $course, $session);
-                    if (true === $groupVisibility) {
-                        return true;
-                    }
+                }
+            }
+            // Blocking empty start times see BT#2800
+            global $_custom;
+            if (isset($_custom['lps_hidden_when_no_start_date']) &&
+                $_custom['lps_hidden_when_no_start_date']
+            ) {
+                if (null !== $lp->getPublishedOn()) {
+                    $is_visible = false;
                 }
             }
 
-            return $is_visible;
-        } else {
+            if (null !== $lp->getExpiredOn()) {
+                if ($now > $lp->getExpiredOn()->getTimestamp()) {
+                    $is_visible = false;
+                }
+            }
+        }
 
-            $is_visible = true;
+        if ($is_visible) {
             $subscriptionSettings = self::getSubscriptionSettings();
+
             // Check if the subscription users/group to a LP is ON
             if (1 == $lp->getSubscribeUsers() &&
                 true === $subscriptionSettings['allow_add_users_to_lp']
             ) {
+                // Try group
                 $is_visible = false;
+                // Checking only the user visibility
                 $userVisibility = self::isUserSubscribedToLp($lp, $student_id, $course, $session);
 
                 if (true === $userVisibility) {
@@ -1922,11 +1789,9 @@ class learnpath
                     return true;
                 }
             }
-
-            return $is_visible;
         }
 
-        return true;
+        return $is_visible;
     }
 
     public static function isGroupSubscribedToLp(
@@ -2008,19 +1873,14 @@ class learnpath
         $courseId = (int) $courseId;
         $sessionId = (int) $sessionId;
 
-        $sessionCondition = api_get_session_condition($sessionId);
-        $table = Database::get_course_table(TABLE_LP_VIEW);
-        $sql = "SELECT progress FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    lp_id = $lpId AND
-                    user_id = $userId $sessionCondition ";
-        $res = Database::query($sql);
+        $rows = self::lpViewQueryBuilder($courseId, [$lpId], $userId, $sessionId)
+            ->addSelect('v.progress AS progress')
+            ->getQuery()
+            ->getArrayResult();
 
         $progress = 0;
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_array($res);
-            $progress = (int) $row['progress'];
+        if (!empty($rows)) {
+            $progress = (int) $rows[0]['progress'];
         }
 
         return $progress;
@@ -2041,24 +1901,18 @@ class learnpath
             return [];
         }
 
-        $lpList = implode("','", $lpList);
-
         $userId = (int) $userId;
         $courseId = (int) $courseId;
         $sessionId = (int) $sessionId;
 
-        $sessionCondition = api_get_session_condition($sessionId);
-        $table = Database::get_course_table(TABLE_LP_VIEW);
-        $sql = "SELECT lp_id, progress FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    lp_id IN ('".$lpList."') AND
-                    user_id = $userId $sessionCondition ";
-        $res = Database::query($sql);
+        $rows = self::lpViewQueryBuilder($courseId, $lpList, $userId, $sessionId)
+            ->addSelect('IDENTITY(v.lp) AS lp_id', 'v.progress AS progress')
+            ->getQuery()
+            ->getArrayResult();
 
-        if (Database::num_rows($res) > 0) {
+        if (!empty($rows)) {
             $list = [];
-            while ($row = Database::fetch_array($res)) {
+            foreach ($rows as $row) {
                 $list[$row['lp_id']] = $row['progress'];
             }
 
@@ -2131,7 +1985,7 @@ class learnpath
                 $item = $this->getItem($itemId);
                 $score = $item->get_score();
                 $maxScore = $item->get_max();
-                if ($mode = '%') {
+                if ('%' === $mode) {
                     if (!empty($maxScore)) {
                         $percentage = ((float) $score / (float) $maxScore) * 100;
                     }
@@ -2367,20 +2221,18 @@ class learnpath
      */
     public static function get_interactions_count_from_db($lp_iv_id, $course_id)
     {
-        $table = Database::get_course_table(TABLE_LP_IV_INTERACTION);
         $lp_iv_id = (int) $lp_iv_id;
         $course_id = (int) $course_id;
 
-        $sql = "SELECT count(*) FROM $table
-                WHERE c_id = $course_id AND lp_iv_id = $lp_iv_id";
-        $res = Database::query($sql);
-        $num = 0;
-        if (Database::num_rows($res)) {
-            $row = Database::fetch_array($res);
-            $num = $row[0];
-        }
-
-        return $num;
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(i.iid)')
+            ->from(CLpIvInteraction::class, 'i')
+            ->where('i.cId = :courseId')
+            ->andWhere('i.lpIvId = :lpIvId')
+            ->setParameter('courseId', $course_id)
+            ->setParameter('lpIvId', $lp_iv_id)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**
@@ -2397,19 +2249,31 @@ class learnpath
     {
         $course_id = empty($course_id) ? api_get_course_int_id() : (int) $course_id;
         $list = [];
-        $table = Database::get_course_table(TABLE_LP_IV_INTERACTION);
         $lp_iv_id = (int) $lp_iv_id;
 
         if (empty($lp_iv_id) || empty($course_id)) {
             return [];
         }
 
-        $sql = "SELECT * FROM $table
-                WHERE c_id = ".$course_id." AND lp_iv_id = $lp_iv_id
-                ORDER BY order_id ASC";
-        $res = Database::query($sql);
-        $num = Database::num_rows($res);
-        if ($num > 0) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'i.orderId AS order_id',
+                'i.interactionId AS interaction_id',
+                'i.interactionType AS interaction_type',
+                'i.completionTime AS completion_time',
+                'i.studentResponse AS student_response',
+                'i.result AS result',
+                'i.latency AS latency'
+            )
+            ->from(CLpIvInteraction::class, 'i')
+            ->where('i.cId = :courseId')
+            ->andWhere('i.lpIvId = :lpIvId')
+            ->setParameter('courseId', $course_id)
+            ->setParameter('lpIvId', $lp_iv_id)
+            ->orderBy('i.orderId', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+        if (!empty($rows)) {
             $list[] = [
                 'order_id' => api_htmlentities(get_lang('Order'), ENT_QUOTES),
                 'id' => api_htmlentities(get_lang('Interaction ID'), ENT_QUOTES),
@@ -2421,7 +2285,7 @@ class learnpath
                 'latency' => api_htmlentities(get_lang('Time spent'), ENT_QUOTES),
                 'student_response_formatted' => '',
             ];
-            while ($row = Database::fetch_array($res)) {
+            foreach ($rows as $row) {
                 $studentResponseFormatted = urldecode($row['student_response']);
                 $content_student_response = explode('__|', $studentResponseFormatted);
                 if (count($content_student_response) > 0) {
@@ -2432,16 +2296,17 @@ class learnpath
                     $studentResponseFormatted = implode(',', $content_student_response);
                 }
 
+                // Every value comes from the SCORM runtime (learner-controlled): escape it for HTML output.
                 $list[] = [
                     'order_id' => $row['order_id'] + 1,
-                    'id' => urldecode($row['interaction_id']), //urldecode because they often have %2F or stuff like that
-                    'type' => $row['interaction_type'],
-                    'time' => $row['completion_time'],
+                    'id' => htmlspecialchars(urldecode($row['interaction_id']), ENT_QUOTES), //urldecode because they often have %2F or stuff like that
+                    'type' => htmlspecialchars($row['interaction_type'], ENT_QUOTES),
+                    'time' => htmlspecialchars($row['completion_time'], ENT_QUOTES),
                     'correct_responses' => '', // Hide correct responses from students.
                     'student_response' => $row['student_response'],
-                    'result' => $row['result'],
-                    'latency' => $row['latency'],
-                    'student_response_formatted' => $studentResponseFormatted,
+                    'result' => htmlspecialchars($row['result'], ENT_QUOTES),
+                    'latency' => htmlspecialchars($row['latency'], ENT_QUOTES),
+                    'student_response_formatted' => htmlspecialchars($studentResponseFormatted, ENT_QUOTES),
                 ];
             }
         }
@@ -2460,20 +2325,76 @@ class learnpath
      */
     public static function get_objectives_count_from_db($lp_iv_id, $course_id)
     {
-        $table = Database::get_course_table(TABLE_LP_IV_OBJECTIVE);
         $course_id = (int) $course_id;
         $lp_iv_id = (int) $lp_iv_id;
-        $sql = "SELECT count(*) FROM $table
-                WHERE c_id = $course_id AND lp_iv_id = $lp_iv_id";
+
         //@todo seems that this always returns 0
-        $res = Database::query($sql);
-        $num = 0;
-        if (Database::num_rows($res)) {
-            $row = Database::fetch_array($res);
-            $num = $row[0];
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(o.iid)')
+            ->from(CLpIvObjective::class, 'o')
+            ->where('o.cId = :courseId')
+            ->andWhere('o.lpIvId = :lpIvId')
+            ->setParameter('courseId', $course_id)
+            ->setParameter('lpIvId', $lp_iv_id)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Tells whether at least one item of the learning path has an audio file (audio player of lp_view.php).
+     */
+    public static function hasAudioItem(int $lpId): bool
+    {
+        // PHP's empty() also treats the string "0" as empty: keep it out as before (NULL never matches NOT IN).
+        $count = (int) Database::getManager()->createQueryBuilder()
+            ->select('COUNT(i.iid)')
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->andWhere('i.audio NOT IN (:emptyAudio)')
+            ->setParameter('lpId', $lpId)
+            ->setParameter('emptyAudio', ['', '0'])
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return $count > 0;
+    }
+
+    /**
+     * Return the objectives of an item view as the rows the SCORM API initialization script sends to the browser:
+     * [objective_id, status, score_raw, score_max, score_min], in creation order.
+     *
+     * @param int $lpItemViewId Learnpath Item View ID
+     * @param int $courseId     Course ID
+     *
+     * @return array<int, array>
+     */
+    public static function getItemViewObjectiveRows($lpItemViewId, $courseId): array
+    {
+        $phpobjectives = [];
+        if (!empty($lpItemViewId)) {
+            $rows = Container::getEntityManager()->createQueryBuilder()
+                ->select(
+                    'o.objectiveId AS objective_id',
+                    'o.status AS status',
+                    'o.scoreRaw AS score_raw',
+                    'o.scoreMax AS score_max',
+                    'o.scoreMin AS score_min'
+                )
+                ->from(CLpIvObjective::class, 'o')
+                ->where('o.lpIvId = :lpIvId')
+                ->andWhere('o.cId = :courseId')
+                ->setParameter('lpIvId', (int) $lpItemViewId)
+                ->setParameter('courseId', (int) $courseId)
+                ->orderBy('o.iid', 'ASC')
+                ->getQuery()
+                ->getArrayResult();
+            foreach ($rows as $row) {
+                $phpobjectives[] = array_values($row);
+            }
         }
 
-        return $num;
+        return $phpobjectives;
     }
 
     /**
@@ -2496,14 +2417,25 @@ class learnpath
             return [];
         }
 
-        $table = Database::get_course_table(TABLE_LP_IV_OBJECTIVE);
-        $sql = "SELECT * FROM $table
-                WHERE c_id = $course_id AND lp_iv_id = $lpItemViewId
-                ORDER BY order_id ASC";
-        $res = Database::query($sql);
-        $num = Database::num_rows($res);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'o.orderId AS order_id',
+                'o.objectiveId AS objective_id',
+                'o.scoreRaw AS score_raw',
+                'o.scoreMax AS score_max',
+                'o.scoreMin AS score_min',
+                'o.status AS status'
+            )
+            ->from(CLpIvObjective::class, 'o')
+            ->where('o.cId = :courseId')
+            ->andWhere('o.lpIvId = :lpIvId')
+            ->setParameter('courseId', $course_id)
+            ->setParameter('lpIvId', $lpItemViewId)
+            ->orderBy('o.orderId', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
         $list = [];
-        if ($num > 0) {
+        if (!empty($rows)) {
             $list[] = [
                 'order_id' => api_htmlentities(get_lang('Order'), ENT_QUOTES),
                 'objective_id' => api_htmlentities(get_lang('Objective ID'), ENT_QUOTES),
@@ -2512,14 +2444,14 @@ class learnpath
                 'score_min' => api_htmlentities(get_lang('Objective min score'), ENT_QUOTES),
                 'status' => api_htmlentities(get_lang('Objective status'), ENT_QUOTES),
             ];
-            while ($row = Database::fetch_array($res)) {
+            foreach ($rows as $row) {
                 $list[] = [
                     'order_id' => $row['order_id'] + 1,
-                    'objective_id' => urldecode($row['objective_id']), // urldecode() because they often have %2F
+                    'objective_id' => htmlspecialchars(urldecode($row['objective_id']), ENT_QUOTES), // urldecode() because they often have %2F
                     'score_raw' => $row['score_raw'],
                     'score_max' => $row['score_max'],
                     'score_min' => $row['score_min'],
-                    'status' => $row['status'],
+                    'status' => htmlspecialchars($row['status'], ENT_QUOTES),
                 ];
             }
         }
@@ -2612,20 +2544,19 @@ class learnpath
      */
     public static function get_type_static($lp_id = 0)
     {
-        $tbl_lp = Database::get_course_table(TABLE_LP_MAIN);
         $lp_id = (int) $lp_id;
-        $sql = "SELECT lp_type FROM $tbl_lp
-                WHERE iid = $lp_id";
-        $res = Database::query($sql);
-        if (false === $res) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.lpType AS lp_type')
+            ->from(CLp::class, 'l')
+            ->where('l.iid = :lpId')
+            ->setParameter('lpId', $lp_id)
+            ->getQuery()
+            ->getArrayResult();
+        if (empty($rows)) {
             return null;
         }
-        if (Database::num_rows($res) <= 0) {
-            return null;
-        }
-        $row = Database::fetch_array($res);
 
-        return $row['lp_type'];
+        return $rows[0]['lp_type'];
     }
 
     /**
@@ -2872,25 +2803,24 @@ class learnpath
         }
 
         $file = '';
-        $lp_table = Database::get_course_table(TABLE_LP_MAIN);
-        $lp_item_table = Database::get_course_table(TABLE_LP_ITEM);
-        $lp_item_view_table = Database::get_course_table(TABLE_LP_ITEM_VIEW);
-
-        $sql = "SELECT
-                    l.lp_type as ltype,
-                    l.path as lpath,
-                    li.item_type as litype,
-                    li.path as lipath,
-                    li.parameters as liparams
-        		FROM $lp_table l
-                INNER JOIN $lp_item_table li
-                ON (li.lp_id = l.iid)
-        		WHERE
-        		    li.iid = $item_id
-        		";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_array($res);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'l.lpType AS ltype',
+                'l.path AS lpath',
+                'li.itemType AS litype',
+                'li.path AS lipath',
+                'li.parameters AS liparams'
+            )
+            ->from(CLp::class, 'l')
+            ->innerJoin(CLpItem::class, 'li', 'WITH', 'IDENTITY(li.lp) = l.iid')
+            ->where('li.iid = :itemId')
+            ->andWhere('l.iid = :lpId')
+            ->setParameter('itemId', (int) $item_id)
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->getArrayResult();
+        if (!empty($rows)) {
+            $row = $rows[0];
             $lp_type = $row['ltype'];
             $lp_path = $row['lpath'];
             $lp_item_type = $row['litype'];
@@ -3117,12 +3047,13 @@ class learnpath
                             break;
                         case 'quiz':
                             // Check how much attempts of a exercise exits in lp
-                            $lp_item_id = $this->get_current_item_id();
+                            // (of the linked item, not of the current one)
+                            $lp_item_id = $item_id;
                             $lp_view_id = $this->get_view_id();
 
                             $prevent_reinit = null;
-                            if (isset($this->items[$this->current])) {
-                                $prevent_reinit = $this->items[$this->current]->get_prevent_reinit();
+                            if (isset($this->items[$item_id])) {
+                                $prevent_reinit = $this->items[$item_id]->get_prevent_reinit();
                             }
 
                             if (empty($provided_toc)) {
@@ -3141,14 +3072,17 @@ class learnpath
                             if ($type_quiz) {
                                 $lp_item_id = (int) $lp_item_id;
                                 $lp_view_id = (int) $lp_view_id;
-                                $sql = "SELECT count(*) FROM $lp_item_view_table
-                                        WHERE
-                                            lp_item_id='".$lp_item_id."' AND
-                                            lp_view_id ='".$lp_view_id."' AND
-                                            status='completed'";
-                                $result = Database::query($sql);
-                                $row_count = Database:: fetch_row($result);
-                                $count_item_view = (int) $row_count[0];
+                                $count_item_view = (int) Container::getEntityManager()->createQueryBuilder()
+                                    ->select('COUNT(iv.iid)')
+                                    ->from(CLpItemView::class, 'iv')
+                                    ->where('IDENTITY(iv.item) = :itemId')
+                                    ->andWhere('IDENTITY(iv.view) = :viewId')
+                                    ->andWhere('iv.status = :status')
+                                    ->setParameter('itemId', $lp_item_id)
+                                    ->setParameter('viewId', $lp_view_id)
+                                    ->setParameter('status', 'completed')
+                                    ->getQuery()
+                                    ->getSingleScalarResult();
                                 $not_multiple_attempt = 0;
                                 if (1 === $prevent_reinit && $count_item_view > 0) {
                                     $not_multiple_attempt = 1;
@@ -3265,12 +3199,7 @@ class learnpath
      */
     public function get_view($attempt_num = 0, $userId = null)
     {
-        $search = '';
         $attempt_num = (int) $attempt_num;
-        // Use $attempt_num to enable multi-views management (disabled so far).
-        if (!empty($attempt_num)) {
-            $search = 'AND view_count = '.$attempt_num;
-        }
 
         $course_id = api_get_course_int_id();
         $sessionId = api_get_session_id();
@@ -3285,27 +3214,24 @@ class learnpath
                 $userId = $this->get_user_id();
             }
         }
-        $sessionCondition = api_get_session_condition($sessionId);
+        $userId = (int) $userId;
 
         // When missing $attempt_num, search for a unique lp_view record for this lp and user.
         $table = Database::get_course_table(TABLE_LP_VIEW);
-        $sql = "SELECT iid FROM $table
-        		WHERE
-        		    c_id = $course_id AND
-        		    lp_id = ".$this->get_id()." AND
-        		    user_id = ".$userId."
-        		    $sessionCondition
-        		    $search
-                ORDER BY view_count DESC";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_array($res);
-            $this->lp_view_id = $row['iid'];
+        $viewQb = self::lpViewQueryBuilder((int) $course_id, [(int) $this->get_id()], $userId, (int) $sessionId);
+        // Use $attempt_num to enable multi-views management (disabled so far).
+        if (!empty($attempt_num)) {
+            $viewQb->andWhere('v.viewCount = :attemptNum')
+                ->setParameter('attemptNum', $attempt_num);
+        }
+        $rows = $viewQb->orderBy('v.viewCount', 'DESC')->getQuery()->getArrayResult();
+        if (!empty($rows)) {
+            $this->lp_view_id = $rows[0]['iid'];
         } elseif (!api_is_invitee() && !empty($userId)) {
             $params = [
                 'c_id' => $course_id,
                 'lp_id' => $this->get_id(),
-                'user_id' => $this->get_user_id(),
+                'user_id' => $userId,
                 'view_count' => 1,
                 'last_item' => 0,
             ];
@@ -3554,6 +3480,227 @@ class learnpath
     }
 
     /**
+     * Views (c_lp_view) of one user on some learning paths in a course, restricted like api_get_session_condition()
+     * does: the given session only, or no session at all when $sessionId is empty. Selects the view iid.
+     */
+    private static function lpViewQueryBuilder(int $courseId, array $lpIds, int $userId, int $sessionId): QueryBuilder
+    {
+        return self::scopeLpViews(
+            Container::getEntityManager()->createQueryBuilder()->select('v.iid AS iid')->from(CLpView::class, 'v'),
+            $courseId,
+            $lpIds,
+            $userId,
+            $sessionId
+        );
+    }
+
+    /**
+     * Adds the course / learning paths / user / session conditions on the CLpView aliased "v" (select or update).
+     */
+    private static function scopeLpViews(QueryBuilder $qb, int $courseId, array $lpIds, int $userId, int $sessionId): QueryBuilder
+    {
+        $qb->where('IDENTITY(v.course) = :courseId')
+            ->andWhere('IDENTITY(v.lp) IN (:lpIds)')
+            ->andWhere('IDENTITY(v.user) = :userId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('lpIds', $lpIds)
+            ->setParameter('userId', $userId);
+
+        if (empty($sessionId)) {
+            $qb->andWhere('(IDENTITY(v.session) = 0 OR v.session IS NULL)');
+        } else {
+            $qb->andWhere('IDENTITY(v.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId);
+        }
+
+        return $qb;
+    }
+
+    /**
+     * Finds a category by id, only when it is linked to the current course. The category id comes from the request
+     * and the callers only check that the user may edit the current course: without this check a teacher could
+     * change or delete the categories of any other course.
+     */
+    private static function getCategoryOfCurrentCourse(int $id): ?CLpCategory
+    {
+        $course = api_get_course_entity();
+        if (null === $course) {
+            return null;
+        }
+
+        /** @var CLpCategory|null $category */
+        $category = Container::getLpCategoryRepository()->find($id);
+        if (null === $category || null === self::getCategoryLinkInCurrentContext($category)) {
+            return null;
+        }
+
+        return $category;
+    }
+
+    /**
+     * The link of the category for exactly the current course and session (no session: the base course only).
+     * getFirstResourceLinkFromCourseSession() ignores the session when none is given, so it would accept the link of
+     * any session of the course.
+     */
+    private static function getCategoryLinkInCurrentContext(CLpCategory $category): ?ResourceLink
+    {
+        $courseId = (int) api_get_course_int_id();
+        $sessionId = (int) api_get_session_id();
+        $node = $category->getResourceNode();
+        if (null === $node) {
+            return null;
+        }
+
+        foreach ($node->getResourceLinks() as $link) {
+            if ($link->getCourse() && $courseId === (int) $link->getCourse()->getId()
+                && $sessionId === (int) ($link->getSession() ? $link->getSession()->getId() : 0)
+                && null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup()
+            ) {
+                return $link;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * True when the category (id from the request) is linked to the current course and session context.
+     */
+    public static function categoryBelongsToCurrentCourse(int $id): bool
+    {
+        return $id > 0 && null !== self::getCategoryOfCurrentCourse($id);
+    }
+
+    /**
+     * True when the learning path (id from the request) is linked to the current course or its active session.
+     */
+    public static function lpBelongsToCurrentCourse(int $id): bool
+    {
+        $course = api_get_course_entity();
+        if ($id <= 0 || null === $course) {
+            return false;
+        }
+
+        /** @var CLp|null $lp */
+        $lp = Container::getLpRepository()->find($id);
+        $node = $lp?->getResourceNode();
+        if (null === $node) {
+            return false;
+        }
+
+        $courseId = (int) $course->getId();
+        $sessionId = (int) api_get_session_id();
+        foreach ($node->getResourceLinks() as $link) {
+            $linkCourseId = (int) ($link->getCourse()?->getId() ?? 0);
+            $linkSessionId = (int) ($link->getSession()?->getId() ?? 0);
+            if ($courseId === $linkCourseId && (0 === $linkSessionId || ($sessionId > 0 && $sessionId === $linkSessionId))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * True when the user is a learner of the course: subscribed to it, or a student of a session containing it
+     * (that session only when $sessionId is given).
+     */
+    public static function userIsLearnerOfCourse(int $userId, int $courseId, int $sessionId = 0): bool
+    {
+        if ($userId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $conn = Database::getManager()->getConnection();
+        if ($sessionId <= 0 && $conn->fetchOne(
+            'SELECT 1 FROM course_rel_user WHERE user_id = ? AND c_id = ? LIMIT 1',
+            [$userId, $courseId]
+        )) {
+            return true;
+        }
+
+        $sql = 'SELECT 1 FROM session_rel_course_rel_user WHERE user_id = ? AND c_id = ? AND status = ?';
+        $params = [$userId, $courseId, SessionEntity::STUDENT];
+        if ($sessionId > 0) {
+            $sql .= ' AND session_id = ?';
+            $params[] = $sessionId;
+        }
+
+        return false !== $conn->fetchOne($sql.' LIMIT 1', $params);
+    }
+
+    /**
+     * True when the viewer is a course coach of a session that has the target user as a student in the course,
+     * or the general coach of such a session ($sessionId = 0: any session, otherwise that one only).
+     */
+    public static function isCoachOfLearnerInCourse(int $viewerId, int $targetUserId, int $courseId, int $sessionId = 0): bool
+    {
+        $conn = Database::getManager()->getConnection();
+        $extra = $sessionId > 0 ? ' AND student.session_id = '.(int) $sessionId : '';
+
+        $courseCoach = $conn->fetchOne(
+            'SELECT 1 FROM session_rel_course_rel_user coach
+             INNER JOIN session_rel_course_rel_user student
+                ON student.session_id = coach.session_id AND student.c_id = coach.c_id
+             WHERE coach.user_id = ? AND coach.status = ? AND coach.c_id = ?
+                AND student.user_id = ? AND student.status = ?'.$extra.' LIMIT 1',
+            [$viewerId, SessionEntity::COURSE_COACH, $courseId, $targetUserId, SessionEntity::STUDENT]
+        );
+        if (false !== $courseCoach) {
+            return true;
+        }
+
+        return false !== $conn->fetchOne(
+            'SELECT 1 FROM session_rel_user general
+             INNER JOIN session_rel_course_rel_user student ON student.session_id = general.session_id
+             WHERE general.user_id = ? AND general.relation_type = ?
+                AND student.user_id = ? AND student.c_id = ? AND student.status = ?'.$extra.' LIMIT 1',
+            [$viewerId, SessionEntity::GENERAL_COACH, $targetUserId, $courseId, SessionEntity::STUDENT]
+        );
+    }
+
+    /**
+     * True when the viewer may see the learning path statistics of the target user in the course (and session):
+     * the user himself, or, for a user who is a learner of that course/session, a teacher of the course, a coach
+     * (course or general) of a session with that learner in that course, his student boss or the human resources
+     * manager following him. Platform and session administrators are checked by the caller (they depend on the
+     * session of the request).
+     */
+    public static function mayViewStatsOfUser(int $viewerId, int $targetUserId, int $courseId, int $sessionId = 0): bool
+    {
+        if ($viewerId <= 0 || $targetUserId <= 0) {
+            return false;
+        }
+        if ($viewerId === $targetUserId) {
+            return true;
+        }
+        if (!self::userIsLearnerOfCourse($targetUserId, $courseId, $sessionId)) {
+            return false;
+        }
+
+        return CourseManager::isCourseTeacher($viewerId, $courseId)
+            || self::isCoachOfLearnerInCourse($viewerId, $targetUserId, $courseId, $sessionId)
+            || UserManager::userIsBossOfStudent($viewerId, $targetUserId)
+            || UserManager::is_user_followed_by_hrm($targetUserId, $viewerId);
+    }
+
+    /**
+     * True when the item (id from the request) belongs to the given learning path. Callers must have checked the
+     * learning path with lpBelongsToCurrentCourse() or got it from the controller.
+     */
+    public static function lpItemBelongsToLp(int $itemId, int $lpId): bool
+    {
+        if ($itemId <= 0 || $lpId <= 0) {
+            return false;
+        }
+
+        /** @var CLpItem|null $item */
+        $item = Container::getLpItemRepository()->find($itemId);
+
+        return null !== $item && $lpId === (int) $item->getLp()->getIid();
+    }
+
+    /**
      * Publishes a learnpath category.
      * This basically means show or hide the learnpath category to normal users.
      *
@@ -3565,7 +3712,7 @@ class learnpath
     public static function toggleCategoryVisibility($id, $visibility = 1)
     {
         $repo = Container::getLpCategoryRepository();
-        $resource = $repo->find($id);
+        $resource = self::getCategoryOfCurrentCourse((int) $id);
 
         if (!$resource) {
             return false;
@@ -3582,7 +3729,7 @@ class learnpath
             $repo->setVisibilityDraft($resource, $course, $session);
         }
 
-        return false;
+        return true;
     }
 
     /**
@@ -3622,9 +3769,8 @@ class learnpath
      */
     public static function toggleCategoryPublish($id)
     {
-        $repo = Container::getLpCategoryRepository();
-        /** @var CLpCategory|null $lp */
-        $category = $repo->find($id);
+        /** @var CLpCategory|null $category */
+        $category = self::getCategoryOfCurrentCourse((int) $id);
 
         if (null === $category) {
             return false;
@@ -3687,40 +3833,6 @@ class learnpath
     }
 
     /**
-     * Check if a learnpath category is published as course tool.
-     *
-     * @param int $courseId
-     *
-     * @return bool
-     */
-    public static function categoryIsPublished(CLpCategory $category, $courseId)
-    {
-        return false;
-        $link = self::getCategoryLinkForTool($category->getId());
-        $em = Database::getManager();
-
-        $tools = $em
-            ->createQuery("
-                SELECT t FROM Chamilo\CourseBundle\Entity\CTool t
-                WHERE t.course = :course AND
-                    t.name = :name AND
-                    t.image LIKE 'lp_category.%' AND
-                    t.link LIKE :link
-            ")
-            ->setParameters([
-                'course' => $courseId,
-                'name' => strip_tags($category->getTitle()),
-                'link' => "$link%",
-            ])
-            ->getResult();
-
-        /** @var CTool $tool */
-        $tool = current($tools);
-
-        return $tool ? $tool->getVisibility() : false;
-    }
-
-    /**
      * Restart the whole learnpath. Return the URL of the first element.
      * Make sure the results are saved with anoter method. This method should probably be redefined in children classes.
      * To use a similar method  statically, use the create_new_attempt() method.
@@ -3741,13 +3853,22 @@ class learnpath
         $session_id = api_get_session_id();
         $course_id = api_get_course_int_id();
         $lp_view_table = Database::get_course_table(TABLE_LP_VIEW);
-        $sql = "INSERT INTO $lp_view_table (c_id, lp_id, user_id, view_count, session_id)
-                VALUES ($course_id, ".$this->lp_id.",".$this->get_user_id().",".($this->attempt + 1).", $session_id)";
-        if ($this->debug > 2) {
-            error_log('Inserting new lp_view for restart: '.$sql, 0);
+        // last_item is NOT NULL without default and session_id is a foreign key: store NULL (no value) when there is
+        // no session, as the constructor does.
+        $params = [
+            'c_id' => $course_id,
+            'lp_id' => (int) $this->lp_id,
+            'user_id' => (int) $this->get_user_id(),
+            'view_count' => (int) $this->attempt + 1,
+            'last_item' => 0,
+        ];
+        if (!empty($session_id)) {
+            $params['session_id'] = (int) $session_id;
         }
-        Database::query($sql);
-        $view_id = Database::insert_id();
+        if ($this->debug > 2) {
+            error_log('Inserting new lp_view for restart: '.print_r($params, true), 0);
+        }
+        $view_id = Database::insert($lp_view_table, $params);
 
         if ($view_id) {
             $this->lp_view_id = $view_id;
@@ -3873,12 +3994,7 @@ class learnpath
         if ($debug) {
             error_log('In learnpath::save_last()', 0);
         }
-        $session_condition = api_get_session_condition(
-            api_get_session_id(),
-            true,
-            false
-        );
-        $table = Database::get_course_table(TABLE_LP_VIEW);
+        $sessionId = (int) api_get_session_id();
 
         $userId = $this->get_user_id();
         if (empty($userId)) {
@@ -3891,17 +4007,19 @@ class learnpath
             if ($debug) {
                 error_log('Saving current item ('.$this->current.') for later review', 0);
             }
-            $sql = "UPDATE $table SET
-                        last_item = ".$this->get_current_item_id()."
-                    WHERE
-                        c_id = $course_id AND
-                        lp_id = ".$this->get_id()." AND
-                        user_id = ".$userId." ".$session_condition;
-
             if ($debug) {
-                error_log('Saving last item seen : '.$sql, 0);
+                error_log('Saving last item seen : '.$this->get_current_item_id(), 0);
             }
-            Database::query($sql);
+            self::scopeLpViews(
+                Container::getEntityManager()->createQueryBuilder()
+                    ->update(CLpView::class, 'v')
+                    ->set('v.lastItem', ':lastItem')
+                    ->setParameter('lastItem', (int) $this->get_current_item_id()),
+                (int) $course_id,
+                [(int) $this->get_id()],
+                (int) $userId,
+                $sessionId
+            )->getQuery()->execute();
         }
 
         if (!api_is_invitee()) {
@@ -3937,14 +4055,17 @@ class learnpath
             }
             if ($progress >= 0 && $progress <= 100) {
                 $progress = (int) $progress;
-                $sql = "UPDATE $table SET
-                            progress = $progress
-                        WHERE
-                            c_id = $course_id AND
-                            lp_id = ".$this->get_id()." AND
-                            user_id = ".$userId." ".$session_condition;
                 // Ignore errors as some tables might not have the progress field just yet.
-                Database::query($sql);
+                self::scopeLpViews(
+                    Container::getEntityManager()->createQueryBuilder()
+                        ->update(CLpView::class, 'v')
+                        ->set('v.progress', ':progress')
+                        ->setParameter('progress', $progress),
+                    (int) $course_id,
+                    [(int) $this->get_id()],
+                    (int) $userId,
+                    $sessionId
+                )->getQuery()->execute();
                 $this->progress_db = $progress;
 
                 if (100 == $progress) {
@@ -4001,84 +4122,6 @@ class learnpath
     }
 
     /**
-     * Set index specified prefix terms for all items in this path.
-     *
-     * @param string $terms_string Comma-separated list of terms
-     * @param string $prefix       Xapian term prefix
-     *
-     * @return bool False on error, true otherwise
-     */
-    public function set_terms_by_prefix($terms_string, $prefix)
-    {
-        $course_id = api_get_course_int_id();
-        if ('true' !== api_get_setting('search_enabled')) {
-            return false;
-        }
-
-        if (!extension_loaded('xapian')) {
-            return false;
-        }
-
-        $terms_string = trim($terms_string);
-        $terms = explode(',', $terms_string);
-        array_walk($terms, 'trim_value');
-        $stored_terms = $this->get_common_index_terms_by_prefix($prefix);
-
-        // Don't do anything if no change, verify only at DB, not the search engine.
-        if ((0 == count(array_diff($terms, $stored_terms))) && (0 == count(array_diff($stored_terms, $terms)))) {
-            return false;
-        }
-
-        require_once 'xapian.php'; // TODO: Try catch every xapian use or make wrappers on API.
-        require_once api_get_path(LIBRARY_PATH).'search/xapian/XapianQuery.php';
-
-        $items_table = Database::get_course_table(TABLE_LP_ITEM);
-        // TODO: Make query secure agains XSS : use member attr instead of post var.
-        $lp_id = (int) $_POST['lp_id'];
-        $sql = "SELECT * FROM $items_table WHERE c_id = $course_id AND lp_id = $lp_id";
-        $result = Database::query($sql);
-        $di = new ChamiloIndexer();
-
-        while ($lp_item = Database::fetch_array($result)) {
-            // Get search_did.
-            $tbl_se_ref = Database::get_main_table(TABLE_MAIN_SEARCH_ENGINE_REF);
-            $sql = 'SELECT * FROM %s
-                    WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_high_level=%s AND ref_id_second_level=%d
-                    LIMIT 1';
-            $sql = sprintf($sql, $tbl_se_ref, $this->cc, TOOL_LEARNPATH, $lp_id, $lp_item['id']);
-
-            //echo $sql; echo '<br>';
-            $res = Database::query($sql);
-            if (Database::num_rows($res) > 0) {
-                $se_ref = Database::fetch_array($res);
-                // Compare terms.
-                $doc = $di->get_document($se_ref['search_did']);
-                $xapian_terms = xapian_get_doc_terms($doc, $prefix);
-                $xterms = [];
-                foreach ($xapian_terms as $xapian_term) {
-                    $xterms[] = substr($xapian_term['name'], 1);
-                }
-
-                $dterms = $terms;
-                $missing_terms = array_diff($dterms, $xterms);
-                $deprecated_terms = array_diff($xterms, $dterms);
-
-                // Save it to search engine.
-                foreach ($missing_terms as $term) {
-                    $doc->add_term($prefix.$term, 1);
-                }
-                foreach ($deprecated_terms as $term) {
-                    $doc->remove_term($prefix.$term);
-                }
-                $di->getDb()->replace_document((int) $se_ref['search_did'], $doc);
-                $di->getDb()->flush();
-            }
-        }
-
-        return true;
-    }
-
-    /**
      * Sets the previous item ID to a given ID. Generally, this should be set to the previous 'current' item.
      *
      * @param int $id DB ID of the item
@@ -4099,11 +4142,14 @@ class learnpath
     public function set_modified_on()
     {
         $this->modified_on = api_get_utc_datetime();
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $lp_id = $this->get_id();
-        $sql = "UPDATE $table SET modified_on = '".$this->modified_on."'
-                WHERE iid = $lp_id";
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CLp::class, 'l')
+            ->set('l.modifiedOn', ':modifiedOn')
+            ->where('l.iid = :lpId')
+            ->setParameter('modifiedOn', $this->modified_on)
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->execute();
 
         return true;
     }
@@ -4233,13 +4279,15 @@ class learnpath
      */
     public function update_default_view_mode()
     {
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT * FROM $table
-                WHERE iid = ".$this->get_id();
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_array($res);
-            $default_view_mode = $row['default_view_mod'];
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.defaultViewMod AS default_view_mod')
+            ->from(CLp::class, 'l')
+            ->where('l.iid = :lpId')
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->getArrayResult();
+        if (!empty($rows)) {
+            $default_view_mode = $rows[0]['default_view_mod'];
             $view_mode = $default_view_mode;
             switch ($default_view_mode) {
                 case 'fullscreen': // default with popup
@@ -4255,9 +4303,14 @@ class learnpath
                     $view_mode = 'fullscreen';
                     break;
             }
-            $sql = "UPDATE $table SET default_view_mod = '$view_mode'
-                    WHERE iid = ".$this->get_id();
-            Database::query($sql);
+            Container::getEntityManager()->createQueryBuilder()
+                ->update(CLp::class, 'l')
+                ->set('l.defaultViewMod', ':viewMode')
+                ->where('l.iid = :lpId')
+                ->setParameter('viewMode', $view_mode)
+                ->setParameter('lpId', (int) $this->get_id())
+                ->getQuery()
+                ->execute();
             $this->mode = $view_mode;
 
             return $view_mode;
@@ -4273,13 +4326,15 @@ class learnpath
      */
     public function update_default_scorm_commit()
     {
-        $lp_table = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT * FROM $lp_table
-                WHERE iid = ".$this->get_id();
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            $row = Database::fetch_array($res);
-            $force = $row['force_commit'];
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.forceCommit AS force_commit')
+            ->from(CLp::class, 'l')
+            ->where('l.iid = :lpId')
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->getArrayResult();
+        if (!empty($rows)) {
+            $force = $rows[0]['force_commit'];
             if (1 == $force) {
                 $force = 0;
                 $force_return = false;
@@ -4287,52 +4342,20 @@ class learnpath
                 $force = 1;
                 $force_return = true;
             }
-            $sql = "UPDATE $lp_table SET force_commit = $force
-                    WHERE iid = ".$this->get_id();
-            Database::query($sql);
+            Container::getEntityManager()->createQueryBuilder()
+                ->update(CLp::class, 'l')
+                ->set('l.forceCommit', ':force')
+                ->where('l.iid = :lpId')
+                ->setParameter('force', (bool) $force)
+                ->setParameter('lpId', (int) $this->get_id())
+                ->getQuery()
+                ->execute();
             $this->force_commit = $force_return;
 
             return $force_return;
         }
 
         return -1;
-    }
-
-    /**
-     * Updates the order of learning paths (goes through all of them by order and fills the gaps).
-     *
-     * @return bool True on success, false on failure
-     */
-    public function update_display_order()
-    {
-        return;
-        $course_id = api_get_course_int_id();
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT * FROM $table
-                WHERE c_id = $course_id
-                ORDER BY display_order";
-        $res = Database::query($sql);
-        if (false === $res) {
-            return false;
-        }
-
-        $num = Database::num_rows($res);
-        // First check the order is correct, globally (might be wrong because
-        // of versions < 1.8.4).
-        if ($num > 0) {
-            $i = 1;
-            while ($row = Database::fetch_array($res)) {
-                if ($row['display_order'] != $i) {
-                    // If we find a gap in the order, we need to fix it.
-                    $sql = "UPDATE $table SET display_order = $i
-                            WHERE iid = ".$row['iid'];
-                    Database::query($sql);
-                }
-                $i++;
-            }
-        }
-
-        return true;
     }
 
     /**
@@ -4349,10 +4372,14 @@ class learnpath
             $force = 1;
         }
 
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "UPDATE $table SET prevent_reinit = $force
-                WHERE iid = ".$this->get_id();
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CLp::class, 'l')
+            ->set('l.preventReinit', ':force')
+            ->where('l.iid = :lpId')
+            ->setParameter('force', (bool) $force)
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->execute();
         $this->prevent_reinit = $force;
 
         return $force;
@@ -4419,17 +4446,18 @@ class learnpath
         }
         $this->prevent_reinit = $prevent_reinit;
         $this->seriousgame_mode = $sg_mode;
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "UPDATE $table SET
-                prevent_reinit = $prevent_reinit ,
-                seriousgame_mode = $sg_mode
-                WHERE iid = ".$this->get_id();
-        $res = Database::query($sql);
-        if ($res) {
-            return true;
-        } else {
-            return false;
-        }
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CLp::class, 'l')
+            ->set('l.preventReinit', ':preventReinit')
+            ->set('l.seriousgameMode', ':seriousgameMode')
+            ->where('l.iid = :lpId')
+            ->setParameter('preventReinit', (bool) $prevent_reinit)
+            ->setParameter('seriousgameMode', (bool) $sg_mode)
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->execute();
+
+        return true;
     }
 
     /**
@@ -4465,16 +4493,20 @@ class learnpath
      */
     public function set_seriousgame_mode()
     {
-        $table = Database::get_course_table(TABLE_LP_MAIN);
         $force = $this->seriousgame_mode;
         if (1 == $force) {
             $force = 0;
         } elseif (0 == $force) {
             $force = 1;
         }
-        $sql = "UPDATE $table SET seriousgame_mode = $force
-                WHERE iid = ".$this->get_id();
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CLp::class, 'l')
+            ->set('l.seriousgameMode', ':force')
+            ->where('l.iid = :lpId')
+            ->setParameter('force', (bool) $force)
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->execute();
         $this->seriousgame_mode = $force;
 
         return $force;
@@ -4487,16 +4519,20 @@ class learnpath
      */
     public function update_scorm_debug()
     {
-        $table = Database::get_course_table(TABLE_LP_MAIN);
         $force = $this->scorm_debug;
         if (1 == $force) {
             $force = 0;
         } elseif (0 == $force) {
             $force = 1;
         }
-        $sql = "UPDATE $table SET debug = $force
-                WHERE iid = ".$this->get_id();
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CLp::class, 'l')
+            ->set('l.debug', ':force')
+            ->where('l.iid = :lpId')
+            ->setParameter('force', (bool) $force)
+            ->setParameter('lpId', (int) $this->get_id())
+            ->getQuery()
+            ->execute();
         $this->scorm_debug = $force;
 
         return $force;
@@ -4568,241 +4604,6 @@ class learnpath
         }
 
         return $return;
-    }
-
-    public function showBuildSideBar($updateAudio = false, $dropElementHere = false, $type = null)
-    {
-        $sureToDelete = trim(get_lang('Are you sure to delete'));
-        $ajax_url = api_get_path(WEB_AJAX_PATH).'lp.ajax.php?lp_id='.$this->get_id().'&'.api_get_cidreq();
-
-        $content = '
-    <script>
-    $(function() {
-        function enforceFinalAtEndDOM() {
-            var $root = $("#lp_item_list");
-            $root.find("li.final-item").each(function() {
-                $root.append(this);
-            });
-        }
-
-        function refreshTree() {
-            var params = "&a=get_lp_item_tree";
-            $.get(
-                "'.$ajax_url.'",
-                params,
-                function(result) {
-                    $("#lp_item_list").html(result);
-                    enforceFinalAtEndDOM();
-                    nestedSortable();
-                }
-            );
-        }
-
-        const nestedQuery = ".nested-sortable";
-        const identifier  = "id";
-        const root        = document.getElementById("lp_item_list");
-
-        function serialize(sortable) {
-            var out    = [];
-            var finals = [];
-            var children = [].slice.call(sortable.children);
-
-            for (var i = 0; i < children.length; i++) {
-                var li = children[i];
-                if (!li || !li.dataset) continue;
-
-                var id = li.dataset[identifier];
-                if (!id) continue;
-
-                var isFinal =
-                    li.classList.contains("final-item") ||
-                    li.dataset.type === "final_item" ||
-                    li.dataset.fixed === "final";
-
-                var parentLi = $(li).closest("ul.nested-sortable").closest("li")[0];
-                var parentId = (parentLi && parentLi.dataset) ? parentLi.dataset[identifier] : null;
-                var rec = { id: id, parent_id: isFinal ? null : parentId };
-                var nested = li.querySelector(nestedQuery);
-                if (nested && !isFinal) {
-                    out = out.concat( serialize(nested) );
-                }
-
-                (isFinal ? finals : out).push(rec);
-            }
-
-            return out.concat(finals);
-        }
-
-        function nestedSortable() {
-            let lists = document.getElementsByClassName("nested-sortable");
-            Array.prototype.forEach.call(lists, function(ul) {
-                Sortable.create(ul, {
-                    group: "nested",
-                    put: ["nested-sortable", ".lp_resource", ".nested-source"],
-                    animation: 150,
-                    swapThreshold: 0.65,
-                    dataIdAttr: "data-id",
-                    filter: ".disable_drag",
-                    onMove: function (evt) {
-                        var t = evt.dragged && evt.dragged.dataset ? evt.dragged.dataset.type : null;
-                        if (t === "final_item") return false;
-                    },
-                    onEnd: function(evt) {
-                        if (evt.item && (evt.item.classList.contains("final-item") || evt.item.dataset.type === "final_item")) {
-                            enforceFinalAtEndDOM();
-                            return;
-                        }
-                        enforceFinalAtEndDOM();
-
-                        let list  = serialize(root);
-                        let order = "&a=update_lp_item_order&new_order=" + JSON.stringify(list);
-
-                        $.get(
-                            "'.$ajax_url.'",
-                            order,
-                            function(reponse) {
-                                $("#message").html(reponse);
-                                refreshTree();
-                            }
-                        );
-                    },
-                });
-            });
-        }
-
-        nestedSortable();
-
-        let resources = document.getElementsByClassName("lp_resource");
-        Array.prototype.forEach.call(resources, function(resource) {
-            Sortable.create(resource, {
-                group: {
-                    name: "nested",
-                    pull: true,
-                    put: false
-                },
-                sort: false,
-                filter: ".disable_drag",
-                animation: 150,
-                fallbackOnBody: true,
-                swapThreshold: 0.65,
-                dataIdAttr: "data-id",
-                onRemove: function(evt) {
-                    var itemEl   = evt.item;
-                    var newIndex = evt.newIndex;
-                    var id       = $(itemEl).attr("id");
-                    var parentId = $(itemEl).parent().parent().attr("id");
-                    var type     = $(itemEl).find(".link_with_id").attr("data_type");
-                    var title    = $(itemEl).find(".link_with_id").text();
-
-                    let previousId = 0;
-                    if (0 !== newIndex) {
-                        previousId = $(itemEl).prev().attr("id");
-                    }
-
-                    var params = {
-                        "a": "add_lp_item",
-                        "id": id,
-                        "parent_id": parentId,
-                        "previous_id": previousId,
-                        "type": type,
-                        "title" : title
-                    };
-
-                    $.ajax({
-                        type: "GET",
-                        url: "'.$ajax_url.'",
-                        data: params,
-                        success: function(itemId) {
-                            $(itemEl).attr("id", itemId);
-                            $(itemEl).attr("data-id", itemId);
-
-                            enforceFinalAtEndDOM();
-
-                            let list = serialize(root);
-                            let listInString = JSON.stringify(list) || "[]";
-                            let order = "&a=update_lp_item_order&new_order=" + listInString;
-
-                            $.get(
-                                "'.$ajax_url.'",
-                                order,
-                                function(reponse) {
-                                    $("#message").html(reponse);
-                                    refreshTree();
-                                }
-                            );
-                        }
-                    });
-                }
-            });
-        });
-    });
-    </script>';
-
-        $content .= "
-    <script>
-        function confirmation(name) {
-            return confirm('$sureToDelete ' + name);
-        }
-        function refreshTree() {
-            var params = '&a=get_lp_item_tree';
-            $.get(
-                '".$ajax_url."',
-                params,
-                function(result) {
-                    $('#lp_item_list').html(result);
-                }
-            );
-        }
-
-        $(function () {
-            expandColumnToggle('#hide_bar_template', { selector: '#lp_sidebar' }, { selector: '#doc_form' });
-
-            $('.lp-btn-associate-forum').on('click', function (e) {
-                var ok = confirm('".get_lang('This action will associate a forum thread to this learning path item. Do you want to proceed?')."');
-                if (!ok) e.preventDefault();
-            });
-
-            $('.lp-btn-dissociate-forum').on('click', function (e) {
-                var ok = confirm('".get_lang('This action will dissociate the forum thread of this learning path item. Do you want to proceed?')."');
-                if (!ok) e.preventDefault();
-            });
-
-            $('#frmModel').hide();
-        });
-
-        function deleteItem(event) {
-            var id = $(event).attr('data-id');
-            var title = $(event).attr('data-title');
-            var params = '&a=delete_item&id=' + id;
-            if (confirmation(title)) {
-                $.get(
-                    '".$ajax_url."',
-                    params,
-                    function(result) {
-                        refreshTree();
-                    }
-                );
-            }
-        }
-    </script>";
-
-        $content .= $this->return_new_tree($updateAudio, $dropElementHere);
-        $documentId = isset($_GET['path_item']) ? (int) $_GET['path_item'] : 0;
-
-        $repo = Container::getDocumentRepository();
-        $document = $repo->find($documentId);
-        if ($document) {
-            // Show the template list
-            $content .= '<div id="frmModel" class="scrollbar-inner lp-add-item"></div>';
-        }
-
-        // Show the template list.
-        if (('document' === $type || 'step' === $type) && !isset($_GET['file'])) {
-            // Show the template list.
-            $content .= '<div id="frmModel" class="scrollbar-inner lp-add-item"></div>';
-        }
-
-        return $content;
     }
 
     /**
@@ -5127,6 +4928,7 @@ class learnpath
                     'href' => 'lp_controller.php?'.api_get_cidreq().'&'.http_build_query([
                         'action' => 'set_previous_step_as_prerequisite',
                         'lp_id' => $lpId,
+                        'sec_token' => Security::get_existing_token(),
                     ]),
                 ],
                 [
@@ -5134,6 +4936,7 @@ class learnpath
                     'href' => 'lp_controller.php?'.api_get_cidreq().'&'.http_build_query([
                         'action' => 'clear_prerequisites',
                         'lp_id' => $lpId,
+                        'sec_token' => Security::get_existing_token(),
                     ]),
                 ],
             ];
@@ -5282,7 +5085,7 @@ class learnpath
         $sessionId = api_get_session_id();
 
         // Generates folder
-        $this->generate_lp_folder($courseInfo);
+        $this->generate_lp_folder($courseInfo, '', $creatorId);
         // stripslashes() before calling api_replace_dangerous_char() because $_POST['title']
         // is already escaped twice when it gets here.
         $originalTitle = !empty($title) ? $title : $_POST['title'];
@@ -5360,40 +5163,11 @@ class learnpath
             $new_title = $originalTitle;
 
             if ($new_comment || $new_title) {
-                $tbl_doc = Database::get_course_table(TABLE_DOCUMENT);
-                $ct = '';
-                if ($new_comment) {
-                    $ct .= ", comment='".Database::escape_string($new_comment)."'";
-                }
-                if ($new_title) {
-                    $ct .= ", title='".Database::escape_string($new_title)."' ";
-                }
-
-                $sql = "UPDATE $tbl_doc SET ".substr($ct, 1)."
-                        WHERE iid = $document_id ";
-                Database::query($sql);
+                self::updateDocumentTitleAndComment((int) $document_id, (string) $new_comment, (string) $new_title);
             }
         }
 
         return $document_id;
-    }
-
-    /**
-     * Edit a document based on $_POST and $_GET parameters 'dir' and 'path'.
-     */
-    public function edit_document()
-    {
-        $repo = Container::getDocumentRepository();
-        if (isset($_REQUEST['document_id']) && !empty($_REQUEST['document_id'])) {
-            $id = (int) $_REQUEST['document_id'];
-            /** @var CDocument $document */
-            $document = $repo->find($id);
-            if ($document->getResourceNode()->hasEditableTextContent()) {
-                $repo->updateResourceFileContent($document, $_REQUEST['content_lp']);
-            }
-            $document->setTitle($_REQUEST['title']);
-            $repo->update($document);
-        }
     }
 
     /**
@@ -5457,10 +5231,6 @@ class learnpath
                     $item_id,
                     (int) $path
                 );
-
-                if ('' === $forumUrl) {
-                    $forumUrl = api_get_path(WEB_CODE_PATH).'forum/viewforum.php?'.api_get_cidreq().'&forum='.$path;
-                }
 
                 $return .= Display::url(
                     get_lang('Go to the forum'),
@@ -6287,26 +6057,6 @@ document.addEventListener("DOMContentLoaded", function () {
             $url.'&action=delete_item'
         );
 
-        /*if (in_array($itemType, [TOOL_DOCUMENT, TOOL_LP_FINAL_ITEM, TOOL_HOTPOTATOES])) {
-            $documentData = DocumentManager::get_document_data_by_id($path, $course_code);
-            if (empty($documentData)) {
-                // Try with iid
-                $table = Database::get_course_table(TABLE_DOCUMENT);
-                $sql = "SELECT path FROM $table
-                        WHERE
-                              c_id = ".api_get_course_int_id()." AND
-                              iid = ".$path." AND
-                              path NOT LIKE '%_DELETED_%'";
-                $result = Database::query($sql);
-                $documentData = Database::fetch_array($result);
-                if ($documentData) {
-                    $documentData['absolute_path_from_document'] = '/document'.$documentData['path'];
-                }
-            }
-            if (isset($documentData['absolute_path_from_document'])) {
-                $return .= get_lang('File').': '.$documentData['absolute_path_from_document'];
-            }
-        }*/
 
         if (!empty($audio_player)) {
             $return .= $audio_player;
@@ -6327,13 +6077,6 @@ document.addEventListener("DOMContentLoaded", function () {
         $return .= 'child_name[0] = new Array();'."\n";
         $return .= 'child_value[0] = new Array();'."\n\n";
 
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $sql = "SELECT * FROM ".$tbl_lp_item."
-                WHERE
-                    lp_id = ".$this->lp_id." AND
-                    parent_item_id = 0
-                ORDER BY display_order ASC";
-        Database::query($sql);
         $i = 0;
 
         $list = $this->getItemsForForm(true);
@@ -6350,20 +6093,29 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         $return .= "\n";
-        $sql = "SELECT * FROM $tbl_lp_item
-                WHERE lp_id = ".$this->lp_id;
-        $res = Database::query($sql);
-        while ($row = Database::fetch_array($res)) {
-            $sql_parent = "SELECT * FROM ".$tbl_lp_item."
-                           WHERE
-                                parent_item_id = ".$row['iid']."
-                           ORDER BY display_order ASC";
-            $res_parent = Database::query($sql_parent);
+        $em = Container::getEntityManager();
+        $lpItemRows = $em->createQueryBuilder()
+            ->select('i.iid AS iid')
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->setParameter('lpId', (int) $this->lp_id)
+            ->orderBy('i.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+        foreach ($lpItemRows as $row) {
+            $parentRows = $em->createQueryBuilder()
+                ->select('i.iid AS iid', 'i.title AS title')
+                ->from(CLpItem::class, 'i')
+                ->where('IDENTITY(i.parent) = :parentId')
+                ->setParameter('parentId', (int) $row['iid'])
+                ->orderBy('i.displayOrder', 'ASC')
+                ->getQuery()
+                ->getArrayResult();
             $i = 0;
             $return .= 'child_name['.$row['iid'].'] = new Array();'."\n";
             $return .= 'child_value['.$row['iid'].'] = new Array();'."\n\n";
 
-            while ($row_parent = Database::fetch_array($res_parent)) {
+            foreach ($parentRows as $row_parent) {
                 $js_var = json_encode(get_lang('After').' '.$this->cleanItemTitle($row_parent['title']));
                 $return .= 'child_name['.$row['iid'].']['.$i.'] =   '.$js_var.' ;'."\n";
                 $return .= 'child_value['.$row['iid'].']['.$i++.'] = "'.$row_parent['iid'].'";'."\n";
@@ -6399,74 +6151,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /**
-     * Display the form to allow moving an item.
-     *
-     * @param CLpItem $lpItem
-     *
-     * @throws Exception
-     *
-     *
-     * @return string HTML form
-     */
-    public function display_move_item($lpItem)
-    {
-        $return = '';
-        $path = $lpItem->getPath();
-
-        if ($lpItem) {
-            $itemType = $lpItem->getItemType();
-            switch ($itemType) {
-                case 'dir':
-                case 'asset':
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->display_item_form(
-                        $lpItem,
-                        get_lang('Move the current section'),
-                        'move',
-                        $row
-                    );
-                    break;
-                case TOOL_DOCUMENT:
-                case 'video':
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->displayDocumentForm('move', $lpItem);
-                    break;
-                case TOOL_LINK:
-                    $link = null;
-                    if (!empty($path)) {
-                        $repo = Container::getLinkRepository();
-                        $link = $repo->find($path);
-                    }
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->display_link_form('move', $lpItem, $link);
-                    break;
-                case TOOL_HOTPOTATOES:
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->display_link_form('move', $lpItem, $row);
-                    break;
-                case TOOL_QUIZ:
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->display_quiz_form('move', $lpItem, $row);
-                    break;
-                case TOOL_STUDENTPUBLICATION:
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->display_student_publication_form('move', $lpItem, $row);
-                    break;
-                case TOOL_FORUM:
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->display_forum_form('move', $lpItem, $row);
-                    break;
-                case TOOL_THREAD:
-                    $return .= $this->displayItemMenu($lpItem);
-                    $return .= $this->display_forum_form('move', $lpItem, $row);
-                    break;
-            }
-        }
-
-        return $return;
-    }
-
-    /**
      * Return HTML form to allow prerequisites selection.
      *
      * @todo use FormValidator
@@ -6482,15 +6166,26 @@ document.addEventListener("DOMContentLoaded", function () {
         $title = get_lang('Add/edit prerequisites').' '.$lpItem->getTitle();
 
         // Load scores
-        $tblLpItem = Database::get_course_table(TABLE_LP_ITEM);
-        $sql = "SELECT * FROM $tblLpItem WHERE lp_id = ".$this->lp_id;
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'i.iid AS iid',
+                'i.prerequisite AS prerequisite',
+                'i.prerequisiteMinScore AS prerequisite_min_score',
+                'i.prerequisiteMaxScore AS prerequisite_max_score',
+                'i.masteryScore AS mastery_score'
+            )
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->setParameter('lpId', (int) $this->lp_id)
+            ->orderBy('i.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
 
         $selectedMinScore = [];
         $selectedMaxScore = [];
         $masteryScore = [];
 
-        while ($row = Database::fetch_array($result)) {
+        foreach ($rows as $row) {
             if ($row['iid'] == $currentItemId) {
                 $selectedMinScore[$row['prerequisite']] = $row['prerequisite_min_score'];
                 $selectedMaxScore[$row['prerequisite']] = $row['prerequisite_max_score'];
@@ -6689,11 +6384,6 @@ document.addEventListener("DOMContentLoaded", function () {
         $lps = $qb->getQuery()->getResult();
 
         //$session_id = api_get_session_id();
-        /*$session_condition = api_get_session_condition($session_id, true, true);
-        $sql = "SELECT * FROM $tbl_lp
-                WHERE c_id = $course_id $session_condition
-                ORDER BY display_order ";
-        $rs = Database::query($sql);*/
 
         $items = [get_lang('none')];
         foreach ($lps as $lp) {
@@ -6919,7 +6609,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             $router = Container::getRouter();
-            $url = $router->generate('all-templates', ['courseId' => $courseId]);
+            $url = $router->generate('get_document_template_catalog', [
+                'cid' => $courseId,
+                'sid' => api_get_session_id(),
+                'gid' => api_get_group_id(),
+            ]);
         } catch (\Throwable $e) {
             return '';
         }
@@ -7051,11 +6745,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 return null;
             }
 
-            fetch(url, { credentials: 'same-origin' })
+            fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
                 .then(function (response) {
+                    if (!response.ok) { throw new Error('Unable to load document templates'); }
                     return response.json();
                 })
-                .then(function (data) {
+                .then(function (response) {
+                    var data = response.templates;
                     if (!Array.isArray(data)) {
                         return;
                     }
@@ -7158,16 +6854,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         $setting = $showInvisibleExerciseInLpToc || $showInvisibleExerciseInLpList;
 
-        $active = 2;
-        if ($setting) {
-            $active = null;
-        }
+        $onlyVisibles = !$setting;
         $keyword = $_REQUEST['keyword'] ?? null;
         $categoryId = $_REQUEST['category_id'] ?? null;
         $course = api_get_course_entity($course_id);
         $session = api_get_session_entity($session_id);
 
-        $qb = Container::getQuizRepository()->findAllByCourse($course, $session, $keyword, $active, false, $categoryId);
+        $qb = Container::getQuizRepository()->findAllByCourse($course, $session, $keyword, $onlyVisibles, false, $categoryId);
         /** @var CQuiz[] $exercises */
         $exercises = $qb->getQuery()->getResult();
 
@@ -7252,6 +6945,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         $selfUrl = api_get_self();
         $courseIdReq = api_get_cidreq();
+        $createLinkUrl = api_get_path(WEB_PATH).'resources/links/'.(int) $course?->getResourceNode()?->getId().'/create?'
+            .http_build_query([
+                'cid' => api_get_course_int_id(),
+                'sid' => $sessionId,
+                'gid' => api_get_group_id(),
+                'origin' => 'learnpath',
+                'lp_id' => $this->lp_id,
+            ]);
 
         $moveEverywhereIcon = Display::getMdiIcon('cursor-move', 'ch-tool-icon', '', 16, get_lang('Move'));
 
@@ -7351,7 +7052,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <li class="list-group-item lp_resource_element border-gray-25 disable_drag lp-links-sticky-action">
                 '.Display::getMdiIcon(ObjectIcon::LINK, 'ch-tool-icon', null, ICON_SIZE_SMALL).'
                 <a
-                href="'.api_get_path(WEB_CODE_PATH).'link/link.php?'.$courseIdReq.'&action=addlink&lp_id='.$this->lp_id.'"
+                href="'.$createLinkUrl.'"
                 title="'.get_lang('Add a link').'">'.
                 get_lang('Add a link').'
                 </a>
@@ -7537,11 +7238,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         $courseResourceNode = $courseEntity?->getResourceNode();
         $isVueCreateForumUrl = false;
-        $createForumUrl = api_get_path(WEB_CODE_PATH).'forum/index.php?'.api_get_cidreq().'&'.http_build_query([
-            'action' => 'add',
-            'content' => 'forum',
-            'lp_id' => $this->lp_id,
-        ]);
+        $createForumUrl = '';
 
         if (null !== $courseResourceNode && $courseResourceNode->getId() > 0) {
             $createForumQuery = [
@@ -7732,10 +7429,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 (int) $forumId
             );
 
-            if ('' === $forumPreviewUrl) {
-                $forumPreviewUrl = api_get_path(WEB_CODE_PATH).'forum/viewforum.php?'.api_get_cidreq().'&forum='.$forumId;
-            }
-
             $link = Display::url(
                 Display::getMdiIcon('magnify-plus-outline', 'ch-tool-icon', null, 22, get_lang('Preview')),
                 $forumPreviewUrl,
@@ -7785,11 +7478,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         (int) $forumId,
                         (int) $threadId
                     );
-
-                    if ('' === $threadPreviewUrl) {
-                        $threadPreviewUrl = api_get_path(WEB_CODE_PATH).
-                            'forum/viewthread.php?'.api_get_cidreq().'&forum='.$forumId.'&thread='.$threadId;
-                    }
 
                     $link = Display::url(
                         Display::getMdiIcon('magnify-plus-outline', 'ch-tool-icon', null, 22, get_lang('Preview')),
@@ -7954,26 +7642,21 @@ document.addEventListener("DOMContentLoaded", function () {
      */
     public function select_previous_item_id()
     {
-        $course_id = api_get_course_int_id();
-        $table_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-
-        // Get the max order of the items
-        $sql = "SELECT max(display_order) AS display_order FROM $table_lp_item
-                WHERE c_id = $course_id AND lp_id = ".$this->lp_id;
-        $rs_max_order = Database::query($sql);
-        $row_max_order = Database::fetch_object($rs_max_order);
-        $max_order = $row_max_order->display_order;
-        // Get the previous item ID
-        $sql = "SELECT iid as previous FROM $table_lp_item
-                WHERE
-                    c_id = $course_id AND
-                    lp_id = ".$this->lp_id." AND
-                    display_order = '$max_order' ";
-        $rs_max = Database::query($sql);
-        $row_max = Database::fetch_object($rs_max);
+        // c_lp_item has no c_id column: the items belong to the course through their learning path. The last item
+        // is the one with the highest display order (the most recently created one on a tie).
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('i.iid AS previous')
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->setParameter('lpId', (int) $this->lp_id)
+            ->orderBy('i.displayOrder', 'DESC')
+            ->addOrderBy('i.iid', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
 
         // Return the previous item ID
-        return $row_max->previous;
+        return $rows[0]['previous'] ?? 0;
     }
 
     /**
@@ -8132,22 +7815,32 @@ document.addEventListener("DOMContentLoaded", function () {
     public function clearPrerequisites()
     {
         $course_id = $this->get_course_int_id();
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $lp_id = $this->get_id();
+        $lp_id = (int) $this->get_id();
+        $em = Container::getEntityManager();
         // Cleaning prerequisites
-        $sql = "UPDATE $tbl_lp_item SET prerequisite = ''
-                WHERE lp_id = $lp_id";
-        Database::query($sql);
+        $em->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.prerequisite', ':empty')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->setParameter('empty', '')
+            ->setParameter('lpId', $lp_id)
+            ->getQuery()
+            ->execute();
 
         // Cleaning mastery score for exercises
-        $sql = "UPDATE $tbl_lp_item SET mastery_score = ''
-                WHERE lp_id = $lp_id AND item_type = 'quiz'";
-        Database::query($sql);
+        $em->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.masteryScore', 'NULL')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->andWhere('i.itemType = :itemType')
+            ->setParameter('lpId', $lp_id)
+            ->setParameter('itemType', 'quiz')
+            ->getQuery()
+            ->execute();
     }
 
     public function set_previous_step_as_prerequisite_for_all_items()
     {
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
         $course_id = $this->get_course_int_id();
         $lp_id = $this->get_id();
 
@@ -8168,14 +7861,28 @@ document.addEventListener("DOMContentLoaded", function () {
                         // Current item is not a folder, so it qualifies to get a prerequisites
                         if ('quiz' == $last_item_not_dir_type) {
                             // if previous is quiz, mark its max score as default score to be achieved
-                            $sql = "UPDATE $tbl_lp_item SET mastery_score = '$last_item_not_dir_max'
-                                    WHERE lp_id = $lp_id AND iid = $last_item_not_dir";
-                            Database::query($sql);
+                            Container::getEntityManager()->createQueryBuilder()
+                                ->update(CLpItem::class, 'i')
+                                ->set('i.masteryScore', ':masteryScore')
+                                ->where('IDENTITY(i.lp) = :lpId')
+                                ->andWhere('i.iid = :itemId')
+                                ->setParameter('masteryScore', (string) $last_item_not_dir_max)
+                                ->setParameter('lpId', (int) $lp_id)
+                                ->setParameter('itemId', (int) $last_item_not_dir)
+                                ->getQuery()
+                                ->execute();
                         }
                         // now simply update the prerequisite to set it to the last non-chapter item
-                        $sql = "UPDATE $tbl_lp_item SET prerequisite = '$last_item_not_dir'
-                                WHERE lp_id = $lp_id AND iid = $current_item_id";
-                        Database::query($sql);
+                        Container::getEntityManager()->createQueryBuilder()
+                            ->update(CLpItem::class, 'i')
+                            ->set('i.prerequisite', ':prerequisite')
+                            ->where('IDENTITY(i.lp) = :lpId')
+                            ->andWhere('i.iid = :itemId')
+                            ->setParameter('prerequisite', (string) $last_item_not_dir)
+                            ->setParameter('lpId', (int) $lp_id)
+                            ->setParameter('itemId', (int) $current_item_id)
+                            ->getQuery()
+                            ->execute();
                         // record item as 'non-chapter' reference
                         $last_item_not_dir = $item->get_id();
                         $last_item_not_dir_type = $item->get_type();
@@ -8225,8 +7932,7 @@ document.addEventListener("DOMContentLoaded", function () {
     public static function updateCategory($params)
     {
         $em = Database::getManager();
-        /** @var CLpCategory $item */
-        $item = $em->find(CLpCategory::class, $params['id']);
+        $item = self::getCategoryOfCurrentCourse((int) $params['id']);
         if ($item) {
             $item->setTitle($params['name']);
             $em->persist($item);
@@ -8284,7 +7990,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         $repo = Container::getLpCategoryRepository();
         $qb = $repo->getResourcesByCourse(api_get_course_entity($courseId));
-        $qb->addSelect('count(resource)');
+        $qb->select('count(resource)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -8324,15 +8030,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
     public static function deleteCategory(int $id): bool
     {
-        $repo = Container::getLpCategoryRepository();
         /** @var CLpCategory|null $category */
-        $category = $repo->find($id);
+        $category = self::getCategoryOfCurrentCourse($id);
 
         if (null === $category) {
             return false;
         }
 
         $em  = Database::getManager();
+        $course  = api_get_course_entity();
+        $session = api_get_session_entity();
+        $contextLink = self::getCategoryLinkInCurrentContext($category);
+
+        // Another course or session may still use the category: only remove the link of the current context.
+        foreach ($category->getResourceNode()->getResourceLinks() as $link) {
+            if ($link !== $contextLink && null === $link->getDeletedAt()) {
+                $em->getRepository(ResourceLink::class)->removeByResourceInContext($category, $course, $session);
+                $em->flush();
+
+                return true;
+            }
+        }
+
         $lps = $category->getLps();
 
         // Detach all learning paths from this category
@@ -8340,10 +8059,6 @@ document.addEventListener("DOMContentLoaded", function () {
             $lp->setCategory(null);
             $em->persist($lp);
         }
-
-        // Remove the resource link of this category in the current context
-        $course  = api_get_course_entity();
-        $session = api_get_session_entity();
 
         $em->getRepository(ResourceLink::class)->removeByResourceInContext(
             $category,
@@ -8554,7 +8269,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             $evaluationResultInfo = end($evaluationResultInfo);
 
-            if ($evaluationResultInfo) {
+            if ($evaluationResultInfo && !empty($evaluationResultInfo['max_score'])) {
                 $evaluationResult = $evaluationResultInfo['score'] * 100 / $evaluationResultInfo['max_score'];
                 if ($evaluationResult >= 80) {
                     $stars++;
@@ -8725,41 +8440,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /**
-     * Check if this LP has a created forum in the basis course.
-     *
-     * @deprecated
-     *
-     * @return bool
-     */
-    public function lpHasForum()
-    {
-        $forumTable = Database::get_course_table(TABLE_FORUM);
-        $itemProperty = Database::get_course_table(TABLE_ITEM_PROPERTY);
-
-        $fakeFrom = "
-            $forumTable f
-            INNER JOIN $itemProperty ip
-            ON (f.forum_id = ip.ref AND f.c_id = ip.c_id)
-        ";
-
-        $resultData = Database::select(
-            'COUNT(f.iid) AS qty',
-            $fakeFrom,
-            [
-                'where' => [
-                    'ip.visibility != ? AND ' => 2,
-                    'ip.tool = ? AND ' => TOOL_FORUM,
-                    'f.c_id = ? AND ' => intval($this->course_int_id),
-                    'f.lp_id = ?' => intval($this->lp_id),
-                ],
-            ],
-            'first'
-        );
-
-        return $resultData['qty'] > 0;
-    }
-
-    /**
      * Get the forum for this learning path.
      *
      * @param int $sessionId
@@ -8790,7 +8470,6 @@ document.addEventListener("DOMContentLoaded", function () {
         $finalItem = $this->getFinalItem();
 
         $lpId = (int) $this->lp_id;
-        $tableLpItem = Database::get_course_table(TABLE_LP_ITEM);
 
         $finalItemIid = 0;
         $title = '';
@@ -8808,13 +8487,16 @@ document.addEventListener("DOMContentLoaded", function () {
         // Read stored ref from THIS lp_item row
         $storedRef = 0;
         if ($finalItemIid > 0) {
-            $sql = "SELECT ref
-            FROM $tableLpItem
-            WHERE iid = $finalItemIid
-            LIMIT 1";
-            $res = Database::query($sql);
-            if ($res && Database::num_rows($res) > 0) {
-                $row = Database::fetch_array($res);
+            $rows = Container::getEntityManager()->createQueryBuilder()
+                ->select('i.ref AS ref')
+                ->from(CLpItem::class, 'i')
+                ->where('i.iid = :itemId')
+                ->setParameter('itemId', $finalItemIid)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getArrayResult();
+            if (!empty($rows)) {
+                $row = $rows[0];
                 if (isset($row['ref']) && is_numeric($row['ref'])) {
                     $storedRef = (int) $row['ref'];
                 }
@@ -9012,17 +8694,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     $finalItemIid = (int) $created;
                 } else {
                     // Fallback: re-fetch iid
-                    $sqlIid = "SELECT iid
-                       FROM $tableLpItem
-                       WHERE lp_id = $lpId
-                         AND item_type = '".Database::escape_string(TOOL_LP_FINAL_ITEM)."'
-                       ORDER BY iid DESC
-                       LIMIT 1";
-                    $resIid = Database::query($sqlIid);
-                    if ($resIid && Database::num_rows($resIid) > 0) {
-                        $rowIid = Database::fetch_array($resIid);
-                        $finalItemIid = isset($rowIid['iid']) ? (int) $rowIid['iid'] : 0;
-                    }
+                    $finalItemIid = self::getLastItemIidOfType($lpId, TOOL_LP_FINAL_ITEM);
                 }
 
                 Display::addFlash(Display::return_message(get_lang('Added'), 'confirmation', false));
@@ -9053,8 +8725,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 // Update LP item title
                 if ($finalItemIid > 0) {
-                    $safeTitle = Database::escape_string($newTitle);
-                    Database::query("UPDATE $tableLpItem SET title = '$safeTitle' WHERE iid = $finalItemIid");
+                    self::setLpItemTitle($finalItemIid, (string) $newTitle);
                 }
 
                 Display::addFlash(Display::return_message(get_lang('Update successful'), 'confirmation', false));
@@ -9062,11 +8733,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Persist ref in c_lp_item.ref for THIS item
             if (api_is_allowed_to_edit(null, true) && $finalItemIid > 0) {
-                if ($selectedRef > 0) {
-                    Database::query("UPDATE $tableLpItem SET ref = $selectedRef WHERE iid = $finalItemIid");
-                } else {
-                    Database::query("UPDATE $tableLpItem SET ref = NULL WHERE iid = $finalItemIid");
-                }
+                self::setLpItemRef($finalItemIid, $selectedRef);
             }
 
             // Redirect back to the final item form (same action), so the UI doesn't "disappear"
@@ -9112,6 +8779,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         $lastLpItemIndex = count($lpItemId) - 1;
         $position = array_search($currentItemId, $lpItemId);
+        if (false === $position) {
+            return 'none';
+        }
 
         switch ($position) {
             case 0:
@@ -9248,6 +8918,28 @@ document.addEventListener("DOMContentLoaded", function () {
         return api_get_path(WEB_PATH).'resources/announcement/'.$courseResourceNodeId.'/view/'.$announcementId.'?'.http_build_query($query);
     }
 
+    /**
+     * The course agenda opened on the day of the event, with the event shown.
+     */
+    private static function buildVueCalendarEventLearningPathUrl(int $courseId, int $sessionId, int $eventId): string
+    {
+        $event = $eventId > 0 ? Container::getCalendarEventRepository()->find($eventId) : null;
+        if ($courseId <= 0 || !$event instanceof CCalendarEvent || null === $event->getStartDate()) {
+            return '';
+        }
+
+        $query = [
+            'cid' => $courseId,
+            'sid' => $sessionId,
+            'gid' => api_get_group_id(),
+            'date' => api_get_local_time($event->getStartDate(), null, null, false, false, false, 'Y-m-d'),
+            'view' => 'timeGridDay',
+            'event' => $eventId,
+        ];
+
+        return api_get_path(WEB_PATH).'resources/ccalendarevent?'.http_build_query($query);
+    }
+
     private static function buildVueSurveyLearningPathUrl(
         int $courseId,
         int $sessionId,
@@ -9307,6 +8999,9 @@ document.addEventListener("DOMContentLoaded", function () {
             'lp' => $learningPathId,
             'iid' => $id_in_path,
         ]);
+        if (!$rowItem instanceof CLpItem) {
+            return '';
+        }
         $type = $rowItem->getItemType();
         $id = empty($rowItem->getPath()) ? '0' : $rowItem->getPath();
         $main_dir_path = api_get_path(WEB_CODE_PATH);
@@ -9317,7 +9012,7 @@ document.addEventListener("DOMContentLoaded", function () {
             case 'dir':
                 return $main_dir_path.'lp/blank.php';
             case TOOL_CALENDAR_EVENT:
-                return $main_dir_path.'calendar/agenda.php?agenda_id='.$id.'&'.$extraParams;
+                return self::buildVueCalendarEventLearningPathUrl((int) $course_id, (int) $session_id, (int) $id);
             case TOOL_ANNOUNCEMENT:
                 $announcementUrl = self::buildVueAnnouncementLearningPathUrl(
                     (int) $course_id,
@@ -9392,11 +9087,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     (int) $id
                 );
 
-                if ('' !== $forumUrl) {
-                    return $forumUrl;
-                }
-
-                return $main_dir_path.'forum/viewforum.php?forum='.$id.'&lp=true&'.$extraParams;
+                return $forumUrl;
             case TOOL_THREAD:
                 if (empty($id)) {
                     return '';
@@ -9413,18 +9104,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     (int) $id
                 );
 
-                if ('' !== $threadUrl) {
-                    return $threadUrl;
-                }
-
-                // Fallback kept only when the Vue route cannot be resolved.
-                $tbl_topics = Database::get_course_table(TABLE_FORUM_THREAD);
-                $sql = "SELECT * FROM $tbl_topics WHERE iid=$id";
-                $result = Database::query($sql);
-                $row = Database::fetch_array($result);
-
-                return $main_dir_path.'forum/viewthread.php?thread='.$id.'&forum='.$row['forum_id'].'&lp=true&'
-                    .$extraParams;
+                return $threadUrl;
             case TOOL_POST:
                 $post = $em->getRepository(CForumPost::class)->find((int) $id);
                 $thread = $post instanceof CForumPost ? $post->getThread() : null;
@@ -9444,20 +9124,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     (int) $id
                 );
 
-                if ('' !== $postUrl) {
-                    return $postUrl;
-                }
-
-                // Fallback kept only when the Vue route cannot be resolved.
-                $tbl_post = Database::get_course_table(TABLE_FORUM_POST);
-                $result = Database::query("SELECT * FROM $tbl_post WHERE post_id=$id");
-                $row = Database::fetch_array($result);
-
-                return $main_dir_path.'forum/viewthread.php?post='.$id.'&thread='.$row['thread_id'].'&forum='
-                    .$row['forum_id'].'&lp=true&'.$extraParams;
+                return $postUrl;
             case TOOL_READOUT_TEXT:
                 return api_get_path(WEB_CODE_PATH).
-                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&'.$extraParams;
+                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&lp_item_id='.$id_in_path.'&'.$extraParams;
             case TOOL_DOCUMENT:
             case 'video':
                 $repo = Container::getDocumentRepository();
@@ -9490,13 +9160,7 @@ document.addEventListener("DOMContentLoaded", function () {
             case TOOL_GROUP:
                 return $main_dir_path.'group/group.php?'.$extraParams;
             case TOOL_USER:
-                $course = $em->getRepository(Course::class)->find((int) $course_id);
-                if ($course instanceof Course && $course->hasResourceNode()) {
-                    return api_get_path(WEB_PATH).'resources/course-users/'.
-                        $course->getResourceNode()->getId().'/?'.$extraParams;
-                }
-
-                return $main_dir_path.'user/user.php?'.$extraParams;
+                return CourseManager::getCourseUsersUrl((int) $course_id, (int) $session_id);
             case TOOL_STUDENTPUBLICATION:
                 $repo = Container::getStudentPublicationRepository();
                 $publication = $repo->find($rowItem->getPath());
@@ -9584,93 +9248,41 @@ document.addEventListener("DOMContentLoaded", function () {
         if (empty($_course)) {
             return '';
         }
-        $course_id = $_course['real_id'];
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-        $learningPathId = (int) $learningPathId;
-        $id_in_path = (int) $id_in_path;
 
-        $sql = "SELECT item_type, title, ref
-                FROM $tbl_lp_item
-                WHERE c_id = $course_id AND lp_id = $learningPathId AND iid = $id_in_path";
-        $res_item = Database::query($sql);
+        $em = Database::getManager();
+        $item = $em->getRepository(CLpItem::class)->findOneBy([
+            'lp' => (int) $learningPathId,
+            'iid' => (int) $id_in_path,
+        ]);
 
-        if (Database::num_rows($res_item) < 1) {
+        if (!$item instanceof CLpItem) {
             return '';
         }
-        $row_item = Database::fetch_array($res_item);
-        $type = strtolower($row_item['item_type']);
-        $id = $row_item['ref'];
-        $output = '';
 
-        switch ($type) {
-            case TOOL_CALENDAR_EVENT:
-                $TABLEAGENDA = Database::get_course_table(TABLE_AGENDA);
-                $result = Database::query("SELECT * FROM $TABLEAGENDA WHERE c_id = $course_id AND id=$id");
-                $myrow = Database::fetch_array($result);
-                $output = $myrow['title'];
-                break;
-            case TOOL_ANNOUNCEMENT:
-                $tbl_announcement = Database::get_course_table(TABLE_ANNOUNCEMENT);
-                $result = Database::query("SELECT * FROM $tbl_announcement WHERE c_id = $course_id AND id=$id");
-                $myrow = Database::fetch_array($result);
-                $output = $myrow['title'];
-                break;
-            case TOOL_LINK:
-                // Doesn't take $target into account.
-                $TABLETOOLLINK = Database::get_course_table(TABLE_LINK);
-                $result = Database::query("SELECT * FROM $TABLETOOLLINK WHERE c_id = $course_id AND id=$id");
-                $myrow = Database::fetch_array($result);
-                $output = $myrow['title'];
-                break;
-            case TOOL_QUIZ:
-                $TBL_EXERCICES = Database::get_course_table(TABLE_QUIZ_TEST);
-                $result = Database::query("SELECT * FROM $TBL_EXERCICES WHERE c_id = $course_id AND id = $id");
-                $myrow = Database::fetch_array($result);
-                $output = $myrow['title'];
-                break;
-            case TOOL_FORUM:
-                $TBL_FORUMS = Database::get_course_table(TABLE_FORUM);
-                $result = Database::query("SELECT * FROM $TBL_FORUMS WHERE c_id = $course_id AND forum_id = $id");
-                $myrow = Database::fetch_array($result);
-                $output = $myrow['title'];
-                break;
-            case TOOL_THREAD:
-                $tbl_post = Database::get_course_table(TABLE_FORUM_POST);
-                // Grabbing the title of the post.
-                $sql_title = "SELECT * FROM $tbl_post WHERE c_id = $course_id AND post_id=".$id;
-                $result_title = Database::query($sql_title);
-                $myrow_title = Database::fetch_array($result_title);
-                $output = $myrow_title['title'];
-                break;
-            case TOOL_POST:
-                $tbl_post = Database::get_course_table(TABLE_FORUM_POST);
-                $sql = "SELECT * FROM $tbl_post p WHERE c_id = $course_id AND p.post_id = $id";
-                $result = Database::query($sql);
-                $post = Database::fetch_array($result);
-                $output = $post['title'];
-                break;
-            case 'dir':
-            case TOOL_DOCUMENT:
-            case 'video':
-                $title = $row_item['title'];
-                $output = '-';
-                if (!empty($title)) {
-                    $output = $title;
-                }
-                break;
-            case 'hotpotatoes':
-                $tbl_doc = Database::get_course_table(TABLE_DOCUMENT);
-                $result = Database::query("SELECT * FROM $tbl_doc WHERE c_id = $course_id AND iid = $id");
-                $myrow = Database::fetch_array($result);
-                $pathname = explode('/', $myrow['path']); // Making a correct name for the link.
-                $last = count($pathname) - 1; // Making a correct name for the link.
-                $filename = $pathname[$last]; // Making a correct name for the link.
-                $myrow['path'] = rawurlencode($myrow['path']);
-                $output = $filename;
-                break;
+        // As in rl_get_resource_link_for_learnpath(), the path holds the id of the resource.
+        $resourceClasses = [
+            TOOL_CALENDAR_EVENT => CCalendarEvent::class,
+            TOOL_ANNOUNCEMENT => CAnnouncement::class,
+            TOOL_LINK => CLink::class,
+            TOOL_QUIZ => CQuiz::class,
+            TOOL_FORUM => CForum::class,
+            TOOL_THREAD => CForumThread::class,
+            TOOL_POST => CForumPost::class,
+            'hotpotatoes' => CDocument::class,
+        ];
+        $type = strtolower((string) $item->getItemType());
+
+        if (\in_array($type, ['dir', TOOL_DOCUMENT, 'video'], true)) {
+            return $item->getTitle() ?: '-';
         }
 
-        return stripslashes($output);
+        if (!isset($resourceClasses[$type]) || empty($item->getPath())) {
+            return '';
+        }
+
+        $resource = $em->getRepository($resourceClasses[$type])->find((int) $item->getPath());
+
+        return null !== $resource ? (string) $resource->getTitle() : '';
     }
 
     /**
@@ -9913,14 +9525,7 @@ document.addEventListener("DOMContentLoaded", function () {
      */
     public function getAccumulateWorkTimeTotalCourse()
     {
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT SUM(accumulate_work_time) AS total
-                FROM $table
-                WHERE c_id = ".$this->course_int_id;
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-
-        return (int) $row['total'];
+        return self::getAccumulateWorkTimeTotal($this->course_int_id);
     }
 
     /**
@@ -9932,14 +9537,15 @@ document.addEventListener("DOMContentLoaded", function () {
     public static function getAccumulateWorkTimePrerequisite($lpId, $courseId)
     {
         $lpId = (int) $lpId;
-        $table = Database::get_course_table(TABLE_LP_MAIN);
-        $sql = "SELECT accumulate_work_time
-                FROM $table
-                WHERE iid = $lpId";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
+        $row = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.accumulateWorkTime AS accumulate_work_time')
+            ->from(CLp::class, 'l')
+            ->where('l.iid = :lpId')
+            ->setParameter('lpId', $lpId)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
 
-        return $row['accumulate_work_time'];
+        return $row['accumulate_work_time'] ?? null;
     }
 
     /**
@@ -9949,15 +9555,25 @@ document.addEventListener("DOMContentLoaded", function () {
      */
     public static function getAccumulateWorkTimeTotal($courseId)
     {
-        $table = Database::get_course_table(TABLE_LP_MAIN);
+        $em = Container::getEntityManager();
         $courseId = (int) $courseId;
-        $sql = "SELECT SUM(accumulate_work_time) AS total
-                FROM $table
-                WHERE c_id = $courseId";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
+        // c_lp has no c_id column: a learning path belongs to a course through the link of its resource node.
+        $linked = $em->createQueryBuilder()
+            ->select('rl.id')
+            ->from(ResourceLink::class, 'rl')
+            ->where('IDENTITY(rl.resourceNode) = IDENTITY(l.resourceNode)')
+            ->andWhere('IDENTITY(rl.course) = :courseId')
+            ->andWhere('rl.deletedAt IS NULL');
 
-        return (int) $row['total'];
+        $total = $em->createQueryBuilder()
+            ->select('SUM(l.accumulateWorkTime)')
+            ->from(CLp::class, 'l')
+            ->where('EXISTS ('.$linked->getDQL().')')
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (int) $total;
     }
 
     /**
@@ -10054,19 +9670,39 @@ document.addEventListener("DOMContentLoaded", function () {
      */
     public function getItemsForForm($addParentCondition = false)
     {
-        $tbl_lp_item = Database::get_course_table(TABLE_LP_ITEM);
-
-        $sql = "SELECT * FROM $tbl_lp_item
-                WHERE path <> 'root' AND lp_id = ".$this->lp_id;
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'i.iid AS iid',
+                'i.itemType AS item_type',
+                'i.title AS title',
+                'i.path AS path',
+                'i.description AS description',
+                'IDENTITY(i.parent) AS parent_item_id',
+                'i.previousItemId AS previous_item_id',
+                'i.nextItemId AS next_item_id',
+                'i.displayOrder AS display_order',
+                'i.maxScore AS max_score',
+                'i.minScore AS min_score',
+                'i.masteryScore AS mastery_score',
+                'i.prerequisite AS prerequisite',
+                'i.maxTimeAllowed AS max_time_allowed',
+                'i.prerequisiteMinScore AS prerequisite_min_score',
+                'i.prerequisiteMaxScore AS prerequisite_max_score'
+            )
+            ->from(CLpItem::class, 'i')
+            ->where("i.path <> 'root'")
+            ->andWhere('IDENTITY(i.lp) = :lpId')
+            ->setParameter('lpId', (int) $this->lp_id);
 
         if ($addParentCondition) {
-            $sql .= ' AND parent_item_id IS NULL ';
+            // First-level items hang from the root item (only the root has no parent).
+            $root = Container::getLpItemRepository()->getRootItem((int) $this->lp_id);
+            $qb->andWhere('IDENTITY(i.parent) = :parentId')
+                ->setParameter('parentId', null !== $root ? (int) $root->getIid() : 0);
         }
-        $sql .= ' ORDER BY display_order ASC';
 
-        $result = Database::query($sql);
         $arrLP = [];
-        while ($row = Database::fetch_array($result)) {
+        foreach ($qb->orderBy('i.displayOrder', 'ASC')->getQuery()->getArrayResult() as $row) {
             $arrLP[] = [
                 'iid' => $row['iid'],
                 'id' => $row['iid'],
@@ -10448,5 +10084,94 @@ document.addEventListener("DOMContentLoaded", function () {
         </video>';
 
         return $html;
+    }
+
+    /**
+     * The view row ('status') of an LP item view, only when it belongs to the given LP item. [] when none.
+     */
+    public static function getItemViewRow(int $itemViewId, int $lpItemId): array
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('iv.status AS status')
+            ->from(CLpItemView::class, 'iv')
+            ->innerJoin('iv.item', 'i')
+            ->where('iv.iid = :itemViewId')
+            ->andWhere('i.iid = :lpItemId')
+            ->setParameter('itemViewId', $itemViewId)
+            ->setParameter('lpItemId', $lpItemId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows[0] ?? [];
+    }
+
+    /**
+     * Sets the comment and/or the title of a document row; an empty value (or "0") is left untouched.
+     */
+    public static function updateDocumentTitleAndComment(int $documentId, string $comment, string $title): void
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->update(CDocument::class, 'd')
+            ->where('d.iid = :documentId')
+            ->setParameter('documentId', $documentId);
+        if ($comment) {
+            $qb->set('d.comment', ':comment')->setParameter('comment', $comment);
+        }
+        if ($title) {
+            $qb->set('d.title', ':title')->setParameter('title', $title);
+        }
+        if (!$comment && !$title) {
+            return;
+        }
+
+        $qb->getQuery()->execute();
+    }
+
+    /**
+     * The highest iid of the items of the given type in an LP, 0 when none.
+     */
+    public static function getLastItemIidOfType(int $lpId, string $itemType): int
+    {
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('i.iid AS iid')
+            ->from(CLpItem::class, 'i')
+            ->where('i.lp = :lpId')
+            ->andWhere('i.itemType = :itemType')
+            ->orderBy('i.iid', 'DESC')
+            ->setParameter('lpId', $lpId)
+            ->setParameter('itemType', $itemType)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+
+        return (int) ($rows[0]['iid'] ?? 0);
+    }
+
+    public static function setLpItemTitle(int $itemId, string $title): void
+    {
+        Database::getManager()->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.title', ':title')
+            ->where('i.iid = :itemId')
+            ->setParameter('title', $title)
+            ->setParameter('itemId', $itemId)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
+     * Stores the ref of an LP item; a ref <= 0 clears it (the column is NOT NULL: the empty string).
+     */
+    public static function setLpItemRef(int $itemId, int $ref): void
+    {
+        Database::getManager()->createQueryBuilder()
+            ->update(CLpItem::class, 'i')
+            ->set('i.ref', ':ref')
+            ->where('i.iid = :itemId')
+            ->setParameter('ref', $ref > 0 ? (string) $ref : '')
+            ->setParameter('itemId', $itemId)
+            ->getQuery()
+            ->execute();
     }
 }

@@ -108,7 +108,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         $videoCfg = $providerConfig['video'] ?? null;
         if (\is_array($videoCfg)) {
             $this->videoApiUrl = (string) ($videoCfg['url'] ?? 'https://api.x.ai/v1/videos/generations');
-            $this->videoModel = (string) ($videoCfg['model'] ?? 'grok-video');
+            $this->videoModel = (string) ($videoCfg['model'] ?? 'grok-imagine-video');
 
             $this->videoDefaultOptions = [
                 'duration' => (int) ($videoCfg['duration'] ?? 8),
@@ -177,6 +177,13 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
                 error_log('[AI][Grok][chat] Error response: '.$msg);
 
                 return 'Error: '.$msg;
+            }
+
+            $completionIssue = $this->getTextCompletionIssue($data, $resolved['max_tokens']);
+            if (null !== $completionIssue) {
+                error_log('[AI][Grok][chat] '.$completionIssue);
+
+                return 'Error: '.$completionIssue;
             }
 
             $generated = $this->extractTextContent($data);
@@ -275,7 +282,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
 
             $chapterPrompt = \sprintf(
                 'Create a learning chapter in HTML for "%s" in "%s" with %d words.
-                Title: "%s". Assume the reader already knows the context.',
+                Title: "%s". Assume the reader already knows the context. Return raw HTML without Markdown code fences or a language label.',
                 $topic,
                 $language,
                 $wordsCount,
@@ -286,6 +293,8 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
             if (!$chapterContent) {
                 continue;
             }
+
+            $chapterContent = LearningPathChapterHtml::normalize($chapterContent);
 
             $lpItems[] = [
                 'title' => $chapterTitle,
@@ -1176,6 +1185,34 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         $s = implode(' | ', $parts);
 
         return mb_substr($s, 0, $maxChars);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function getTextCompletionIssue(array $data, int $maxTokens): ?string
+    {
+        $finishReason = strtolower(trim((string) ($data['choices'][0]['finish_reason'] ?? '')));
+        $status = strtolower(trim((string) ($data['status'] ?? '')));
+        $incompleteReason = strtolower(trim((string) ($data['incomplete_details']['reason'] ?? '')));
+
+        $tokenLimited = \in_array($finishReason, ['length', 'max_tokens', 'max_output_tokens'], true)
+            || str_contains($incompleteReason, 'max_output')
+            || str_contains($incompleteReason, 'max_token');
+        if ($tokenLimited) {
+            return \sprintf(
+                'Grok stopped because the text response reached the request output limit (%d tokens).',
+                $maxTokens,
+            );
+        }
+
+        if ('incomplete' === $status) {
+            return '' !== $incompleteReason
+                ? 'Grok returned an incomplete text response: '.$incompleteReason.'.'
+                : 'Grok returned an incomplete text response.';
+        }
+
+        return null;
     }
 
     /**

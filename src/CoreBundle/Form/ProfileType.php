@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Form;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Form\Type\IllustrationType;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
+use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeZone;
 use PauseTraining;
@@ -38,6 +39,7 @@ class ProfileType extends AbstractType
     public function __construct(
         private readonly LanguageRepository $languageRepository,
         private readonly SettingsManager $settingsManager,
+        private readonly ProfileNotificationPreferences $notificationPreferences,
     ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -439,7 +441,12 @@ class ProfileType extends AbstractType
             $event->setData($data);
         });
 
-        $coreKeys = array_keys($fieldsMap);
+        $user = $builder->getData();
+        if ($user instanceof User) {
+            $this->notificationPreferences->addFields($builder, $user, $fieldsVisibility);
+        }
+
+        $coreKeys = array_merge(array_keys($fieldsMap), ProfileNotificationPreferences::VARIABLES);
         $extraAllowlist = [];
         $extraEditableMap = [];
 
@@ -466,7 +473,10 @@ class ProfileType extends AbstractType
                 'visibility_strict' => $hasFine,
                 'forced_visible_variables' => $showPauseTrainingFields ? $pauseTrainingFields : [],
                 'forced_editable_map' => $showPauseTrainingFields ? array_fill_keys($pauseTrainingFields, true) : [],
-                'excluded_variables' => $showPauseTrainingFields ? [] : $pauseTrainingFields,
+                'excluded_variables' => array_merge(
+                    ProfileNotificationPreferences::VARIABLES,
+                    $showPauseTrainingFields ? [] : $pauseTrainingFields,
+                ),
                 'item' => $builder->getData(),
             ]);
         }

@@ -50,6 +50,16 @@ if ($onlyOnePublication) {
     }
 }
 
+// Batch-enabled assignments use the modern upload form, not the deprecated simple-upload tab.
+$publication = \Chamilo\CoreBundle\Framework\Container::getStudentPublicationRepository()->find($work_id);
+if ('GET' === $_SERVER['REQUEST_METHOD'] && $publication?->getAssignment()?->getAllowMultipleFiles()) {
+    $submitUrl = getWorkSubmitUrl($publication, (int) $course_id, (int) $session_id, (int) $group_id);
+    if ($submitUrl) {
+        header('Location: '.$submitUrl);
+        exit;
+    }
+}
+
 $homework = get_work_assignment_by_id($workInfo['iid']);
 $validationStatus = getWorkDateValidationStatus($homework);
 
@@ -119,7 +129,7 @@ if ($form->validate()) {
 
 $url = api_get_path(WEB_AJAX_PATH).'work.ajax.php?'.api_get_cidreq().'&a=upload_file&id='.$work_id;
 
-$htmlHeadXtra[] = api_get_jquery_libraries_js(['jquery-ui', 'jquery-upload']);
+$htmlHeadXtra[] = api_get_jquery_libraries_js(['jquery-ui']);
 $htmlHeadXtra[] = to_javascript_work();
 Display::display_header(null);
 

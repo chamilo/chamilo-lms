@@ -3,6 +3,8 @@
 
 namespace Chamilo\PluginBundle\MigrationMoodle\Loader;
 
+use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
 
 /**
@@ -31,7 +33,7 @@ class QuizzesLoader implements LoaderInterface
         $exercise->updateRandomAnswers($incomingData['randomAnswers']);
         $exercise->updateResultsDisabled(0);
         $exercise->updateExpiredTime($incomingData['enabletimercontroltotalminutes']);
-        $exercise->updateTextWhenFinished('');
+        $exercise->setTextWhenFinished('');
         $exercise->updateDisplayCategoryName(1);
         $exercise->updatePassPercentage($incomingData['pass_percentage']);
         $exercise->setQuestionSelectionType(1);
@@ -42,8 +44,26 @@ class QuizzesLoader implements LoaderInterface
 
         $quizId = $exercise->save();
 
-        \Database::query("UPDATE c_quiz SET active = 0 WHERE iid = $quizId");
-        \Database::query("UPDATE c_lp_item SET path = '$quizId' WHERE iid = {$incomingData['item_id']}");
+        $quizRepository = Container::getQuizRepository();
+        $quiz = $quizRepository->find($quizId);
+        $course = api_get_course_entity((int) $incomingData['c_id']);
+        $session = api_get_session_entity();
+
+        if (null !== $quiz && null !== $course) {
+            $link = $quiz->getFirstResourceLinkFromCourseSession($course, $session);
+            if (null !== $link) {
+                $entityManager = \Database::getManager();
+                $link->setVisibility(ResourceLink::VISIBILITY_DRAFT);
+                $entityManager->persist($link);
+                $entityManager->flush();
+            }
+        }
+
+        \Database::getConnection()->update(
+            \Database::get_course_table(TABLE_LP_ITEM),
+            ['path' => (string) $quizId],
+            ['iid' => (int) $incomingData['item_id']]
+        );
 
         return $quizId;
     }

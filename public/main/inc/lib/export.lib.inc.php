@@ -4,6 +4,9 @@
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\XmlEscaper;
 use Sonata\Exporter\Handler;
 use Sonata\Exporter\Source\ArraySourceIterator;
 use Sonata\Exporter\Writer\CsvWriter;
@@ -57,7 +60,11 @@ class Export
         // we pass false for BOM, and $includeHeader for header toggle
         $writer = new CsvWriter($filePath, ',', $enclosure, $escapeChar, false, $includeHeader);
 
-        $source = new ArraySourceIterator($data);
+        $safeData = array_map(
+            static fn (array $row): array => CsvFormulaEscaper::escapeRow($row, $includeHeader),
+            $data
+        );
+        $source = new ArraySourceIterator($safeData);
         $handler = Handler::create($source, $writer);
         $handler->export();
 
@@ -87,11 +94,11 @@ class Export
         }
 
         if (!empty($header)) {
-            fputcsv($handle, $header, ',');
+            fputcsv($handle, CsvFormulaEscaper::escapeRow($header), ',');
         }
 
         foreach ($data as $row) {
-            fputcsv($handle, (array)$row, ',');
+            fputcsv($handle, CsvFormulaEscaper::escapeRow((array)$row), ',');
         }
 
         fclose($handle);
@@ -120,7 +127,7 @@ class Export
         foreach ($data as $row) {
             $colNumber = 'A';
             foreach ($row as $cell) {
-                $sheet->setCellValue($colNumber . $rowNumber, $cell);
+                $sheet->setCellValue($colNumber . $rowNumber, SpreadsheetFormulaEscaper::escapeCell($cell));
                 $colNumber++;
             }
             $rowNumber++;
@@ -200,7 +207,9 @@ class Export
         foreach ($data as $row) {
             fwrite($handle, '<'.$item_tagname.'>'."\n");
             foreach ($row as $key => $value) {
-                fwrite($handle, "\t\t".'<'.$key.'>'.$value.'</'.$key.'>'."\n");
+                // Stored values are raw: escape them, and keep a data-built name from breaking the markup.
+                $tag = XmlEscaper::tagName($key);
+                fwrite($handle, "\t\t".'<'.$tag.'>'.XmlEscaper::text($value).'</'.$tag.'>'."\n");
             }
             fwrite($handle, "\t".'</'.$item_tagname.'>'."\n");
         }
@@ -277,70 +286,5 @@ class Export
         }
 
         return $table->toHtml();
-    }
-
-    /**
-     * Export HTML content in a ODF document.
-     *
-     * @param string $html
-     * @param string $name
-     * @param string $format
-     *
-     * @return bool
-     */
-    public static function htmlToOdt($html, $name, $format = 'odt')
-    {
-        $unoconv = api_get_setting('platform.unoconv_binaries');
-
-        if (empty($unoconv)) {
-            return false;
-        }
-
-        if (!empty($html)) {
-            /*$fs = new Filesystem();
-            $paths = [
-                'root_sys' => api_get_path(SYS_PATH),
-                'path.temp' => api_get_path(SYS_ARCHIVE_PATH),
-            ];
-            $connector = new Connector();
-
-            $drivers = new DriversContainer();
-            $drivers['configuration'] = [
-                'unoconv.binaries' => $unoconv,
-                'unoconv.timeout' => 60,
-            ];
-
-            $tempFilesystem = TemporaryFilesystem::create();
-            $manager = new Manager($tempFilesystem, $fs);
-            $alchemyst = new Alchemyst($drivers, $manager);
-
-            $dataFileSystem = new Data($paths, $fs, $connector, $alchemyst);
-            $content = $dataFileSystem->convertRelativeToAbsoluteUrl($html);
-            $filePath = $dataFileSystem->putContentInTempFile(
-                $content,
-                api_replace_dangerous_char($name),
-                'html'
-            );
-
-            $try = true;
-
-            while ($try) {
-                try {
-                    $convertedFile = $dataFileSystem->transcode(
-                        $filePath,
-                        $format
-                    );
-
-                    $try = false;
-                    DocumentManager::file_send_for_download(
-                        $convertedFile,
-                        false,
-                        $name.'.'.$format
-                    );
-                } catch (Exception $e) {
-                    // error_log($e->getMessage());
-                }
-            }*/
-        }
     }
 }

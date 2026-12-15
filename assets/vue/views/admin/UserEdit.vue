@@ -4,6 +4,12 @@
       <SectionHeader :title="t('Edit user information')" />
       <div class="flex gap-1">
         <BaseButton
+          v-if="data.twoFactorResetUrl"
+          :label="t('Reset 2FA')"
+          :to-url="data.twoFactorResetUrl"
+          type="primary-text"
+        />
+        <BaseButton
           :label="t('Information')"
           icon="information"
           only-icon
@@ -58,7 +64,8 @@
               v-model="form.firstname"
               :label="t('First name')"
               name="firstname"
-              required
+              :required="data.firstnameRequired"
+              :show-required-marker="data.firstnameRequired"
             />
             <BaseInputText
               id="lastname"
@@ -66,6 +73,7 @@
               :label="t('Last name')"
               name="lastname"
               required
+              show-required-marker
             />
           </template>
           <template v-else>
@@ -75,13 +83,15 @@
               :label="t('Last name')"
               name="lastname"
               required
+              show-required-marker
             />
             <BaseInputText
               id="firstname"
               v-model="form.firstname"
               :label="t('First name')"
               name="firstname"
-              required
+              :required="data.firstnameRequired"
+              :show-required-marker="data.firstnameRequired"
             />
           </template>
 
@@ -95,7 +105,8 @@
             id="email"
             v-model="form.email"
             :label="t('E-mail')"
-            :required="data.emailRequired"
+            :required="data.emailRequired || data.loginIsEmail"
+            :show-required-marker="data.emailRequired || data.loginIsEmail"
             name="email"
           />
         </div>
@@ -117,6 +128,7 @@
             :label="t('Username')"
             name="username"
             required
+            show-required-marker
           />
 
           <p
@@ -133,6 +145,8 @@
             input-id="auth_source"
             option-label="label"
             option-value="value"
+            required
+            show-required-marker
           />
 
           <div
@@ -156,6 +170,8 @@
                   :label="t('Password')"
                   autocomplete="new-password"
                   name="password"
+                  required
+                  show-required-marker
                   :type="showPassword ? 'text' : 'password'"
                 />
                 <button
@@ -181,6 +197,8 @@
             input-id="roles"
             option-label="label"
             option-value="value"
+            required
+            show-required-marker
             :toggle-all-label="t('Select all')"
           />
 
@@ -415,9 +433,11 @@ const { uppyLocale } = useUppyLocale()
 const userId = Number(route.params.userId)
 
 const data = ref({
+  twoFactorResetUrl: null,
   westernNameOrder: true,
   loginIsEmail: false,
   emailRequired: false,
+  firstnameRequired: true,
   hideNeverExpireOption: false,
   adminsCanSetUsersPass: false,
   hideFields: false,

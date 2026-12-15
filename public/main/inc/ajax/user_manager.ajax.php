@@ -16,7 +16,7 @@ switch ($action) {
     case 'get_user_like':
         api_block_anonymous_users(false);
 
-        if (api_is_platform_admin() || api_is_drh()) {
+        if (api_is_platform_admin() || api_is_hrm()) {
             // Close the session as we don't need it any further
             session_write_close();
             $query = $_REQUEST['q'];
@@ -40,13 +40,39 @@ switch ($action) {
         $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
-        $user_info = api_get_user_info($_REQUEST['user_id']);
+        $userId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
+        $user_info = api_get_user_info($userId);
         $isAnonymous = api_is_anonymous();
+        $currentUserId = api_get_user_id();
         // Close the session as we don't need it any further
         session_write_close();
 
-        if ($isAnonymous && $courseId) {
-            if ('false' === api_get_setting('catalog.course_catalog_published')) {
+        if (empty($user_info)) {
+            break;
+        }
+
+        // Unprivileged users may only see the users related to them, as in GET /api/users
+        if (!$isAnonymous) {
+            $authorizationChecker = Container::getAuthorizationChecker();
+            $isPrivileged = $authorizationChecker->isGranted('ROLE_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_SUPER_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_GLOBAL_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_TEACHER')
+                || $authorizationChecker->isGranted('ROLE_SESSION_MANAGER');
+            $allowSendToAll = 'true' === api_get_setting('message.allow_send_message_to_all_platform_users')
+                && 1 === (int) $user_info['active'];
+
+            if (!$isPrivileged
+                && !$allowSendToAll
+                && !Container::getUserRepository()->isRelatedUser($currentUserId, $userId)
+            ) {
+                break;
+            }
+        }
+
+        // Anonymous visitors may only see the teachers (or session coaches) of a course published in the catalog
+        if ($isAnonymous) {
+            if (empty($courseId) || 'false' === api_get_setting('catalog.course_catalog_published')) {
                 break;
             }
 
@@ -55,11 +81,24 @@ switch ($action) {
             if (in_array($courseId, $coursesNotInCatalog)) {
                 break;
             }
+
+            $isCourseTeacher = CourseManager::isCourseTeacher($userId, $courseId);
+
+            if (!$isCourseTeacher && $sessionId) {
+                $coachIds = array_column(CourseManager::get_coachs_from_course($sessionId, $courseId), 'user_id');
+                $isCourseTeacher = in_array($userId, array_map('intval', $coachIds), true);
+            }
+
+            if (!$isCourseTeacher) {
+                break;
+            }
         }
+        $completeName = api_htmlentities((string) $user_info['complete_name'], ENT_QUOTES);
+
         echo '<div class="row">';
         echo '<div class="col-sm-5">';
         echo '<div class="thumbnail">';
-        echo Display::img($user_info['avatar'], $user_info['complete_name']);
+        echo Display::img($user_info['avatar'], $completeName);
         echo '</div>';
         echo '</div>';
 
@@ -69,11 +108,11 @@ switch ($action) {
             $user_info['mail'] = ' ';
         }
 
-        $userData = '<h3>'.$user_info['complete_name'].'</h3>'
+        $userData = '<h3>'.$completeName.'</h3>'
             .PHP_EOL
-            .$user_info['mail']
+            .api_htmlentities((string) $user_info['mail'], ENT_QUOTES)
             .PHP_EOL
-            .$user_info['official_code'];
+            .api_htmlentities((string) $user_info['official_code'], ENT_QUOTES);
 
         if ($isAnonymous) {
             if (COURSEMANAGER === (int) $user_info['status']) {
@@ -186,6 +225,11 @@ switch ($action) {
         }
         break;
     case 'active_user':
+        // State-changing GET request (no page in the code base calls it any more): it needs the session token.
+        if (!Security::check_token('get')) {
+            echo '-1';
+            break;
+        }
         $allow = ('true' === api_get_setting('session.allow_disable_user_for_session_admin'));
         if ((api_is_platform_admin() && api_global_admin_can_edit_admin($_GET['user_id'])) ||
             (
@@ -198,15 +242,21 @@ switch ($action) {
             $status = intval($_GET['status']);
 
             if (!empty($user_id)) {
-                $user_table = Database::get_main_table(TABLE_MAIN_USER);
-                $sql = "UPDATE $user_table
-                        SET active = '".$status."'
-                        WHERE id = '".$user_id."'";
-                $result = Database::query($sql);
+                UserManager::setActiveColumn($user_id, $status);
+
+                // The permission check above already loaded this user into Doctrine with the
+                // previous status. Reload it, or the message below sees an inactive recipient
+                // and is silently dropped.
+                $userEntity = api_get_user_entity($user_id);
+                if (null !== $userEntity) {
+                    Database::getManager()->refresh($userEntity);
+                }
 
                 // Send and email if account is active
                 if (1 == $status) {
                     $user_info = api_get_user_info($user_id);
+                    // Written in the language of the user being activated, not the acting administrator's.
+                    $recipientLanguage = !empty($user_info['locale']) ? $user_info['locale'] : null;
                     $recipientName = api_get_person_name(
                         $user_info['firstname'],
                         $user_info['lastname'],
@@ -214,7 +264,7 @@ switch ($action) {
                         PERSON_NAME_EMAIL_ADDRESS
                     );
 
-                    $subject = '['.api_get_setting('siteName').'] '.sprintf(get_lang('Your registration on %s'), api_get_setting('site_name'));
+                    $subject = '['.api_get_setting('siteName').'] '.sprintf(get_lang('Your registration on %s', $recipientLanguage), api_get_setting('site_name'));
                     $emailAdmin = api_get_setting('emailAdministrator');
                     $sender_name = api_get_person_name(
                         api_get_setting('administratorName'),
@@ -222,23 +272,23 @@ switch ($action) {
                         null,
                         PERSON_NAME_EMAIL_ADDRESS
                     );
-                    $body = get_lang('Dear')." ".stripslashes($recipientName).",\n\n";
+                    $body = get_lang('Dear', $recipientLanguage)." ".stripslashes($recipientName).",\n\n";
                     $body .= sprintf(
-                            get_lang('Your account on %s has just been approved by one of our administrators.'),
+                            get_lang('Your account on %s has just been approved by one of our administrators.', $recipientLanguage),
                             api_get_setting('siteName')
                         )."\n";
                     $body .= sprintf(
-                            get_lang('You can now login at %s using the login and the password you have provided.'),
+                            get_lang('You can now login at %s using the login and the password you have provided.', $recipientLanguage),
                             api_get_path(WEB_PATH)
-                        ).",\n\n";
-                    $body .= get_lang('Have fun,')."\n\n";
+                        )."\n\n";
+                    $body .= get_lang('Have fun,', $recipientLanguage)."\n\n";
                     $body .= api_get_person_name(
                             api_get_setting('administratorName'),
                             api_get_setting('administratorSurname')
                         )."\n".
-                        get_lang('Administrator')." ".
+                        get_lang('Administrator', $recipientLanguage)." ".
                         api_get_setting('siteName')."\nT. ".api_get_setting('administratorTelephone')."\n".
-                        get_lang('E-mail')." : ".api_get_setting('emailAdministrator');
+                        get_lang('E-mail', $recipientLanguage)." : ".api_get_setting('emailAdministrator');
 
                     MessageManager::send_message_simple(
                         $user_id,
@@ -296,7 +346,9 @@ switch ($action) {
         $users = Container::getUserRepository()->findByRoleList(
             $roleList,
             $_REQUEST['q'],
-            $urlId
+            $urlId,
+            false,
+            100
         );
 
         if (!$users) {
@@ -332,7 +384,9 @@ switch ($action) {
         $users = Container::getUserRepository()->findByRoleList(
             $roleList,
             $_REQUEST['q'],
-            $urlId
+            $urlId,
+            false,
+            100
         );
 
         if (!$users) {

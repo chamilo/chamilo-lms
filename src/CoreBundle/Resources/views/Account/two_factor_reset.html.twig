@@ -1,0 +1,17 @@
+{% extends '@ChamiloCore/Layout/layout_one_col.html.twig' %}
+{% block content %}
+    <section class="mx-auto max-w-xl py-8">
+        <h1 class="text-2xl font-semibold mb-4">{{ 'Reset 2FA'|trans }}</h1>
+        {% for message in app.flashes('success') %}<p class="alert alert-success">{{ message }}</p>{% endfor %}
+        <p class="mb-4">{{ target.username }}</p>
+        <p class="mb-4">{{ 'Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens.'|trans }}</p>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('admin_two_factor_' ~ target.id) }}">
+            {% if can_force %}
+                <label class="block mb-4"><input name="force" type="checkbox" value="1"> {{ 'Require re-enrolment'|trans }}</label>
+            {% endif %}
+            <button type="submit" class="btn btn--primary">{{ 'Reset 2FA'|trans }}</button>
+            <a class="btn" href="{{ app.request.baseUrl }}/admin/user-edit/{{ target.id }}">{{ 'Cancel'|trans }}</a>
+        </form>
+    </section>
+{% endblock %}

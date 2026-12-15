@@ -8,6 +8,7 @@ use Category;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
@@ -1083,57 +1084,6 @@ final class CourseStudentInfoHelper
     }
 
     /**
-     * Checks if there exists any resource_link entry newer than $since.
-     */
-    private function existsNewResourceLinkSince(int $courseId, int $userId, int $sessionId, DateTimeImmutable $since): bool
-    {
-        $sinceStr = $since->format('Y-m-d H:i:s');
-        $nowSql = 'NOW()';
-
-        $sessionSql = ($sessionId > 0)
-            ? ' AND (rl.session_id IS NULL OR rl.session_id = 0 OR rl.session_id = :sid)'
-            : ' AND (rl.session_id IS NULL OR rl.session_id = 0)';
-
-        $sql = 'SELECT 1
-        FROM '.self::RESOURCE_LINK_TABLE.' rl
-        INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
-        WHERE rl.c_id = :cid
-          AND rl.deleted_at IS NULL
-          AND rl.visibility = 2
-          AND (rl.start_visibility_at IS NULL OR rl.start_visibility_at <= '.$nowSql.')
-          AND (rl.end_visibility_at IS NULL OR rl.end_visibility_at > '.$nowSql.')
-          AND (
-                COALESCE(rl.updated_at, rl.created_at) > :since
-             OR COALESCE(rn.updated_at, rn.created_at) > :since
-          )
-          AND (rl.user_id IS NULL OR rl.user_id = 0 OR rl.user_id = :uid)
-          AND (rl.group_id IS NULL OR rl.group_id = 0)
-          AND (rl.usergroup_id IS NULL OR rl.usergroup_id = 0)
-          '.$sessionSql.'
-        LIMIT 1';
-
-        try {
-            $row = $this->connection->fetchOne($sql, [
-                'cid' => $courseId,
-                'uid' => $userId,
-                'sid' => $sessionId,
-                'since' => $sinceStr,
-            ]);
-
-            return false !== $row && null !== $row;
-        } catch (Throwable $e) {
-            $this->log('existsNewResourceLinkSince: query failed (returning false)', [
-                'course_id' => $courseId,
-                'session_id' => $sessionId,
-                'since' => $sinceStr,
-                'exception' => $e->getMessage(),
-            ]);
-
-            return false;
-        }
-    }
-
-    /**
      * Reads the last course access date for a user.
      *
      * Strategy:
@@ -1450,7 +1400,6 @@ final class CourseStudentInfoHelper
     {
         $needles = [
             'computeHasNewContent',
-            'existsNewResourceLinkSince',
             'getLastCourseAccessDateTime',
             'track_e_lastaccess',
             'track_e_course_access',
@@ -1620,7 +1569,7 @@ final class CourseStudentInfoHelper
      */
     private function fetchLastChangeByTypeForCourse(int $userId, int $courseId, int $sessionId): array
     {
-        $nowSql = 'NOW()';
+        $now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
 
         $sessionSql = ($sessionId > 0)
             ? ' AND (rl.session_id IS NULL OR rl.session_id = 0 OR rl.session_id = :sid)'
@@ -1630,10 +1579,7 @@ final class CourseStudentInfoHelper
             COALESCE(rt.tool_id, -1) AS tool_id,
             COALESCE(t.title, \'\') AS tool_title,
             COALESCE(rt.title, \'\') AS type_title,
-            MAX(GREATEST(
-                COALESCE(rl.updated_at, rl.created_at),
-                COALESCE(rn.updated_at, rn.created_at)
-            )) AS last_change
+            '.$this->lastChangeSql().' AS last_change
         FROM '.self::RESOURCE_LINK_TABLE.' rl
         INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
         LEFT JOIN resource_type rt ON rt.id = rn.resource_type_id
@@ -1641,8 +1587,8 @@ final class CourseStudentInfoHelper
         WHERE rl.c_id = :cid
           AND rl.deleted_at IS NULL
           AND rl.visibility = 2
-          AND (rl.start_visibility_at IS NULL OR rl.start_visibility_at <= '.$nowSql.')
-          AND (rl.end_visibility_at IS NULL OR rl.end_visibility_at > '.$nowSql.')
+          AND (rl.start_visibility_at IS NULL OR rl.start_visibility_at <= :now)
+          AND (rl.end_visibility_at IS NULL OR rl.end_visibility_at > :now)
           AND (rl.user_id IS NULL OR rl.user_id = 0 OR rl.user_id = :uid)
           AND (rl.group_id IS NULL OR rl.group_id = 0)
           AND (rl.usergroup_id IS NULL OR rl.usergroup_id = 0)
@@ -1657,6 +1603,7 @@ final class CourseStudentInfoHelper
                 'cid' => $courseId,
                 'uid' => $userId,
                 'sid' => $sessionId,
+                'now' => $now,
             ]);
         } catch (Throwable $e) {
             $this->log('fetchLastChangeByTypeForCourse: query failed', [
@@ -1682,7 +1629,7 @@ final class CourseStudentInfoHelper
         string $typeTitle
     ): array {
         $sinceStr = $since->format('Y-m-d H:i:s');
-        $nowSql = 'NOW()';
+        $now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
 
         $sessionSql = ($sessionId > 0)
             ? ' AND (rl.session_id IS NULL OR rl.session_id = 0 OR rl.session_id = :sid)'
@@ -1690,18 +1637,15 @@ final class CourseStudentInfoHelper
 
         $sql = 'SELECT
             COUNT(DISTINCT rn.id) AS cnt,
-            MAX(GREATEST(
-                COALESCE(rl.updated_at, rl.created_at),
-                COALESCE(rn.updated_at, rn.created_at)
-            )) AS last_change
+            '.$this->lastChangeSql().' AS last_change
         FROM '.self::RESOURCE_LINK_TABLE.' rl
         INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
         LEFT JOIN resource_type rt ON rt.id = rn.resource_type_id
         WHERE rl.c_id = :cid
           AND rl.deleted_at IS NULL
           AND rl.visibility = 2
-          AND (rl.start_visibility_at IS NULL OR rl.start_visibility_at <= '.$nowSql.')
-          AND (rl.end_visibility_at IS NULL OR rl.end_visibility_at > '.$nowSql.')
+          AND (rl.start_visibility_at IS NULL OR rl.start_visibility_at <= :now)
+          AND (rl.end_visibility_at IS NULL OR rl.end_visibility_at > :now)
           AND (
                 COALESCE(rl.updated_at, rl.created_at) > :since
              OR COALESCE(rn.updated_at, rn.created_at) > :since
@@ -1719,6 +1663,7 @@ final class CourseStudentInfoHelper
                 'uid' => $userId,
                 'sid' => $sessionId,
                 'since' => $sinceStr,
+                'now' => $now,
                 'tool_id' => $toolId,
                 'type_title' => $typeTitle,
             ]);
@@ -1729,6 +1674,7 @@ final class CourseStudentInfoHelper
                 'course_id' => $courseId,
                 'session_id' => $sessionId,
                 'since' => $sinceStr,
+                'now' => $now,
                 'tool_id' => $toolId,
                 'type_title' => $typeTitle,
                 'exception' => $e->getMessage(),
@@ -1827,7 +1773,7 @@ final class CourseStudentInfoHelper
      */
     private function fetchLastChangeByTypeForCourses(int $userId, array $courseIds, int $sessionId): array
     {
-        $nowSql = 'NOW()';
+        $now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
 
         $sessionSql = ($sessionId > 0)
             ? ' AND (rl.session_id IS NULL OR rl.session_id = 0 OR rl.session_id = :sid)'
@@ -1838,10 +1784,7 @@ final class CourseStudentInfoHelper
             COALESCE(rt.tool_id, -1) AS tool_id,
             COALESCE(t.title, \'\') AS tool_title,
             COALESCE(rt.title, \'\') AS type_title,
-            MAX(GREATEST(
-                COALESCE(rl.updated_at, rl.created_at),
-                COALESCE(rn.updated_at, rn.created_at)
-            )) AS last_change
+            '.$this->lastChangeSql().' AS last_change
         FROM '.self::RESOURCE_LINK_TABLE.' rl
         INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
         LEFT JOIN resource_type rt ON rt.id = rn.resource_type_id
@@ -1849,8 +1792,8 @@ final class CourseStudentInfoHelper
         WHERE rl.c_id IN (:cids)
           AND rl.deleted_at IS NULL
           AND rl.visibility = 2
-          AND (rl.start_visibility_at IS NULL OR rl.start_visibility_at <= '.$nowSql.')
-          AND (rl.end_visibility_at IS NULL OR rl.end_visibility_at > '.$nowSql.')
+          AND (rl.start_visibility_at IS NULL OR rl.start_visibility_at <= :now)
+          AND (rl.end_visibility_at IS NULL OR rl.end_visibility_at > :now)
           AND (rl.user_id IS NULL OR rl.user_id = 0 OR rl.user_id = :uid)
           AND (rl.group_id IS NULL OR rl.group_id = 0)
           AND (rl.usergroup_id IS NULL OR rl.usergroup_id = 0)
@@ -1866,6 +1809,7 @@ final class CourseStudentInfoHelper
                 'cids' => $courseIds,
                 'uid' => $userId,
                 'sid' => $sessionId,
+                'now' => $now,
             ], [
                 'cids' => ArrayParameterType::INTEGER,
             ]);
@@ -2289,5 +2233,16 @@ final class CourseStudentInfoHelper
 
             return [];
         }
+    }
+
+    /**
+     * The date of the last change of a visible resource link or of its node, aggregated per group.
+     */
+    private function lastChangeSql(): string
+    {
+        return 'MAX('.ReportSqlDialect::fromConnection($this->connection)->greatest(
+            'COALESCE(rl.updated_at, rl.created_at)',
+            'COALESCE(rn.updated_at, rn.created_at)',
+        ).')';
     }
 }

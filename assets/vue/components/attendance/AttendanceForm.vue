@@ -5,8 +5,10 @@
   >
     <!-- Title -->
     <BaseInputTextWithVuelidate
+      id="attendance_title"
       v-model="formData.title"
       :label="t('Title')"
+      name="title"
       :vuelidate-property="v$.title"
       required
     />
@@ -24,6 +26,7 @@
       :label="t('Default room')"
       :options="roomOptions"
     />
+    <RoomFloorPlanPicker v-model="formData.room" :rooms="floorPlanRooms" />
 
     <!-- Advanced Settings (create + edit) -->
     <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
@@ -39,7 +42,7 @@
           :label="t('Require unique presence')"
           name="attendance_require_unique"
         />
-        <p class="text-xs text-gray-500">
+        <p class="text-caption text-gray-50">
           {{ t("If enabled, the gradebook will give a learner 100% when present at least once.") }}
         </p>
       </div>
@@ -90,7 +93,7 @@
       <BaseButton
         :label="t('Back')"
         icon="back"
-        type="black"
+        type="tertiary-alternative"
         @click="emit('backPressed', route.query)"
       />
       <BaseButton
@@ -123,6 +126,7 @@ import { RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import { getCourseContext } from "../../utils/courseContext"
 import gradebookService from "../../services/gradebookService"
 import roomService from "../../services/roomService"
+import RoomFloorPlanPicker from "../room/RoomFloorPlanPicker.vue"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -155,6 +159,12 @@ const formData = reactive({
 
 const gradebookOptions = ref([])
 const roomOptions = ref([])
+const floorPlanRooms = computed(() => roomOptions.value.filter((option) => option.room).map((option) => ({
+  id: option.value,
+  name: option.label,
+  branch: option.room.branch,
+  roomMap: option.room.roomMap,
+})))
 
 const rules = {
   title: { required },

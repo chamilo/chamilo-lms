@@ -2,6 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 /**
  * Dictionary plugin.
  */
@@ -56,7 +60,10 @@ class DictionaryPlugin extends Plugin
 
     public function uninstall(): void
     {
-        Database::query('DROP TABLE IF EXISTS '.self::TABLE_DICTIONARY);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([self::TABLE_DICTIONARY])) {
+            $schemaManager->dropTable(self::TABLE_DICTIONARY);
+        }
     }
 
     public function renderRegion($region): string
@@ -203,27 +210,25 @@ class DictionaryPlugin extends Plugin
     {
         $this->ensureTableExists();
 
-        $conditions = [];
+        $qb = Database::getManager()->getConnection()->createQueryBuilder();
+        $qb
+            ->select('id', 'term', 'definition')
+            ->from(self::TABLE_DICTIONARY)
+            ->orderBy('term', 'ASC')
+        ;
 
         if ('' !== trim($keyword)) {
-            $keyword = Database::escape_string(trim($keyword));
-            $conditions[] = "(term LIKE '%$keyword%' OR definition LIKE '%$keyword%')";
+            $qb
+                ->where('term LIKE :keyword OR definition LIKE :keyword')
+                ->setParameter('keyword', '%'.trim($keyword).'%')
+            ;
         }
-
-        $where = [] === $conditions ? '' : ' WHERE '.implode(' AND ', $conditions);
-        $sql = 'SELECT id, term, definition FROM '.self::TABLE_DICTIONARY.$where.' ORDER BY term';
 
         if ($limit > 0) {
-            $sql .= ' LIMIT '.(int) $limit;
+            $qb->setMaxResults($limit);
         }
 
-        $result = Database::query($sql);
-
-        if (!$result) {
-            return [];
-        }
-
-        return Database::store_result($result, 'ASSOC');
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     public function getTermById(int $id): ?array
@@ -234,9 +239,15 @@ class DictionaryPlugin extends Plugin
 
         $this->ensureTableExists();
 
-        $sql = 'SELECT id, term, definition FROM '.self::TABLE_DICTIONARY.' WHERE id = '.(int) $id.' LIMIT 1';
-        $result = Database::query($sql);
-        $term = Database::fetch_assoc($result);
+        $term = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('id', 'term', 'definition')
+            ->from(self::TABLE_DICTIONARY)
+            ->where('id = :id')
+            ->setParameter('id', $id)
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchAssociative()
+        ;
 
         return empty($term) ? null : $term;
     }
@@ -299,15 +310,21 @@ class DictionaryPlugin extends Plugin
 
     public function ensureTableExists(): void
     {
-        $sql = 'CREATE TABLE IF NOT EXISTS '.self::TABLE_DICTIONARY.' (
-            id INT NOT NULL AUTO_INCREMENT,
-            term VARCHAR(255) NOT NULL,
-            definition LONGTEXT NOT NULL,
-            PRIMARY KEY (id),
-            INDEX idx_plugin_dictionary_term (term)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci';
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([self::TABLE_DICTIONARY])) {
+            return;
+        }
 
-        Database::query($sql);
+        $table = new Table(self::TABLE_DICTIONARY);
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('term', Types::STRING, ['length' => 255]);
+        $table->addColumn('definition', Types::TEXT, ['length' => 4294967295]);
+        $table->setPrimaryKey(['id']);
+        $table->addIndex(['term'], 'idx_plugin_dictionary_term');
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     public function isCurrentDictionaryPage(): bool

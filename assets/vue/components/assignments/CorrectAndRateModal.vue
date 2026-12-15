@@ -21,7 +21,7 @@
 
       <!-- Student submission (text) -->
       <div
-        v-if="flags.allowText && props.item.description"
+        v-if="(flags.allowText || isHtmlSubmissionFile) && submissionRaw"
         class="rounded-lg border bg-white p-4"
       >
         <div class="flex items-center justify-between gap-2 mb-2">
@@ -313,7 +313,10 @@
       </div>
 
       <!-- Attach correction file -->
-      <div class="flex flex-col gap-2">
+      <div
+        v-if="!forceStudentView"
+        class="flex flex-col gap-2"
+      >
         <label class="text-sm font-medium text-gray-900">
           {{ t("Attach file (optional)") }}
         </label>
@@ -332,12 +335,32 @@
       <!-- Send mail -->
       <div class="flex items-center gap-2">
         <BaseCheckbox
-          v-if="props.flags.allowText"
+          v-if="!forceStudentView && props.flags.allowText"
           id="sendmail"
           v-model="sendMail"
+          :disabled="teacherOnly"
           :label="t('Send mail to student')"
           name=""
         />
+      </div>
+
+      <!-- Teacher-only (private) comment -->
+      <div
+        v-if="!forceStudentView"
+        class="flex flex-col gap-1"
+      >
+        <BaseCheckbox
+          id="assignment-teacher-only"
+          v-model="teacherOnly"
+          :label="t('Private (teachers only)')"
+          name="teacherOnly"
+        />
+        <small
+          v-if="teacherOnly"
+          class="text-xs text-gray-600"
+        >
+          {{ t("The learner will not see this comment and will not be notified.") }}
+        </small>
       </div>
 
       <!-- Actions -->
@@ -371,6 +394,18 @@
           <div class="flex items-center gap-2">
             <span class="font-semibold text-sm">
               {{ commentItem.user?.fullName || commentItem.user?.fullname || "Unknown User" }}
+            </span>
+
+            <span
+              v-if="commentItem.teacherOnly"
+              class="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/15 px-2 py-0.5 text-xs font-semibold text-gray-90"
+              :title="t('Only the teachers of this course can see this comment')"
+            >
+              <i
+                class="mdi mdi-lock-outline"
+                aria-hidden="true"
+              />
+              <span>{{ t("Private (teachers only)") }}</span>
             </span>
 
             <span
@@ -437,8 +472,6 @@ import DOMPurify from "dompurify"
 // Settings gating
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useCourseSettings } from "../../store/courseSettingStore"
-import { useCidReqStore } from "../../store/cidReq"
-import { storeToRefs } from "pinia"
 
 const props = defineProps({
   modelValue: Boolean,
@@ -446,6 +479,11 @@ const props = defineProps({
   flags: {
     type: Object,
     default: () => ({ allowText: true }),
+  },
+  // Outside the assignment pages (e.g. the pending assignments list) the route has no :node.
+  parentNodeId: {
+    type: Number,
+    default: null,
   },
 })
 
@@ -456,11 +494,13 @@ const notification = useNotification()
 const visible = ref(false)
 const comment = ref("")
 const sendMail = ref(false)
+const teacherOnly = ref(false)
 const selectedFile = ref(null)
 const qualification = ref(null)
 const submitting = ref(false)
 const route = useRoute()
-const parentResourceNodeId = parseInt(route.params.node ?? "0", 10)
+const routeParentNodeId = parseInt(route.params.node ?? "0", 10)
+const parentResourceNodeId = computed(() => props.parentNodeId ?? routeParentNodeId)
 const securityStore = useSecurityStore()
 const platform = usePlatformConfig()
 const isEditor = securityStore.isCourseAdmin || securityStore.isTeacher
@@ -522,7 +562,8 @@ const safeParentDescription = computed(() => {
 // ----------------------------
 // Submission rendering helpers
 // ----------------------------
-const submissionRaw = computed(() => String(props.item?.description || ""))
+const htmlFilePreview = ref("")
+const submissionRaw = computed(() => htmlFilePreview.value || String(props.item?.description || ""))
 
 const isFullHtmlDocument = computed(() => {
   const s = submissionRaw.value.trim().toLowerCase()
@@ -569,6 +610,7 @@ const submissionExt = computed(() => {
 })
 
 const submissionHasFile = computed(() => submissionFilename.value.length > 0 && submissionExt.value.length > 0)
+const isHtmlSubmissionFile = computed(() => ["html", "htm"].includes(submissionExt.value))
 
 const submissionHasText = computed(() => {
   const txt = submissionRaw.value
@@ -611,8 +653,6 @@ const maxHelpText = computed(() => {
 // AI Task Grader state
 // ----------------------------
 const courseSettingsStore = useCourseSettings()
-const cidReqStore = useCidReqStore()
-const { course, session } = storeToRefs(cidReqStore)
 
 const providers = ref([])
 const aiProvider = ref("") // provider key
@@ -702,7 +742,6 @@ const aiCanGenerate = computed(() => {
   if (aiBlockingReason.value) return false
   return true
 })
-
 
 async function loadAiProviders() {
   try {
@@ -823,6 +862,29 @@ function clearAiFeedback() {
   aiLastError.value = ""
 }
 
+// The file is read through a teacher-authorized JSON endpoint; never render
+// a student's raw HTML file from the course origin in an unsandboxed frame.
+let htmlPreviewRequest = 0
+watch(
+  () => [props.modelValue, props.item?.iid],
+  async ([isOpen, id]) => {
+    const requestId = ++htmlPreviewRequest
+    htmlFilePreview.value = ""
+    if (!isOpen || !id || !isHtmlSubmissionFile.value) return
+
+    try {
+      const preview = await cStudentPublicationService.getSubmissionHtmlPreview(id)
+      if (requestId === htmlPreviewRequest && props.modelValue && props.item?.iid === id) {
+        htmlFilePreview.value = String(preview?.html || "")
+      }
+    } catch (error) {
+      if (requestId === htmlPreviewRequest) {
+        notification.showErrorNotification(error)
+      }
+    }
+  },
+)
+
 // ----------------------------
 // Modal lifecycle
 // ----------------------------
@@ -834,6 +896,7 @@ watch(
 
     comment.value = ""
     sendMail.value = false
+    teacherOnly.value = false
     selectedFile.value = null
 
     // Reset AI-related state each time the modal opens.
@@ -861,7 +924,6 @@ watch(
   },
 )
 
-
 function onHide() {
   emit("update:modelValue", false)
 }
@@ -880,7 +942,7 @@ async function submit() {
 
   const trimmed = comment.value.trim()
   const hasComment = trimmed.length > 0
-  const hasFile = !!selectedFile.value
+  const hasFile = !forceStudentView.value && !!selectedFile.value
 
   const currentQ =
     qualification.value === null || qualification.value === undefined || qualification.value === ""
@@ -892,7 +954,7 @@ async function submit() {
       ? null
       : Number(props.item.qualification)
 
-  const hasQualificationChange = currentQ !== originalQ
+  const hasQualificationChange = !forceStudentView.value && currentQ !== originalQ
 
   if (!hasComment && !hasFile && !hasQualificationChange) {
     notification.showErrorNotification(t("Please add a comment, a grade or a file"))
@@ -907,7 +969,7 @@ async function submit() {
       formData.append("qualification", currentQ === null ? "" : String(currentQ))
       formData.append("ai_assisted_raw", aiAssistedRaw.value ? "1" : "0")
 
-      await cStudentPublicationService.uploadComment(props.item.iid, parentResourceNodeId, formData, false)
+      await cStudentPublicationService.uploadComment(props.item.iid, parentResourceNodeId.value, formData, false)
 
       notification.showSuccessNotification(t("Score updated successfully"))
       emit("commentSent")
@@ -924,9 +986,11 @@ async function submit() {
   try {
     const formData = new FormData()
     formData.append("submissionId", props.item.iid)
-    formData.append("qualification", currentQ === null ? "" : String(currentQ))
+    if (!forceStudentView.value) {
+      formData.append("qualification", currentQ === null ? "" : String(currentQ))
+    }
 
-    if (selectedFile.value) {
+    if (hasFile) {
       formData.append("uploadFile", selectedFile.value)
     }
 
@@ -936,11 +1000,23 @@ async function submit() {
 
     formData.append("ai_assisted_raw", aiAssistedRaw.value ? "1" : "0")
 
-    await cStudentPublicationService.uploadComment(props.item.iid, parentResourceNodeId, formData, sendMail.value)
+    // A private comment is never mailed: the server ignores sendMail for it as well.
+    const isTeacherOnly = !forceStudentView.value && teacherOnly.value
+    if (isTeacherOnly) {
+      formData.append("teacherOnly", "1")
+    }
+
+    await cStudentPublicationService.uploadComment(
+      props.item.iid,
+      parentResourceNodeId.value,
+      formData,
+      sendMail.value && !isTeacherOnly,
+    )
 
     notification.showSuccessNotification(t("Comment added successfully"))
     comments.value = await cStudentPublicationService.loadComments(props.item.iid)
     comment.value = ""
+    teacherOnly.value = false
     selectedFile.value = null
     emit("commentSent")
     close()

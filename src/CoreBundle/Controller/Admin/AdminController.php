@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 use Chamilo\CoreBundle\Component\Composer\ScriptHandler;
 use Chamilo\CoreBundle\Controller\BaseController;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -78,7 +79,8 @@ class AdminController extends BaseController
         Request $request,
         ResourceFileRepository $resourceFileRepository,
         CourseRepository $courseRepository,
-        TicketMessageAttachmentRepository $ticketMessageAttachmentRepository
+        TicketMessageAttachmentRepository $ticketMessageAttachmentRepository,
+        EntityManagerInterface $em
     ): Response {
         $page = $request->query->getInt('page', 1);
         $search = $request->query->get('search', '');
@@ -93,13 +95,42 @@ class AdminController extends BaseController
         $orphanFlags = [];
         $linksCount = [];
         $coursesByFile = [];
+        $locationsByFile = [];
         $resourceNodeIds = [];
+        $resourceNodes = [];
 
         /** @var ResourceFile $file */
         foreach ($files as $file) {
-            $resourceNodeId = $file->getResourceNode()?->getId();
-            if (null !== $resourceNodeId) {
-                $resourceNodeIds[] = $resourceNodeId;
+            $node = $file->getResourceNode();
+            $nodeId = $node?->getId();
+            if (null !== $node && null !== $nodeId) {
+                $resourceNodeIds[] = $nodeId;
+                $resourceNodes[$nodeId] = $node;
+            }
+        }
+
+        // A link to a course/user is not necessarily a Documents/My files entry.
+        // Resolve actual resource entities in two batches, never guess from the node path.
+        $documentNodes = [];
+        $personalFileNodes = [];
+        $personalFileOwners = [];
+        if ($resourceNodes) {
+            $documentRepo = Container::getDocumentRepository();
+            foreach ($documentRepo->findBy(['resourceNode' => array_values($resourceNodes)]) as $document) {
+                $nodeId = $document->getResourceNode()?->getId();
+                if (null !== $nodeId) {
+                    $documentNodes[$nodeId] = true;
+                }
+            }
+            $personalFiles = $em->getRepository(PersonalFile::class)->findBy([
+                'resourceNode' => array_values($resourceNodes),
+            ]);
+            foreach ($personalFiles as $personalFile) {
+                $nodeId = $personalFile->getResourceNode()?->getId();
+                if (null !== $nodeId) {
+                    $personalFileNodes[$nodeId] = true;
+                    $personalFileOwners[$nodeId] = $personalFile->getCreator();
+                }
             }
         }
 
@@ -112,6 +143,7 @@ class AdminController extends BaseController
             $resourceNode = $file->getResourceNode();
             $count = 0;
             $coursesForThisFile = [];
+            $locationsForThisFile = [];
 
             if ($resourceNode) {
                 $resourceNodeId = $resourceNode->getId();
@@ -131,24 +163,100 @@ class AdminController extends BaseController
                     $count = $links->count();
 
                     foreach ($links as $link) {
-                        $course = $link->getCourse();
-                        if (!$course) {
+                        if (null !== $link->getDeletedAt()) {
                             continue;
                         }
 
-                        $courseId = $course->getId();
+                        $course = $link->getCourse();
+                        if ($course) {
+                            $courseId = $course->getId();
+                            $courseResourceNode = $course->getResourceNode();
+                            $courseResourceNodeId = $courseResourceNode?->getId();
 
-                        // Root resource node of the course (used to build Documents URL in the template JS)
-                        $courseResourceNode = $course->getResourceNode();
-                        $courseResourceNodeId = $courseResourceNode ? $courseResourceNode->getId() : null;
+                            // Keep the existing per-course tags and their root links.
+                            if (!isset($coursesForThisFile[$courseId])) {
+                                $coursesForThisFile[$courseId] = [
+                                    'id' => $courseId,
+                                    'code' => $course->getCode(),
+                                    'title' => $course->getTitle(),
+                                    'resourceNodeId' => $courseResourceNodeId,
+                                ];
+                            }
 
-                        // Avoid duplicates for the same course.
-                        if (!isset($coursesForThisFile[$courseId])) {
-                            $coursesForThisFile[$courseId] = [
-                                'id' => $courseId,
-                                'code' => $course->getCode(),
-                                'title' => $course->getTitle(),
-                                'resourceNodeId' => $courseResourceNodeId,
+                            if (!isset($documentNodes[$resourceNodeId])) {
+                                continue;
+                            }
+
+                            // A shared document can have a different folder in each course context.
+                            $location = $this->getFileLocationInContext($link, $courseResourceNode);
+                            $params = [
+                                'cid' => $courseId,
+                                'sid' => $link->getSession()?->getId() ?? 0,
+                                'gid' => $link->getGroup()?->getIid() ?? 0,
+                            ];
+                            $label = '['.$course->getCode().'] '.$course->getTitle();
+                            if ($params['sid']) {
+                                $label .= ' (session #'.$params['sid'].')';
+                            }
+                            if ($params['gid']) {
+                                $label .= ' (group #'.$params['gid'].')';
+                            }
+
+                            $browseNodeId = $location['folderNodeId'] ?? $courseResourceNodeId;
+                            $url = null;
+                            if (null !== $browseNodeId) {
+                                $url = $request->getBasePath().'/resources/document/'.$browseNodeId.'/?'.http_build_query($params);
+                            }
+                            $locationKey = $courseId.':'.$params['sid'].':'.$params['gid'].':'.$location['path'];
+                            $locationsForThisFile['course:'.$locationKey] = [
+                                'label' => $label,
+                                'path' => 'Documents / '.$location['path'],
+                                'url' => $url,
+                            ];
+
+                            continue;
+                        }
+
+                        // A personal folder belongs to its user, not the current admin.
+                        $owner = $link->getUser();
+                        if (
+                            !isset($personalFileNodes[$resourceNodeId])
+                            || null === $owner
+                            || null === $owner->getResourceNode()
+                        ) {
+                            continue;
+                        }
+
+                        $userRoot = $owner->getResourceNode();
+                        $location = $this->getFileLocationInContext($link, $userRoot);
+                        $locationsForThisFile['personal:'.$owner->getId().':'.$location['path']] = [
+                            'label' => 'Personal files ('.$owner->getUsername().')',
+                            'path' => 'My files / '.$location['path'],
+                            // The personal file UI always redirects to the signed-in user's root.
+                            'url' => null,
+                        ];
+                    }
+                }
+
+                // PersonalFile uploads may have no ResourceLink at all. Their
+                // ResourceNode is still rooted in the file owner's personal tree.
+                $owner = $personalFileOwners[$resourceNodeId] ?? null;
+                if (null !== $owner && null !== $owner->getResourceNode()) {
+                    $hasOwnerLocation = false;
+                    foreach ($locationsForThisFile as $locationKey => $unused) {
+                        if (str_starts_with($locationKey, 'personal:'.$owner->getId().':')) {
+                            $hasOwnerLocation = true;
+
+                            break;
+                        }
+                    }
+                    if (!$hasOwnerLocation) {
+                        $personalLocation = $this->getNodeLocationInContext($resourceNode, $owner->getResourceNode());
+                        if (null !== $personalLocation) {
+                            $locationsForThisFile['personal:'.$owner->getId().':'.$personalLocation] = [
+                                'label' => 'Personal files ('.$owner->getUsername().')',
+                                'path' => 'My files / '.$personalLocation,
+                                'url' => null,
                             ];
                         }
                     }
@@ -167,6 +275,7 @@ class AdminController extends BaseController
             $linksCount[$file->getId()] = $count;
             $orphanFlags[$file->getId()] = 0 === $count;
             $coursesByFile[$file->getId()] = array_values($coursesForThisFile);
+            $locationsByFile[$file->getId()] = array_values($locationsForThisFile);
         }
 
         // Build course selector options for the "Attach to course" form.
@@ -196,8 +305,89 @@ class AdminController extends BaseController
             'orphanFlags' => $orphanFlags,
             'linksCount' => $linksCount,
             'coursesByFile' => $coursesByFile,
+            'locationsByFile' => $locationsByFile,
             'courseOptions' => $courseOptions,
         ]);
+    }
+
+    /**
+     * Personal files can exist without a ResourceLink. Their node hierarchy
+     * is authoritative only if it actually leads to the owner's personal root.
+     */
+    private function getNodeLocationInContext(ResourceNode $node, ResourceNode $root): ?string
+    {
+        $parts = [$node->getTitle()];
+        $parent = $node->getParent();
+        $depth = 0;
+        while (null !== $parent && $depth++ < 50) {
+            if ($parent->getId() === $root->getId()) {
+                return implode(' / ', $parts);
+            }
+            array_unshift($parts, $parent->getTitle());
+            $parent = $parent->getParent();
+        }
+
+        return null;
+    }
+
+    /**
+     * Return a file's folder path in the given course/user context.
+     * Link parents take priority because a shared node may belong to another tree.
+     *
+     * @return array{path: string, folderNodeId: ?int}
+     */
+    private function getFileLocationInContext(ResourceLink $link, ?ResourceNode $rootNode): array
+    {
+        $parts = [$link->getResourceNode()->getTitle()];
+        $folderNodeId = $rootNode?->getId();
+        $parentLink = $link->getParent();
+        $seen = [];
+        $depth = 0;
+
+        while (null !== $parentLink && $depth++ < 50) {
+            $parentId = $parentLink->getId();
+            if (null !== $parentId && isset($seen[$parentId])) {
+                break;
+            }
+            if (null !== $parentId) {
+                $seen[$parentId] = true;
+            }
+
+            $parentNode = $parentLink->getResourceNode();
+            if (null !== $rootNode && $parentNode->getId() === $rootNode->getId()) {
+                break;
+            }
+
+            array_unshift($parts, $parentNode->getTitle());
+            if ($link->getParent() === $parentLink) {
+                $folderNodeId = $parentNode->getId();
+            }
+            $parentLink = $parentLink->getParent();
+        }
+
+        // Older files may only have ResourceNode parents. Use those only when
+        // their hierarchy reaches the current context's root (never another course).
+        if (null === $link->getParent() && null !== $rootNode) {
+            $node = $link->getResourceNode()->getParent();
+            $ancestors = [];
+            $nearestFolderId = $node?->getId();
+            $depth = 0;
+            while (null !== $node && $depth++ < 50) {
+                if ($node->getId() === $rootNode->getId()) {
+                    $parts = array_merge(array_reverse($ancestors), $parts);
+                    $folderNodeId = $nearestFolderId ?? $folderNodeId;
+
+                    break;
+                }
+                $ancestors[] = $node->getTitle();
+                $node = $node->getParent();
+            }
+        }
+
+        return [
+            'path' => implode(' / ', $parts),
+            'folderNodeId' => $folderNodeId,
+        ];
     }
 
     #[IsGranted('ROLE_ADMIN')]
@@ -206,7 +396,8 @@ class AdminController extends BaseController
         Request $request,
         ResourceFileRepository $resourceFileRepository,
         CourseRepository $courseRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('attach_orphan_file', $token)) {
@@ -218,7 +409,7 @@ class AdminController extends BaseController
         $search = (string) $request->request->get('search', '');
 
         if ($fileId <= 0) {
-            $this->addFlash('error', 'Missing resource file identifier.');
+            $this->addFlash('error', $translator->trans('Missing resource file identifier.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -251,7 +442,7 @@ class AdminController extends BaseController
         $courseCodes = array_values(array_unique($courseCodes));
 
         if (0 === \count($courseCodes)) {
-            $this->addFlash('error', 'Please select at least one course.');
+            $this->addFlash('error', $translator->trans('Please select at least one course.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -262,7 +453,7 @@ class AdminController extends BaseController
         /** @var ResourceFile|null $resourceFile */
         $resourceFile = $resourceFileRepository->find($fileId);
         if (!$resourceFile) {
-            $this->addFlash('error', 'Resource file not found.');
+            $this->addFlash('error', $translator->trans('Resource file not found.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -365,7 +556,7 @@ class AdminController extends BaseController
             $this->addFlash(
                 'success',
                 \sprintf(
-                    'File "%s" has been attached to %d course(s): %s.',
+                    $translator->trans('File "%s" has been attached to %d course(s): %s.'),
                     (string) ($resourceFile->getOriginalName() ?? $resourceFile->getTitle() ?? $resourceFile->getId()),
                     \count($attachedTitles),
                     implode(', ', $attachedTitles)
@@ -377,7 +568,7 @@ class AdminController extends BaseController
             $this->addFlash(
                 'warning',
                 \sprintf(
-                    'Some courses were skipped: %s.',
+                    $translator->trans('Some courses were skipped: %s.'),
                     implode(', ', $skippedTitles)
                 )
             );
@@ -394,7 +585,8 @@ class AdminController extends BaseController
     public function detachFileFromCourse(
         Request $request,
         ResourceFileRepository $resourceFileRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('detach_file_from_course', $token)) {
@@ -407,7 +599,7 @@ class AdminController extends BaseController
         $search = (string) $request->request->get('search', '');
 
         if ($fileId <= 0 || $courseId <= 0) {
-            $this->addFlash('error', 'Missing file or course identifier.');
+            $this->addFlash('error', $translator->trans('Missing file or course identifier.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -418,7 +610,7 @@ class AdminController extends BaseController
         /** @var ResourceFile|null $resourceFile */
         $resourceFile = $resourceFileRepository->find($fileId);
         if (!$resourceFile) {
-            $this->addFlash('error', 'Resource file not found.');
+            $this->addFlash('error', $translator->trans('Resource file not found.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -428,7 +620,7 @@ class AdminController extends BaseController
 
         $resourceNode = $resourceFile->getResourceNode();
         if (!$resourceNode) {
-            $this->addFlash('error', 'This resource file has no resource node and cannot be detached.');
+            $this->addFlash('error', $translator->trans('This resource file has no resource node and cannot be detached.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -453,14 +645,14 @@ class AdminController extends BaseController
             $this->addFlash(
                 'success',
                 \sprintf(
-                    'File has been detached from %d course link(s).',
+                    $translator->trans('File has been detached from %d course link(s).'),
                     $removed
                 )
             );
         } else {
             $this->addFlash(
                 'warning',
-                'This file is not attached to the selected course.'
+                $translator->trans('This file is not attached to the selected course.')
             );
         }
 
@@ -476,7 +668,8 @@ class AdminController extends BaseController
         Request $request,
         ResourceFileRepository $resourceFileRepository,
         TicketMessageAttachmentRepository $ticketMessageAttachmentRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('delete_orphan_file', $token)) {
@@ -488,7 +681,7 @@ class AdminController extends BaseController
         $search = (string) $request->request->get('search', '');
 
         if ($fileId <= 0) {
-            $this->addFlash('error', 'Missing resource file identifier.');
+            $this->addFlash('error', $translator->trans('Missing resource file identifier.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -498,7 +691,7 @@ class AdminController extends BaseController
 
         $resourceFile = $resourceFileRepository->find($fileId);
         if (!$resourceFile) {
-            $this->addFlash('error', 'Resource file not found.');
+            $this->addFlash('error', $translator->trans('Resource file not found.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -513,7 +706,7 @@ class AdminController extends BaseController
             : null;
 
         if ($linksCount > 0 || null !== $ticketAttachment) {
-            $this->addFlash('warning', 'This file is still used by at least one resource and cannot be deleted.');
+            $this->addFlash('warning', $translator->trans('This file is still used by at least one resource and cannot be deleted.'));
 
             return $this->redirectToRoute('admin_files_info', [
                 'page' => $page,
@@ -538,7 +731,7 @@ class AdminController extends BaseController
         $em->remove($resourceFile);
         $em->flush();
 
-        $this->addFlash('success', 'Orphan file and its physical content have been deleted definitively.');
+        $this->addFlash('success', $translator->trans('Orphan file and its physical content have been deleted definitively.'));
 
         return $this->redirectToRoute('admin_files_info', [
             'page' => $page,
@@ -1027,6 +1220,7 @@ class AdminController extends BaseController
         }
 
         $conn = $em->getConnection();
+        $user = $conn->quoteIdentifier('user');
         $sql = "SELECT
                     p.c_id                       AS cid,
                     f.session_id                 AS sid,
@@ -1035,7 +1229,7 @@ class AdminController extends BaseController
                 INNER JOIN c_dropbox_file f
                         ON f.iid = p.file_id
                        AND f.c_id = p.c_id
-                INNER JOIN `user` u
+                INNER JOIN {$user} u
                         ON u.id = p.user_id
                 WHERE p.c_id IN (:cids)
         ";

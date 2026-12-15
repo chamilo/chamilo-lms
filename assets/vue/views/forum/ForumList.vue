@@ -35,7 +35,7 @@
         icon="back"
         only-icon
         size="small"
-        type="plain"
+        type="tertiary-alternative"
         @click="goBackToLearningPath"
       />
     </BaseToolbar>
@@ -103,7 +103,7 @@
             v-if="categoryLanguageFilter"
             :label="t('Reset')"
             size="small"
-            type="plain"
+            type="tertiary-alternative"
             @click="resetCategoryLanguageFilter"
           />
         </div>
@@ -179,7 +179,7 @@
                 :icon="isCategoryFolded(category) ? 'unfold' : 'fold'"
                 only-icon
                 size="small"
-                type="plain"
+                type="tertiary-alternative"
                 @click="toggleCategoryFold(category)"
               />
             </div>
@@ -371,8 +371,22 @@
           :options="categoryOptions"
           name="forum_category"
         />
+        <BaseCheckbox
+          id="forum-question-answer"
+          v-model="forumForm.questionAnswer"
+          :label="t('Question and answer forum')"
+          name="question_answer"
+        />
+        <p
+          v-if="forumForm.questionAnswer"
+          class="text-sm text-gray-600"
+        >
+          {{ t("Learners must answer before viewing other replies. Replies unlock after 30 minutes.") }}
+          {{ t("Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes.") }}
+        </p>
         <div class="grid gap-3 md:grid-cols-2">
           <BaseCheckbox
+            v-if="!forumForm.questionAnswer"
             id="forum-allow-new-threads"
             v-model="forumForm.allowNewThreads"
             :label="t('Allow users to start new threads')"
@@ -526,7 +540,7 @@
           :disabled="isSavingForum"
           :label="t('Cancel')"
           icon="close"
-          type="black"
+          type="tertiary-alternative"
           @click="goBackToLearningPath"
         />
         <BaseButton
@@ -611,6 +625,7 @@ const forumForm = reactive({
   categoryId: 0,
   moderated: false,
   studentsCanEdit: false,
+  questionAnswer: false,
   requiresApproval: false,
   allowAttachments: true,
   allowNewThreads: true,
@@ -820,6 +835,7 @@ function resetForumForm(category = null) {
   forumForm.categoryId = category?.iid || categories.value[0]?.iid || 0
   forumForm.moderated = false
   forumForm.studentsCanEdit = false
+  forumForm.questionAnswer = false
   forumForm.requiresApproval = false
   forumForm.allowAttachments = true
   forumForm.allowNewThreads = true
@@ -927,6 +943,7 @@ function openEditForumDialog(forum) {
   forumForm.categoryId = getCategoryIdFromForum(forum)
   forumForm.moderated = Boolean(forum.moderated)
   forumForm.studentsCanEdit = Boolean(Number(forum.allowEdit || 0))
+  forumForm.questionAnswer = Boolean(forum.questionAnswer)
   forumForm.requiresApproval = "1" === String(forum.approvalDirectPost || "0")
   forumForm.allowAttachments = Boolean(Number(forum.allowAttachments ?? 1))
   forumForm.allowNewThreads = Boolean(Number(forum.allowNewThreads ?? 1))
@@ -1030,9 +1047,10 @@ async function saveForum() {
     categoryId: forumForm.categoryId || 0,
     moderated: forumForm.moderated,
     studentsCanEdit: forumForm.studentsCanEdit,
+    questionAnswer: forumForm.questionAnswer,
     requiresApproval: forumForm.requiresApproval,
     allowAttachments: forumForm.allowAttachments,
-    allowNewThreads: forumForm.allowNewThreads,
+    allowNewThreads: !forumForm.questionAnswer && forumForm.allowNewThreads,
     defaultView: forumForm.defaultView,
     groupForum: forumForm.useCurrentGroup ? currentGroupId.value : 0,
     groupVisibility: forumForm.useCurrentGroup ? forumForm.groupVisibility : "public",

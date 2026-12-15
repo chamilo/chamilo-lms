@@ -25,6 +25,9 @@
 
     <!-- Do not show docked chat in embedded contexts (iframes/pickers/dialogs) -->
     <DockedChat v-if="showGlobalChat" />
+
+    <!-- Also in the learning path player; not in embedded contexts, which would duplicate it -->
+    <CourseTimeSpentClock v-if="showTimeSpentClock" />
   </component>
 
   <!-- Toasts -->
@@ -55,6 +58,7 @@
   </Toast>
 
   <SessionExpirationWarning v-if="securityStore.isAuthenticated" />
+  <SessionReloginDialog v-if="securityStore.sessionLost && canReloginInPlace" />
 </template>
 
 <script setup>
@@ -70,6 +74,7 @@ import {
   watchEffect,
 } from "vue"
 import { useRoute, useRouter } from "vue-router"
+import { useToast } from "primevue/usetoast"
 import { capitalize, isEmpty } from "lodash"
 import ConfirmDialog from "primevue/confirmdialog"
 import { useSecurityStore } from "./store/securityStore"
@@ -86,6 +91,7 @@ import DashboardLayout from "./components/layout/DashboardLayout.vue"
 import AccessUrlChooserLayout from "./components/layout/AccessUrlChooserLayout.vue"
 import { useMediaElementLoader } from "./composables/mediaElementLoader"
 import SessionExpirationWarning from "./components/security/SessionExpirationWarning.vue"
+import SessionReloginDialog from "./components/security/SessionReloginDialog.vue"
 import Loading from "./components/Loading.vue"
 
 import { useAccessUrlChooser } from "./composables/accessurl/accessUrlChooser"
@@ -94,6 +100,7 @@ import { setLocale } from "./i18n"
 import { useUxStore } from "./store/uxStore"
 import PluginRegion from "./components/layout/PluginRegion.vue"
 import { useCidReqStore } from "./store/cidReq"
+import { getLpExerciseFrameContext } from "./utils/lpExerciseEmbedding"
 
 const cidReqStore = useCidReqStore()
 const uxStore = useUxStore()
@@ -101,6 +108,7 @@ const forbiddenMsg = computed(() => uxStore.forbiddenMessage)
 
 const route = useRoute()
 const router = useRouter()
+const toast = useToast()
 
 // Use global i18n scope and expose a reactive locale for keying the layout
 const { locale } = useI18n({ useScope: "global" })
@@ -310,6 +318,14 @@ watch(
 // description field stayed a plain, un-enhanced textarea for the full test
 // timeout, with zero trace of tinymce anywhere having run).
 function drainChEditors() {
+  // Until the layout renders (it waits for the platform configuration), the
+  // watchEffect below has not moved #sectionMainContent yet. Initializing now
+  // would put the editor iframe in a node that is moved right after, which
+  // reloads the iframe and leaves TinyMCE bound to a detached document (the
+  // editor shows but cannot be typed in). The watchEffect drains the queue
+  // itself once the move is done.
+  if (!legacyContainer.value) return
+
   const chEditors = window.chEditors || []
   while (chEditors.length) {
     tinymce.init(chEditors.shift())
@@ -382,15 +398,29 @@ onUpdated(() => {
   consumeFlashesFromAppDataset()
 })
 
-// The session interceptor (plugins/sessionExpiry.js) only publishes state; the
-// warning is rendered here, where the toast service is available. The flag flips
-// once per episode, so this needs no gate of its own. Every other status stays
-// with the caller's catch, which already reports it.
+// The session interceptor (plugins/sessionExpiry.js) only publishes state; it is rendered here. The flag
+// flips once per episode, so this needs no gate of its own. Normally the user signs back in from a dialog
+// (SessionReloginDialog) and carries on. A login that leaves the page (CAS, OAuth2 or any other forced
+// method) cannot be done in a dialog: warn, drop the stale user and go to the login page, which brings
+// the user back here afterwards. Every other status stays with the caller's catch.
+const canReloginInPlace = computed(() =>
+  [null, undefined, "ldap"].includes(platformConfigurationStore.forcedLoginMethod),
+)
+
 watch(
   () => securityStore.sessionLost,
   (lost) => {
-    if (lost) {
+    if (lost && uxStore.forbiddenMessage) {
+      // A denial caused by the dead session reached the screen before the session was known to be lost:
+      // withdraw it, the sign-in dialog (or the redirect below) explains the situation.
+      toast.removeAllGroups()
+      uxStore.clearForbidden()
+    }
+
+    if (lost && !canReloginInPlace.value) {
       notification.showWarningNotification(sessionLostMessage(), { persistent: true })
+      securityStore.setUser(null)
+      router.push({ path: "/login", query: { redirect: route.fullPath } })
     }
   },
 )
@@ -454,7 +484,20 @@ onMounted(async () => {
     configurable: true,
   })
 
-  await securityStore.checkSession()
+  const isLpRuntimeBoot = /^\/resources\/lp\/\d+\/\d+\/runtime$/.test(window.location.pathname)
+  if (isLpRuntimeBoot || getLpExerciseFrameContext(window.location.href, window)) {
+    // The protected LP and exercise routes perform their own server session check.
+    // Wait for the guard rather than checking again without the course context.
+    await router.isReady().catch(() => undefined)
+    if (
+      router.currentRoute.value.name !== "LpRuntime" &&
+      !getLpExerciseFrameContext(router.currentRoute.value.fullPath, window)
+    ) {
+      await securityStore.checkSession()
+    }
+  } else {
+    await securityStore.checkSession()
+  }
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
@@ -469,6 +512,7 @@ onMounted(async () => {
 })
 
 const DockedChat = defineAsyncComponent(() => import("./components/chat/DockedChat.vue"))
+const CourseTimeSpentClock = defineAsyncComponent(() => import("./components/course/CourseTimeSpentClock.vue"))
 const allowGlobalChat = computed(() => {
   if (platformConfigurationStore.isLoading) {
     return false
@@ -481,6 +525,8 @@ const showGlobalChat = computed(() => {
   // Do not render global chat when the app is embedded (iframe/dialog/picker).
   return securityStore.isAuthenticated && allowGlobalChat.value && !isEmbeddedContext.value && !hideGlobalUi.value
 })
+
+const showTimeSpentClock = computed(() => securityStore.isAuthenticated && !isEmbeddedContext.value)
 
 /**
  * Whether a denied request was for the page being displayed, as opposed to a
@@ -510,7 +556,7 @@ function forbiddenAffectsCurrentPage(requestUrl) {
 // Permission denials stay on screen until dismissed: they explain why the page
 // the user asked for is empty.
 watch(forbiddenMsg, (msg) => {
-  if (!msg) {
+  if (!msg || securityStore.sessionLost) {
     return
   }
 

@@ -22,10 +22,14 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptLogService;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -94,7 +98,9 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         private ResourceNodeRepository $resourceNodeRepository,
         private UserHelper $userHelper,
         private ExerciseLearnpathVisibilityHelper $exerciseLearnpathVisibilityHelper,
+        private SessionVisibilityHelper $sessionVisibilityHelper,
         private ExerciseHotspotGeometryHelper $exerciseHotspotGeometryHelper,
+        private ExerciseAttemptLogService $attemptLogService,
     ) {}
 
     /**
@@ -151,6 +157,40 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
 
         $navigationAction = strtolower(trim((string) $data->navigationAction));
         $this->assertAttemptAcceptsAnswer($attempt, $quiz, $questionId, $navigationAction);
+
+        if ($data->logOnly) {
+            $questionType = (int) $question->getType();
+            if (!\in_array($questionType, [
+                ...self::UNIQUE_TYPES,
+                ...self::MULTIPLE_TYPES,
+                ...self::TRUE_FALSE_TYPES,
+                ...self::TRUE_FALSE_DEGREE_CERTAINTY_TYPES,
+                ...self::MATCHING_TYPES,
+                ...self::DRAGGABLE_TYPES,
+                ...self::DROPDOWN_TYPES,
+            ], true)) {
+                throw new BadRequestHttpException('Live answer tracking is not supported for this question type.');
+            }
+
+            $this->buildDraftRows($question, $data->answer, 0);
+            $this->attemptLogService->record(
+                $attempt,
+                $questionId,
+                'changed',
+                $data->answer,
+                max(0, $data->secondsSpent),
+            );
+            $this->entityManager->flush();
+
+            $response = new ExerciseRuntimeAnswer();
+            $response->exerciseId = $exerciseId;
+            $response->attemptId = $attemptId;
+            $response->questionId = $questionId;
+            $response->success = true;
+            $response->message = 'Answer change recorded';
+
+            return $response;
+        }
 
         if (true === $data->reviewLaterOnly) {
             if (null !== $data->reviewLater) {
@@ -225,6 +265,14 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             ;
             $this->entityManager->persist($attemptRow);
         }
+
+        $this->attemptLogService->record(
+            $attempt,
+            $questionId,
+            [] === $rows ? 'cleared' : 'saved',
+            $data->answer,
+            max(0, $data->secondsSpent),
+        );
 
         if (null !== $data->reviewLater) {
             $this->syncReviewQuestion($attempt, $questionId, true === $data->reviewLater);
@@ -559,6 +607,14 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
 
             if (null !== $quiz->getEndTime() && $quiz->getEndTime() < $now) {
                 throw new AccessDeniedHttpException('The requested exercise is closed.');
+            }
+
+            // A finished session left in read only mode lets learners see their tests, not take them
+            $user = $this->userHelper->getCurrent();
+            if (null !== $session && null !== $user
+                && Session::READ_ONLY === $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
+            ) {
+                throw new AccessDeniedHttpException('The session is read only');
             }
         }
 
@@ -915,7 +971,21 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         if (\in_array($type, self::MATCHING_TYPES, true)) {
-            return $this->buildMatchingRows($payload, $secondsSpent);
+            $rows = $this->buildMatchingRows($payload, $secondsSpent);
+            if (SelectWordsQuestion::isMarked($question)) {
+                $answers = $this->getQuestionAnswerMap($question);
+                foreach ($rows as $row) {
+                    $prompt = $answers[$row['position']] ?? null;
+                    $option = $answers[(int) $row['answer']] ?? null;
+                    if (!$prompt instanceof CQuizAnswer || (int) $prompt->getCorrect() <= 0
+                        || !$option instanceof CQuizAnswer || 0 !== (int) $option->getCorrect()
+                    ) {
+                        throw new BadRequestHttpException('Invalid word selection answer.');
+                    }
+                }
+            }
+
+            return $rows;
         }
 
         if (\in_array($type, self::DRAGGABLE_TYPES, true)) {
@@ -1882,6 +1952,14 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         if (\in_array($type, self::MATCHING_TYPES, true)) {
+            if (SelectWordsQuestion::isMarked($question)) {
+                $choices = [];
+                foreach ($rows as $row) {
+                    $choices[(int) $row['position']] = (int) $row['answer'];
+                }
+
+                return SelectWordsQuestion::scoreEntities($question, $answers, $choices);
+            }
             if (\in_array($type, [24, 25], true)) {
                 return $this->scoreMatchingCombinationRows($question, $answers, $rows);
             }
@@ -2198,11 +2276,12 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
     private function scoreDraggableRowsForFeedback(array $answers, array $rows): float
     {
         $score = 0.0;
+        $targetPositions = ExerciseDraggableAnswerHelper::getTargetPositions($answers);
         foreach ($rows as $row) {
             $answerId = (int) $row['position'];
             $selectedPosition = (int) $row['answer'];
             $answer = $answers[$answerId] ?? null;
-            if ($answer instanceof CQuizAnswer && $selectedPosition === (int) $answer->getCorrect()) {
+            if ($answer instanceof CQuizAnswer && $selectedPosition === ($targetPositions[$answerId] ?? 0)) {
                 $score += (float) $answer->getPonderation();
             }
         }

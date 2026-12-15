@@ -94,20 +94,7 @@ function initializeItem($lpId, $user_id, $view_id, $next_item, $startTime = 0)
         $myistring = substr($myistring, 1);
     }
 
-    $mycoursedb = Database::get_course_table(TABLE_LP_IV_OBJECTIVE);
-    $course_id = api_get_course_int_id();
-    $mylp_iv_id = $mylpi->db_item_view_id;
-    $phpobjectives = [];
-    if (!empty($mylp_iv_id)) {
-        $sql = "SELECT objective_id, status, score_raw, score_max, score_min
-                FROM $mycoursedb
-                WHERE lp_iv_id = $mylp_iv_id AND c_id = $course_id
-                ORDER BY iid ASC;";
-        $res = Database::query($sql);
-        while ($row = Database::fetch_row($res)) {
-            $phpobjectives[] = $row;
-        }
-    }
+    $phpobjectives = learnpath::getItemViewObjectiveRows($mylpi->db_item_view_id, api_get_course_int_id());
     $myobjectives = json_encode($phpobjectives);
     $return .=
             "olms.score=".$myscore.";".
@@ -119,7 +106,7 @@ function initializeItem($lpId, $user_id, $view_id, $next_item, $startTime = 0)
             "olms.suspend_data='".$mysuspend_data."';".
             "olms.total_time = '".$mytotal_time."';".
             "olms.mastery_score = '".$mymastery_score."';".
-            "olms.max_time_allowed = '".$mymax_time_allowed."';".
+            "olms.max_time_allowed = ".json_encode((string) $mymax_time_allowed, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).";".
             "olms.launch_data = '".$mylaunch_data."';".
             "olms.interactions = new Array(".$myistring.");".
             //"olms.item_objectives = new Array();" .

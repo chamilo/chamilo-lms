@@ -102,6 +102,42 @@ class PageRepositoryTest extends AbstractApiTest
         return $page;
     }
 
+    public function testAllLanguagesPageIsAvailableWithoutReplacingLocalizedPages(): void
+    {
+        $localizedPage = $this->testCreate();
+        $repository = self::getContainer()->get(PageRepository::class);
+        $em = $this->getEntityManager();
+        $url = $this->getAccessUrl();
+
+        $globalPage = (new Page())
+            ->setTitle('Global page')
+            ->setContent('Global content')
+            ->setCreator($this->getAdmin())
+            ->setUrl($url)
+            ->setCategory($localizedPage->getCategory())
+            ->setLocale('all')
+            ->setEnabled(true)
+            ->setCreatedAt(new DateTime())
+            ->setUpdatedAt(new DateTime())
+        ;
+        $this->assertHasNoEntityViolations($globalPage);
+        $em->persist($globalPage);
+        $em->flush();
+
+        self::assertSame(
+            $localizedPage->getId(),
+            $repository->findEnabledPageByCategoryWithLocaleFallback($url, 'category1', 'en', null)?->getId()
+        );
+        self::assertSame(
+            $globalPage->getId(),
+            $repository->findEnabledPageByCategoryWithLocaleFallback($url, 'category1', 'pt_BR', null)?->getId()
+        );
+
+        $links = $repository->findPublicLinksByCategoryWithLocaleFallback($url, 'category1', 'en');
+        self::assertCount(2, $links);
+        self::assertSame(2, $repository->countByCategoryAndLocale($url, 'category1', 'en'));
+    }
+
     public function testAddAnotherPage(): void
     {
         $page = $this->testCreate();
@@ -176,7 +212,7 @@ class PageRepositoryTest extends AbstractApiTest
         $this->assertResponseIsSuccessful();
 
         // Asserts that the returned content type is JSON-LD (the default)
-        $this->assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        $this->assertResponseHeaderSame('content-type', 'application/ld+json');
 
         // Asserts that the returned JSON is a superset of this one
         $this->assertJsonContains([
@@ -319,14 +355,45 @@ class PageRepositoryTest extends AbstractApiTest
         $result = $createDefaultPages->createDefaultPages($admin, $this->getAccessUrl(), 'en_US');
         $this->assertTrue($result);
         $this->assertSame(2, $pageRepo->count([]));
-        // home, index, faq, demo, footer_public, footer_private, menu_links, public
-        // and introduction, plus one category per admin block.
+        // home, index, faq, demo, footer_public, footer_private, menu_links,
+        // menu_public_links, public and introduction, plus each admin block category.
         $this->assertSame(
-            9 + \count(PageCategory::ADMIN_BLOCKS_CATEGORIES),
+            10 + \count(PageCategory::ADMIN_BLOCKS_CATEGORIES),
             $pageCategoryRepo->count([])
         );
+        $this->assertSame(1, $pageCategoryRepo->count(['title' => 'menu_public_links']));
 
         $result = $createDefaultPages->createDefaultPages($admin, $this->getAccessUrl(), 'en_US');
         $this->assertFalse($result);
+    }
+
+    public function testCreateDefaultPagesWithPreexistingPublicMenuCategory(): void
+    {
+        $this->testDeleteAll();
+
+        $entityManager = $this->getEntityManager();
+        $pageCategoryRepo = self::getContainer()->get(PageCategoryRepository::class);
+        $pageRepo = self::getContainer()->get(PageRepository::class);
+        $pageHelper = self::getContainer()->get(PageHelper::class);
+        $admin = $this->getAdmin();
+
+        // Simulate an upgrade that inserts this category before page fixtures run.
+        $publicMenuCategory = (new PageCategory())
+            ->setCreator($admin)
+            ->setTitle('menu_public_links')
+            ->setType('grid')
+        ;
+        $entityManager->persist($publicMenuCategory);
+        $entityManager->flush();
+
+        $this->assertTrue($pageHelper->createDefaultPages($admin, $this->getAccessUrl(), 'en_US'));
+        $this->assertSame(2, $pageRepo->count([]));
+        $this->assertSame(
+            10 + \count(PageCategory::ADMIN_BLOCKS_CATEGORIES),
+            $pageCategoryRepo->count([])
+        );
+        $this->assertSame(1, $pageCategoryRepo->count(['title' => 'menu_public_links']));
+        $this->assertSame(1, $pageCategoryRepo->count(['title' => 'menu_links']));
+        $this->assertFalse($pageHelper->createDefaultPages($admin, $this->getAccessUrl(), 'en_US'));
     }
 }

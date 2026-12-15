@@ -11,6 +11,9 @@ use Chamilo\CoreBundle\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<PushSubscription>
+ */
 class PushSubscriptionRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -27,7 +30,7 @@ class PushSubscriptionRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('p')
             ->where('p.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->orderBy('p.createdAt', 'DESC')
             ->getQuery()
             ->getResult()
@@ -55,7 +58,7 @@ class PushSubscriptionRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('p');
         $qb->delete()
             ->where('p.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->getQuery()
             ->execute()
         ;

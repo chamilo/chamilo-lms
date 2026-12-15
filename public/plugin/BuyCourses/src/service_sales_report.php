@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /* For license terms, see /license.txt */
 
-/**
+/*
  * List of service sales of the Buy Courses plugin.
  */
 
@@ -13,6 +13,10 @@ use Chamilo\CoreBundle\Framework\Container;
 $cidReset = true;
 
 require_once '../config.php';
+
+require_once __DIR__.'/admin_token.lib.php';
+
+require_once __DIR__.'/sales_message.lib.php';
 
 /**
  * Add classes to an element without removing existing ones.
@@ -60,7 +64,7 @@ function styleBuyCoursesFormHtml(string $html): string
     $document = new DOMDocument('1.0', 'UTF-8');
     $wrappedHtml = '<?xml encoding="utf-8" ?><div id="buycourses-form-root">'.$html.'</div>';
 
-    $loaded = $document->loadHTML($wrappedHtml, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    $loaded = $document->loadHTML($wrappedHtml, \LIBXML_HTML_NOIMPLIED | \LIBXML_HTML_NODEFDTD);
 
     if (!$loaded) {
         libxml_clear_errors();
@@ -304,8 +308,11 @@ $includeServices = 'true' === $plugin->get('include_services');
 $invoicingEnable = 'true' === $plugin->get('invoicing_enable');
 
 $saleStatuses = $plugin->getServiceSaleStatuses();
+// FormValidator can treat the numeric value 0 as an empty default. Keep pending first.
+$saleStatuses = [BuyCoursesPlugin::SERVICE_STATUS_PENDING => $saleStatuses[BuyCoursesPlugin::SERVICE_STATUS_PENDING]] + $saleStatuses;
 $selectedStatus = $httpRequest->query->getInt('status', BuyCoursesPlugin::SERVICE_STATUS_PENDING);
 $searchUser = trim((string) $httpRequest->query->get('user', ''));
+$searchServiceName = trim((string) $httpRequest->query->get('service_name', ''));
 
 if (!isset($saleStatuses[$selectedStatus])) {
     $selectedStatus = BuyCoursesPlugin::SERVICE_STATUS_PENDING;
@@ -316,6 +323,7 @@ $form = new FormValidator('search', 'get');
 if ($form->validate()) {
     $selectedStatus = (int) $form->getSubmitValue('status');
     $searchUser = trim((string) $form->getSubmitValue('user'));
+    $searchServiceName = trim((string) $form->getSubmitValue('service_name'));
 
     if (!isset($saleStatuses[$selectedStatus])) {
         $selectedStatus = BuyCoursesPlugin::SERVICE_STATUS_PENDING;
@@ -326,13 +334,30 @@ $searchLabel = get_lang('Search').' ('.get_lang('User').', '.get_lang('Email').'
 
 $form->addSelect('status', $plugin->get_lang('OrderStatus'), $saleStatuses);
 $form->addText('user', $searchLabel, false);
+$form->addText('service_name', $plugin->get_lang('ServiceName'), false);
 $form->addButtonSearch(get_lang('Search'), 'search');
 $form->setDefaults([
     'status' => $selectedStatus,
     'user' => $searchUser,
+    'service_name' => $searchServiceName,
 ]);
 
-$servicesSales = $plugin->getServiceSales(0, $selectedStatus);
+$pageSize = BuyCoursesPlugin::PAGINATION_PAGE_SIZE;
+$currentPage = max(1, $httpRequest->query->getInt('page', 1));
+$hasSearch = '' !== $searchUser || '' !== $searchServiceName;
+
+if ($hasSearch) {
+    // Search terms are matched in PHP against fields derived after hydration below,
+    // so the full status-filtered set is needed before it can be paginated.
+    $servicesSales = $plugin->getServiceSales(0, $selectedStatus);
+} else {
+    $totalItems = (int) $plugin->getServiceSales(0, $selectedStatus, 0, 0, 0, 0, 'count');
+    $pagesCount = $totalItems > 0 ? (int) ceil($totalItems / $pageSize) : 1;
+    $currentPage = min($currentPage, $pagesCount);
+    $first = $pageSize * ($currentPage - 1);
+    $servicesSales = $plugin->getServiceSales(0, $selectedStatus, 0, 0, $first, $pageSize);
+}
+
 $paymentTypeLabels = $plugin->getPaymentTypes();
 
 foreach ($servicesSales as &$sale) {
@@ -359,12 +384,24 @@ foreach ($servicesSales as &$sale) {
 }
 unset($sale);
 
-if ('' !== $searchUser) {
+if ($hasSearch) {
     $normalizedSearch = api_strtolower($searchUser);
+    $normalizedServiceName = api_strtolower($searchServiceName);
 
     $servicesSales = array_values(array_filter(
         $servicesSales,
-        static function (array $sale) use ($normalizedSearch): bool {
+        static function (array $sale) use ($normalizedSearch, $normalizedServiceName): bool {
+            if ('' !== $normalizedServiceName && !str_contains(
+                api_strtolower((string) ($sale['service_name'] ?? '')),
+                $normalizedServiceName
+            )) {
+                return false;
+            }
+
+            if ('' === $normalizedSearch) {
+                return true;
+            }
+
             $haystacks = [
                 (string) ($sale['complete_user_name'] ?? ''),
                 (string) ($sale['username'] ?? ''),
@@ -374,7 +411,7 @@ if ('' !== $searchUser) {
             ];
 
             foreach ($haystacks as $haystack) {
-                if (false !== strpos(api_strtolower($haystack), $normalizedSearch)) {
+                if (str_contains(api_strtolower($haystack), $normalizedSearch)) {
                     return true;
                 }
             }
@@ -389,6 +426,30 @@ usort(
     static fn (array $a, array $b): int => strtotime((string) ($b['buy_date'] ?? '')) <=> strtotime((string) ($a['buy_date'] ?? ''))
 );
 
+if ($hasSearch) {
+    $totalItems = count($servicesSales);
+    $pagesCount = $totalItems > 0 ? (int) ceil($totalItems / $pageSize) : 1;
+    $currentPage = min($currentPage, $pagesCount);
+    $first = $pageSize * ($currentPage - 1);
+    $servicesSales = array_slice($servicesSales, $first, $pageSize);
+}
+
+buycoursesHandleSalesMessageSelection($httpRequest, $servicesSales, true);
+
+foreach ($servicesSales as &$sale) {
+    if ($plugin->shouldReconcileStripeRecurringServiceSale($sale)) {
+        $plugin->reconcileStripeRecurringServiceSale((int) ($sale['id'] ?? 0));
+    }
+
+    $paymentSummary = $plugin->getServiceSalePaymentSummary($sale);
+    $sale['last_payment_date'] = (string) ($paymentSummary['last_payment_date'] ?? '');
+    $sale['total_collected'] = $plugin->getPriceWithCurrencyFromIsoCode(
+        (float) ($paymentSummary['total_collected'] ?? 0),
+        (string) ($sale['service']['currency'] ?? '')
+    );
+}
+unset($sale);
+
 $interbreadcrumb[] = [
     'url' => '../index.php',
     'name' => $plugin->get_lang('plugin_title'),
@@ -401,6 +462,7 @@ $templateName = $plugin->get_lang('SalesReport');
 
 $template = new Template($templateName);
 $template->assign('header', $templateName);
+$template->assign('admin_token', buycoursesAdminToken());
 $template->assign('page_title', $templateName);
 $template->assign('plugin_title', $plugin->get_lang('plugin_title'));
 $template->assign('back_url', $backUrl);
@@ -425,7 +487,12 @@ $template->assign('form', styleBuyCoursesFormHtml($form->returnForm()));
 $template->assign('showing_services', true);
 $template->assign('services_are_included', $includeServices);
 $template->assign('sale_list', $servicesSales);
-$template->assign('sales_count', count($servicesSales));
+$template->assign('sales_count', $totalItems);
+
+$template->assign('pagination_current_page', $currentPage);
+$template->assign('pagination_pages_count', $pagesCount);
+$template->assign('pagination_total_items', $totalItems);
+$template->assign('pagination_base_path', 'service_sales_report.php');
 
 $template->assign('selected_status', $selectedStatus);
 $template->assign('selected_status_label', $saleStatuses[$selectedStatus] ?? null);

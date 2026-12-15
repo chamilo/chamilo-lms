@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Event\AdminBlockDisplayedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\MigrationHistoryRecorder;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -24,12 +25,16 @@ use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Plugin;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
@@ -54,16 +59,46 @@ class IndexBlocksController extends BaseController
         private readonly AccessUrlRepository $accessUrlRepository,
         AuthenticationConfigHelper $authConfigHelper,
         private readonly MigrationHistoryRecorder $migrationHistoryRecorder,
+        #[Autowire(service: 'chamilo.admin_index_blocks')]
+        private readonly CacheInterface $adminIndexBlocksCache,
+        private readonly UserHelper $userHelper,
     ) {
         $this->isLdapActive = $authConfigHelper->getLdapConfig()['enabled'];
     }
 
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
         $this->isAdmin = $this->isGranted('ROLE_ADMIN');
         $this->isGlobalAdmin = $this->isGranted('ROLE_GLOBAL_ADMIN');
         $this->isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER');
 
+        // Cached per user (not per role bucket): simplest way to guarantee one admin
+        // can never see another admin's cached response, and it's what actually serves
+        // the goal here — the same admin reloading/navigating back to this page
+        // repeatedly. Locale stays in the key too, since a viewer switching their own
+        // UI language mid-session would otherwise see their own stale-language cache
+        // for up to 120 s. Saving settings clears this cache (SettingsController); other
+        // changes made elsewhere (e.g. plugins) can take up to 120 s to appear here.
+        $accessUrlId = $this->accessUrlHelper->getCurrent()?->getId() ?? 0;
+        $userId = $this->userHelper->getCurrent()?->getId() ?? 0;
+        $cacheKey = \sprintf(
+            'admin_index_blocks_%d_%d_%s',
+            $accessUrlId,
+            $userId,
+            $request->getLocale()
+        );
+
+        $json = $this->adminIndexBlocksCache->get($cacheKey, function (ItemInterface $item): array {
+            $item->expiresAfter(120);
+
+            return $this->buildBlocks();
+        });
+
+        return $this->json($json);
+    }
+
+    private function buildBlocks(): array
+    {
         $json = [];
 
         $adminBlockEvent = new AdminBlockDisplayedEvent($json, AbstractEvent::TYPE_PRE);
@@ -189,14 +224,22 @@ class IndexBlocksController extends BaseController
 
         $this->eventDispatcher->dispatch($adminBlockEvent, Events::ADMIN_BLOCK_DISPLAYED);
 
-        $json = $adminBlockEvent->getData();
-
-        return $this->json($json);
+        return $adminBlockEvent->getData();
     }
 
     private function getItemsSecurity(): array
     {
         return [
+            [
+                'class' => 'item-security-open-badges3',
+                'route' => ['name' => 'AdminOpenBadge3'],
+                'label' => $this->translator->trans('Open Badges 3.0'),
+            ],
+            [
+                'class' => 'item-security-antivirus',
+                'route' => ['name' => 'AdminAntivirusScans'],
+                'label' => $this->translator->trans('Antivirus scan report'),
+            ],
             [
                 'class' => 'item-security-activities-audit',
                 'url' => '/main/admin/activities_audit.php',
@@ -242,22 +285,22 @@ class IndexBlocksController extends BaseController
         if ($this->isAdmin) {
             $items[] = [
                 'class' => 'item-user-export',
-                'url' => '/main/admin/user_export.php',
+                'route' => ['name' => 'AdminUserExport'],
                 'label' => $this->translator->trans('Export users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import-update',
-                'url' => '/main/admin/user_update_import.php',
+                'route' => ['name' => 'AdminUserUpdateImport'],
                 'label' => $this->translator->trans('Edit users list'),
             ];
             $items[] = [
                 'class' => 'item-user-import-anonymize',
-                'url' => '/main/admin/user_anonymize_import.php',
+                'route' => ['name' => 'AdminUserAnonymizeImport'],
                 'label' => $this->translator->trans('Anonymise users list'),
             ];
 
@@ -290,7 +333,7 @@ class IndexBlocksController extends BaseController
         } else {
             $items[] = [
                 'class' => 'item-user-import',
-                'url' => '/main/admin/user_import.php',
+                'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
             ];
             $items[] = [
@@ -326,13 +369,8 @@ class IndexBlocksController extends BaseController
             if ('true' === $this->settingsManager->getSetting('session.allow_session_admin_extra_access')) {
                 $items[] = [
                     'class' => 'item-user-import-update',
-                    'url' => '/main/admin/user_update_import.php',
+                    'route' => ['name' => 'AdminUserUpdateImport'],
                     'label' => $this->translator->trans('Edit users list'),
-                ];
-                $items[] = [
-                    'class' => 'item-user-export',
-                    'url' => '/main/admin/user_export.php',
-                    'label' => $this->translator->trans('Export users list'),
                 ];
             }
         }
@@ -376,51 +414,51 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-course-add',
-            'url' => '/main/admin/course_add.php',
+            'route' => ['name' => 'AdminCourseAdd'],
             'label' => $this->translator->trans('Add course'),
         ];
 
         if ('true' === $this->settingsManager->getSetting('course.course_validation')) {
             $items[] = [
                 'class' => 'item-course-request',
-                'url' => '/main/admin/course_request_review.php',
+                'url' => '/admin/course-requests/pending',
                 'label' => $this->translator->trans('Review incoming course requests'),
             ];
             $items[] = [
                 'class' => 'item-course-request-accepted',
-                'url' => '/main/admin/course_request_accepted.php',
+                'url' => '/admin/course-requests/accepted',
                 'label' => $this->translator->trans('Accepted course requests'),
             ];
             $items[] = [
                 'class' => 'item-course-request-rejected',
-                'url' => '/main/admin/course_request_rejected.php',
+                'url' => '/admin/course-requests/rejected',
                 'label' => $this->translator->trans('Rejected course requests'),
             ];
         }
 
         $items[] = [
             'class' => 'item-course-export',
-            'url' => '/main/admin/course_export.php',
+            'route' => ['name' => 'AdminCourseExport'],
             'label' => $this->translator->trans('Export courses'),
         ];
         $items[] = [
             'class' => 'item-course-import',
-            'url' => '/main/admin/course_import.php',
+            'route' => ['name' => 'AdminCourseImport'],
             'label' => $this->translator->trans('Import courses list'),
         ];
         $items[] = [
             'class' => 'item-course-category',
-            'url' => '/main/admin/course_category.php',
+            'url' => '/admin/course-categories',
             'label' => $this->translator->trans('Course categories'),
         ];
         $items[] = [
             'class' => 'item-course-subscription',
-            'url' => '/main/admin/subscribe_user2course.php',
+            'url' => '/admin/course-enrollment',
             'label' => $this->translator->trans('Add a user to a course'),
         ];
         $items[] = [
             'class' => 'item-course-subscription-import',
-            'url' => '/main/admin/course_user_import.php',
+            'url' => '/admin/course-user-import',
             'label' => $this->translator->trans('Import users list'),
         ];
         // $items[] = [
@@ -493,7 +531,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-global-agenda',
-            'route' => ['name' => 'CCalendarEventList', 'query' => ['type' => 'global']],
+            'route' => ['name' => 'CCalendarEventList', 'query' => ['type' => 'global', 'admin_origin' => 'platform']],
             'label' => $this->translator->trans('Global agenda'),
         ];
         // Disabled until it is reemplemented to work with Chamilo 2
@@ -506,7 +544,7 @@ class IndexBlocksController extends BaseController
         */
         $items[] = [
             'class' => 'item-pages-list',
-            'route' => ['name' => 'PageList'],
+            'route' => ['name' => 'PageList', 'query' => ['admin_origin' => 'platform']],
             'label' => $this->translator->trans('Pages'),
         ];
         /*
@@ -519,7 +557,7 @@ class IndexBlocksController extends BaseController
         */
         $items[] = [
             'class' => 'item-registration-page',
-            'url' => '/main/auth/registration.php?'.http_build_query(['create_intro_page' => 1]),
+            'url' => '/register?'.http_build_query(['create_intro_page' => 1]),
             'label' => $this->translator->trans('Setting the registration page'),
         ];
         if (api_get_configuration_value('chamilo_cms')) {
@@ -597,6 +635,12 @@ class IndexBlocksController extends BaseController
         ];
 
         $items[] = [
+            'class' => 'item-survey-template-admin',
+            'route' => ['name' => 'SurveyTemplateList'],
+            'label' => $this->translator->trans('Survey templates'),
+        ];
+
+        $items[] = [
             'class' => 'item-system-template-admin',
             'url' => '/main/admin/settings.php?'.http_build_query(['category' => 'Templates']),
             'label' => $this->translator->trans('System templates'),
@@ -648,6 +692,14 @@ class IndexBlocksController extends BaseController
             'url' => '/tickets',
             'label' => $this->translator->trans('Tickets'),
         ];
+
+        if ('true' === $this->settingsManager->getSetting('ticket.ticket_support_bot_enabled')) {
+            $items[] = [
+                'class' => 'item-support-bot',
+                'route' => ['name' => 'SupportBotTreeList'],
+                'label' => $this->translator->trans('Support bot'),
+            ];
+        }
 
         return $items;
     }
@@ -758,7 +810,7 @@ class IndexBlocksController extends BaseController
         ];
 
         /*$items[] = [
-            'url' => '/main/admin/skill_badge.php',
+            'url' => '/main/skills/skill_badge.php',
             'label' => $this->translator->trans('Badges'),
         ];*/
 
@@ -1100,7 +1152,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-health-check-install-folder '.($installExists ? 'text-warning' : 'text-success'),
-            'url' => $securityGuideUrl,
+            'url' => $securityGuideUrl.'#install-folder',
             'label' => $this->translator->trans($installExists ? 'Install folder is still present' : 'Install folder is not present'),
         ];
 
@@ -1123,19 +1175,65 @@ class IndexBlocksController extends BaseController
         // An empty migration history blocks every future update. While it is empty the
         // item carries an action and records the history in place; once recorded there is
         // nothing left to do, so it stays as plain text with no destination.
+        // A warning, not an error: installs made with 3.0.0 have an empty history and a
+        // correct schema, so only the bookkeeping is missing.
         $historyIsEmpty = $this->migrationHistoryRecorder->isEmpty();
 
-        $migrationHistoryItem = [
-            'class' => 'item-health-check-migration-history '.($historyIsEmpty ? 'text-error' : 'text-success'),
-            'label' => $this->translator->trans(
-                $historyIsEmpty
-                    ? 'No migration history: click to fix (or updates might break)'
-                    : 'Migration history is recorded'
-            ),
-        ];
-
         if ($historyIsEmpty) {
-            $migrationHistoryItem['action'] = 'record-migration-history';
+            // The counts let the confirmation dialog report what the click will do.
+            $migrationHistoryItem = [
+                'class' => 'item-health-check-migration-history text-warning',
+                'label' => $this->translator->trans('Migration history is empty: fill in the missing records'),
+                'action' => 'record-migration-history',
+                'recordable' => $this->migrationHistoryRecorder->countRecordable(),
+                'pendingAfterRecording' => $this->migrationHistoryRecorder->countPendingAfterRecording(),
+            ];
+        } else {
+            $history = $this->migrationHistoryRecorder->inspectHistory();
+
+            if ($history['gaps'] > 0 || $history['unavailable'] > 0) {
+                // Running the update here may replay migrations already applied, so the
+                // item asks for a review instead of pointing at the update.
+                $problems = [];
+
+                if ($history['gaps'] > 0) {
+                    $problems[] = \sprintf(
+                        $this->translator->trans('%s migrations older than the last executed one are not recorded'),
+                        $history['gaps']
+                    );
+                }
+
+                if ($history['unavailable'] > 0) {
+                    $problems[] = \sprintf(
+                        $this->translator->trans('%s records match no migration of this version'),
+                        $history['unavailable']
+                    );
+                }
+
+                $migrationHistoryItem = [
+                    'class' => 'item-health-check-migration-history text-error',
+                    'url' => '/documentation/installation_guide.html#cli-upgrade-inconsistent-history',
+                    'label' => \sprintf(
+                        $this->translator->trans('Migration history is inconsistent: %s. Review it before you run the update'),
+                        implode('; ', $problems)
+                    ),
+                ];
+            } elseif ($history['pending'] > 0) {
+                // Files replaced without running the update: the update executes them.
+                $migrationHistoryItem = [
+                    'class' => 'item-health-check-migration-history text-warning',
+                    'url' => '/documentation/installation_guide.html#cli-upgrade-pending-migrations',
+                    'label' => \sprintf(
+                        $this->translator->trans('%s migrations pending: execute them from the command line'),
+                        $history['pending']
+                    ),
+                ];
+            } else {
+                $migrationHistoryItem = [
+                    'class' => 'item-health-check-migration-history text-success',
+                    'label' => $this->translator->trans('Migration history is recorded'),
+                ];
+            }
         }
 
         $items[] = $migrationHistoryItem;

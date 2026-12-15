@@ -18,8 +18,10 @@ use DateTimeZone;
 use Diagnoser;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
+use Psr\Cache\CacheItemPoolInterface;
 use ReflectionClass;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -40,40 +42,12 @@ use const PREG_SET_ORDER;
 final class SystemStatusController extends AbstractController
 {
     /**
-     * @var array<string, array{label: string, info: string, icon: string}>
+     * Section keys the page accepts. Their labels, descriptions and icons live in
+     * SystemStatus.vue, so the tabs render before this endpoint answers.
+     *
+     * @var list<string>
      */
-    private const array SECTIONS = [
-        'chamilo' => [
-            'label' => 'Chamilo',
-            'info' => 'State of Chamilo requirements',
-            'icon' => 'mdi-cog-outline',
-        ],
-        'php' => [
-            'label' => 'PHP',
-            'info' => 'State of PHP settings on the server',
-            'icon' => 'mdi-language-php',
-        ],
-        'database' => [
-            'label' => 'Database',
-            'info' => 'Database server configuration and metadata',
-            'icon' => 'mdi-database',
-        ],
-        'webserver' => [
-            'label' => 'Web server',
-            'info' => 'Information about your webserver configuration',
-            'icon' => 'mdi-server',
-        ],
-        'paths' => [
-            'label' => 'Paths',
-            'info' => 'api_get_path() constants resolved on this portal',
-            'icon' => 'mdi-folder-outline',
-        ],
-        'courses_space' => [
-            'label' => 'Courses space',
-            'info' => 'Disk usage per course vs disk quota',
-            'icon' => 'mdi-folder-cog-outline',
-        ],
-    ];
+    private const array SECTIONS = ['chamilo', 'php', 'database', 'webserver', 'paths', 'courses_space'];
 
     /**
      * Status keys exposed to the admin UI (hardcoded allowlist).
@@ -157,6 +131,8 @@ final class SystemStatusController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly MigrationHistoryRecorder $migrationHistoryRecorder,
+        #[Autowire(service: 'chamilo.admin_index_blocks')]
+        private readonly CacheItemPoolInterface $adminIndexBlocksCache,
     ) {}
 
     /**
@@ -174,6 +150,9 @@ final class SystemStatusController extends AbstractController
         } catch (Throwable $e) {
             return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 500);
         }
+
+        // The health check item is cached; without this it keeps offering the action.
+        $this->adminIndexBlocksCache->clear();
 
         // The code on disk is often newer than the database, so a recording that leaves
         // migrations pending is the normal outcome of an upgrade in progress. Say so:
@@ -206,18 +185,8 @@ final class SystemStatusController extends AbstractController
         }
 
         $section = trim((string) $request->query->get('section', 'chamilo'));
-        if (!isset(self::SECTIONS[$section])) {
+        if (!\in_array($section, self::SECTIONS, true)) {
             $section = 'chamilo';
-        }
-
-        $sections = [];
-        foreach (self::SECTIONS as $key => $meta) {
-            $sections[] = [
-                'key' => $key,
-                'label' => $this->translator->trans($meta['label']),
-                'info' => $this->translator->trans($meta['info']),
-                'icon' => $meta['icon'],
-            ];
         }
 
         if ('courses_space' === $section) {
@@ -232,7 +201,6 @@ final class SystemStatusController extends AbstractController
         }
 
         return $this->json([
-            'sections' => $sections,
             'currentSection' => $section,
             'rowType' => $rowType,
             'rows' => $rows,

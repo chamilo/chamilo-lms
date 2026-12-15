@@ -11,13 +11,18 @@ use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use Chamilo\CoreBundle\Entity\Listener\CourseListener;
 use Chamilo\CoreBundle\Entity\Listener\ResourceListener;
 use Chamilo\CoreBundle\Filter\ExtraFieldFilter;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\State\CourseCreationPolicyProcessor;
+use Chamilo\CoreBundle\State\CourseDeleteProcessor;
+use Chamilo\CoreBundle\State\CourseRoomAssignmentProcessor;
 use Chamilo\CoreBundle\State\PublicCatalogueCourseStateProvider;
 use Chamilo\CoreBundle\State\StickyCourseStateProvider;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -26,6 +31,7 @@ use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\Common\Collections\Order;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Stringable;
@@ -40,11 +46,17 @@ use const SORT_NATURAL;
 #[ApiResource(
     types: ['https://schema.org/Course'],
     operations: [
-        new Get(security: "is_granted('VIEW', object)"),
-        new Post(security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')"),
+        new Get(security: "is_granted('VIEW', object) or is_granted('SESSION_MANAGER_API_READ', object)"),
+        new Post(security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')", processor: CourseCreationPolicyProcessor::class),
+        // Updating and deleting are administrator-only: they let an integration (such as an ERP) keep its courses in
+        // sync. Teachers keep editing their own course through the course settings screens. Only the course:write
+        // properties can be patched, and the course code is not one of them.
+        new Patch(security: "is_granted('ROLE_ADMIN')", processor: CourseRoomAssignmentProcessor::class),
+        new Delete(security: "is_granted('ROLE_ADMIN')", processor: CourseDeleteProcessor::class),
         new GetCollection(
             paginationClientEnabled: true,
-            security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')"
+            security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')",
+            extraProperties: ['sessionManagerScoped' => true],
         ),
         new GetCollection(
             uriTemplate: '/public_courses.{_format}',
@@ -245,15 +257,9 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     protected Collection $templates;
     #[ORM\Column(name: 'directory', type: 'string', length: 40, unique: false, nullable: true)]
     protected ?string $directory = null;
-    #[Groups([
-        'course:read',
-        'session:read',
-        'course_catalogue:read',
-        'course_rel_user:read',
-    ])]
-    #[Assert\NotBlank]
-    #[ORM\Column(name: 'course_language', type: 'string', length: 20, unique: false, nullable: false)]
-    protected string $courseLanguage;
+    #[ORM\ManyToOne(targetEntity: Language::class)]
+    #[ORM\JoinColumn(name: 'language_id', referencedColumnName: 'id', nullable: false)]
+    protected ?Language $courseLanguageEntity = null;
     #[Groups([
         'course:read',
         'course_rel_user:read',
@@ -290,14 +296,14 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     protected int $visibility;
     #[ORM\Column(name: 'show_score', type: 'integer', unique: false, nullable: true)]
     protected ?int $showScore = null;
-    #[ORM\Column(name: 'tutor_name', type: 'string', length: 200, unique: false, nullable: true)]
+    #[ORM\Column(name: 'tutor_name', type: 'string', length: 255, unique: false, nullable: true)]
     protected ?string $tutorName;
     #[Groups(['course:read'])]
     #[ORM\Column(name: 'department_name', type: 'string', length: 30, unique: false, nullable: true)]
     protected ?string $departmentName = null;
     #[Assert\Url(requireTld: false)]
     #[Groups(['course:read', 'course:write'])]
-    #[ORM\Column(name: 'department_url', type: 'string', length: 180, unique: false, nullable: true)]
+    #[ORM\Column(name: 'department_url', type: 'string', length: 255, unique: false, nullable: true)]
     protected ?string $departmentUrl = null;
     #[Assert\Url(requireTld: false)]
     #[Groups(['course:read', 'course:write'])]
@@ -328,6 +334,7 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[Groups([
         'course:read',
         'course_catalogue:read',
+        'course_rel_user:read',
     ])]
     #[ORM\Column(name: 'unsubscribe', type: 'boolean', unique: false, nullable: false)]
     protected bool $unsubscribe;
@@ -363,6 +370,13 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[ORM\Column(type: 'integer', nullable: true)]
     private ?int $duration = null;
 
+    /**
+     * Set when the course is deleted. The row is kept so that its id is never reused (its code is
+     * replaced by a placeholder, so the code can be used again), and DeletedCourseFilter hides it from every ORM query. Not exposed through the API.
+     */
+    #[ORM\Column(name: 'deleted_at', type: 'datetime', nullable: true)]
+    private ?DateTime $deletedAt = null;
+
     public function __construct()
     {
         $this->visibility = self::OPEN_PLATFORM;
@@ -392,7 +406,6 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
         $this->addTeachersToSessionsCourses = false;
         $this->courseTypeId = null;
         $this->room = null;
-        $this->courseLanguage = 'en';
         $this->subscribe = true;
         $this->unsubscribe = false;
         $this->sticky = false;
@@ -473,17 +486,16 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
 
     public function getSubscriptionByUser(User $user): ?CourseRelUser
     {
-        $users = $this->getUsers();
+        // Let the database look up the single row instead of hydrating the whole course roster
+        // (Collection::matching() filters in memory when the collection is already loaded).
+        $criteria = Criteria::create()
+            ->where(Criteria::expr()->eq('user', $user))
+            ->setMaxResults(1)
+        ;
 
-        if (0 === $users->count()) {
-            return null;
-        }
+        $matching = $this->users->matching($criteria)->first();
 
-        $matching = $users->filter(
-            fn (CourseRelUser $subscription) => $subscription->getUser()->getId() === $user->getId()
-        );
-
-        return $matching->count() > 0 ? $matching->first() : null;
+        return $matching instanceof CourseRelUser ? $matching : null;
     }
 
     /**
@@ -510,9 +522,14 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
 
     public function hasUserAsStudent(User $user): bool
     {
-        $criteria = Criteria::create()->where(Criteria::expr()->eq('user', $user));
+        // Single criteria on the subscriptions: matching() on top of getStudentSubscriptions() would
+        // first load every learner of the course and then filter them in PHP.
+        $criteria = Criteria::create()
+            ->where(Criteria::expr()->eq('user', $user))
+            ->andWhere(Criteria::expr()->eq('status', CourseRelUser::STUDENT))
+        ;
 
-        return $this->getStudentSubscriptions()->matching($criteria)->count() > 0;
+        return $this->users->matching($criteria)->count() > 0;
     }
 
     public function getStudentSubscriptions(): Collection
@@ -577,17 +594,15 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
 
     public function hasUserAsTeacher(User $user): bool
     {
-        $users = $this->getTeachersSubscriptions();
+        // This is called by voters on almost every course request: ask the database (COUNT on
+        // course_rel_user) instead of loading every subscription of the course, which is what
+        // made course pages slow in courses with thousands of learners.
+        $criteria = Criteria::create()
+            ->where(Criteria::expr()->eq('user', $user))
+            ->andWhere(Criteria::expr()->eq('status', CourseRelUser::TEACHER))
+        ;
 
-        if (0 === $users->count()) {
-            return false;
-        }
-
-        $matching = $users->filter(
-            fn (CourseRelUser $subscription) => $subscription->getUser()->getId() === $user->getId()
-        );
-
-        return $matching->count() > 0;
+        return $this->users->matching($criteria)->count() > 0;
     }
 
     /**
@@ -600,16 +615,16 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     ])]
     public function getTeachersSubscriptions(): Collection
     {
-        /** @var ArrayCollection<int, CourseRelUser> $teacherSubscriptions */
-        $teacherSubscriptions = new ArrayCollection();
+        // Only the teacher rows are fetched; the learners of the course are not hydrated.
+        $criteria = Criteria::create()
+            ->where(Criteria::expr()->eq('status', CourseRelUser::TEACHER))
+            ->orderBy(['id' => Order::Ascending])
+        ;
 
-        foreach ($this->users as $subscription) {
-            if (CourseRelUser::TEACHER === $subscription->getStatus()) {
-                $teacherSubscriptions->add($subscription);
-            }
-        }
+        /** @var array<int, CourseRelUser> $teachers */
+        $teachers = array_values($this->users->matching($criteria)->toArray());
 
-        return $teacherSubscriptions;
+        return new ArrayCollection($teachers);
     }
 
     public function addUserAsTeacher(User $user): self
@@ -635,14 +650,25 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
         return $this->directory;
     }
 
+    #[Groups([
+        'course:read',
+        'session:read',
+        'course_catalogue:read',
+        'course_rel_user:read',
+    ])]
     public function getCourseLanguage(): string
     {
-        return $this->courseLanguage;
+        return $this->courseLanguageEntity?->getIsocode() ?? '';
     }
 
-    public function setCourseLanguage(string $courseLanguage): self
+    public function getCourseLanguageEntity(): ?Language
     {
-        $this->courseLanguage = $courseLanguage;
+        return $this->courseLanguageEntity;
+    }
+
+    public function setCourseLanguageEntity(Language $language): self
+    {
+        $this->courseLanguageEntity = $language;
 
         return $this;
     }
@@ -769,9 +795,20 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
         return $this->departmentUrl;
     }
 
+    /**
+     * Returns the department URL as it must be shown and stored: an empty value, or one that only
+     * holds a scheme ("http://" or "https://"), is considered empty.
+     */
+    public static function normalizeDepartmentUrl(?string $url): string
+    {
+        $url = trim((string) $url);
+
+        return \in_array(strtolower($url), ['http://', 'https://'], true) ? '' : $url;
+    }
+
     public function setDepartmentUrl(string $departmentUrl): self
     {
-        $this->departmentUrl = $departmentUrl;
+        $this->departmentUrl = self::normalizeDepartmentUrl($departmentUrl);
 
         return $this;
     }
@@ -1193,6 +1230,16 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
         $this->duration = $duration;
 
         return $this;
+    }
+
+    public function getDeletedAt(): ?DateTime
+    {
+        return $this->deletedAt;
+    }
+
+    public function isDeleted(): bool
+    {
+        return null !== $this->deletedAt;
     }
 
     public function getPopularity(): int

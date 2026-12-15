@@ -27,10 +27,14 @@ use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesEntrypoints;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathItemPrerequisiteService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -42,12 +46,14 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Entity\CToolbox;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use DateTime;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -88,6 +94,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         private GradebookLinkManager $gradebookLinkManager,
         private ExtraFieldRepository $extraFieldRepository,
         private CidReqHelper $cidReqHelper,
+        private LearningPathItemPrerequisiteService $prerequisiteService,
     ) {}
 
     /**
@@ -378,56 +385,19 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         int $itemId,
     ): LearningPathBuilderItemPrerequisiteInput {
         $item = $this->findValidatedItem($lp, $itemId);
-        if ('dir' === $item->getItemType() || 'root' === $item->getItemType()) {
-            throw new BadRequestHttpException('Prerequisites cannot be assigned to this learning path item.');
-        }
-
         $prerequisiteId = max(0, $data->prerequisiteId);
-        $minScore = $data->minScore;
-        $maxScore = $data->maxScore;
-
-        if (0 === $prerequisiteId) {
-            $item
-                ->setPrerequisite('')
-                ->setPrerequisiteMinScore(0.0)
-                ->setPrerequisiteMaxScore(100.0)
-            ;
-        } else {
-            $prerequisite = $this->findValidatedItem($lp, $prerequisiteId);
-            if ('dir' === $prerequisite->getItemType() || 'root' === $prerequisite->getItemType()) {
-                throw new BadRequestHttpException('The selected prerequisite is invalid.');
-            }
-            if ($prerequisite->getIid() === $item->getIid()
-                || $prerequisite->getDisplayOrder() > $item->getDisplayOrder()
-            ) {
-                throw new BadRequestHttpException('The selected prerequisite is not available for this item.');
-            }
-
-            if (\in_array($prerequisite->getItemType(), ['quiz', 'hotpotatoes'], true)) {
-                $availableMaxScore = $this->getCurrentItemMaxScore($prerequisite);
-                $prerequisite->setMaxScore($availableMaxScore);
-                $this->entityManager->persist($prerequisite);
-                if ($availableMaxScore > 0.0) {
-                    $minScore = max(0.0, min($minScore, $availableMaxScore));
-                    $maxScore = max(0.0, min($maxScore, $availableMaxScore));
-                } else {
-                    $minScore = max(0.0, $minScore);
-                    $maxScore = max(0.0, $maxScore);
-                }
-                if ($maxScore < $minScore) {
-                    throw new BadRequestHttpException('The maximum prerequisite score must be greater than or equal to the minimum score.');
-                }
-            } else {
-                $minScore = 0.0;
-                $maxScore = 100.0;
-            }
-
-            $item
-                ->setPrerequisite((string) $prerequisiteId)
-                ->setPrerequisiteMinScore($minScore)
-                ->setPrerequisiteMaxScore($maxScore)
-            ;
+        if ($prerequisiteId > 0) {
+            // Keeps the 404 for a prerequisite that is missing or belongs to another learning path.
+            $this->findValidatedItem($lp, $prerequisiteId);
         }
+
+        try {
+            $saved = $this->prerequisiteService->set($lp, $item, $prerequisiteId, $data->minScore, $data->maxScore);
+        } catch (InvalidArgumentException $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
+        }
+        $minScore = $saved['minScore'];
+        $maxScore = $saved['maxScore'];
 
         $this->entityManager->persist($item);
         $this->touchLearningPath($lp);
@@ -464,6 +434,23 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         $parent = $this->resolveParent($lp, $root, $data->parentId);
         $itemType = $this->resolveItemType($data->resourceType, $resource);
         $title = $this->resourceTitle($resource);
+        $entrypoint = '';
+        if ('hotpotatoes' === $itemType && $resource instanceof CDocument) {
+            $entrypoints = HotPotatoesEntrypoints::forDocument($resource);
+            if ([] === $entrypoints) {
+                throw new BadRequestHttpException('The Hot Potatoes archive has no HTML activities.');
+            }
+
+            // Older clients did not send an entrypoint and created an archive-level LP item.
+            $requestedEntry = trim((string) $data->entrypoint);
+            $entrypoint = '' !== $requestedEntry
+                ? $requestedEntry
+                : (\in_array('index.htm', $entrypoints, true) ? 'index.htm' : $entrypoints[0]);
+            if (!\in_array($entrypoint, $entrypoints, true)) {
+                throw new BadRequestHttpException('The selected Hot Potatoes HTML activity is invalid.');
+            }
+            $title = mb_substr($title, 0, 180).' — '.mb_substr($entrypoint, 0, 250);
+        }
 
         if ($resource instanceof CSurvey && $resource->getQuestions()->isEmpty()) {
             throw new BadRequestHttpException('A survey must contain at least one question.');
@@ -477,7 +464,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             ->setTitle($title)
             ->setDescription('')
             ->setPath((string) $data->resourceId)
-            ->setRef('')
+            ->setRef($entrypoint)
             ->setPrerequisite('')
             ->setMaxTimeAllowed('0')
             ->setDisplayOrder($this->nextDisplayOrder($lp))
@@ -490,6 +477,10 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
                 && null !== $resourceNode
                 && $resourceNode->hasEditableTextContent()
             );
+        }
+
+        if ($resource instanceof CToolbox) {
+            $item->setMaxScore(100.0);
         }
 
         if ($resource instanceof CQuiz) {
@@ -509,6 +500,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         $data->lpId = (int) $lp->getIid();
         $data->id = $item->getIid();
         $data->title = $title;
+        $data->entrypoint = '' !== $entrypoint ? $entrypoint : null;
         $data->itemType = $itemType;
         $data->exportAllowed = $item->isExportAllowed();
 
@@ -992,15 +984,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
 
     private function getCurrentItemMaxScore(CLpItem $item): float
     {
-        if ('quiz' !== $item->getItemType()) {
-            return (float) ($item->getMaxScore() ?? 0.0);
-        }
-
-        $path = trim((string) $item->getPath());
-        $quizId = ctype_digit($path) ? (int) $path : 0;
-        $quiz = $quizId > 0 ? $this->entityManager->getRepository(CQuiz::class)->find($quizId) : null;
-
-        return $quiz instanceof CQuiz ? (float) $quiz->getMaxScore() : (float) ($item->getMaxScore() ?? 0.0);
+        return $this->prerequisiteService->getCurrentItemMaxScore($item);
     }
 
     private function isAudioResourceFile(ResourceFile $resourceFile): bool
@@ -1043,13 +1027,14 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         ?CGroup $group,
     ): AbstractResource {
         $class = match ($resourceType) {
-            'document', 'video' => CDocument::class,
+            'document', 'video', 'hotpotatoes' => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
             'student_publication' => CStudentPublication::class,
             'forum' => CForum::class,
             'thread' => CForumThread::class,
             'survey' => CSurvey::class,
+            'toolbox' => CToolbox::class,
             default => throw new BadRequestHttpException('Unsupported learning path resource type.'),
         };
 
@@ -1058,12 +1043,38 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             throw new NotFoundHttpException('Learning path resource not found.');
         }
 
-        if (!$this->getContextResourceLink($resource, $course, $session, $group) instanceof ResourceLink) {
+        if ('hotpotatoes' === $resourceType
+            && (!$resource instanceof CDocument || !HotPotatoesArchiveService::isHotPotatoesDocument($resource))
+        ) {
+            throw new BadRequestHttpException('The selected resource is not a Hot Potatoes activity.');
+        }
+        if ('document' === $resourceType
+            && $resource instanceof CDocument
+            && HotPotatoesArchiveService::isHotPotatoesDocument($resource)
+        ) {
+            throw new BadRequestHttpException('Select this activity from Hot Potatoes resources.');
+        }
+
+        $resourceLink = $this->getContextResourceLink($resource, $course, $session, $group);
+        if (!$resourceLink instanceof ResourceLink
+            || ('hotpotatoes' === $resourceType && null !== $resourceLink->getDeletedAt())
+        ) {
             throw new AccessDeniedHttpException('The resource is not linked to the current context.');
         }
 
-        if ($resource instanceof CStudentPublication && null !== $resource->getPublicationParent()) {
-            throw new BadRequestHttpException('Only assignment roots can be added to a learning path.');
+        if ($resource instanceof CToolbox) {
+            if (!(new AiFeatureAccessHelper($this->settingsManager))->isToolboxEnabledForCourse((int) $course->getId())) {
+                throw new AccessDeniedHttpException('Toolbox is disabled.');
+            }
+
+            $version = $resource->getCurrentVersionEntity();
+            if (null === $version || !$version->hasGeneratedSource() || !$version->getLearningPath() instanceof CLp) {
+                throw new BadRequestHttpException('Generate the Toolbox application before adding it to a learning path.');
+            }
+        }
+
+        if ($resource instanceof CStudentPublication && 'folder' !== $resource->getFiletype()) {
+            throw new BadRequestHttpException('Only assignments can be added to a learning path.');
         }
 
         return $resource;
@@ -1076,7 +1087,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         }
 
         return match ($resourceType) {
-            'document', 'video', 'quiz', 'link', 'student_publication', 'forum', 'thread', 'survey' => $resourceType,
+            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $resourceType,
             default => throw new BadRequestHttpException('Unsupported learning path item type.'),
         };
     }
@@ -1090,7 +1101,8 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             $resource instanceof CStudentPublication,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
-            $resource instanceof CSurvey => $resource->getTitle(),
+            $resource instanceof CSurvey,
+            $resource instanceof CToolbox => $resource->getTitle(),
             default => throw new BadRequestHttpException('The selected resource has no title.'),
         };
 

@@ -102,7 +102,7 @@ function course_copy_page_close(): string
  */
 function course_copy_actions_bar(): string
 {
-    $backUrl = api_get_path(WEB_CODE_PATH).'admin/index.php';
+    $backUrl = api_get_path(WEB_PATH).'admin/sessions';
 
     return '
         <div class="flex items-center justify-between">
@@ -156,6 +156,7 @@ $interbreadcrumb[] = [
     'url' => api_get_path(WEB_CODE_PATH).'admin/index.php',
     'name' => get_lang('Administration'),
 ];
+$interbreadcrumb[] = ['url' => '/admin/sessions', 'name' => get_lang('Sessions management')];
 
 // Database Table Definitions
 $tbl_session_rel_course_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
@@ -428,18 +429,13 @@ function search_courses($id_session, $type)
             $xajax_response->addAssign('ajax_list_courses_destination', 'innerHTML', api_utf8_encode($select_multiple_empty));
         } else {
             // Destination courses list for selected destination session
-            $sql = "SELECT c.code, c.visual_code, c.title, src.session_id
-                    FROM $tbl_course c, $tbl_session_rel_course src
-                    WHERE src.c_id = c.id
-                    AND src.session_id = '".intval($id_session)."'";
-
-            $rs = Database::query($sql);
+            $course_list = SessionManager::get_course_list_by_session_id($id_session);
 
             $course_list_destination = [];
 
             $selectHtml  = '<select id="destination" name="SessionCoursesListDestination[]" class="'.tw_select_base_classes().'">';
 
-            while ($course = Database::fetch_array($rs)) {
+            foreach ($course_list as $course) {
                 $course_list_destination[] = $course['code'];
                 $selectHtml .= '<option value="'.$course['code'].'" title="'.@htmlspecialchars($course['title'].' ('.$course['visual_code'].')', ENT_QUOTES, api_get_system_encoding()).'">'
                     .$course['title'].' ('.$course['visual_code'].')'
@@ -695,7 +691,10 @@ if (Security::check_token('post') && (
     ]);
 
     // Notices for selective copy page (displayed below the back button).
-    if ('none' != api_get_setting('show_glossary_in_documents')) {
+    if (in_array(api_get_setting('glossary.show_glossary_in_extra_tools'), [
+        'true', '1', 'yes', 'exercise', 'lp', 'exercise_and_lp',
+        'document', 'document_and_exercise', 'document_and_lp', 'document_and_exercise_and_lp',
+    ], true)) {
         course_copy_push_notice(Display::return_message(
             get_lang('To export a document that has glossary terms with its references to the glossary, you have to make sure you include the glossary tool in the export'),
             'info'

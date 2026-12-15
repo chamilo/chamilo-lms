@@ -8,8 +8,13 @@ namespace Chamilo\CoreBundle\Mcp;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourse;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Document\CourseDocumentContentService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseLearningPathItemFactory;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathIllustrationService;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathItemPrerequisiteService;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
 use Chamilo\CoreBundle\Service\Survey\CourseSurveyContentService;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -24,6 +29,7 @@ use InvalidArgumentException;
 use learnpath;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
+use Mcp\Server\RequestContext;
 use RuntimeException;
 use Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -35,6 +41,7 @@ use const PREG_SPLIT_NO_EMPTY;
 final readonly class ManageCourseLearningPathTool
 {
     private const int MAX_PAGE_CONTENT_LENGTH = 2_000_000;
+    private const array VIEW_MODES = ['fullscreen', 'embedded', 'embedframe', 'impress'];
 
     public function __construct(
         private McpTeacherCourseContext $courseContext,
@@ -45,20 +52,26 @@ final readonly class ManageCourseLearningPathTool
         private CourseSurveyContentService $surveyContentService,
         private ExerciseLearningPathItemFactory $exerciseLearningPathItemFactory,
         private EntityManagerInterface $entityManager,
+        private LearningPathItemPrerequisiteService $prerequisiteService,
+        private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private LearningPathIllustrationService $illustrationService,
     ) {}
 
     /**
-     * @return array{created: true, learning_path: array<string, mixed>, items: list<array<string, mixed>>}
+     * @return array{created: true, learning_path: array<string, mixed>, items: list<array<string, mixed>>, illustration?: array<string, mixed>}
      */
     #[McpTool(
         name: 'create_empty_learning_path',
-        description: 'Create an empty learning path in a course managed by the authenticated teacher. Use the add_learning_path_page, add_learning_path_document, add_learning_path_test and add_learning_path_survey tools afterwards to build it conversationally.',
+        description: 'Create an empty learning path in a course managed by the authenticated teacher. Use the add_learning_path_page, add_learning_path_document, add_learning_path_test and add_learning_path_survey tools afterwards to build it conversationally. Optionally give it a picture right away, either from an existing course image (illustrationDocumentId) or generated with AI from illustrationPrompt, using the same rules as set_learning_path_illustration; the picture is prepared before anything is created, so a bad image creates no learning path.',
     )]
     public function createEmptyLearningPath(
         int $courseId,
         string $title,
         ?string $description = null,
         bool $publish = false,
+        ?int $illustrationDocumentId = null,
+        ?string $illustrationPrompt = null,
+        ?RequestContext $requestContext = null,
     ): array {
         try {
             $context = $this->courseContext->resolve($courseId);
@@ -69,6 +82,17 @@ final readonly class ManageCourseLearningPathTool
             }
 
             $description = null !== $description ? (string) Security::remove_XSS($description) : '';
+            $cover = null;
+            if ((null !== $illustrationDocumentId && $illustrationDocumentId > 0) || '' !== trim((string) $illustrationPrompt)) {
+                $cover = $this->illustrationService->prepare(
+                    $course,
+                    $context['user'],
+                    'create_empty_learning_path',
+                    documentId: $illustrationDocumentId,
+                    topic: $illustrationPrompt,
+                    client: $requestContext?->getClientGateway(),
+                );
+            }
             $visibility = $publish ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT;
             $learningPath = (new CLp())
                 ->setLpType(CLp::LP_TYPE)
@@ -85,11 +109,17 @@ final readonly class ManageCourseLearningPathTool
                 throw new RuntimeException('The learning path was not persisted with its required root item.');
             }
 
-            return [
+            $result = [
                 'created' => true,
                 'learning_path' => $this->normalizeLearningPath($courseId, $learningPath),
                 'items' => [],
             ];
+            if (null !== $cover) {
+                $this->illustrationService->attach($learningPath, $cover, $context['user'], $courseId);
+                $result['illustration'] = $this->illustrationService->describe($learningPath) + ['source' => $cover['source']];
+            }
+
+            return $result;
         } catch (ToolCallException $exception) {
             throw $exception;
         } catch (AccessDeniedException|InvalidArgumentException|RuntimeException $exception) {
@@ -501,8 +531,57 @@ final readonly class ManageCourseLearningPathTool
      * @return array{updated: true, learning_path: array<string, mixed>, items: list<array<string, mixed>>}
      */
     #[McpTool(
+        name: 'set_learning_path_item_prerequisite',
+        description: 'Set, or clear, the prerequisite of a learning path item: the learner can open the item only once the prerequisite item is completed. Use get_learning_path_structure first to obtain the item IDs; the prerequisite must be an earlier item of the same learning path and cannot be a section. Pass prerequisiteItemId 0 (or omit it) to remove the prerequisite. For a test (quiz) prerequisite, minScore and maxScore set the score range the learner must reach; they are ignored for other item types. Pass sessionId when the learning path is used in a session of the course (a learning path attached to that session, or a base-course one shown in it): the learning path is then looked up in that session. Prerequisites belong to the learning path items, so the same items are used in every context. Verify the result in the returned items (prerequisite_item_id, prerequisite_min_score, prerequisite_max_score).',
+    )]
+    public function setLearningPathItemPrerequisite(
+        int $courseId,
+        int $learningPathId,
+        int $itemId,
+        ?int $prerequisiteItemId = null,
+        float $minScore = 0.0,
+        float $maxScore = 100.0,
+        int $sessionId = 0,
+    ): array {
+        try {
+            $context = $this->courseContext->resolve($courseId);
+            $session = $this->resolveSession($context['course'], $sessionId);
+            if ($session instanceof Session
+                && !$this->isAllowedToEditHelper->check(checkStudentView: false, course: $context['course'], session: $session)
+            ) {
+                throw new AccessDeniedException('You are not allowed to edit this course inside this session.');
+            }
+            $learningPath = $this->resolveLearningPath($courseId, $learningPathId, $session);
+            $item = $this->lpItemRepository->find($itemId);
+            if (!$item instanceof CLpItem || (int) $item->getLp()->getIid() !== $learningPathId || 'root' === $item->getItemType()) {
+                throw new InvalidArgumentException('The learning path item was not found or cannot be edited.');
+            }
+
+            $this->prerequisiteService->set($learningPath, $item, (int) $prerequisiteItemId, $minScore, $maxScore);
+            $learningPath->setModifiedOn(new DateTime());
+            $this->entityManager->persist($learningPath);
+            $this->entityManager->flush();
+
+            return [
+                'updated' => true,
+                'learning_path' => $this->normalizeLearningPath($courseId, $learningPath, $session),
+                'items' => $this->normalizeItems($learningPath),
+            ];
+        } catch (ToolCallException $exception) {
+            throw $exception;
+        } catch (AccessDeniedException|InvalidArgumentException|RuntimeException $exception) {
+            throw new ToolCallException($exception->getMessage());
+        } catch (Throwable $throwable) {
+            throw new ToolCallException('The learning path item prerequisite could not be set because of an unexpected server error. Check the Chamilo log for technical details.', 0, $throwable);
+        }
+    }
+
+    /**
+     * @return array{updated: true, learning_path: array<string, mixed>, items: list<array<string, mixed>>}
+     */
+    #[McpTool(
         name: 'update_learning_path',
-        description: 'Edit the title, description and/or draft/published visibility of an existing learning path managed by the authenticated teacher.',
+        description: 'Edit the title, description, draft/published visibility and/or settings of an existing learning path managed by the authenticated teacher. Settings: author (plain text, HTML tags are removed), defaultViewMode (fullscreen, embedded, embedframe or impress), hideTocFrame, accumulateScormTime, publishedOn and expiredOn (dates such as 2027-01-31 or 2027-01-31T08:00:00+00:00; an empty string clears the date), prerequisiteLearningPathId (another learning path of the course that must be completed first; 0 removes it). Only the values you give are changed. The returned learning_path.settings shows the stored values.',
     )]
     public function updateLearningPath(
         int $courseId,
@@ -510,7 +589,16 @@ final readonly class ManageCourseLearningPathTool
         ?string $title = null,
         ?string $description = null,
         ?bool $publish = null,
+        ?string $author = null,
+        ?string $defaultViewMode = null,
+        ?bool $hideTocFrame = null,
+        ?bool $accumulateScormTime = null,
+        ?string $publishedOn = null,
+        ?string $expiredOn = null,
+        ?int $prerequisiteLearningPathId = null,
     ): array {
+        $learningPath = null;
+
         try {
             $this->courseContext->resolve($courseId);
             $learningPath = $this->resolveLearningPath($courseId, $learningPathId);
@@ -544,8 +632,19 @@ final readonly class ManageCourseLearningPathTool
                     $changed = true;
                 }
             }
+            $changed = $this->applySettings(
+                $learningPath,
+                $courseId,
+                $author,
+                $defaultViewMode,
+                $hideTocFrame,
+                $accumulateScormTime,
+                $publishedOn,
+                $expiredOn,
+                $prerequisiteLearningPathId,
+            ) || $changed;
             if (!$changed) {
-                throw new InvalidArgumentException('Provide a new title, description and/or publish value.');
+                throw new InvalidArgumentException('Provide a new title, description, publish value and/or setting.');
             }
 
             $this->entityManager->persist($learningPath);
@@ -557,67 +656,290 @@ final readonly class ManageCourseLearningPathTool
                 'items' => $this->normalizeItems($learningPath),
             ];
         } catch (ToolCallException $exception) {
+            $this->discardUnsavedChanges($learningPath);
+
             throw $exception;
         } catch (AccessDeniedException|InvalidArgumentException|RuntimeException $exception) {
+            $this->discardUnsavedChanges($learningPath);
+
             throw new ToolCallException($exception->getMessage());
         } catch (Throwable $throwable) {
+            $this->discardUnsavedChanges($learningPath);
+
             throw new ToolCallException('The learning path could not be updated because of an unexpected server error. Check the Chamilo log for technical details.', 0, $throwable);
         }
     }
 
-    private function resolveBaseCourseLink(CLp $learningPath, int $courseId): ResourceLink
+    /**
+     * @return array{updated: true, learning_path: array<string, mixed>, items: list<array<string, mixed>>, illustration: array<string, mixed>}
+     */
+    #[McpTool(
+        name: 'set_learning_path_illustration',
+        description: 'Set the picture of a learning path shown in the learning paths list, from either an existing course image (documentId or exact documentTitle, for instance one made with create_course_illustration) or an image generated with AI from a topic (optionally with a prompt, language and provider). A generated image is not saved in the course Documents tool. The image is centre-cropped to a square, scaled down to at most 600x600 pixels and saved as JPG (PNG when it has transparency), replacing any previous picture, so use a square image with its subject in the middle. Give either the document or the topic, not both.',
+    )]
+    public function setLearningPathIllustration(
+        int $courseId,
+        int $learningPathId,
+        ?int $documentId = null,
+        ?string $documentTitle = null,
+        ?string $topic = null,
+        ?string $prompt = null,
+        ?string $language = null,
+        ?string $provider = null,
+        ?RequestContext $requestContext = null,
+    ): array {
+        try {
+            $context = $this->courseContext->resolve($courseId);
+            $learningPath = $this->resolveLearningPath($courseId, $learningPathId);
+            $cover = $this->illustrationService->prepare(
+                $context['course'],
+                $context['user'],
+                'set_learning_path_illustration',
+                $documentId,
+                $documentTitle,
+                $topic,
+                $prompt,
+                $language,
+                $provider,
+                $requestContext?->getClientGateway(),
+            );
+            $this->illustrationService->attach($learningPath, $cover, $context['user'], $courseId);
+
+            return $this->normalizeIllustrationResult($courseId, $learningPath, $cover['source']);
+        } catch (ToolCallException $exception) {
+            throw $exception;
+        } catch (AccessDeniedException|InvalidArgumentException|RuntimeException $exception) {
+            throw new ToolCallException($exception->getMessage());
+        } catch (Throwable $throwable) {
+            throw new ToolCallException('The learning path picture could not be set because of an unexpected server error. Check the Chamilo log for technical details.', 0, $throwable);
+        }
+    }
+
+    /**
+     * @return array{updated: true, learning_path: array<string, mixed>, items: list<array<string, mixed>>, illustration: array<string, mixed>}
+     */
+    #[McpTool(
+        name: 'remove_learning_path_illustration',
+        description: 'Remove the picture of a learning path managed by the authenticated teacher. An image document in the course Documents tool is not deleted.',
+    )]
+    public function removeLearningPathIllustration(int $courseId, int $learningPathId): array
+    {
+        try {
+            $this->courseContext->resolve($courseId);
+            $learningPath = $this->resolveLearningPath($courseId, $learningPathId);
+            $this->illustrationService->remove($learningPath);
+
+            return $this->normalizeIllustrationResult($courseId, $learningPath);
+        } catch (ToolCallException $exception) {
+            throw $exception;
+        } catch (AccessDeniedException|InvalidArgumentException|RuntimeException $exception) {
+            throw new ToolCallException($exception->getMessage());
+        } catch (Throwable $throwable) {
+            throw new ToolCallException('The learning path picture could not be removed because of an unexpected server error. Check the Chamilo log for technical details.', 0, $throwable);
+        }
+    }
+
+    /**
+     * @param array<string, mixed>|null $source
+     *
+     * @return array{updated: true, learning_path: array<string, mixed>, items: list<array<string, mixed>>, illustration: array<string, mixed>}
+     */
+    private function normalizeIllustrationResult(int $courseId, CLp $learningPath, ?array $source = null): array
+    {
+        return [
+            'updated' => true,
+            'learning_path' => $this->normalizeLearningPath($courseId, $learningPath),
+            'items' => $this->normalizeItems($learningPath),
+            'illustration' => $this->illustrationService->describe($learningPath) + (null !== $source ? ['source' => $source] : []),
+        ];
+    }
+
+    private function discardUnsavedChanges(?CLp $learningPath): void
+    {
+        if ($learningPath instanceof CLp && $this->entityManager->contains($learningPath)) {
+            $this->entityManager->refresh($learningPath);
+        }
+    }
+
+    private function applySettings(
+        CLp $learningPath,
+        int $courseId,
+        ?string $author,
+        ?string $defaultViewMode,
+        ?bool $hideTocFrame,
+        ?bool $accumulateScormTime,
+        ?string $publishedOn,
+        ?string $expiredOn,
+        ?int $prerequisiteLearningPathId,
+    ): bool {
+        // Validate everything first: a refused call must not leave half of the values on the managed entity.
+        if (null !== $author) {
+            $author = trim(strip_tags($author));
+        }
+        if (null !== $defaultViewMode) {
+            $defaultViewMode = trim($defaultViewMode);
+            if (!\in_array($defaultViewMode, self::VIEW_MODES, true)) {
+                throw new InvalidArgumentException('The default view mode must be one of: '.implode(', ', self::VIEW_MODES).'.');
+            }
+        }
+
+        $published = null !== $publishedOn ? $this->parseOptionalDate($publishedOn, 'publishedOn') : $learningPath->getPublishedOn();
+        $expired = null !== $expiredOn ? $this->parseOptionalDate($expiredOn, 'expiredOn') : $learningPath->getExpiredOn();
+        if (null !== $published && null !== $expired && $expired <= $published) {
+            throw new InvalidArgumentException('The expiry date must be after the publication date.');
+        }
+
+        if (null !== $prerequisiteLearningPathId) {
+            if ($prerequisiteLearningPathId < 0) {
+                throw new InvalidArgumentException('The prerequisite learning path ID cannot be negative (0 removes it).');
+            }
+            if ($prerequisiteLearningPathId > 0) {
+                if ($prerequisiteLearningPathId === (int) $learningPath->getIid()) {
+                    throw new InvalidArgumentException('A learning path cannot be its own prerequisite.');
+                }
+                // Throws when it is not a base-course learning path of this course.
+                $this->resolveLearningPath($courseId, $prerequisiteLearningPathId);
+            }
+        }
+
+        $changed = false;
+        if (null !== $author && $author !== $learningPath->getAuthor()) {
+            $learningPath->setAuthor($author);
+            $changed = true;
+        }
+        if (null !== $defaultViewMode && $defaultViewMode !== $learningPath->getDefaultViewMod()) {
+            $learningPath->setDefaultViewMod($defaultViewMode);
+            $changed = true;
+        }
+        if (null !== $hideTocFrame && $hideTocFrame !== $learningPath->getHideTocFrame()) {
+            $learningPath->setHideTocFrame($hideTocFrame);
+            $changed = true;
+        }
+        if (null !== $accumulateScormTime && (int) $accumulateScormTime !== $learningPath->getAccumulateScormTime()) {
+            $learningPath->setAccumulateScormTime((int) $accumulateScormTime);
+            $changed = true;
+        }
+        if (null !== $publishedOn && $published?->getTimestamp() !== $learningPath->getPublishedOn()?->getTimestamp()) {
+            $learningPath->setPublishedOn($published);
+            $changed = true;
+        }
+        if (null !== $expiredOn && $expired?->getTimestamp() !== $learningPath->getExpiredOn()?->getTimestamp()) {
+            $learningPath->setExpiredOn($expired);
+            $changed = true;
+        }
+        if (null !== $prerequisiteLearningPathId && $prerequisiteLearningPathId !== $learningPath->getPrerequisite()) {
+            $learningPath->setPrerequisite($prerequisiteLearningPathId);
+            $changed = true;
+        }
+
+        return $changed;
+    }
+
+    private function parseOptionalDate(string $value, string $name): ?DateTime
+    {
+        $value = trim($value);
+        if ('' === $value) {
+            return null;
+        }
+
+        try {
+            return new DateTime($value);
+        } catch (Throwable) {
+            throw new InvalidArgumentException(\sprintf('The %s date is not valid. Use a format such as 2027-01-31 or 2027-01-31T08:00:00+00:00.', $name));
+        }
+    }
+
+    private function resolveBaseCourseLink(CLp $learningPath, int $courseId, ?Session $session = null): ResourceLink
     {
         $resourceNode = $learningPath->getResourceNode();
         if (null === $resourceNode) {
             throw new RuntimeException('The learning path resource node could not be resolved.');
         }
 
+        $baseLink = null;
         foreach ($resourceNode->getResourceLinks() as $resourceLink) {
             if (!$resourceLink instanceof ResourceLink) {
                 continue;
             }
-            if ((int) $resourceLink->getCourse()?->getId() === $courseId
-                && null === $resourceLink->getSession()
-                && null === $resourceLink->getGroup()
-                && null === $resourceLink->getUserGroup()
-                && null === $resourceLink->getUser()
+            if ((int) $resourceLink->getCourse()?->getId() !== $courseId
+                || null !== $resourceLink->getGroup()
+                || null !== $resourceLink->getUserGroup()
+                || null !== $resourceLink->getUser()
             ) {
+                continue;
+            }
+            if (null === $resourceLink->getSession()) {
+                $baseLink = $resourceLink;
+
+                continue;
+            }
+            // The session's own link is the one that applies inside that session.
+            if ($session instanceof Session && $resourceLink->getSession()->getId() === $session->getId()) {
                 return $resourceLink;
             }
         }
 
-        throw new RuntimeException('The learning path is not linked to the selected base course.');
+        if (null !== $baseLink) {
+            return $baseLink;
+        }
+
+        throw new RuntimeException('The learning path is not linked to the selected course.');
     }
 
-    private function resolveLearningPath(int $courseId, int $learningPathId): CLp
+    private function resolveLearningPath(int $courseId, int $learningPathId, ?Session $session = null): CLp
     {
         if ($learningPathId <= 0) {
             throw new InvalidArgumentException('The learning path ID must be a positive integer.');
         }
 
-        $learningPath = $this->entityManager->createQueryBuilder()
+        $queryBuilder = $this->entityManager->createQueryBuilder()
             ->select('learningPath')
             ->from(CLp::class, 'learningPath')
             ->innerJoin('learningPath.resourceNode', 'node')
             ->innerJoin('node.resourceLinks', 'resourceLink')
             ->andWhere('learningPath.iid = :learningPathId')
             ->andWhere('IDENTITY(resourceLink.course) = :courseId')
-            ->andWhere('resourceLink.session IS NULL')
             ->andWhere('resourceLink.group IS NULL')
             ->andWhere('resourceLink.userGroup IS NULL')
             ->andWhere('resourceLink.user IS NULL')
             ->setParameter('learningPathId', $learningPathId, Types::INTEGER)
             ->setParameter('courseId', $courseId, Types::INTEGER)
             ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult()
         ;
+        if ($session instanceof Session) {
+            // Attached to the session itself, or a base-course learning path the session shows.
+            $queryBuilder
+                ->andWhere('resourceLink.session IS NULL OR IDENTITY(resourceLink.session) = :sessionId')
+                ->setParameter('sessionId', (int) $session->getId(), Types::INTEGER)
+            ;
+        } else {
+            $queryBuilder->andWhere('resourceLink.session IS NULL');
+        }
+
+        $learningPath = $queryBuilder->getQuery()->getOneOrNullResult();
 
         if (!$learningPath instanceof CLp) {
             throw new InvalidArgumentException('The learning path was not found in this course.');
         }
 
         return $learningPath;
+    }
+
+    private function resolveSession(Course $course, int $sessionId): ?Session
+    {
+        if ($sessionId < 0) {
+            throw new InvalidArgumentException('The session ID cannot be negative.');
+        }
+        if (0 === $sessionId) {
+            return null;
+        }
+
+        $session = $this->entityManager->getRepository(Session::class)->find($sessionId);
+        if (!$session instanceof Session || !$session->getCourseSubscription($course) instanceof SessionRelCourse) {
+            throw new InvalidArgumentException('Invalid course-session context: the session was not found or is not linked to this course.');
+        }
+
+        return $session;
     }
 
     private function resolveQuiz(int $courseId, ?int $testId, ?string $testTitle): CQuiz
@@ -905,9 +1227,9 @@ final readonly class ManageCourseLearningPathTool
     /**
      * @return array<string, mixed>
      */
-    private function normalizeLearningPath(int $courseId, CLp $learningPath): array
+    private function normalizeLearningPath(int $courseId, CLp $learningPath, ?Session $session = null): array
     {
-        $resourceLink = $this->resolveBaseCourseLink($learningPath, $courseId);
+        $resourceLink = $this->resolveBaseCourseLink($learningPath, $courseId, $session);
 
         return [
             'learning_path_id' => (int) $learningPath->getIid(),
@@ -917,6 +1239,15 @@ final readonly class ManageCourseLearningPathTool
             'visibility' => $resourceLink->getVisibility(),
             'published' => ResourceLink::VISIBILITY_PUBLISHED === $resourceLink->getVisibility(),
             'verified_in_course' => true,
+            'settings' => [
+                'author' => $learningPath->getAuthor(),
+                'default_view_mode' => $learningPath->getDefaultViewMod(),
+                'hide_toc_frame' => $learningPath->getHideTocFrame(),
+                'accumulate_scorm_time' => 1 === $learningPath->getAccumulateScormTime(),
+                'published_on' => $learningPath->getPublishedOn()?->format(DATE_ATOM),
+                'expired_on' => $learningPath->getExpiredOn()?->format(DATE_ATOM),
+                'prerequisite_learning_path_id' => $learningPath->getPrerequisite(),
+            ],
             'updated_at' => $learningPath->getResourceNode()?->getUpdatedAt()?->format(DATE_ATOM),
             'content_url' => '/resources/lp/'
                 .(int) $learningPath->getResourceNode()?->getParent()?->getId()
@@ -958,6 +1289,9 @@ final readonly class ManageCourseLearningPathTool
                 'display_order' => (int) $item->getDisplayOrder(),
                 'previous_item_id' => $item->getPreviousItemId(),
                 'next_item_id' => $item->getNextItemId(),
+                'prerequisite_item_id' => (int) $item->getPrerequisite() ?: null,
+                'prerequisite_min_score' => (int) $item->getPrerequisite() ? $item->getPrerequisiteMinScore() : null,
+                'prerequisite_max_score' => (int) $item->getPrerequisite() ? $item->getPrerequisiteMaxScore() : null,
             ],
             $items,
         ));

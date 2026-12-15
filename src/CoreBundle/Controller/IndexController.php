@@ -56,16 +56,20 @@ class IndexController extends BaseController
     #[Route('/resources/wiki/{vueRouting}', name: 'resources_wiki_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/resources/course-progress/{vueRouting}', name: 'resources_course_progress_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/resources/course-settings/{vueRouting}', name: 'resources_course_settings_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
+    #[Route('/resources/student-success/me', name: 'resources_student_success_learner', methods: ['GET'])]
     #[Route('/resources/course-reporting/', name: 'resources_course_reporting_vue_entrypoint', methods: ['GET'])]
     #[Route('/resources/course-reporting/{vueRouting}', name: 'resources_course_reporting_vue_nested_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/reporting', name: 'global_reporting_vue_entrypoint', methods: ['GET'])]
     #[Route('/reporting/{vueRouting}', name: 'global_reporting_vue_nested_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/resources/course-users/{vueRouting}', name: 'resources_course_users_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/resources/announcement/{vueRouting}', name: 'resources_announcement_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
+    #[Route('/welfare', name: 'welfare_vue_entrypoint', methods: ['GET'])]
+    #[Route('/welfare/{vueRouting}', name: 'welfare_vue_nested_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/tickets', name: 'tickets_vue_entrypoint', methods: ['GET'])]
     #[Route('/tickets/{vueRouting}', name: 'tickets_vue_nested_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/survey/pending', name: 'survey_pending_vue_entrypoint', methods: ['GET'])]
     #[Route('/my-certificates', name: 'my_certificates_vue_entrypoint', methods: ['GET'])]
+    #[Route('/transcript', name: 'transcript_vue_entrypoint', methods: ['GET'])]
     #[Route('/certificates/search', name: 'certificate_search_vue_entrypoint', methods: ['GET'])]
     #[Route('/resources/accessurl/{id}/delete', name: 'access_url_delete', methods: ['GET'])]
     #[Route('/account/home', name: 'chamilo_core_account_home', options: ['expose' => true])]
@@ -82,6 +86,7 @@ class IndexController extends BaseController
     #[Route('/p/{slug}', name: 'public_page')]
     #[Route('/skill/wheel', name: 'skill_wheel')]
     #[Route('/skill/ranking', name: 'skill_ranking')]
+    #[Route('/skill/assign/{userId}', name: 'skill_assign_vue_entrypoint', requirements: ['userId' => '\d+'], methods: ['GET'])]
     #[Route('/access-url/auth-sources', methods: ['GET'])]
     public function index(Request $request, PageHelper $pageHelper): Response
     {
@@ -97,8 +102,8 @@ class IndexController extends BaseController
         return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
-    #[Route('/registration', name: 'custom_registration', options: ['expose' => true], methods: ['GET'])]
-    public function registration(Request $request, PageHelper $pageHelper): Response
+    #[Route('/register', name: 'custom_register', options: ['expose' => true], methods: ['GET'])]
+    public function register(Request $request, PageHelper $pageHelper): Response
     {
         if (!$request->query->has('normal') && null === $this->getUser()) {
             $customPageResponse = $pageHelper->getCustomPageResponse(
@@ -110,7 +115,17 @@ class IndexController extends BaseController
             }
         }
 
-        $target = $request->getBasePath().'/main/auth/registration.php';
+        $response = $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
+        // The address can carry an invitation token: never leak it through the Referer header.
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        return $response;
+    }
+
+    #[Route('/registration', name: 'custom_registration', options: ['expose' => true], methods: ['GET'])]
+    public function registration(Request $request): Response
+    {
+        $target = $request->getBasePath().'/register';
         $queryString = $request->getQueryString();
         if (null !== $queryString && '' !== $queryString) {
             $target .= '?'.$queryString;

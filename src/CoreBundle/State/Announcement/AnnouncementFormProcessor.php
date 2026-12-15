@@ -14,6 +14,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\AnnouncementCreatedEvent;
+use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -30,6 +32,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 use const COURSEMANAGERLOWSECURITY;
 use const ENT_HTML5;
@@ -50,11 +53,13 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
         private AnnouncementRecipientResolver $recipientResolver,
         private AnnouncementOrderManager $orderManager,
         private AnnouncementEmailRecipientResolver $emailRecipientResolver,
+        private AnnouncementEmailSender $emailSender,
         private AnnouncementScheduleManager $scheduleManager,
         private CCalendarEventRepository $calendarEventRepository,
         private Security $security,
         private SettingsManager $settingsManager,
         private StudentViewHelper $studentViewHelper,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /**
@@ -98,7 +103,7 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
             $session,
             $group,
         );
-        $this->validateEmailOptions($data, $session);
+        $this->validateEmailOptions($data, $course, $session);
         $this->validateScheduleOptions($data, $session);
         $this->validateCalendarOptions($data);
 
@@ -120,6 +125,17 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
                 $data->sendCopyToSelf,
                 $sender,
             );
+
+            $attachmentSource = null;
+            if (null !== $data->previewAnnouncementId) {
+                $attachmentSource = $this->getAnnouncementForEdit($data->previewAnnouncementId, $course, $session, $group);
+            }
+
+            $draft = (new CAnnouncement())
+                ->setTitle($this->sanitizeTitle($data->title))
+                ->setContent($this->sanitizeContent($data->content))
+            ;
+            $response->previewEmail = $this->emailSender->preview($draft, $course, $session, $group, $sender, $attachmentSource);
 
             return $response;
         }
@@ -203,7 +219,7 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
                 $course,
                 $session,
                 $group,
-                $this->areAgendaRemindersEnabled() ? $this->normalizeReminders($data->reminders) : [],
+                $this->normalizeReminders($data->reminders),
             );
         }
 
@@ -226,7 +242,6 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
         $response->scheduleDate = $data->scheduleDate;
         $response->scheduleMinimumDate = (new DateTimeImmutable('today'))->format('Y-m-d');
         $response->calendarAvailable = true;
-        $response->remindersAvailable = $this->areAgendaRemindersEnabled();
         $response->addToCalendar = false;
         $response->eventStartDate = $data->eventStartDate;
         $response->eventEndDate = $data->eventEndDate;
@@ -240,6 +255,20 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
             $trackingDetails[] = 'calendar';
         }
 
+        if ($isNew) {
+            $this->eventDispatcher->dispatch(
+                new AnnouncementCreatedEvent([
+                    'announcement' => $announcement,
+                    'course' => $course,
+                    'session' => $session,
+                    'group' => $group,
+                    'recipients' => $selection,
+                    'scheduled' => $data->scheduleByDate,
+                ]),
+                Events::ANNOUNCEMENT_CREATED
+            );
+        }
+
         $this->registerAnnouncementEventLog(
             $isNew ? 'add' : 'modify',
             $course,
@@ -251,7 +280,7 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
         return $response;
     }
 
-    private function validateEmailOptions(AnnouncementForm $form, ?Session $session): void
+    private function validateEmailOptions(AnnouncementForm $form, Course $course, ?Session $session): void
     {
         if (!$form->sendByEmail && ($form->sendToUsersInSessions || $form->sendToHrmUsers)) {
             throw new BadRequestHttpException('Additional recipients require email delivery to be enabled.');
@@ -259,6 +288,10 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
 
         if ($form->sendToUsersInSessions && $session instanceof Session) {
             throw new BadRequestHttpException('Users from all sessions can only be selected from the base course.');
+        }
+
+        if ($form->sendToUsersInSessions && !$this->recipientResolver->hasCourseSessions($course)) {
+            throw new BadRequestHttpException('This course has no sessions for announcement recipients.');
         }
 
         if ($form->sendToHrmUsers && $this->isSettingEnabled(
@@ -322,10 +355,6 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
 
         if ($form->eventEndDate <= $form->eventStartDate) {
             throw new BadRequestHttpException('The calendar event end date must be after its start date.');
-        }
-
-        if (!$this->areAgendaRemindersEnabled() && [] !== $form->reminders) {
-            throw new AccessDeniedHttpException('Calendar reminders are disabled.');
         }
 
         $this->normalizeReminders($form->reminders);
@@ -398,15 +427,6 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
         }
 
         return $announcement;
-    }
-
-    private function areAgendaRemindersEnabled(): bool
-    {
-        if (!\function_exists('api_get_configuration_value')) {
-            return false;
-        }
-
-        return true === api_get_configuration_value('agenda_reminders');
     }
 
     private function sanitizeTitle(string $title): string

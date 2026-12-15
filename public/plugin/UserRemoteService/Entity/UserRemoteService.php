@@ -17,11 +17,23 @@ class UserRemoteService
     #[ORM\GeneratedValue]
     protected ?int $id = null;
 
-    #[ORM\Column(name: 'title', type: 'string', length: 255, nullable: false)]
+    #[ORM\Column(name: 'title', type: 'text', nullable: false)]
     protected string $title = '';
 
-    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: false)]
+    #[ORM\Column(name: 'url', type: 'text', nullable: false)]
     protected string $url = '';
+
+    /**
+     * JSON list of the role codes allowed to see the service (e.g. ["ROLE_TEACHER"]); null for every user.
+     */
+    #[ORM\Column(name: 'roles', type: 'text', nullable: true)]
+    protected ?string $roles = null;
+
+    /**
+     * MDI class shown before the title in the sidebar menu (e.g. "mdi-web"); null for the default one.
+     */
+    #[ORM\Column(name: 'icon', type: 'string', length: 100, nullable: true)]
+    protected ?string $icon = null;
 
     public function getId(): ?int
     {
@@ -55,6 +67,39 @@ class UserRemoteService
     public function setURL(string $url): self
     {
         $this->url = $url;
+
+        return $this;
+    }
+
+    /**
+     * @return list<string> the allowed role codes, empty for every user
+     */
+    public function getRoles(): array
+    {
+        $roles = null === $this->roles ? [] : json_decode($this->roles, true);
+
+        return \is_array($roles) ? array_values(array_filter($roles, 'is_string')) : [];
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): self
+    {
+        $roles = array_values(array_unique($roles));
+        $this->roles = [] === $roles ? null : json_encode($roles);
+
+        return $this;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    public function setIcon(?string $icon): self
+    {
+        $this->icon = $icon;
 
         return $this;
     }

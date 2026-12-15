@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CoreBundle\Repository\TrackEDownloadsRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Html\TranslateHtmlLanguageService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -32,10 +33,10 @@ use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CToolRepository;
 use Chamilo\LtiBundle\Entity\ExternalTool;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -50,6 +51,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
 use ZipStream\Option\Archive;
 use ZipStream\ZipStream;
@@ -180,7 +182,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
         );
 
         $resourceFile = null;
-        if ($resourceFileId) {
+        if ($request->query->has('documentFormatId')) {
+            $resourceFile = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$resourceFile instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+        } elseif ($resourceFileId) {
             $resourceFile = $this->resourceFileRepository->find($resourceFileId);
 
             // The selected file must belong to the resource node in the path; otherwise the
@@ -190,6 +197,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
             ) {
                 throw new FileNotFoundException($this->trans('Resource file not found for the given resource node'));
             }
+        }
+
+        if ($resourceFile instanceof ResourceFile && $resourceFile->isDocumentAlternativeFormat()
+            && !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $resourceFile)
+        ) {
+            throw new NotFoundHttpException('Alternative format not available.');
         }
 
         $resourceFile ??= $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
@@ -228,21 +241,17 @@ class ResourceController extends AbstractResourceController implements CourseCon
      * @return RedirectResponse|void
      */
     #[Route('/{tool}/{type}/{id}/link', name: 'chamilo_core_resource_link', methods: ['GET'])]
+    #[IsGranted(ResourceNodeVoter::VIEW, subject: 'resourceNode', message: 'Unauthorised access to resource')]
     public function link(
         Request $request,
+        #[MapEntity(id: 'id')]
+        ResourceNode $resourceNode,
         RouterInterface $router,
         CLinkRepository $cLinkRepository,
         EntityManagerInterface $entityManager
     ): RedirectResponse {
         $tool = (string) $request->attributes->get('tool');
         $type = (string) $request->attributes->get('type');
-        $id = (int) $request->attributes->get('id');
-
-        $resourceNode = $this->getResourceNodeRepository()->find($id);
-
-        if (null === $resourceNode) {
-            throw new FileNotFoundException('Resource not found');
-        }
 
         $this->courseToolAccessTracker->trackFromResourceRequest($request);
 
@@ -320,6 +329,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $this->courseToolAccessTracker->trackFromResourceRequest($request);
 
         $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($resourceNode);
+        if ($request->query->has('documentFormatId')) {
+            $format = $this->resourceFileRepository->find($request->query->getInt('documentFormatId'));
+            if (!$format instanceof ResourceFile || !$resourceFileHelper->isDocumentFormatAvailable($resourceNode, $format)) {
+                throw new NotFoundHttpException('Alternative format not available.');
+            }
+            $resourceFile = $format;
+        }
 
         // If resource node has a file just download it. Don't download the children.
         if ($resourceFile) {
@@ -352,35 +368,40 @@ class ResourceController extends AbstractResourceController implements CourseCon
             ->addCriteria($criteria)
         ;
 
-        /** @var ArrayCollection|ResourceNode[] $children */
+        /** @var ResourceNode[] $children */
         $children = $qb->getQuery()->getResult();
-        $count = \count($children);
-        if (0 === $count) {
-            $params = $this->getResourceParams($request);
-            $params['id'] = $id;
 
-            $this->addFlash('warning', $this->trans('No files'));
+        // Access to the requested folder does not extend to its descendants: each file is checked on its own,
+        // and so is every folder between them, as hiding a folder leaves the visibility of its files unchanged.
+        $files = [];
+        $viewableFolders = [$resourceNode->getId() => true];
+        foreach ($children as $node) {
+            if (!$this->canViewFoldersAbove($node, $viewableFolders)) {
+                continue;
+            }
 
-            return $this->redirectToRoute('chamilo_core_resource_list', $params);
+            $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($node);
+
+            if ($resourceFile && $this->isGranted(ResourceFileVoter::DOWNLOAD, $resourceFile)) {
+                $files[] = [$node, $resourceFile];
+            }
+        }
+
+        if ([] === $files) {
+            throw $this->createNotFoundException($this->trans('No files'));
         }
 
         $response = new StreamedResponse(
-            function () use ($zipName, $children, $resourceFileHelper, $resourceNodeRepository): void {
+            function () use ($zipName, $files, $resourceNodeRepository): void {
                 // Define suitable options for ZipStream Archive.
                 $options = new Archive();
                 $options->setContentType('application/octet-stream');
                 // initialise zipstream with output zip filename and options.
                 $zip = new ZipStream($zipName, $options);
 
-                /** @var ResourceNode $node */
-                foreach ($children as $node) {
-                    $resourceFile = $resourceFileHelper->resolveResourceFileByAccessUrl($node);
-
-                    if ($resourceFile) {
-                        $stream = $resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
-                        $fileName = $resourceFile->getOriginalName();
-                        $zip->addFileFromStream($fileName, $stream);
-                    }
+                foreach ($files as [$node, $resourceFile]) {
+                    $stream = $resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
+                    $zip->addFileFromStream($resourceFile->getOriginalName(), $stream);
                 }
                 $zip->finish();
             }
@@ -646,14 +667,18 @@ class ResourceController extends AbstractResourceController implements CourseCon
     }
 
     #[Route('/resource_files/{resourceNodeId}/variants', name: 'chamilo_core_resource_files_variants', methods: ['GET'])]
-    public function getVariants(string $resourceNodeId, EntityManagerInterface $em): JsonResponse
-    {
+    #[IsGranted(ResourceNodeVoter::VIEW, subject: 'resourceNode', message: 'Unauthorised access to resource')]
+    public function getVariants(
+        #[MapEntity(id: 'resourceNodeId')]
+        ResourceNode $resourceNode,
+        EntityManagerInterface $em
+    ): JsonResponse {
         $variants = $em->getRepository(ResourceFile::class)->createQueryBuilder('rf')
             ->join('rf.resourceNode', 'rn')
             ->leftJoin('rn.creator', 'creator')
             ->where('rf.resourceNode = :resourceNodeId')
             ->andWhere('rf.accessUrl IS NOT NULL')
-            ->setParameter('resourceNodeId', $resourceNodeId)
+            ->setParameter('resourceNodeId', (int) $resourceNode->getId())
             ->getQuery()
             ->getResult()
         ;
@@ -708,6 +733,29 @@ class ResourceController extends AbstractResourceController implements CourseCon
         return $this->json(['success' => true]);
     }
 
+    /**
+     * Whether the user may view every folder between a downloaded folder and one of its descendants.
+     *
+     * @param array<int, bool> $viewableFolders verdicts already known, seeded with the downloaded folder
+     */
+    private function canViewFoldersAbove(ResourceNode $node, array &$viewableFolders): bool
+    {
+        $unchecked = [];
+        $parent = $node->getParent();
+        while (null !== $parent && !isset($viewableFolders[$parent->getId()])) {
+            $unchecked[] = $parent;
+            $parent = $parent->getParent();
+        }
+
+        $allowed = null !== $parent && $viewableFolders[$parent->getId()];
+        foreach (array_reverse($unchecked) as $folder) {
+            $allowed = $allowed && $this->isGranted(ResourceNodeVoter::VIEW, $folder);
+            $viewableFolders[$folder->getId()] = $allowed;
+        }
+
+        return $allowed;
+    }
+
     private function processFile(Request $request, ResourceNode $resourceNode, ResourceFile $resourceFile, string $mode = 'show', string $filter = '', ?array $allUserInfo = null): mixed
     {
         $this->denyAccessUnlessGranted(
@@ -738,13 +786,31 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // image extensions here so /view can use the image pipeline without changing stored data.
         $mimeType = $this->normalizeImageMimeType($mimeType, (string) $fileName);
 
-        // Defense-in-depth: social post attachments must never render HTML inline (XSS mitigation).
+        // Defense-in-depth: social post and blog attachments must never render HTML inline (XSS mitigation).
         // This covers files uploaded before the MIME-type allowlist was introduced.
-        $isSocialAttachment = 'social_post_attachments' === (string) $request->attributes->get('type');
+        $isSocialAttachment = \in_array(
+            (string) $request->attributes->get('type'),
+            ['social_post_attachments', 'blog'],
+            true
+        );
+
+        // The files a user attaches to an exercise answer are opened by the teachers who grade it.
+        // The node type is checked, not the type in the URL, because the node is found by its UUID only.
+        $isAttemptFile = 'attempt_file' === $resourceNode->getResourceType()?->getTitle();
+
+        // Same for the files learners submit to an assignment, or attach to its comments.
+        $isAssignmentFile = \in_array(
+            $resourceNode->getResourceType()?->getTitle(),
+            ['student_publications', 'student_publications_comments'],
+            true
+        );
 
         // Such files are always delivered as a neutral download, so the browser can never
         // execute them in the Chamilo origin, whatever the requested mode is.
-        $forceSocialHtmlDownload = $isSocialAttachment && str_contains($mimeType, 'html');
+        // XML counts too (an XHTML document runs script), except SVG, which is sanitized below.
+        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isAssignmentFile)
+            && (str_contains($mimeType, 'html')
+                || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceSocialHtmlDownload) {
             $mimeType = 'application/octet-stream';
         }
@@ -825,6 +891,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $content = $this->injectGlossaryJs($request, $content, $resourceNode);
                     $content = $this->appendLearningPathContextToEmbeddedDocumentUrls($content, $request);
                     $content = $this->injectMathJaxRenderer($content);
+                    if ('document' === $request->attributes->get('tool')) {
+                        $content = $this->injectImageMapRenderer($content);
+                    }
 
                     $response = new Response();
                     $disposition = $response->headers->makeDisposition(
@@ -1110,6 +1179,25 @@ class ResourceController extends AbstractResourceController implements CourseCon
     }
 
     /**
+     * Resize image maps in the displayed document, including LP document frames.
+     * Authoring can be disabled without disabling previously saved content.
+     */
+    private function injectImageMapRenderer(string $content): string
+    {
+        if (false === stripos($content, 'usemap') || false === stripos($content, '<map')) {
+            return $content;
+        }
+
+        $script = $this->renderView('@ChamiloCore/Editor/image_map_render.html.twig');
+
+        if (false !== stripos($content, '</body>')) {
+            return str_ireplace('</body>', $script.'</body>', $content);
+        }
+
+        return $content.$script;
+    }
+
+    /**
      * Propagate LP context to embedded document-file URLs while rendering an LP HTML document.
      *
      * The LP runtime already opens the main document with cid/lp_id/item_id query parameters.
@@ -1253,23 +1341,24 @@ class ResourceController extends AbstractResourceController implements CourseCon
             || $request->query->has('learnpath_item_id')
             || ('learnpath' === $origin);
 
-        // Only inject for LP when the mode allows it
         if ($isLpContext) {
-            if (!\in_array($mode, ['true', 'lp', 'exercise_and_lp'], true)) {
+            if (!\in_array($mode, [
+                'true', 'lp', 'exercise_and_lp', 'document_and_lp', 'document_and_exercise_and_lp',
+            ], true)) {
                 return $content;
             }
-        } else {
-            // Do not inject in the standalone Documents tool (prevents unwanted highlights outside LP/exercises)
+        } elseif (!\in_array($mode, [
+            'document', 'document_and_exercise', 'document_and_lp', 'document_and_exercise_and_lp',
+        ], true)) {
             return $content;
         }
 
         $course = $this->getCourse();
         $session = $this->getSession();
 
-        $resourceNodeParentId = null;
-        if ($resourceNode && $resourceNode->getParent()) {
-            $resourceNodeParentId = $resourceNode->getParent()->getId();
-        }
+        // Glossary entries belong to the course, not to the document's folder.
+        $resourceNodeParentId = $course?->getResourceNode()?->getId()
+            ?? $resourceNode?->getParent()?->getId();
 
         $jsConfig = $this->renderView(
             '@ChamiloCore/Glossary/glossary_auto.html.twig',

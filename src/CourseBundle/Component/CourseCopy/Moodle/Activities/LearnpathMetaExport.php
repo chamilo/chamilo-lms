@@ -6,11 +6,16 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CoreBundle\Entity\Asset;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CLp;
+
 use function is_array;
 
 /**
- * Dumps raw Learnpath (lessons) metadata as JSON sidecars under chamilo/learnpath/.
- * No mapping: we persist exactly the payload produced by build_learnpaths() and build_learnpath_category().
+ * Dumps Learnpath (lessons) metadata as JSON sidecars under chamilo/learnpath/.
+ * The builder payload is kept intact except for terminal final_item ordering, which is
+ * normalized so portable restores do not interpret its legacy display_order=0 as first.
  */
 class LearnpathMetaExport extends ActivityExport
 {
@@ -101,18 +106,19 @@ class LearnpathMetaExport extends ActivityExport
                 'category_name' => $catTitle[$cid] ?? null,
             ];
 
-            // Persist learnpath.json (complete raw payload + _context)
-            $this->writeJson($lpDir.'/learnpath.json', ['learnpath' => $lpArr]);
-
-            // Persist items.json as a separate, ordered list (if provided)
+            // Normalize the special terminal item before writing either sidecar. Legacy
+            // courses can store final_item with display_order=0 even though it belongs at the end.
             $items = [];
             if (isset($lpArr['items']) && is_array($lpArr['items'])) {
-                $items = $lpArr['items'];
-                // Stable sort by display_order if present, otherwise keep builder order
+                $items = $this->normalizeFinalItemDisplayOrder($lpArr['items']);
                 usort($items, static function (array $a, array $b): int {
                     return (int) ($a['display_order'] ?? 0) <=> (int) ($b['display_order'] ?? 0);
                 });
+                $lpArr['items'] = $items;
             }
+
+            // Persist learnpath.json (complete payload + _context) and a separate ordered items list.
+            $this->writeJson($lpDir.'/learnpath.json', ['learnpath' => $lpArr]);
             $this->writeJson($lpDir.'/items.json', ['items' => $items]);
 
             // Add to index
@@ -168,6 +174,9 @@ class LearnpathMetaExport extends ActivityExport
                 $zip = trim(str_replace('\\', '/', (string) ($sarr['zip'] ?? '')), '/');
 
                 if ('' === $zip && $sourceLpId > 0) {
+                    $zip = $this->exportScormPackageFromAsset($sourceLpId, $exportDir);
+                }
+                if ('' === $zip && $sourceLpId > 0) {
                     $zip = $this->findScormZipForLearnpath($docBag, $hashById, $sourceLpId, $name, $path);
                 }
 
@@ -218,7 +227,10 @@ class LearnpathMetaExport extends ActivityExport
 
                 $name = trim((string) ($lpArr['title'] ?? $lpArr['name'] ?? ''));
                 $path = trim(str_replace('\\', '/', (string) ($lpArr['path'] ?? '')), '/');
-                $zip = $this->findScormZipForLearnpath($docBag, $hashById, $sourceLpId, $name, $path);
+                $zip = $this->exportScormPackageFromAsset($sourceLpId, $exportDir);
+                if ('' === $zip) {
+                    $zip = $this->findScormZipForLearnpath($docBag, $hashById, $sourceLpId, $name, $path);
+                }
 
                 $raw = [
                     'id' => $sourceLpId,
@@ -245,6 +257,61 @@ class LearnpathMetaExport extends ActivityExport
         }
 
         $this->writeJson($baseDir.'/scorm_index.json', ['scorm' => $out]);
+    }
+
+    /**
+     * Copies the package the learning path runs from into the archive and returns its path inside it.
+     *
+     * Chamilo 2 keeps a SCORM package as an asset of the learning path, not as a course document, so a
+     * package uploaded before the document copy existed, or migrated from 1.11, is only found here.
+     * Without it the importing platform recreates the learning path with nothing to play.
+     */
+    private function exportScormPackageFromAsset(int $sourceLpId, string $exportDir): string
+    {
+        $lp = Container::getLpRepository()->find($sourceLpId);
+        if (!$lp instanceof CLp) {
+            return '';
+        }
+
+        $asset = $lp->getAsset();
+        if (!$asset instanceof Asset || Asset::SCORM !== $asset->getCategory() || !$asset->hasFile()) {
+            return '';
+        }
+
+        $assetRepo = Container::getAssetRepository();
+        $filesystem = $assetRepo->getFileSystem();
+        $file = $assetRepo->getStorage()->resolveUri($asset);
+        if (null === $file || !$filesystem->fileExists($file)) {
+            @error_log('[LearnpathMetaExport] SCORM package file not found for learning path #'.$sourceLpId);
+
+            return '';
+        }
+
+        $relativePath = 'chamilo/learnpath/scorm/lp_'.$sourceLpId.'.zip';
+        $targetPath = rtrim($exportDir, '/').'/'.$relativePath;
+        $this->ensureDir(\dirname($targetPath));
+
+        $source = $filesystem->readStream($file);
+        $target = @fopen($targetPath, 'wb');
+        if (false === $target) {
+            @error_log('[LearnpathMetaExport] ERROR writing file: '.$targetPath);
+
+            return '';
+        }
+
+        $copied = stream_copy_to_stream($source, $target);
+        fclose($target);
+        if (\is_resource($source)) {
+            fclose($source);
+        }
+
+        if (false === $copied || 0 === $copied) {
+            @unlink($targetPath);
+
+            return '';
+        }
+
+        return $relativePath;
     }
 
     private function buildExportedFileRelativePathMap(string $exportDir): array
@@ -365,6 +432,45 @@ class LearnpathMetaExport extends ActivityExport
         }
 
         return '';
+    }
+
+    /**
+     * Legacy final items can keep display_order=0 although they are terminal LP items.
+     * Normalize only those invalid terminal positions and leave every other item untouched.
+     *
+     * @param array<int, array<string, mixed>> $items
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function normalizeFinalItemDisplayOrder(array $items): array
+    {
+        $maxNonFinalOrder = 0;
+
+        foreach ($items as $item) {
+            if ('final_item' === strtolower((string) ($item['item_type'] ?? ''))) {
+                continue;
+            }
+
+            $maxNonFinalOrder = max($maxNonFinalOrder, (int) ($item['display_order'] ?? 0));
+        }
+
+        $nextFinalOrder = $maxNonFinalOrder + 1;
+        foreach ($items as $index => $item) {
+            if ('final_item' !== strtolower((string) ($item['item_type'] ?? ''))) {
+                continue;
+            }
+
+            $currentOrder = (int) ($item['display_order'] ?? 0);
+            if ($currentOrder <= $maxNonFinalOrder) {
+                $items[$index]['display_order'] = $nextFinalOrder++;
+
+                continue;
+            }
+
+            $nextFinalOrder = max($nextFinalOrder, $currentOrder + 1);
+        }
+
+        return $items;
     }
 
     /** Ensure directory exists (recursive). */

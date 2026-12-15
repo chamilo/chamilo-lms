@@ -112,6 +112,12 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
     #[ORM\Column(name: 'hide_question_title', type: 'boolean', nullable: false)]
     protected bool $hideQuestionTitle;
 
+    #[ORM\Column(name: 'hide_question_type', type: 'boolean', nullable: false, options: ['default' => 0])]
+    protected bool $hideQuestionType = false;
+
+    #[ORM\Column(name: 'show_question_max_score', type: 'boolean', nullable: false, options: ['default' => 1])]
+    protected bool $showQuestionMaxScore = true;
+
     #[ORM\ManyToOne(targetEntity: CQuizCategory::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'quiz_category_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     protected ?CQuizCategory $quizCategory = null;
@@ -127,6 +133,9 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
 
     #[ORM\Column(name: 'hide_attempts_table', type: 'boolean', nullable: false, options: ['default' => 0])]
     protected bool $hideAttemptsTable;
+
+    #[ORM\Column(name: 'allow_question_feedback_reports', type: 'boolean', nullable: false, options: ['default' => 0])]
+    protected bool $allowQuestionFeedbackReports = false;
 
     #[ORM\Column(name: 'page_result_configuration', type: 'json')]
     protected array $pageResultConfiguration = [];
@@ -190,6 +199,7 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
         $this->randomByCategory = 0;
         $this->displayCategoryName = 0;
         $this->hideAttemptsTable = false;
+        $this->allowQuestionFeedbackReports = false;
         $this->pageResultConfiguration = [];
         $this->attempts = new ArrayCollection();
         $this->hideAttemptsTable = false;
@@ -541,6 +551,30 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
         return $this;
     }
 
+    public function isHideQuestionType(): bool
+    {
+        return $this->hideQuestionType;
+    }
+
+    public function setHideQuestionType(bool $hideQuestionType): self
+    {
+        $this->hideQuestionType = $hideQuestionType;
+
+        return $this;
+    }
+
+    public function isShowQuestionMaxScore(): bool
+    {
+        return $this->showQuestionMaxScore;
+    }
+
+    public function setShowQuestionMaxScore(bool $showQuestionMaxScore): self
+    {
+        $this->showQuestionMaxScore = $showQuestionMaxScore;
+
+        return $this;
+    }
+
     public function isShowPreviousButton(): bool
     {
         return $this->showPreviousButton;
@@ -704,6 +738,18 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
     public function setHideAttemptsTable(bool $hideAttemptsTable): self
     {
         $this->hideAttemptsTable = $hideAttemptsTable;
+
+        return $this;
+    }
+
+    public function isQuestionFeedbackReportsAllowed(): bool
+    {
+        return $this->allowQuestionFeedbackReports;
+    }
+
+    public function setAllowQuestionFeedbackReports(bool $allowQuestionFeedbackReports): self
+    {
+        $this->allowQuestionFeedbackReports = $allowQuestionFeedbackReports;
 
         return $this;
     }

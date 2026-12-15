@@ -2,6 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 class Positioning extends Plugin
 {
     public $isCoursePlugin = true;
@@ -33,26 +37,42 @@ class Positioning extends Plugin
 
     public function install()
     {
-        $table = $this->table;
-
-        $sql = 'CREATE TABLE IF NOT EXISTS '.$table.' (
-                id INT unsigned NOT NULL auto_increment PRIMARY KEY,
-                exercise_id INT unsigned NOT NULL,
-                c_id INT unsigned NOT NULL,
-                session_id INT unsigned DEFAULT NULL,
-                is_initial TINYINT(1) NOT NULL,
-                is_final TINYINT(1) NOT NULL
-                )';
-        Database::query($sql);
+        $this->createTable();
 
         // Installing course settings
         $this->install_course_fields_in_all_courses(true);
     }
 
+    /**
+     * Create the table of the plugin unless it already exists.
+     */
+    public function createTable(): void
+    {
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$this->table])) {
+            return;
+        }
+
+        $table = new Table($this->table);
+        $table->addColumn('id', Types::INTEGER, ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('exercise_id', Types::INTEGER, ['unsigned' => true]);
+        $table->addColumn('c_id', Types::INTEGER, ['unsigned' => true]);
+        $table->addColumn('session_id', Types::INTEGER, ['unsigned' => true, 'notnull' => false, 'default' => null]);
+        $table->addColumn('is_initial', Types::BOOLEAN);
+        $table->addColumn('is_final', Types::BOOLEAN);
+        $table->setPrimaryKey(['id']);
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
+    }
+
     public function uninstall()
     {
-        $table = $this->table;
-        Database::query("DROP TABLE IF EXISTS $table");
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([$this->table])) {
+            $schemaManager->dropTable($this->table);
+        }
     }
 
     public function isInitialExercise($exerciseId, $courseId, $sessionId)
@@ -67,23 +87,18 @@ class Positioning extends Plugin
 
     public function getPositionData($exerciseId, $courseId, $sessionId)
     {
-        $table = $this->table;
-        $courseId = (int) $courseId;
-        $sessionId = (int) $sessionId;
-
-        $sql = "SELECT * FROM $table
-                WHERE
-                    exercise_id = $exerciseId AND
-                    c_id = $courseId AND
-                    session_id = $sessionId
-                    ";
-        $result = Database::query($sql);
-
-        if (Database::num_rows($result) > 0) {
-            return Database::fetch_assoc($result);
-        }
-
-        return false;
+        return Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from($this->table)
+            ->where('exercise_id = :exerciseId')
+            ->andWhere('c_id = :courseId')
+            ->andWhere('session_id = :sessionId')
+            ->setParameter('exerciseId', (int) $exerciseId)
+            ->setParameter('courseId', (int) $courseId)
+            ->setParameter('sessionId', (int) $sessionId)
+            ->executeQuery()
+            ->fetchAssociative()
+        ;
     }
 
     public function isFinalExercise($exerciseId, $courseId, $sessionId)
@@ -192,19 +207,22 @@ class Positioning extends Plugin
             return false;
         }
 
+        $connection = Database::getManager()->getConnection();
         $data = $this->getPositionData($exerciseId, $courseId, $sessionId);
         $disableField = 'is_initial' === $field ? 'is_final' : 'is_initial';
         if ($data && isset($data['id'])) {
-            $id = $data['id'];
-            $sql = "UPDATE $this->table SET
-                    $field = 1,
-                    $disableField = 0
-                    WHERE id = $id";
-            Database::query($sql);
+            $id = (int) $data['id'];
+            // $field and $disableField come from the allowlist above.
+            $connection->createQueryBuilder()
+                ->update($this->table)
+                ->set($field, '1')
+                ->set($disableField, '0')
+                ->where('id = :id')
+                ->setParameter('id', $id)
+                ->executeStatement()
+            ;
 
-            $sql = "DELETE FROM $this->table
-                    WHERE $field = 1 AND c_id = $courseId AND session_id = $sessionId AND id <> $id";
-            Database::query($sql);
+            $this->deleteOtherRows($field, (int) $courseId, $sessionId, $id);
         } else {
             $params = [
                 'exercise_id' => $exerciseId,
@@ -215,42 +233,43 @@ class Positioning extends Plugin
             ];
             $id = Database::insert($this->table, $params);
 
-            $sql = "DELETE FROM $this->table
-                    WHERE $field = 1 AND c_id = $courseId AND session_id = $sessionId AND id <> $id";
-            Database::query($sql);
+            $this->deleteOtherRows($field, (int) $courseId, $sessionId, (int) $id);
         }
+    }
+
+    /**
+     * Removes the other rows flagged with $field (allowlisted by setOption()) in the course and session.
+     */
+    private function deleteOtherRows(string $field, int $courseId, $sessionId, int $id): void
+    {
+        Database::getManager()->getConnection()->createQueryBuilder()
+            ->delete($this->table)
+            ->where($field.' = 1')
+            ->andWhere('c_id = :courseId')
+            ->andWhere('session_id = :sessionId')
+            ->andWhere('id <> :id')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('id', $id)
+            ->executeStatement()
+        ;
     }
 
     private function getCourseExercise($courseId, $sessionId, $isInitial, $isFinal)
     {
-        $table = $this->table;
-        $courseId = (int) $courseId;
-        $sessionId = (int) $sessionId;
-
-        $sql = "SELECT * FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    session_id = $sessionId
-                    ";
-
-        if ($isInitial) {
-            $sql .= ' AND is_initial = 1 ';
-        } else {
-            $sql .= ' AND is_initial = 0 ';
-        }
-
-        if ($isFinal) {
-            $sql .= ' AND is_final = 1 ';
-        } else {
-            $sql .= ' AND is_final = 0 ';
-        }
-
-        $result = Database::query($sql);
-
-        if (Database::num_rows($result) > 0) {
-            return Database::fetch_assoc($result);
-        }
-
-        return false;
+        return Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from($this->table)
+            ->where('c_id = :courseId')
+            ->andWhere('session_id = :sessionId')
+            ->andWhere('is_initial = :isInitial')
+            ->andWhere('is_final = :isFinal')
+            ->setParameter('courseId', (int) $courseId)
+            ->setParameter('sessionId', (int) $sessionId)
+            ->setParameter('isInitial', $isInitial ? 1 : 0)
+            ->setParameter('isFinal', $isFinal ? 1 : 0)
+            ->executeQuery()
+            ->fetchAssociative()
+        ;
     }
 }

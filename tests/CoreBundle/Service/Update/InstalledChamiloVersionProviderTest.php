@@ -63,7 +63,7 @@ final class InstalledChamiloVersionProviderTest extends TestCase
 
     private function createProvider(): InstalledChamiloVersionProvider
     {
-        $kernel = $this->createMock(KernelInterface::class);
+        $kernel = $this->createStub(KernelInterface::class);
         $kernel
             ->method('getProjectDir')
             ->willReturn($this->projectDir)

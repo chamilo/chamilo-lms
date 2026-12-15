@@ -216,7 +216,7 @@
           :label="t('Clear selection')"
           icon="close"
           size="small"
-          type="plain"
+          type="tertiary-alternative"
           @click="selectedUserIds = []"
         />
       </div>
@@ -306,6 +306,17 @@
       />
 
       <Column
+        v-if="permissions.canManage"
+        field="subscriptionDate"
+        :header="t('Subscription date')"
+        sortable
+      >
+        <template #body="{ data }">
+          {{ formatSubscriptionDate(data.subscriptionDate) }}
+        </template>
+      </Column>
+
+      <Column
         v-if="!isHidden('groups')"
         :header="t('Group')"
       >
@@ -334,6 +345,17 @@
             :icon="data.active ? 'check' : 'alert'"
             :class="data.active ? 'text-success' : 'text-danger'"
           />
+        </template>
+      </Column>
+
+      <Column
+        v-if="permissions.canChangeCourseAccess"
+        :header="t('Course access')"
+      >
+        <template #body="{ data }">
+          <span :class="data.courseAccessEnabled ? 'text-success' : 'text-danger'">
+            {{ data.courseAccessEnabled ? t("Enabled") : t("Disabled") }}
+          </span>
         </template>
       </Column>
 
@@ -385,6 +407,16 @@
               size="small"
               type="secondary-text"
               @click="confirmTutorChange(data)"
+            />
+            <BaseButton
+              v-if="permissions.canChangeCourseAccess && data.canChangeCourseAccess"
+              :label="courseAccessActionLabel(data)"
+              :tooltip="courseAccessActionLabel(data)"
+              :icon="data.courseAccessEnabled ? 'eye-off' : 'eye-on'"
+              only-icon
+              size="small"
+              :type="data.courseAccessEnabled ? 'danger-text' : 'secondary-text'"
+              @click="confirmCourseAccessChange(data)"
             />
             <BaseButton
               v-if="data.canUnsubscribe"
@@ -454,6 +486,7 @@ const permissions = ref({
   canUnsubscribe: false,
   canImport: false,
   canSetTutor: false,
+  canChangeCourseAccess: false,
   canInviteByEmail: false,
   showEmail: false,
   westernNameOrder: true,
@@ -518,6 +551,7 @@ async function loadUsers() {
       canUnsubscribe: Boolean(response.canUnsubscribe),
       canImport: Boolean(response.canImport),
       canSetTutor: Boolean(response.canSetTutor),
+      canChangeCourseAccess: Boolean(response.canChangeCourseAccess),
       canInviteByEmail: Boolean(response.canInviteByEmail),
       showEmail: Boolean(response.showEmail),
       westernNameOrder: response.westernNameOrder !== false,
@@ -666,6 +700,35 @@ async function setTutor(user) {
   }
 }
 
+function courseAccessActionLabel(user) {
+  return `${user.courseAccessEnabled ? t("Disable") : t("Enable")} ${t("Course access")}`
+}
+
+function confirmCourseAccessChange(user) {
+  requireConfirmation({
+    title: courseAccessActionLabel(user),
+    message: t("Please confirm your choice"),
+    accept: () => setCourseAccess(user),
+  })
+}
+
+async function setCourseAccess(user) {
+  loading.value = true
+  errorMessage.value = ""
+  successMessage.value = ""
+
+  try {
+    const response = await courseUserService.setCourseAccess(user.id, !user.courseAccessEnabled, requestParams())
+    successMessage.value = response.message || t("Update successful")
+    await loadUsers()
+  } catch (error) {
+    console.error("[CourseUser] Failed to change course access", error)
+    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+  } finally {
+    loading.value = false
+  }
+}
+
 async function exportFile(format) {
   errorMessage.value = ""
 
@@ -685,6 +748,20 @@ async function exportFile(format) {
     console.error("[CourseUser] Failed to export course users", error)
     errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
   }
+}
+
+function formatSubscriptionDate(value) {
+  if (!value) {
+    return "—"
+  }
+
+  // Display the stored calendar date without a browser timezone shift.
+  const date = new Date(`${value.slice(0, 10)}T12:00:00`)
+  if (Number.isNaN(date.getTime())) {
+    return "—"
+  }
+
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date)
 }
 
 function isHidden(field) {

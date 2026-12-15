@@ -4,7 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\TransformPropertyInterface;
-use Doctrine\DBAL\DBALException;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class QuestionType.
@@ -70,7 +70,7 @@ class QuestionType implements TransformPropertyInterface
         $query = "SELECT single FROM mdl_qtype_multichoice_options WHERE questionid = ?";
 
         try {
-            $result = $connection->fetchAssoc($query, [$id]);
+            $result = $connection->fetchAssociative($query, [$id]);
         } catch (DBALException $e) {
             throw new \Exception("Unable to execute query \"$query\".", 0, $e);
         }

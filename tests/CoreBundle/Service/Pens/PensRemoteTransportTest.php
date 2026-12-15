@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Service\Pens;
 
 use Chamilo\CoreBundle\Service\Pens\PensRemoteException;
 use Chamilo\CoreBundle\Service\Pens\PensRemoteTransport;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -64,9 +65,7 @@ final class PensRemoteTransportTest extends TestCase
         fclose($destination);
     }
 
-    /**
-     * @dataProvider blockedUrlProvider
-     */
+    #[DataProvider('blockedUrlProvider')]
     public function testBlocksPrivateTranslatedAndUnresolvedHosts(string $url): void
     {
         $mockClient = new MockHttpClient(new MockResponse("PK\x03\x04data"));
@@ -110,9 +109,7 @@ final class PensRemoteTransportTest extends TestCase
         yield 'unresolved host' => ['http://does-not-resolve.invalid/package.zip'];
     }
 
-    /**
-     * @dataProvider publicUrlProvider
-     */
+    #[DataProvider('publicUrlProvider')]
     public function testAllowsPublicIpv4AndIpv6Literals(string $url): void
     {
         $mockClient = new MockHttpClient(new MockResponse("PK\x03\x04data"));
@@ -131,9 +128,7 @@ final class PensRemoteTransportTest extends TestCase
         yield 'public IPv6' => ['https://[2606:4700:4700::1111]/package.zip'];
     }
 
-    /**
-     * @dataProvider invalidUrlProvider
-     */
+    #[DataProvider('invalidUrlProvider')]
     public function testRejectsNonHttpAndMalformedUrls(string $url): void
     {
         $mockClient = new MockHttpClient(new MockResponse("PK\x03\x04data"));
@@ -182,9 +177,7 @@ final class PensRemoteTransportTest extends TestCase
         fclose($destination);
     }
 
-    /**
-     * @dataProvider authenticationFailureProvider
-     */
+    #[DataProvider('authenticationFailureProvider')]
     public function testMapsAuthenticationFailure(int $statusCode): void
     {
         $mockClient = new MockHttpClient(new MockResponse('', ['http_code' => $statusCode]));
@@ -207,9 +200,7 @@ final class PensRemoteTransportTest extends TestCase
         yield 'forbidden' => [403];
     }
 
-    /**
-     * @dataProvider unsuccessfulStatusProvider
-     */
+    #[DataProvider('unsuccessfulStatusProvider')]
     public function testMapsUnsuccessfulResponse(int $statusCode): void
     {
         $mockClient = new MockHttpClient(new MockResponse('', ['http_code' => $statusCode]));

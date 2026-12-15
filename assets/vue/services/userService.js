@@ -54,6 +54,15 @@ async function createOnAccessUrl(accessUrlId, payload) {
   return baseService.post(`/api/access_urls/${accessUrlId}/user`, payload)
 }
 
+/**
+ * Generates a temporary password for a learner, from the session admin registration page.
+ * @param {number} userId
+ * @returns {Promise<{code: string, expiresAt: string}>}
+ */
+async function generateTemporaryPassword(userId) {
+  return baseService.post(`/admin/sessionadmin/users/${userId}/temp-password`)
+}
+
 export default {
   find,
   findById,
@@ -62,4 +71,5 @@ export default {
   findUsersForSessionAdmin,
   findBySearchTerm,
   createOnAccessUrl,
+  generateTemporaryPassword,
 }

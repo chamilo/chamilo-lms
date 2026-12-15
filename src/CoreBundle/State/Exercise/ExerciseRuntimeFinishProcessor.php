@@ -18,9 +18,11 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCertificateManager;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseNotificationManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
@@ -101,9 +103,11 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         private SettingsManager $settingsManager,
         private UserHelper $userHelper,
         private ExerciseLearnpathVisibilityHelper $exerciseLearnpathVisibilityHelper,
+        private SessionVisibilityHelper $sessionVisibilityHelper,
         private ExerciseHotspotGeometryHelper $exerciseHotspotGeometryHelper,
         private ExerciseAttemptScoringService $exerciseAttemptScoringService,
         private ExerciseCertificateManager $exerciseCertificateManager,
+        private ExerciseNotificationManager $exerciseNotificationManager,
     ) {}
 
     /**
@@ -216,6 +220,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         // Side effect only: the result page (ExerciseRuntimeResultProvider) reads the certificate
         // back separately, so its own eligibility check runs on the score just persisted above.
         $this->exerciseCertificateManager->generateOnFinish($quiz, $course, $session, $user);
+        $this->exerciseNotificationManager->notifyOnFinish($quiz, $course, $session, $user, $attempt, $totalScore, $totalWeight);
 
         $response = new ExerciseRuntimeFinish();
         $response->exerciseId = $exerciseId;
@@ -273,6 +278,9 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             ->setStatus($status)
             ->setScore((float) $attempt->getScore())
             ->setTotalTime((int) $attempt->getExeDuration())
+            // The duration replaces time already accumulated by the LP heartbeat.
+            // Start a new interval so the next heartbeat cannot count it twice.
+            ->setStartTime(time())
         ;
 
         $attempt
@@ -537,6 +545,14 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
 
             if (null !== $quiz->getEndTime() && $quiz->getEndTime() < $now) {
                 throw new AccessDeniedHttpException('The requested exercise is closed.');
+            }
+
+            // A finished session left in read only mode lets learners see their tests, not take them
+            $user = $this->userHelper->getCurrent();
+            if (null !== $session && null !== $user
+                && Session::READ_ONLY === $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
+            ) {
+                throw new AccessDeniedHttpException('The session is read only');
             }
         }
 

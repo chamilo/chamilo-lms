@@ -7,10 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\OAuthServer;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\OAuthClient;
 use Chamilo\CoreBundle\Exception\OAuthServer\OAuthException;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\OAuthServer\OAuthClientRegistrar;
+use Chamilo\CoreBundle\Service\OAuthServer\OAuthResourceRegistry;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -102,6 +104,73 @@ final class OAuthClientRegistrarTest extends TestCase
         );
     }
 
+    public function testItDefaultsToMcpScope(): void
+    {
+        $response = $this->register(['redirect_uris' => ['https://client.example/callback']]);
+
+        self::assertSame('mcp', $response['scope']);
+    }
+
+    public function testItAcceptsExplicitMcpScope(): void
+    {
+        $response = $this->register([
+            'redirect_uris' => ['https://client.example/callback'],
+            'scope' => 'mcp',
+        ]);
+
+        self::assertSame('mcp', $response['scope']);
+    }
+
+    public function testItRejectsUnknownScope(): void
+    {
+        $this->expectRegistrationError(
+            [
+                'redirect_uris' => ['https://client.example/callback'],
+                'scope' => 'mcp storefront',
+            ],
+            'invalid_client_metadata',
+        );
+    }
+
+    public function testSelfRegisteredClientIsAllowlistedOnlyForMcp(): void
+    {
+        $capturedClient = null;
+        $this->register(
+            ['redirect_uris' => ['https://client.example/callback']],
+            false,
+            $capturedClient,
+        );
+
+        self::assertNotNull($capturedClient);
+        self::assertSame([OAuthResourceRegistry::MCP_RESOURCE], $capturedClient->getAllowedResources());
+    }
+
+    public function testItKeepsOnlyHttpsInformationUris(): void
+    {
+        $capturedClient = null;
+        $response = $this->register(
+            [
+                'redirect_uris' => ['https://client.example/callback'],
+                'client_uri' => 'https://client.example/',
+                'logo_uri' => 'http://client.example/logo.png',
+                'policy_uri' => 'data:text/html,policy',
+                'tos_uri' => '//client.example/tos',
+            ],
+            false,
+            $capturedClient,
+        );
+
+        self::assertNotNull($capturedClient);
+        self::assertSame('https://client.example/', $capturedClient->getClientUri());
+        self::assertNull($capturedClient->getLogoUri());
+        self::assertNull($capturedClient->getPolicyUri());
+        self::assertNull($capturedClient->getTosUri());
+        self::assertSame('https://client.example/', $response['client_uri']);
+        self::assertArrayNotHasKey('logo_uri', $response);
+        self::assertArrayNotHasKey('policy_uri', $response);
+        self::assertArrayNotHasKey('tos_uri', $response);
+    }
+
     /**
      * @param array<string, mixed> $metadata
      */
@@ -120,7 +189,7 @@ final class OAuthClientRegistrarTest extends TestCase
      *
      * @return array<string, mixed>
      */
-    private function register(array $metadata): array
+    private function register(array $metadata, bool $dynamicClientRegistration = false, ?OAuthClient &$capturedClient = null): array
     {
         $accessUrl = new AccessUrl();
         (new ReflectionProperty(AccessUrl::class, 'id'))->setValue($accessUrl, 1);
@@ -130,10 +199,15 @@ final class OAuthClientRegistrarTest extends TestCase
         $accessUrlRepository->method('find')->with(1)->willReturn($accessUrl);
         $accessUrlHelper = new AccessUrlHelper($accessUrlRepository, new RequestStack());
 
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('persist')->willReturnCallback(static function (object $entity) use (&$capturedClient): void {
+            if ($entity instanceof OAuthClient) {
+                $capturedClient = $entity;
+            }
+        });
 
-        $registrar = new OAuthClientRegistrar($entityManager, $accessUrlHelper);
+        $registrar = new OAuthClientRegistrar($entityManager, $accessUrlHelper, new OAuthResourceRegistry());
 
-        return $registrar->register($metadata, '127.0.0.1');
+        return $registrar->register($metadata, '127.0.0.1', $dynamicClientRegistration);
     }
 }

@@ -4,7 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\TransformPropertyInterface;
-use Doctrine\DBAL\DBALException;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class LessonAnswersMatchingScore.
@@ -31,8 +31,9 @@ class LessonAnswersMatchingScore implements TransformPropertyInterface
         }
 
         try {
+            // Only the correct answer of the page carries its score: MAX() takes it under ONLY_FULL_GROUP_BY.
             $query = "SELECT
-                    la.score,
+                    MAX(la.score) AS score,
                     COUNT(IF(score = 0 AND response IS NOT NULL, 1, NULL)) 'count'
                 FROM mdl_lesson_answers la
                 INNER JOIN mdl_lesson l ON (la.lessonid = l.id)
@@ -40,9 +41,9 @@ class LessonAnswersMatchingScore implements TransformPropertyInterface
                     AND la.lessonid = ?
                     AND l.course = ?";
 
-            $result = $connection->fetchAssoc($query, [$pageid, $lessonid, $course]);
+            $result = $connection->fetchAssociative($query, [$pageid, $lessonid, $course]);
         } catch (DBALException $e) {
-            throw new \Exception("Unable to execute query \"{$this->query}\".", 0, $e);
+            throw new \Exception("Unable to execute query \"{$query}\".", 0, $e);
         }
 
         $connection->close();

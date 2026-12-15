@@ -23,6 +23,10 @@ require api_get_path(LIBRARY_PATH).'geometry.lib.php';
 // set vars
 $questionId = (int) $_GET['modifyAnswers'];
 $exerciseId = isset($_GET['exe_id']) ? (int) $_GET['exe_id'] : 0;
+// The question must be one of the current course (the repository find() does not scope).
+if (!ExerciseLib::questionBelongsToCourse($questionId, (int) api_get_course_int_id(), (int) api_get_session_id())) {
+    api_not_allowed();
+}
 $questionRepo = Container::getQuestionRepository();
 /** @var CQuizQuestion $objQuestion */
 $objQuestion = $questionRepo->find($questionId);
@@ -52,21 +56,6 @@ $course_id = api_get_course_int_id();
 $answers = $objQuestion->getAnswers();
 
 // Query db for answers
-/*if (HOT_SPOT_DELINEATION == $answer_type) {
-    $sql = "SELECT iid, answer, hotspot_coordinates, hotspot_type, ponderation
-            FROM $TBL_ANSWERS
-            WHERE
-                c_id = $course_id AND
-                question_id = $questionId AND
-                hotspot_type = 'delineation'
-            ORDER BY iid";
-} else {
-    $sql = "SELECT iid, answer, hotspot_coordinates, hotspot_type, ponderation
-            FROM $TBL_ANSWERS
-            WHERE c_id = $course_id AND question_id = $questionId
-            ORDER BY position";
-}
-$result = Database::query($sql);*/
 
 $data = [];
 $data['type'] = 'user';

@@ -13,7 +13,9 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
@@ -46,6 +48,8 @@ final class ForumCollectionStateProvider implements ProviderInterface
         private readonly SettingsManager $settingsManager,
         private readonly CidReqHelper $cidReqHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     /**
@@ -84,9 +88,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
     {
         $this->assertForumMemberAccess($this->security, 'You are not allowed to access forums.');
 
-        $course = $this->getCourse($this->cidReqHelper);
-        $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        [$course, $session, $group] = $this->getForumContext($this->entityManager, $this->cidReqHelper, $this->security);
         $parentNode = $this->getParentNode($this->entityManager, $request);
         $showHidden = $this->isAllowedToEditHelper->check(coach: true);
         $user = $this->getCurrentUser();
@@ -127,7 +129,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
 
         $canSubscribe = !$this->areForumPostNotificationsHidden($course);
         $subscribedForumIds = $canSubscribe ? $this->getSubscribedForumIds($course, $user, $forums) : [];
-        $forumCounts = $this->getForumCounts($forums);
+        $forumCounts = $this->getForumCounts($forums, $course, $session);
 
         return array_map(
             fn (CForum $forum): array => $this->normalizeForum(
@@ -259,7 +261,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
      *
      * @return array<int, array{threads: int, posts: int}>
      */
-    private function getForumCounts(array $forums): array
+    private function getForumCounts(array $forums, Course $course, ?Session $session): array
     {
         $forumIds = array_values(array_filter(array_map(
             static fn (CForum $forum): int => (int) $forum->getIid(),
@@ -274,15 +276,16 @@ final class ForumCollectionStateProvider implements ProviderInterface
             $counts[$forumId] = ['threads' => 0, 'posts' => 0];
         }
 
-        $threadRows = $this->entityManager->createQueryBuilder()
+        $threadQueryBuilder = $this->entityManager->createQueryBuilder()
             ->select('IDENTITY(thread.forum) AS forumId', 'COUNT(thread.iid) AS total')
             ->from(CForumThread::class, 'thread')
             ->andWhere('IDENTITY(thread.forum) IN (:forumIds)')
             ->setParameter('forumIds', $forumIds)
             ->groupBy('thread.forum')
-            ->getQuery()
-            ->getArrayResult()
         ;
+        $includeBaseCourse = $this->forumSessionSharing->includesBaseCourse($session);
+        $this->addThreadContextCondition($threadQueryBuilder, 'thread', $course, $session, $includeBaseCourse);
+        $threadRows = $threadQueryBuilder->getQuery()->getArrayResult();
 
         foreach ($threadRows as $row) {
             $forumId = (int) ($row['forumId'] ?? 0);
@@ -291,16 +294,17 @@ final class ForumCollectionStateProvider implements ProviderInterface
             }
         }
 
-        $postRows = $this->entityManager->createQueryBuilder()
+        $postQueryBuilder = $this->entityManager->createQueryBuilder()
             ->select('IDENTITY(thread.forum) AS forumId', 'COUNT(post.iid) AS total')
             ->from(CForumPost::class, 'post')
             ->innerJoin('post.thread', 'thread')
             ->andWhere('IDENTITY(thread.forum) IN (:forumIds)')
             ->setParameter('forumIds', $forumIds)
             ->groupBy('thread.forum')
-            ->getQuery()
-            ->getArrayResult()
         ;
+        $this->addThreadContextCondition($postQueryBuilder, 'thread', $course, $session, $includeBaseCourse);
+        $this->addPostContextCondition($postQueryBuilder, 'post', $course, $session, $includeBaseCourse);
+        $postRows = $postQueryBuilder->getQuery()->getArrayResult();
 
         foreach ($postRows as $row) {
             $forumId = (int) ($row['forumId'] ?? 0);
@@ -342,6 +346,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
             'approvalDirectPost' => $forum->getApprovalDirectPost(),
             'allowAttachments' => $forum->getAllowAttachments(),
             'allowNewThreads' => $forum->getAllowNewThreads(),
+            'questionAnswer' => $forum->isQuestionAnswer(),
             'defaultView' => $forum->getDefaultView(),
             'startTime' => $this->formatDate($forum->getStartTime()),
             'endTime' => $this->formatDate($forum->getEndTime()),

@@ -12,6 +12,10 @@ require_once __DIR__.'/../../../main/inc/global.inc.php';
 api_block_anonymous_users();
 api_protect_course_script(true);
 
+if (!XApiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $request = Container::getRequest();
 
 $user = api_get_user_entity(api_get_user_id());

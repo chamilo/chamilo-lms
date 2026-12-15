@@ -1,5 +1,6 @@
 <?php
 
+use Chamilo\CoreBundle\Framework\Container;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
 use CpChart\Image as pImage;
@@ -24,7 +25,7 @@ class BlockTeacherGraph extends Block
 {
     private $user_id;
     private $teachers;
-    private $permission = [DRH];
+    private $permission = [HRM];
 
     /**
      * Controller.
@@ -34,7 +35,7 @@ class BlockTeacherGraph extends Block
         $this->user_id = $user_id;
         $this->path = 'block_teacher_graph';
         if ($this->is_block_visible_for_user($user_id)) {
-            $this->teachers = UserManager::get_users_followed_by_drh($user_id, COURSEMANAGER);
+            $this->teachers = UserManager::get_users_followed_by_hrm($user_id, COURSEMANAGER);
         }
     }
 
@@ -124,7 +125,9 @@ class BlockTeacherGraph extends Block
             $dataSet->setAbscissaName($last_week);
             $dataSet->setAxisName(0, get_lang('Minutes'));
             $dataSet->setAbscissa('Days');
-            $dataSet->loadPalette(api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color', true);
+            if (!Container::getThemeHelper()->applyPchartPalette($dataSet)) {
+                $dataSet->loadPalette(api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color', true);
+            }
 
             // Cache definition
             $cachePath = api_get_path(SYS_ARCHIVE_PATH);

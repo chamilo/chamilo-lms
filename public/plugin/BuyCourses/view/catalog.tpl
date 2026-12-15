@@ -548,22 +548,22 @@
                                         </a>
 
                                         {% if service.has_blocking_sale|default(false) %}
-                                            <span
-                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary/15 px-4 py-2.5 text-sm font-semibold text-primary"
+                                            <button
+                                                type="button"
+                                                class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-primary/15 px-4 py-2.5 text-sm font-semibold text-primary opacity-80"
+                                                disabled
                                             >
                                                 <em class="mdi mdi-check-circle"></em>
-                                                {{ 'Already purchased'|get_lang }}
+                                                {{ 'Active'|get_plugin_lang('BuyCoursesPlugin') }}
+                                            </button>
+                                        {% elseif service.has_pending_sale|default(false) %}
+                                            <span
+                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-warning/15 px-4 py-2.5 text-sm font-semibold text-warning"
+                                            >
+                                                <em class="mdi mdi-clock-outline"></em>
+                                                {{ 'PayoutStatusPending'|get_plugin_lang('BuyCoursesPlugin') }}
                                             </span>
                                         {% else %}
-                                            {% if service.has_pending_sale|default(false) %}
-                                                <span
-                                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-warning/15 px-4 py-2.5 text-sm font-semibold text-warning"
-                                                >
-                                                    <em class="mdi mdi-clock-outline"></em>
-                                                    {{ 'PayoutStatusPending'|get_plugin_lang('BuyCoursesPlugin') }}
-                                                </span>
-                                            {% endif %}
-
                                             {% set canBuyThisService = service.can_buy is defined ? service.can_buy : can_buy_services|default(false) %}
                                             {% if canBuyThisService %}
                                                 <a
@@ -602,20 +602,7 @@
                 {% endif %}
             {% endif %}
 
-            {% if pagination_pages_count is defined and pagination_pages_count > 1 %}
-                <nav class="flex items-center justify-center gap-2 pt-2">
-                    {% set query = app.request.query.all %}
-                    {% for page in 1..pagination_pages_count %}
-                        {% set pageQuery = query|merge({'page': page}) %}
-                        <a
-                            href="{{ pagination_base_path|default('course_catalog.php') }}?{{ pageQuery|url_encode }}"
-                            class="inline-flex h-10 min-w-[2.5rem] items-center justify-center rounded-xl border px-3 text-sm font-semibold transition {{ page == pagination_current_page ? 'border-primary bg-primary text-white shadow-sm' : 'border-gray-25 bg-white text-gray-90 hover:border-primary/30 hover:text-primary' }}"
-                        >
-                            {{ page }}
-                        </a>
-                    {% endfor %}
-                </nav>
-            {% endif %}
+            {% include 'BuyCourses/view/pagination.tpl' %}
         </section>
     </div>
 </div>

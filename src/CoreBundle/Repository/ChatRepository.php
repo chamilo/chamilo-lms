@@ -13,6 +13,9 @@ use DateTimeZone;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<ChatEntity>
+ */
 final class ChatRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

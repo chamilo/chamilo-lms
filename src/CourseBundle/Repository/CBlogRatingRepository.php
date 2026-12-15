@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CBlogRating;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CBlogRating>
+ */
 class CBlogRatingRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

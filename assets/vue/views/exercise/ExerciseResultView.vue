@@ -8,10 +8,10 @@
       class="exercise-result-toolbar flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm"
     >
       <BaseButton
-        :label="t('Return to exercises list')"
-        :route="{ name: 'ExerciseList', params: getBaseRouteParams(), query: getContextParams() }"
+        :label="returnToPendingCorrections ? t('Pending corrections') : t('Return to exercises list')"
+        :route="backRoute"
         icon="back"
-        only-icon
+        :only-icon="!returnToPendingCorrections"
         size="small"
         type="primary-text"
       />
@@ -148,14 +148,31 @@
             <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    {{ t("Score") }}
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {{ t("Score") }}
+                    </div>
+                    <span
+                      v-if="attempt.aiAssisted"
+                      :aria-label="t('AI-assisted')"
+                      :title="t('AI-assisted')"
+                      class="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-gray-10 px-2 py-[2px] text-xs text-gray-700"
+                    >
+                      <span aria-hidden="true">🤖</span>
+                      <span class="font-semibold">{{ t("AI-assisted") }}</span>
+                    </span>
                   </div>
                   <div
                     v-if="visibility.showTotalScore"
                     class="mt-1 text-xl font-semibold text-gray-90"
                   >
-                    {{ formatNumber(attempt.score) }} / {{ formatNumber(attempt.maxScore) }}
+                    {{ formatNumber(attempt.score) }} / {{ formatNumber(attempt.maxScore)
+                    }}<sup
+                      v-if="attempt.scoreIsPartial"
+                      class="ms-0.5 text-xs font-semibold"
+                      :title="t('Partial score: some answers have not been reviewed yet.')"
+                      >*</sup
+                    >
                   </div>
                   <div
                     v-else
@@ -178,7 +195,12 @@
                     v-if="visibility.showTotalScore"
                     class="mt-1 text-xl font-semibold text-gray-90"
                   >
-                    {{ formatNumber(attempt.percentage) }}%
+                    {{ formatNumber(attempt.percentage) }}%<sup
+                      v-if="attempt.scoreIsPartial"
+                      class="ms-0.5 text-xs font-semibold"
+                      :title="t('Partial score: some answers have not been reviewed yet.')"
+                      >*</sup
+                    >
                   </div>
                   <div
                     v-else
@@ -211,6 +233,14 @@
               </div>
             </div>
           </div>
+
+          <p
+            v-if="visibility.showTotalScore && attempt.scoreIsPartial"
+            id="exercise-partial-score-footnote"
+            class="mt-3 text-xs text-gray-600"
+          >
+            * {{ t("Partial score: some answers have not been reviewed yet.") }}
+          </p>
 
           <div
             v-if="!visibility.showCorrections"
@@ -427,13 +457,16 @@
                 />
                 <div class="space-y-1">
                   <div
-                    class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                    class="exercise-question-label flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
                   >
                     <span>{{ questionLabel(question.position) }}</span>
-                    <span>·</span>
-                    <span>{{ t(question.typeLabel) }}</span>
+                    <template v-if="visibility.showQuestionType !== false">
+                      <span>·</span>
+                      <span>{{ t(question.typeLabel) }}</span>
+                    </template>
                   </div>
                   <h2
+                    v-if="visibility.showQuestionTitle !== false"
                     class="exercise-result-html text-lg font-semibold text-gray-90"
                     dir="auto"
                     v-html="displayTranslatedHtml(question.title)"
@@ -443,6 +476,11 @@
                     class="exercise-result-html text-sm text-gray-700"
                     dir="auto"
                     v-html="displayTranslatedHtml(question.description)"
+                  />
+                  <ScratchProjectPreview
+                    v-if="question.answer.kind === 'free_answer' && !shouldAutoPrint()"
+                    :url="scratchExampleUrls[question.id]"
+                    example
                   />
                 </div>
               </div>
@@ -543,7 +581,7 @@
                     v-if="visibility.showStudentAnswers !== false"
                     class="rounded-full bg-info/10 px-2 py-1 text-info"
                   >
-                    {{ t("Your answer") }}: {{ choice.selectedOptionLabel || t("No answer") }}
+                    {{ t("Your answer") }}: {{ translateOptionTitle(choice.selectedOptionLabel) || t("No answer") }}
                   </span>
                   <span
                     v-if="choice.selectedDegreeLabel"
@@ -556,7 +594,7 @@
                     v-if="choice.correctOptionLabel"
                     class="rounded-full bg-success/10 px-2 py-1 text-success"
                   >
-                    {{ t("Correct answer") }}: {{ choice.correctOptionLabel }}
+                    {{ t("Correct answer") }}: {{ translateOptionTitle(choice.correctOptionLabel) }}
                   </span>
                 </div>
                 <div
@@ -968,13 +1006,19 @@
                 </div>
 
                 <div
-                  v-if="question.answer.teacherComment"
+                  v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
                   </div>
                   {{ question.answer.teacherComment }}
+                  <audio
+                    v-if="question.answer.teacherAudioUrl"
+                    class="mt-2 block max-w-full"
+                    controls
+                    :src="question.answer.teacherAudioUrl"
+                  />
                 </div>
 
                 <div
@@ -1096,6 +1140,11 @@
                       name="teacher_comment"
                       rows="3"
                     />
+                    <ExerciseTeacherAudioRecorder
+                      v-if="question.canRecordTeacherAudio"
+                      v-model="correctionForms[question.id].audioFile"
+                      :disabled="correctionSavingQuestionId === question.id"
+                    />
                     <div class="flex flex-col gap-2">
                       <BaseButton
                         :disabled="correctionSavingQuestionId === question.id"
@@ -1113,6 +1162,27 @@
                         type="success"
                         @click="saveManualCorrection(question, true)"
                       />
+                      <BaseButton
+                        v-if="returnToPendingCorrections && correctionSavingQuestionId !== question.id"
+                        :label="t('Pending corrections')"
+                        :route="backRoute"
+                        icon="back"
+                        type="primary-text"
+                      />
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
+                      class="mt-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+                      role="alert"
+                    >
+                      {{ correctionError }}
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
+                      class="mt-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                      role="status"
+                    >
+                      {{ correctionMessage }}
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
@@ -1127,16 +1197,19 @@
                       />
                       {{ t("Send email") }}
                     </label>
-                    <BaseTextArea
+                    <div
                       v-if="correctionForms[question.id].sendNotification"
-                      v-model="correctionForms[question.id].notificationContent"
-                      :disabled="correctionSavingQuestionId === question.id"
-                      :id="correctionNotificationInputId(question)"
-                      :label="t('Content')"
                       class="mt-3"
-                      name="notification_content"
-                      rows="3"
-                    />
+                    >
+                      <BaseTinyEditor
+                        v-model="correctionForms[question.id].notificationContent"
+                        :editor-config="notificationEditorConfig"
+                        :editor-id="correctionNotificationInputId(question)"
+                        :enable-translate-html="false"
+                        :full-page="false"
+                        :title="t('Content')"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1188,6 +1261,21 @@
                 </div>
 
                 <div
+                  v-if="visibility.showStudentAnswers !== false && question.answer.text"
+                  class="rounded-lg border border-gray-20 bg-gray-10 p-3"
+                >
+                  <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    {{ t("Text") }}
+                  </div>
+                  <!-- Filtered by the server (Security::remove_XSS), as the legacy page did -->
+                  <div
+                    class="exercise-result-html text-sm text-gray-800"
+                    dir="auto"
+                    v-html="question.answer.text"
+                  />
+                </div>
+
+                <div
                   v-if="question.pendingCorrection"
                   class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
                 >
@@ -1195,13 +1283,19 @@
                 </div>
 
                 <div
-                  v-if="question.answer.teacherComment"
+                  v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
                   </div>
                   {{ question.answer.teacherComment }}
+                  <audio
+                    v-if="question.answer.teacherAudioUrl"
+                    class="mt-2 block max-w-full"
+                    controls
+                    :src="question.answer.teacherAudioUrl"
+                  />
                 </div>
 
                 <div
@@ -1323,6 +1417,11 @@
                       name="teacher_comment"
                       rows="3"
                     />
+                    <ExerciseTeacherAudioRecorder
+                      v-if="question.canRecordTeacherAudio"
+                      v-model="correctionForms[question.id].audioFile"
+                      :disabled="correctionSavingQuestionId === question.id"
+                    />
                     <div class="flex flex-col gap-2">
                       <BaseButton
                         :disabled="correctionSavingQuestionId === question.id"
@@ -1340,6 +1439,27 @@
                         type="success"
                         @click="saveManualCorrection(question, true)"
                       />
+                      <BaseButton
+                        v-if="returnToPendingCorrections && correctionSavingQuestionId !== question.id"
+                        :label="t('Pending corrections')"
+                        :route="backRoute"
+                        icon="back"
+                        type="primary-text"
+                      />
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
+                      class="mt-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+                      role="alert"
+                    >
+                      {{ correctionError }}
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
+                      class="mt-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                      role="status"
+                    >
+                      {{ correctionMessage }}
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
@@ -1354,16 +1474,19 @@
                       />
                       {{ t("Send email") }}
                     </label>
-                    <BaseTextArea
+                    <div
                       v-if="correctionForms[question.id].sendNotification"
-                      v-model="correctionForms[question.id].notificationContent"
-                      :disabled="correctionSavingQuestionId === question.id"
-                      :id="correctionNotificationInputId(question)"
-                      :label="t('Content')"
                       class="mt-3"
-                      name="notification_content"
-                      rows="3"
-                    />
+                    >
+                      <BaseTinyEditor
+                        v-model="correctionForms[question.id].notificationContent"
+                        :editor-config="notificationEditorConfig"
+                        :editor-id="correctionNotificationInputId(question)"
+                        :enable-translate-html="false"
+                        :full-page="false"
+                        :title="t('Content')"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1427,13 +1550,19 @@
                 </div>
 
                 <div
-                  v-if="question.answer.teacherComment"
+                  v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
                   </div>
                   {{ question.answer.teacherComment }}
+                  <audio
+                    v-if="question.answer.teacherAudioUrl"
+                    class="mt-2 block max-w-full"
+                    controls
+                    :src="question.answer.teacherAudioUrl"
+                  />
                 </div>
 
                 <div
@@ -1555,6 +1684,11 @@
                       name="teacher_comment"
                       rows="3"
                     />
+                    <ExerciseTeacherAudioRecorder
+                      v-if="question.canRecordTeacherAudio"
+                      v-model="correctionForms[question.id].audioFile"
+                      :disabled="correctionSavingQuestionId === question.id"
+                    />
                     <div class="flex flex-col gap-2">
                       <BaseButton
                         :disabled="correctionSavingQuestionId === question.id"
@@ -1572,6 +1706,27 @@
                         type="success"
                         @click="saveManualCorrection(question, true)"
                       />
+                      <BaseButton
+                        v-if="returnToPendingCorrections && correctionSavingQuestionId !== question.id"
+                        :label="t('Pending corrections')"
+                        :route="backRoute"
+                        icon="back"
+                        type="primary-text"
+                      />
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
+                      class="mt-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+                      role="alert"
+                    >
+                      {{ correctionError }}
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
+                      class="mt-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                      role="status"
+                    >
+                      {{ correctionMessage }}
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
@@ -1586,16 +1741,19 @@
                       />
                       {{ t("Send email") }}
                     </label>
-                    <BaseTextArea
+                    <div
                       v-if="correctionForms[question.id].sendNotification"
-                      v-model="correctionForms[question.id].notificationContent"
-                      :disabled="correctionSavingQuestionId === question.id"
-                      :id="correctionNotificationInputId(question)"
-                      :label="t('Content')"
                       class="mt-3"
-                      name="notification_content"
-                      rows="3"
-                    />
+                    >
+                      <BaseTinyEditor
+                        v-model="correctionForms[question.id].notificationContent"
+                        :editor-config="notificationEditorConfig"
+                        :editor-id="correctionNotificationInputId(question)"
+                        :enable-translate-html="false"
+                        :full-page="false"
+                        :title="t('Content')"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1628,6 +1786,11 @@
                   <div class="whitespace-pre-wrap text-sm text-gray-800">
                     {{ question.answer.studentAnswer || t("No answer") }}
                   </div>
+                  <ScratchProjectPreview
+                    v-if="!shouldAutoPrint()"
+                    :url="question.answer.studentAnswer"
+                    class="mt-2"
+                  />
                 </div>
 
                 <div
@@ -1638,13 +1801,19 @@
                 </div>
 
                 <div
-                  v-if="question.answer.teacherComment"
+                  v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
                   </div>
                   {{ question.answer.teacherComment }}
+                  <audio
+                    v-if="question.answer.teacherAudioUrl"
+                    class="mt-2 block max-w-full"
+                    controls
+                    :src="question.answer.teacherAudioUrl"
+                  />
                 </div>
 
                 <div
@@ -1766,6 +1935,11 @@
                       name="teacher_comment"
                       rows="3"
                     />
+                    <ExerciseTeacherAudioRecorder
+                      v-if="question.canRecordTeacherAudio"
+                      v-model="correctionForms[question.id].audioFile"
+                      :disabled="correctionSavingQuestionId === question.id"
+                    />
                     <div class="flex flex-col gap-2">
                       <BaseButton
                         :disabled="correctionSavingQuestionId === question.id"
@@ -1783,6 +1957,27 @@
                         type="success"
                         @click="saveManualCorrection(question, true)"
                       />
+                      <BaseButton
+                        v-if="returnToPendingCorrections && correctionSavingQuestionId !== question.id"
+                        :label="t('Pending corrections')"
+                        :route="backRoute"
+                        icon="back"
+                        type="primary-text"
+                      />
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
+                      class="mt-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+                      role="alert"
+                    >
+                      {{ correctionError }}
+                    </div>
+                    <div
+                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
+                      class="mt-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                      role="status"
+                    >
+                      {{ correctionMessage }}
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
@@ -1797,16 +1992,19 @@
                       />
                       {{ t("Send email") }}
                     </label>
-                    <BaseTextArea
+                    <div
                       v-if="correctionForms[question.id].sendNotification"
-                      v-model="correctionForms[question.id].notificationContent"
-                      :disabled="correctionSavingQuestionId === question.id"
-                      :id="correctionNotificationInputId(question)"
-                      :label="t('Content')"
                       class="mt-3"
-                      name="notification_content"
-                      rows="3"
-                    />
+                    >
+                      <BaseTinyEditor
+                        v-model="correctionForms[question.id].notificationContent"
+                        :editor-config="notificationEditorConfig"
+                        :editor-id="correctionNotificationInputId(question)"
+                        :enable-translate-html="false"
+                        :full-page="false"
+                        :title="t('Content')"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1828,6 +2026,26 @@
         </article>
       </div>
 
+      <div
+        v-if="showLearnpathRetry"
+        class="flex flex-col items-start gap-2"
+      >
+        <BaseButton
+          :disabled="isStartingAttempt"
+          :is-loading="isStartingAttempt"
+          :label="t('Try again')"
+          icon="replay"
+          type="success"
+          @click="startAnotherAttempt"
+        />
+      </div>
+      <p
+        v-if="retryError"
+        class="text-sm text-danger"
+        role="alert"
+      >
+        {{ retryError }}
+      </p>
       <section
         v-if="showStandaloneFinalActions"
         class="exercise-result-final-actions rounded-xl border border-gray-20 bg-white p-5 shadow-sm"
@@ -1865,6 +2083,17 @@
           </div>
         </div>
       </section>
+      <div
+        v-if="returnToPendingCorrections && !isLearnpathContext && !shouldAutoPrint()"
+        class="flex justify-end"
+      >
+        <BaseButton
+          :label="t('Pending corrections')"
+          :route="backRoute"
+          icon="back"
+          type="primary"
+        />
+      </div>
     </template>
   </section>
 </template>
@@ -1877,7 +2106,16 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import exerciseService from "../../services/exerciseService"
+import { markInlineTextImages } from "../../utils/inlineTextImages"
+import {
+  isPendingCorrectionsOrigin,
+  pendingCorrectionsReturnQuery,
+} from "../../utils/exercisePendingCorrectionNavigation"
+import ExerciseTeacherAudioRecorder from "./components/ExerciseTeacherAudioRecorder.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
@@ -1893,18 +2131,32 @@ const attempt = ref({})
 const visibility = ref({})
 const certificate = ref({})
 const questions = ref([])
+const scratchExampleUrls = computed(() =>
+  Object.fromEntries(
+    questions.value
+      .filter((question) => question.answer?.kind === "free_answer")
+      .map((question) => [question.id, findScratchExampleUrl(displayTranslatedHtml(question.description))]),
+  ),
+)
 const categoryScores = ref([])
 const ranking = ref([])
 const finalActions = ref({})
 const progressiveAdaptiveResult = ref({})
 const correctionHistory = ref([])
 const aiCorrection = ref({})
+const correctionNotificationContent = ref("")
+const notificationEditorConfig = {
+  height: 260,
+  menubar: false,
+}
 const isStartingAttempt = ref(false)
+const retryError = ref("")
 const correctionForms = ref({})
 const aiCorrectionForms = ref({})
 const correctionSavingQuestionId = ref(null)
 const correctionError = ref("")
 const correctionMessage = ref("")
+const correctionFeedbackQuestionId = ref(null)
 const resultHotspotImageSizes = ref({})
 const autoPrintDone = ref(false)
 const AI_CORRECTION_PROVIDER_STORAGE_KEY = "chamilo.ai.open_answer.provider"
@@ -1953,7 +2205,7 @@ function isEmbeddedInLearnpath() {
         referrer.includes("/main/newscorm/")
       )
     }
-  } catch (error) {
+  } catch {
     return (
       (document.referrer || "").includes("/resources/lp/") ||
       (document.referrer || "").includes("/main/lp/") ||
@@ -1973,6 +2225,16 @@ const isLearnpathContext = computed(() => {
     Boolean(getQueryValue(route.query.learnpath_id)) ||
     isEmbeddedInLearnpath()
   )
+})
+
+const returnToPendingCorrections = computed(() => isPendingCorrectionsOrigin(route.query))
+
+const backRoute = computed(() => {
+  if (returnToPendingCorrections.value) {
+    return { name: "ExercisePendingAttempts", query: pendingCorrectionsReturnQuery(route.query) }
+  }
+
+  return { name: "ExerciseList", params: getBaseRouteParams(), query: getContextParams() }
 })
 
 function getBaseRouteParams() {
@@ -2010,6 +2272,15 @@ function getCourseHomeQuery() {
 
   return query
 }
+
+const showLearnpathRetry = computed(
+  () =>
+    isLearnpathContext.value &&
+    finalActions.value?.isLearningPathAttempt === true &&
+    finalActions.value?.canTryAgain === true &&
+    visibility.value?.isReviewMode !== true &&
+    !shouldAutoPrint(),
+)
 
 const showStandaloneFinalActions = computed(() => {
   return (
@@ -2072,12 +2343,12 @@ function openLegacyRuntime(startResponse = null) {
 
 async function startAnotherAttempt() {
   const exerciseId = getExerciseId()
-  if (exerciseId <= 0 || !finalActions.value?.canTryAgain) {
+  if (exerciseId <= 0 || isStartingAttempt.value || !finalActions.value?.canTryAgain) {
     return
   }
 
   isStartingAttempt.value = true
-  errorMessage.value = ""
+  retryError.value = ""
 
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
@@ -2092,14 +2363,14 @@ async function startAnotherAttempt() {
       return
     }
 
-    if (true === response?.usesLegacyRuntime && openLegacyRuntime(response)) {
+    if (!isLearnpathContext.value && true === response?.usesLegacyRuntime && openLegacyRuntime(response)) {
       return
     }
 
-    errorMessage.value = response?.message ? t(response.message) : t("Could not start the attempt")
+    retryError.value = response?.message ? t(response.message) : t("Could not start the attempt")
   } catch (error) {
     console.error("Error starting another exercise attempt from result", error)
-    errorMessage.value = t("Could not start the attempt")
+    retryError.value = t("Could not start the attempt")
   } finally {
     isStartingAttempt.value = false
   }
@@ -2115,6 +2386,7 @@ async function loadResult() {
 
   isLoading.value = true
   errorMessage.value = ""
+  retryError.value = ""
 
   try {
     const response = await exerciseService.getExerciseRuntimeResult(getContextParams(), exerciseId, attemptId)
@@ -2130,6 +2402,7 @@ async function loadResult() {
     progressiveAdaptiveResult.value = response.progressiveAdaptiveResult || {}
     correctionHistory.value = Array.isArray(response.correctionHistory) ? response.correctionHistory : []
     aiCorrection.value = response.aiCorrection || {}
+    correctionNotificationContent.value = response.correctionNotificationContent || ""
     initializeCorrectionForms()
     initializeAiCorrectionForms()
     scheduleAutoPrintIfRequested()
@@ -2138,6 +2411,7 @@ async function loadResult() {
     errorMessage.value = t("Could not load exercise result")
   } finally {
     isLoading.value = false
+    nextTick(() => markInlineTextImages(".exercise-result-html img"))
   }
 }
 
@@ -2386,7 +2660,8 @@ function trueFalseClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "border-danger/40 bg-danger/10"
+    // Without the expected answer, a selection is not necessarily wrong.
+    return choice.correctOptionLabel ? "border-danger/40 bg-danger/10" : "border-info/40 bg-support-1"
   }
 
   return "border-gray-20 bg-white"
@@ -2402,10 +2677,25 @@ function trueFalseIconClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "mdi-alert-circle text-danger"
+    return choice.correctOptionLabel ? "mdi-alert-circle text-danger" : "mdi-radiobox-marked text-info"
   }
 
   return "mdi-help-circle-outline text-gray-50"
+}
+
+// The default options are stored with their English title, which the legacy page translated
+function translateOptionTitle(title) {
+  switch (title) {
+    case "True":
+      return t("True")
+    case "False":
+      return t("False")
+    case "Don't know":
+    case "DoubtScore":
+      return t("Don't know")
+    default:
+      return title
+  }
 }
 
 function isTrueFalseChoiceCorrect(choice) {
@@ -2469,7 +2759,7 @@ function matchingIconClass(prompt) {
 }
 
 function isMatchingCorrect(prompt) {
-  return Boolean(prompt.correctOptionAnswer && prompt.selectedOptionAnswer === prompt.correctOptionAnswer)
+  return true === prompt.isCorrect
 }
 
 function initializeCorrectionForms() {
@@ -2482,6 +2772,8 @@ function initializeCorrectionForms() {
     forms[question.id] = {
       marks: Number(question.score ?? question.answer?.marks ?? 0),
       teacherComment: question.answer?.teacherComment || "",
+      aiAssisted: false,
+      audioFile: null,
       sendNotification: false,
       notificationContent: "",
     }
@@ -2530,7 +2822,7 @@ function getSavedAiCorrectionProvider() {
 
   try {
     return window.localStorage.getItem(AI_CORRECTION_PROVIDER_STORAGE_KEY) || ""
-  } catch (error) {
+  } catch {
     return ""
   }
 }
@@ -2543,7 +2835,7 @@ function saveAiCorrectionProvider(question) {
 
   try {
     window.localStorage.setItem(AI_CORRECTION_PROVIDER_STORAGE_KEY, state.provider || "")
-  } catch (error) {
+  } catch {
     // Ignore local storage failures.
   }
 }
@@ -2610,6 +2902,7 @@ async function generateAiCorrection(question) {
     exeId: String(attemptId),
     questionId: String(questionId),
     courseId: String(courseId),
+    defer_disclosure: "1",
   })
 
   if (state.provider) {
@@ -2631,7 +2924,7 @@ async function generateAiCorrection(question) {
 
     try {
       data = JSON.parse(text)
-    } catch (error) {
+    } catch {
       data = {}
     }
 
@@ -2678,6 +2971,10 @@ function applyAiCorrectionSuggestion(question) {
   if (aiForm.feedback) {
     correctionForm.teacherComment = aiForm.feedback
   }
+
+  if (aiForm.score !== null || aiForm.feedback) {
+    correctionForm.aiAssisted = true
+  }
 }
 
 function correctionScoreInputId(question) {
@@ -2698,7 +2995,7 @@ function prepareCorrectionNotificationContent(question) {
     return
   }
 
-  form.notificationContent = form.teacherComment || ""
+  form.notificationContent = correctionNotificationContent.value || form.teacherComment || ""
 }
 
 async function saveManualCorrection(question, final = true) {
@@ -2711,10 +3008,18 @@ async function saveManualCorrection(question, final = true) {
   }
 
   correctionSavingQuestionId.value = questionId
+  correctionFeedbackQuestionId.value = questionId
   correctionError.value = ""
   correctionMessage.value = ""
 
   try {
+    if (form.audioFile) {
+      const audioData = new FormData()
+      audioData.append("questionId", String(questionId))
+      audioData.append("audio", form.audioFile)
+      await exerciseService.saveExerciseRuntimeCorrectionAudio(audioData, getContextParams(), exerciseId, attemptId)
+    }
+
     const response = await exerciseService.saveExerciseRuntimeCorrection(
       {
         exerciseId,
@@ -2722,6 +3027,7 @@ async function saveManualCorrection(question, final = true) {
         questionId,
         marks: Number(form.marks || 0),
         teacherComment: form.teacherComment || "",
+        aiAssisted: form.aiAssisted === true,
         final,
         sendNotification: final && Boolean(form.sendNotification),
         notificationContent: form.notificationContent || form.teacherComment || "",
@@ -2735,12 +3041,37 @@ async function saveManualCorrection(question, final = true) {
       throw new Error(response?.message || "Could not save correction")
     }
 
+    await loadResult()
+
+    const updatedQuestion = questions.value.find((item) => Number(item.id) === questionId)
+    const updatedMarks = updatedQuestion?.score
+    const pendingQuestionIds = Array.isArray(response.questionsToCheck) ? response.questionsToCheck : []
+    const scoreMismatch =
+      updatedMarks !== null &&
+      updatedMarks !== undefined &&
+      Math.abs(Number(updatedMarks) - Number(response.marks)) > 0.00001
+    const stillPending =
+      final &&
+      (pendingQuestionIds.some((id) => Number(id) === questionId) || Boolean(updatedQuestion?.pendingCorrection))
+
+    if (errorMessage.value || scoreMismatch || stillPending) {
+      console.error("Exercise correction was not reflected in the refreshed result", {
+        attemptId,
+        questionId,
+        final,
+        savedMarks: response.marks,
+        refreshedMarks: updatedMarks,
+        pendingQuestionIds,
+      })
+      correctionError.value = t("Could not save correction")
+      return
+    }
+
     correctionMessage.value = response?.notificationSent
       ? t("Message Sent")
       : final
         ? t("Correction saved")
         : t("Draft saved")
-    await loadResult()
   } catch (error) {
     console.error("Error saving exercise correction", error)
     correctionError.value = t("Could not save correction")
@@ -2895,6 +3226,12 @@ watch(
 .exercise-result-html :deep(img) {
   max-width: 100%;
   height: auto;
+}
+
+.exercise-result-html :deep(img[data-inline-text-image]) {
+  display: inline;
+  margin: 0;
+  vertical-align: middle;
 }
 
 .exercise-result-html :deep(.tiny-content) {

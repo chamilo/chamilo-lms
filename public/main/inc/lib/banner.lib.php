@@ -1,7 +1,9 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use ChamiloSession as Session;
 
@@ -19,14 +21,36 @@ use ChamiloSession as Session;
 function getCustomTabs()
 {
     $urlId = api_get_current_access_url_id();
-    $tableSettingsCurrent = Database::get_main_table(TABLE_MAIN_SETTINGS);
-    $sql = "SELECT * FROM $tableSettingsCurrent
-            WHERE
-                variable = 'show_tabs' AND
-                subkey LIKE 'custom_tab_%' AND access_url = $urlId ";
-    $result = Database::query($sql);
+    $rows = Container::getEntityManager()->createQueryBuilder()
+        ->select(
+            's.id AS id',
+            'IDENTITY(s.url) AS access_url',
+            'IDENTITY(s.valueTemplate) AS value_template_id',
+            's.variable AS variable',
+            's.subkey AS subkey',
+            's.type AS type',
+            's.category AS category',
+            's.selectedValue AS selected_value',
+            's.title AS title',
+            's.comment AS comment',
+            's.scope AS scope',
+            's.subkeytext AS subkeytext',
+            's.accessUrlLocked AS access_url_locked',
+            's.accessUrlChangeable AS access_url_changeable',
+            's.confidential AS confidential'
+        )
+        ->from(SettingsCurrent::class, 's')
+        ->where('s.variable = :variable')
+        ->andWhere('s.subkey LIKE :subkey')
+        ->andWhere('s.url = :urlId')
+        ->setParameter('variable', 'show_tabs')
+        ->setParameter('subkey', 'custom_tab_%')
+        ->setParameter('urlId', $urlId)
+        ->getQuery()
+        ->getArrayResult()
+    ;
     $customTabs = [];
-    while ($row = Database::fetch_assoc($result)) {
+    foreach ($rows as $row) {
         $shouldAdd = true;
         if (false !== strpos($row['subkey'], Plugin::TAB_FILTER_NO_STUDENT) && api_is_student()) {
             $shouldAdd = false;
@@ -219,13 +243,13 @@ function return_navigation_array()
 
         // Reporting
         if (in_array('reporting', $tabs)) {
-            if (api_is_teacher() || api_is_drh() || api_is_session_admin() || api_is_student_boss()) {
+            if (api_is_teacher() || api_is_hrm() || api_is_session_admin() || api_is_student_boss()) {
                 $navigation['session_my_space'] = $possible_tabs['session_my_space'];
             } else {
                 $navigation['session_my_space'] = $possible_tabs['session_my_progress'];
             }
         } else {
-            if (api_is_teacher() || api_is_drh() || api_is_session_admin() || api_is_student_boss()) {
+            if (api_is_teacher() || api_is_hrm() || api_is_session_admin() || api_is_student_boss()) {
                 $menu_navigation['session_my_space'] = $possible_tabs['session_my_space'];
             } else {
                 $menu_navigation['session_my_space'] = $possible_tabs['session_my_progress'];
@@ -243,7 +267,7 @@ function return_navigation_array()
 
         // Dashboard
         if (in_array('dashboard', $tabs)) {
-            if (api_is_platform_admin() || api_is_drh() || api_is_session_admin()) {
+            if (api_is_platform_admin() || api_is_hrm() || api_is_session_admin()) {
                 $navigation['dashboard'] = isset($possible_tabs['dashboard']) ? $possible_tabs['dashboard'] : null;
             }
         } else {
@@ -258,7 +282,7 @@ function return_navigation_array()
             if (!empty($result) && 'installed' === $result['selected_value']) {
                 // Students
                 $url = api_get_path(WEB_PLUGIN_PATH).'StudentFollowUp/posts.php';
-                if (api_is_platform_admin() || api_is_drh() || api_is_teacher()) {
+                if (api_is_platform_admin() || api_is_hrm() || api_is_teacher()) {
                     $url = api_get_path(WEB_PLUGIN_PATH).'StudentFollowUp/my_students.php';
                 }
                 $navigation['follow_up']['url'] = $url;
@@ -609,7 +633,8 @@ function getOnlineUsersInCourseCount($userId, $courseInfo)
 {
     $cacheAvailable = api_get_configuration_value('apc');
     $numberOnlineInCourse = 0;
-    if (!empty($courseInfo['id'])) {
+    // who_is_online_in_this_course_count() expects the course CODE, not its numeric id.
+    if (!empty($courseInfo['id']) && !empty($courseInfo['code'])) {
         if (true === $cacheAvailable) {
             $apcVar = api_get_configuration_value('apc_prefix').'my_campus_whoisonline_count_simple_'.$courseInfo['id'];
             if (apcu_exists($apcVar)) {
@@ -618,7 +643,7 @@ function getOnlineUsersInCourseCount($userId, $courseInfo)
                 $numberOnlineInCourse = who_is_online_in_this_course_count(
                     $userId,
                     api_get_setting('time_limit_whosonline'),
-                    $courseInfo['id']
+                    $courseInfo['code']
                 );
                 apcu_store(
                     $apcVar,
@@ -630,7 +655,7 @@ function getOnlineUsersInCourseCount($userId, $courseInfo)
             $numberOnlineInCourse = who_is_online_in_this_course_count(
                 $userId,
                 api_get_setting('time_limit_whosonline'),
-                $courseInfo['id']
+                $courseInfo['code']
             );
         }
     }

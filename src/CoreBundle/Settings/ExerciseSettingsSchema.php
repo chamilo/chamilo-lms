@@ -30,6 +30,8 @@ class ExerciseSettingsSchema extends AbstractSettingsSchema
             'exercise_max_editors_in_page' => '0',
             'configure_exercise_visibility_in_course' => 'false',
             'exercise_invisible_in_session' => 'false',
+            'exercise_default_visibility_on_creation' => 'visible',
+            'exercise_default_visibility_can_be_modified_in_course' => 'false',
             'exercise_hide_label' => 'false',
             'block_quiz_mail_notification_general_coach' => 'false',
             'allow_quiz_question_feedback' => 'false',
@@ -40,6 +42,7 @@ class ExerciseSettingsSchema extends AbstractSettingsSchema
             'quiz_generate_certificate_ending' => 'false',
             'quiz_open_question_decimal_score' => 'false',
             'quiz_check_button_enable' => 'false',
+            'allow_final_exam_access_rule' => 'false',
             'allow_notification_setting_per_exercise' => 'false',
             'hide_free_question_score' => 'false',
             'hide_user_info_in_quiz_result' => 'false',
@@ -109,6 +112,13 @@ class ExerciseSettingsSchema extends AbstractSettingsSchema
             ->add('exercise_max_editors_in_page')
             ->add('configure_exercise_visibility_in_course', YesNoType::class)
             ->add('exercise_invisible_in_session', YesNoType::class)
+            ->add('exercise_default_visibility_on_creation', ChoiceType::class, [
+                'choices' => [
+                    'Visible' => 'visible',
+                    'Invisible' => 'invisible',
+                ],
+            ])
+            ->add('exercise_default_visibility_can_be_modified_in_course', YesNoType::class)
             ->add('exercise_hide_label', YesNoType::class)
             ->add('block_quiz_mail_notification_general_coach', YesNoType::class)
             ->add('allow_quiz_question_feedback', YesNoType::class)
@@ -119,6 +129,7 @@ class ExerciseSettingsSchema extends AbstractSettingsSchema
             ->add('quiz_generate_certificate_ending', YesNoType::class)
             ->add('quiz_open_question_decimal_score', YesNoType::class)
             ->add('quiz_check_button_enable', YesNoType::class)
+            ->add('allow_final_exam_access_rule', YesNoType::class)
             ->add('allow_notification_setting_per_exercise', YesNoType::class)
             ->add('hide_free_question_score', YesNoType::class)
             ->add('hide_user_info_in_quiz_result', YesNoType::class)

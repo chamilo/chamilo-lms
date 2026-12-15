@@ -6,6 +6,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
 
 require_once __DIR__.'/../inc/global.inc.php';
 $current_course_tool = TOOL_STUDENTPUBLICATION;
@@ -22,6 +23,10 @@ if (empty($workId)) {
 
 $my_folder_data = get_work_data_by_id($workId);
 if (empty($my_folder_data)) {
+    api_not_allowed(true);
+}
+// The folder id comes from the request: it must be one of the current course (or its session).
+if (!workBelongsToCourse($workId, api_get_course_int_id(), api_get_session_id())) {
     api_not_allowed(true);
 }
 $course = api_get_course_entity();
@@ -82,18 +87,24 @@ $interbreadcrumb[] = [
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : null;
 $itemId = isset($_REQUEST['item_id']) ? (int) $_REQUEST['item_id'] : null;
 
-switch ($action) {
-    case 'export_to_doc':
-        if ($is_allowed_to_edit) {
-            if (!empty($itemId)) {
-                $work = get_work_data_by_id($itemId);
-                if (!empty($work)) {
-                    Export::htmlToOdt($work['description'], $work['title']);
-                }
-            }
-        }
+// The submission acted on must be one of the folder this page was opened on.
+if (in_array($action, ['delete', 'make_visible', 'make_invisible'], true)
+    && !empty($itemId)
+    && !workItemIsInFolder($itemId, $workId)
+) {
+    api_not_allowed(true);
+}
 
-        break;
+// These actions change data and are reached by links: they need the token those links carry (created here so
+// that the grids loaded by ajax afterwards only read it).
+$actionToken = workActionToken();
+if (in_array($action, ['delete', 'delete_correction', 'make_visible', 'make_invisible'], true)
+    && !workActionTokenIsValid('get')
+) {
+    api_not_allowed(true);
+}
+
+switch ($action) {
     case 'delete':
         /*	Delete document */
         if ($itemId) {
@@ -112,6 +123,9 @@ switch ($action) {
         exit;
         break;
     case 'delete_correction':
+        if (!$is_allowed_to_edit) {
+            api_not_allowed(true);
+        }
         $result = get_work_user_list(null, null, null, null, $workId);
         if ($result) {
             foreach ($result as $item) {
@@ -144,6 +158,9 @@ switch ($action) {
 
         break;
     case 'make_invisible':
+        if (!$is_allowed_to_edit) {
+            api_not_allowed(true);
+        }
         if (!empty($itemId)) {
             if (isset($itemId) && 'all' == $itemId) {
             } else {
@@ -166,7 +183,6 @@ switch ($action) {
         break;
 }
 
-$htmlHeadXtra[] = api_get_jquery_libraries_js(['jquery-upload']);
 
 Display::display_header(null);
 
@@ -204,6 +220,17 @@ if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !$isDrhOfC
     }
     $actionsLeft .= $editLink;
 
+    // Follow toggle (#1407): followers are e-mailed when a learner comments on a submission.
+    // The click goes to the same POST/DELETE endpoint as the Vue screen, which checks access.
+    $isFollowing = Container::$container->get(CStudentPublicationFollowRepository::class)
+        ->isFollowing($repo->find($workId), api_get_user_entity());
+    $followTitle = ($isFollowing ? get_lang('Following') : get_lang('Follow')).' - '.
+        get_lang('Get an e-mail when a learner comments on a submission of this assignment');
+    $actionsLeft .= '<a href="#" id="assignment-follow-toggle"
+        data-following="'.($isFollowing ? '1' : '0').'"
+        data-url="'.api_get_path(WEB_PATH).'assignments/'.$workId.'/follow?'.api_get_cidreq().'">'.
+        Display::getMdiIcon($isFollowing ? ActionIcon::EMAIL_ON : ActionIcon::EMAIL_OFF, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, $followTitle).'</a>';
+
     $count = get_count_work($workId);
     if ($count > 0) {
         $router = Container::getRouter();
@@ -221,11 +248,29 @@ if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !$isDrhOfC
         Display::getMdiIcon(ActionIcon::UPLOAD, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Upload corrections package')).' '.get_lang('Upload corrections package').'</a>';
     */
     $url = api_get_path(WEB_CODE_PATH).
-        'work/work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=delete_correction';
+        workActionUrl('work/work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=delete_correction');
     $actionsLeft .= Display::toolbarButton(get_lang('Delete all corrections'), $url, 'delete', 'danger');
 }
 
 echo Display::toolbarAction('toolbar-worklist', [$actionsLeft]);
+?>
+<script>
+    document.getElementById('assignment-follow-toggle')?.addEventListener('click', function (event) {
+        event.preventDefault();
+        fetch(this.dataset.url, {
+            method: '1' === this.dataset.following ? 'DELETE' : 'POST',
+            credentials: 'same-origin',
+            headers: {Accept: 'application/json'},
+        }).then(function (response) {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert(<?php echo json_encode(get_lang('An error occurred')); ?>);
+            }
+        });
+    });
+</script>
+<?php
 
 $plagiarismListJqgridColumn = [];
 $plagiarismListJqgridLine = [];
@@ -406,7 +451,7 @@ $extra_params = [
 $url = api_get_path(WEB_AJAX_PATH).
     'model.ajax.php?a=get_work_user_list_all&work_id='.$workId.'&type='.$type.'&'.api_get_cidreq();
 
-$workUrl = api_get_path(WEB_AJAX_PATH).'work.ajax.php?'.api_get_cidreq();
+$workUrl = workActionUrl(api_get_path(WEB_AJAX_PATH).'work.ajax.php?'.api_get_cidreq());
 $deleteUrl = $workUrl.'&a=delete_student_work';
 $showUrl = $workUrl.'&a=show_student_work';
 $hideUrl = $workUrl.'&a=hide_student_work';
@@ -494,7 +539,6 @@ if ($allowAntiPlagiarism) {
     Display::panel($table);
     echo '</div>';
 
-    $workTable = Database:: get_course_table(TABLE_STUDENT_PUBLICATION);
     $courseId = $courseInfo['real_id'];
     $formAction['analyseCompilatio'] = [
         'label' => get_lang('Start Compilatio analysis'),
@@ -543,20 +587,9 @@ if ($allowAntiPlagiarism) {
 
     echo $html;
 
-    $compTable = Database::get_course_table(TABLE_PLAGIARISM);
-    $listCompilatioDocId = [];
-    $compilatioQuery = "SELECT * FROM $compTable WHERE c_id= $courseId";
-    $compilatioResult = Database::query($compilatioQuery);
-    while ($compilatioData = Database::fetch_array($compilatioResult)) {
-        array_push($listCompilatioDocId, $compilatioData['document_id']);
-    }
     $javascriptWorkId = '';
-    $sql = "SELECT * FROM $workTable WHERE c_id= $courseId AND parent_id= $workId AND active = 1";
-    $res = Database::query($sql);
-    while ($data = Database::fetch_array($res)) {
-        if (in_array($data['id'], $listCompilatioDocId)) {
-            $javascriptWorkId .= $data['id'].'a';
-        }
+    foreach (Compilatio::getAnalysedWorkIdsOfFolder((int) $workId, (int) $courseId) as $analysedWorkId) {
+        $javascriptWorkId .= $analysedWorkId.'a';
     } ?>
     <!--
         Lets display the javascript AJAX tools for refreshing datas that needed to be refreshed

@@ -34,7 +34,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             uriTemplate: '/usergroup/{id}',
             normalizationContext: ['groups' => ['usergroup:read']],
             security: "is_granted('ROLE_USER')",
-            name: 'get_usergroup'
+            name: 'get_usergroup',
+            provider: UsergroupStateProvider::class
         ),
         new Put(security: "is_granted('EDIT', object)"),
         new Patch(security: "is_granted('EDIT', object)"), new Delete(security: "is_granted('DELETE', object)"),
@@ -125,7 +126,7 @@ class Usergroup extends AbstractResource implements ResourceInterface, ResourceI
     #[ORM\Column(name: 'picture', type: 'string', length: 255, nullable: true)]
     protected ?string $picture = null;
     #[Groups(['usergroup:read', 'usergroup:write'])]
-    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'url', type: 'text', nullable: true)]
     protected ?string $url = null;
     #[Assert\NotBlank]
     #[Groups(['usergroup:read', 'usergroup:write'])]

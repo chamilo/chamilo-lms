@@ -8,9 +8,12 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\CourseRequest;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
@@ -20,8 +23,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
+use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -73,6 +78,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
@@ -83,7 +90,11 @@ use UserManager;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
+use const FILTER_VALIDATE_EMAIL;
+use const FILTER_VALIDATE_INT;
+use const FILTER_VALIDATE_URL;
 use const PHP_QUERY_RFC3986;
+use const PHP_URL_SCHEME;
 
 /**
  * @author Julio Montoya <gugli100@gmail.com>
@@ -902,17 +913,13 @@ class CourseController extends ToolBaseController
         SettingsCourseManager $manager,
         SettingsFormFactory $formFactory
     ): Response {
-        // Course settings are teacher material: VIEW would let any enrolled student in.
-        $user = $this->userHelper->getCurrent();
-        $canManageSettings = $this->isGranted('ROLE_ADMIN')
-            || ($user instanceof User && (
-                $course->hasUserAsTeacher($user)
-                || $this->isGranted('ROLE_CURRENT_COURSE_TEACHER')
-            ));
-
-        if (!$canManageSettings) {
-            throw $this->createAccessDeniedException('You are not allowed to manage the course settings.');
-        }
+        // Authorize on the course of the route, the same rule as the course settings API.
+        // The contextual roles describe the course of the request cid, which can be another one.
+        $this->denyAccessUnlessGranted(
+            CourseVoter::EDIT,
+            $course,
+            'You are not allowed to manage the course settings.',
+        );
 
         $manager->setCourse($course);
 
@@ -973,7 +980,10 @@ class CourseController extends ToolBaseController
         IllustrationRepository $illustrationRepository,
         CCourseDescriptionRepository $courseDescriptionRepository,
         EntityManagerInterface $em,
-        Request $request
+        Request $request,
+        RoomAccessUrlHelper $roomAccessUrlHelper,
+        CourseCatalogueHelper $courseCatalogueHelper,
+        SettingsManager $settingsManager,
     ): Response {
         $courseId = $course->getId();
 
@@ -1121,6 +1131,9 @@ class CourseController extends ToolBaseController
             'base_url' => $request->getSchemeAndHttpHost(),
             'allow_subscribe' => $allowSubscribe,
             'room_location' => $this->buildCourseRoomLocation($course),
+            'room_floor_plan' => $this->canViewCatalogueRoomFloorPlan($course, $courseCatalogueHelper, $settingsManager)
+                ? $this->buildCourseRoomFloorPlan($course, $roomAccessUrlHelper)
+                : null,
         ];
 
         $metaInfo = '<meta property="og:url" content="'.htmlspecialchars($urlCourse, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'" />';
@@ -1135,6 +1148,66 @@ class CourseController extends ToolBaseController
         return $this->render('@ChamiloCore/Course/about.html.twig', $params);
     }
 
+    private function canViewCatalogueRoomFloorPlan(
+        Course $course,
+        CourseCatalogueHelper $courseCatalogueHelper,
+        SettingsManager $settingsManager,
+    ): bool {
+        return $this->isGranted('IS_AUTHENTICATED_FULLY')
+            || ($course->isPublic()
+                && 'true' === (string) $settingsManager->getSetting('catalog.course_catalog_published', true)
+                && $courseCatalogueHelper->isCourseInPublicCatalogue($course));
+    }
+
+    private function buildCourseRoomFloorPlan(Course $course, RoomAccessUrlHelper $roomAccessUrlHelper): ?array
+    {
+        $room = $course->getRoom();
+        if (null === $room || !$roomAccessUrlHelper->isRoomAllowed($room)) {
+            return null;
+        }
+
+        $branch = $room->getBranch();
+        if (null === $branch?->getFloorPlan()) {
+            return null;
+        }
+
+        $polygonPoints = [];
+        $roomMap = $room->getRoomMap();
+        if ('polygon' === ($roomMap['type'] ?? null)
+            && isset($roomMap['points'])
+            && \is_array($roomMap['points'])
+            && \count($roomMap['points']) >= 3
+            && \count($roomMap['points']) <= 100
+        ) {
+            foreach ($roomMap['points'] as $point) {
+                if (!\is_array($point) || 2 !== \count($point)) {
+                    $polygonPoints = [];
+
+                    break;
+                }
+
+                foreach ($point as $coordinate) {
+                    if ((!\is_float($coordinate) && !\is_int($coordinate))
+                        || !is_finite((float) $coordinate)
+                        || $coordinate < 0 || $coordinate > 1
+                    ) {
+                        $polygonPoints = [];
+
+                        break 2;
+                    }
+                }
+
+                $polygonPoints[] = (1000 * $point[0]).','.(1000 * $point[1]);
+            }
+        }
+
+        return [
+            'branchTitle' => $branch->getTitle(),
+            'roomTitle' => $room->getTitle(),
+            'polygonPoints' => \count($polygonPoints) >= 3 ? implode(' ', $polygonPoints) : '',
+        ];
+    }
+
     private function buildCourseRoomLocation(Course $course): ?array
     {
         $room = $course->getRoom();
@@ -1142,7 +1215,7 @@ class CourseController extends ToolBaseController
             return null;
         }
 
-        $geolocation = trim((string) $room->getGeolocation());
+        $geolocation = trim((string) $room->getCoordinates());
         if ('' === $geolocation) {
             return null;
         }
@@ -1220,6 +1293,20 @@ class CourseController extends ToolBaseController
         return $content;
     }
 
+    /**
+     * Short direct link to a course: /course/{cid} redirects to the course home (no session).
+     * Access control is still enforced by the course home route it redirects to.
+     */
+    #[Route('/{cid}', name: 'chamilo_core_course_direct', requirements: ['cid' => '\d+'], methods: ['GET'])]
+    public function direct(int $cid): RedirectResponse
+    {
+        if (null === $this->em->find(Course::class, $cid)) {
+            throw $this->createNotFoundException('Course does not exist');
+        }
+
+        return $this->redirectToRoute('chamilo_core_course_home', ['cid' => $cid, 'sid' => 0]);
+    }
+
     #[Route('/{id}/welcome', name: 'chamilo_core_course_welcome')]
     public function welcome(Course $course): Response
     {
@@ -1260,14 +1347,42 @@ class CourseController extends ToolBaseController
     public function searchCourseTemplates(
         Request $request,
         AccessUrlHelper $accessUrlUtil,
-        CourseRepository $courseRepository
+        CourseRepository $courseRepository,
+        SettingsManager $settingsManager,
     ): JsonResponse {
-        $searchTerm = $request->query->get('search', '');
+        $searchTerm = (string) $request->query->get('search', '');
         $accessUrl = $accessUrlUtil->getCurrent();
 
         $user = $this->userHelper->getCurrent();
 
-        $courseList = $courseRepository->getCoursesInfoByUser($user, $accessUrl, 1, $searchTerm);
+        // The courses CourseVoter::USE_AS_TEMPLATE allows: every course for a global admin; every course of the
+        // URL for an admin; the courses they teach and those of the model category for anybody else.
+        $toRow = static fn (Course $course): array => [
+            'id' => $course->getId(),
+            'title' => $course->getTitle(),
+            'code' => $course->getCode(),
+        ];
+
+        if ($this->isGranted('ROLE_GLOBAL_ADMIN')) {
+            $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword(null, $searchTerm));
+        } elseif ($this->isGranted('ROLE_ADMIN')) {
+            $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword($accessUrl, $searchTerm));
+        } else {
+            $courseList = $courseRepository->getCoursesInfoByUser($user, $accessUrl, 1, $searchTerm);
+
+            $modelCategoryCode = trim((string) $settingsManager->getSetting('course.course_category_code_to_use_as_model', true));
+            if ('' !== $modelCategoryCode) {
+                $listedIds = array_column($courseList, 'id');
+                foreach ($courseRepository->findByAccessUrlAndKeyword($accessUrl, $searchTerm, $modelCategoryCode) as $course) {
+                    if (!\in_array($course->getId(), $listedIds, true)
+                        && $this->isGranted(CourseVoter::USE_AS_TEMPLATE, $course)
+                    ) {
+                        $courseList[] = $toRow($course);
+                    }
+                }
+            }
+        }
+
         $results = ['items' => []];
         foreach ($courseList as $course) {
             $title = $course['title'];
@@ -1281,11 +1396,15 @@ class CourseController extends ToolBaseController
     }
 
     #[IsGranted('ROLE_USER')]
-    #[Route('/create', name: 'chamilo_core_course_create')]
+    #[Route('/create', name: 'chamilo_core_course_create', methods: ['POST'])]
     public function createCourse(
         Request $request,
         TranslatorInterface $translator,
-        CourseHelper $courseHelper
+        CourseHelper $courseHelper,
+        SettingsManager $settingsManager,
+        AccessUrlHelper $accessUrlHelper,
+        MailerInterface $mailer,
+        RoomAccessUrlHelper $roomAccessUrlHelper,
     ): JsonResponse {
         $courseData = json_decode($request->getContent(), true);
 
@@ -1319,7 +1438,17 @@ class CourseController extends ToolBaseController
             $buyCoursesServiceSaleId = $candidateServiceSaleId > 0 ? $candidateServiceSaleId : null;
         }
 
-        if (!$capabilityStatus['canCreate'] && null === $buyCoursesServiceSaleId) {
+        // Purchased services can extend capacity, but never grant permission to create courses.
+        $cannotBypassPolicy = \in_array(
+            (string) ($capabilityStatus['limitSource'] ?? ''),
+            ['role', 'setting', 'error'],
+            true
+        );
+        $requiresApproval = !$this->isGranted('ROLE_ADMIN')
+            && 'true' === $settingsManager->getSetting('course.course_validation', true);
+        if (!$capabilityStatus['canCreate']
+            && ($cannotBypassPolicy || (!$requiresApproval && null === $buyCoursesServiceSaleId))
+        ) {
             return new JsonResponse(
                 [
                     'success' => false,
@@ -1444,6 +1573,28 @@ class CourseController extends ToolBaseController
         }
 
         try {
+            if ($requiresApproval) {
+                return $this->submitCourseRequest(
+                    $courseData,
+                    $params,
+                    $user,
+                    $courseHelper,
+                    $settingsManager,
+                    $accessUrlHelper,
+                    $translator,
+                    $mailer,
+                );
+            }
+
+            // Resolve every selected relation before course creation can write anything.
+            $params['creation_room'] = $this->resolveCreationRoom($courseData['roomId'] ?? null, $roomAccessUrlHelper, $translator);
+            $params['creation_categories'] = $this->resolveCreationCategories(
+                $courseData['category'] ?? null,
+                $accessUrlHelper,
+                $settingsManager,
+                $translator,
+            );
+
             $course = $courseHelper->createCourse($params);
             if ($course) {
                 return new JsonResponse([
@@ -1469,7 +1620,7 @@ class CourseController extends ToolBaseController
                 Response::HTTP_FORBIDDEN
             );
         } catch (UniqueConstraintViolationException $exception) {
-            if ($this->isCourseCodeUniqueConstraintViolation($exception)) {
+            if ($requiresApproval || $this->isCourseCodeUniqueConstraintViolation($exception)) {
                 return new JsonResponse(
                     [
                         'success' => false,
@@ -1491,6 +1642,201 @@ class CourseController extends ToolBaseController
             ],
             Response::HTTP_BAD_REQUEST
         );
+    }
+
+    private function resolveCreationRoom(mixed $value, RoomAccessUrlHelper $rooms, TranslatorInterface $translator): ?Room
+    {
+        if (null === $value || '' === $value) {
+            return null;
+        }
+        if (\is_string($value) && preg_match('#^/api/rooms/([1-9][0-9]*)$#D', $value, $matches)) {
+            $value = $matches[1];
+        }
+        $id = $this->creationRelationId($value, $translator);
+        $room = $this->em->find(Room::class, $id);
+        if (!$room instanceof Room || !$rooms->isRoomAllowed($room)) {
+            throw new RuntimeException($translator->trans('Not allowed'));
+        }
+
+        return $room;
+    }
+
+    /**
+     * Match the course category collection's portal scope, including its base-category setting.
+     *
+     * @return list<CourseCategory>
+     */
+    private function resolveCreationCategories(
+        mixed $value,
+        AccessUrlHelper $accessUrlHelper,
+        SettingsManager $settingsManager,
+        TranslatorInterface $translator,
+    ): array {
+        if (null === $value || '' === $value || [] === $value) {
+            return [];
+        }
+        // Keep the scalar, list and id/value/code object shapes accepted by the creation API.
+        if (!\is_array($value) || isset($value['id']) || isset($value['value']) || isset($value['code'])) {
+            $value = [$value];
+        }
+        $ids = [];
+        foreach ($value as $item) {
+            if (\is_array($item)) {
+                $item = $item['id'] ?? $item['value'] ?? $item['code'] ?? null;
+            }
+            $ids[] = $this->creationRelationId($item, $translator);
+        }
+        $ids = array_values(array_unique($ids));
+        $urlId = $accessUrlHelper->getCurrent()?->getId();
+        if (null === $urlId) {
+            throw new RuntimeException($translator->trans('Not allowed'));
+        }
+        $urlIds = [$urlId];
+        if ('true' === $settingsManager->getSetting('course.allow_base_course_category', true)) {
+            $baseUrlId = $accessUrlHelper->getFirstAccessUrl()?->getId();
+            if (null !== $baseUrlId) {
+                $urlIds[] = $baseUrlId;
+            }
+        }
+        $repository = $this->em->getRepository(CourseCategory::class);
+        $allowedIds = $repository->findIdsInAccessUrlTree(array_values(array_unique($urlIds)));
+        $modelCode = $settingsManager->getSetting('course.course_category_code_to_use_as_model', true);
+        $categories = [];
+        foreach ($ids as $id) {
+            $category = \in_array($id, $allowedIds, true) ? $repository->find($id) : null;
+            if (!$category instanceof CourseCategory
+                || (!$this->isGranted('ROLE_ADMIN') && $modelCode === $category->getCode())
+            ) {
+                throw new RuntimeException($translator->trans('Not allowed'));
+            }
+            $categories[] = $category;
+        }
+
+        return $categories;
+    }
+
+    private function creationRelationId(mixed $value, TranslatorInterface $translator): int
+    {
+        if (\is_int($value) && $value > 0) {
+            return $value;
+        }
+        if (\is_string($value) && preg_match('/^[1-9][0-9]*$/D', $value)) {
+            $id = filter_var($value, FILTER_VALIDATE_INT);
+            if (false !== $id) {
+                return $id;
+            }
+        }
+
+        throw new InvalidArgumentException($translator->trans('Invalid request payload.'));
+    }
+
+    /**
+     * Submit a teacher's course request without creating a course or granting course access.
+     */
+    private function submitCourseRequest(
+        array $courseData,
+        array $params,
+        User $user,
+        CourseHelper $courseHelper,
+        SettingsManager $settingsManager,
+        AccessUrlHelper $accessUrlHelper,
+        TranslatorInterface $translator,
+        MailerInterface $mailer,
+    ): JsonResponse {
+        $termsUrl = $this->getCourseRequestTermsUrl($settingsManager);
+        if ('' !== $termsUrl && true !== ($courseData['acceptedTerms'] ?? null)) {
+            return $this->json([
+                'success' => false,
+                'message' => $translator->trans('You have to accept our Terms and Conditions to proceed.'),
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $wantedCode = trim((string) ($params['wanted_code'] ?? ''));
+        if ('' === $wantedCode) {
+            $wantedCode = (string) ($params['title'] ?? '');
+        } elseif (!preg_match('/^[A-Za-z0-9]{1,40}$/', $wantedCode)) {
+            return $this->json([
+                'success' => false,
+                'message' => $translator->trans('Only letters (a-z) and numbers (0-9) are allowed.'),
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $keys = $courseHelper->defineCourseKeys($wantedCode);
+        $code = (string) ($keys['code'] ?? '');
+        if ('' === $code || \strlen($code) > 40) {
+            return $this->json([
+                'success' => false,
+                'message' => $translator->trans('A valid course code is required.'),
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        if (null !== $this->em->getRepository(Course::class)->findOneBy(['code' => $code])
+            || null !== $this->em->getRepository(CourseRequest::class)->findOneBy(['code' => $code])
+        ) {
+            return $this->json([
+                'success' => false,
+                'message' => $translator->trans('This course code already exists, please choose another code.'),
+            ], Response::HTTP_CONFLICT);
+        }
+
+        $language = trim((string) ($params['course_language'] ?? ''));
+        $title = trim((string) ($params['title'] ?? ''));
+        $description = trim((string) ($courseData['description'] ?? ''));
+        $objectives = trim((string) ($courseData['objectives'] ?? ''));
+        $audience = trim((string) ($courseData['targetAudience'] ?? ''));
+        if ('' === $language || \strlen($language) > 20 || mb_strlen($title) > 250
+            || '' === $description || '' === $objectives || '' === $audience
+            || mb_strlen($description) > 10000 || mb_strlen($objectives) > 10000 || mb_strlen($audience) > 10000
+        ) {
+            return $this->json([
+                'success' => false,
+                'message' => $translator->trans('The language, description, objectives and target audience are required.'),
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $category = null;
+        $categoryId = (int) ($params['course_categories'][0] ?? 0);
+        if ($categoryId > 0) {
+            $urlId = (int) ($accessUrlHelper->getCurrent()?->getId() ?? 0);
+            if ($urlId <= 0) {
+                return $this->json(['success' => false, 'message' => 'Invalid access URL.'], Response::HTTP_BAD_REQUEST);
+            }
+            $categoryRepository = $this->em->getRepository(CourseCategory::class);
+            if (\in_array($categoryId, $categoryRepository->findIdsInAccessUrlTree([$urlId, 1]), true)) {
+                $category = $categoryRepository->find($categoryId);
+            }
+            if (null === $category) {
+                return $this->json(['success' => false, 'message' => 'Invalid course category.'], Response::HTTP_BAD_REQUEST);
+            }
+        }
+
+        $request = (new CourseRequest())
+            ->setUser($user)
+            ->setCode($code)
+            ->setVisualCode((string) ($keys['visual_code'] ?? $code))
+            ->setTitle($title)
+            ->setCourseLanguage($language)
+            ->setCategory($category)
+            ->setTutorName(trim($user->getFullName()) ?: $user->getUsername())
+            ->setDescription($description)
+            ->setObjetives($objectives)
+            ->setTargetAudience($audience)
+            ->setStatus(0)
+            ->setInfo(0)
+            ->setExemplaryContent(0)
+        ;
+
+        $this->em->persist($request);
+        $this->em->flush();
+
+        $this->notifyCourseRequest($request, $user, $mailer, $settingsManager, $accessUrlHelper);
+
+        return $this->json([
+            'success' => true,
+            'requiresApproval' => true,
+            'requestId' => $request->getId(),
+            'message' => $translator->trans('Your request for a new course has been sent successfully. You may receive a reply soon, within one or two days.'),
+        ], Response::HTTP_CREATED);
     }
 
     private function isCourseCodeUniqueConstraintViolation(UniqueConstraintViolationException $exception): bool
@@ -1538,6 +1884,7 @@ class CourseController extends ToolBaseController
     public function createCourseCapability(
         TranslatorInterface $translator,
         CourseHelper $courseHelper,
+        SettingsManager $settingsManager,
     ): JsonResponse {
         $user = $this->userHelper->getCurrent();
 
@@ -1552,10 +1899,19 @@ class CourseController extends ToolBaseController
         }
 
         $status = $this->resolveCourseCreateCapabilityStatus($user, $translator, $courseHelper);
+        $requiresApproval = !$this->isGranted('ROLE_ADMIN')
+            && 'true' === $settingsManager->getSetting('course.course_validation', true);
+        $canRequest = $requiresApproval && !\in_array(
+            (string) ($status['limitSource'] ?? ''),
+            ['role', 'setting', 'error'],
+            true,
+        );
 
         return new JsonResponse([
+            'requiresApproval' => $requiresApproval,
+            'termsAndConditionsUrl' => $requiresApproval ? $this->getCourseRequestTermsUrl($settingsManager) : '',
             'success' => 'error' !== (string) ($status['limitSource'] ?? ''),
-            'canCreate' => (bool) ($status['canCreate'] ?? false),
+            'canCreate' => (bool) ($status['canCreate'] ?? false) || $canRequest,
             'currentCount' => (int) ($status['currentCount'] ?? 0),
             'effectiveLimit' => (int) ($status['effectiveLimit'] ?? 0),
             'serviceLimit' => isset($status['serviceLimit']) ? (int) $status['serviceLimit'] : null,
@@ -1563,6 +1919,63 @@ class CourseController extends ToolBaseController
             'limitSource' => (string) ($status['limitSource'] ?? 'error'),
             'message' => (string) ($status['message'] ?? ''),
         ]);
+    }
+
+    private function getCourseRequestTermsUrl(SettingsManager $settingsManager): string
+    {
+        $url = trim((string) $settingsManager->getSetting('course.course_validation_terms_and_conditions_url', true));
+        if ('' !== $url) {
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+            return \in_array($scheme, ['http', 'https'], true) && filter_var($url, FILTER_VALIDATE_URL)
+                ? $url
+                : '';
+        }
+
+        return 'true' === $settingsManager->getSetting('registration.allow_terms_conditions', true)
+            ? '/main/auth/tc.php'
+            : '';
+    }
+
+    private function notifyCourseRequest(
+        CourseRequest $request,
+        User $teacher,
+        MailerInterface $mailer,
+        SettingsManager $settingsManager,
+        AccessUrlHelper $accessUrlHelper,
+    ): void {
+        $adminEmail = trim((string) $settingsManager->getSetting('admin.administrator_email', true));
+        $teacherEmail = trim((string) $teacher->getEmail());
+        if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        $subject = 'Course approval request: '.$request->getCode();
+        $message = "A new course approval request has been submitted.\n\n";
+        $message .= 'Course: '.$request->getTitle()."\n";
+        $message .= 'Code: '.$request->getCode()."\n";
+        $message .= 'Teacher: '.$teacher->getFullName()."\n";
+        $message .= 'Description: '.$request->getDescription()."\n";
+        $message .= 'Objectives: '.$request->getObjetives()."\n";
+        $message .= 'Target audience: '.$request->getTargetAudience()."\n";
+        $baseUrl = rtrim((string) ($accessUrlHelper->getCurrent()?->getUrl() ?? ''), '/');
+        $reviewUrl = $baseUrl.'/admin/course-requests/edit/'.$request->getId();
+        $message .= 'Review: '.$reviewUrl."\n";
+
+        try {
+            $mailer->send((new Email())->from($adminEmail)->to($adminEmail)->subject($subject)->text($message));
+            if (filter_var($teacherEmail, FILTER_VALIDATE_EMAIL)) {
+                $mailer->send(
+                    (new Email())
+                        ->from($adminEmail)
+                        ->to($teacherEmail)
+                        ->subject('Your course request has been received: '.$request->getCode())
+                        ->text('Your request for the course "'.$request->getTitle().'" was submitted for administrator review.')
+                );
+            }
+        } catch (Throwable $exception) {
+            error_log('[course.request] Unable to send course request notification: '.$exception->getMessage());
+        }
     }
 
     private function resolveCourseCreateCapabilityStatus(
@@ -1601,7 +2014,7 @@ class CourseController extends ToolBaseController
                         $effectiveLimit
                     );
                 } elseif ('role' === $limitSource) {
-                    $message = $translator->trans('Only trainers and administrators can create courses.');
+                    $message = $translator->trans('You do not have permission to create courses.');
                 } elseif ('setting' === $limitSource) {
                     $message = $translator->trans('Course creation by trainers is disabled on this platform.');
                 } else {
@@ -1622,7 +2035,7 @@ class CourseController extends ToolBaseController
             error_log('[Course] Failed to resolve course creation capability: '.$exception->getMessage());
 
             return [
-                'canCreate' => true,
+                'canCreate' => false,
                 'currentCount' => 0,
                 'effectiveLimit' => 0,
                 'serviceLimit' => null,

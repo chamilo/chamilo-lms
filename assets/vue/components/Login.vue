@@ -1,9 +1,15 @@
 <template>
   <div
     v-if="showLoginForm"
+    :class="{ 'login-section--embedded': embedded }"
     class="login-section"
   >
-    <h2 class="login-section__title">{{ t("Sign in") }}</h2>
+    <h2
+      v-if="!embedded"
+      class="login-section__title"
+    >
+      {{ t("Sign in") }}
+    </h2>
 
     <form
       v-if="[null, 'ldap'].includes(platformConfigStore.forcedLoginMethod)"
@@ -83,16 +89,21 @@
         v-if="requires2FA"
         class="field"
       >
+        <label for="login-authentication-code">{{ t("Authentication code or recovery code") }}</label>
         <InputText
+          id="login-authentication-code"
           v-model="totp"
-          :placeholder="t('Enter 2FA code')"
+          :placeholder="t('Authentication code or recovery code')"
+          autocomplete="one-time-code"
+          maxlength="19"
+          name="totp"
           type="text"
           variant="filled"
         />
       </div>
 
       <div
-        v-if="isHttps"
+        v-if="isHttps && rememberMeEnabled"
         class="field login-section__remember-me"
       >
         <ToggleSwitch
@@ -116,9 +127,9 @@
         />
 
         <a
-          v-if="allowRegistration"
+          v-if="allowRegistration && !embedded"
           class="btn btn--primary-outline"
-          href="/registration"
+          href="/register"
           tabindex="3"
           v-text="t('Sign up')"
         />
@@ -135,9 +146,13 @@
       </div>
     </form>
 
-    <LoginOAuth2Buttons />
-    <div class="mt-3">
+    <LoginOAuth2Buttons v-if="!embedded" />
+    <div
+      v-if="!embedded"
+      class="mt-3"
+    >
       <CategoryLinks category="menu_links" />
+      <CategoryLinks category="menu_public_links" />
     </div>
   </div>
 </template>
@@ -159,7 +174,15 @@ import VirtualKeyboard from "./login/VirtualKeyboard.vue"
 const useVirtualKeyboard = computed(() => {
   return "true" === platformConfigStore.getSetting("platform.use_virtual_keyboard")
 })
-const isInIframe = window.self !== window.top
+const props = defineProps({
+  // Shown inside the session-lost dialog: the user signs back in without leaving the current page.
+  embedded: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const isInIframe = !props.embedded && window.self !== window.top
 const isHttps = window.location.protocol === "https:"
 const showLoginForm = ref(!isInIframe)
 
@@ -203,6 +226,9 @@ const allowRegistration = computed(() => {
   return "false" !== platformConfigStore.getSetting("registration.allow_registration")
 })
 
+// No setting during a rolling upgrade means the previous 14-day behavior.
+const rememberMeEnabled = computed(() => String(platformConfigStore.getSetting("security.remember_me_days")) !== "0")
+
 const {
   redirectNotAuthenticated,
   submitLogin,
@@ -212,7 +238,7 @@ const {
   refreshCaptcha,
   loadCaptchaStatus,
   updateCaptchaStatus,
-} = useLogin()
+} = useLogin({ inPlace: props.embedded })
 
 const ldapAuth = ref(false)
 const login = ref("")
@@ -262,13 +288,16 @@ async function onSubmitLoginForm() {
     login: login.value,
     password: password.value,
     totp: requires2FA.value ? totp.value : null,
-    _remember_me: isHttps ? remember.value : false,
+    _remember_me: isHttps && rememberMeEnabled.value ? remember.value : false,
     isLoginLdap: ldapAuth.value,
   })
 }
 
 onMounted(async () => {
-  await redirectNotAuthenticated()
+  if (!props.embedded) {
+    await redirectNotAuthenticated()
+  }
+
   await loadCaptchaStatus(login.value)
 })
 </script>

@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\GradeBookCategoryRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
@@ -35,6 +37,9 @@ final readonly class GradebookLinkManager
         private GradeBookCategoryRepository $categoryRepository,
         private SettingsManager $settingsManager,
         private Security $security,
+        private GradebookLinkResourceResolver $resourceResolver,
+        private GradebookRootCategoryFactory $rootCategoryFactory,
+        private UserHelper $userHelper,
     ) {}
 
     public function assertSessionBelongsToCourse(Course $course, ?Session $session): void
@@ -54,10 +59,19 @@ final readonly class GradebookLinkManager
         );
 
         if (!$root instanceof GradebookCategory && $createIfMissing) {
-            $root = $this->categoryRepository->createDefaultCategory(
-                (int) $course->getId(),
-                $session?->getId(),
-            );
+            // Same defaults as a first visit to the Gradebook (weight 100, certificate at 75):
+            // the learning path builder and the link forms can create it before that visit
+            $user = $this->userHelper->getCurrent();
+            if ($user instanceof User) {
+                $root = $this->rootCategoryFactory->create($course, $session, $user);
+                $this->entityManager->persist($root);
+                $this->entityManager->flush();
+            } else {
+                $root = $this->categoryRepository->createDefaultCategory(
+                    (int) $course->getId(),
+                    $session?->getId(),
+                );
+            }
         }
 
         return $root instanceof GradebookCategory ? $root : null;
@@ -162,16 +176,19 @@ final readonly class GradebookLinkManager
             return [];
         }
 
+        $resourceNode = $this->resourceResolver->getResourceNodeForLegacyId($type, $refId);
+        $resourceNodeId = (int) $resourceNode->getId();
+
         $qb = $this->entityManager->createQueryBuilder()
             ->select('link', 'category')
             ->from(GradebookLink::class, 'link')
             ->innerJoin('link.category', 'category')
             ->andWhere('IDENTITY(link.course) = :courseId')
             ->andWhere('link.type = :type')
-            ->andWhere('link.refId = :refId')
+            ->andWhere('IDENTITY(link.resourceNode) = :resourceNodeId')
             ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)
             ->setParameter('type', $type, Types::INTEGER)
-            ->setParameter('refId', $refId, Types::INTEGER)
+            ->setParameter('resourceNodeId', $resourceNodeId, Types::INTEGER)
             ->orderBy('link.id', 'ASC')
         ;
 
@@ -237,6 +254,7 @@ final readonly class GradebookLinkManager
         ?float $pointsMany = null,
     ): GradebookLink {
         $this->validateLinkValues($type, $refId, $weight, $minScore, $pointsOne, $pointsMany);
+        $resourceNode = $this->resourceResolver->getResourceNodeForLegacyId($type, $refId);
         $category = $this->requireCategory($course, $session, $categoryId, true);
         $links = $this->findLinks($course, $session, $type, $refId);
 
@@ -249,7 +267,7 @@ final readonly class GradebookLinkManager
             $link = new GradebookLink();
             $link
                 ->setType($type)
-                ->setRefId($refId)
+                ->setResourceNode($resourceNode)
                 ->setCourse($course)
                 ->setCreatedAt(new DateTime())
                 ->setLocked(0)
@@ -308,15 +326,18 @@ final readonly class GradebookLinkManager
             return 0;
         }
 
+        $resourceNode = $this->resourceResolver->getResourceNodeForLegacyId($type, $refId);
+        $resourceNodeId = (int) $resourceNode->getId();
+
         $links = $this->entityManager->createQueryBuilder()
             ->select('link')
             ->from(GradebookLink::class, 'link')
             ->andWhere('IDENTITY(link.course) = :courseId')
             ->andWhere('link.type = :type')
-            ->andWhere('link.refId = :refId')
+            ->andWhere('IDENTITY(link.resourceNode) = :resourceNodeId')
             ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)
             ->setParameter('type', $type, Types::INTEGER)
-            ->setParameter('refId', $refId, Types::INTEGER)
+            ->setParameter('resourceNodeId', $resourceNodeId, Types::INTEGER)
             ->getQuery()
             ->getResult()
         ;

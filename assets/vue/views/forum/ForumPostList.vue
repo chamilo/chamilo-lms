@@ -4,12 +4,13 @@
 
     <BaseToolbar class="mb-4">
       <BaseButton
+        v-if="!isLearningPathContext"
         :label="t('Back to threads')"
         :route="{ name: 'ForumThreadList', params: { node: parentId, forumId }, query: route.query }"
         icon="back"
         only-icon
         size="small"
-        type="plain"
+        type="tertiary-alternative"
       />
       <BaseButton
         v-if="canReply"
@@ -38,12 +39,12 @@
         type="primary-text"
       />
       <BaseButton
-        v-if="lpId"
+        v-if="lpId && !isLearningPathContext"
         :label="t('Back to learning path')"
         icon="back"
         only-icon
         size="small"
-        type="plain"
+        type="tertiary-alternative"
         @click="goBackToLearningPath"
       />
       <label class="flex items-center gap-2 text-xs text-gray-600">
@@ -52,6 +53,7 @@
           v-model="viewType"
           class="rounded border border-gray-30 bg-white px-2 py-1 text-xs"
           name="forum_view_type"
+          @change="changeViewType"
         >
           <option
             v-for="option in viewTypeOptions"
@@ -62,6 +64,15 @@
           </option>
         </select>
       </label>
+      <BaseButton
+        v-if="canManageThread && !isLearningPathContext"
+        :label="'desc' === postsOrder ? t('Oldest first') : t('Newest first')"
+        icon="swap-vertical"
+        only-icon
+        size="small"
+        type="primary-text"
+        @click="togglePostsOrder"
+      />
       <BaseButton
         v-if="thread?.canToggleSticky"
         :label="thread?.threadSticky ? t('Remove sticky') : t('Make sticky')"
@@ -112,6 +123,84 @@
       class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
     >
       {{ t("This option is not available.") }}
+    </div>
+
+    <div
+      v-if="forum?.category"
+      class="mb-4 rounded-lg border border-gray-20 bg-white p-4"
+    >
+      <h3 class="mb-1 text-base font-semibold text-gray-90">{{ forum.category.title }}</h3>
+      <div
+        v-if="isCategoryDescriptionExpanded || !isCategoryDescriptionTruncated"
+        class="prose prose-sm max-w-none text-sm leading-5 text-gray-600"
+        dir="auto"
+        v-html="sanitizePostText(forum.category.comment)"
+      />
+      <p
+        v-else
+        class="text-sm leading-5 text-gray-600"
+        dir="auto"
+      >
+        {{ categoryDescriptionPreview }}…
+      </p>
+      <BaseButton
+        v-if="isCategoryDescriptionTruncated"
+        :label="isCategoryDescriptionExpanded ? t('Show less') : t('Read more')"
+        :icon="isCategoryDescriptionExpanded ? 'fold' : 'unfold'"
+        class="mt-2"
+        size="small"
+        type="primary-text"
+        @click="isCategoryDescriptionExpanded = !isCategoryDescriptionExpanded"
+      />
+    </div>
+
+    <div
+      v-if="thread?.participationProgress"
+      class="mb-4 rounded-lg border border-gray-20 bg-white p-4"
+    >
+      <p class="mb-2 text-sm font-semibold text-gray-90">
+        {{
+          t("Participation: {0} of {1} posts", [
+            thread.participationProgress.postCount,
+            thread.participationProgress.requiredPosts,
+          ])
+        }}
+      </p>
+      <ProgressBar
+        :value="thread.participationProgress.percent"
+        :show-value="true"
+        class="h-5"
+      />
+    </div>
+
+    <div
+      v-if="thread?.repliesHiddenUntilParticipation"
+      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+    >
+      <template v-if="thread.questionAnswer && thread.questionAnswerUnlockAt">
+        <p>{{ t("Other replies unlock 30 minutes after your first answer.") }}</p>
+        <p>{{ t("Available at") }}: {{ new Date(thread.questionAnswerUnlockAt).toLocaleString() }}</p>
+        <BaseButton
+          :label="t('Refresh')"
+          icon="refresh"
+          type="primary-text"
+          size="small"
+          @click="loadPosts"
+        />
+      </template>
+      <template v-else-if="thread.questionAnswer">
+        {{ t("Answer the question first. Other replies unlock after 30 minutes.") }}
+      </template>
+      <template v-else>
+        {{ t("Post your contribution to see the replies of the other participants.") }}
+      </template>
+    </div>
+
+    <div
+      v-if="thread?.questionAnswer && thread?.questionAnswerUnlockAt && !thread?.repliesHiddenUntilParticipation"
+      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+    >
+      {{ t("The question and answer editing window has ended.") }}
     </div>
 
     <div
@@ -397,7 +486,7 @@
           :label="t('Load more')"
           icon="plus"
           size="small"
-          type="plain"
+          type="tertiary-alternative"
           @click="loadNextPage"
         />
       </div>
@@ -474,7 +563,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue"
+import ProgressBar from "primevue/progressbar"
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -538,6 +628,7 @@ const cid = computed(() => Number(route.query.cid || 0))
 const sid = computed(() => Number(route.query.sid || 0))
 const gid = computed(() => Number(route.query.gid || 0))
 const lpId = computed(() => Number(route.query.lp_id || 0))
+const isLearningPathContext = computed(() => "learnpath" === String(route.query.origin || "").toLowerCase())
 const canReply = computed(() => Boolean(thread.value?.canReply))
 const canToggleThreadVisibility = computed(() => Boolean(thread.value?.canToggleVisibility))
 
@@ -545,6 +636,19 @@ const baseQuery = computed(() => ({
   cid: cid.value || null,
   sid: sid.value || null,
   gid: gid.value || null,
+}))
+// The view the user chose. Without one, the server orders the posts for the default view of the forum.
+const chosenViewType = ref(
+  ["flat", "threaded", "nested"].includes(String(route.query.view || "")) ? String(route.query.view) : null,
+)
+// Teachers can list the posts from the newest, to follow the latest activity of a long thread
+const postsOrder = ref("asc")
+const canManageThread = ref(false)
+const threadPostsQuery = computed(() => ({
+  ...baseQuery.value,
+  origin: isLearningPathContext.value ? "learnpath" : null,
+  view: chosenViewType.value,
+  order: "desc" === postsOrder.value ? "desc" : null,
 }))
 const hasEditMessage = computed(() => stripTags(editForm.text).trim().length > 0)
 const viewType = ref(
@@ -556,6 +660,20 @@ const viewTypeOptions = computed(() => [
   { label: t("Nested"), value: "nested" },
 ])
 const displayedPosts = computed(() => buildDisplayedPosts(posts.value, viewType.value))
+const CATEGORY_DESCRIPTION_PREVIEW_WORDS = 10
+const isCategoryDescriptionExpanded = ref(false)
+const categoryDescriptionWords = computed(() =>
+  new DOMParser()
+    .parseFromString(forum.value?.category?.comment || "", "text/html")
+    .body.textContent.split(/\s+/)
+    .filter(Boolean),
+)
+const isCategoryDescriptionTruncated = computed(
+  () => categoryDescriptionWords.value.length > CATEGORY_DESCRIPTION_PREVIEW_WORDS,
+)
+const categoryDescriptionPreview = computed(() =>
+  categoryDescriptionWords.value.slice(0, CATEGORY_DESCRIPTION_PREVIEW_WORDS).join(" "),
+)
 const hasMorePosts = computed(() => currentPage.value < totalPages.value && posts.value.length < totalItems.value)
 
 function sanitizePostText(value) {
@@ -569,6 +687,30 @@ function stripTags(value) {
   return element.textContent || element.innerText || ""
 }
 
+/**
+ * The post a post is shown under in the threaded and nested views: the server tells it, as a post
+ * without a shown parent goes under the opening post of the thread.
+ *
+ * @param {Object} post Forum post.
+ * @returns {number} Parent post id, or 0 for the opening post.
+ */
+function getDisplayParentId(post) {
+  return Number(("displayParentId" in post ? post.displayParentId : post.postParentId) || 0)
+}
+
+/**
+ * The server orders the posts for the chosen view, so changing view reloads them.
+ */
+function changeViewType() {
+  chosenViewType.value = viewType.value
+  loadPosts()
+}
+
+function togglePostsOrder() {
+  postsOrder.value = "desc" === postsOrder.value ? "asc" : "desc"
+  loadPosts()
+}
+
 function buildDisplayedPosts(items, mode) {
   if ("flat" === mode) {
     return items.map((post) => ({ ...post, level: 0 }))
@@ -579,7 +721,7 @@ function buildDisplayedPosts(items, mode) {
 
   items.forEach((post) => {
     const postId = Number(post.iid || 0)
-    const parentId = Number(post.postParentId || 0)
+    const parentId = getDisplayParentId(post)
     byId.set(postId, post)
 
     if (!byParent.has(parentId)) {
@@ -608,7 +750,7 @@ function buildDisplayedPosts(items, mode) {
 
   items.forEach((post) => {
     const postId = Number(post.iid || 0)
-    const parentId = Number(post.postParentId || 0)
+    const parentId = getDisplayParentId(post)
     if (parentId && byId.has(parentId)) {
       return
     }
@@ -955,13 +1097,14 @@ async function loadPosts() {
 
   try {
     const data = await forumService.getThreadPosts(threadId.value, forumId.value, {
-      ...baseQuery.value,
+      ...threadPostsQuery.value,
       page: 1,
       itemsPerPage,
     })
 
     forum.value = data.forum
     thread.value = { ...(data.thread || {}), canReply: Boolean(data.canReply) }
+    canManageThread.value = Boolean(data.canManageThread)
     posts.value = data.posts || []
     updatePagination(data, 1)
     if (!route.query.view && forum.value?.defaultView) {
@@ -990,7 +1133,7 @@ async function loadNextPage() {
 
   try {
     const data = await forumService.getThreadPosts(threadId.value, forumId.value, {
-      ...baseQuery.value,
+      ...threadPostsQuery.value,
       page: nextPage,
       itemsPerPage,
     })
@@ -1325,8 +1468,25 @@ async function deleteAttachment(attachment) {
   }
 }
 
+let questionAnswerTimer
+watch(
+  () => [thread.value?.repliesHiddenUntilParticipation, thread.value?.questionAnswerUnlockAt],
+  ([hidden, unlockAt]) => {
+    clearTimeout(questionAnswerTimer)
+    if (hidden && unlockAt) {
+      const remaining = new Date(unlockAt).getTime() - Date.now()
+      if (Number.isFinite(remaining)) {
+        questionAnswerTimer = setTimeout(loadPosts, Math.max(1000, remaining + 1000))
+      }
+    }
+  },
+)
+
 onMounted(loadPosts)
 
 useStudentViewRefresh(loadPosts)
-onBeforeUnmount(disconnectPostObserver)
+onBeforeUnmount(() => {
+  clearTimeout(questionAnswerTimer)
+  disconnectPostObserver()
+})
 </script>

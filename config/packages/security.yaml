@@ -115,6 +115,30 @@ security:
 #                authenticators:
 #                    - lexik_jwt_authentication.jwt_token_authenticator
 
+        # Same reasoning as `api`: honor the external API key (e.g. the WordPress
+        # storefront plugin's service account) for this one resource-file download
+        # route, without widening it to the whole non-API surface `main` covers.
+        # Confirmed live 2026-09-27: a course illustration download failed with 401
+        # "Invalid JWT Token" because /r/.../view falls outside /api, so it's served
+        # by `main`, which only has the stock JWT authenticator — the same "any
+        # bearer token gets matched and rejected" issue `api` already had to work
+        # around, just on a different firewall. Deliberately NOT fixed by adding the
+        # authenticator to `main` itself: a leaked external key would then
+        # authenticate as ROLE_ADMIN against the entire non-API application (legacy
+        # admin pages, arbitrary AJAX endpoints), not just this one read-only route.
+        # `context: main` is required, not optional, here: it keeps a normal
+        # logged-in browser session (authenticated on `main`) working exactly as
+        # before on this same route — this firewall only *adds* JWT/external-key as
+        # alternatives, it must not take session-based access away from anyone.
+        resource_view:
+            pattern: ^/r/[^/]+/[^/]+/[^/]+/view$
+            jwt:
+                authenticator: chamilo.security.strict_jwt_authenticator
+            custom_authenticators:
+                - Chamilo\CoreBundle\Security\Authenticator\ExternalApiKeyAuthenticator
+            context: main
+            provider: app_user_provider
+
         # Default login via json
         main:
             pattern: ^/
@@ -156,15 +180,25 @@ security:
                 - Chamilo\CoreBundle\Security\Authenticator\OAuth2\KeycloakAuthenticator
                 - Chamilo\CoreBundle\Security\Authenticator\OAuth2\AzureAuthenticator
                 - Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator
+                - Chamilo\CoreBundle\Security\Authenticator\Cas\CasAuthenticator
 
     access_control:
         - { path: '^/mcp$', roles: PUBLIC_ACCESS, methods: [OPTIONS] }
         - { path: '^/mcp$', roles: ROLE_USER }
         - { path: '^/\.well-known/oauth-', roles: PUBLIC_ACCESS }
+        - { path: '^/\.well-known/jwks\.json$', roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
+        - { path: '^/\.well-known/open-badges/(issuer|status/1|keys/[a-f0-9]{64}|achievements/[a-f0-9]{64}(\.png)?)$', roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
+        - { path: '^/open-badges/exports/[1-9][0-9]*\.(png|jwt)$', roles: ROLE_USER, methods: [GET, HEAD] }
+        - { path: '^/open-badges/requests/[1-9][0-9]{0,9}$', roles: ROLE_USER, methods: [POST] }
+        - { path: '^/open-badges/credentials$', roles: ROLE_USER, methods: [GET, HEAD] }
+        - { path: '^/open-badges/credentials/[a-f0-9]{64}\.(jwt|png)$', roles: ROLE_USER, methods: [GET, HEAD] }
         - { path: '^/oauth/(token|register|revoke)$', roles: PUBLIC_ACCESS }
         - { path: '^/oauth/authorize$', roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: '^/oauth/authorize$', roles: ROLE_USER, methods: [POST] }
         - { path: ^/scim/v2, roles: PUBLIC_ACCESS }
+        - { path: '^/mail/open/[a-f0-9]{64}\.gif$', roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: '^/s/[a-f0-9]{32}$', roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
         - { path: ^/login/token/check, roles: PUBLIC_ACCESS }
         - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: '^/connect/cas(?:/check)?$', roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/authentication_token, roles: PUBLIC_ACCESS }

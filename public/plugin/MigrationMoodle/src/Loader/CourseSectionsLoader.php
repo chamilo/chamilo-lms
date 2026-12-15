@@ -4,6 +4,7 @@
 namespace Chamilo\PluginBundle\MigrationMoodle\Loader;
 
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
+use Chamilo\PluginBundle\MigrationMoodle\Traits\LearnPathTrait;
 
 /**
  * Class CourseSectionsLoader.
@@ -14,6 +15,10 @@ use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
  */
 class CourseSectionsLoader implements LoaderInterface
 {
+    use LearnPathTrait;
+
+    private const CREATOR_ID = 1;
+
     /**
      * Load the data and return the ID inserted.
      *
@@ -23,7 +28,7 @@ class CourseSectionsLoader implements LoaderInterface
     {
         $courseInfo = api_get_course_info($incomingData['course_code']);
 
-        $lpId = \learnpath::add_lp(
+        $lpEntity = \learnpath::add_lp(
             $incomingData['course_code'],
             $incomingData['name'],
             '',
@@ -31,20 +36,25 @@ class CourseSectionsLoader implements LoaderInterface
             'manual'
         );
 
+        $lpId = (int) $lpEntity->getIid();
+
         $incomingData['description'] = trim($incomingData['description']);
 
         if (!empty($incomingData['description'])) {
-            $lp = new \learnpath(
-                $incomingData['course_code'],
-                $lpId,
-                1
-            );
-            $lp->generate_lp_folder($courseInfo);
+            $lp = $this->getLearnPath($lpId, $courseInfo);
+            $folder = $lp->generate_lp_folder($courseInfo, '', self::CREATOR_ID);
 
             $itemTitle = get_lang('Description');
 
-            $documentId = $lp->create_document($courseInfo, $incomingData['description'], $itemTitle);
-            $lp->add_item(0, 0, 'document', $documentId, $itemTitle, '');
+            $documentId = $lp->create_document(
+                $courseInfo,
+                $incomingData['description'],
+                $itemTitle,
+                'html',
+                $folder ? (int) $folder->getIid() : 0,
+                self::CREATOR_ID
+            );
+            $lp->add_item($this->getRootItem($lpId), 0, 'document', $documentId, $itemTitle, '');
         }
 
         return $lpId;

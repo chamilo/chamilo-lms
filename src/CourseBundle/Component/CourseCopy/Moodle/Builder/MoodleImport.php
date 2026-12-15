@@ -11,10 +11,12 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CourseBundle\Component\CourseCopy\BackupArchive;
 use Chamilo\CourseBundle\Component\CourseCopy\Course;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
+use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
@@ -23,11 +25,9 @@ use DocumentManager;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
-use PharData;
 use RuntimeException;
 use stdClass;
 use Throwable;
-use ZipArchive;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -123,6 +123,8 @@ class MoodleImport
             'document'            => [],
             'Forum_Category'      => [],
             'forum'               => [],
+            'thread'              => [],
+            'post'                => [],
             'Link_Category'       => [],
             'link'                => [],
             'learnpath'           => [],
@@ -407,7 +409,25 @@ class MoodleImport
                         'forum_category' => $dstCatId,
                         'default_view'   => 'flat',
                     ]);
-                    if ($this->debug) { error_log("MBZ[$rid] forum -> forum id={$fid} category={$dstCatId} title=".json_encode($resources['forum'][$fid]->forum_title)); }
+
+                    $forumContent = $this->readForumDiscussions($moduleXml, $fid);
+                    foreach ($forumContent['threads'] as $threadId => $threadPayload) {
+                        $resources['thread'][$threadId] = $this->mkLegacyItem('thread', (int) $threadId, $threadPayload);
+                    }
+                    foreach ($forumContent['posts'] as $postId => $postPayload) {
+                        $resources['post'][$postId] = $this->mkLegacyItem('post', (int) $postId, $postPayload);
+                    }
+
+                    if ($this->debug) {
+                        error_log(
+                            "MBZ[$rid] forum -> forum id={$fid} category={$dstCatId} title="
+                            .json_encode($resources['forum'][$fid]->forum_title)
+                        );
+                        error_log(
+                            "MBZ[$rid] forum -> threads=".\count($forumContent['threads'])
+                            ." posts=".\count($forumContent['posts'])
+                        );
+                    }
 
                     if ($sectionId > 0 && isset($lpMap[$sectionId])) {
                         $lpMap[$sectionId]['items'][] = [
@@ -440,12 +460,17 @@ class MoodleImport
                     $lid       = $this->nextId($resources['link']);
                     $linkTitle = ($u['name'] ?? '') !== '' ? (string) $u['name'] : $urlVal;
 
+                    $sourceLinkId = (int) ($u['source_id'] ?? 0);
+
                     $resources['link'][$lid] = $this->mkLegacyItem('link', $lid, [
-                        'id'          => $lid,
-                        'title'       => $linkTitle,
+                        'id' => $lid,
+                        'source_id' => $sourceLinkId > 0 ? $sourceLinkId : $lid,
+                        'source_activity_id' => (int) ($u['source_activity_id'] ?? 0),
+                        'source_moduleid' => (int) ($u['source_moduleid'] ?? 0),
+                        'title' => $linkTitle,
                         'description' => '',
-                        'url'         => $urlVal,
-                        'target'      => '',
+                        'url' => $urlVal,
+                        'target' => '',
                         'category_id' => $catId,
                         'on_homepage' => false,
                     ]);
@@ -617,6 +642,7 @@ class MoodleImport
                             'id'          => $gid,
                             'title'       => $title,
                             'description' => $descHtml,
+                            'category'    => (string) ($term['category'] ?? ''),
                             'approved'    => (int) ($term['approved'] ?? 1),
                             'aliases'     => (array) ($term['aliases'] ?? []),
                             'userid'      => (int) ($term['userid'] ?? 0),
@@ -917,41 +943,9 @@ class MoodleImport
             throw new RuntimeException('Cannot create temp dir');
         }
 
-        $ext = strtolower(pathinfo($archivePath, PATHINFO_EXTENSION));
-        if (\in_array($ext, ['zip', 'mbz'], true)) {
-            $zip = new ZipArchive();
-            if (true !== $zip->open($archivePath)) {
-                throw new RuntimeException('Cannot open zip');
-            }
-            // Guard against ZIP Slip: reject entries with path traversal
-            for ($zi = 0; $zi < $zip->numFiles; $zi++) {
-                $entryName = str_replace('\\', '/', $zip->getNameIndex($zi));
-                if (str_contains($entryName, '../') || str_starts_with($entryName, '/')) {
-                    $zip->close();
-                    throw new RuntimeException('Malicious ZIP entry detected');
-                }
-            }
-            if (!$zip->extractTo($base)) {
-                $zip->close();
-
-                throw new RuntimeException('Cannot extract zip');
-            }
-            $zip->close();
-        } elseif (\in_array($ext, ['gz', 'tgz'], true)) {
-            $phar = new PharData($archivePath);
-            // Guard against ZIP Slip in PHAR/tar
-            foreach (new \RecursiveIteratorIterator($phar) as $pharEntry) {
-                $entryPath = str_replace('\\', '/', $pharEntry->getPathname());
-                $pharBase = str_replace('\\', '/', $archivePath);
-                $relative = ltrim(substr($entryPath, strlen($pharBase)), '/');
-                if (str_contains($relative, '../') || str_starts_with($relative, '/')) {
-                    throw new RuntimeException('Malicious archive entry detected');
-                }
-            }
-            $phar->extractTo($base, null, true);
-        } else {
-            throw new RuntimeException('Unsupported archive type');
-        }
+        // Format comes from the magic bytes. A .mbz may be gzip tar or a legacy
+        // zip, and an upload may have been stored under a .zip name either way.
+        BackupArchive::extract($archivePath, $base);
 
         if (!is_file($base.'/moodle_backup.xml')) {
             throw new RuntimeException('Not a Moodle backup (moodle_backup.xml missing)');
@@ -996,7 +990,7 @@ class MoodleImport
                 continue;
             }
 
-            $name = (string) ($f->getElementsByTagName('filename')->item(0)?->nodeValue ?? '');
+            $name = basename(str_replace('\\', '/', (string) ($f->getElementsByTagName('filename')->item(0)?->nodeValue ?? '')));
             $fp = (string) ($f->getElementsByTagName('filepath')->item(0)?->nodeValue ?? '/');
             $comp = (string) ($f->getElementsByTagName('component')->item(0)?->nodeValue ?? '');
             $fa = (string) ($f->getElementsByTagName('filearea')->item(0)?->nodeValue ?? '');
@@ -1111,10 +1105,108 @@ class MoodleImport
         ];
     }
 
+    /**
+     * Read Moodle forum discussions/posts into the legacy buckets consumed by CourseRestorer.
+     *
+     * The discussion and post ids are preserved because Gradebook metadata stores the source
+     * thread iid and restore_gradebook() needs that source id to resolve the destination thread.
+     *
+     * @return array{threads: array<int, array<string, mixed>>, posts: array<int, array<string, mixed>>}
+     */
+    private function readForumDiscussions(string $xmlPath, int $forumResourceId): array
+    {
+        $doc = $this->loadXml($xmlPath);
+        $xp = new DOMXPath($doc);
+
+        $threads = [];
+        $posts = [];
+
+        foreach ($xp->query('//forum/discussions/discussion') as $discussion) {
+            if (!$discussion instanceof DOMElement) {
+                continue;
+            }
+
+            $threadId = (int) $discussion->getAttribute('id');
+            if ($threadId <= 0) {
+                continue;
+            }
+
+            $threadTitle = trim((string) ($discussion->getElementsByTagName('name')->item(0)?->nodeValue ?? ''));
+            if ('' === $threadTitle) {
+                $threadTitle = 'Discussion '.$threadId;
+            }
+
+            $threadTimestamp = (int) ($discussion->getElementsByTagName('timemodified')->item(0)?->nodeValue ?? 0);
+            if ($threadTimestamp <= 0) {
+                $threadTimestamp = time();
+            }
+
+            $threads[$threadId] = [
+                'title' => $threadTitle,
+                'thread_title' => $threadTitle,
+                'forum_id' => $forumResourceId,
+                'thread_date' => gmdate('Y-m-d H:i:s', $threadTimestamp),
+                'thread_sticky' => (int) ($discussion->getElementsByTagName('pinned')->item(0)?->nodeValue ?? 0),
+                'thread_title_qualify' => '',
+                'thread_qualify_max' => 0.0,
+                'thread_weight' => 0.0,
+                'thread_peer_qualify' => 0,
+            ];
+
+            foreach ($discussion->getElementsByTagName('post') as $post) {
+                if (!$post instanceof DOMElement) {
+                    continue;
+                }
+
+                $postId = (int) $post->getAttribute('id');
+                if ($postId <= 0) {
+                    continue;
+                }
+
+                $postTitle = trim((string) ($post->getElementsByTagName('subject')->item(0)?->nodeValue ?? ''));
+                if ('' === $postTitle) {
+                    $postTitle = 'Post '.$postId;
+                }
+
+                $postTimestamp = (int) ($post->getElementsByTagName('created')->item(0)?->nodeValue ?? 0);
+                if ($postTimestamp <= 0) {
+                    $postTimestamp = (int) ($post->getElementsByTagName('modified')->item(0)?->nodeValue ?? 0);
+                }
+                if ($postTimestamp <= 0) {
+                    $postTimestamp = $threadTimestamp;
+                }
+
+                $posts[$postId] = [
+                    'title' => $postTitle,
+                    'post_title' => $postTitle,
+                    'post_text' => (string) ($post->getElementsByTagName('message')->item(0)?->nodeValue ?? ''),
+                    'thread_id' => $threadId,
+                    'forum_id' => $forumResourceId,
+                    'post_notification' => 0,
+                    'visible' => 1,
+                    'status' => CForumPost::STATUS_VALIDATED,
+                    'post_parent_id' => (int) (
+                        $post->getElementsByTagName('parent')->item(0)?->nodeValue ?? 0
+                    ),
+                    'poster_id' => (int) (
+                        $post->getElementsByTagName('userid')->item(0)?->nodeValue ?? 0
+                    ),
+                    'post_date' => gmdate('Y-m-d H:i:s', $postTimestamp),
+                ];
+            }
+        }
+
+        return [
+            'threads' => $threads,
+            'posts' => $posts,
+        ];
+    }
+
     private function readUrlModule(string $xmlPath): array
     {
         $doc = $this->loadXml($xmlPath);
         $xp = new DOMXPath($doc);
+        $meta = $this->extractActivitySourceMeta($xmlPath);
         $name = trim($xp->query('//url/name')->item(0)?->nodeValue ?? '');
         $url = trim($xp->query('//url/externalurl')->item(0)?->nodeValue ?? '');
         $intro = (string) ($xp->query('//url/intro')->item(0)?->nodeValue ?? '');
@@ -1128,7 +1220,15 @@ class MoodleImport
             $catTitle = trim($m[1]);
         }
 
-        return ['name' => $name, 'url' => $url, 'category_id' => $catId, 'category_title' => $catTitle];
+        return [
+            'name' => $name,
+            'url' => $url,
+            'category_id' => $catId,
+            'category_title' => $catTitle,
+            'source_id' => (int) ($meta['source_id'] ?? 0),
+            'source_activity_id' => (int) ($meta['activity_id'] ?? 0),
+            'source_moduleid' => (int) ($meta['module_id'] ?? 0),
+        ];
     }
 
     private function readScormModule(string $xmlPath): array
@@ -1145,6 +1245,7 @@ class MoodleImport
     {
         $map = [
             'document' => 'document',
+            'video' => 'document',
             'forum' => 'forum',
             'url' => 'link',
             'link' => 'link',
@@ -1160,7 +1261,7 @@ class MoodleImport
         $out = [];
         foreach ($items as $i) {
             $t = (string) ($i['item_type'] ?? '');
-            $r = $i['ref'] ?? null;
+            $r = $i['path'] ?? ($i['identifierref'] ?? ($i['ref'] ?? null));
             if ('' === $t || null === $r) {
                 continue;
             }
@@ -1225,11 +1326,39 @@ class MoodleImport
     {
         $h = trim($hash);
         if ('' === $h || \strlen($h) < 2) {
-            return $workDir.'/files/'.$h;
+            return $this->confineToWorkDir($workDir, $workDir.'/files/'.$h);
         }
 
         // export convention: files/<two first letters>/<full-hash>
-        return $workDir.'/files/'.substr($h, 0, 2).'/'.$h;
+        return $this->confineToWorkDir($workDir, $workDir.'/files/'.substr($h, 0, 2).'/'.$h);
+    }
+
+    /**
+     * Resolve a candidate source path and confirm it stays inside the extraction root.
+     *
+     * Returns the canonical path only when it points to an existing readable file located
+     * inside $workDir. Rejects ../ traversal, absolute paths and symlinks that resolve
+     * outside the work directory, which a crafted backup can plant in import metadata
+     * (asset_relpath, contenthash, manifest paths). Returns '' on any rejection, so every
+     * caller's is_file() guard keeps treating an escaping path as a missing file.
+     */
+    private function confineToWorkDir(string $workDir, string $candidate): string
+    {
+        $rootReal = realpath($workDir);
+        if (false === $rootReal) {
+            return '';
+        }
+
+        $real = realpath($candidate);
+        if (false === $real) {
+            return '';
+        }
+
+        if ($real !== $rootReal && !str_starts_with($real, rtrim($rootReal, '/').'/')) {
+            return '';
+        }
+
+        return $real;
     }
 
     /**
@@ -2770,8 +2899,13 @@ class MoodleImport
 
             // Clean technical folder suffixes like certificates-23443 => certificates
             if (!$hasExtension && preg_match('~^(.+)-\d{3,}$~', $segment, $matches)) {
-                $segments[$index] = (string) $matches[1];
+                $segment = (string) $matches[1];
             }
+
+            // The path is also a directory on the server's disk: replace the characters Windows
+            // refuses in a file or folder name ("Module 1: Intro", "What's next?.html") and the
+            // trailing dots and spaces it drops. The document keeps its original title.
+            $segments[$index] = rtrim((string) preg_replace('~[:<>"|?*\x00-\x1F]~', '-', $segment), '. ');
         }
 
         $segments = array_values(array_filter(
@@ -3264,6 +3398,29 @@ class MoodleImport
         $name  = (string) ($xp->query('//glossary/name')->item(0)?->nodeValue ?? 'Glossary');
         $intro = (string) ($xp->query('//glossary/intro')->item(0)?->nodeValue ?? '');
 
+        $categoriesByEntryId = [];
+        foreach ($xp->query('//glossary/categories/category') as $categoryNode) {
+            if (!$categoryNode instanceof DOMElement) {
+                continue;
+            }
+
+            $categoryName = trim((string) ($xp->evaluate('string(name)', $categoryNode) ?? ''));
+            if ('' === $categoryName) {
+                continue;
+            }
+
+            foreach ($xp->query('category_entries/category_entry', $categoryNode) as $categoryEntryNode) {
+                if (!$categoryEntryNode instanceof DOMElement) {
+                    continue;
+                }
+
+                $entryId = (int) $xp->evaluate('number(entryid)', $categoryEntryNode);
+                if ($entryId > 0 && !isset($categoriesByEntryId[$entryId])) {
+                    $categoriesByEntryId[$entryId] = $categoryName;
+                }
+            }
+        }
+
         $entries = [];
         foreach ($xp->query('//glossary/entries/entry') as $eNode) {
             /** @var DOMElement $eNode */
@@ -3285,6 +3442,7 @@ class MoodleImport
                 'id'          => $entryId,
                 'concept'     => $concept,
                 'definition'  => $definition, // keep HTML; resolver for @@PLUGINFILE@@ can run later
+                'category'    => $categoriesByEntryId[$entryId] ?? '',
                 'approved'    => $approved ?: 1,
                 'userid'      => $userId,
                 'timecreated' => $created,
@@ -3565,6 +3723,45 @@ class MoodleImport
     }
 
     /**
+     * Archives produced from legacy data can contain a final_item with display_order=0.
+     * It is a terminal LP item, so move only invalid final-item positions after all regular items.
+     *
+     * @param array<int, array<string, mixed>> $items
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function normalizeFinalItemDisplayOrder(array $items): array
+    {
+        $maxNonFinalOrder = 0;
+
+        foreach ($items as $item) {
+            if ('final_item' === strtolower((string) ($item['item_type'] ?? ''))) {
+                continue;
+            }
+
+            $maxNonFinalOrder = max($maxNonFinalOrder, (int) ($item['display_order'] ?? 0));
+        }
+
+        $nextFinalOrder = $maxNonFinalOrder + 1;
+        foreach ($items as $index => $item) {
+            if ('final_item' !== strtolower((string) ($item['item_type'] ?? ''))) {
+                continue;
+            }
+
+            $currentOrder = (int) ($item['display_order'] ?? 0);
+            if ($currentOrder <= $maxNonFinalOrder) {
+                $items[$index]['display_order'] = $nextFinalOrder++;
+
+                continue;
+            }
+
+            $nextFinalOrder = max($nextFinalOrder, $currentOrder + 1);
+        }
+
+        return $items;
+    }
+
+    /**
      * Preferred Learnpath importer using Chamilo sidecar JSON under chamilo/learnpath.
      * Returns true if LPs (and categories) were imported from meta.
      */
@@ -3682,7 +3879,7 @@ class MoodleImport
 
             $resources['learnpath'][$lid] = $this->mkLegacyItem('learnpath', $lid, $payload, ['items', 'linked_resources']);
 
-            $rawItems = (array) ($itemsJson['items'] ?? []);
+            $rawItems = $this->normalizeFinalItemDisplayOrder((array) ($itemsJson['items'] ?? []));
             usort(
                 $rawItems,
                 static fn (array $a, array $b): int => (int) ($a['display_order'] ?? 0) <=> (int) ($b['display_order'] ?? 0)
@@ -3705,7 +3902,7 @@ class MoodleImport
                     if (\in_array(
                         $itype,
                         [
-                            'document', 'quiz', 'quizzes', 'exercise',
+                            'document', 'video', 'quiz', 'quizzes', 'exercise',
                             'survey', 'feedback', 'link', 'weblink', 'url',
                             'work', 'works', 'student_publication', 'forum',
                         ],
@@ -3732,6 +3929,9 @@ class MoodleImport
                     'previous_item_id' => isset($it['previous_item_id']) ? (int) $it['previous_item_id'] : null,
                     'next_item_id' => isset($it['next_item_id']) ? (int) $it['next_item_id'] : null,
                     'display_order' => (int) ($it['display_order'] ?? 0),
+                    'level' => isset($it['level'])
+                        ? (int) $it['level']
+                        : (isset($it['lvl']) ? (int) $it['lvl'] : null),
                     'prerequisite' => (string) ($it['prerequisite'] ?? ''),
                     'prerequisite_min_score' => isset($it['prerequisite_min_score'])
                         ? (float) $it['prerequisite_min_score']
@@ -4055,7 +4255,11 @@ class MoodleImport
         $title = mb_strtolower((string) ($item['title'] ?? ''));
 
         $numericCandidates = [];
-        foreach ([$srcRef, $path, $idRef] as $cand) {
+        // In native Chamilo LPs, path/identifierref identify the referenced
+        // resource. ref can be only the LP-local item reference (for example 5, 6,
+        // 7) and may collide with sequential import bag keys. Resolve the resource
+        // identifiers first and keep ref only as a compatibility fallback.
+        foreach ([$path, $idRef, $srcRef] as $cand) {
             if (null === $cand || '' === $cand) {
                 continue;
             }
@@ -4077,6 +4281,7 @@ class MoodleImport
 
         switch ($type) {
             case 'document':
+            case 'video':
                 $hit = $firstFrom($idx['documentBySourceId'] ?? [], $numericCandidates);
                 if (null !== $hit) {
                     return $hit;
@@ -4602,8 +4807,8 @@ class MoodleImport
             }
 
             if ('' === $sourceAbs && '' !== $assetRelPath) {
-                $candidate = rtrim($workDir, '/').'/'.$assetRelPath;
-                if (is_file($candidate)) {
+                $candidate = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.$assetRelPath);
+                if ('' !== $candidate && is_file($candidate)) {
                     $sourceAbs = $candidate;
                 }
             }
@@ -5060,8 +5265,8 @@ class MoodleImport
         if (\is_array($manifest['items'] ?? null)) {
             foreach ($manifest['items'] as $it) {
                 if (($it['kind'] ?? '') === 'thematic' && !empty($it['path'])) {
-                    $path = rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/');
-                    if (is_file($path)) {
+                    $path = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/'));
+                    if ('' !== $path && is_file($path)) {
                         $files[] = $path;
                     }
                 }
@@ -5178,8 +5383,8 @@ class MoodleImport
         if (\is_array($manifest['items'] ?? null)) {
             foreach ($manifest['items'] as $it) {
                 if (($it['kind'] ?? '') === 'attendance' && !empty($it['path'])) {
-                    $path = rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/');
-                    if (is_file($path)) {
+                    $path = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/'));
+                    if ('' !== $path && is_file($path)) {
                         $files[] = $path;
                     }
                 }
@@ -5308,8 +5513,8 @@ class MoodleImport
         if (\is_array($manifest['items'] ?? null)) {
             foreach ($manifest['items'] as $it) {
                 if (($it['kind'] ?? '') === 'gradebook' && !empty($it['path'])) {
-                    $path = rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/');
-                    if (is_file($path)) {
+                    $path = $this->confineToWorkDir($workDir, rtrim($workDir, '/').'/'.ltrim((string)$it['path'], '/'));
+                    if ('' !== $path && is_file($path)) {
                         $files[] = $path;
                     }
                 }
@@ -5943,17 +6148,17 @@ class MoodleImport
         $out = [];
         foreach ($list as $f) {
             /** @var \DOMElement $f */
-            $filename = (string) ($f->getElementsByTagName('filename')->item(0)?->nodeValue ?? '');
+            $filename = basename(str_replace('\\', '/', (string) ($f->getElementsByTagName('filename')->item(0)?->nodeValue ?? '')));
             if ($filename === '' || $filename === '.') { continue; } // skip directories
 
             $contenthash = (string) ($f->getElementsByTagName('contenthash')->item(0)?->nodeValue ?? '');
             $filesize    = (int)    ($f->getElementsByTagName('filesize')->item(0)?->nodeValue ?? 0);
 
             // Moodle file path inside backup: files/aa/bb/<contenthash>
-            $src = rtrim($exportRoot, '/').'/files/'.substr($contenthash, 0, 2).'/'.substr($contenthash, 2, 2).'/'.$contenthash;
+            $src = $this->confineToWorkDir($exportRoot, rtrim($exportRoot, '/').'/files/'.substr($contenthash, 0, 2).'/'.substr($contenthash, 2, 2).'/'.$contenthash);
             $dst = $destBase.'/'.$filename;
 
-            if (is_file($src)) {
+            if ('' !== $src && is_file($src)) {
                 @copy($src, $dst);
             } else {
                 // keep record even if missing; size may still be useful

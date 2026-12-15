@@ -318,17 +318,6 @@ async function listPostsApi({ blogId, page = 1, pageSize = 10, q = "", order = "
   return hydraMembers(collection, mapPostRow)
 }
 
-/** POST /c_blog_posts */
-async function createPostApi({ blogId, title, fullText }) {
-  const payload = {
-    title,
-    fullText,
-    blog: iri("c_blogs", blogId),
-  }
-  const data = await baseService.post(`/api/c_blog_posts`, payload, {}, { params: withCourseParams() })
-  return { id: extractId(data) }
-}
-
 /** GET /c_blog_posts/{postId} */
 async function getPostApi(postId) {
   const data = await baseService.get(`/api/c_blog_posts/${postId}`, withCourseParams())
@@ -407,45 +396,6 @@ async function getManyPostRatingsApi(blogId, postIds = []) {
 }
 
 /* =========================
-   Uploads (ResourceFile) + Attachments
-   ========================= */
-
-async function uploadResourceFileApi(file) {
-  const fd = new FormData()
-  fd.append("file", file, file.name)
-  const data = (await baseService.post(`/api/resource_files`, fd, {}, { params: withCourseParams() })) || {}
-  return {
-    path: data.path || data.filePath || data.url || "",
-    filename: data.filename || file.name,
-    size: Number(data.size ?? file.size ?? 0),
-    iri: data["@id"] || null,
-  }
-}
-
-async function createAttachmentForPostApi({ blogId, postId, fileInfo, comment = "" }) {
-  const payload = {
-    blog: iri("c_blogs", blogId),
-    post: iri("c_blog_posts", postId),
-    path: fileInfo.path,
-    filename: fileInfo.filename,
-    size: Number(fileInfo.size || 0),
-    comment,
-  }
-  await baseService.post(`/api/c_blog_attachments`, payload, {}, { params: withCourseParams() })
-  return { ok: true }
-}
-
-async function uploadBlogAttachmentApi({ blogId, postId, file, comment = "" }) {
-  const fd = new FormData()
-  fd.append("uploadFile", file, file.name)
-  fd.append("blog", iri("c_blogs", blogId))
-  fd.append("post", iri("c_blog_posts", postId))
-  if (comment) fd.append("comment", comment)
-  const data = await baseService.post(`/api/c_blog_attachments/upload`, fd, {}, { params: courseContextParams() })
-  return data ?? { ok: true }
-}
-
-/* =========================
    Members (c_blog_rel_user)
    ========================= */
 
@@ -501,13 +451,19 @@ async function listCourseOrSessionUsers() {
     }
   }
 
-  if (cid) {
+  // Blogs are session-only resources. Inside a session, only users enrolled
+  // in the current session course belong in the member pool; base-course
+  // users must not be mixed in.
+  if (sid && cid) {
     const params = withCourseParams({
+      session: iri("sessions", sid),
       course: iri("courses", cid),
       itemsPerPage: 1000,
     })
-    const { items } = await baseService.getCollection(`/api/course_rel_users`, params)
-    await addUsers(items ?? [], "course")
+    const { items } = await baseService.getCollection(`/api/session_rel_course_rel_users`, params)
+    await addUsers(items ?? [], "session")
+
+    return Array.from(usersById.values()).sort((a, b) => a.name.localeCompare(b.name))
   }
 
   if (sid) {
@@ -517,6 +473,17 @@ async function listCourseOrSessionUsers() {
     })
     const { items } = await baseService.getCollection(`/api/session_rel_users`, params)
     await addUsers(items ?? [], "session")
+
+    return Array.from(usersById.values()).sort((a, b) => a.name.localeCompare(b.name))
+  }
+
+  if (cid) {
+    const params = withCourseParams({
+      course: iri("courses", cid),
+      itemsPerPage: 1000,
+    })
+    const { items } = await baseService.getCollection(`/api/course_rel_users`, params)
+    await addUsers(items ?? [], "course")
   }
 
   return Array.from(usersById.values()).sort((a, b) => a.name.localeCompare(b.name))
@@ -625,16 +592,21 @@ async function assignTask({ taskId, userId, targetDate }, blogId = resolveBlogId
   return { ok: true }
 }
 
+/**
+ * Creates a post and its attachments in a single request; attachments cannot be added later.
+ */
 async function createPostWithFiles({ blogId, title, fullText, files = [], commentsByIndex = [] }) {
-  const { id: postId } = await createPostApi({ blogId, title, fullText })
+  const fd = new FormData()
+  fd.append("title", title)
+  fd.append("fullText", fullText ?? "")
+  fd.append("blog", iri("c_blogs", blogId))
+  files.forEach((file, i) => {
+    fd.append("files[]", file, file.name)
+    fd.append("comments[]", commentsByIndex[i] || "")
+  })
+  const data = await baseService.post(`/api/c_blog_posts`, fd, {}, { params: courseContextParams() })
 
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i]
-    const comment = commentsByIndex[i] || ""
-    await uploadBlogAttachmentApi({ blogId, postId, file, comment })
-  }
-
-  return { postId }
+  return { postId: extractId(data) }
 }
 
 async function ratePost(blogId, postId, score) {
@@ -660,7 +632,6 @@ export default {
 
   // Posts + Ratings
   listPostsApi,
-  createPostApi,
   getPostApi,
   listPostAttachmentsApi,
   ratePostApi,
@@ -674,9 +645,6 @@ export default {
   deleteComment,
 
   // Uploads / Attachments
-  uploadResourceFileApi,
-  createAttachmentForPostApi,
-  uploadBlogAttachmentApi,
 
   // Comments
   async listComments(postId) {

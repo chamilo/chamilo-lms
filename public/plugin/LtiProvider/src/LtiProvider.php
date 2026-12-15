@@ -174,30 +174,17 @@ class LtiProvider
         $em = Database::getManager();
 
         $resolvedUser = null;
-        $resolution = 'none';
 
         // 1. First try the stable LTI username.
         $userInfo = api_get_user_info_from_username($username, $authSource);
 
         if (!empty($userInfo['user_id'])) {
             $resolvedUser = $em->find(User::class, (int) $userInfo['user_id']);
-            $resolution = 'username';
         }
 
-        // 2. Fallback to email if username was not found.
-        if (!$resolvedUser instanceof User && '' !== $email) {
-            /** @var User|null $userByEmail */
-            $userByEmail = $em
-                ->getRepository(User::class)
-                ->findOneBy(['email' => $email]);
-
-            if ($userByEmail instanceof User) {
-                $resolvedUser = $userByEmail;
-                $resolution = 'email';
-            }
-        }
-
-        // 3. Create a new shadow user only if no existing user was found.
+        // 2. Create a new shadow user only if no existing user was found.
+        // The email claim is never used to pick an existing account: the consumer does not prove
+        // it owns that address, so it would let a launch log in as any local user.
         if (!$resolvedUser instanceof User) {
             if ('' === $email) {
                 $email = $username.'@'.$authSource.'.local';
@@ -238,8 +225,6 @@ class LtiProvider
 
                 return null;
             }
-
-            $resolution = 'created';
         }
 
         $userId = (int) $resolvedUser->getId();
@@ -339,6 +324,19 @@ class LtiProvider
             throw new Exception('Launch does not have AGS services.');
         }
 
+        // The launch only grades its own user, in the course and tool it was opened for.
+        /** @var Result|null $launchResult */
+        $launchResult = Database::getManager()->getRepository(Result::class)->findOneBy(['ltiLaunchId' => $launchId]);
+
+        if (
+            null === $launchResult
+            || $launchResult->getUserId() !== $userId
+            || (int) api_get_course_int_id($launchResult->getCourseCode()) !== (int) $courseId
+            || $launchResult->getToolName() !== $toolName
+        ) {
+            throw new Exception('The score does not match the LTI launch.');
+        }
+
         $score = 0.0;
         $weight = 100.0;
         $progress = 0;
@@ -351,7 +349,14 @@ class LtiProvider
             $objExercise = new Exercise($courseId);
             $trackInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($resultId);
 
-            if (empty($trackInfo)) {
+            // The attempt must belong to the current user, course, session and launched test.
+            if (
+                empty($trackInfo)
+                || (int) ($trackInfo['exe_user_id'] ?? 0) !== $userId
+                || (int) ($trackInfo['c_id'] ?? 0) !== (int) $courseId
+                || (int) ($trackInfo['session_id'] ?? 0) !== $sessionId
+                || (int) ($trackInfo['exe_exo_id'] ?? 0) !== $launchResult->getToolId()
+            ) {
                 throw new Exception('Quiz tracking result not found.');
             }
 
@@ -372,6 +377,10 @@ class LtiProvider
                 'duration' => $duration,
             ]);
         } else {
+            if ($resultId !== $launchResult->getToolId()) {
+                throw new Exception('The learning path does not match the LTI launch.');
+            }
+
             $lpProgress = learnpath::getProgress(
                 $resultId,
                 $userId,

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\State\Exercise;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseConfiguration;
+use Chamilo\CoreBundle\Component\Exercise\FinalExamAccessRule;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
@@ -21,6 +22,7 @@ use Chamilo\CoreBundle\Entity\SkillRelItem;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\FinalExamAccessRuleConfigurationHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -33,6 +35,7 @@ use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use DateTimeInterface;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -63,6 +66,7 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private AiFeatureAccessHelper $aiFeatureAccessHelper,
         private CourseHelper $courseHelper,
+        private FinalExamAccessRuleConfigurationHelper $finalExamAccessRuleConfigurationHelper,
     ) {}
 
     /**
@@ -106,6 +110,7 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
         $configuration->maxAttempt = 0;
         $configuration->displayCategoryName = true;
         $configuration->hideAttemptsTable = $this->isSettingEnabled('exercise.quiz_hide_attempts_table_on_start_page');
+        $configuration->allowQuestionFeedbackReports = false;
         $configuration->feedbackType = 0;
         $configuration->resultsDisabled = 0;
         $configuration->questionSelectionType = 1;
@@ -125,6 +130,7 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
         $configuration->gradebookVisible = true;
         $configuration->notifications = [];
         $configuration->accessCondition = '';
+        $configuration->finalExamAccessRule = $this->finalExamAccessRuleConfigurationHelper->getFormValues(null);
         $configuration->sound = '';
 
         return $configuration;
@@ -158,6 +164,7 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
         $configuration->showPreviousButton = $quiz->isShowPreviousButton();
         $configuration->preventBackwards = 1 === $quiz->getPreventBackwards();
         $configuration->hideAttemptsTable = $quiz->isHideAttemptsTable();
+        $configuration->allowQuestionFeedbackReports = $quiz->isQuestionFeedbackReportsAllowed();
         $configuration->autoLaunch = $quiz->isAutoLaunch();
         $gradebookLink = $this->getExerciseGradebookLink($quiz, $course, $session);
         $configuration->addToGradebook = $gradebookLink instanceof GradebookLink;
@@ -166,12 +173,15 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
         $configuration->gradebookVisible = !$gradebookLink instanceof GradebookLink || 1 === (int) $gradebookLink->getVisible();
         $configuration->notifications = $this->normalizeNotifications($quiz->getNotifications());
         $configuration->accessCondition = (string) $quiz->getAccessCondition();
+        $configuration->finalExamAccessRule = $this->finalExamAccessRuleConfigurationHelper->getFormValues($quiz);
         $configuration->sound = (string) ($quiz->getSound() ?? '');
         $configuration->feedbackType = $quiz->getFeedbackType();
         $configuration->resultsDisabled = $quiz->getResultsDisabled();
         $configuration->questionSelectionType = (int) ($quiz->getQuestionSelectionType() ?? 1);
         $configuration->displayCategoryName = 1 === $quiz->getDisplayCategoryName();
         $configuration->hideQuestionTitle = $quiz->isHideQuestionTitle();
+        $configuration->hideQuestionType = $quiz->isHideQuestionType();
+        $configuration->showQuestionMaxScore = $quiz->isShowQuestionMaxScore();
         $configuration->hideQuestionNumber = 1 === (int) $quiz->getHideQuestionNumber();
         $configuration->propagateNeg = 1 === $quiz->getPropagateNeg();
         $configuration->saveCorrectAnswers = (int) ($quiz->getSaveCorrectAnswers() ?? 0);
@@ -218,6 +228,7 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
             'allowHideQuestionNumberSetting' => $this->isSettingEnabled('exercise.quiz_hide_question_number'),
             'enableQuizScenario' => $this->isSettingEnabled('enable_quiz_scenario'),
             'quizQuestionCategoryDestinations' => $this->isProgressiveAdaptiveSettingEnabled(),
+            'allowFinalExamAccessRule' => $this->isSettingEnabled(FinalExamAccessRule::SETTING),
         ];
     }
 
@@ -234,8 +245,11 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
             'categoryOptions' => $this->getCategoryOptions($course),
             'gradebookCategoryOptions' => $this->getGradebookCategoryOptions($course, $session),
             'languageOptions' => $this->getResourceLanguageOptions(),
-            'skillOptions' => $this->getSkillOptions(),
+            'skillOptions' => $this->getSkillOptions($quiz),
             'extraFieldDefinitions' => $this->getExtraFieldDefinitions(),
+            'finalExamUserIdentifierFieldOptions' => $this->isSettingEnabled(FinalExamAccessRule::SETTING)
+                ? $this->finalExamAccessRuleConfigurationHelper->getUserIdentifierFieldOptions($quiz)
+                : [],
             'extraNotificationOptions' => [],
             'feedbackOptions' => $this->getFeedbackOptions($quiz),
             'resultOptions' => [
@@ -521,17 +535,32 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function getSkillOptions(): array
+    private function getSkillOptions(?CQuiz $quiz): array
     {
-        $skills = $this->entityManager->createQueryBuilder()
+        $selectedSkillIds = $quiz instanceof CQuiz ? $this->getSelectedSkillIds($quiz) : [];
+
+        $qb = $this->entityManager->createQueryBuilder()
             ->select('skill')
             ->from(Skill::class, 'skill')
             ->andWhere('skill.status = :status')
             ->setParameter('status', Skill::STATUS_ENABLED, Types::INTEGER)
             ->orderBy('skill.title', 'ASC')
-            ->getQuery()
-            ->getResult()
         ;
+
+        if ([] === $selectedSkillIds) {
+            $qb
+                ->andWhere('skill.acquirable = :acquirable')
+                ->setParameter('acquirable', true)
+            ;
+        } else {
+            $qb
+                ->andWhere('(skill.acquirable = :acquirable OR skill.id IN (:selectedSkillIds))')
+                ->setParameter('acquirable', true)
+                ->setParameter('selectedSkillIds', $selectedSkillIds, ArrayParameterType::INTEGER)
+            ;
+        }
+
+        $skills = $qb->getQuery()->getResult();
 
         $items = [];
         foreach ($skills as $skill) {
@@ -614,6 +643,11 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
             }
 
             if (!$includeNotifications && 'notifications' === $field->getVariable()) {
+                continue;
+            }
+
+            // Edited by its own fields of the form, see FinalExamAccessRuleConfigurationHelper
+            if (FinalExamAccessRule::EXERCISE_RULE_FIELD_VARIABLE === $field->getVariable()) {
                 continue;
             }
 
@@ -723,7 +757,10 @@ final readonly class ExerciseConfigurationProvider implements ProviderInterface
             }
 
             $field = $row->getField();
-            if ('notifications' === $field->getVariable() || !$this->isSupportedExtraFieldType((int) $field->getValueType())) {
+            if (
+                \in_array($field->getVariable(), ['notifications', FinalExamAccessRule::EXERCISE_RULE_FIELD_VARIABLE], true)
+                || !$this->isSupportedExtraFieldType((int) $field->getValueType())
+            ) {
                 continue;
             }
 

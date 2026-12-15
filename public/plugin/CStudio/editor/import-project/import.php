@@ -343,7 +343,7 @@ if (isset($_GET['id'])) {
                 'options' => $Goptions, 'title' => $Gtitle,
                 'behavior' => $Gbehavior, 'colors' => $Gcolors,
             ];
-            $VDB->update('plugin_oel_tools_teachdoc', $params, ['id = ?' => $objectIdTop]);
+            $VDB->updateRows('plugin_oel_tools_teachdoc', $params, ['id' => (int) $objectIdTop]);
 
             echo '<script>';
             echo 'setTimeout(function(){';
@@ -404,7 +404,7 @@ if ('create2' == $action) {
                     'options' => $Goptions, 'title' => $Gtitle,
                     'behavior' => $Gbehavior, 'colors' => $Gcolors,
                 ];
-                $VDB->update('plugin_oel_tools_teachdoc', $params, ['id = ?' => $pageIdI]);
+                $VDB->updateRows('plugin_oel_tools_teachdoc', $params, ['id' => (int) $pageIdI]);
             } else {
                 echo 'no source html '.$tmpFolderWork.$i.'-base_html.txt;<br>';
             }
@@ -422,7 +422,8 @@ if ('create2' == $action) {
 
     echo '<br>';
 
-    $urlM = '../../oel_tools_teachdoc_link.php?idLudiLP='.$objectIdlpid.'&cotk='.$cotk;
+    // Keep the course context: opening the project checks that it belongs to this course.
+    $urlM = '../../oel_tools_teachdoc_link.php?idLudiLP='.(int) $objectIdlpid.'&cid='.(int) $cid.'&cotk='.$cotk;
     echo '<a href="'.$urlM.'" >See new project</a><br>';
     echo '<br>';
 

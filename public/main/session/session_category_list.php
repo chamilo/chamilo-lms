@@ -20,22 +20,39 @@ function selectAll(idCheck,numRows,action) {
 }
 </script>';
 
-$tbl_session_category = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
 
 $page = isset($_GET['page']) ? (int) $_GET['page'] : null;
 $action = isset($_REQUEST['action']) ? Security::remove_XSS($_REQUEST['action']) : null;
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['title', 'nbr_session', 'date_start', 'date_end'])
     ? Security::remove_XSS($_GET['sort'])
     : 'title';
-$idChecked = isset($_REQUEST['idChecked']) ? Security::remove_XSS($_REQUEST['idChecked']) : null;
 $order = (isset($_REQUEST['order']) && 'DESC' === strtoupper($_REQUEST['order'])) ? 'DESC' : 'ASC';
 $keyword = null;
 
+// Keep the token of the session: regenerating it on every request would invalidate the one of the page that
+// sent the request. Legacy pages are not covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+
 if ('delete_on_session' === $action || 'delete_off_session' === $action) {
+    if (!Security::check_token('request')) {
+        api_not_allowed(true);
+    }
     $delete_session = 'delete_on_session' == $action ? true : false;
-    SessionManager::delete_session_category($idChecked, $delete_session);
-    Display::addFlash(Display::return_message(get_lang('The selected categories have been deleted')));
+    $categoryIds = array_values(array_unique(array_map('intval', (array) ($_REQUEST['idChecked'] ?? []))));
+    $deletable = [];
+    foreach ($categoryIds as $categoryId) {
+        // Only the categories of the current URL whose sessions the user manages: nothing is deleted halfway.
+        if (SessionManager::canDeleteSessionCategory($categoryId)) {
+            $deletable[] = $categoryId;
+        }
+    }
+    if (!empty($deletable)) {
+        SessionManager::delete_session_category($deletable, $delete_session);
+        Display::addFlash(Display::return_message(get_lang('The selected categories have been deleted')));
+    }
+    if (count($deletable) !== count($categoryIds)) {
+        Display::addFlash(Display::return_message(get_lang('You are not allowed to see this page.'), 'warning'));
+    }
     header('Location: '.api_get_self().'?sort='.$sort);
     exit();
 }
@@ -47,6 +64,8 @@ if ($frmSearch->validate()) {
     $keyword = Security::remove_XSS($frmSearch->exportValues()['keyword']);
 }
 
+$interbreadcrumb[] = ['url' => '/admin', 'name' => get_lang('Administration')];
+$interbreadcrumb[] = ['url' => '/admin/sessions', 'name' => get_lang('Sessions management')];
 $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Session list')];
 
 if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
@@ -67,41 +86,10 @@ if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
 } else {
     $limit = 20;
     $from = $page * $limit;
-    //if user is crfp admin only list its sessions
-    $where = null;
-    if (!api_is_platform_admin()) {
-        $where .= empty($keyword) ? "" : " WHERE title LIKE '%".Database::escape_string(trim($keyword))."%'";
-    } else {
-        $where .= empty($keyword) ? "" : " WHERE title LIKE '%".Database::escape_string(trim($keyword))."%'";
-    }
-    if (empty($where)) {
-        $where = " WHERE access_url_id = ".api_get_current_access_url_id()." ";
-    } else {
-        $where .= " AND access_url_id = ".api_get_current_access_url_id()." ";
-    }
-
-    $table_access_url_rel_session = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-    $query = "SELECT sc.*, (
-                SELECT count(s.id) FROM $tbl_session s
-                INNER JOIN $table_access_url_rel_session us
-                ON (s.id = us.session_id)
-                WHERE
-                    s.session_category_id = sc.id AND
-                    access_url_id = ".api_get_current_access_url_id()."
-                ) as nbr_session
-	 			FROM $tbl_session_category sc
-	 			$where
-	 			ORDER BY `$sort` $order
-	 			LIMIT $from,".($limit + 1);
-
-    $query_rows = "SELECT count(*) as total_rows
-                  FROM $tbl_session_category sc $where ";
+    $categoryPage = SessionManager::getSessionCategoryPage($keyword, $sort, $order, $limit, $from);
+    $num = $categoryPage['total'];
     $order = ('ASC' == $order) ? 'DESC' : 'ASC';
-    $result_rows = Database::query($query_rows);
-    $recorset = Database::fetch_array($result_rows);
-    $num = $recorset['total_rows'];
-    $result = Database::query($query);
-    $Sessions = Database::store_result($result);
+    $Sessions = $categoryPage['rows'];
     $nbr_results = sizeof($Sessions);
     $tool_name = get_lang('Sessions categories list');
     Display::display_header($tool_name);
@@ -118,6 +106,7 @@ if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
     echo Display::toolbarAction('category', [$actionsLeft, $actionsRight]); ?>
     <form method="post" action="<?php echo api_get_self(); ?>?action=delete&sort=<?php echo $sort; ?>"
           onsubmit="if(!confirm('<?php echo get_lang('Please confirm your choice'); ?>')) return false;">
+        <input type="hidden" name="sec_token" value="<?php echo $token; ?>">
         <?php
         if (0 == count($Sessions) && isset($_POST['keyword'])) {
             echo Display::return_message(get_lang('No search results'), 'warning');
@@ -179,16 +168,7 @@ if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
                 if ($key == $limit) {
                     break;
                 }
-                $sql = 'SELECT COUNT(session_category_id)
-                        FROM '.$tbl_session.' s
-                        INNER JOIN '.$table_access_url_rel_session.'  us
-                        ON (s.id = us.session_id)
-                        WHERE
-                            s.session_category_id = '.intval($enreg['id']).' AND
-                            us.access_url_id = '.api_get_current_access_url_id();
-
-                $rs = Database::query($sql);
-                [$nb_courses] = Database::fetch_array($rs); ?>
+                $nb_courses = $enreg['nbr_session']; ?>
                     <tr class="<?php echo $i ? 'row_odd' : 'row_even'; ?>">
                         <td><input type="checkbox" id="idChecked_<?php echo $x; ?>" name="idChecked[]"
                                    value="<?php echo $enreg['id']; ?>"></td>
@@ -209,7 +189,7 @@ if (isset($_GET['search']) && 'advanced' === $_GET['search']) {
                                 <?php echo Display::getMdiIcon('pencil', 'ch-tool-icon', null, 22, get_lang('Edit')); ?>
                             </a>
                             <a href="<?php echo api_get_self(
-                            ); ?>?sort=<?php echo $sort; ?>&action=delete_off_session&idChecked=<?php echo $enreg['id']; ?>"
+                            ); ?>?sort=<?php echo $sort; ?>&action=delete_off_session&idChecked[]=<?php echo (int) $enreg['id']; ?>&sec_token=<?php echo $token; ?>"
                                onclick="if(!confirm('<?php echo get_lang(
                                    'Please confirm your choice'
                                ); ?>')) return false;">

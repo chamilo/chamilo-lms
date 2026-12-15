@@ -7,7 +7,7 @@
           :route="listRoute"
           icon="back"
           only-icon
-          type="plain"
+          type="tertiary-alternative"
         />
       </template>
     </BaseToolbar>

@@ -8,7 +8,10 @@
       {{ errorMessage }}
     </Message>
 
-    <section class="no-print rounded-xl border border-gray-25 bg-white p-3 shadow-sm">
+    <section
+      v-if="!isCourseContext"
+      class="no-print rounded-xl border border-gray-25 bg-white p-3 shadow-sm"
+    >
       <div class="flex flex-wrap items-center gap-2">
         <BaseButton
           v-if="course.actions?.courseReportingUrl"
@@ -76,6 +79,13 @@
           only-icon
           type="primary-alternative"
           :to-url="course.actions.accessDetailsUrl"
+        />
+        <BaseButton
+          :label="t('Course tracking details')"
+          icon="file-text"
+          only-icon
+          type="primary-alternative"
+          :route="courseTrackingDetailsRoute"
         />
         <BaseButton
           v-if="report.meta.actions?.emailUrl"
@@ -268,7 +278,8 @@
                     :icon="report.meta.legal.accepted ? 'delete' : 'send'"
                     :type="report.meta.legal.accepted ? 'danger' : 'primary'"
                     size="small"
-                    :to-url="report.meta.legal.actionUrl"
+                    :is-loading="legalActionLoading"
+                    @click="runLegalAction"
                   />
                 </div>
               </div>
@@ -283,7 +294,16 @@
         :is-empty="!skillsSection.items.length"
         :empty-text="t(skillsSection.emptyText)"
       >
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <GlobalReportingLearnerSkillTree
+          v-if="skillsSection.tree"
+          :mode="skillsSection.tree.mode"
+          :nodes="skillsSection.tree.nodes"
+          :skill-url="skillDetailUrl"
+        />
+        <div
+          v-else
+          class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        >
           <article
             v-for="skill in skillsSection.items"
             :key="skill.id"
@@ -298,6 +318,13 @@
             </div>
           </article>
         </div>
+      </ReportSection>
+
+      <ReportSection
+        v-if="classes.length"
+        :title="t('Classes')"
+      >
+        <GlobalReportingLearnerClasses :classes="classes" />
       </ReportSection>
 
       <ReportSection
@@ -507,6 +534,13 @@
           </Column>
         </BaseTable>
       </ReportSection>
+
+      <GlobalReportingLearnerMessages
+        v-if="messages"
+        :user-id="userId"
+        :messages="messages"
+        @changed="loadReport(false)"
+      />
     </template>
   </div>
 </template>
@@ -523,6 +557,13 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import globalReportingService from "../../services/globalReportingService"
+import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
+import GlobalReportingLearnerMessages from "./GlobalReportingLearnerMessages.vue"
+import GlobalReportingLearnerSkillTree from "./GlobalReportingLearnerSkillTree.vue"
+import legalAgreementService from "../../services/legalAgreementService"
+import { useConfirmation } from "../../composables/useConfirmation"
+import { useFormatDate } from "../../composables/formatDate"
+import { useNotification } from "../../composables/notification"
 
 const ProgressRing = defineComponent({
   name: "GlobalReportingCourseProgressRing",
@@ -636,7 +677,8 @@ const ReportSection = defineComponent({
 })
 
 const route = useRoute()
-const { locale, t } = useI18n()
+const { t } = useI18n()
+const { abbreviatedDatetime } = useFormatDate()
 const loading = ref(true)
 const exportFormat = ref("")
 const errorMessage = ref("")
@@ -646,11 +688,17 @@ const report = reactive({
   meta: {},
 })
 
+// Also mounted inside the course reporting tool, where the course comes from the cid query
+// parameter and the page must stay in the course context.
+const isCourseContext = computed(() => route.name === "CourseReportingLearnerCourseDetail")
 const userId = computed(() => Number(route.params.userId || 0))
-const courseId = computed(() => Number(route.params.courseId || 0))
+const courseId = computed(() => Number((isCourseContext.value ? route.query.cid : route.params.courseId) || 0))
 const sessionId = computed(() => Number(route.query.sid || 0))
 const user = computed(() => report.meta.user || {})
 const course = computed(() => report.meta.course || {})
+const classes = computed(() => report.meta.classes || [])
+// Null when message.private_messages_about_user is off.
+const messages = computed(() => report.meta.messages || null)
 const skillsSection = computed(() => report.sections.find((section) => section.key === "course-skills") || null)
 const learningPathsSection = computed(
   () => report.sections.find((section) => section.key === "course-learning-paths") || null,
@@ -659,7 +707,20 @@ const testsSection = computed(() => report.sections.find((section) => section.ke
 const assignmentsSection = computed(
   () => report.sections.find((section) => section.key === "course-assignments") || null,
 )
-const backRoute = computed(() => ({
+const courseTrackingDetailsRoute = computed(() => ({
+  name: "CourseReportingLearnerDetail",
+  params: { userId: userId.value },
+  // In the course context, keep the list query so that page's back button returns to the same list.
+  query: isCourseContext.value ? route.query : { cid: courseId.value, sid: sessionId.value, gid: 0 },
+}))
+const backRoute = computed(() => {
+  if (isCourseContext.value) {
+    return { name: "CourseReportingLearners", query: route.query }
+  }
+
+  return globalBackRoute.value
+})
+const globalBackRoute = computed(() => ({
   name: "GlobalReportingLearnerDetail",
   params: { userId: userId.value },
   query: {
@@ -674,24 +735,16 @@ const backRoute = computed(() => ({
   },
 }))
 
-function formatLocale() {
-  return String(locale.value || "en-US").replace("_", "-")
+// The API sends UTC dates as "Y-m-d H:i:s"; useFormatDate shows them in the user's or the platform's
+// time zone, as configured.
+// BadgeController only accepts the learner report as the origin to come back to
+function skillDetailUrl(skill) {
+  const origin = `/reporting/learners/${userId.value}`
+  return `/badge/${Number(skill.id)}/user/${userId.value}?origin=${encodeURIComponent(origin)}`
 }
 
 function formatDateTime(value, fallback = "-") {
-  if (!value) {
-    return fallback
-  }
-
-  const parsed = new Date(String(value).replace(" ", "T"))
-  if (Number.isNaN(parsed.getTime())) {
-    return String(value)
-  }
-
-  return new Intl.DateTimeFormat(formatLocale(), {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsed)
+  return value ? abbreviatedDatetime(String(value).replace(" ", "T")) || String(value) : fallback
 }
 
 function formatDuration(value) {
@@ -774,8 +827,9 @@ async function downloadExport(format) {
   }
 }
 
-async function loadReport() {
-  loading.value = true
+// Without the spinner, which would replace the whole page, when only a block changed.
+async function loadReport(showSpinner = true) {
+  loading.value = showSpinner
   errorMessage.value = ""
 
   try {
@@ -796,5 +850,33 @@ async function loadReport() {
   }
 }
 
-onMounted(loadReport)
+const { requireConfirmation } = useConfirmation()
+const { showSuccessNotification, showErrorNotification } = useNotification()
+const legalActionLoading = ref(false)
+
+async function performLegalAction() {
+  legalActionLoading.value = true
+
+  try {
+    const response = await legalAgreementService.run(report.meta.legal.actionUrl, report.meta.legal.csrfToken)
+    showSuccessNotification(response.message)
+    await loadReport()
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    legalActionLoading.value = false
+  }
+}
+
+function runLegalAction() {
+  if (report.meta.legal.accepted) {
+    requireConfirmation({ accept: performLegalAction })
+
+    return
+  }
+
+  performLegalAction()
+}
+
+onMounted(() => loadReport())
 </script>

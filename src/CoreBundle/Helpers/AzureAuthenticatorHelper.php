@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
@@ -17,6 +19,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NonUniqueResultException;
 use Exception;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 
 readonly class AzureAuthenticatorHelper
 {
@@ -47,6 +50,8 @@ readonly class AzureAuthenticatorHelper
         'mailNickname',
         'id',
     ];
+
+    private const string NOT_LINKED_MESSAGE = 'This account is not linked to this login method. Please contact the portal administrators.';
 
     protected array $providerParams;
 
@@ -86,6 +91,16 @@ readonly class AzureAuthenticatorHelper
 
         $existingUser = $this->getUserByVerificationOrder($azureUserInfo);
 
+        // One object id belongs to one account.
+        $otherHolders = array_diff(
+            $this->getAzureUidHolderIds((string) $azureUserInfo['id']),
+            [(int) $existingUser?->getId()]
+        );
+
+        if ([] !== $otherHolders) {
+            throw new CustomUserMessageAuthenticationException(self::NOT_LINKED_MESSAGE);
+        }
+
         $existingLanguage = '';
         if (null === $existingUser) {
             if (!$this->providerParams['provisioning']) {
@@ -98,13 +113,21 @@ readonly class AzureAuthenticatorHelper
         } else {
             $user = $existingUser;
 
+            // access_url_rel_user decides where an account may log in. Checked before any
+            // write: an existing account gets the Azure method only on a URL it belongs to.
+            $currentUrl = $this->accessUrlHelper->getCurrent();
+            if (!$this->belongsToUrl($user, $currentUrl)) {
+                throw new CustomUserMessageAuthenticationException(self::NOT_LINKED_MESSAGE);
+            }
+
+            $user->addAuthSourceByAuthentication(UserAuthSource::AZURE, $currentUrl);
+
             if (!$this->providerParams['update_users']) {
-                if (!$user->hasAuthSourceByAuthentication(UserAuthSource::AZURE)) {
-                    $user->addAuthSourceByAuthentication(
-                        UserAuthSource::AZURE,
-                        $this->accessUrlHelper->getCurrent()
-                    );
-                    $this->entityManager->flush();
+                $this->entityManager->flush();
+
+                // Bind the object id, so later logins resolve by it.
+                if (null === $this->getStoredAzureUid($user)) {
+                    $this->bindAzureUid($user, (string) $azureUserInfo['id']);
                 }
 
                 return $user;
@@ -118,16 +141,18 @@ readonly class AzureAuthenticatorHelper
             ->setLastname($lastName)
             ->setEmail($email)
             ->setUsername($username)
-            ->setPlainPassword('azure')
             ->setStatus(STUDENT)
-            ->addAuthSourceByAuthentication(
-                $authSource,
-                $this->accessUrlHelper->getCurrent()
-            )
             ->setPhone($phone)
             ->setActive($active)
             ->setRoleFromStatus(STUDENT)
         ;
+
+        if (null === $existingUser) {
+            $user
+                ->setPlainPassword(bin2hex(random_bytes(32)))
+                ->addAuthSourceByAuthentication($authSource, $this->accessUrlHelper->getCurrent())
+            ;
+        }
 
         if ($preferredLanguage) {
             // If the language was set in the EntraID input, use it
@@ -146,8 +171,9 @@ readonly class AzureAuthenticatorHelper
 
         $this->userRepository->updateUser($user);
 
-        $url = $this->accessUrlHelper->getCurrent();
-        $url->addUser($user);
+        if (null === $existingUser) {
+            $this->accessUrlHelper->getCurrent()->addUser($user);
+        }
 
         $this->entityManager->flush();
 
@@ -200,6 +226,61 @@ readonly class AzureAuthenticatorHelper
     {
         $selectedOrder = $this->getExistingUserVerificationOrder();
 
+        // The email (organisationemail) and mailNickname are token-asserted and only
+        // trustworthy inside a single, configured tenant, whose directory the customer
+        // controls. In multi-tenant mode a foreign tenant can assert a victim's address
+        // (nOAuth), so identity may then be resolved only by the immutable object id.
+        $singleTenant = $this->isSingleTenant();
+        if (!$singleTenant) {
+            $selectedOrder = array_values(array_filter($selectedOrder, fn (int $position): bool => 3 === $position));
+        }
+
+        return $this->matchUserByOrder($azureUserData, $selectedOrder, $singleTenant);
+    }
+
+    /**
+     * Resolves the account the way identity matching worked before the object id became
+     * decisive, so an administrator can store the azure_uid that older accounts never got.
+     * It ignores the tenant restriction on purpose and must never run on a login: only the
+     * backfill command may call it, where the claims come from the directory listing
+     * instead of an attacker-controlled token.
+     */
+    public function findUserByMutableClaimsForBackfill(array $azureUserData): ?User
+    {
+        return $this->matchUserByOrder($azureUserData, $this->getExistingUserVerificationOrder(), true);
+    }
+
+    public function getStoredAzureUid(User $user): ?string
+    {
+        return $this->extraFieldValuesRepo
+            ->getValueByVariableAndItem(self::EXTRA_FIELD_AZURE_UID, (int) $user->getId(), ExtraField::USER_FIELD_TYPE)
+            ?->getFieldValue()
+        ;
+    }
+
+    /**
+     * Ids of every account that holds the object id, soft-deleted ones included.
+     *
+     * @return array<int, int>
+     */
+    public function getAzureUidHolderIds(string $azureUid): array
+    {
+        /** @var array<ExtraFieldValues> $values */
+        $values = $this->extraFieldValuesRepo->findByVariableAndValue($this->getAzureUidField(), $azureUid, all: true) ?? [];
+
+        return array_map(static fn (ExtraFieldValues $value): int => (int) $value->getItemId(), $values);
+    }
+
+    public function bindAzureUid(User $user, string $azureUid): void
+    {
+        $this->extraFieldValuesRepo->updateItemData($this->getAzureUidField(), $user, $azureUid);
+    }
+
+    /**
+     * @param array<int, int> $selectedOrder
+     */
+    private function matchUserByOrder(array $azureUserData, array $selectedOrder, bool $allowClaimFallback): ?User
+    {
         $organisationEmailField = $this->getOrganizationEmailField();
         $azureIdField = $this->getAzureIdField();
         $azureUidField = $this->getAzureUidField();
@@ -221,8 +302,50 @@ readonly class AzureAuthenticatorHelper
             }
         }
 
-        return $this->userRepository->findByEmailCaseInsensitive($azureUserData['mail'])
-            ?? $this->userRepository->findByUsernameCaseInsensitive($azureUserData['userPrincipalName']);
+        // The email / userPrincipalName fallback matches by a token-asserted claim, so it
+        // is likewise restricted to a single configured tenant.
+        if (!$allowClaimFallback) {
+            return null;
+        }
+
+        $email = $azureUserData['mail'] ?? null;
+        $userPrincipalName = $azureUserData['userPrincipalName'] ?? null;
+
+        return ($email ? $this->userRepository->findByEmailCaseInsensitive($email) : null)
+            ?? ($userPrincipalName ? $this->userRepository->findByUsernameCaseInsensitive($userPrincipalName) : null);
+    }
+
+    /**
+     * Whether the Azure app is pinned to one tenant. A specific tenant (GUID or verified
+     * domain) means the directory is the customer's own; the multi-tenant endpoints
+     * (common / organizations / consumers) or an empty value accept foreign tenants.
+     */
+    public function isSingleTenant(): bool
+    {
+        $multiTenant = ['common', 'organizations', 'consumers'];
+        $tenant = strtolower(trim((string) ($this->providerParams['tenant'] ?? '')));
+
+        if ('' === $tenant || \in_array($tenant, $multiTenant, true)) {
+            return false;
+        }
+
+        // A custom login URL or authorize path can still name a multi-tenant endpoint.
+        foreach (['url_login', 'path_authorize'] as $key) {
+            $segments = explode('/', strtolower((string) ($this->providerParams[$key] ?? '')));
+
+            if ([] !== array_intersect($segments, $multiTenant)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function belongsToUrl(User $user, AccessUrl $url): bool
+    {
+        return $user->getPortals()->exists(
+            static fn (int $key, AccessUrlRelUser $relation): bool => $relation->getUrl()?->getId() === $url->getId()
+        );
     }
 
     public function getExistingUserVerificationOrder(): array

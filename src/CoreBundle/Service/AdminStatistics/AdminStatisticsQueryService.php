@@ -319,7 +319,7 @@ final readonly class AdminStatisticsQueryService
         $connection = $this->entityManager->getConnection();
         $queryBuilder = $connection->createQueryBuilder();
         $queryBuilder
-            ->select('last_access.*')
+            ->select('last_access.c_id', 'MAX(last_access.access_date) AS last_access_date')
             ->from('track_e_lastaccess', 'last_access')
         ;
 
@@ -341,11 +341,12 @@ final readonly class AdminStatisticsQueryService
 
         $queryBuilder
             ->groupBy('last_access.c_id')
-            ->having("last_access.c_id <> ''")
-            ->andHaving('DATEDIFF(:utcNow, last_access.access_date) >= :dateDiff')
-            ->setParameter('utcNow', (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s'), Types::STRING)
-            ->setParameter('dateDiff', $dateDiff, Types::INTEGER)
-            ->orderBy(['last_access.c_id', 'last_access.c_id', 'last_access.access_date'][$column], $direction)
+            ->having('last_access.c_id <> 0')
+            // DATEDIFF(today, latest access) >= N whole calendar days (UTC): the latest access is before the start of
+            // the day N - 1 days ago. Computed here because date functions on columns are not portable SQL.
+            ->andHaving('MAX(last_access.access_date) < :limit')
+            ->setParameter('limit', (new DateTimeImmutable('today', new DateTimeZone('UTC')))->modify('-'.($dateDiff - 1).' days')->format('Y-m-d H:i:s'), Types::STRING)
+            ->orderBy(['last_access.c_id', 'last_access.c_id', 'last_access_date'][$column], $direction)
         ;
 
         $countQueryBuilder = clone $queryBuilder;
@@ -378,7 +379,7 @@ final readonly class AdminStatisticsQueryService
             $items[] = [
                 'courseId' => $courseId,
                 'courseTitle' => $courseTitles[$courseId] ?? '',
-                'lastAccess' => (string) ($row['access_date'] ?? ''),
+                'lastAccess' => (string) ($row['last_access_date'] ?? ''),
             ];
         }
 
@@ -415,9 +416,10 @@ final readonly class AdminStatisticsQueryService
     {
         $queryBuilder = $this->entityManager->createQueryBuilder();
         $queryBuilder
-            ->select('course.courseLanguage AS language', 'COUNT(course.id) AS total')
+            ->select('courseLanguage.isocode AS language', 'COUNT(course.id) AS total')
             ->from(Course::class, 'course')
-            ->groupBy('course.courseLanguage')
+            ->innerJoin('course.courseLanguageEntity', 'courseLanguage')
+            ->groupBy('courseLanguage.id, courseLanguage.isocode')
             ->orderBy('COUNT(course.id)', 'DESC')
         ;
 
@@ -473,15 +475,35 @@ final readonly class AdminStatisticsQueryService
         $itemsPerPage = $this->normalizePositiveInt($parameters['itemsPerPage'] ?? 20, 20, 1, PHP_INT_MAX);
         $connection = $this->entityManager->getConnection();
 
-        $totalItems = (int) $connection->executeQuery('SELECT COUNT(*) FROM course')->fetchOne();
-        $courses = $connection->createQueryBuilder()
+        $currentUrlId = null;
+        if ($this->accessUrlHelper->isMultiple()) {
+            $currentUrl = $this->accessUrlHelper->getCurrent();
+            if (null !== $currentUrl && null !== $currentUrl->getId()) {
+                $currentUrlId = (int) $currentUrl->getId();
+            }
+        }
+
+        $countBuilder = $connection->createQueryBuilder()->select('COUNT(*)')->from('course', 'course');
+        $listBuilder = $connection->createQueryBuilder()
             ->select('course.id', 'course.title')
             ->from('course', 'course')
             ->setFirstResult(($page - 1) * $itemsPerPage)
             ->setMaxResults($itemsPerPage)
-            ->executeQuery()
-            ->fetchAllAssociative()
         ;
+        foreach ([$countBuilder, $listBuilder] as $builder) {
+            $builder->andWhere('course.deleted_at IS NULL');
+        }
+        if (null !== $currentUrlId) {
+            foreach ([$countBuilder, $listBuilder] as $builder) {
+                $builder
+                    ->innerJoin('course', 'access_url_rel_course', 'usage_url', 'usage_url.c_id = course.id')
+                    ->andWhere('usage_url.access_url_id = :usageUrlId')
+                    ->setParameter('usageUrlId', $currentUrlId, Types::INTEGER)
+                ;
+            }
+        }
+        $totalItems = (int) $countBuilder->executeQuery()->fetchOne();
+        $courses = $listBuilder->executeQuery()->fetchAllAssociative();
 
         $courseIds = array_map(static fn (array $course): int => (int) $course['id'], $courses);
         $today = new DateTimeImmutable('now', $this->getUserTimezone());
@@ -629,9 +651,9 @@ final readonly class AdminStatisticsQueryService
                 'COUNT(relation.id) AS total'
             )
             ->from(UserRelUser::class, 'relation')
-            ->leftJoin('relation.user', 'user', Join::WITH, 'user.active <> :softDeleted')
+            ->innerJoin('relation.user', 'user', Join::WITH, 'user.active <> :softDeleted')
             ->andWhere('relation.relationType <> :hrRelation')
-            ->setParameter('hrRelation', UserRelUser::USER_RELATION_TYPE_RRHH, Types::INTEGER)
+            ->setParameter('hrRelation', UserRelUser::USER_RELATION_TYPE_HRM, Types::INTEGER)
             ->setParameter('softDeleted', User::SOFT_DELETED, Types::INTEGER)
             ->groupBy('relation.user, user.firstname, user.lastname, user.username')
             ->orderBy('COUNT(relation.id)', 'DESC')
@@ -740,6 +762,17 @@ final readonly class AdminStatisticsQueryService
             ->setParameter('rangeStart', $startDate, Types::DATETIME_MUTABLE)
             ->setParameter('rangeEnd', $endDate, Types::DATETIME_MUTABLE)
         ;
+
+        if ($this->accessUrlHelper->isMultiple()) {
+            $currentUrl = $this->accessUrlHelper->getCurrent();
+            if (null !== $currentUrl && null !== $currentUrl->getId()) {
+                $queryBuilder
+                    ->innerJoin('session.urls', 'sessionUrl')
+                    ->andWhere('IDENTITY(sessionUrl.url) = :sessionUrlId')
+                    ->setParameter('sessionUrlId', (int) $currentUrl->getId(), Types::INTEGER)
+                ;
+            }
+        }
 
         if ($statusId > 0) {
             $queryBuilder

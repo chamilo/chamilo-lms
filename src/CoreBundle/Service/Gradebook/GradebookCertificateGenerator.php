@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Helpers\CreateUploadedFileHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookScoreCalculator;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
@@ -33,6 +34,7 @@ use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
 use Endroid\QrCode\Writer\PngWriter;
+use IntlDateFormatter;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -53,6 +55,7 @@ final readonly class GradebookCertificateGenerator
         private CDocumentRepository $documentRepository,
         private SystemTemplateRepository $systemTemplateRepository,
         private SettingsManager $settingsManager,
+        private CourseSettingPolicyManager $courseSettingPolicyManager,
         private PluginHelper $pluginHelper,
         private GradebookSkillAwarder $skillAwarder,
         private LegacyGradebookCertificateBridge $legacyCertificateBridge,
@@ -279,31 +282,27 @@ final readonly class GradebookCertificateGenerator
      *
      * No-op, returning the existing document, when one is already attached — matching the
      * legacy function's own guard (get_default_certificate_id() short-circuit).
+     *
+     * With $source (the base course's certificate, when a session copies its gradebook), the
+     * copy takes that document's content instead of the platform template, as the legacy
+     * function did with $fromBaseCourse.
      */
     public function createDefaultCertificateDocument(
         GradebookCategory $category,
         Course $course,
         ?Session $session,
         User $creator,
+        ?CDocument $source = null,
     ): CDocument {
         $existing = $category->getDocument();
         if ($existing instanceof CDocument) {
             return $existing;
         }
 
-        $fallback = $this->projectDir.'/public/main/gradebook/certificate_template/template.html';
-        if (!is_file($fallback)) {
-            throw new RuntimeException('The default certificate template file is missing.');
+        $html = $source instanceof CDocument ? $this->documentRepository->getResourceFileContent($source) : '';
+        if ('' === trim($html)) {
+            $html = $this->getDefaultTemplateHtml();
         }
-
-        $html = file_get_contents($fallback);
-        if (false === $html) {
-            throw new RuntimeException('The default certificate template could not be read.');
-        }
-        // Only the image base path is substituted here, exactly like getTemplateHtml()'s own
-        // fallback branch: the ((...)) placeholders (course title, user name, QR code, ...)
-        // are left intact for renderTemplate() to fill in per student at generation time.
-        $html = str_replace('{IMG_PATH}', '/main/gradebook/certificate_template/', $html);
 
         $title = $this->translator->trans('Default certificate');
         $uploaded = CreateUploadedFileHelper::fromString($title.'.html', 'text/html', $html);
@@ -381,6 +380,95 @@ final readonly class GradebookCertificateGenerator
                 default => 'valid',
             },
         ];
+    }
+
+    /**
+     * Row of a certificate list. It carries a "session" key for a session certificate.
+     *
+     * @param array<string, mixed> $summary
+     *
+     * @return array<string, mixed>
+     */
+    public function normalizeCertificateRow(
+        GradebookCertificate $certificate,
+        GradebookCategory $category,
+        array $summary,
+    ): array {
+        $course = $category->getCourse();
+        $row = [
+            'id' => (int) $certificate->getId(),
+            'course' => [
+                'id' => (int) $course->getId(),
+                'code' => (string) $course->getCode(),
+                'title' => (string) $course->getTitle(),
+            ],
+            'score' => (float) $certificate->getScoreCertificate(),
+            'issuedAt' => $certificate->getCreatedAt()->format(DATE_ATOM),
+            'certificate' => $summary,
+        ];
+
+        $session = $category->getSession();
+        if (null === $session) {
+            return $row;
+        }
+
+        $row['session'] = [
+            'id' => (int) $session->getId(),
+            'title' => (string) $session->getTitle(),
+        ];
+        $row['certificate']['downloadUrl'] = '';
+
+        return $row;
+    }
+
+    /**
+     * Whether the user is subscribed to the course of the category, or to its session course.
+     */
+    public function isUserSubscribedToCategory(User $user, GradebookCategory $category): bool
+    {
+        $session = $category->getSession();
+        if (null === $session) {
+            return null !== $this->entityManager->getRepository(CourseRelUser::class)->findOneBy([
+                'course' => $category->getCourse(),
+                'user' => $user,
+            ]);
+        }
+
+        return null !== $this->entityManager->getRepository(SessionRelCourseRelUser::class)->findOneBy([
+            'course' => $category->getCourse(),
+            'session' => $session,
+            'user' => $user,
+        ]);
+    }
+
+    public function isPublicCertificateEnabledForCourse(Course $course): bool
+    {
+        $settings = $this->entityManager->getRepository(CCourseSetting::class)->findBy(
+            [
+                'cId' => (int) $course->getId(),
+                'variable' => 'allow_public_certificates',
+            ],
+            ['iid' => 'ASC'],
+        );
+
+        $courseValue = null;
+        foreach ($settings as $setting) {
+            if ($setting instanceof CCourseSetting && null !== $setting->getValue()
+                && '-1' !== $setting->getValue()) {
+                $courseValue = $setting->getValue();
+
+                break;
+            }
+        }
+
+        // Historically, a missing course override leaves public certificates enabled.
+        $value = strtolower(trim((string) $this->courseSettingPolicyManager->effectiveValue(
+            'allow_public_certificates',
+            $courseValue,
+            '1',
+        )));
+
+        return !\in_array($value, ['', '0', 'false', 'no', 'off'], true);
     }
 
     private function meetsEvaluationMinimumScores(GradebookCategory $category, User $user): bool
@@ -505,8 +593,8 @@ final readonly class GradebookCertificateGenerator
             '((teacher_firstname))' => $this->escape((string) ($teacher?->getFirstname() ?? '')),
             '((teacher_lastname))' => $this->escape((string) ($teacher?->getLastname() ?? '')),
             '((official_code))' => $this->escape((string) ($user->getOfficialCode() ?? '')),
-            '((date_certificate))' => $this->escape($issuedAt->format('Y-m-d H:i')),
-            '((date_certificate_no_time))' => $this->escape($issuedAt->format('Y-m-d')),
+            '((date_certificate))' => $this->escape(self::formatIssueDate($issuedAt, $course->getCourseLanguage(), true)),
+            '((date_certificate_no_time))' => $this->escape(self::formatIssueDate($issuedAt, $course->getCourseLanguage(), false)),
             '((expiry_date))' => null !== $expiryDate
                 ? $this->escape(api_format_date($expiryDate->format('Y-m-d'), DATE_FORMAT_LONG, $course->getCourseLanguage()))
                 : $this->escape($this->translator->trans('Never expires')),
@@ -530,6 +618,19 @@ final readonly class GradebookCertificateGenerator
         ];
 
         return str_replace(array_keys($replacements), array_values($replacements), $template);
+    }
+
+    private static function formatIssueDate(DateTimeInterface $issuedAt, string $locale, bool $withTime): string
+    {
+        $formatter = new IntlDateFormatter(
+            $locale ?: 'en_US',
+            $withTime ? IntlDateFormatter::FULL : IntlDateFormatter::LONG,
+            $withTime ? IntlDateFormatter::SHORT : IntlDateFormatter::NONE,
+            $issuedAt->getTimezone() ?: null,
+        );
+        $formatted = $formatter->format($issuedAt);
+
+        return false !== $formatted ? $formatted : $issuedAt->format($withTime ? 'Y-m-d H:i' : 'Y-m-d');
     }
 
     private function buildCertificateQrCodeHtml(string $certificateUrl): string
@@ -635,26 +736,22 @@ final readonly class GradebookCertificateGenerator
     private function isCourseSettingEnabled(Course $course, string $variable): bool
     {
         $settings = $this->entityManager->getRepository(CCourseSetting::class)->findBy(
-            [
-                'cId' => (int) $course->getId(),
-                'variable' => $variable,
-            ],
+            ['cId' => (int) $course->getId(), 'variable' => $variable],
             ['iid' => 'ASC'],
         );
+        $courseValue = null;
         foreach ($settings as $setting) {
-            if (!$setting instanceof CCourseSetting || null === $setting->getValue()) {
-                continue;
-            }
+            if ($setting instanceof CCourseSetting && null !== $setting->getValue()
+                && '-1' !== $setting->getValue()) {
+                $courseValue = $setting->getValue();
 
-            $value = trim($setting->getValue());
-            if ('-1' === $value) {
-                continue;
+                break;
             }
-
-            return '1' === $value || 'true' === strtolower($value);
         }
 
-        return false;
+        $value = trim((string) $this->courseSettingPolicyManager->effectiveValue($variable, $courseValue, '0'));
+
+        return '1' === $value || 'true' === strtolower($value);
     }
 
     private function getSettingString(string $name): string
@@ -667,5 +764,23 @@ final readonly class GradebookCertificateGenerator
     private function escape(string $value): string
     {
         return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    private function getDefaultTemplateHtml(): string
+    {
+        $fallback = $this->projectDir.'/public/main/gradebook/certificate_template/template.html';
+        if (!is_file($fallback)) {
+            throw new RuntimeException('The default certificate template file is missing.');
+        }
+
+        $html = file_get_contents($fallback);
+        if (false === $html) {
+            throw new RuntimeException('The default certificate template could not be read.');
+        }
+
+        // Only the image base path is substituted here, exactly like getTemplateHtml()'s own
+        // fallback branch: the ((...)) placeholders (course title, user name, QR code, ...)
+        // are left intact for renderTemplate() to fill in per student at generation time.
+        return str_replace('{IMG_PATH}', '/main/gradebook/certificate_template/', $html);
     }
 }

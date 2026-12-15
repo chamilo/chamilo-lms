@@ -12,8 +12,10 @@ use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
@@ -107,7 +109,7 @@ trait AnnouncementAccessHelperTrait
                 || $security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
                 || $security->isGranted('ROLE_CURRENT_COURSE_SESSION_STUDENT')
                 || ($security->isGranted('ROLE_HR') && $this->isSettingEnabled(
-                    $settingsManager->getSetting('session.drh_can_access_all_session_content', true),
+                    $settingsManager->getSetting('session.hrm_can_access_all_session_content', true),
                 ))
                 || ($user->isSessionAdmin() && $this->isSettingEnabled(
                     $settingsManager->getSetting('session.session_admins_access_all_content', true),
@@ -162,7 +164,15 @@ trait AnnouncementAccessHelperTrait
         }
 
         if ($session instanceof Session && (
-            Session::READ_ONLY === $session->getVisibility()
+            // getVisibility() is the visibility applied after the access dates; the effective one
+            // depends on the dates/duration, like the legacy api_get_session_visibility().
+            Session::READ_ONLY === $session->setAccessVisibilityByUser(
+                $user,
+                true,
+                $this->isSettingEnabled(
+                    $settingsManager->getSetting('session.session_coach_access_after_duration_end', true),
+                ),
+            )
             || $this->isCourseLockedInsideSessions($entityManager, $settingsManager, $course)
         )) {
             return false;
@@ -202,18 +212,12 @@ trait AnnouncementAccessHelperTrait
             }
 
             if ($security->isGranted('ROLE_HR') && $this->isSettingEnabled(
-                $settingsManager->getSetting('session.drh_can_access_all_session_content', true),
+                $settingsManager->getSetting('session.hrm_can_access_all_session_content', true),
             )) {
                 return true;
             }
 
-            if ($this->isSettingEnabled(
-                $settingsManager->getSetting('announcement.allow_coach_to_edit_announcements', true),
-            ) && (
-                $session->hasUserAsGeneralCoach($user)
-                || $session->hasCourseCoachInCourse($user, $course)
-                || $security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
-            )) {
+            if ($this->isCoachAllowedToEditAnnouncements($security, $settingsManager, $user, $course, $session)) {
                 return true;
             }
         }
@@ -256,17 +260,33 @@ trait AnnouncementAccessHelperTrait
         }
 
         if ($security->isGranted('ROLE_HR') && $this->isSettingEnabled(
-            $settingsManager->getSetting('session.drh_can_access_all_session_content', true),
+            $settingsManager->getSetting('session.hrm_can_access_all_session_content', true),
         )) {
             return true;
         }
 
-        return $this->isSettingEnabled(
-            $settingsManager->getSetting('announcement.allow_coach_to_edit_announcements', true),
-        ) && (
-            $session->hasUserAsGeneralCoach($user)
+        return $this->isCoachAllowedToEditAnnouncements($security, $settingsManager, $user, $course, $session);
+    }
+
+    /**
+     * Legacy granted session coaches through api_is_allowed_to_edit(false, true), which follows
+     * session.allow_coach_to_edit_course_session, and additionally through
+     * announcement.allow_coach_to_edit_announcements.
+     */
+    private function isCoachAllowedToEditAnnouncements(
+        Security $security,
+        SettingsManager $settingsManager,
+        User $user,
+        Course $course,
+        Session $session,
+    ): bool {
+        $isCoach = $session->hasUserAsGeneralCoach($user)
             || $session->hasCourseCoachInCourse($user, $course)
-            || $security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
+            || $security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+
+        return $isCoach && (
+            $this->isSettingEnabled($settingsManager->getSetting('session.allow_coach_to_edit_course_session', true))
+            || $this->isSettingEnabled($settingsManager->getSetting('announcement.allow_coach_to_edit_announcements', true))
         );
     }
 
@@ -504,6 +524,7 @@ trait AnnouncementAccessHelperTrait
             ['iid' => 'ASC'],
         );
 
+        $policyManager = Container::$container->get(CourseSettingPolicyManager::class);
         $legacyValue = null;
         foreach ($settings as $setting) {
             if (!$setting instanceof CCourseSetting) {
@@ -514,7 +535,7 @@ trait AnnouncementAccessHelperTrait
             $value = $setting->getValue();
 
             if ('announcement' === $category) {
-                return $this->isSettingEnabled($value);
+                return $this->isSettingEnabled($policyManager->effectiveValue($variable, $value, $default ? '1' : '0', 'announcement'));
             }
 
             if ('' === $category && null === $legacyValue) {
@@ -523,10 +544,10 @@ trait AnnouncementAccessHelperTrait
         }
 
         if (null === $legacyValue || '' === trim((string) $legacyValue)) {
-            return $default;
+            return $this->isSettingEnabled($policyManager->effectiveValue($variable, null, $default ? '1' : '0', 'announcement'));
         }
 
-        return $this->isSettingEnabled($legacyValue);
+        return $this->isSettingEnabled($policyManager->effectiveValue($variable, $legacyValue, $default ? '1' : '0', 'announcement'));
     }
 
     private function isSettingEnabled(mixed $value): bool

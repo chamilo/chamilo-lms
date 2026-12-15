@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 /* For licensing terms, see /license.txt. */
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\Upload\AntivirusGuard;
 use Chamilo\CoreBundle\Service\Pens\PensRemoteException;
 use Chamilo\CoreBundle\Service\Pens\PensRemoteTransport;
+use League\Flysystem\FilesystemOperator;
 
 require_once __DIR__.'/../../../main/inc/global.inc.php';
 
 require_once __DIR__.'/pens.php';
+
+require_once __DIR__.'/PENSPlugin.php';
 
 /**
  * Processes PENS collect requests inside the plugin.
  */
 class PensProcessor
 {
-    private const string TABLE_PENS = 'plugin_pens';
+    private const string ARCHIVE_DIRECTORY = 'Pens';
     private const array SUPPORTED_PACKAGE_TYPES = ['scorm-pif'];
     private const array SUPPORTED_PACKAGE_FORMATS = ['zip'];
 
@@ -32,10 +37,20 @@ class PensProcessor
      */
     public function handle(array $payload): string
     {
+        $plugin = PENSPlugin::create();
+
+        if (!$plugin->isEnabled()) {
+            return (string) new PENSResponse(1421, 'PENS is not enabled');
+        }
+
         try {
             $request = $this->createCollectRequest($payload);
         } catch (PENSException $exception) {
             return (string) new PENSResponse($exception);
+        }
+
+        if (!$this->isClientAuthenticated($plugin, $request)) {
+            return (string) new PENSResponse(1201, 'Invalid system-user-id or system-password');
         }
 
         $initialResponse = new PENSResponse(0, 'collect command received and understood');
@@ -109,6 +124,25 @@ class PensProcessor
         }
 
         return $request;
+    }
+
+    /**
+     * Check the PENS system credentials against the ones configured in the plugin.
+     * Without configured credentials, no client is accepted.
+     */
+    private function isClientAuthenticated(PENSPlugin $plugin, PENSRequestCollect $request): bool
+    {
+        $expectedUserId = (string) $plugin->get(PENSPlugin::SETTING_SYSTEM_USER_ID);
+        $expectedPassword = (string) $plugin->get(PENSPlugin::SETTING_SYSTEM_PASSWORD);
+
+        if ('' === $expectedUserId || '' === $expectedPassword) {
+            return false;
+        }
+
+        $userIdMatches = hash_equals($expectedUserId, (string) $request->getSystemUserId());
+        $passwordMatches = hash_equals($expectedPassword, (string) $request->getSystemPassword());
+
+        return $userIdMatches && $passwordMatches;
     }
 
     /**
@@ -204,33 +238,35 @@ class PensProcessor
     }
 
     /**
-     * Move the collected package into archive/pens.
+     * Move the collected package into the plugins filesystem.
      */
     private function archivePackage(PENSRequestCollect $request, string $temporaryPackagePath): string
     {
-        $archiveDirectory = rtrim(api_get_path(SYMFONY_SYS_PATH), '/').'/var/plugins/pens';
-
-        if (!is_dir($archiveDirectory)) {
-            mkdir($archiveDirectory, api_get_permissions_for_new_directories(), true);
-        }
-
         $filename = $this->sanitizeFilename($request->getFilename());
 
         if ('' === $filename) {
             $filename = 'pens_package_'.date('YmdHis').'.zip';
         }
 
-        $targetPath = $this->buildUniqueArchivePath($archiveDirectory, $filename);
+        $pluginsFilesystem = Container::getPluginsFileSystem();
+        $filename = $this->buildUniqueArchiveFilename($pluginsFilesystem, $filename);
 
-        if (!rename($temporaryPackagePath, $targetPath)) {
-            if (!copy($temporaryPackagePath, $targetPath)) {
-                throw new PENSException(1432);
-            }
+        Container::$container->get(AntivirusGuard::class)->assertPath($temporaryPackagePath, $filename, 'pens');
+        $stream = fopen($temporaryPackagePath, 'rb');
 
-            unlink($temporaryPackagePath);
+        if (false === $stream) {
+            throw new PENSException(1432);
         }
 
-        return basename($targetPath);
+        try {
+            $pluginsFilesystem->writeStream(self::ARCHIVE_DIRECTORY.'/'.$filename, $stream);
+        } finally {
+            fclose($stream);
+        }
+
+        unlink($temporaryPackagePath);
+
+        return $filename;
     }
 
     /**
@@ -238,50 +274,16 @@ class PensProcessor
      */
     private function savePackageRecord(PENSRequestCollect $request, string $archivedFilename): void
     {
-        $table = Database::get_main_table(self::TABLE_PENS);
-        $createdAt = api_get_utc_datetime();
-
-        $cleanPensVersion = Database::escape_string((string) $request->getPensVersion());
-        $cleanPackageType = Database::escape_string((string) $request->getPackageType());
-        $cleanPackageTypeVersion = Database::escape_string((string) $request->getPackageTypeVersion());
-        $cleanPackageFormat = Database::escape_string((string) $request->getPackageFormat());
-        $cleanPackageId = Database::escape_string((string) $request->getPackageId());
-        $cleanClient = Database::escape_string((string) $request->getClient());
-        $cleanVendorData = Database::escape_string((string) $request->getVendorData());
-        $cleanPackageName = Database::escape_string($archivedFilename);
-
-        $sql = "INSERT INTO $table (
-                    pens_version,
-                    package_type,
-                    package_type_version,
-                    package_format,
-                    package_id,
-                    client,
-                    vendor_data,
-                    package_name,
-                    created_at
-                ) VALUES (
-                    '$cleanPensVersion',
-                    '$cleanPackageType',
-                    '$cleanPackageTypeVersion',
-                    '$cleanPackageFormat',
-                    '$cleanPackageId',
-                    '$cleanClient',
-                    '$cleanVendorData',
-                    '$cleanPackageName',
-                    '$createdAt'
-                )
-                ON DUPLICATE KEY UPDATE
-                    pens_version = VALUES(pens_version),
-                    package_type = VALUES(package_type),
-                    package_type_version = VALUES(package_type_version),
-                    package_format = VALUES(package_format),
-                    client = VALUES(client),
-                    vendor_data = VALUES(vendor_data),
-                    package_name = VALUES(package_name),
-                    updated_at = '$createdAt'";
-
-        Database::query($sql);
+        PENSPlugin::savePackage([
+            'pens_version' => (string) $request->getPensVersion(),
+            'package_type' => (string) $request->getPackageType(),
+            'package_type_version' => (string) $request->getPackageTypeVersion(),
+            'package_format' => (string) $request->getPackageFormat(),
+            'package_id' => (string) $request->getPackageId(),
+            'client' => (string) $request->getClient(),
+            'vendor_data' => (string) $request->getVendorData(),
+            'package_name' => $archivedFilename,
+        ]);
     }
 
     /**
@@ -344,22 +346,19 @@ class PensProcessor
     }
 
     /**
-     * Build a unique final path inside archive/pens.
+     * Build a filename that does not exist yet in the archive directory.
      */
-    private function buildUniqueArchivePath(string $archiveDirectory, string $filename): string
+    private function buildUniqueArchiveFilename(FilesystemOperator $pluginsFilesystem, string $filename): string
     {
-        $archiveDirectory = rtrim($archiveDirectory, '/').'/';
-        $targetPath = $archiveDirectory.$filename;
-
-        if (!file_exists($targetPath)) {
-            return $targetPath;
+        if (!$pluginsFilesystem->fileExists(self::ARCHIVE_DIRECTORY.'/'.$filename)) {
+            return $filename;
         }
 
         $pathInfo = pathinfo($filename);
         $baseName = $pathInfo['filename'] ?? 'package';
         $extension = empty($pathInfo['extension']) ? '' : '.'.$pathInfo['extension'];
 
-        return $archiveDirectory.$baseName.'_'.date('YmdHis').'_'.uniqid('', false).$extension;
+        return $baseName.'_'.date('YmdHis').'_'.uniqid('', false).$extension;
     }
 
     /**

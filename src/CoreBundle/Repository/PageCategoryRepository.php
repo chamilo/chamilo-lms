@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Entity\PageCategory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<PageCategory>
+ */
 class PageCategoryRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

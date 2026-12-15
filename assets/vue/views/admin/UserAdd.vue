@@ -14,7 +14,8 @@
               v-model="form.firstname"
               :label="t('First name')"
               name="firstname"
-              required
+              :required="data.firstnameRequired"
+              :show-required-marker="data.firstnameRequired"
             />
             <BaseInputText
               id="lastname"
@@ -22,6 +23,7 @@
               :label="t('Last name')"
               name="lastname"
               required
+              show-required-marker
             />
           </template>
           <template v-else>
@@ -31,13 +33,15 @@
               :label="t('Last name')"
               name="lastname"
               required
+              show-required-marker
             />
             <BaseInputText
               id="firstname"
               v-model="form.firstname"
               :label="t('First name')"
               name="firstname"
-              required
+              :required="data.firstnameRequired"
+              :show-required-marker="data.firstnameRequired"
             />
           </template>
 
@@ -51,7 +55,8 @@
             id="email"
             v-model="form.email"
             :label="t('E-mail')"
-            :required="data.emailRequired"
+            :required="data.emailRequired || data.loginIsEmail"
+            :show-required-marker="data.emailRequired || data.loginIsEmail"
             name="email"
           />
         </div>
@@ -66,6 +71,7 @@
             :label="t('Username')"
             name="username"
             required
+            show-required-marker
           />
 
           <p
@@ -82,6 +88,8 @@
             input-id="auth_source"
             option-label="label"
             option-value="value"
+            required
+            show-required-marker
           />
 
           <div
@@ -108,6 +116,8 @@
                   :label="t('Password')"
                   autocomplete="new-password"
                   name="password"
+                  required
+                  show-required-marker
                   :type="showPassword ? 'text' : 'password'"
                 />
                 <button
@@ -139,6 +149,8 @@
             input-id="roles"
             option-label="label"
             option-value="value"
+            required
+            show-required-marker
             :toggle-all-label="t('Select all')"
           />
 
@@ -302,6 +314,35 @@
         </div>
       </BaseAdvancedSettingsButton>
 
+      <Fieldset
+        v-if="canEnroll"
+        :legend="t('Enrollment')"
+      >
+        <p class="mb-4 text-body-2 text-gray-70">{{ t("Enroll the new user as a learner (optional).") }}</p>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <BaseMultiSelect
+            v-model="form.courseIds"
+            :label="t('Courses')"
+            :options="data.courseOptions"
+            input-id="enrollment_courses"
+            option-label="label"
+            option-value="value"
+            filter
+            :show-toggle-all="false"
+          />
+          <BaseMultiSelect
+            v-model="form.sessionIds"
+            :label="t('Sessions')"
+            :options="data.sessionOptions"
+            input-id="enrollment_sessions"
+            option-label="label"
+            option-value="value"
+            filter
+            :show-toggle-all="false"
+          />
+        </div>
+      </Fieldset>
+
       <div class="flex justify-end gap-4">
         <BaseButton
           :label="t('Add')"
@@ -323,7 +364,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from "vue"
+import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRouter } from "vue-router"
 import Uppy from "@uppy/core"
@@ -353,13 +394,14 @@ const DEFAULT_ROLE = "STUDENT"
 
 const { t } = useI18n()
 const router = useRouter()
-const { showSuccessNotification, showErrorNotification } = useNotification()
+const { showSuccessNotification, showErrorNotification, showWarningNotification } = useNotification()
 const { uppyLocale } = useUppyLocale()
 
 const data = ref({
   westernNameOrder: true,
   loginIsEmail: false,
   emailRequired: false,
+  firstnameRequired: true,
   hideNeverExpireOption: false,
   adminsCanSetUsersPass: false,
   defaultExpirationDate: null,
@@ -367,6 +409,9 @@ const data = ref({
   redirectToAddAnotherAfterCreate: false,
   authSources: [],
   roleOptions: [],
+  canEnroll: false,
+  courseOptions: [],
+  sessionOptions: [],
   extraFields: [],
   emailTemplateTypes: [],
 })
@@ -388,12 +433,25 @@ const form = reactive({
   passwordMode: "auto",
   password: "",
   roles: [],
+  courseIds: [],
+  sessionIds: [],
   locale: "en",
   sendMail: 1,
   hasExpirationDate: false,
   expirationDate: null,
   active: 1,
   phone: "",
+})
+
+const canEnroll = computed(() =>
+  data.value.canEnroll && form.roles.length === 1 && form.roles[0] === DEFAULT_ROLE,
+)
+
+watch(canEnroll, (allowed) => {
+  if (!allowed) {
+    form.courseIds = []
+    form.sessionIds = []
+  }
 })
 
 const authSourceOptions = computed(() => data.value.authSources)
@@ -521,7 +579,7 @@ function getDefaultRoles(roleOptions = data.value.roleOptions) {
 }
 
 async function loadData() {
-  const response = await baseService.get("/admin/user-add-data")
+  const response = await baseService.get("/admin/user-add-data", {}, { skipCourseContext: true })
   data.value = response
 
   form.authSource = response.authSources.length > 0 ? [response.authSources[0].value] : []
@@ -560,6 +618,10 @@ function buildFormData() {
   }
   form.authSource.forEach((value) => payload.append("authSource[]", value))
   form.roles.forEach((value) => payload.append("roles[]", value))
+  if (canEnroll.value) {
+    form.courseIds.forEach((value) => payload.append("courseIds[]", String(value)))
+    form.sessionIds.forEach((value) => payload.append("sessionIds[]", String(value)))
+  }
   payload.set("locale", form.locale)
   payload.set("sendMail", String(form.sendMail))
   payload.set("active", String(form.active))
@@ -651,11 +713,19 @@ async function submit(mode) {
   isSaving.value = true
   Object.keys(extraFieldErrors).forEach((key) => delete extraFieldErrors[key])
   try {
-    const response = await baseService.post("/admin/user-add-action", buildFormData())
+    const response = await baseService.post("/admin/user-add-action", buildFormData(), {}, {
+      skipCourseContext: true,
+      params: { cid: 0, sid: 0, gid: 0 },
+    })
 
     await uploadPictureIfAny(response.userId)
 
-    showSuccessNotification(t("The user has been added"))
+    if (response.enrollmentWarning) {
+      const labels = (response.enrollmentErrors || []).map((target) => target.label).join(", ")
+      showWarningNotification(`${response.enrollmentWarning} ${labels}`)
+    } else {
+      showSuccessNotification(t("The user has been added"))
+    }
 
     const shouldAddAnother = "add_plus" === mode || data.value.redirectToAddAnotherAfterCreate
     if (shouldAddAnother) {
@@ -683,6 +753,8 @@ function resetForm() {
   form.password = ""
   form.passwordMode = "auto"
   form.roles = getDefaultRoles()
+  form.courseIds = []
+  form.sessionIds = []
   uppy.value.cancelAll()
   picturePreviewUrl.value = ""
 }

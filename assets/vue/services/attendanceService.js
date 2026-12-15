@@ -212,8 +212,8 @@ export default {
     return response.data
   },
 
-  saveStudentOwnAttendance: async ({ courseId, entries }) => {
-    return await baseService.post(`/attendance/validate-self`, { courseId, entries })
+  saveStudentOwnAttendance: async ({ courseId, entries }, { cid, sid, gid } = {}) => {
+    return await baseService.post(`/attendance/validate-self`, { courseId, entries }, {}, { params: { cid, sid, gid } })
   },
 
   saveStudentSignature: async ({ calendarId, signature }) => {
@@ -227,10 +227,6 @@ export default {
       console.error("Error saving attendance sheet:", error)
       throw error
     }
-  },
-
-  getAttendancesWithDoneCount: async (params) => {
-    return await baseService.get(`/attendance/list_with_done_count`, params)
   },
 
   getStudentAttendanceData: async (attendanceId, params = {}) => {

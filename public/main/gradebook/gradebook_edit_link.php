@@ -14,16 +14,28 @@ $linkId = isset($_GET['editlink']) ? (int) $_GET['editlink'] : 0;
 //selected name of database
 //$course_id = GradebookUtils::get_course_id_by_link_id($_GET['editlink']);
 $course_id = api_get_course_int_id();
-$tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-$tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 $em = Database::getManager();
 
+GradebookUtils::protectElementInCurrentCourse('LINK', $linkId);
 $linkarray = LinkFactory :: load($linkId);
 if (empty($linkarray)) {
     api_not_allowed(true);
 }
 /** @var AbstractLink $link */
 $link = $linkarray[0];
+// The link has to belong to the course of the request.
+if (!api_is_platform_admin() && (int) $link->getCourseId() !== (int) $course_id) {
+    api_not_allowed(true);
+}
+// A link created for another session of the course cannot be edited from this one. The session of a
+// link is the one of its category (the value the link object carries comes from the request).
+if (!api_is_platform_admin()) {
+    $linkCategory = Category::load((int) $link->get_category_id());
+    $linkSessionId = !empty($linkCategory[0]) ? (int) $linkCategory[0]->get_session_id() : 0;
+    if ($linkSessionId > 0 && $linkSessionId !== (int) api_get_session_id()) {
+        api_not_allowed(true);
+    }
+}
 if ($link->is_locked() && !api_is_platform_admin()) {
     api_not_allowed();
 }
@@ -56,6 +68,8 @@ $form = new LinkAddEditForm(
 );
 if ($form->validate()) {
     $values = $form->exportValues();
+    // The target category is posted back by the form: it must belong to the current course.
+    GradebookUtils::protectElementInCurrentCourse('CATE', $values['select_gradebook'] ?? 0);
     $parent_cat = Category::load($values['select_gradebook']);
 
     if (!empty($values['select_gradebook'])) {
@@ -83,44 +97,29 @@ if ($form->validate()) {
     $link->set_weight($final_weight);
     $link->save();
 
-    //Update weight for attendance
-    $sql = 'SELECT ref_id FROM '.$tbl_grade_links.'
-            WHERE id = '.$linkId.' AND type='.LINK_ATTENDANCE;
-    $rs_attendance = Database::query($sql);
-    if (Database::num_rows($rs_attendance) > 0) {
-        $row_attendance = Database::fetch_array($rs_attendance);
-        $attendance_id = (int) $row_attendance['ref_id'];
-        $sql = 'UPDATE '.$tbl_attendance.' SET
-                    attendance_weight ='.api_float_val($final_weight).'
-                WHERE iid = '.$attendance_id;
-        Database::query($sql);
+    $resourceId = $link->get_ref_id();
+
+    // Update the linked resource using the legacy iid exposed by AbstractLink.
+    if (LINK_ATTENDANCE == $link->get_type()) {
+        GradebookUtils::setAttendanceWeight((int) $resourceId, (float) api_float_val($final_weight));
     }
 
-    //Update weight into forum thread
-    $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                thread_weight = '.api_float_val($final_weight).'
-            WHERE
-			    iid = (
-                    SELECT ref_id FROM '.$tbl_grade_links.'
-			        WHERE id='.$linkId.' AND type = 5
-            )';
-    Database::query($sql);
+    if (LINK_FORUM_THREAD == $link->get_type()) {
+        GradebookUtils::setForumThreadWeight((int) $resourceId, (float) api_float_val($final_weight));
+    }
 
-    //Update weight into student publication(work)
-    $em
-        ->createQuery('
-            UPDATE Chamilo\CourseBundle\Entity\CStudentPublication w
-            SET w.weight = :final_weight
-            WHERE w.iid = (
-                    SELECT l.refId FROM Chamilo\CoreBundle\Entity\GradebookLink l
-                    WHERE l.id = :link AND l.type = :type
-                )
-        ')
-        ->execute([
-            'final_weight' => $final_weight,
-            'link' => $linkId,
-            'type' => LINK_STUDENTPUBLICATION,
-        ]);
+    if (LINK_STUDENTPUBLICATION == $link->get_type()) {
+        $em
+            ->createQuery('
+                UPDATE Chamilo\CourseBundle\Entity\CStudentPublication w
+                SET w.weight = :final_weight
+                WHERE w.iid = :resourceId
+            ')
+            ->execute([
+                'final_weight' => $final_weight,
+                'resourceId' => $resourceId,
+            ]);
+    }
 
     $logInfo = [
         'tool' => TOOL_GRADEBOOK,

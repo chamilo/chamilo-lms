@@ -68,9 +68,9 @@ if ('myspace' === $from) {
 }
 
 // If the user is a HR director (drh).
-if (api_is_drh()) {
+if (api_is_hrm()) {
     // Blocking course for drh.
-    if (api_drh_can_access_all_session_content()) {
+    if (api_hrm_can_access_all_session_content()) {
         // If the drh has been configured to be allowed to see all session content, give him access to the session courses.
         $coursesFromSession = SessionManager::getAllCoursesFollowedByUser(api_get_user_id(), null);
         $coursesFromSessionCodeList = [];
@@ -80,7 +80,7 @@ if (api_is_drh()) {
             }
         }
 
-        $coursesFollowedList = CourseManager::get_courses_followed_by_drh(api_get_user_id());
+        $coursesFollowedList = CourseManager::get_courses_followed_by_hrm(api_get_user_id());
         if (!empty($coursesFollowedList)) {
             $coursesFollowedList = array_keys($coursesFollowedList);
         }
@@ -93,7 +93,7 @@ if (api_is_drh()) {
     } else {
         // If the drh has *not* been configured to be allowed to see all session content,
         // then check if he has also been given access to the corresponding courses.
-        $coursesFollowedList = CourseManager::get_courses_followed_by_drh(api_get_user_id());
+        $coursesFollowedList = CourseManager::get_courses_followed_by_hrm(api_get_user_id());
         $coursesFollowedList = array_keys($coursesFollowedList);
         if (!in_array($courseId, $coursesFollowedList)) {
             api_not_allowed(true);
@@ -903,24 +903,18 @@ if ($nbStudents > 0 || isset($parameters['user_active'])) {
         }
 
         if (!empty($classId)) {
-            $whereCondition = " AND gu.usergroup_id = $classId ";
-            $tableGroup = Database::get_main_table(TABLE_USERGROUP_REL_USER);
-            $joins = " INNER JOIN $tableGroup gu ON (user.id = gu.user_id) ";
-            $conditions = ['where' => $whereCondition, 'inject_joins' => $joins];
+            $conditions = ['class_id' => $classId];
         }
 
         if (!empty($groupId)) {
-            $whereCondition = " AND gu.group_id = $groupId ";
-            $tableGroup = Database::get_course_table(TABLE_GROUP_USER);
-            $joins = " INNER JOIN $tableGroup gu ON (user.id = gu.user_id) ";
-            $conditions = ['where' => $whereCondition, 'inject_joins' => $joins];
+            $conditions = ['group_id' => $groupId];
         }
     }
 
     if ($formExtraField->validate()) {
-        $extraResult = $extraField->processExtraFieldSearch($_REQUEST, $formExtraField, 'user');
+        $extraResult = $extraField->processExtraFieldSearchFilters($_REQUEST, $formExtraField);
         if (!empty($extraResult)) {
-            $conditions = $extraResult['condition'];
+            $conditions = ['extra_filters' => $extraResult['filters']];
             $fields = $extraResult['fields'];
         }
     }
@@ -943,7 +937,9 @@ if ($nbStudents > 0 || isset($parameters['user_active'])) {
         );
         $userRepo = Container::getUserRepository();
         foreach ($usersTracking as $userTracking) {
-            $user = $userRepo->findOneBy(['username' => $userTracking[3]]);
+            // getUserData() returns the username escaped for HTML unless exporting.
+            $username = $export_csv ? $userTracking[3] : htmlspecialchars_decode((string) $userTracking[3], ENT_QUOTES);
+            $user = $userRepo->findOneBy(['username' => $username]);
             if (empty($user)) {
                 continue;
             }
@@ -1115,10 +1111,12 @@ if ($nbStudents > 0) {
     } else {
         $conditions['include_invited_users'] = true;
         $conditions['course_id'] = $courseId;
+        $conditions['user_ids'] = $user_ids;
+        $conditions['session_id'] = (int) $sessionId;
         $table = new SortableTable(
             'users_tracking',
-            ['TrackingCourseLog', 'get_number_of_users'],
-            ['TrackingCourseLog', 'get_user_data'],
+            ['TrackingCourseLog', 'getNumberOfUsersForTable'],
+            ['TrackingCourseLog', 'getUserDataForTable'],
             1,
             20
         );

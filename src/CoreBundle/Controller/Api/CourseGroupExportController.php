@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
+use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\State\CourseGroup\CourseGroupManager;
 use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
@@ -67,7 +69,7 @@ final class CourseGroupExportController extends AbstractController
             }
             fwrite($stream, "\xEF\xBB\xBF");
             foreach ($rows as $row) {
-                fputcsv($stream, $row);
+                fputcsv($stream, CsvFormulaEscaper::escapeRow($row));
             }
             fclose($stream);
         });
@@ -83,7 +85,7 @@ final class CourseGroupExportController extends AbstractController
     private function exportXlsx(array $rows, string $filename): BinaryFileResponse
     {
         $spreadsheet = new Spreadsheet();
-        $spreadsheet->getActiveSheet()->fromArray($rows);
+        $spreadsheet->getActiveSheet()->fromArray(array_map(SpreadsheetFormulaEscaper::escapeRow(...), $rows));
         $temporaryFile = tempnam(sys_get_temp_dir(), 'course_groups_xlsx_');
         if (false === $temporaryFile) {
             throw new RuntimeException('Could not create the export file.');

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Service\Document\DocumentFormatPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 
 class ResourceFileHelper
@@ -33,7 +34,9 @@ class ResourceFileHelper
         }
 
         $resourceFile = null;
-        $resourceFiles = $resourceNode->getResourceFiles();
+        $resourceFiles = $resourceNode->getResourceFiles()->filter(
+            static fn (ResourceFile $file): bool => !$file->isDocumentAlternativeFormat()
+        );
 
         if ($this->accessUrlSpecificFiles) {
             $currentUrl = $this->currentAccessUrl?->getUrl();
@@ -49,6 +52,23 @@ class ResourceFileHelper
 
         $resourceFile ??= $resourceFiles->filter(fn ($file) => null === $file->getAccessUrl())->first();
 
-        return $resourceFile;
+        return $resourceFile instanceof ResourceFile ? $resourceFile : null;
+    }
+
+    public function isDocumentFormatAvailable(ResourceNode $node, ResourceFile $file): bool
+    {
+        if (!$file->isDocumentAlternativeFormat()
+            || null !== $file->getAccessUrl()
+            || null === $node->getId()
+            || $file->getResourceNode()?->getId() !== $node->getId()
+        ) {
+            return false;
+        }
+
+        $source = $this->resolveResourceFileByAccessUrl($node);
+
+        return null !== $source
+            && $file->getDocumentFormatSourceId() === $source->getId()
+            && DocumentFormatPolicy::accepts($source->getMimeType(), $file->getMimeType(), (string) $file->getOriginalName());
     }
 }

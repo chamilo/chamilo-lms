@@ -6,14 +6,17 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
+use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Database;
-use ExtraField;
 use ExtraFieldValue;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -57,10 +60,13 @@ final class UserAddController extends AbstractController
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly UserCreationEnrollmentService $enrollmentService,
+        private readonly UserExtraFieldFormService $extraFieldForm,
+        private readonly LoginOnlyUrlAccessHelper $loginOnlyUrlAccess,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
         if (null !== ($denied = $this->denyIfSessionAdminLimited())) {
             return $denied;
@@ -68,11 +74,16 @@ final class UserAddController extends AbstractController
 
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
         $days = (int) api_get_setting('account_valid_duration');
+        $enrollmentUrl = $this->enrollmentUrl($request);
+        $enrollmentOptions = null === $enrollmentUrl
+            ? ['courses' => [], 'sessions' => []]
+            : $this->enrollmentService->getOptions($enrollmentUrl);
 
         return $this->json([
             'westernNameOrder' => api_is_western_name_order(),
             'loginIsEmail' => 'true' === api_get_setting('login_is_email'),
             'emailRequired' => 'true' === api_get_setting('registration', 'email'),
+            'firstnameRequired' => 'false' !== api_get_setting('registration.firstname_required'),
             'hideNeverExpireOption' => 'true' === api_get_setting('registration.user_hide_never_expire_option') && !$this->isGranted('ROLE_ADMIN'),
             'adminsCanSetUsersPass' => 'true' === api_get_setting('security.admins_can_set_users_pass'),
             'defaultExpirationDate' => api_get_local_time('+'.$days.' day'),
@@ -80,7 +91,10 @@ final class UserAddController extends AbstractController
             'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === api_get_setting('session.limit_session_admin_list_users'),
             'authSources' => $this->buildAuthSources(),
             'roleOptions' => $this->buildRoleOptions(),
-            'extraFields' => $this->buildExtraFieldDefinitions(),
+            'canEnroll' => null !== $enrollmentUrl,
+            'courseOptions' => $enrollmentOptions['courses'],
+            'sessionOptions' => $enrollmentOptions['sessions'],
+            'extraFields' => $this->extraFieldForm->buildDefinitions(),
             'emailTemplateTypes' => $this->buildEmailTemplateTypes(),
         ]);
     }
@@ -98,10 +112,10 @@ final class UserAddController extends AbstractController
         $hideNeverExpireOption = 'true' === api_get_setting('registration.user_hide_never_expire_option') && !$this->isGranted('ROLE_ADMIN');
         $adminsCanSetUsersPass = 'true' === api_get_setting('security.admins_can_set_users_pass');
 
-        $firstname = trim((string) $payload->get('firstname', ''));
-        $lastname = trim((string) $payload->get('lastname', ''));
+        $firstname = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('firstname', ''));
+        $lastname = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('lastname', ''));
 
-        if ('' === $firstname || '' === $lastname) {
+        if ('' === $lastname || ('' === $firstname && 'false' !== api_get_setting('registration.firstname_required'))) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
 
@@ -133,7 +147,7 @@ final class UserAddController extends AbstractController
 
         $roles = array_values(array_unique(array_map(
             'api_normalize_role_code',
-            array_filter((array) $payload->all('roles'), 'strlen')
+            array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
         if ([] === $roles || !UserManager::areRolesAllowedInUserForm($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
@@ -183,8 +197,8 @@ final class UserAddController extends AbstractController
             }
         }
 
-        $officialCode = trim((string) $payload->get('officialCode', ''));
-        $phone = trim((string) $payload->get('phone', ''));
+        $officialCode = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('officialCode', ''));
+        $phone = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('phone', ''));
         $locale = (string) $payload->get('locale', api_get_language_isocode());
         // Allowlist, tighter than the legacy page: only a real "active"/"inactive" toggle
         // is a legitimate value at creation time — never SOFT_DELETED or an arbitrary int.
@@ -192,7 +206,8 @@ final class UserAddController extends AbstractController
         $sendMail = (int) $payload->get('sendMail', 0);
         $emailTemplate = (array) $payload->all('emailTemplateOption');
 
-        $extraFieldErrors = $this->validateExtraFieldValues($request);
+        $extraFieldDefinitions = $this->extraFieldForm->buildDefinitions();
+        $extraFieldErrors = $this->extraFieldForm->validate($request, $extraFieldDefinitions);
         if ([] !== $extraFieldErrors) {
             return $this->json([
                 'error' => $this->translator->trans('One or more fields contain invalid values.'),
@@ -200,108 +215,35 @@ final class UserAddController extends AbstractController
             ], Response::HTTP_BAD_REQUEST);
         }
 
-        // FIELD_TYPE_TAG's values are submitted as an array too (one entry per
-        // chip the user committed) -- ExtraFieldValue::saveFieldValues() already
-        // accepts either an array or a bare string for it, but only the array
-        // form actually creates one tag per entry; a bare string (the old plain-
-        // text fallback) got saved as a single tag containing the whole string.
-        $multipleValueTypes = [
-            ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-            ExtraField::FIELD_TYPE_CHECKBOX,
-            ExtraField::FIELD_TYPE_TAG,
-        ];
-        $groupedValueTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
-        ];
-        $geolocationValueTypes = [
-            ExtraField::FIELD_TYPE_GEOLOCALIZATION,
-            ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES,
-        ];
-        $fileValueTypes = [
-            ExtraField::FIELD_TYPE_FILE_IMAGE,
-            ExtraField::FIELD_TYPE_FILE,
-        ];
+        // Validate every requested target before creating the account or sending mail.
+        $submitted = $payload->all();
+        $courseIds = $this->enrollmentService->readIds($submitted['courseIds'] ?? []);
+        $sessionIds = $this->enrollmentService->readIds($submitted['sessionIds'] ?? []);
+        if (null === $courseIds || null === $sessionIds) {
+            return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);
+        }
 
-        // FILE_IMAGE/FILE are deliberately kept out of $extra: UserManager::create_user()
-        // itself saves $extra a first time as soon as the user row exists (see its own
-        // is_array($extra) branch), and this controller saves it again explicitly below
-        // to get a scoped try/catch. That double-save is harmless for scalar/array values
-        // (same value written twice) but would create two separate Asset rows for a file
-        // upload, so file fields are held back and merged in only for the second, explicit
-        // call once $userId is known.
-        $extra = [];
-        $extraFiles = [];
-        foreach ($this->buildExtraFieldDefinitions() as $field) {
-            $key = 'extra_'.$field['variable'];
-            $valueType = $field['valueType'];
-
-            if (ExtraField::FIELD_TYPE_DIVIDER === $valueType) {
-                continue;
+        $enrollmentUrl = null;
+        $enrollmentTargets = [];
+        if ([] !== $courseIds || [] !== $sessionIds) {
+            $enrollmentUrl = $this->enrollmentUrl($request);
+            if (null === $enrollmentUrl || ['ROLE_STUDENT'] !== $roles) {
+                return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_FORBIDDEN);
             }
 
-            if (\in_array($valueType, $multipleValueTypes, true)) {
-                $values = $payload->all($key);
-                if ([] !== $values) {
-                    $extra[$key] = $values;
-                }
-
-                continue;
+            // CourseManager::subscribeUser() falls back to the current session when given 0.
+            // Never allow an unrelated course context to redirect a direct enrollment.
+            if ([] !== $courseIds && 0 !== api_get_session_id()) {
+                return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);
             }
 
-            if (\in_array($valueType, $geolocationValueTypes, true)) {
-                if ($payload->has($key)) {
-                    $extra[$key] = $payload->get($key);
-                }
-                $coordinatesKey = $key.'_coordinates';
-                if ($payload->has($coordinatesKey)) {
-                    $extra[$coordinatesKey] = $payload->get($coordinatesKey);
-                }
-
-                continue;
-            }
-
-            if (\in_array($valueType, $groupedValueTypes, true)) {
-                $group = (array) $payload->all($key);
-                if ([] !== $group) {
-                    $extra[$key] = $group;
-                }
-
-                continue;
-            }
-
-            if (\in_array($valueType, $fileValueTypes, true)) {
-                $uploadedFile = $request->files->get($key);
-                if ($uploadedFile instanceof UploadedFile) {
-                    $extraFiles[$key] = [
-                        'name' => $uploadedFile->getClientOriginalName(),
-                        'type' => $uploadedFile->getClientMimeType(),
-                        'tmp_name' => $uploadedFile->getPathname(),
-                        'error' => $uploadedFile->getError(),
-                        'size' => $uploadedFile->getSize(),
-                    ];
-                }
-
-                continue;
-            }
-
-            if (ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER === $valueType && $payload->has($key)) {
-                $extra[$key] = self::filterMobilePhoneNumber((string) $payload->get($key));
-
-                continue;
-            }
-
-            if (ExtraField::FIELD_TYPE_DURATION === $valueType && $payload->has($key)) {
-                $extra[$key] = self::durationToSeconds((string) $payload->get($key));
-
-                continue;
-            }
-
-            if ($payload->has($key)) {
-                $extra[$key] = $payload->get($key);
+            $enrollmentTargets = $this->enrollmentService->validateSelection($enrollmentUrl, $courseIds, $sessionIds);
+            if (null === $enrollmentTargets) {
+                return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_FORBIDDEN);
             }
         }
+
+        ['extra' => $extra, 'files' => $extraFiles] = $this->extraFieldForm->collectValues($request, $extraFieldDefinitions);
 
         $userId = UserManager::create_user(
             $firstname,
@@ -326,7 +268,8 @@ final class UserAddController extends AbstractController
             false,
             null,
             0,
-            $emailTemplate
+            $emailTemplate,
+            applyTemporaryPasswordPolicy: true
         );
 
         if (!$userId) {
@@ -337,6 +280,11 @@ final class UserAddController extends AbstractController
         if ($userEntity instanceof User) {
             $userEntity->setRoles($roles);
             $this->userRepository->updateUser($userEntity);
+
+            $creationUrl = $this->accessUrlHelper->getCurrent();
+            if (null !== $creationUrl) {
+                $this->loginOnlyUrlAccess->grantOnCreation($userEntity, $creationUrl);
+            }
         }
 
         $extra['item_id'] = $userId;
@@ -363,10 +311,18 @@ final class UserAddController extends AbstractController
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        return $this->json([
-            'success' => true,
-            'userId' => $userId,
-        ]);
+        $result = ['success' => true, 'userId' => $userId];
+        if (null !== $enrollmentUrl && [] !== $enrollmentTargets) {
+            // UserManager has already persisted the account (and may have sent mail).
+            // Report enrollment failures as partial success, never as a failed creation.
+            $errors = $this->enrollmentService->enroll((int) $userId, $enrollmentUrl, $enrollmentTargets);
+            if ([] !== $errors) {
+                $result['enrollmentErrors'] = $errors;
+                $result['enrollmentWarning'] = $this->translator->trans('The user was created, but some enrollments could not be completed. Check the course and session subscriptions.');
+            }
+        }
+
+        return $this->json($result);
     }
 
     #[Route('/admin/user-add-picture', name: 'admin_user_add_picture', methods: ['POST'])]
@@ -408,6 +364,16 @@ final class UserAddController extends AbstractController
         ]);
     }
 
+    private function enrollmentUrl(Request $request): ?AccessUrl
+    {
+        $actor = $this->getUser();
+        if (!$this->isGranted('ROLE_ADMIN') || !$actor instanceof User) {
+            return null;
+        }
+
+        return $this->enrollmentService->resolveUrl($actor, $request);
+    }
+
     private function denyIfSessionAdminLimited(): ?JsonResponse
     {
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
@@ -431,10 +397,7 @@ final class UserAddController extends AbstractController
             if (UserAuthSource::PLATFORM === $key) {
                 continue;
             }
-            if (UserAuthSource::CAS === $key && 'true' !== api_get_setting('cas_activate')) {
-                continue;
-            }
-            $map[$key] = $key;
+            $map[$key] = UserAuthSource::CAS === $key ? 'CAS' : $key;
         }
 
         return $map;
@@ -464,188 +427,6 @@ final class UserAddController extends AbstractController
         }
 
         return $items;
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function buildExtraFieldDefinitions(): array
-    {
-        $extraField = new ExtraField('user');
-        $fields = $extraField->get_all([], 'option_order');
-
-        $hierarchicalTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
-        ];
-
-        $items = [];
-        foreach ($fields as $field) {
-            $valueType = (int) $field['value_type'];
-
-            if (ExtraField::FIELD_TYPE_TIMEZONE === $valueType) {
-                // FIELD_TYPE_TIMEZONE has no rows in extra_field_option at all --
-                // the legacy page populates its <select> straight from PHP's own
-                // DateTimeZone::listIdentifiers() (via api_get_timezones()), not
-                // from stored options, so the normal loop below would otherwise
-                // always leave it with zero choices.
-                $options = [];
-                foreach (array_keys(api_get_timezones()) as $timezone) {
-                    if ('' === $timezone) {
-                        continue;
-                    }
-                    $options[] = ['value' => $timezone, 'label' => $timezone];
-                }
-            } elseif (\in_array($valueType, $hierarchicalTypes, true)) {
-                // Cascading selects: legacy chains options via option_value,
-                // where '0' marks a top-level option and any other value is
-                // the parent option's own id (see
-                // ExtraField::extra_field_double_select_convert_array_to_ordered_array()
-                // / tripleSelectConvertArrayToOrderedArray()). The submitted
-                // value for each level is the option's id, not option_value,
-                // so both are exposed and the frontend builds the tree itself
-                // instead of porting the legacy AJAX cascade endpoint.
-                $options = [];
-                foreach ($field['options'] ?: [] as $option) {
-                    $options[] = [
-                        'id' => (int) $option['id'],
-                        'parentId' => (int) $option['option_value'],
-                        'label' => $option['display_text'],
-                    ];
-                }
-            } else {
-                $options = [];
-                foreach ($field['options'] ?: [] as $option) {
-                    $options[] = [
-                        'value' => $option['option_value'],
-                        'label' => $option['display_text'],
-                    ];
-                }
-            }
-
-            $items[] = [
-                'variable' => $field['variable'],
-                'valueType' => $valueType,
-                'displayText' => $field['display_text'],
-                'helperText' => $field['helper_text'] ?? '',
-                'defaultValue' => $field['default_value'] ?? '',
-                'options' => $options,
-            ];
-        }
-
-        return $items;
-    }
-
-    /**
-     * Server-side enforcement of the same rules FormValidator attaches to these
-     * extra-field types (public/main/inc/lib/formvalidator/FormValidator.class.php
-     * and the Rule/MobilePhoneNumber.php callback) -- the client already blocks
-     * these live, but a request bypassing the SPA must not be able to store a
-     * value the legacy form itself would have rejected.
-     *
-     * @return array<string, string> variable => translated error message
-     */
-    private function validateExtraFieldValues(Request $request): array
-    {
-        $payload = $request->request;
-        $errors = [];
-        $allowedImageExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-        // These all submit an ARRAY at this key -- grouped selects as
-        // extra_<var>[extra_<var>]=..., and SELECT_MULTIPLE/CHECKBOX/TAG as
-        // repeated extra_<var>[]=... entries. InputBag::get() throws
-        // BadRequestException on a non-scalar value, so none of them may ever
-        // reach it (confirmed live: any user with a real checkbox or tag value
-        // -- i.e. basically every real user -- 500'd on save until this list
-        // covered these three too, not just the grouped selects).
-        $nonScalarValueTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-            ExtraField::FIELD_TYPE_CHECKBOX,
-            ExtraField::FIELD_TYPE_TAG,
-        ];
-
-        foreach ($this->buildExtraFieldDefinitions() as $field) {
-            $key = 'extra_'.$field['variable'];
-
-            if (\in_array($field['valueType'], $nonScalarValueTypes, true)) {
-                continue;
-            }
-
-            if (ExtraField::FIELD_TYPE_FILE_IMAGE === $field['valueType']) {
-                $uploadedFile = $request->files->get($key);
-                if ($uploadedFile instanceof UploadedFile) {
-                    $extension = strtolower((string) $uploadedFile->getClientOriginalExtension());
-                    if (!\in_array($extension, $allowedImageExtensions, true)) {
-                        $errors[$field['variable']] = $this->translator->trans('Only PNG, JPG or GIF images allowed').' ('.implode(',', $allowedImageExtensions).')';
-                    }
-                }
-
-                continue;
-            }
-
-            if (!$payload->has($key)) {
-                continue;
-            }
-
-            $value = trim((string) $payload->get($key));
-            if ('' === $value) {
-                continue;
-            }
-
-            $error = match ($field['valueType']) {
-                ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER => preg_match('/^\d{11}$/', self::filterMobilePhoneNumber($value))
-                    ? null
-                    : $this->translator->trans('Mobile phone number is incomplete or contains invalid characters'),
-                ExtraField::FIELD_TYPE_LETTERS_ONLY => preg_match('/^[a-zA-ZñÑ]+$/', $value)
-                    ? null
-                    : $this->translator->trans('Only letters'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC => preg_match('/^[a-zA-Z0-9ñÑ]+$/', $value)
-                    ? null
-                    : $this->translator->trans('Only letters (a-z) and numbers (0-9)'),
-                ExtraField::FIELD_TYPE_LETTERS_SPACE => preg_match('/^[a-zA-ZñÑ\s]+$/', $value)
-                    ? null
-                    : $this->translator->trans('Only letters and spaces'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC_SPACE => preg_match('/^[a-zA-Z0-9ñÑ\s]+$/', $value)
-                    ? null
-                    : $this->translator->trans('Only letters, numbers and spaces'),
-                ExtraField::FIELD_TYPE_DURATION => preg_match('/^\d+:[0-5]?\d:[0-5]?\d$/', $value)
-                    ? null
-                    : $this->translator->trans('Invalid format'),
-                default => null,
-            };
-
-            if (null !== $error) {
-                $errors[$field['variable']] = $error;
-            }
-        }
-
-        return $errors;
-    }
-
-    /**
-     * Mirrors FormValidator's mobile_phone_number_filter(): strips '+', '(', ')'
-     * and left-trims leading zeros, before the exactly-11-digits rule is checked.
-     */
-    private static function filterMobilePhoneNumber(string $value): string
-    {
-        return ltrim(str_replace(['+', '(', ')'], '', $value), '0');
-    }
-
-    /**
-     * Mirrors the inline QuickForm filter ExtraField::addElements() attaches to
-     * FIELD_TYPE_DURATION: "hh:mm:ss" text converted to a raw integer-seconds
-     * string (or '0' when the text doesn't match, same as the legacy filter).
-     */
-    private static function durationToSeconds(string $value): string
-    {
-        if (!preg_match('/^(\d+):([0-5]?\d):([0-5]?\d)$/', $value, $matches)) {
-            return '0';
-        }
-
-        return (string) ((int) $matches[1] * 3600 + (int) $matches[2] * 60 + (int) $matches[3]);
     }
 
     /**

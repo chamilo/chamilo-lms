@@ -25,7 +25,9 @@ $itemId = isset($_GET['itemId']) ? (int) $_GET['itemId'] : 0;
 
 switch ($action) {
     case 'generate_eval_stats':
+        GradebookUtils::block_students();
         if (!empty($itemId)) {
+            GradebookUtils::protectElementInCurrentCourse('EVAL', $itemId);
             Evaluation::generateStats($itemId);
             Display::addFlash(Display::return_message(get_lang('Update successful')));
         }
@@ -33,7 +35,9 @@ switch ($action) {
         exit;
         break;
     case 'generate_link_stats':
+        GradebookUtils::block_students();
         if (!empty($itemId)) {
+            GradebookUtils::protectElementInCurrentCourse('LINK', $itemId);
             $link = LinkFactory::create(LINK_EXERCISE);
             $links = $link::load($itemId);
 
@@ -58,10 +62,12 @@ switch ($action) {
         exit;
         break;
     case 'lock':
+        GradebookUtils::block_students();
         if (!Security::check_token('get')) {
             api_not_allowed(true);
         }
         Security::clear_token();
+        GradebookUtils::protectElementInCurrentCourse('CATE', (int) ($_GET['category_id'] ?? 0));
         $category_to_lock = Category::load((int) $_GET['category_id']);
         $category_to_lock[0]->lockAllItems(1);
         $confirmation_message = get_lang('This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).');
@@ -72,6 +78,7 @@ switch ($action) {
         }
         Security::clear_token();
         if (api_is_platform_admin()) {
+            GradebookUtils::protectElementInCurrentCourse('CATE', (int) ($_GET['category_id'] ?? 0));
             $category_to_lock = Category::load((int) $_GET['category_id']);
             $category_to_lock[0]->lockAllItems(0);
             $confirmation_message = get_lang('Evaluation has been unlocked');
@@ -83,6 +90,7 @@ switch ($action) {
             api_not_allowed(true);
         }
         if (isset($_GET['category_id'])) {
+            GradebookUtils::protectElementInCurrentCourse('CATE', (int) $_GET['category_id']);
             $cats = Category::load(
                 (int) $_GET['category_id'],
                 null,
@@ -184,8 +192,6 @@ $logInfo = [
 ];
 Event::registerLog($logInfo);
 
-$tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-$tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 $tbl_grade_links = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
 $filter_confirm_msg = true;
 $filter_warning_msg = true;
@@ -231,6 +237,10 @@ if ($selectCat > 0 && $isStudentView) {
 //this is called when there is no data for the course admin
 if (isset($_GET['createallcategories'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     $coursecat = Category::get_not_created_course_categories($stud_id);
     if (0 == !count($coursecat)) {
         foreach ($coursecat as $row) {
@@ -261,6 +271,10 @@ $course_to_crsind = false;
 if (isset($_GET['movecat'])) {
     GradebookUtils::block_students();
     $moveCategoryId = isset($_GET['movecat']) ? (int) $_GET['movecat'] : 0;
+    GradebookUtils::protectElementInCurrentCourse('CATE', $moveCategoryId);
+    if (isset($_GET['targetcat'])) {
+        GradebookUtils::protectElementInCurrentCourse('CATE', (int) $_GET['targetcat']);
+    }
     $cats = Category::load($moveCategoryId);
     if (!isset($_GET['targetcat'])) {
         $move_form = new CatForm(
@@ -272,14 +286,20 @@ if (isset($_GET['movecat'])) {
         );
         if ($move_form->validate()) {
             header('Location: '.api_get_self().'?selectcat='.$selectCat
-                .'&movecat='.$moveCategoryId.'&targetcat='.$move_form->exportValue('move_cat'));
+                .'&movecat='.$moveCategoryId.'&targetcat='.$move_form->exportValue('move_cat')
+                .'&sec_token='.Security::get_existing_token());
             exit;
         }
     } else {
+        // The move is a state change on a GET: the token comes with the redirect of the form (and the confirm button).
+        if (!Security::check_token('get')) {
+            api_not_allowed(true);
+        }
         $targetcat = Category::load($_GET['targetcat']);
         $course_to_crsind = (null != $cats[0]->getCourseId() && null == $targetcat[0]->getCourseId());
 
         if (!($course_to_crsind && !isset($_GET['confirm']))) {
+            Security::clear_token();
             $cats[0]->move_to_cat($targetcat[0]);
             header('Location: '.api_get_self().'?categorymoved=&selectcat='.$selectCat);
             exit;
@@ -292,6 +312,10 @@ if (isset($_GET['movecat'])) {
 //move an evaluation
 if (isset($_GET['moveeval'])) {
     GradebookUtils::block_students();
+    GradebookUtils::protectElementInCurrentCourse('EVAL', $_GET['moveeval']);
+    if (isset($_GET['targetcat'])) {
+        GradebookUtils::protectElementInCurrentCourse('CATE', (int) $_GET['targetcat']);
+    }
     $evals = Evaluation::load($_GET['moveeval']);
     if (!isset($_GET['targetcat'])) {
         $move_form = new EvalForm(
@@ -306,14 +330,20 @@ if (isset($_GET['moveeval'])) {
         if ($move_form->validate()) {
             header('Location: '.api_get_self().'?selectcat='.$selectCat
                 .'&moveeval='.Security::remove_XSS($_GET['moveeval'])
-                .'&targetcat='.$move_form->exportValue('move_cat'));
+                .'&targetcat='.$move_form->exportValue('move_cat')
+                .'&sec_token='.Security::get_existing_token());
             exit;
         }
     } else {
+        // The move is a state change on a GET: the token comes with the redirect of the form (and the confirm button).
+        if (!Security::check_token('get')) {
+            api_not_allowed(true);
+        }
         $targetcat = Category::load($_GET['targetcat']);
         $course_to_crsind = null != $evals[0]->getCourseId() && null == $targetcat[0]->getCourseId();
 
         if (!($course_to_crsind && !isset($_GET['confirm']))) {
+            Security::clear_token();
             $evals[0]->move_to_cat($targetcat[0]);
             header('Location: '.api_get_self().'?evaluationmoved=&selectcat='.$selectCat);
             exit;
@@ -327,6 +357,7 @@ if (isset($_GET['moveeval'])) {
 if (isset($_GET['movelink'])) {
     $moveLink = (int) $_GET['movelink'];
     GradebookUtils::block_students();
+    GradebookUtils::protectElementInCurrentCourse('LINK', $moveLink);
     $link = LinkFactory::load($moveLink);
     $move_form = new LinkForm(
         LinkForm::TYPE_MOVE,
@@ -338,6 +369,7 @@ if (isset($_GET['movelink'])) {
     );
 
     if ($move_form->validate()) {
+        GradebookUtils::protectElementInCurrentCourse('CATE', (int) $move_form->exportValue('move_cat'));
         $targetcat = Category::load($move_form->exportValue('move_cat'));
         $link[0]->move_to_cat($targetcat[0]);
         header('Location: '.api_get_self().'?linkmoved=&selectcat='.$selectCat.'&'.api_get_cidreq());
@@ -351,6 +383,7 @@ if (isset($_GET['deletecat'])) {
         api_not_allowed(true);
     }
     Security::clear_token();
+    GradebookUtils::protectElementInCurrentCourse('CATE', $_GET['deletecat']);
     $cats = Category::load($_GET['deletecat']);
     if (isset($cats[0])) {
         // Delete all categories,subcategories and results
@@ -373,6 +406,7 @@ if (isset($_GET['lockedeval'])) {
     }
     Security::clear_token();
     $locked = (int) $_GET['lockedeval'];
+    GradebookUtils::protectElementInCurrentCourse('EVAL', $locked);
     $type_locked = 1;
     $confirmation_message = get_lang('Evaluation has been locked');
     if (isset($_GET['typelocked']) && api_is_platform_admin()) {
@@ -393,6 +427,7 @@ if (isset($_GET['deleteeval'])) {
         api_not_allowed(true);
     }
     Security::clear_token();
+    GradebookUtils::protectElementInCurrentCourse('EVAL', $_GET['deleteeval']);
     $eval = Evaluation::load($_GET['deleteeval']);
     if (null != $eval[0]) {
         $eval[0]->delete_with_results();
@@ -410,27 +445,19 @@ if (isset($_GET['deletelink'])) {
     $get_delete_link = (int) $_GET['deletelink'];
     //fixing #5229
     if (!empty($get_delete_link)) {
+        GradebookUtils::protectElementInCurrentCourse('LINK', $get_delete_link);
         $link = LinkFactory::load($get_delete_link);
         if (null != $link[0]) {
-            // Clean forum qualify
-            $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                        thread_qualify_max = 0,
-                        thread_weight = 0,
-                        thread_title_qualify = ""
-					WHERE iid = (
-					    SELECT ref_id FROM '.$tbl_grade_links.'
-					    WHERE id = '.$get_delete_link.' AND type = '.LINK_FORUM_THREAD.'
-                    )';
-            Database::query($sql);
-            // clean attendance
-            $sql = 'UPDATE '.$tbl_attendance.' SET
-                        attendance_weight = 0,
-                        attendance_qualify_title = ""
-				 	WHERE iid = (
-				 	    SELECT ref_id FROM '.$tbl_grade_links.'
-				 	    WHERE id = '.$get_delete_link.' AND type = '.LINK_ATTENDANCE.'
-                    )';
-            Database::query($sql);
+            $resourceId = $link[0]->get_ref_id();
+
+            if (LINK_FORUM_THREAD == $link[0]->get_type()) {
+                GradebookUtils::resetForumThreadQualification((int) $resourceId);
+            }
+
+            if (LINK_ATTENDANCE == $link[0]->get_type()) {
+                GradebookUtils::resetAttendanceQualification((int) $resourceId);
+            }
+
             $link[0]->delete();
         }
         unset($link);
@@ -446,7 +473,7 @@ if (!empty($course_to_crsind) && !isset($_GET['confirm'])) {
     }
     $button = '<form name="confirm" method="post" action="'.api_get_self().'?confirm='
         .(isset($_GET['movecat']) ? '&movecat='.$moveCategoryId
-            : '&moveeval='.intval($_GET['moveeval'])).'&selectcat='.$selectCat.'&targetcat='.intval($_GET['targetcat']).'">
+            : '&moveeval='.intval($_GET['moveeval'])).'&selectcat='.$selectCat.'&targetcat='.intval($_GET['targetcat']).'&sec_token='.Security::get_existing_token().'">
 			   <input type="submit" value="'.get_lang('Validate').'">
 			   </form>';
     $warning_message = get_lang('Warning: moving gradebook elements can be dangerous for the data inside your gradebook.').'<br><br>'.$button;
@@ -472,6 +499,7 @@ if (isset($_POST['action'])) {
                 $number_of_deleted_evaluations = 0;
                 $number_of_deleted_links = 0;
                 foreach ($_POST['id'] as $indexstr) {
+                    GradebookUtils::protectElementInCurrentCourse(substr($indexstr, 0, 4), substr($indexstr, 4));
                     if ('CATE' == substr($indexstr, 0, 4)) {
                         $cats = Category::load(substr($indexstr, 4));
                         if (null != $cats[0]) {
@@ -509,6 +537,7 @@ if (isset($_POST['action'])) {
                 break;
             case 'setvisible':
                 foreach ($_POST['id'] as $indexstr) {
+                    GradebookUtils::protectElementInCurrentCourse(substr($indexstr, 0, 4), substr($indexstr, 4));
                     if ('CATE' == substr($indexstr, 0, 4)) {
                         $cats = Category::load(substr($indexstr, 4));
                         $cats[0]->set_visible(1);
@@ -531,6 +560,7 @@ if (isset($_POST['action'])) {
                 break;
             case 'setinvisible':
                 foreach ($_POST['id'] as $indexstr) {
+                    GradebookUtils::protectElementInCurrentCourse(substr($indexstr, 0, 4), substr($indexstr, 4));
                     if ('CATE' == substr($indexstr, 0, 4)) {
                         $cats = Category::load(substr($indexstr, 4));
                         $cats[0]->set_visible(0);

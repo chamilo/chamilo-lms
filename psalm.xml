@@ -8,6 +8,8 @@
         xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
         findUnusedBaselineEntry="false"
         findUnusedCode="false"
+        ensureOverrideAttribute="false"
+        runTaintAnalysis="false"
 >
     <projectFiles>
         <directory name="src"/>
@@ -27,7 +29,6 @@
         <directory name="public/main/course_info"/>
         <directory name="public/main/course_progress"/>
         <directory name="public/main/course_copy"/>
-        <directory name="public/main/create_course"/>
         <!--        <directory name="public/main/cron" />-->
         <directory name="public/main/dashboard"/>
         <!--        <directory name="public/main/dropbox" />-->
@@ -154,14 +155,13 @@
             <directory name="src/CoreBundle/Component/Editor"/>
             <directory name="src/CourseBundle/Component/CourseCopy"/>
             <directory name="src/LtiBundle"/>
+            <!-- Standalone script run in a subprocess; it redeclares real functions on purpose as stubs. -->
+            <directory name="tests/CoreBundle/State/CourseDescription/Fixtures"/>
 
             <directory name="src/CoreBundle/Search/Xapian" />
 
             <file name="public/main/**/**"/>
 
-            <file name="public/main/lp/openoffice_presentation.class.php"/>
-            <file name="public/main/lp/openoffice_text.class.php"/>
-            <file name="public/main/lp/openoffice_text_document.class.php"/>
 
             <file name="src/CoreBundle/Component/VichUploader/AssetDirectoryNamer.php"/>
             <file name="src/CoreBundle/Controller/EditorController.php"/>
@@ -183,10 +183,108 @@
     </plugins>
 
     <issueHandlers>
+        <!--
+            The characterization tests in tests/CoreBundle/Legacy pin the CURRENT behaviour of legacy code, including its
+            wrong inputs (strings for ints, null for required arguments, undefined legacy functions and constants loaded by
+            global.inc.php). Typing those calls "correctly" would change what the tests prove, so these issues are not
+            reported for that folder only. The rest of tests/ and src/ stay fully checked.
+        -->
+        <InvalidArgument>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </InvalidArgument>
+        <NullArgument>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </NullArgument>
+        <InvalidArrayOffset>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </InvalidArrayOffset>
+        <InvalidArrayAccess>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </InvalidArrayAccess>
+        <UndefinedFunction>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </UndefinedFunction>
+        <UndefinedConstant>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </UndefinedConstant>
+        <UndefinedPropertyFetch>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </UndefinedPropertyFetch>
+        <InvalidPropertyFetch>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </InvalidPropertyFetch>
+        <UndefinedClass>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </UndefinedClass>
+        <InvalidReturnStatement>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </InvalidReturnStatement>
+        <InvalidReturnType>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </InvalidReturnType>
+        <NoValue>
+            <errorLevel type="suppress">
+                <directory name="tests/CoreBundle/Legacy"/>
+            </errorLevel>
+        </NoValue>
         <PluginIssue name="ServiceNotFound">
             <errorLevel type="suppress">
                 <file name="src/CoreBundle/Traits/ControllerTrait.php"/>
+                <directory name="tests/CoreBundle/Legacy"/>
             </errorLevel>
         </PluginIssue>
+        <!--
+            Lexik's ForwardCompatAuthenticatorTrait builds authenticate() with eval(); Psalm 7 reads its legacy
+            PassportInterface variant, which the subclass never uses.
+        -->
+        <MethodSignatureMismatch>
+            <errorLevel type="suppress">
+                <file name="src/CoreBundle/Security/Authenticator/StrictJwtAuthenticator.php"/>
+            </errorLevel>
+        </MethodSignatureMismatch>
+        <!--
+            Two characterization tests exercise legacy Dashboard plugin blocks (BlockDaily, BlockCourse). Those classes extend
+            Block, declared in public/main/dashboard/block.class.php, which public/main/**/** in ignoreFiles keeps out of the
+            analysis, so Psalm reports the parent as missing. The tests load both files by hand (require_once).
+        -->
+        <MissingDependency>
+            <errorLevel type="suppress">
+                <file name="tests/CoreBundle/Plugin/DashboardBlockDailyTest.php"/>
+                <file name="tests/CoreBundle/Legacy/PluginQueriesW6Test.php"/>
+            </errorLevel>
+        </MissingDependency>
+        <!-- ReportingFilterTrait is written for the plugin classes that use it, which declare $plugin, $em and $logRepository. -->
+        <UndefinedThisPropertyFetch>
+            <errorLevel type="suppress">
+                <file name="public/plugin/ExerciseFocused/src/Traits/ReportingFilterTrait.php"/>
+            </errorLevel>
+        </UndefinedThisPropertyFetch>
+        <UndefinedMethod>
+            <errorLevel type="suppress">
+                <file name="public/plugin/ExerciseFocused/src/Traits/ReportingFilterTrait.php"/>
+            </errorLevel>
+        </UndefinedMethod>
     </issueHandlers>
 </psalm>

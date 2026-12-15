@@ -68,11 +68,13 @@
           v-model="form.lastname"
           :placeholder="t('Last name')"
           class="w-full"
+          name="lastname"
         />
         <InputText
           v-model="form.firstname"
           :placeholder="t('First name')"
           class="w-full"
+          name="firstname"
         />
         <InputText
           v-if="extraFieldKey"
@@ -115,9 +117,15 @@
           <thead class="bg-gray-20 text-gray-90 font-medium">
             <tr>
               <th class="px-4 py-2 text-start">{{ t("Full name") }}</th>
-              <th class="px-4 py-2 text-start">{{ t("E-mail") }}</th>
+              <th class="px-4 py-2 text-start">{{ t("Username") }}</th>
               <th class="px-4 py-2 text-start">{{ t("Active") }}</th>
               <th class="px-4 py-2 text-start">{{ t("Local user") }}</th>
+              <th
+                v-if="tempPasswordEnabled"
+                class="px-4 py-2 text-start"
+              >
+                {{ t("Temporary password") }}
+              </th>
               <th class="px-4 py-2 text-end"></th>
             </tr>
           </thead>
@@ -131,7 +139,7 @@
                 {{ user.fullname }}
               </td>
               <td class="px-4 py-2 text-gray-90">
-                {{ user.email }}
+                {{ user.username }}
               </td>
               <td class="px-4 py-2">
                 <span
@@ -146,8 +154,38 @@
                   {{ user.hasLocalAccess ? t("Local user") : t("External user") }}
                 </span>
               </td>
+              <td
+                v-if="tempPasswordEnabled"
+                class="px-4 py-2"
+              >
+                <span
+                  v-if="user.tempPasswordCode"
+                  class="font-mono font-semibold tracking-wider text-gray-90"
+                  :title="t('Temporary password valid until {0}', [formatDateTime(user.tempPasswordExpiresAt)])"
+                >
+                  {{ user.tempPasswordCode }}
+                </span>
+                <!-- Like "Resend invitation": only for a learner who already has a session with this course. -->
+                <BaseButton
+                  v-else-if="user.tempPasswordAllowed && user.existingSessionId"
+                  :label="t('Generate')"
+                  :disabled="generatingCodeFor === user.id"
+                  icon="account-key"
+                  size="small"
+                  type="success"
+                  @click="generateTemporaryPassword(user)"
+                />
+              </td>
               <td class="px-4 py-2 text-end">
                 <Button
+                  v-if="user.existingSessionId"
+                  icon="mdi mdi-send"
+                  size="small"
+                  :label="t('Resend invitation')"
+                  @click="resendInvitationTo(user)"
+                />
+                <Button
+                  v-else
                   icon="mdi mdi-send"
                   size="small"
                   :label="t('Send course invitation')"
@@ -344,6 +382,8 @@ const student = ref(null)
 const searchAttempted = ref(false)
 const showCreateModal = ref(false)
 const matches = ref([])
+const tempPasswordEnabled = ref(false)
+const generatingCodeFor = ref(null)
 
 async function searchStudent() {
   searchAttempted.value = false
@@ -353,6 +393,7 @@ async function searchStudent() {
   const filters = {
     lastname: form.value.lastname,
     firstname: form.value.firstname,
+    courseId,
     pagination: false,
   }
 
@@ -363,6 +404,7 @@ async function searchStudent() {
   try {
     const response = await userService.findUsersForSessionAdmin(filters)
     const items = response.items
+    tempPasswordEnabled.value = true === response.tempPasswordEnabled
 
     if (items && items.length > 0) {
       matches.value = items
@@ -373,6 +415,24 @@ async function searchStudent() {
     console.error("[RegisterStudent] search error:", e)
     searchAttempted.value = true
   }
+}
+
+async function generateTemporaryPassword(user) {
+  generatingCodeFor.value = user.id
+  try {
+    const { code, expiresAt } = await userService.generateTemporaryPassword(user.id)
+    user.tempPasswordCode = code
+    user.tempPasswordExpiresAt = expiresAt
+  } catch (e) {
+    console.error("[RegisterStudent] temporary password error:", e)
+    showErrorNotification(t("The temporary password could not be generated."))
+  } finally {
+    generatingCodeFor.value = null
+  }
+}
+
+function formatDateTime(iso) {
+  return iso ? new Date(iso).toLocaleString() : ""
 }
 
 async function sendCourseTo(user) {
@@ -392,6 +452,7 @@ async function sendCourseTo(user) {
     duration: 0,
     showDescription: false,
     validityInDays: 0,
+    copyEvaluation: true,
     courseIds: [courseId],
     studentIds: [user.id],
     tutorIds: [],
@@ -402,6 +463,18 @@ async function sendCourseTo(user) {
     await sessionService.sendCourseNotification(session.id, user.id)
     await searchStudent()
     showSuccessNotification(`${t("Course sent to")} ${user.email}`)
+  } catch (e) {
+    console.error(e)
+    showErrorNotification(t("An error occurred while sending the course"))
+  }
+}
+
+async function resendInvitationTo(user) {
+  try {
+    await sessionService.resendInvitation(user.existingSessionId, user.id, courseId)
+    await sessionService.sendCourseNotification(user.existingSessionId, user.id)
+    await searchStudent()
+    showSuccessNotification(`${t("Invitation resent to")} ${user.email}`)
   } catch (e) {
     console.error(e)
     showErrorNotification(t("An error occurred while sending the course"))
@@ -425,6 +498,7 @@ async function handleCreateUser() {
     lastname: createForm.value.lastname,
     password: pwd,
     sendEmail: createForm.value.sendEmail,
+    checkEmailDuplicates: true,
   }
 
   if (extraFieldKey && createForm.value[extraFieldKey]) {
@@ -451,8 +525,10 @@ async function handleCreateUser() {
   } catch (e) {
     console.error(e)
     const errorKey = e?.response?.data?.error ?? e?.response?.data?.detail ?? ""
-    if (errorKey === "username_already_exists" || errorKey === "email_already_exists") {
+    if (errorKey === "username_already_exists") {
       showErrorNotification(t("A user with this username already exists"))
+    } else if (errorKey === "email_already_exists") {
+      showErrorNotification(t("This email is already in use on the platform."))
     } else {
       showErrorNotification(t("Could not create user"))
     }

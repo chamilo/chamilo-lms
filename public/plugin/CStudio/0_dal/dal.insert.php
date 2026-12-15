@@ -160,5 +160,5 @@ function insertOelToolsLog($title, $id_project, $id_page, $logs, $type_log = 1, 
         'date_create' => idate('U'),
         'send_xapi' => 0,
     ];
-    $VDB->insert($table, $params);
+    $VDB->insertRow($table, $params);
 }

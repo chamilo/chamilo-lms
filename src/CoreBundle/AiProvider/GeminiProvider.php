@@ -254,7 +254,7 @@ final class GeminiProvider implements AiProviderInterface, AiImageProviderInterf
 
             $chapterPrompt = \sprintf(
                 'Create a learning chapter in HTML for "%s" in "%s" with %d words.
-                Title: "%s". Assume the reader already knows the context.',
+                Title: "%s". Assume the reader already knows the context. Return raw HTML without Markdown code fences or a language label.',
                 $topic,
                 $language,
                 $wordsCount,
@@ -274,6 +274,8 @@ final class GeminiProvider implements AiProviderInterface, AiImageProviderInterf
             }
 
             $safeTitle = htmlspecialchars($chapterTitle, ENT_QUOTES, 'UTF-8');
+            $chapterContent = LearningPathChapterHtml::normalize($chapterContent);
+
             $lpItems[] = [
                 'title' => $chapterTitle,
                 'content' => "<html><head><title>{$safeTitle}</title></head><body>{$chapterContent}</body></html>",

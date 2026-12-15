@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Command\Concerns\BoundedConsoleOptionsTrait;
 use Chamilo\CoreBundle\Component\Gradebook\AchievementCertificateBatchService;
 use Chamilo\CoreBundle\Component\Gradebook\CourseCompletionRuleEvaluator;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Helpers\LearnerPortalUrlHelper;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
@@ -22,6 +23,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Throwable;
+use Twig\Environment;
 
 use const PHP_INT_MAX;
 
@@ -40,13 +42,16 @@ final class ProcessAchievementCertificatesCommand extends Command
         private readonly EntityManagerInterface $entityManager,
         private readonly KernelInterface $kernel,
         TokenStorageInterface $tokenStorage,
+        Environment $twig,
     ) {
         // CoreBundle Component classes are excluded from service auto-discovery.
         $this->service = new AchievementCertificateBatchService(
             $connection,
             $entityManager,
             new CourseCompletionRuleEvaluator($connection),
-            $tokenStorage
+            $tokenStorage,
+            $twig,
+            new LearnerPortalUrlHelper($connection)
         );
 
         parent::__construct();
@@ -380,7 +385,7 @@ final class ProcessAchievementCertificatesCommand extends Command
             if ($summary['failed'] > 0) {
                 $io->error(
                     'One or more certificate generations failed. '
-                    .'Review var/log/dev.log before re-running.'
+                    .'Review the [CERT] messages and log output above (written to stderr) before re-running.'
                 );
 
                 return Command::FAILURE;

@@ -9,6 +9,7 @@ use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Chamilo\CoreBundle\Entity\Course;
@@ -163,34 +164,15 @@ if (!function_exists('customcertificate_save_course_setting')) {
     function customcertificate_save_course_setting(string $variable, int $value, int $courseId): void
     {
         $courseId = (int) $courseId;
+        if (!Container::$container->get(CourseSettingPolicyManager::class)->isEditable($variable)) {
+            return;
+        }
 
         if ($courseId <= 0 || !\in_array($variable, ['customcertificate_course_enable', 'use_certificate_default'], true)) {
             return;
         }
 
-        $courseSettingTable = Database::get_course_table(TABLE_COURSE_SETTING);
-        $escapedVariable = Database::escape_string($variable);
-        $escapedValue = Database::escape_string((string) $value);
-        $escapedTitle = Database::escape_string($variable);
-
-        $sql = "SELECT variable
-                FROM $courseSettingTable
-                WHERE c_id = $courseId AND variable = '$escapedVariable'
-                LIMIT 1";
-        $result = Database::query($sql);
-
-        if (Database::num_rows($result) > 0) {
-            $sql = "UPDATE $courseSettingTable
-                    SET value = '$escapedValue'
-                    WHERE c_id = $courseId AND variable = '$escapedVariable'";
-            Database::query($sql);
-
-            return;
-        }
-
-        $sql = "INSERT INTO $courseSettingTable (c_id, variable, value, title)
-                VALUES ($courseId, '$escapedVariable', '$escapedValue', '$escapedTitle')";
-        Database::query($sql);
+        CourseManager::setCourseSettingValue($courseId, $variable, (string) $value);
     }
 }
 
@@ -607,7 +589,7 @@ $form->addEndPanel();
 
 // --- End of legacy block, from here panels start as usual ---
 
-$directUrl = api_get_path(WEB_CODE_PATH)."auth/registration.php?c=$courseId&e=1";
+$directUrl = api_get_path(WEB_PATH)."register?c=$courseId&e=1";
 $directUrlLink = Display::url($directUrl, $directUrl);
 
 $directLinkHtml = sprintf(
@@ -757,10 +739,10 @@ $form->addPanelOption(
 
 // Documents
 $globalGroup = [];
-if ('true' === api_get_setting('documents_default_visibility_defined_in_course')) {
+if ('true' === api_get_setting('document.document_default_visibility_can_be_modified_in_course')) {
     $group = [
-        $form->createElement('radio', 'documents_default_visibility', null, get_lang('Visible'), 'visible'),
-        $form->createElement('radio', 'documents_default_visibility', null, get_lang('invisible'), 'invisible'),
+        $form->createElement('radio', 'document_default_visibility_on_creation', null, get_lang('Visible'), 'visible'),
+        $form->createElement('radio', 'document_default_visibility_on_creation', null, get_lang('invisible'), 'invisible'),
     ];
     $globalGroup[get_lang('Default visibility of new documents')] = $group;
 }
@@ -1733,7 +1715,7 @@ $normalizeQuizNotificationSetting = static function ($value) use ($validQuizNoti
 // ---------------------------------------------------------------------
 $defaultCourseSettings = [
     // Documents (only used if the corresponding platform setting enables these fields)
-    'documents_default_visibility' => 'visible',
+    'document_default_visibility_on_creation' => api_get_setting('document.document_default_visibility_on_creation'),
     'show_system_folders' => 1,
 
     // E-mail notifications (default to disabled)
@@ -1904,6 +1886,22 @@ if ($enableAiHelpers) {
     foreach ($configurableAiOptions as $key => $label) {
         $v = api_get_course_setting($key);
         $values[$key] = ('-1' === (string) $v || $v === null || $v === '') ? 'false' : (string) $v;
+    }
+}
+
+// Globally locked course settings are read-only, not merely protected on POST.
+$courseSettingPolicyManager = Container::$container->get(CourseSettingPolicyManager::class);
+foreach ($courseSettings as $setting) {
+    if (!$courseSettingPolicyManager->isEditable($setting) && $form->elementExists($setting)) {
+        $form->removeElement($setting);
+    }
+}
+if ($form->elementExists('auto_launch_option')) {
+    foreach (['enable_document_auto_launch', 'enable_lp_auto_launch', 'enable_exercise_auto_launch', 'enable_forum_auto_launch'] as $setting) {
+        if (!$courseSettingPolicyManager->isEditable($setting)) {
+            $form->removeElement('auto_launch_option');
+            break;
+        }
     }
 }
 
@@ -2568,9 +2566,16 @@ if ($form->validate()) {
     }
 
     // Persist main course entity
+    $courseLanguageId = (int) api_get_language_id($updateValues['course_language']);
+    $courseLanguage = $courseLanguageId > 0
+        ? Database::getManager()->find(\Chamilo\CoreBundle\Entity\Language::class, $courseLanguageId)
+        : null;
+    if ($courseLanguage instanceof \Chamilo\CoreBundle\Entity\Language) {
+        $courseEntity->setCourseLanguageEntity($courseLanguage);
+    }
+
     $courseEntity
         ->setTitle($updateValues['title'])
-        ->setCourseLanguage($updateValues['course_language'])
         ->setDepartmentName($updateValues['department_name'])
         ->setDepartmentUrl($updateValues['department_url'])
         ->setVisibility($updateValues['visibility'])

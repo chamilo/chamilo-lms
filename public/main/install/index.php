@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\ScimHelper;
+use Chamilo\CoreBundle\Installer\InstallerDatabase;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\InstallerState;
 use Chamilo\Kernel;
@@ -38,6 +39,81 @@ ini_set('log_errors', '1');
 ini_set('memory_limit', -1);
 ini_set('max_execution_time', 0);
 error_reporting(-1);
+
+/*
+ * PCRE JIT probe. PHP compiles regular expressions to machine code (pcre.jit=1, the default), which needs memory that
+ * is both writable and executable. Some servers forbid it (SELinux, systemd's MemoryDenyWriteExecute, hardened kernels,
+ * containers), and PHP then emits "Allocation of JIT memory failed" the first time a regular expression is used.
+ * Symfony's error handler turns that warning into an exception and the installer ends in an HTTP 500 error, so it is
+ * detected here, before anything else uses a regular expression, to explain how to solve it.
+ */
+$pcreJitError = null;
+set_error_handler(static function (int $errno, string $errstr) use (&$pcreJitError): bool {
+    if (false !== stripos($errstr, 'JIT')) {
+        $pcreJitError = $errstr;
+
+        return true;
+    }
+
+    return false;
+});
+preg_match('/^(?:ab|cd)+\d{2}$/u', 'abcd12');
+restore_error_handler();
+
+if (null !== $pcreJitError) {
+    $docUrl = 'https://www.php.net/manual/en/pcre.configuration.php#ini.pcre.jit';
+    $steps = [
+        'Disable PCRE JIT (simplest, regular expressions are just a bit slower)' => [
+            'In php.ini, for both the web server and the command line: pcre.jit = 0',
+            'or in an Apache virtual host: php_admin_value pcre.jit 0',
+            'or in a PHP-FPM pool file: php_admin_value[pcre.jit] = 0',
+            'Then restart the web server (or PHP-FPM).',
+        ],
+        'Allow PHP to allocate executable memory (keeps PCRE JIT, which is faster)' => [
+            'systemd: remove MemoryDenyWriteExecute=yes from the service, or set MemoryDenyWriteExecute=no in a drop-in file '
+                .'(systemctl show apache2 -p MemoryDenyWriteExecute tells you), then reload systemd and restart the service.',
+            'SELinux: setsebool -P httpd_execmem 1',
+            'Containers and other sandboxes: use a security profile that does not forbid executable memory mappings.',
+        ],
+    ];
+
+    if ('cli' === PHP_SAPI) {
+        fwrite(STDERR, "PCRE JIT is not allowed on this server: $pcreJitError\n");
+        foreach ($steps as $title => $lines) {
+            fwrite(STDERR, "\n$title\n  - ".implode("\n  - ", $lines)."\n");
+        }
+        fwrite(STDERR, "\nSee $docUrl\n");
+
+        exit(1);
+    }
+
+    $e = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    http_response_code(500);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        .'<title>Chamilo installation - PCRE JIT is not allowed</title>'
+        .'<style>body{font-family:Arial,sans-serif;background:#f4f6f8;color:#222;margin:0;padding:2rem}'
+        .'main{max-width:46rem;margin:0 auto;background:#fff;border-radius:8px;padding:1.5rem 2rem;box-shadow:0 1px 4px rgba(0,0,0,.15)}'
+        .'h1{font-size:1.4rem;margin-top:0}code,pre{background:#eef1f4;border-radius:4px;padding:.1rem .35rem}'
+        .'pre{padding:.6rem;white-space:pre-wrap}li{margin:.3rem 0}.err{border-left:4px solid #c0392b;padding:.4rem .8rem;background:#fdf1f0}</style></head><body><main>'
+        .'<h1>The installation cannot start: PCRE JIT is not allowed on this server</h1>'
+        .'<p>PHP speeds up regular expressions by compiling them to machine code (PCRE JIT). That needs the permission to '
+        .'allocate executable memory, and this server does not give it to PHP. PHP reported:</p>'
+        .'<p class="err">'.$e($pcreJitError).'</p>'
+        .'<p>Chamilo cannot work around this by itself. Solve it in one of the two following ways, then reload this page:</p>';
+    $n = 1;
+    foreach ($steps as $title => $lines) {
+        echo '<h2 style="font-size:1.1rem">'.$n++.'. '.$e($title).'</h2><ul>';
+        foreach ($lines as $line) {
+            echo '<li>'.$e($line).'</li>';
+        }
+        echo '</ul>';
+    }
+    echo '<p>See the <a href="'.$e($docUrl).'" target="_blank" rel="noopener">PHP documentation about pcre.jit</a>.</p>'
+        .'</main></body></html>';
+
+    exit;
+}
 
 require_once __DIR__.'/../../../vendor/autoload.php';
 
@@ -83,11 +159,19 @@ $installerVersion = $versionInfo['new_version'] ?? null;
 // still has work to do: a fresh install, a half-installed instance, or an installed
 // platform with pending migrations (the 1.11.x and 2.x upgrades).
 if (isInstallerLocked()) {
-    $needsUpgradeFlag = InstallerState::UpgradeNotAuthorised === resolveInstallerState();
+    $lockedState = resolveInstallerState();
+    $needsUpgradeFlag = InstallerState::UpgradeNotAuthorised === $lockedState;
+    $needsRecoveryFlag = InstallerState::RecoveryNotAuthorised === $lockedState;
 
     header('HTTP/1.1 409 Conflict');
     echo '<!doctype html><meta charset="utf-8">';
-    echo '<title>'.($needsUpgradeFlag ? 'Upgrade not enabled' : 'Chamilo already installed').'</title>';
+    $title = 'Chamilo already installed';
+    if ($needsUpgradeFlag) {
+        $title = 'Upgrade not enabled';
+    } elseif ($needsRecoveryFlag) {
+        $title = 'Installer unavailable';
+    }
+    echo '<title>'.$title.'</title>';
     echo '<div style="font-family:system-ui;max-width:760px;margin:64px auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px">';
 
     if ($needsUpgradeFlag) {
@@ -96,12 +180,16 @@ if (isInstallerLocked()) {
         echo '<p>Create an empty <code>'.InstallerGate::UPGRADE_FLAG_FILE.'</code> file next to';
         echo ' <code>.env</code>, then reload this page. The installer deletes it once the upgrade';
         echo ' is over.</p>';
+    } elseif ($needsRecoveryFlag) {
+        echo '<h1>The installer is unavailable</h1>';
+        echo '<p>Chamilo is installed and the installer cannot run right now.</p>';
+        echo '<p>Check the server and its database connection, then reload this page.</p>';
     } else {
         echo '<h1>Chamilo is already installed</h1>';
         echo '<p>The install wizard is disabled because the platform is already installed and up-to-date.</p>';
         echo '<p>If an upgrade is pending, run <code>php bin/console doctrine:migrations:status</code> to check it.';
-        echo ' An installation that predates the migration metadata seeding needs';
-        echo ' <code>php bin/console doctrine:migrations:version --add --all</code> once.</p>';
+        echo ' An installation that predates the migration metadata seeding needs its migration';
+        echo ' history recorded once, from the Health check block of the administration page.</p>';
         echo '<p>If you need a fresh install, set <code>APP_INSTALLED=0</code> or remove <code>.env</code> first.</p>';
     }
 
@@ -176,6 +264,8 @@ $dbUsernameForm = 'root';
 $dbPassForm = '';
 $dbNameForm = 'chamilo';
 $dbPortForm = 3306;
+$dbDriverForm = InstallerDatabase::MYSQL;
+$dbSqlitePathForm = InstallerDatabase::DEFAULT_SQLITE_PATH;
 $allowSelfReg = 'approval';
 $allowSelfRegProf = 1;
 $adminLastName = get_lang('Doe');
@@ -188,6 +278,7 @@ $campusForm = 'My campus';
 $educationForm = 'Albert Einstein';
 $adminPhoneForm = '(000) 001 02 03';
 $institutionForm = 'My Organisation';
+$timezoneForm = getInstallerDefaultTimezone();
 $session_lifetime = 360000;
 $installationGuideLink = '../../documentation/installation_guide.html';
 $mailerFromEmail = $_POST['mailerFromEmail'] ?? '';
@@ -395,6 +486,11 @@ if (!isset($_GET['running'])) {
     }
 }
 
+// Only a PHP timezone identifier may reach the settings table.
+if (!is_string($timezoneForm) || !isValidInstallerTimezone($timezoneForm)) {
+    $timezoneForm = getInstallerDefaultTimezone();
+}
+
 /* NEXT STEPS IMPLEMENTATION */
 $total_steps = 7;
 $current_step = 1;
@@ -428,20 +524,28 @@ $institutionUrlFormResult = $institutionUrlForm;
 
 $stepData = [];
 
+// SQLite and PostgreSQL are beta, and only for new installations: anything else is MySQL/MariaDB.
+$dbDriverForm = 'update' === $installType ? InstallerDatabase::MYSQL : InstallerDatabase::normalizeType($dbDriverForm);
+if (InstallerDatabase::POSTGRESQL === $dbDriverForm && (int) $dbPortForm <= 0) {
+    $dbPortForm = InstallerDatabase::DEFAULT_POSTGRESQL_PORT;
+}
+
 if (isset($_POST['step2'])) {
     // STEP 3 : LICENSE
     $current_step = 3;
     $stepData = display_license_agreement();
 } elseif (isset($_POST['step3'])) {
     $current_step = 4;
-    // STEP 4 : MYSQL DATABASE SETTINGS
+    // STEP 4 : DATABASE SETTINGS (MySQL/MariaDB, or the beta SQLite and PostgreSQL)
     $stepData = display_database_settings_form(
         $installType,
         $dbHostForm,
         $dbUsernameForm,
         $dbPassForm,
         $dbNameForm,
-        $dbPortForm
+        (int) $dbPortForm,
+        $dbDriverForm,
+        $dbSqlitePathForm
     );
 } elseif (isset($_POST['step4'])) {
     $current_step = 5;
@@ -570,7 +674,8 @@ if (isset($_POST['step2'])) {
         $allowSelfReg,
         $allowSelfRegProf,
         $loginForm,
-        $passForm
+        $passForm,
+        $timezoneForm
     );
 } elseif (isset($_POST['step5'])) {
     $current_step = 6;
@@ -601,6 +706,7 @@ if (isset($_POST['step2'])) {
 
     $stepData['campusForm'] = $campusForm;
     $stepData['languageForm'] = $languageForm;
+    $stepData['timezoneForm'] = $timezoneForm;
     $stepData['allowSelfRegistrationLiteral'] = $allowSelfRegistrationLiteral;
     $stepData['institutionForm'] = $institutionForm;
     $stepData['institutionUrlForm'] = $institutionUrlForm;
@@ -622,6 +728,8 @@ if (isset($_POST['step2'])) {
         $stepData['dbUsernameForm'] = $dbUsernameForm;
         $stepData['dbPassForm'] = str_repeat('*', api_strlen($dbPassForm));
         $stepData['dbNameForm'] = $dbNameForm;
+        $stepData['dbDriverForm'] = $dbDriverForm;
+        $stepData['dbSqlitePathForm'] = $dbSqlitePathForm;
     }
 } elseif (isset($_POST['step6'])) {
     //STEP 6 : INSTALLATION PROCESS
@@ -644,58 +752,83 @@ if (isset($_POST['step2'])) {
         // Sanitize database name: only letters, numbers and underscore/hyphen
         $dbNameForm = preg_replace('/[^a-zA-Z0-9_\-]/', '', $dbNameForm);
 
-        error_log("Connect to DB server as user {$dbUsernameForm}");
+        $isSqliteInstall = InstallerDatabase::SQLITE === $dbDriverForm;
+        $sqliteAbsolutePath = '';
 
-        // Connect to DB server (without selecting a database)
-        connectToDatabase(
-            $dbHostForm,
-            $dbUsernameForm,
-            $dbPassForm,
-            null,
-            $dbPortForm
-        );
-
-        $manager = Database::getManager();
-        $schemaManager = $manager->getConnection()->createSchemaManager();
-
-        // Create database if it does not exist (reuse if it exists)
-        error_log("Ensure database exists: {$dbNameForm}");
-
-        $dbExists = false;
-        try {
-            // Some platforms/drivers support listing databases
-            $databases = $schemaManager->listDatabases();
-            $dbExists = in_array($dbNameForm, $databases, true);
-        } catch (\Throwable $e) {
-            // If listing is not supported, we'll try to create and ignore "already exists" errors
-            error_log('Database listing not supported, falling back to createDatabase() attempt.');
-        }
-
-        if (!$dbExists) {
-            try {
-                $schemaManager->createDatabase($dbNameForm);
-                error_log("Database created: {$dbNameForm}");
-            } catch (\Throwable $e) {
-                // If it already exists or we lack permissions, we will try to continue anyway
-                error_log("Could not create database (may already exist): {$dbNameForm} - " . $e->getMessage());
+        if ($isSqliteInstall) {
+            // A SQLite database is a file under var/: there is no server to connect to and no
+            // database to create, the connection below creates the file.
+            $resolvedSqlite = InstallerDatabase::resolveSqlitePath($dbSqlitePathForm, api_get_path(SYMFONY_SYS_PATH));
+            $sqliteAbsolutePath = $resolvedSqlite['path'];
+            $sqliteErrors = $resolvedSqlite['errors'];
+            if ([] === $sqliteErrors) {
+                $sqliteErrors = InstallerDatabase::validateSqliteFile($sqliteAbsolutePath);
+            }
+            if ([] !== $sqliteErrors) {
+                error_log('ERROR: SQLite database file refused: '.implode(' ', $sqliteErrors));
+                $result = 1;
             }
         } else {
-            error_log("Database already exists, it will be reused: {$dbNameForm}");
-        }
+            error_log("Connect to DB server as user {$dbUsernameForm}");
 
-        // Connect to the target database
-        error_log("Connect to database {$dbNameForm} with user {$dbUsernameForm}");
-        try {
+            // Connect to DB server (without selecting a database; PostgreSQL uses its maintenance one)
             connectToDatabase(
                 $dbHostForm,
                 $dbUsernameForm,
                 $dbPassForm,
-                $dbNameForm,
-                $dbPortForm
+                null,
+                $dbPortForm,
+                $dbDriverForm
             );
-        } catch (\Throwable $e) {
-            error_log('ERROR: Could not connect to target database: ' . $e->getMessage());
-            $result = 1;
+
+            $manager = Database::getManager();
+            $schemaManager = $manager->getConnection()->createSchemaManager();
+
+            // Create database if it does not exist (reuse if it exists)
+            error_log("Ensure database exists: {$dbNameForm}");
+
+            $dbExists = false;
+            try {
+                // Some platforms/drivers support listing databases
+                $databases = $schemaManager->listDatabases();
+                $dbExists = in_array($dbNameForm, $databases, true);
+            } catch (\Throwable $e) {
+                // If listing is not supported, we'll try to create and ignore "already exists" errors
+                error_log('Database listing not supported, falling back to createDatabase() attempt.');
+            }
+
+            if (!$dbExists) {
+                try {
+                    $schemaManager->createDatabase($dbNameForm);
+                    error_log("Database created: {$dbNameForm}");
+                } catch (\Throwable $e) {
+                    // If it already exists or we lack permissions, we will try to continue anyway
+                    error_log("Could not create database (may already exist): {$dbNameForm} - " . $e->getMessage());
+                }
+            } else {
+                error_log("Database already exists, it will be reused: {$dbNameForm}");
+            }
+        }
+
+        // Connect to the target database
+        if (empty($result)) {
+            error_log($isSqliteInstall
+                ? "Connect to SQLite database {$sqliteAbsolutePath}"
+                : "Connect to database {$dbNameForm} with user {$dbUsernameForm}");
+            try {
+                connectToDatabase(
+                    $dbHostForm,
+                    $dbUsernameForm,
+                    $dbPassForm,
+                    $dbNameForm,
+                    $dbPortForm,
+                    $dbDriverForm,
+                    $sqliteAbsolutePath
+                );
+            } catch (\Throwable $e) {
+                error_log('ERROR: Could not connect to target database: ' . $e->getMessage());
+                $result = 1;
+            }
         }
 
         if (empty($result)) {
@@ -704,12 +837,7 @@ if (isset($_POST['step2'])) {
             $dbSchemaManager = $conn->createSchemaManager();
             $platform = $conn->getDatabasePlatform();
 
-            $detectedDbServerVersion = null;
-            try {
-                $detectedDbServerVersion = $conn->fetchOne('SELECT VERSION()');
-            } catch (\Throwable $e) {
-                error_log('Could not detect DB server version: ' . $e->getMessage());
-            }
+            $detectedDbServerVersion = getInstallerDatabaseServerVersion($conn, $dbDriverForm);
 
             // If there are tables, drop them (no DROP DATABASE required)
             try {
@@ -762,17 +890,29 @@ if (isset($_POST['step2'])) {
             } catch (\Throwable $e) {
                 error_log('Database cleanup check failed (continuing): ' . $e->getMessage());
             }
+        }
 
+        // PostgreSQL: the identity columns (username, e-mail, codes) are case-insensitive thanks to the citext
+        // extension. It is created after the cleanup above, which may have recreated the public schema.
+        if (empty($result) && $platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform) {
+            $citextError = InstallerDatabase::createCitextExtension($conn);
+            if (null !== $citextError) {
+                error_log('ERROR: '.$citextError);
+                $result = 1;
+            }
+        }
+
+        if (empty($result)) {
             // Create .env file
             $envFile = api_get_path(SYMFONY_SYS_PATH) . '.env';
             $distFile = api_get_path(SYMFONY_SYS_PATH) . '.env.dist';
 
             $params = [
-                '{{DATABASE_HOST}}' => $dbHostForm,
-                '{{DATABASE_PORT}}' => $dbPortForm,
-                '{{DATABASE_NAME}}' => $dbNameForm,
-                '{{DATABASE_USER}}' => $dbUsernameForm,
-                '{{DATABASE_PASSWORD}}' => $dbPassForm,
+                '{{DATABASE_HOST}}' => $isSqliteInstall ? '' : $dbHostForm,
+                '{{DATABASE_PORT}}' => $isSqliteInstall ? '' : $dbPortForm,
+                '{{DATABASE_NAME}}' => $isSqliteInstall ? '' : $dbNameForm,
+                '{{DATABASE_USER}}' => $isSqliteInstall ? '' : $dbUsernameForm,
+                '{{DATABASE_PASSWORD}}' => $isSqliteInstall ? '' : $dbPassForm,
                 '{{APP_INSTALLED}}' => 1,
                 '{{APP_ENCRYPT_METHOD}}' => $encryptPassForm,
                 '{{APP_SECRET}}' => generateRandomToken(),
@@ -792,6 +932,21 @@ if (isset($_POST['step2'])) {
 
             if (is_string($detectedDbServerVersion) && '' !== trim($detectedDbServerVersion)) {
                 setEnvDatabaseServerVersion($envFile, trim($detectedDbServerVersion));
+            }
+
+            // SQLite and PostgreSQL (beta) are configured by a DATABASE_URL, which Doctrine reads
+            // over the DATABASE_* variables kept for MySQL/MariaDB.
+            $databaseUrl = InstallerDatabase::buildUrl($dbDriverForm, [
+                'host' => $dbHostForm,
+                'port' => $dbPortForm,
+                'user' => $dbUsernameForm,
+                'password' => $dbPassForm,
+                'name' => $dbNameForm,
+                'path' => $sqliteAbsolutePath,
+                'serverVersion' => InstallerDatabase::POSTGRESQL === $dbDriverForm ? (string) $detectedDbServerVersion : '',
+            ]);
+            if (null !== $databaseUrl) {
+                setEnvDatabaseUrl($envFile, $databaseUrl);
             }
 
             (new Dotenv())->load($envFile);
@@ -885,7 +1040,9 @@ if (isset($_POST['step2'])) {
                     $mailerDsn,
                     $mailerFromEmail,
                     $mailerFromName,
-                    $kernel
+                    $kernel,
+                    (string) $urlForm,
+                    $timezoneForm
                 );
 
                 // Upload the themes bundled in var/themes to the configured themes
@@ -966,6 +1123,8 @@ $installerData = [
     'dbUsernameForm' => $dbUsernameForm,
     'dbPassForm' => $dbPassForm,
     'dbNameForm' => $dbNameForm,
+    'dbDriverForm' => $dbDriverForm,
+    'dbSqlitePathForm' => $dbSqlitePathForm,
     'allowSelfReg' => $allowSelfReg,
     'allowSelfRegProf' => $allowSelfRegProf,
     'emailForm' => $emailForm,
@@ -976,6 +1135,7 @@ $installerData = [
     'passForm' => $passForm,
     'languageForm' => $languageForm,
     'campusForm' => $campusForm,
+    'timezoneForm' => $timezoneForm,
     'educationForm' => $educationForm,
     'institutionForm' => $institutionForm,
     'institutionUrlForm' => $institutionUrlFormResult,

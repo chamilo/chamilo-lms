@@ -14,6 +14,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use Chamilo\CoreBundle\Component\Badge\OpenBadge2;
 use Chamilo\CoreBundle\Entity\Listener\SkillRelUserListener;
 use Chamilo\CoreBundle\Traits\UserTrait;
 use DateTime;
@@ -45,6 +46,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 class SkillRelUser
 {
     use UserTrait;
+    public const int STATUS_REMOVED = 0;
+    public const int STATUS_ACQUIRED = 1;
 
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
@@ -67,6 +70,14 @@ class SkillRelUser
     #[ORM\ManyToOne(targetEntity: Session::class, inversedBy: 'issuedSkills')]
     #[ORM\JoinColumn(name: 'session_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?Session $session = null;
+
+    #[Groups(['skill_rel_user:read'])]
+    #[ORM\Column(name: 'status', type: 'integer', options: ['default' => self::STATUS_ACQUIRED])]
+    protected int $status = self::STATUS_ACQUIRED;
+
+    #[Groups(['skill_rel_user:read'])]
+    #[ORM\Column(name: 'last_status_update_user_id', type: 'integer', nullable: true)]
+    protected ?int $lastStatusUpdateUserId = null;
 
     /**
      * @var Collection<int, SkillRelUserComment>
@@ -144,6 +155,40 @@ class SkillRelUser
         return $this;
     }
 
+    public function getStatus(): int
+    {
+        return $this->status;
+    }
+
+    public function setStatus(int $status): self
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function isAcquired(): bool
+    {
+        return self::STATUS_ACQUIRED === $this->status;
+    }
+
+    public function isManualAssignment(): bool
+    {
+        return null === $this->course && null === $this->session;
+    }
+
+    public function getLastStatusUpdateUserId(): ?int
+    {
+        return $this->lastStatusUpdateUserId;
+    }
+
+    public function setLastStatusUpdateUserId(?int $lastStatusUpdateUserId): self
+    {
+        $this->lastStatusUpdateUserId = $lastStatusUpdateUserId;
+
+        return $this;
+    }
+
     public function getAcquiredSkillAt(): DateTime
     {
         return $this->acquiredSkillAt;
@@ -161,7 +206,7 @@ class SkillRelUser
         return $this->acquiredLevel;
     }
 
-    public function setAcquiredLevel(Level $acquiredLevel): self
+    public function setAcquiredLevel(?Level $acquiredLevel): self
     {
         $this->acquiredLevel = $acquiredLevel;
 
@@ -235,14 +280,7 @@ class SkillRelUser
      */
     public function getAssertionUrl(): string
     {
-        $url = api_get_path(WEB_CODE_PATH).'skills/assertion.php?';
-
-        return $url.http_build_query([
-            'user' => $this->user->getId(),
-            'skill' => $this->skill->getId(),
-            'course' => null !== $this->course ? $this->course->getId() : 0,
-            'session' => null !== $this->session ? $this->session->getId() : 0,
-        ]);
+        return OpenBadge2::assertionUrl($this);
     }
 
     public function getComments(bool $sortDescByDateTime = false): Collection

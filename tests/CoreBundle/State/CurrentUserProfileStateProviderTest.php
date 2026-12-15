@@ -28,7 +28,7 @@ final class CurrentUserProfileStateProviderTest extends TestCase
     public function testReturnsAuthenticatedUserProfile(): void
     {
         $user = $this->createUser();
-        $accessUrl = $this->createMock(AccessUrl::class);
+        $accessUrl = $this->createStub(AccessUrl::class);
         $accessUrl->method('getId')->willReturn(1);
 
         $provider = $this->createProvider($user, $accessUrl, true);
@@ -65,7 +65,7 @@ final class CurrentUserProfileStateProviderTest extends TestCase
     public function testRejectsUserInactiveOnCurrentAccessUrl(): void
     {
         $user = $this->createUser();
-        $accessUrl = $this->createMock(AccessUrl::class);
+        $accessUrl = $this->createStub(AccessUrl::class);
         $accessUrl->method('getId')->willReturn(1);
 
         $provider = $this->createProvider($user, $accessUrl, false);
@@ -99,7 +99,9 @@ final class CurrentUserProfileStateProviderTest extends TestCase
 
         $userHelper = new UserHelper(new Security($container));
 
-        $accessUrlRepository = $this->createMock(AccessUrlRepository::class);
+        $accessUrlRepository = $accessUrl instanceof AccessUrl
+            ? $this->createMock(AccessUrlRepository::class)
+            : $this->createStub(AccessUrlRepository::class);
         if ($accessUrl instanceof AccessUrl) {
             $accessUrlRepository->method('getFirstId')->willReturn(1);
             $accessUrlRepository->method('find')->with(1)->willReturn($accessUrl);

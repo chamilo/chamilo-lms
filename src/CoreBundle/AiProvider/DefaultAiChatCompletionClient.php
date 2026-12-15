@@ -198,7 +198,6 @@ final class DefaultAiChatCompletionClient implements AiChatCompletionClientInter
             if (method_exists($raw, 'getText')) {
                 $text = (string) $raw->getText();
             } elseif (property_exists($raw, 'text')) {
-                /** @phpstan-ignore-next-line */
                 $text = (string) $raw->text;
             } elseif (method_exists($raw, '__toString')) {
                 $text = (string) $raw;
@@ -207,13 +206,10 @@ final class DefaultAiChatCompletionClient implements AiChatCompletionClientInter
             if (method_exists($raw, 'getConversationId')) {
                 $conversationId = $raw->getConversationId();
             } elseif (property_exists($raw, 'conversationId')) {
-                /** @phpstan-ignore-next-line */
                 $conversationId = $raw->conversationId;
             } elseif (property_exists($raw, 'conversation_id')) {
-                /** @phpstan-ignore-next-line */
                 $conversationId = $raw->conversation_id;
             } elseif (property_exists($raw, 'previous_id')) {
-                /** @phpstan-ignore-next-line */
                 $conversationId = $raw->previous_id;
             }
 

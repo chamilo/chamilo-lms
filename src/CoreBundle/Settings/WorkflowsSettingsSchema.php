@@ -22,11 +22,12 @@ class WorkflowsSettingsSchema extends AbstractSettingsSchema
             'usergroup_do_not_unsubscribe_users_from_course_nor_session_on_user_unsubscribe' => 'false',
             'usergroup_do_not_unsubscribe_users_from_course_on_course_unsubscribe' => 'false',
             'usergroup_do_not_unsubscribe_users_from_session_on_session_unsubscribe' => 'false',
-            'drh_allow_access_to_all_students' => 'false',
+            'hrm_allow_access_to_all_students' => 'false',
             'send_all_emails_to' => '',
             'go_to_course_after_login' => 'false',
             'allow_users_to_create_courses' => 'false',
             'allow_user_course_subscription_by_course_admin' => 'true',
+            'teacher_defined_student_access_to_course' => 'false',
             'teacher_can_select_course_template' => 'true',
             'disabled_edit_session_coaches_course_editing_course' => 'false',
             'course_visibility_change_only_admin' => 'false',
@@ -52,13 +53,14 @@ class WorkflowsSettingsSchema extends AbstractSettingsSchema
             ->add('usergroup_do_not_unsubscribe_users_from_course_nor_session_on_user_unsubscribe', YesNoType::class)
             ->add('usergroup_do_not_unsubscribe_users_from_course_on_course_unsubscribe', YesNoType::class)
             ->add('usergroup_do_not_unsubscribe_users_from_session_on_session_unsubscribe', YesNoType::class)
-            ->add('drh_allow_access_to_all_students', YesNoType::class)
+            ->add('hrm_allow_access_to_all_students', YesNoType::class)
             ->add('send_all_emails_to', TextareaType::class, [
                 'attr' => ['rows' => 5, 'style' => 'font-family: monospace;'],
             ])
             ->add('go_to_course_after_login', YesNoType::class)
             ->add('allow_users_to_create_courses', YesNoType::class)
             ->add('allow_user_course_subscription_by_course_admin', YesNoType::class)
+            ->add('teacher_defined_student_access_to_course', YesNoType::class)
             ->add('teacher_can_select_course_template', YesNoType::class)
             ->add('disabled_edit_session_coaches_course_editing_course', YesNoType::class)
             ->add('course_visibility_change_only_admin', YesNoType::class)

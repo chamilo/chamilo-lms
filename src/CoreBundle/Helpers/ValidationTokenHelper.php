@@ -18,6 +18,9 @@ class ValidationTokenHelper
     public const int TYPE_USER = 2;
     public const int TYPE_REMEMBER_ME = 3;
     public const int TYPE_COURSE_INVITATION = 4;
+    // A temporary password: the hash is the code itself. It is not listed in getTypeId() and
+    // getTypeString() on purpose, so the public validation link can never use one.
+    public const int TYPE_USER_TEMP_PASSWORD = 5;
 
     public function __construct(
         private readonly ValidationTokenRepository $tokenRepository,
@@ -34,6 +37,15 @@ class ValidationTokenHelper
             'type' => $this->getTypeString($type),
             'hash' => $token->getHash(),
         ], UrlGeneratorInterface::ABSOLUTE_URL);
+    }
+
+    /**
+     * Hash stored for a token that only works for one user: the link carries the secret and the
+     * user id, so changing the user id in the link no longer matches any token.
+     */
+    public static function bindHashToUser(string $secret, int $userId): string
+    {
+        return hash('sha256', $secret.':'.$userId);
     }
 
     public function getTypeId(string $type): int

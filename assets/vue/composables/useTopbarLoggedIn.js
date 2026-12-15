@@ -8,13 +8,16 @@ import { useCidReqStore } from "../store/cidReq"
 import { useSecurityStore } from "../store/securityStore"
 import { useNotification } from "./notification"
 import baseService from "../services/baseService"
+import courseService from "../services/courseService"
+import { useWelfareAvailability } from "./useWelfareAvailability"
 
 const ROLE_MAP = {
   ROLE_ADMIN: "ADMIN",
   ROLE_SESSION_MANAGER: "SESSIONADMIN",
   ROLE_TEACHER: "COURSEMANAGER",
   ROLE_STUDENT_BOSS: "STUDENT_BOSS",
-  ROLE_DRH: "DRH",
+  ROLE_HR: "HRM",
+  ROLE_DRH: "HRM",
   ROLE_INVITEE: "INVITEE",
   ROLE_STUDENT: "STUDENT",
 }
@@ -190,7 +193,10 @@ function resolveDisplayTabsConfig(platformConfigStore, securityStore) {
   const roles = securityStore.user?.roles || []
   for (const role of roles) {
     const mappedRole = ROLE_MAP[role] || role
-    const roleValue = perRole?.[mappedRole]
+    let roleValue = perRole?.[mappedRole]
+    if (mappedRole === "HRM") {
+      roleValue = perRole?.HRM ?? perRole?.DRH
+    }
 
     if (!roleValue) {
       continue
@@ -271,6 +277,7 @@ export function useTopbarLoggedIn(props) {
   const notification = useNotification()
   const cidReqStore = useCidReqStore()
   const securityStore = useSecurityStore()
+  const { available: welfareAvailable } = useWelfareAvailability()
   const { isTeacher, isAdmin, isHRM } = storeToRefs(securityStore)
 
   const loginUrl = "/login"
@@ -281,13 +288,16 @@ export function useTopbarLoggedIn(props) {
     isSettingEnabled(platformConfigStore, "workflows.allow_users_to_create_courses"),
   )
 
-  const canCreateCourseFromTopbar = computed(
-    () => isAdmin.value || (isTeacher.value && allowUsersToCreateCourses.value),
-  )
+  const serverAllowsCourseCreation = ref(false)
+  const canCreateCourseFromTopbar = computed(() => isAdmin.value || serverAllowsCourseCreation.value)
 
   const hideLogoutButton = computed(() => isSettingEnabled(platformConfigStore, "display.hide_logout_button"))
 
-  const showTicketLink = computed(() => isSettingEnabled(platformConfigStore, "ticket.show_link_ticket_notification"))
+  const showTicketLink = computed(
+    () =>
+      isSettingEnabled(platformConfigStore, "ticket.show_link_ticket_notification") &&
+      isSettingEnabled(platformConfigStore, "ticket.user_allowed_in_default_project"),
+  )
 
   const displayTabs = computed(() => resolveDisplayTabsConfig(platformConfigStore, securityStore))
 
@@ -407,6 +417,7 @@ export function useTopbarLoggedIn(props) {
   const certificatesSearchAllowed = computed(() =>
     isSettingEnabled(platformConfigStore, "certificate.allow_certificates_search"),
   )
+  const transcriptEnabled = computed(() => isSettingEnabled(platformConfigStore, "certificate.transcript_enabled"))
 
   const skillsManagementAllowed = computed(() =>
     isSettingEnabled(platformConfigStore, "skill.allow_hr_skills_management"),
@@ -492,7 +503,7 @@ export function useTopbarLoggedIn(props) {
         items: [
           {
             label: t("My profile"),
-            url: router.resolve({ name: "AccountHome" }).href,
+            route: { name: "AccountHome" },
           },
         ],
       },
@@ -520,10 +531,24 @@ export function useTopbarLoggedIn(props) {
       })
     }
 
+    if (!isAnonymous.value && welfareAvailable.value) {
+      items[0].items.push({
+        label: t("My confidential reports"),
+        route: { name: "WelfareList", query: { view: "mine" } },
+      })
+    }
+
     if (isTopbarEnabled("topbar_my_certificates")) {
       items[0].items.push({
         label: t("My certificates"),
         url: "/my-certificates",
+      })
+    }
+
+    if (!isAnonymous.value && transcriptEnabled.value) {
+      items[0].items.push({
+        label: t("My transcript"),
+        url: "/transcript",
       })
     }
 
@@ -590,6 +615,15 @@ export function useTopbarLoggedIn(props) {
 
   onMounted(async () => {
     fetchJustificationMenu()
+
+    if (!isAnonymous.value && !isAdmin.value) {
+      try {
+        const capability = await courseService.getCreateCourseCapability()
+        serverAllowsCourseCreation.value = capability?.canCreate === true
+      } catch (error) {
+        console.warn("Unable to verify course creation permission.", error)
+      }
+    }
 
     if (!isAnonymous.value && externalLogoutPluginEnabled.value) {
       externalLogoutBehaviour.value = await fetchExternalLogoutBehaviour()

@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
 use CpChart\Image as pImage;
@@ -24,7 +25,7 @@ class BlockEvaluationGraph extends Block
     private $user_id;
     private $courses;
     private $sessions;
-    private $permission = [DRH, SESSIONADMIN];
+    private $permission = [HRM, SESSIONADMIN];
     private $bg_width;
     private $bg_height;
 
@@ -39,9 +40,9 @@ class BlockEvaluationGraph extends Block
         $this->bg_height = 350;
         if ($this->is_block_visible_for_user($user_id)) {
             if (!api_is_session_admin()) {
-                $this->courses = CourseManager::get_courses_followed_by_drh($user_id);
+                $this->courses = CourseManager::get_courses_followed_by_hrm($user_id);
             }
-            $this->sessions = SessionManager::get_sessions_followed_by_drh($user_id);
+            $this->sessions = SessionManager::get_sessions_followed_by_hrm($user_id);
         }
     }
 
@@ -166,7 +167,9 @@ class BlockEvaluationGraph extends Block
 
                         $dataSet->normalize(100, '%');
 
-                        $dataSet->loadPalette(api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color', true);
+                        if (!Container::getThemeHelper()->applyPchartPalette($dataSet)) {
+                            $dataSet->loadPalette(api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color', true);
+                        }
 
                         // Cache definition
                         $cachePath = api_get_path(SYS_ARCHIVE_PATH);
@@ -351,7 +354,9 @@ class BlockEvaluationGraph extends Block
                             $dataSet->setAbscissa('Labels');
                             $dataSet->setAbscissaName(get_lang('Assessment'));
                             $dataSet->normalize(100, '%');
-                            $dataSet->loadPalette(api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color', true);
+                            if (!Container::getThemeHelper()->applyPchartPalette($dataSet)) {
+                                $dataSet->loadPalette(api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color', true);
+                            }
 
                             // Cache definition
                             $cachePath = api_get_path(SYS_ARCHIVE_PATH);

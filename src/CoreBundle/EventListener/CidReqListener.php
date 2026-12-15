@@ -6,13 +6,18 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\EventListener;
 
+use Chamilo\CoreBundle\ApiResource\CourseDescription\CourseDescriptionList;
 use Chamilo\CoreBundle\Controller\EditorController;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseAccessActivityHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\RequestExpectsJsonHelper;
+use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
@@ -76,6 +81,9 @@ class CidReqListener
         private readonly SettingsManager $settingsManager,
         private readonly LegalRepository $legalRepository,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private readonly CourseAccessActivityHelper $courseAccessActivityHelper,
+        private readonly SessionManagerApiScope $sessionManagerApiScope,
+        private readonly CourseGroupToolFromRequestHelper $groupToolFromRequest,
     ) {}
 
     /**
@@ -152,7 +160,10 @@ class CidReqListener
                 if ($courseFromSession instanceof Course
                     && ($courseReference === (string) $courseFromSession->getId() || $courseReference === $courseFromSession->getCode())
                 ) {
-                    $course = $courseFromSession;
+                    // The course kept in the PHP session is a detached copy. Doctrine compares
+                    // entities by identity in loaded collections, so SessionVoter's subscription
+                    // check failed against it and denied every request after the first one.
+                    $course = $this->entityManager->find(Course::class, $courseFromSession->getId());
                     $courseInfo = (array) $sessionHandler->get('_course');
                 }
             }
@@ -171,6 +182,7 @@ class CidReqListener
             $sessionHandler->set('course', $course);
             $sessionHandler->set('_real_cid', $course->getId());
             $sessionHandler->set('cid', $course->getId());
+            $request->attributes->set(CidReqHelper::COURSE_ID_ATTRIBUTE, (int) $course->getId());
             $sessionHandler->set('_cid', $course->getCode());
             $sessionHandler->set('_course', $courseInfo);
             ChamiloSession::write('cid', $course->getId());
@@ -224,7 +236,9 @@ class CidReqListener
                 }
             }
 
-            if (false === $checker->isGranted(CourseVoter::VIEW, $course)) {
+            $scopedDescriptionRead = $this->isScopedCourseDescriptionRead($request, $course, $sessionId);
+
+            if (!$scopedDescriptionRead && false === $checker->isGranted(CourseVoter::VIEW, $course)) {
                 $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this course"));
 
                 return;
@@ -240,9 +254,17 @@ class CidReqListener
             } else {
                 $session = $this->entityManager->find(Session::class, $sessionId);
                 if (null !== $session) {
+                    // A sid only has a meaning for a course of that session. Without this, being a
+                    // general coach of any session would grant session teacher rights in every course.
+                    if (!$scopedDescriptionRead && !$session->hasCourse($course)) {
+                        $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this session"));
+
+                        return;
+                    }
+
                     $session->setCurrentCourse($course);
 
-                    if (false === $checker->isGranted(SessionVoter::VIEW, $session)) {
+                    if (!$scopedDescriptionRead && false === $checker->isGranted(SessionVoter::VIEW, $session)) {
                         $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this session"));
 
                         return;
@@ -263,6 +285,7 @@ class CidReqListener
 
             if (empty($groupId)) {
                 $sessionHandler->remove('gid');
+                $sessionHandler->remove('group');
                 ChamiloSession::erase('gid');
             } else {
                 $group = $this->entityManager->getRepository(CGroup::class)->find($groupId);
@@ -271,9 +294,15 @@ class CidReqListener
                     throw new NotFoundHttpException($this->translator->trans('Group not found'));
                 }
 
-                $group->setParent($course);
+                // A gid only has a meaning for a group of that course. GroupVoter checks the
+                // user's role in the group's own course, not in the requested one.
+                // The tool the request works in decides, as each tool of the group has its own state.
+                $groupTool = $this->groupToolFromRequest->getTool($request);
+                $groupAttribute = null === $groupTool ? GroupVoter::VIEW : GroupVoter::viewToolAttribute($groupTool);
 
-                if (false === $checker->isGranted(GroupVoter::VIEW, $group)) {
+                if (!$group->isDirectChildOfCourse($course)
+                    || false === $checker->isGranted($groupAttribute, $group)
+                ) {
                     $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this group"));
 
                     return;
@@ -374,7 +403,10 @@ class CidReqListener
         $ip = (string) ($request->getClientIp() ?? '');
 
         // Track course logout only when we have a valid course context and a valid Chamilo User entity.
-        if (0 !== $courseId) {
+        // A timer request without the course (presence signal, exercise keep-alive) is not the
+        // learner leaving the course: recording it as a logout extended the course time every
+        // minute while a course page stayed open.
+        if (0 !== $courseId && !$this->courseAccessActivityHelper->isNonNavigationRequest($request)) {
             $token = $this->tokenStorage->getToken();
             if (null !== $token) {
                 $tokenUser = $token->getUser();
@@ -385,7 +417,13 @@ class CidReqListener
                     try {
                         $this->entityManager
                             ->getRepository(TrackECourseAccess::class)
-                            ->logoutAccess($tokenUser, $courseId, $sessionId, $ip)
+                            ->logoutAccess(
+                                $tokenUser,
+                                $courseId,
+                                $sessionId,
+                                $ip,
+                                $this->courseAccessActivityHelper->getCountableUntil($sessionHandler, $courseId, $sessionId),
+                            )
                         ;
                     } catch (Throwable) {
                         // Tracking must never break the current request.
@@ -399,6 +437,7 @@ class CidReqListener
         $sessionHandler->remove('cid');
         $sessionHandler->remove('sid');
         $sessionHandler->remove('gid');
+        $sessionHandler->remove('group');
         $sessionHandler->remove('is_allowed_in_course');
         $sessionHandler->remove('_real_cid');
         $sessionHandler->remove('_course');
@@ -504,6 +543,36 @@ class CidReqListener
         $returnUrl = '/course/'.$course->getId().'/home'.($sessionId > 0 ? '?sid='.$sessionId : '');
 
         return new RedirectResponse('/main/auth/tc.php?return='.urlencode($returnUrl));
+    }
+
+    /**
+     * The integration endpoint has a narrower read policy than course navigation.
+     * Never apply this exception to other tools, routes or write operations.
+     */
+    private function isScopedCourseDescriptionRead(Request $request, Course $course, int $sessionId): bool
+    {
+        if (!$request->isMethod('GET')
+            || '/api/course-description/list' !== $request->getPathInfo()
+            || CourseDescriptionList::class !== $request->attributes->get('_api_resource_class')
+            || !$this->authorizationChecker->isGranted('ROLE_SESSION_MANAGER')
+        ) {
+            return false;
+        }
+
+        $user = $this->tokenStorage->getToken()?->getUser();
+        if (!$user instanceof User || !$this->sessionManagerApiScope->canReadCourse($user, $course)) {
+            return false;
+        }
+
+        if ($sessionId <= 0) {
+            return true;
+        }
+
+        $session = $this->entityManager->find(Session::class, $sessionId);
+
+        return $session instanceof Session
+            && $session->hasCourse($course)
+            && $this->sessionManagerApiScope->canReadSession($user, $session);
     }
 
     private function denyRequest(RequestEvent $event, Request $request, string $message): void

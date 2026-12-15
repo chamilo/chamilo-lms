@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Doctrine\Type;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\DBAL\Types\JsonType;
 use Doctrine\DBAL\Types\Types;
@@ -28,6 +29,20 @@ use const JSON_THROW_ON_ERROR;
  */
 final class TolerantJsonType extends JsonType
 {
+    /**
+     * PostgreSQL (beta): TEXT instead of its json type. The code (and the legacy SQL) compares, sorts, DISTINCTs
+     * and LIKEs these columns (users.roles NOT LIKE ...), which the json type of PostgreSQL does not support.
+     * The other platforms keep the declaration they had.
+     */
+    public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
+    {
+        if ($platform instanceof PostgreSQLPlatform) {
+            return $platform->getClobTypeDeclarationSQL($column);
+        }
+
+        return parent::getSQLDeclaration($column, $platform);
+    }
+
     public function convertToPHPValue(mixed $value, AbstractPlatform $platform): mixed
     {
         if (null === $value || '' === $value) {

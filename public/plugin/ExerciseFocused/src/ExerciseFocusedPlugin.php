@@ -4,7 +4,7 @@
 
 use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\PluginBundle\ExerciseFocused\Entity\Log;
-use Doctrine\ORM\Tools\SchemaTool;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Doctrine\ORM\Tools\ToolsException;
 
 class ExerciseFocusedPlugin extends Plugin
@@ -59,12 +59,9 @@ class ExerciseFocusedPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->createSchema(
-            [
-                $em->getClassMetadata(Log::class),
-            ]
-        );
+        PluginSchemaHelper::create($em, [
+            $em->getClassMetadata(Log::class),
+        ]);
 
         $objField = new ExtraField('exercise');
         $objField->save([
@@ -88,12 +85,9 @@ class ExerciseFocusedPlugin extends Plugin
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema(
-            [
-                $em->getClassMetadata(Log::class),
-            ]
-        );
+        PluginSchemaHelper::drop($em, [
+            $em->getClassMetadata(Log::class),
+        ]);
 
         $objField = new ExtraField('exercise');
         $extraFieldInfo = $objField->get_handler_field_info_by_field_variable(self::FIELD_SELECTED);

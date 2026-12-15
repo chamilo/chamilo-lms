@@ -29,6 +29,10 @@ class CreateUserOnAccessUrlInput
     #[Groups(['user:write'])]
     private ?string $password = null;
 
+    #[Assert\Length(max: 40)]
+    #[Groups(['user:write'])]
+    private ?string $officialCode = null;
+
     #[Groups(['user:write'])]
     private ?string $locale = null;
 
@@ -43,6 +47,13 @@ class CreateUserOnAccessUrlInput
 
     #[Groups(['user:write'])]
     private bool $sendEmail = true;
+
+    /**
+     * Off by default, like check_email_duplicates in the 1.11 save_user_json webservice: the
+     * platform lets several accounts share an e-mail address.
+     */
+    #[Groups(['user:write'])]
+    private bool $checkEmailDuplicates = false;
 
     public function getUsername(): string
     {
@@ -89,6 +100,16 @@ class CreateUserOnAccessUrlInput
         $this->password = $password;
     }
 
+    public function getOfficialCode(): ?string
+    {
+        return $this->officialCode;
+    }
+
+    public function setOfficialCode(?string $officialCode): void
+    {
+        $this->officialCode = $officialCode;
+    }
+
     public function getLocale(): ?string
     {
         return $this->locale;
@@ -124,5 +145,15 @@ class CreateUserOnAccessUrlInput
     public function setSendEmail(bool $sendEmail): void
     {
         $this->sendEmail = $sendEmail;
+    }
+
+    public function getCheckEmailDuplicates(): bool
+    {
+        return $this->checkEmailDuplicates;
+    }
+
+    public function setCheckEmailDuplicates(bool $checkEmailDuplicates): void
+    {
+        $this->checkEmailDuplicates = $checkEmailDuplicates;
     }
 }

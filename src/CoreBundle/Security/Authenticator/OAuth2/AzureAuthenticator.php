@@ -21,6 +21,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 use TheNetworg\OAuth2\Client\Provider\Azure;
 
@@ -59,6 +60,14 @@ class AzureAuthenticator extends AbstractAuthenticator
      */
     protected function userLoader(AccessToken $accessToken): User
     {
+        // A multi-tenant app accepts tokens from any directory, whose mail claim is not
+        // verified (nOAuth): require the portal's own tenant.
+        if (!$this->azureHelper->isSingleTenant()) {
+            $this->logger->error('Azure login rejected: set "tenant" to the tenant id or domain of the organisation, not a multi-tenant endpoint.');
+
+            throw new AuthenticationException('The Azure provider is not pinned to a tenant.');
+        }
+
         /** @var Azure $provider */
         $provider = $this->client->getOAuth2Provider();
 

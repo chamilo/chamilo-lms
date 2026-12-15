@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CGroupCategory>
+ */
 final class CGroupCategoryRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

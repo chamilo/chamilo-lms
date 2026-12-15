@@ -27,15 +27,7 @@ class Login
      */
     public static function get_user_account_list($user, $reset = false, $by_username = false)
     {
-        $portal_url = api_get_path(WEB_PATH);
-
-        if (api_is_multiple_url_enabled()) {
-            $access_url_id = api_get_current_access_url_id();
-            if (-1 != $access_url_id) {
-                $url = api_get_access_url($access_url_id);
-                $portal_url = $url['url'];
-            }
-        }
+        $portal_url = Container::getAccessUrlUtil()->getCurrentBaseUrl();
 
         if ($reset) {
             if ($by_username) {
@@ -106,14 +98,7 @@ class Login
             $email_to = $user[0]['email'];
         }
 
-        $portal_url = api_get_path(WEB_PATH);
-        if (api_is_multiple_url_enabled()) {
-            $access_url_id = api_get_current_access_url_id();
-            if (-1 != $access_url_id) {
-                $url = api_get_access_url($access_url_id);
-                $portal_url = $url['url'];
-            }
-        }
+        $portal_url = Container::getAccessUrlUtil()->getCurrentBaseUrl();
 
         $email_body = get_lang('This is your information to connect to')." ".$portal_url."\n\n$user_account_list";
         // SEND MESSAGE
@@ -204,7 +189,7 @@ class Login
         Database::getManager()->persist($user);
         Database::getManager()->flush();
 
-        $url = api_get_path(WEB_CODE_PATH).'auth/reset.php?token='.$uniqueId;
+        $url = Container::getAccessUrlUtil()->getCurrentBaseUrl().'main/auth/reset.php?token='.$uniqueId;
         $mailSubject = get_lang('Instructions for the password change procedure');
         $mailBody = sprintf(
             get_lang('This message is being sent to you because you (or someone attempting to impersonate you) requested that a new password be generated for your account.<br/>To set up your new password, please follow this link:<br/>%s<br/>If you did not make this request, you can simply ignore this message. If you continue to receive these messages, please contact the portal administrator.'),
@@ -244,16 +229,6 @@ class Login
         Database::getManager()->flush();
 
         return $token;
-    }
-
-    /**
-     * Gets the secret word.
-     *
-     * @deprecated Use generateResetToken() instead
-     */
-    public static function get_secret_word($add)
-    {
-        return sha1($add);
     }
 
     /**
@@ -342,19 +317,23 @@ class Login
                 $user_table = Database::get_main_table(TABLE_MAIN_USER);
                 $track_e_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
 
-                $sql = "SELECT user.*, UNIX_TIMESTAMP(login.login_date) login_date
-                        FROM $user_table
-                        LEFT JOIN $track_e_login login
-                        ON user.user_id  = login.login_user_id
-                        WHERE user.user_id = '".$_user['user_id']."'
-                        ORDER BY login.login_date DESC LIMIT 1";
+                // The row of the user with the date of his last login (the user table has no user_id column since 2.0).
+                $uData = Database::getConnection()->createQueryBuilder()
+                    ->select('u.*', 'login.login_date AS last_login_date')
+                    ->from($user_table, 'u')
+                    ->leftJoin('u', $track_e_login, 'login', 'u.id = login.login_user_id')
+                    ->where('u.id = :id')
+                    ->orderBy('login.login_date', 'DESC')
+                    ->setMaxResults(1)
+                    ->setParameter('id', (int) $_user['user_id'])
+                    ->executeQuery()
+                    ->fetchAssociative();
 
-                $result = Database::query($sql);
-
-                if (Database::num_rows($result) > 0) {
+                if (false !== $uData) {
+                    // Login dates are stored in UTC.
+                    $uData['login_date'] = null !== $uData['last_login_date'] ? strtotime($uData['last_login_date'].' UTC') : null;
+                    unset($uData['last_login_date']);
                     // Extracting the user data
-
-                    $uData = Database::fetch_array($result);
                     $userEntity = api_get_user_entity($uData['id']);
 
                     $_user['firstName'] = $userEntity->getFirstname();
@@ -406,28 +385,22 @@ class Login
      */
     public static function get_user_accounts_by_username($username)
     {
-        if (strpos($username, '@')) {
-            $username = api_strtolower($username);
-            $email = true;
-        } else {
-            $username = api_strtolower($username);
-            $email = false;
-        }
+        $username = api_strtolower($username);
+        $field = strpos($username, '@') ? 'u.email' : 'u.username';
 
-        if ($email) {
-            $condition = "LOWER(email) = '".Database::escape_string($username)."' ";
-        } else {
-            $condition = "LOWER(username) = '".Database::escape_string($username)."'";
-        }
-
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-
-        $query = "SELECT id FROM $tbl_user WHERE ( $condition AND active = 1) ";
-        $result = Database::query($query);
-        $num_rows = Database::num_rows($result);
-        if ($result && $num_rows > 0) {
-            $userInfo = Database::fetch_assoc($result);
-            $user = api_get_user_entity($userInfo['id']);
+        $userId = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id')
+            ->from(User::class, 'u')
+            ->where('LOWER('.$field.') = :login')
+            ->andWhere('u.active = :active')
+            ->setParameter('login', $username)
+            ->setParameter('active', User::ACTIVE)
+            ->orderBy('u.id')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+        if (null !== $userId) {
+            $user = api_get_user_entity($userId['id']);
 
             return [
                 'id' => $user->getId(),

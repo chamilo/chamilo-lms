@@ -402,7 +402,9 @@ final readonly class PortfolioListProvider implements ProviderInterface
             $order = 'alphabetical';
         }
         if (!\in_array($order, ['chronological', 'alphabetical'], true)) {
-            $order = 'chronological';
+            $order = $this->portfolioBoolean(
+                $this->settingsManager->getSetting('platform.portfolio_order_post_by_alphabetical_order', true),
+            ) ? 'alphabetical' : 'chronological';
         }
 
         $date = trim($request->query->getString('date'));
@@ -583,7 +585,10 @@ final readonly class PortfolioListProvider implements ProviderInterface
         return [
             'id' => $itemId,
             'title' => trim(strip_tags($item->getTitle())),
-            'content' => $this->sanitizePortfolioHtml($item->getContent()),
+            'content' => $this->sanitizePortfolioHtml(
+                $item->getContent(),
+                $this->isPortfolioTeacherAuthor($creator, $course, $session),
+            ),
             'excerpt' => $this->portfolioExcerpt($item->getContent()),
             'createdAt' => $this->formatPortfolioDate($node->getCreatedAt()),
             'updatedAt' => $node->getUpdatedAt() > $node->getCreatedAt()

@@ -88,6 +88,8 @@ class PauseTraining extends Plugin
 
     public function runCron($date = '', $isTest = false)
     {
+        $this->sendPlainTextHeaders();
+
         $isTest = (bool) $isTest;
 
         if (!empty($date) && false === api_strtotime((string) $date)) {
@@ -126,10 +128,6 @@ class PauseTraining extends Plugin
             return false;
         }
 
-        $trackTable = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $loginTable = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-
         $usersNotificationPerDay = [];
         $now = !empty($date) ? $date : api_get_utc_datetime();
 
@@ -141,28 +139,9 @@ class PauseTraining extends Plugin
 
         $extraFieldValue = new ExtraFieldValue('user');
 
-        $sql = "SELECT u.id
-                FROM $userTable u
-                WHERE u.status <> ".ANONYMOUS." AND u.active = 1";
-        $result = Database::query($sql);
-
         $users = [];
-        while ($user = Database::fetch_array($result)) {
-            $userId = (int) $user['id'];
-
-            $sql = "SELECT
-                        MAX(t.logout_course_date) AS max_course_date,
-                        MAX(l.logout_date) AS max_login_date
-                    FROM $userTable u
-                    LEFT JOIN $trackTable t ON (u.id = t.user_id)
-                    LEFT JOIN $loginTable l ON (u.id = l.login_user_id)
-                    WHERE u.id = $userId
-                    LIMIT 1";
-            $activityResult = Database::query($sql);
-            $activityData = Database::fetch_array($activityResult);
-
-            $maxCourseDate = !empty($activityData['max_course_date']) ? (string) $activityData['max_course_date'] : '';
-            $maxLoginDate = !empty($activityData['max_login_date']) ? (string) $activityData['max_login_date'] : '';
+        foreach ($this->getActiveUserIds() as $userId) {
+            ['course' => $maxCourseDate, 'login' => $maxLoginDate] = $this->getLastActivityDates($userId);
 
             $maxDate = $maxCourseDate;
             if (!empty($maxLoginDate) && (empty($maxDate) || api_strtotime($maxLoginDate) > api_strtotime($maxDate))) {
@@ -313,6 +292,59 @@ class PauseTraining extends Plugin
 
     public function uninstall()
     {
+    }
+
+    /**
+     * Ids of the active users that are not anonymous.
+     *
+     * @return int[]
+     */
+    public function getActiveUserIds(): array
+    {
+        $ids = Database::getConnection()->createQueryBuilder()
+            ->select('u.id')
+            ->from(Database::get_main_table(TABLE_MAIN_USER), 'u')
+            ->where('u.status <> :anonymous')
+            ->andWhere('u.active = 1')
+            ->setParameter('anonymous', ANONYMOUS)
+            ->executeQuery()
+            ->fetchFirstColumn();
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * Last course logout and last platform logout of a user ('' when there is none).
+     *
+     * @return array{course: string, login: string}
+     */
+    public function getLastActivityDates(int $userId): array
+    {
+        $connection = Database::getConnection();
+
+        return [
+            'course' => (string) $connection->fetchOne(
+                'SELECT MAX(logout_course_date) FROM '.Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS).' WHERE user_id = ?',
+                [$userId]
+            ),
+            'login' => (string) $connection->fetchOne(
+                'SELECT MAX(logout_date) FROM '.Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN).' WHERE login_user_id = ?',
+                [$userId]
+            ),
+        ];
+    }
+
+    /**
+     * The cron report is plain text that includes user profile data: a browser must never render it as HTML.
+     */
+    private function sendPlainTextHeaders(): void
+    {
+        if ('cli' === PHP_SAPI || headers_sent()) {
+            return;
+        }
+
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
     }
 
     private function getNotificationDays($rawValue)

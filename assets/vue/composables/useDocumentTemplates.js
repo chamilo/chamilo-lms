@@ -1,6 +1,6 @@
 import { ref } from "vue"
 import { useRoute } from "vue-router"
-import baseService from "../services/baseService"
+import documentsService from "../services/documents"
 
 /**
  * Composable for loading and inserting document templates.
@@ -21,8 +21,7 @@ export function useDocumentTemplates(itemRef, formRef) {
     }
 
     try {
-      const response = await baseService.get(`/template/all-templates/${courseId}`)
-      templates.value = Array.isArray(response) ? response : []
+      templates.value = await documentsService.getTemplates(courseId)
     } catch (error) {
       templates.value = []
       console.warn("[Documents] Failed to fetch templates. Continuing without document templates.", error)

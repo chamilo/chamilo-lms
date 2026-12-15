@@ -29,6 +29,7 @@ use Chamilo\CoreBundle\Filter\GlobalEventFilter;
 use Chamilo\CoreBundle\Filter\OptionalCourseLinkFilter;
 use Chamilo\CoreBundle\Filter\SidFilter;
 use Chamilo\CoreBundle\State\CalendarEventStateProvider;
+use Chamilo\CoreBundle\State\CCalendarEventDeleteProcessor;
 use Chamilo\CoreBundle\State\CCalendarEventStateProcessor;
 use Chamilo\CourseBundle\Repository\CCalendarEventRepository;
 use DateTime;
@@ -56,7 +57,10 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('EDIT', object)",
             deserialize: false
         ),
-        new Delete(security: "is_granted('DELETE', object)"),
+        new Delete(
+            security: "is_granted('DELETE', object)",
+            processor: CCalendarEventDeleteProcessor::class
+        ),
         new GetCollection(
             paginationEnabled: false,
             security: "is_granted('ROLE_USER')",
@@ -141,6 +145,7 @@ class CCalendarEvent extends AbstractResource implements ResourceInterface, Reso
     #[ORM\Column(name: 'all_day', type: 'boolean', nullable: false)]
     protected bool $allDay;
 
+    #[Groups(['calendar_event:write', 'calendar_event:read'])]
     #[ORM\Column(name: 'comment', type: 'text', nullable: true)]
     protected ?string $comment = null;
 
@@ -192,7 +197,9 @@ class CCalendarEvent extends AbstractResource implements ResourceInterface, Reso
     #[ORM\JoinColumn(name: 'career_id', referencedColumnName: 'id', nullable: true)]
     protected ?Career $career = null;
 
-    #[Groups(['calendar_event:write', 'calendar_event:read'])]
+    // Not in calendar_event:write: Promotion is an API resource, so API Platform would reject the
+    // plain id the calendar form sends. CCalendarEventStateProcessor sets it from the raw payload.
+    #[Groups(['calendar_event:read'])]
     #[ORM\ManyToOne(targetEntity: Promotion::class)]
     #[ORM\JoinColumn(name: 'promotion_id', referencedColumnName: 'id', nullable: true)]
     protected ?Promotion $promotion = null;
@@ -265,7 +272,7 @@ class CCalendarEvent extends AbstractResource implements ResourceInterface, Reso
         return $this->parentEvent;
     }
 
-    public function setParentEvent(self $parent): self
+    public function setParentEvent(?self $parent): self
     {
         $this->parentEvent = $parent;
 

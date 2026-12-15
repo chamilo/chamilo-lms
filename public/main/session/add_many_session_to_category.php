@@ -21,7 +21,6 @@ $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Sessio
 
 // Database Table Definitions
 $tbl_session_rel_course_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-$tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
 $tbl_session_category = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
 $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
 $tbl_session_rel_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
@@ -79,21 +78,36 @@ $CourseList = $SessionList = [];
 $courses = $sessions = [];
 $categoryId = isset($_POST['CategorySessionId']) ? intval($_POST['CategorySessionId']) : null;
 
+// Keep the token of the session: regenerating it on every request would invalidate the one of the page that
+// sent the request. Legacy pages are not covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+
 if (isset($_POST['formSent']) && $_POST['formSent']) {
+    if (!Security::check_token('post')) {
+        api_not_allowed(true);
+    }
     $formSent = $_POST['formSent'];
-    $sessionCategoryList = $_POST['SessionCategoryList'];
+    $sessionCategoryList = isset($_POST['SessionCategoryList']) && is_array($_POST['SessionCategoryList'])
+        ? $_POST['SessionCategoryList']
+        : [];
 
-    if (0 != $categoryId && count($sessionCategoryList) > 0) {
-        // Removing all
-        $sql = "UPDATE $tbl_session SET session_category_id = NULL WHERE session_category_id = $categoryId";
-        Database::query($sql);
+    // The category must be one of the current access URL.
+    $categoryIsKnown = false;
+    foreach ((array) SessionManager::get_all_session_category() as $knownCategory) {
+        if ((int) $knownCategory['id'] === (int) $categoryId) {
+            $categoryIsKnown = true;
+        }
+    }
+
+    if (0 != $categoryId && $categoryIsKnown && count($sessionCategoryList) > 0) {
+        // Only sessions the user manages are moved out of, or into, the category.
+        $inCategory = array_column(SessionManager::getSessionsOfCategory((int) $categoryId), 'id');
+        $inCategory = SessionManager::filterManageableSessionIds($inCategory);
+        SessionManager::setSessionsCategory($inCategory, null);
         // Adding new
-        $sessionCategoryList = array_map('intval', $sessionCategoryList);
-        $session_id = join(',', $sessionCategoryList);
-
-        $sql = "UPDATE $tbl_session SET session_category_id = $categoryId WHERE id in ($session_id) ";
-        Database::query($sql);
-        header('Location: add_many_session_to_category.php?id_category='.$categoryId.'&msg=ok');
+        $sessionCategoryList = SessionManager::filterManageableSessionIds($sessionCategoryList);
+        SessionManager::setSessionsCategory($sessionCategoryList, (int) $categoryId);
+        header('Location: add_many_session_to_category.php?id_category='.(int) $categoryId.'&msg=ok');
         exit;
     } else {
         header('Location: add_many_session_to_category.php?msg=error');
@@ -117,13 +131,13 @@ $page = isset($_GET['page']) ? Security::remove_XSS($_GET['page']) : null;
 
 Display::display_header($tool_name);
 
-$where = '';
 $rows_category_session = [];
-if ((isset($_POST['CategorySessionId']) && 0 == $_POST['formSent']) || isset($_GET['id_category'])) {
-    $where = 'WHERE session_category_id != '.$categoryId.' OR session_category_id IS NULL';
-    $sql = 'SELECT id, title  FROM '.$tbl_session.' WHERE session_category_id = '.$categoryId.' ORDER BY title';
-    $result = Database::query($sql);
-    $rows_category_session = Database::store_result($result);
+$hasCategory = (isset($_POST['CategorySessionId']) && 0 == $_POST['formSent']) || isset($_GET['id_category']);
+if ($hasCategory) {
+    $rows_category_session = array_values(array_filter(
+        SessionManager::getSessionsOfCategory((int) $categoryId),
+        static fn (array $row): bool => SessionManager::canManageSessionId((int) $row['id'])
+    ));
 }
 
 $rows_session_category = SessionManager::get_all_session_category();
@@ -133,15 +147,13 @@ if (empty($rows_session_category)) {
     exit;
 }
 
-if (api_get_multiple_access_url()) {
-    $table_access_url_rel_session = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-    $access_url_id = api_get_current_access_url_id();
-    $sql = "SELECT s.id, s.title  FROM $tbl_session s INNER JOIN $table_access_url_rel_session u ON s.id = u.session_id $where AND u.access_url_id = $access_url_id ORDER BY title";
-} else {
-    $sql = "SELECT id, title  FROM $tbl_session $where ORDER BY title";
-}
-$result = Database::query($sql);
-$rows_session = Database::store_result($result);
+$rows_session = array_values(array_filter(
+    SessionManager::getSessionsOutsideCategory(
+        $hasCategory ? (int) $categoryId : null,
+        api_get_multiple_access_url() ? (int) api_get_current_access_url_id() : null
+    ),
+    static fn (array $row): bool => SessionManager::canManageSessionId((int) $row['id'])
+));
 ?>
 <form name="formulaire" method="post"
       action="<?php echo api_get_self(); ?>?page=<?php echo $page;
@@ -150,6 +162,7 @@ if (!empty($_GET['add'])) {
 } ?>" style="margin:0px;">
 <?php echo '<legend>'.$tool_name.'</legend>'; ?>
 <input type="hidden" name="formSent" value="1"/>
+<input type="hidden" name="sec_token" value="<?php echo $token; ?>"/>
 <?php
 if (!empty($errorMsg)) {
     echo Display::return_message($errorMsg, 'error'); //main API
@@ -188,9 +201,9 @@ if (!empty($OkMsg)) {
         if (!empty($rows_session_category)) {
             foreach ($rows_session_category as $category) {
                 if ($category['id'] == $categoryId) {
-                    echo '<option value="'.$category['id'].'" selected>'.$category['title'].'</option>';
+                    echo '<option value="'.(int) $category['id'].'" selected>'.api_htmlentities($category['title']).'</option>';
                 } else {
-                    echo '<option value="'.$category['id'].'">'.$category['title'].'</option>';
+                    echo '<option value="'.(int) $category['id'].'">'.api_htmlentities($category['title']).'</option>';
                 }
             }
         }
@@ -220,7 +233,7 @@ if (!empty($OkMsg)) {
         <option value="<?php echo $enreg['id']; ?>" <?php echo 'title="'.htmlspecialchars($enreg['title'], ENT_QUOTES).'"';
         if (in_array($enreg['id'], $CourseList)) {
             echo 'selected="selected"';
-        } ?>><?php echo $enreg['title']; ?></option>
+        } ?>><?php echo api_htmlentities($enreg['title']); ?></option>
     <?php
     } ?>
     </select></div>
@@ -246,7 +259,7 @@ if (!empty($OkMsg)) {
         <option value="<?php echo $enreg['id']; ?>" <?php echo 'title="'.htmlspecialchars($enreg['title'], ENT_QUOTES).'"';
         if (in_array($enreg['id'], $CourseList)) {
             echo 'selected="selected"';
-        } ?>><?php echo $enreg['title']; ?></option>
+        } ?>><?php echo api_htmlentities($enreg['title']); ?></option>
     <?php
     } ?>
   </select></td>

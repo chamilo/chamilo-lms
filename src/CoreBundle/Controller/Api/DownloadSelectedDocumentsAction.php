@@ -7,13 +7,16 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ResourceFileHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -49,8 +52,7 @@ class DownloadSelectedDocumentsAction
      */
     public function __invoke(Request $request): Response
     {
-        ini_set('max_execution_time', '300');
-        ini_set('memory_limit', '512M');
+        RuntimeLimitsHelper::raiseFor(300, '512M');
 
         $this->validateApiKeyDocumentDownloadSetting($request);
 
@@ -107,7 +109,7 @@ class DownloadSelectedDocumentsAction
             throw new NotAllowedException("You're not allowed in this session");
         }
 
-        if ($group && !$this->security->isGranted(GroupVoter::VIEW, $group)) {
+        if ($group && !$this->security->isGranted(GroupVoter::viewToolAttribute(CourseGroupTool::DOCUMENTS), $group)) {
             throw new NotAllowedException("You're not allowed in this group");
         }
 
@@ -241,6 +243,11 @@ class DownloadSelectedDocumentsAction
     private function addNodeToZip(ZipStream $zip, ResourceNode $node, string $currentPath = ''): void
     {
         if ($node->getChildren()->count() > 0) {
+            // Hiding a folder leaves the visibility of its files unchanged, so the folder is checked on its own.
+            if (!$this->security->isGranted(ResourceNodeVoter::VIEW, $node)) {
+                return;
+            }
+
             $relativePath = $currentPath.$node->getTitle().'/';
 
             $zip->addFile($relativePath, '');

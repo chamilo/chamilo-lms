@@ -433,6 +433,36 @@ the hook uses the Docker container `chamilo2-php83`. Set `CHAMILO_PHP` or
 `CHAMILO_PHP_CONTAINER` if your setup is different. To skip the hook one time,
 push with `--no-verify`.
 
+### Claude Code hook
+
+If you use Claude Code, `.claude/settings.json` adds a `Stop` hook,
+`.claude/hooks/php-quality-stop.sh`, that runs each time Claude finishes a reply.
+It takes the PHP files that `git status` shows as changed or new, fixes their
+code style with ECS (only in the paths of `ecs.php`), and checks them with
+Psalm. If ECS cannot fix a problem or Psalm finds an error, Claude gets the
+report and corrects the code. The hook does this one time per reply, so it
+cannot loop. The `pre-push` hook stays: it also checks the code that people
+write without Claude.
+
+The hook needs `bash` and PHP. It uses `php`, or the command in `CHAMILO_PHP`,
+the same variable as the `pre-push` hook. If PHP cannot run, the hook shows a
+warning and skips the checks. Psalm also needs the dev container cache (see the
+Psalm notes in `AGENTS.md`).
+
+To set `CHAMILO_PHP` for Claude Code only, add it to
+`.claude/settings.local.json`, which git ignores:
+
+```json
+{
+  "env": {
+    "CHAMILO_PHP": "docker exec -i -w /var/www/html my-php-container php"
+  }
+}
+```
+
+To disable the hook on your machine, add `"disableAllHooks": true` to the same
+file. This also disables all your other Claude Code hooks.
+
 ## Big changes from 1.x (for developers)
 
 This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2. It is *not* a features list (refer to `public/documentation/changelog.html` for that).

@@ -3,7 +3,7 @@
 
 namespace Chamilo\PluginBundle\MigrationMoodle\Transformer\Property;
 
-use Doctrine\DBAL\DBALException;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Class QuizDataTracking.
@@ -56,9 +56,9 @@ class QuizDataTracking extends LoadedQuestionLookup
         try {
             $sql = "SELECT questionid FROM mdl_quiz_slots WHERE slot = ? AND quizid = ?";
 
-            $result = $connection->fetchAssoc($sql, [$slot, $quizId]);
+            $result = $connection->fetchAssociative($sql, [$slot, $quizId]);
         } catch (DBALException $exception) {
-            throw new \Exception("Unable to execute query '{$this->query}'.", 0, $exception);
+            throw new \Exception("Unable to execute query '{$sql}'.", 0, $exception);
         }
 
         $connection->close();

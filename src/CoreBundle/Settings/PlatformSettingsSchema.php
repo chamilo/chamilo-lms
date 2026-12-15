@@ -47,9 +47,9 @@ class PlatformSettingsSchema extends AbstractSettingsSchema
                     'donotlistcampus' => 'false',
                     'use_custom_pages' => 'false',
                     'allow_my_files' => 'true',
+                    'personal_files_quota_mb' => '0',
                     'registered' => 'false',
                     'server_type' => 'prod',
-                    'unoconv_binaries' => '/usr/bin/unoconv',
                     'pdf_img_dpi' => '96',
                     'hosting_limit_users_per_course' => '0',
                     'max_courses_per_user' => '0',
@@ -60,6 +60,7 @@ class PlatformSettingsSchema extends AbstractSettingsSchema
                     'platform_logo_url' => 'https://chamilo.org',
                     'use_career_external_id_as_identifier_in_diagrams' => 'false',
                     'portfolio_advanced_sharing' => 'false',
+                    'portfolio_order_post_by_alphabetical_order' => 'false',
                     'portfolio_show_base_course_post_in_sessions' => 'false',
                     'notification_event' => 'false',
                     'push_notification_settings' => '',
@@ -93,6 +94,7 @@ class PlatformSettingsSchema extends AbstractSettingsSchema
             ->add('donotlistcampus', YesNoType::class)
             ->add('use_custom_pages', YesNoType::class)
             ->add('allow_my_files', YesNoType::class)
+            ->add('personal_files_quota_mb')
             ->add(
                 'server_type',
                 ChoiceType::class,
@@ -105,7 +107,6 @@ class PlatformSettingsSchema extends AbstractSettingsSchema
                     ],
                 ]
             )
-            ->add('unoconv_binaries', TextType::class)
             ->add('pdf_img_dpi', TextType::class)
             ->add('hosting_limit_users_per_course', TextType::class)
             ->add(
@@ -125,6 +126,7 @@ class PlatformSettingsSchema extends AbstractSettingsSchema
             ->add('platform_logo_url', TextType::class)
             ->add('use_career_external_id_as_identifier_in_diagrams', YesNoType::class)
             ->add('portfolio_advanced_sharing', YesNoType::class)
+            ->add('portfolio_order_post_by_alphabetical_order', YesNoType::class)
             ->add('portfolio_show_base_course_post_in_sessions', YesNoType::class)
             ->add('notification_event', YesNoType::class)
             ->add('push_notification_settings', TextareaType::class)

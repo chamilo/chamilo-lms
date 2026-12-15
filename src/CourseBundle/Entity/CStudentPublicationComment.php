@@ -16,6 +16,8 @@ use Chamilo\CoreBundle\Controller\Api\CreateStudentPublicationCommentAction;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\ResourceInterface;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Filter\CidFilter;
+use Chamilo\CoreBundle\Filter\SidFilter;
 use Chamilo\CourseBundle\Repository\CStudentPublicationCommentRepository;
 use Cocur\Slugify\Slugify;
 use DateTime;
@@ -48,6 +50,8 @@ use Symfony\Component\Uid\Uuid;
 ])]
 #[ORM\Table(name: 'c_student_publication_comment')]
 #[ORM\Entity(repositoryClass: CStudentPublicationCommentRepository::class)]
+#[ApiFilter(filterClass: CidFilter::class, arguments: ['linkOwner' => 'publication'])]
+#[ApiFilter(filterClass: SidFilter::class, arguments: ['linkOwner' => 'publication'])]
 class CStudentPublicationComment extends AbstractResource implements ResourceInterface, Stringable
 {
     #[Groups(['student_publication_comment:read'])]
@@ -76,6 +80,14 @@ class CStudentPublicationComment extends AbstractResource implements ResourceInt
     #[Groups(['student_publication_comment:read'])]
     #[ORM\Column(name: 'sent_at', type: 'datetime', nullable: false)]
     protected DateTime $sentAt;
+
+    /**
+     * A private note between the teachers, tutors and coaches of the submission: the learner who
+     * sent it never sees it. Only CreateStudentPublicationCommentAction sets it, for those teachers.
+     */
+    #[Groups(['student_publication_comment:read'])]
+    #[ORM\Column(name: 'teacher_only', type: 'boolean', nullable: false, options: ['default' => false])]
+    protected bool $teacherOnly = false;
 
     public function __construct()
     {
@@ -128,6 +140,18 @@ class CStudentPublicationComment extends AbstractResource implements ResourceInt
         return $this;
     }
 
+    public function isTeacherOnly(): bool
+    {
+        return $this->teacherOnly;
+    }
+
+    public function setTeacherOnly(bool $teacherOnly): self
+    {
+        $this->teacherOnly = $teacherOnly;
+
+        return $this;
+    }
+
     public function getPublication(): CStudentPublication
     {
         return $this->publication;
@@ -149,7 +173,8 @@ class CStudentPublicationComment extends AbstractResource implements ResourceInt
     {
         $comment = trim((string) $this->getComment());
 
-        if ('' === $comment) {
+        // The node title is listed in places the comment itself is not: keep private text out of it.
+        if ('' === $comment || $this->teacherOnly) {
             return 'comment-'.(new DateTime())->format('Ymd-His');
         }
 

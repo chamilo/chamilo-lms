@@ -115,8 +115,8 @@ class LinkForm extends FormValidator
 
             if (LINK_EXERCISE == $link->get_type()) {
                 // Adding hot potatoes
-                /*$linkHot = $this->createLink(LINK_HOTPOTATOES, $courseId);
-                $linkHot->setHp(true);
+                $linkHot = $this->createLink(LINK_HOTPOTATOES, $courseId);
+                $linkHot->set_session_id(api_get_session_id());
                 if ($linkHot->get_all_links(true)) {
                     $select->addOption(
                         '&nbsp;&nbsp;&nbsp;'.$linkHot->get_type_name(),
@@ -128,7 +128,7 @@ class LinkForm extends FormValidator
                         LINK_HOTPOTATOES,
                         'disabled'
                     );
-                }*/
+                }
             }
         }
 

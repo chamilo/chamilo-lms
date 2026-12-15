@@ -1,8 +1,10 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\GradebookResultAttempt;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
+use Chamilo\CoreBundle\Framework\Container;
 
 /**
  * Class ResultTable
@@ -146,12 +148,15 @@ class ResultTable extends SortableTable
             if ('1' == $this->iscourse) {
                 $row[] = $item['result_id'];
             }
+            // Names are stored raw and HTML_Table does not escape cell contents.
+            $firstname = htmlspecialchars((string) $item['firstname'], ENT_QUOTES, 'UTF-8');
+            $lastname = htmlspecialchars((string) $item['lastname'], ENT_QUOTES, 'UTF-8');
             if ($isWesternNameOrder) {
-                $row[] = $item['firstname'];
-                $row[] = $item['lastname'];
+                $row[] = $firstname;
+                $row[] = $lastname;
             } else {
-                $row[] = $item['lastname'];
-                $row[] = $item['firstname'];
+                $row[] = $lastname;
+                $row[] = $firstname;
             }
 
             if (empty($model)) {
@@ -282,11 +287,21 @@ class ResultTable extends SortableTable
             return '';
         }
 
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT_ATTEMPT);
-
-        $sql = "SELECT * FROM $table WHERE result_id = ".$result->get_id().' ORDER BY created_at DESC';
-        $resultQuery = Database::query($sql);
-        $list = Database::store_result($resultQuery);
+        $list = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'a.id AS id',
+                'a.score AS score',
+                'a.comment AS comment',
+                'a.createdAt AS created_at'
+            )
+            ->from(GradebookResultAttempt::class, 'a')
+            ->where('a.result = :resultId')
+            ->orderBy('a.createdAt', 'DESC')
+            ->addOrderBy('a.id', 'DESC')
+            ->setParameter('resultId', (int) $result->get_id())
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
         $htmlTable = new HTML_Table(['class' => 'table table-hover table-striped data_table']);
         $htmlTable->setHeaderContents(0, 0, get_lang('Score'));
@@ -301,14 +316,14 @@ class ResultTable extends SortableTable
         foreach ($list as $data) {
             $htmlTable->setCellContents($row, 0, $data['score']);
             $htmlTable->setCellContents($row, 1, $data['comment']);
-            $htmlTable->setCellContents($row, 2, Display::dateToStringAgoAndLongDate($data['created_at']));
+            $htmlTable->setCellContents($row, 2, Display::dateToStringAgoAndLongDate($data['created_at']->format('Y-m-d H:i:s')));
             if (!empty($url)) {
                 $htmlTable->setCellContents(
                     $row,
                     3,
                     Display::url(
                         Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')),
-                        $url.'&action=delete_attempt&result_attempt_id='.$data['id']
+                        $url.'&action=delete_attempt&result_attempt_id='.$data['id'].'&sec_token='.Security::get_existing_token()
                     )
                 );
             }
@@ -345,12 +360,12 @@ class ResultTable extends SortableTable
                 $editColumn .= '<a href="'.api_get_self().'?editres='.$item['result_id'].'&selecteval='.$this->evaluation->get_id().'&'.api_get_cidreq().'">'.
                     Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
             }
-            $editColumn .= ' <a href="'.api_get_self().'?delete_mark='.$item['result_id'].'&selecteval='.$this->evaluation->get_id().'&'.api_get_cidreq().'">'.
+            $editColumn .= ' <a href="'.api_get_self().'?delete_mark='.$item['result_id'].'&selecteval='.$this->evaluation->get_id().'&sec_token='.Security::get_existing_token().'&'.api_get_cidreq().'">'.
                 Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
         }
 
         if (null == $this->evaluation->getCourseId()) {
-            $editColumn .= '&nbsp;<a href="'.api_get_self().'?resultdelete='.$item['result_id'].'&selecteval='.$this->evaluation->get_id().'" onclick="return confirmationuser();">';
+            $editColumn .= '&nbsp;<a href="'.api_get_self().'?resultdelete='.$item['result_id'].'&selecteval='.$this->evaluation->get_id().'&sec_token='.Security::get_existing_token().'" onclick="return confirmationuser();">';
             $editColumn .= Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete'));
             $editColumn .= '</a>';
             $editColumn .= '&nbsp;<a href="user_stats.php?userid='.$item['id'].'&selecteval='.$this->evaluation->get_id().'&'.api_get_cidreq().'">';

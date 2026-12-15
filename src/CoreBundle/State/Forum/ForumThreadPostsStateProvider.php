@@ -14,12 +14,17 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
+use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumNotification;
@@ -49,6 +54,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
     use ForumExtraFieldHelperTrait;
     use ForumGradebookGuardTrait;
     use ForumStateHelperTrait;
+    use ForumThreadParticipationHelperTrait;
     private const DEFAULT_ITEMS_PER_PAGE = 25;
     private const MAX_ITEMS_PER_PAGE = 100;
 
@@ -69,7 +75,11 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         private readonly IllustrationRepository $illustrationRepository,
         private readonly CourseAccessResolver $courseAccessResolver,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly CourseFromRequestHelper $courseFromRequestHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
+        private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     /**
@@ -133,19 +143,31 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             throw new BadRequestHttpException('Forum does not match the requested thread.');
         }
 
-        $course = $this->getCourse($this->cidReqHelper);
+        $course = $this->resolveCourseForRequest($request);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        $includeBaseCourse = $this->forumSessionSharing->includesBaseCourse($session);
+        $group = $this->getGroup($this->entityManager, $this->cidReqHelper, $this->security);
         $canManage = $this->isAllowedToEditHelper->check(coach: true);
         $user = $this->getCurrentUser();
         $canSubscribe = !$this->areForumPostNotificationsHidden($course);
+        $userPostCount = $this->countUserPostsInThread($this->entityManager, $thread, $user, $course, $session, $includeBaseCourse);
+        $questionAnswerLearner = $forum->isQuestionAnswer() && !$canManage
+            && !$this->isTeacher($this->security) && !$this->security->isGranted('ROLE_CURRENT_COURSE_GROUP_TEACHER');
+        $unlockAt = $questionAnswerLearner ? ForumQuestionAnswer::unlockAt($this->entityManager, $thread, $user) : null;
+        $questionAnswerHidden = $questionAnswerLearner && (null === $unlockAt || $unlockAt->getTimestamp() > time());
+        $repliesHidden = $forum->isQuestionAnswer()
+            ? $questionAnswerHidden
+            : 0 === $userPostCount && $this->areThreadRepliesHiddenUntilParticipation($this->participationSettings, $this->security, $course);
 
         // The thread comes from the URL and the rights below are computed for the course in the
         // request, so the thread has to belong to that course — otherwise managing one course
         // would read the threads of every other one.
-        if (!$this->threadBelongsToContext($thread, $course, $session, $group)) {
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $includeBaseCourse)) {
             throw new NotFoundHttpException('Forum thread not found.');
         }
+
+        // A thread of the base course shown in a session is only managed from the base course.
+        $canManageThread = $canManage && $this->isThreadInCurrentContext($thread, $course, $session);
 
         if (!$canManage) {
             $this->assertResourceIsVisible($thread->getResourceNode());
@@ -162,26 +184,33 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             max(1, $request->query->getInt('itemsPerPage', self::DEFAULT_ITEMS_PER_PAGE)),
         );
 
-        $totalItems = (int) $this->createPostsQueryBuilder($thread, $forum, $canManage)
-            ->select('COUNT(p.iid)')
-            ->getQuery()
-            ->getSingleScalarResult()
-        ;
-        $totalPages = $totalItems > 0 ? (int) ceil($totalItems / $itemsPerPage) : 0;
+        $isLearningPathContext = 'learnpath' === strtolower((string) $request->query->get('origin', ''));
+        // Inside a learning path, the latest posts come first, so that a learner sees their reply.
+        // Elsewhere, a teacher can ask for them to follow the latest activity of a long thread.
+        $latestFirst = $isLearningPathContext
+            || ($canManage && 'desc' === strtolower((string) $request->query->get('order', '')));
 
-        $postIdRows = $this->createPostsQueryBuilder($thread, $forum, $canManage)
-            ->select('p.iid')
-            ->orderBy('p.postDate', 'ASC')
-            ->addOrderBy('p.iid', 'ASC')
-            ->setFirstResult(($page - 1) * $itemsPerPage)
-            ->setMaxResults($itemsPerPage)
-            ->getQuery()
-            ->getArrayResult()
-        ;
-        $postIds = array_map(
-            static fn (array $row): int => (int) $row['iid'],
-            $postIdRows,
+        $ordering = $this->orderThreadPosts(
+            $thread,
+            $forum,
+            $canManage,
+            $course,
+            $session,
+            $includeBaseCourse,
+            $latestFirst,
+            'flat' !== $this->getViewType($request, $forum),
+            $questionAnswerHidden ? 0 : $this->getMaxShownPosts($isLearningPathContext),
+            $questionAnswerHidden ? $user : null,
         );
+        $orderedPostIds = $ordering['postIds'];
+        // Until the user posts in the thread, only its opening post is returned.
+        if ($repliesHidden && !$forum->isQuestionAnswer()) {
+            $orderedPostIds = null === $ordering['openingPostId'] ? [] : [$ordering['openingPostId']];
+        }
+
+        $totalItems = \count($orderedPostIds);
+        $totalPages = $totalItems > 0 ? (int) ceil($totalItems / $itemsPerPage) : 0;
+        $postIds = \array_slice($orderedPostIds, ($page - 1) * $itemsPerPage, $itemsPerPage);
 
         $posts = [];
         if ([] !== $postIds) {
@@ -191,14 +220,14 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
                 ->leftJoin('p.attachments', 'a')
                 ->andWhere('p.iid IN (:postIds)')
                 ->setParameter('postIds', $postIds)
-                ->orderBy('p.postDate', 'ASC')
-                ->addOrderBy('p.iid', 'ASC')
                 ->getQuery()
                 ->getResult()
             ;
+            $positions = array_flip($postIds);
+            usort($posts, static fn (CForumPost $a, CForumPost $b): int => $positions[$a->getIid()] <=> $positions[$b->getIid()]);
         }
 
-        $firstPostId = 1 === $page && [] !== $postIds ? $postIds[0] : 0;
+        $firstPostId = (int) $ordering['openingPostId'];
 
         $showPosterAvatar = $this->arePosterImagesAllowed($course);
         $lockedByGradebook = $this->isForumThreadLockedByGradebook(
@@ -209,31 +238,40 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         );
 
         return [
-            'forum' => $this->serializeForum($forum),
-            'thread' => $this->serializeThread(
-                $thread,
-                $course,
-                $session,
-                $canManage,
-                $canSubscribe && $this->isSubscribedToThread($course, $user, (int) $thread->getIid()),
-                $canSubscribe,
-                $lockedByGradebook,
-                $group,
-            ),
+            'forum' => $this->serializeForum($forum, $course),
+            'thread' => [
+                ...$this->serializeThread(
+                    $thread,
+                    $course,
+                    $session,
+                    $canManageThread,
+                    $canSubscribe && $this->isSubscribedToThread($course, $user, (int) $thread->getIid()),
+                    $canSubscribe,
+                    $lockedByGradebook,
+                    $group,
+                ),
+                'threadReplies' => max(0, $this->countContextPosts($thread, $course, $session, $includeBaseCourse) - 1),
+                'repliesHiddenUntilParticipation' => $repliesHidden,
+                'questionAnswer' => $forum->isQuestionAnswer(),
+                'questionAnswerUnlockAt' => $unlockAt?->format(DateTimeInterface::ATOM),
+                'participationProgress' => $this->getParticipationProgress($userPostCount, $course),
+            ],
             'canReply' => $this->canReply($forum, $thread),
-            'canManageThread' => $canManage,
+            'canManageThread' => $canManageThread,
             'posts' => array_map(
                 fn (CForumPost $post): array => $this->serializePost(
                     $post,
                     $forum,
                     $thread,
-                    $canManage,
+                    // From a session, a coach moderates the posts of the session, not those of the base course.
+                    $canManage && $this->isPostInCurrentContext($post, $course, $session),
                     $showPosterAvatar,
                     $lockedByGradebook,
                     $course,
                     $session,
                     $group,
                     $firstPostId,
+                    $ordering['displayParentIds'][$post->getIid()] ?? null,
                 ),
                 $posts,
             ),
@@ -245,10 +283,17 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         ];
     }
 
+    /**
+     * Only the posts seen in the current context (see ForumStateHelperTrait::addPostContextCondition()).
+     * A manager also sees the hidden and pending posts, but only those of their own context.
+     */
     private function createPostsQueryBuilder(
         CForumThread $thread,
         CForum $forum,
         bool $canManage,
+        Course $course,
+        ?Session $session,
+        bool $includeBaseCourse,
     ): QueryBuilder {
         $queryBuilder = $this->entityManager->createQueryBuilder()
             ->from(CForumPost::class, 'p')
@@ -258,16 +303,156 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             ->setParameter('forumId', $forum->getIid(), Types::INTEGER)
         ;
 
-        if (!$canManage) {
-            $queryBuilder
-                ->andWhere('p.visible = :visible')
-                ->andWhere('p.status = :validatedStatus OR p.status IS NULL')
-                ->setParameter('visible', true, Types::BOOLEAN)
-                ->setParameter('validatedStatus', CForumPost::STATUS_VALIDATED, Types::INTEGER)
-            ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $includeBaseCourse);
+
+        $shownToEveryone = 'p.visible = :visible AND (p.status = :validatedStatus OR p.status IS NULL)';
+        if ($canManage) {
+            $shownToEveryone .= ' OR '.$this->getResourceContextExpression($queryBuilder, 'p', 'managedPostContext', $course, $session, false);
         }
 
+        $queryBuilder
+            ->andWhere($shownToEveryone)
+            ->setParameter('visible', true, Types::BOOLEAN)
+            ->setParameter('validatedStatus', CForumPost::STATUS_VALIDATED, Types::INTEGER)
+        ;
+
         return $queryBuilder;
+    }
+
+    /**
+     * The posts of the thread the user can see, in the order of the view, as Chamilo 1.11 shows them.
+     *
+     * The flat view lists them by date. The threaded and nested views walk the thread from its
+     * opening post (its oldest post) down to the replies of each post, each reply level sorted by
+     * date; a post whose parent is not shown (none, or a parent the user cannot see) is shown as a
+     * reply to the opening post. A maximum number of shown posts applies to each reply level of
+     * those views, and to the whole flat list, in the order of the view: the latest posts are kept
+     * when they come first.
+     *
+     * @return array{postIds: int[], openingPostId: int|null, displayParentIds: array<int, int|null>}
+     */
+    private function orderThreadPosts(
+        CForumThread $thread,
+        CForum $forum,
+        bool $canManage,
+        Course $course,
+        ?Session $session,
+        bool $includeBaseCourse,
+        bool $latestFirst,
+        bool $asTree,
+        int $maxShownPosts,
+        ?User $questionAnswerLearner = null,
+    ): array {
+        $queryBuilder = $this->createPostsQueryBuilder($thread, $forum, $canManage, $course, $session, $includeBaseCourse);
+        if (null !== $questionAnswerLearner) {
+            $openingId = ForumQuestionAnswer::openingPostId($this->entityManager, $thread);
+            $queryBuilder->andWhere('(p.iid = :qa_opening OR p.user = :qa_learner)')
+                ->setParameter('qa_opening', $openingId ?? 0)
+                ->setParameter('qa_learner', $questionAnswerLearner->getId())
+            ;
+        }
+        $rows = $queryBuilder
+            ->select('p.iid', 'IDENTITY(p.postParent) AS parentId')
+            ->orderBy('p.postDate', 'ASC')
+            ->addOrderBy('p.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        $chronologicalIds = array_map(static fn (array $row): int => (int) $row['iid'], $rows);
+        $openingPostId = $chronologicalIds[0] ?? null;
+
+        if (!$asTree) {
+            $postIds = $latestFirst ? array_reverse($chronologicalIds) : $chronologicalIds;
+
+            return [
+                'postIds' => $maxShownPosts > 0 ? \array_slice($postIds, 0, $maxShownPosts) : $postIds,
+                'openingPostId' => $openingPostId,
+                'displayParentIds' => [],
+            ];
+        }
+
+        $shown = array_flip($chronologicalIds);
+        $displayParentIds = [];
+        $replies = [];
+        foreach ($rows as $row) {
+            $postId = (int) $row['iid'];
+            $parentId = null === $row['parentId'] ? null : (int) $row['parentId'];
+            if (null === $parentId || $parentId === $postId || !isset($shown[$parentId])) {
+                $parentId = $postId === $openingPostId ? null : $openingPostId;
+            }
+            $displayParentIds[$postId] = $parentId;
+            if (null !== $parentId) {
+                $replies[$parentId][] = $postId;
+            }
+        }
+
+        $postIds = [];
+        $visited = [];
+        $walk = function (int $postId) use (&$walk, &$postIds, &$visited, $replies, $latestFirst, $maxShownPosts): void {
+            $visited[$postId] = true;
+            $postIds[] = $postId;
+            $children = $replies[$postId] ?? [];
+            if ($latestFirst) {
+                $children = array_reverse($children);
+            }
+            if ($maxShownPosts > 0) {
+                $children = \array_slice($children, 0, $maxShownPosts);
+            }
+            foreach ($children as $childId) {
+                if (!isset($visited[$childId])) {
+                    $walk($childId);
+                }
+            }
+        };
+        if (null !== $openingPostId) {
+            $walk($openingPostId);
+        }
+
+        return ['postIds' => $postIds, 'openingPostId' => $openingPostId, 'displayParentIds' => $displayParentIds];
+    }
+
+    /**
+     * The view the posts are shown in: the one the user chose, or the default view of the forum.
+     */
+    private function getViewType(Request $request, CForum $forum): string
+    {
+        $view = (string) $request->query->get('view', '');
+        if (!\in_array($view, ['flat', 'threaded', 'nested'], true)) {
+            $view = (string) $forum->getDefaultView();
+        }
+
+        return \in_array($view, ['flat', 'threaded', 'nested'], true) ? $view : 'flat';
+    }
+
+    /**
+     * How many posts of a thread (or of each reply level) the user sees, 0 for all of them. Like
+     * Chamilo 1.11, platform administrators see every post, except inside a learning path.
+     */
+    private function getMaxShownPosts(bool $isLearningPathContext): int
+    {
+        if (!$isLearningPathContext && $this->security->isGranted('ROLE_ADMIN')) {
+            return 0;
+        }
+
+        return max(0, (int) $this->settingsManager->getSetting('forum.thread_max_posts_for_non_admins', true));
+    }
+
+    /**
+     * @return array{postCount: int, requiredPosts: int, percent: int}|null
+     */
+    private function getParticipationProgress(int $userPostCount, Course $course): ?array
+    {
+        $requiredPosts = $this->participationSettings->getProgressRequiredPosts($course);
+
+        if (0 === $requiredPosts || $this->isTeacher($this->security)) {
+            return null;
+        }
+
+        return [
+            'postCount' => $userPostCount,
+            'requiredPosts' => $requiredPosts,
+            'percent' => (int) floor(min($userPostCount, $requiredPosts) * 100 / $requiredPosts),
+        ];
     }
 
     private function assertResourceIsVisible(?ResourceNode $resourceNode): void
@@ -280,22 +465,23 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
     /**
      * A thread of the base course is reachable from a session of that course, hence the fallbacks.
      */
-    private function threadBelongsToContext(
-        CForumThread $thread,
-        Course $course,
-        ?Session $session,
-        ?CGroup $group
-    ): bool {
-        $resourceNode = $thread->getResourceNode();
-        if (!$resourceNode instanceof ResourceNode) {
-            return false;
+    private function resolveCourseForRequest(Request $request): Course
+    {
+        $course = $this->cidReqHelper->getDoctrineCourseEntity();
+        if ($course instanceof Course) {
+            return $course;
         }
 
-        $link = $resourceNode->getResourceLinkByContext($course, $session, $group)
-            ?? $resourceNode->getResourceLinkByContext($course, $session)
-            ?? $resourceNode->getResourceLinkByContext($course);
+        // This endpoint is served by a dedicated Symfony controller rather than an API Platform
+        // operation. Keep the listener-populated session as the primary source, but recover the
+        // explicitly validated request context when the session value is temporarily unavailable.
+        // The forum member check above still protects non-admin access through the contextual roles.
+        $course = $this->courseFromRequestHelper->resolveCourse($request);
+        if (!$course instanceof Course) {
+            throw new BadRequestHttpException('Missing course id.');
+        }
 
-        return null !== $link;
+        return $course;
     }
 
     private function getCurrentUser(): User
@@ -342,7 +528,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
     /**
      * @return array<string, mixed>
      */
-    private function serializeForum(CForum $forum): array
+    private function serializeForum(CForum $forum, Course $course): array
     {
         return [
             'iid' => $forum->getIid(),
@@ -351,12 +537,34 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             'allowAttachments' => $forum->getAllowAttachments(),
             'allowEdit' => $forum->getAllowEdit(),
             'allowNewThreads' => $forum->getAllowNewThreads(),
+            'questionAnswer' => $forum->isQuestionAnswer(),
             'moderated' => $forum->isModerated(),
             'approvalDirectPost' => $forum->getApprovalDirectPost(),
             'defaultView' => $forum->getDefaultView() ?: 'flat',
             'startTime' => $this->formatDate($forum->getStartTime()),
             'endTime' => $this->formatDate($forum->getEndTime()),
             'availabilityStatus' => $this->getForumAvailabilityStatus($forum),
+            'category' => $this->serializeCategoryDescription($forum, $course),
+        ];
+    }
+
+    /**
+     * @return array{title: string, comment: string}|null
+     */
+    private function serializeCategoryDescription(CForum $forum, Course $course): ?array
+    {
+        if (!$this->participationSettings->isCategoryDescriptionShown($course)) {
+            return null;
+        }
+
+        $category = $forum->getForumCategory();
+        if (null === $category || '' === trim((string) $category->getCatComment())) {
+            return null;
+        }
+
+        return [
+            'title' => $category->getTitle(),
+            'comment' => (string) $category->getCatComment(),
         ];
     }
 
@@ -424,9 +632,14 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         ?Session $session,
         ?CGroup $group,
         int $firstPostId,
+        ?int $displayParentId,
     ): array {
-        $canEdit = !$lockedByGradebook && $this->canEditPost($post, $forum, $thread, $canManage);
+        // A post is only changed from the context it was posted from.
+        $canEdit = !$lockedByGradebook
+            && $this->isPostInCurrentContext($post, $course, $session)
+            && $this->canEditPost($post, $forum, $thread, $canManage);
         $canModerate = $canManage && !$lockedByGradebook;
+        $canDelete = $canEdit && (!$forum->isQuestionAnswer() || $canManage);
         $attachments = [];
 
         foreach ($post->getAttachments() as $attachment) {
@@ -466,6 +679,8 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             'createdAtTimestamp' => $postDate?->getTimestamp(),
             'postRelativeTime' => $this->formatRelativeTimeLabel($postDate),
             'postParentId' => $post->getPostParent()?->getIid(),
+            // The post the threaded and nested views show this post under.
+            'displayParentId' => $displayParentId,
             'visible' => $post->getVisible(),
             'status' => $status,
             'statusLabel' => $this->getPostStatusLabel($status),
@@ -477,7 +692,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             'posterRoleLabel' => $this->getPosterRoleLabel($posterRole),
             'posterIsTeacher' => 'teacher' === $posterRole,
             'canEdit' => $canEdit,
-            'canDelete' => $canEdit,
+            'canDelete' => $canDelete,
             'canApprove' => $canModerate && CForumPost::STATUS_VALIDATED !== $status,
             'canReject' => $canModerate && CForumPost::STATUS_REJECTED !== $status,
             'canToggleVisibility' => $canModerate,
@@ -688,8 +903,26 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
         }
 
         return $this->isForumOpenForParticipation($forum)
+            && (!$forum->isQuestionAnswer() || null === $forum->getForumCategory() || 0 === $forum->getForumCategory()->getLocked())
             && 0 === $forum->getLocked()
             && 0 === $thread->getLocked();
+    }
+
+    /**
+     * The posts of the thread seen in the current context, whatever their visibility, as
+     * CForumThread::$threadReplies counts them for the whole thread.
+     */
+    private function countContextPosts(CForumThread $thread, Course $course, ?Session $session, bool $includeBaseCourse): int
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('COUNT(p.iid)')
+            ->from(CForumPost::class, 'p')
+            ->andWhere('IDENTITY(p.thread) = :threadId')
+            ->setParameter('threadId', (int) $thread->getIid())
+        ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $includeBaseCourse);
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
     }
 
     private function canEditPost(CForumPost $post, CForum $forum, CForumThread $thread, bool $canManage): bool
@@ -703,6 +936,11 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             return false;
         }
 
+        if ($forum->isQuestionAnswer()
+            && (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user) || !$this->isForumOpenForParticipation($forum))
+        ) {
+            return false;
+        }
         $category = $forum->getForumCategory();
 
         return 1 === (int) ($forum->getAllowEdit() ?? 0)

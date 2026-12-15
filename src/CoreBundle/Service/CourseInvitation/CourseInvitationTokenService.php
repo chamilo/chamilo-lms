@@ -233,6 +233,6 @@ final readonly class CourseInvitationTokenService
             return api_get_path(WEB_PATH).'course-invitation/accept?invitation='.rawurlencode($hash);
         }
 
-        return api_get_path(WEB_CODE_PATH).'auth/registration.php?invitation='.rawurlencode($hash);
+        return api_get_path(WEB_PATH).'register?invitation='.rawurlencode($hash);
     }
 }

@@ -66,6 +66,19 @@ readonly class CalendarEventTransformer
         );
 
         $calendarEvent->setType($eventType);
+        $calendarEvent->comment = $object->getComment();
+
+        // The first event of a series of repeated events, which the other events point to.
+        $firstEventOfSeries = $object->getParentEvent() ?? ($object->getChildren()->isEmpty() ? null : $object);
+        $calendarEvent->seriesId = $firstEventOfSeries?->getIid();
+
+        foreach ($object->getAttachments() as $attachment) {
+            $calendarEvent->attachments[] = [
+                'id' => (int) $attachment->getIid(),
+                'filename' => $attachment->getFilename(),
+                'comment' => (string) $attachment->getComment(),
+            ];
+        }
 
         if ($object->getRoom()) {
             $room = $object->getRoom();

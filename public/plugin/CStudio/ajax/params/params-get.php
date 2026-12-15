@@ -17,6 +17,8 @@ $VDB = new VirtualDatabase();
 
 require_once __DIR__.'/../inc/functions.php';
 
+cstudio_require_post();
+
 ini_set('display_errors', 0);
 ini_set('display_startup_errors', 0);
 
@@ -36,15 +38,12 @@ if (false == oel_ctr_rights($idPageTop)) {
 $table = 'plugin_oel_tools_teachdoc';
 
 if (0 == $step) {
-    $sql = 'SELECT options FROM plugin_oel_tools_teachdoc ';
-    $sql .= 'WHERE id = '.$idPageTop;
-    $options = $VDB->get_value_by_query($sql, 'options');
-    echo $options;
+    echo $VDB->fetchValue('SELECT options FROM plugin_oel_tools_teachdoc WHERE id = :id', 'options', ['id' => $idPageTop]);
 }
 
 if (1 == $step) {
     $opt = get_string_from('opt');
-    $VDB->update($table, ['options' => $opt], ['id = ?' => $idPageTop]);
+    $VDB->updateRows($table, ['options' => $opt], ['id' => $idPageTop]);
     cstudio_sync_lp_thumbnail_from_project_options($idPageTop, $opt);
 }
 
@@ -53,7 +52,7 @@ if (4 == $step) {
 
     if (isset($_GET['opt']) && '' !== $_GET['opt']) {
         $opt = get_string_from('opt');
-        $VDB->update($table, ['options' => $opt], ['id = ? AND id_parent = ?' => [$idPage, $idPageTop]]);
+        $VDB->updateRows($table, ['options' => $opt], ['id' => $idPage, 'id_parent' => $idPageTop]);
     }
 }
 
@@ -122,10 +121,7 @@ function cstudio_sync_lp_thumbnail_from_project_options(int $idPageTop, string $
 function cstudio_get_lp_id_from_project(int $idPageTop): int
 {
     $virtualDatabase = new VirtualDatabase();
-    $sql = 'SELECT lp_id FROM plugin_oel_tools_teachdoc ';
-    $sql .= 'WHERE id = '.$idPageTop;
-
-    return (int) $virtualDatabase->get_value_by_query($sql, 'lp_id');
+    return (int) $virtualDatabase->fetchValue('SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = :id', 'lp_id', ['id' => $idPageTop]);
 }
 
 function cstudio_get_project_thumbnail_value(string $options): string

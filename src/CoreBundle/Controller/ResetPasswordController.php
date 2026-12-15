@@ -7,11 +7,13 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Form\ChangePasswordFormType;
 use Chamilo\CoreBundle\Form\ResetPasswordRequestFormType;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +21,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -35,6 +38,7 @@ class ResetPasswordController extends AbstractController
         private EntityManagerInterface $entityManager,
         private UserRepository $userRepository,
         private MailHelper $mailHelper,
+        private AccessUrlHelper $accessUrlHelper,
     ) {
         $this->resetPasswordHelper = $resetPasswordHelper;
     }
@@ -81,7 +85,7 @@ class ResetPasswordController extends AbstractController
      * Validates and process the reset URL that the user clicked in their email.
      */
     #[Route('/reset/{token}', name: 'app_reset_password')]
-    public function reset(Request $request, UserPasswordHasherInterface $passwordHasher, ?string $token = null): Response
+    public function reset(Request $request, UserPasswordHasherInterface $passwordHasher, TranslatorInterface $translator, ?string $token = null): Response
     {
         if ($token) {
             // We store the token in session and remove it from the URL, to avoid the URL being
@@ -111,6 +115,12 @@ class ResetPasswordController extends AbstractController
         $form = $this->createForm(ChangePasswordFormType::class);
         $form->handleRequest($request);
 
+        if ($form->isSubmitted() && $form->isValid()
+            && $user->mustChangePassword()
+            && $passwordHasher->isPasswordValid($user, $form->get('plainPassword')->getData())) {
+            $form->get('plainPassword')->addError(new FormError($translator->trans('Choose a password different from your temporary password.')));
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             // A password reset token should be used only once, remove it.
             $this->resetPasswordHelper->removeResetRequest($token);
@@ -122,6 +132,7 @@ class ResetPasswordController extends AbstractController
             );
 
             $user->setPassword($encodedPassword);
+            $user->clearTemporaryPassword();
             $this->entityManager->flush();
 
             // The session is cleaned up after the password has been changed.
@@ -168,6 +179,8 @@ class ResetPasswordController extends AbstractController
             ->htmlTemplate('@ChamiloCore/reset_password/email.html.twig')
             ->context([
                 'resetToken' => $resetToken,
+                'resetUrl' => rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/')
+                    .$this->generateUrl('app_reset_password', ['token' => $resetToken->getToken()]),
             ])
         ;
 

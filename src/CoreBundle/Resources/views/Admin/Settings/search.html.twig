@@ -170,8 +170,15 @@
                                                         </div>
                                                     {% else %}
                                                         {% set widgetAttr = (isDisabledOnSubUrl or isUnsupported) ? { disabled: 'disabled' } : {} %}
+                                                        {% set isJsonField = fieldName in (json_fields_by_category[category] ?? []) %}
+                                                        {% if isJsonField %}
+                                                            {% set widgetAttr = widgetAttr|merge({'data-json-setting': 'true'}) %}
+                                                        {% endif %}
 
                                                         {{ form_widget(field, { attr: widgetAttr }) }}
+                                                        {% if isJsonField %}
+                                                            <p id="{{ field.vars.id }}_json_validation_error" class="hidden text-danger text-body-2 mt-2" role="alert" aria-live="polite"></p>
+                                                        {% endif %}
                                                     {% endif %}
 
                                                     {% if field.vars.help is not empty %}
@@ -204,6 +211,7 @@
                         </div>
                     {% endfor %}
                 </div>
+                {% include '@ChamiloCore/Admin/Settings/configuration_dump.html.twig' %}
             </div>
         </div>
     </div>
@@ -312,4 +320,12 @@
         });
       })();
     </script>
+    {% include '@ChamiloCore/Admin/Settings/json_validation.html.twig' %}
 {% endblock %}
+
+{% set legacy_breadcrumb = [
+    { name: 'Administration'|trans, url: '/admin' },
+    { name: 'Platform management'|trans, url: '/admin/platform' },
+    { name: 'Settings'|trans, url: '/admin/settings' },
+    { name: 'Search'|trans },
+]|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP')) %}

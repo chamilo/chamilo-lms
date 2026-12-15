@@ -12,12 +12,14 @@ use Answer;
 use AppPlugin;
 use BuyCoursesPlugin;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
@@ -39,18 +41,21 @@ use Chamilo\CoreBundle\Event\CourseDeletedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
+use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
 use DateTimeZone;
@@ -92,6 +97,7 @@ class CourseHelper
         private readonly CourseRepository $courseRepository,
         private readonly Security $security,
         private readonly CourseCategoryRepository $courseCategoryRepository,
+        private readonly LanguageRepository $languageRepository,
         private readonly UserRepository $userRepository,
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
@@ -107,6 +113,7 @@ class CourseHelper
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly PluginHelper $pluginHelper,
+        private readonly PermissionHelper $permissionHelper,
     ) {}
 
     public function createCourse(array $params): ?Course
@@ -176,6 +183,7 @@ class CourseHelper
         }
 
         $this->assertCanCreateCourse($params);
+        $this->assertCanUseSelectedTemplate((int) ($params['course_template'] ?? 0));
 
         // A course created with a validated BuyCourses service starts as private.
         // Explicit visibility values remain respected for administrative/custom flows.
@@ -251,12 +259,17 @@ class CourseHelper
             $params['_exemplary_content_request'] = !empty($rawParams['exemplary_content']);
 
             $accessUrl = $this->accessUrlHelper->getCurrent();
+            $language = $this->languageRepository->findByIsoCode((string) $params['courseLanguage']);
+            if (null === $language) {
+                throw new InvalidArgumentException(\sprintf('Invalid course language "%s".', $params['courseLanguage']));
+            }
+
             $course = new Course();
             $course
                 ->setTitle($params['title'])
                 ->setCode($params['code'])
                 ->setVisualCode($params['visualCode'])
-                ->setCourseLanguage($params['courseLanguage'])
+                ->setCourseLanguageEntity($language)
                 ->setDescription($this->translator->trans('Course Description'))
                 ->setVisibility((int) $params['visibility'])
                 ->setShowScore(1)
@@ -271,6 +284,18 @@ class CourseHelper
                 ->setCreator($currentUser)
             ;
             $course->addAccessUrl($accessUrl);
+
+            // These relations were resolved and authorized by the direct creation endpoint.
+            // Attach them before the first flush and before the course-created POST event.
+            $room = $rawParams['creation_room'] ?? null;
+            if ($room instanceof Room) {
+                $course->setRoom($room);
+            }
+            foreach ($rawParams['creation_categories'] ?? [] as $category) {
+                if ($category instanceof CourseCategory) {
+                    $course->addCategory($category);
+                }
+            }
 
             if (isset($params['categories']) && !\is_array($params['categories'])) {
                 $params['categories'] = [(int) $params['categories']];
@@ -511,9 +536,9 @@ class CourseHelper
                 'default' => 'true' === $this->settingsManager->getSetting('certificate.allow_public_certificates', true) ? 1 : '',
                 'category' => 'certificates',
             ],
-            'documents_default_visibility' => ['default' => 'visible', 'category' => 'document'],
             'show_course_in_user_language' => ['default' => 2, 'category' => null],
             'email_to_teachers_on_new_work_feedback' => ['default' => 1, 'category' => null],
+            'introduction_position' => ['default' => 'above', 'category' => 'course_homepage'],
         ];
 
         foreach ($settings as $variable => $setting) {
@@ -869,9 +894,14 @@ class CourseHelper
             $manager->persist($childGradebookCategory);
             $manager->flush();
 
+            $quiz = $manager->getRepository(CQuiz::class)->find($exerciseId);
+            if (!$quiz instanceof CQuiz || null === $quiz->getResourceNode()) {
+                throw new RuntimeException('The example exercise has no resource node.');
+            }
+
             $gradebookLink = new GradebookLink();
             $gradebookLink->setType(1);
-            $gradebookLink->setRefId($exerciseId);
+            $gradebookLink->setResourceNode($quiz->getResourceNode());
             $gradebookLink->setUserScoreList([]);
             $gradebookLink->setCourse($course);
             $gradebookLink->setCategory($childGradebookCategory);
@@ -963,10 +993,15 @@ class CourseHelper
         $manager->persist($childGradebookCategory);
         $manager->flush();
 
+        $quiz = $manager->getRepository(CQuiz::class)->find($refId);
+        if (!$quiz instanceof CQuiz || null === $quiz->getResourceNode()) {
+            throw new RuntimeException('The example exercise has no resource node.');
+        }
+
         $gradebookLink = new GradebookLink();
 
         $gradebookLink->setType(1);
-        $gradebookLink->setRefId($refId);
+        $gradebookLink->setResourceNode($quiz->getResourceNode());
         $gradebookLink->setUserScoreList([]);
         $gradebookLink->setCourse($course);
         $gradebookLink->setCategory($childGradebookCategory);
@@ -993,6 +1028,7 @@ class CourseHelper
 
         $useTemplate = false;
         if ($teacherCanSelectCourseTemplate && $courseTemplate > 0) {
+            $this->assertCanUseSelectedTemplate($courseTemplate);
             $useTemplate = true;
             $originCourse = $this->courseRepository->findCourseAsArray((int) $courseTemplate);
         } elseif (!empty($templateSetting)) {
@@ -1013,6 +1049,28 @@ class CourseHelper
             } catch (Throwable $t) {
                 error_log('Unexpected error during course template application: '.$t->getMessage());
             }
+        }
+    }
+
+    /**
+     * A template picked at course creation copies the whole course into the new one, so the user must be
+     * allowed to copy that course. The template set by the administrator (course.course_creation_use_template)
+     * needs no check.
+     *
+     * @throws RuntimeException
+     */
+    private function assertCanUseSelectedTemplate(int $templateId): void
+    {
+        if ($templateId <= 0
+            || 'true' !== $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true)
+            || $templateId === (int) $this->settingsManager->getSetting('course.course_creation_use_template', true)
+        ) {
+            return;
+        }
+
+        $templateCourse = $this->courseRepository->find($templateId);
+        if (null === $templateCourse || !$this->security->isGranted(CourseVoter::USE_AS_TEMPLATE, $templateCourse)) {
+            throw new RuntimeException($this->translator->trans('Not allowed'));
         }
     }
 
@@ -1103,11 +1161,12 @@ class CourseHelper
 
     private function fixDepartmentUrl(string $url): string
     {
-        if (!empty($url) && !str_starts_with($url, 'http://') && !str_starts_with($url, 'https://')) {
+        $url = Course::normalizeDepartmentUrl($url);
+        if ('' !== $url && !preg_match('#^https?://#i', $url)) {
             return 'http://'.$url;
         }
 
-        return 'http://' === $url ? '' : $url;
+        return $url;
     }
 
     private function getFutureExpirationDate(): string
@@ -1412,9 +1471,9 @@ class CourseHelper
             ->select('IDENTITY(cru.course) AS courseId, COUNT(DISTINCT cru.user) AS total')
             ->from(CourseRelUser::class, 'cru')
             ->where('cru.course IN (:courseIds)')
-            ->andWhere('cru.relationType <> :rrhhRelationType')
+            ->andWhere('cru.relationType <> :hrmRelationType')
             ->setParameter('courseIds', $courseIds)
-            ->setParameter('rrhhRelationType', COURSE_RELATION_TYPE_RRHH)
+            ->setParameter('hrmRelationType', COURSE_RELATION_TYPE_HRM)
             ->groupBy('cru.course')
             ->getQuery()
             ->getArrayResult()
@@ -1568,7 +1627,7 @@ class CourseHelper
 
             $sql = 'SELECT
                     sc.course_id AS course_id,
-                    JSON_UNQUOTE(JSON_EXTRACT(sc.context_json, "$.hosting_limit")) AS hosting_limit
+                    sc.context_json AS context_json
                 FROM plugin_buycourses_subscription_course sc
                 INNER JOIN plugin_buycourses_service_sale ss
                     ON ss.id = sc.service_sale_id
@@ -1592,7 +1651,10 @@ class CourseHelper
 
         foreach ($rows as $row) {
             $courseId = (int) ($row['course_id'] ?? 0);
-            $limit = (int) ($row['hosting_limit'] ?? 0);
+            // The JSON document is read here: JSON functions are not portable SQL.
+            $context = json_decode((string) ($row['context_json'] ?? ''), true);
+            $hostingLimit = \is_array($context) ? ($context['hosting_limit'] ?? 0) : 0;
+            $limit = \is_scalar($hostingLimit) ? (int) $hostingLimit : 0;
 
             if ($courseId <= 0 || $limit <= 0 || isset($limits[$courseId])) {
                 continue;
@@ -1741,9 +1803,13 @@ class CourseHelper
             error_log('[Xapian] purgeCourseIndex: failed for courseId='.$course->getId().': '.$e->getMessage());
         }
 
-        $this->entityManager->remove($course);
-        $this->entityManager->flush();
-        $this->entityManager->clear();
+        // The ORM clears the id of a removed entity: keep it for the steps below.
+        $courseId = (int) $course->getId();
+        $courseCode = $course->getCode();
+
+        // Removes everything that depends on the course, but keeps the course row (marked as
+        // deleted) so that its id is never reused.
+        $this->courseRepository->deleteCourse($course);
 
         // Delete documents that were exclusively used by this course,
         // if the administrator explicitly requested it.
@@ -1753,16 +1819,16 @@ class CourseHelper
 
         // Delete extra course fields
         $extraFieldValues = new ExtraFieldValue('course');
-        $extraFieldValues->deleteValuesByItem($course->getId());
+        $extraFieldValues->deleteValuesByItem($courseId);
 
         // Add event to system log
         Event::addEvent(
             LOG_COURSE_DELETE,
             LOG_COURSE_CODE,
-            $course->getCode(),
+            $courseCode,
             api_get_utc_datetime(),
             api_get_user_id(),
-            $course->getId()
+            $courseId
         );
 
         return true;
@@ -1866,6 +1932,37 @@ class CourseHelper
             return;
         }
 
+        // An active service extends benefits, not the right to create a course.
+        $currentActor = $this->security->getUser();
+        if ($currentActor instanceof User
+            && !$this->security->isGranted('ROLE_ADMIN')
+            && 'true' === $this->settingsManager->getSetting('course.course_validation', true)
+        ) {
+            throw new RuntimeException($this->translator->trans('Course creation requires administrator approval. Submit a course request instead.'));
+        }
+        if ($currentActor instanceof User && !$this->hasCourseCreationRole($currentActor)) {
+            throw new RuntimeException($this->translator->trans('You do not have permission to create courses.'));
+        }
+
+        // A delegated role may create its own courses, not assign ownership to another user.
+        if ($currentActor instanceof User
+            && !$this->isCourseCreationAdmin($currentActor)
+            && !$this->isCourseCreationTeacher($currentActor)
+            && !empty($params['user_id'])
+            && (int) $params['user_id'] !== $currentActor->getId()
+        ) {
+            throw new RuntimeException($this->translator->trans('You cannot create courses for another user.'));
+        }
+
+        if (!$this->isCourseCreationAdmin($ownerUser)) {
+            if (!$this->hasCourseCreationRole($ownerUser)) {
+                throw new RuntimeException($this->translator->trans('You do not have permission to create courses.'));
+            }
+            if ('true' !== $this->settingsManager->getSetting('workflows.allow_users_to_create_courses', true)) {
+                throw new RuntimeException($this->translator->trans('Course creation by trainers is disabled on this platform.'));
+            }
+        }
+
         $buyCoursesServiceSaleId = isset($params['buycourses_service_sale_id']) ? (int) $params['buycourses_service_sale_id'] : 0;
         if ($buyCoursesServiceSaleId > 0) {
             $selectionStatus = $this->resolveBuyCoursesServiceSaleCourseCreationSelection(
@@ -1905,7 +2002,7 @@ class CourseHelper
             ];
         }
 
-        if (!$this->isCourseCreationTeacher($user)) {
+        if (!$this->hasCourseCreationRole($user)) {
             return [
                 'canCreate' => false,
                 'currentCount' => 0,
@@ -1928,7 +2025,19 @@ class CourseHelper
         }
 
         $effectiveLimit = $serviceLimit ?? $globalLimit;
+        // Service-linked courses use their purchased plan slots, not standard ones.
         $currentCount = $this->countTeacherCoursesForUser($user);
+        if ($this->isBuyCoursesPluginEnabled()) {
+            try {
+                $plugin = BuyCoursesPlugin::create();
+                $currentCount = $plugin->countStandardManagedCoursesByUser((int) $user->getId());
+            } catch (Throwable $exception) {
+                $this->debugLog('createCourse:standardCourseCountFallback', [
+                    'userId' => $user->getId(),
+                    'message' => $exception->getMessage(),
+                ]);
+            }
+        }
 
         $limitSource = 'unlimited';
         if (null !== $serviceLimit) {
@@ -1980,6 +2089,15 @@ class CourseHelper
     private function isCourseCreationTeacher(User $user): bool
     {
         return \in_array('ROLE_TEACHER', $user->getRoles(), true);
+    }
+
+    private function hasCourseCreationRole(User $user): bool
+    {
+        // Preserve the existing administrator and trainer behavior. Other roles
+        // require an explicit course:create grant in the permissions matrix.
+        return $this->isCourseCreationAdmin($user)
+            || $this->isCourseCreationTeacher($user)
+            || $this->permissionHelper->hasPermissionForUser('course:create', $user);
     }
 
     private function resolveBuyCoursesServiceSaleCourseCreationSelection(User $user, int $serviceSaleId): array

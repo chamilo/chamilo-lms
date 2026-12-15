@@ -16,6 +16,8 @@ services:
             - '@Chamilo\CourseBundle\Repository\CCourseSettingRepository'
             - '@event_dispatcher'
             - '@request_stack'
+        calls:
+            - setCourseSettingPolicyManager: ['@Chamilo\CoreBundle\Settings\CourseSettingPolicyManager']
 
     Chamilo\CourseBundle\Settings\SettingsFormFactory:
         arguments:
@@ -24,6 +26,9 @@ services:
         public: true
 
     Chamilo\CourseBundle\Repository\CCourseSettingRepository: ~
+
+    # Plain Doctrine repositories (not ResourceRepository): they have none of the setters below.
+    Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository: ~
 
     Chamilo\CourseBundle\Repository\:
         resource: '../../Repository/'
@@ -35,4 +40,4 @@ services:
             - setToolChain: ['@Chamilo\CoreBundle\Tool\ToolChain']
             - setResourceNodeRepository: ['@Chamilo\CoreBundle\Repository\ResourceNodeRepository']
             - setRequestStack: ['@request_stack']
-        exclude: '../../Repository/CCourseSettingRepository.php'
+        exclude: '../../Repository/{CCourseSettingRepository.php,CStudentPublicationFollowRepository.php}'

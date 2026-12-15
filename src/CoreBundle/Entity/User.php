@@ -43,6 +43,8 @@ use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\Collections\ReadableCollection;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
+use InvalidArgumentException;
+use LogicException;
 use Stringable;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\EquatableInterface;
@@ -127,7 +129,7 @@ use UserManager;
         'username' => 'partial',
         'firstname' => 'partial',
         'lastname' => 'partial',
-        'email' => 'partial',
+        'email' => 'exact',
     ]
 )]
 #[ApiFilter(PartialSearchOrFilter::class, properties: ['username', 'firstname', 'lastname'])]
@@ -231,7 +233,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'student_publication_rel_user:read',
         'course_catalogue:read',
     ])]
-    #[ORM\Column(name: 'username', type: 'string', length: 100, unique: true)]
+    #[ORM\Column(name: 'username', type: 'string', length: 255, unique: true)]
     protected string $username;
     #[ORM\Column(name: 'api_token', type: 'string', unique: true, nullable: true)]
     protected ?string $apiToken = null;
@@ -248,7 +250,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'student_publication_rel_user:read',
         'course_catalogue:read',
     ])]
-    #[ORM\Column(name: 'firstname', type: 'string', length: 64, nullable: true)]
+    #[ORM\Column(name: 'firstname', type: 'string', length: 255, nullable: true)]
     protected ?string $firstname = null;
     #[Groups([
         'user:read',
@@ -262,14 +264,20 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'student_publication_rel_user:read',
         'course_catalogue:read',
     ])]
-    #[ORM\Column(name: 'lastname', type: 'string', length: 64, nullable: true)]
+    #[ORM\Column(name: 'lastname', type: 'string', length: 255, nullable: true)]
     protected ?string $lastname = null;
     #[Groups(['user:read', 'user:write'])]
     #[ORM\Column(name: 'website', type: 'string', length: 255, nullable: true)]
     protected ?string $website;
     #[Groups(['user:read', 'user:write'])]
     #[ORM\Column(name: 'biography', type: 'text', nullable: true)]
-    protected ?string $biography;
+    protected ?string $biography = null;
+
+    /**
+     * Non-persistent plaintext for API and PHP consumers.
+     * Keep the original Doctrine property name for DQL and hydration compatibility.
+     */
+    private ?string $biographyPlaintext = null;
     #[Groups(['user:read', 'user:write', 'user_json:read'])]
     #[ORM\Column(name: 'locale', type: 'string', length: 10)]
     protected string $locale;
@@ -277,17 +285,17 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected ?string $plainPassword = null;
     #[ORM\Column(name: 'password', type: 'string', length: 255)]
     protected string $password = '';
-    #[ORM\Column(name: 'username_canonical', type: 'string', length: 180)]
+    #[ORM\Column(name: 'username_canonical', type: 'string', length: 255)]
     protected string $usernameCanonical;
     #[Groups(['user:read', 'user:write', 'user_json:read'])]
-    #[ORM\Column(name: 'timezone', type: 'string', length: 64)]
+    #[ORM\Column(name: 'timezone', type: 'string', length: 255)]
     protected string $timezone;
-    #[ORM\Column(name: 'email_canonical', type: 'string', length: 100)]
+    #[ORM\Column(name: 'email_canonical', type: 'string', length: 255)]
     protected string $emailCanonical;
     #[Groups(['user:read', 'user:write', 'user_json:read'])]
     #[Assert\NotBlank]
     #[Assert\Email]
-    #[ORM\Column(name: 'email', type: 'string', length: 100)]
+    #[ORM\Column(name: 'email', type: 'string', length: 255)]
     protected string $email;
     #[ORM\Column(name: 'locked', type: 'boolean')]
     protected bool $locked;
@@ -304,11 +312,21 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\Column(name: 'expires_at', type: 'datetime', nullable: true)]
     protected ?DateTime $expiresAt;
     #[Groups(['user:read', 'user:write'])]
-    #[ORM\Column(name: 'phone', type: 'string', length: 64, nullable: true)]
+    #[ORM\Column(name: 'phone', type: 'text', nullable: true)]
     protected ?string $phone = null;
+
+    /**
+     * Transient value recovered by the Doctrine postLoad event.
+     */
+    private ?string $phonePlaintext = null;
     #[Groups(['user:read', 'user:write'])]
-    #[ORM\Column(name: 'address', type: 'string', length: 250, nullable: true)]
+    #[ORM\Column(name: 'address', type: 'text', nullable: true)]
     protected ?string $address = null;
+
+    /**
+     * Transient value recovered by the Doctrine postLoad event.
+     */
+    private ?string $addressPlaintext = null;
     #[ORM\Column(type: 'string', length: 255)]
     protected string $salt;
     #[ORM\Column(name: 'gender', type: 'string', length: 1, nullable: true)]
@@ -358,15 +376,6 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected array $roles = [];
     #[ORM\Column(name: 'profile_completed', type: 'boolean', nullable: true)]
     protected ?bool $profileCompleted = null;
-
-    /**
-     * @var Collection<int, Group>
-     */
-    #[ORM\JoinTable(name: 'fos_user_user_group')]
-    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'cascade')]
-    #[ORM\InverseJoinColumn(name: 'group_id', referencedColumnName: 'id')]
-    #[ORM\ManyToMany(targetEntity: Group::class, inversedBy: 'users')]
-    protected Collection $groups;
 
     /**
      * ORM\OneToMany(targetEntity="Chamilo\CoreBundle\Entity\JuryMembers", mappedBy="user").
@@ -650,9 +659,16 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected Collection $courseGroupsAsTutor;
     #[ORM\Column(name: 'status', type: 'integer')]
     protected int $status;
+
+    /**
+     * Writable only by admins (see UserSerializerContextBuilder): it often identifies the user in imports
+     * and single sign-on, so users must not change their own.
+     */
+    #[Groups(['user:read', 'user:admin:write'])]
+    #[Assert\Length(max: 40)]
     #[ORM\Column(name: 'official_code', type: 'string', length: 40, nullable: true)]
     protected ?string $officialCode = null;
-    #[ORM\Column(name: 'picture_uri', type: 'string', length: 250, nullable: true)]
+    #[ORM\Column(name: 'picture_uri', type: 'string', length: 255, nullable: true)]
     protected ?string $pictureUri = null;
     #[ORM\Column(name: 'creator_id', type: 'integer', unique: false, nullable: true)]
     protected ?int $creatorId = null;
@@ -664,11 +680,11 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected ?string $openarea = null;
     #[ORM\Column(name: 'teach', type: 'text', unique: false, nullable: true)]
     protected ?string $teach = null;
-    #[ORM\Column(name: 'productions', type: 'string', length: 250, unique: false, nullable: true)]
+    #[ORM\Column(name: 'productions', type: 'string', length: 255, unique: false, nullable: true)]
     protected ?string $productions = null;
     #[ORM\Column(name: 'expiration_date', type: 'datetime', unique: false, nullable: true)]
     protected ?DateTime $expirationDate = null;
-    #[Groups(['user:read', 'user_json:read'])]
+    #[Groups(['user:read', 'user:write', 'user_json:read'])]
     #[ORM\Column(name: 'active', type: 'integer')]
     protected int $active;
     #[ORM\Column(name: 'openid', type: 'string', length: 255, unique: false, nullable: true)]
@@ -754,6 +770,12 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\Column(name: 'password_updated_at', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $passwordUpdatedAt = null;
 
+    #[ORM\Column(name: 'must_change_password', type: 'boolean', options: ['default' => false])]
+    private bool $mustChangePassword = false;
+
+    #[ORM\Column(name: 'password_temporary_expires_at', type: 'datetime', nullable: true)]
+    private ?DateTimeInterface $passwordTemporaryExpiresAt = null;
+
     /**
      * Context roles must NEVER be persisted.
      * They are computed per-request from course/session/group context.
@@ -794,7 +816,6 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         $this->portals = new ArrayCollection();
         $this->dropBoxSentFiles = new ArrayCollection();
         $this->dropBoxReceivedFiles = new ArrayCollection();
-        $this->groups = new ArrayCollection();
         $this->gradeBookCertificates = new ArrayCollection();
         $this->courseGroupsAsMember = new ArrayCollection();
         $this->courseGroupsAsTutor = new ArrayCollection();
@@ -1020,26 +1041,78 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
 
     public function getPhone(): ?string
     {
+        if (null !== $this->phonePlaintext) {
+            return $this->phonePlaintext;
+        }
+        if (null !== $this->phone && str_starts_with($this->phone, 'chamilo-encrypted:')) {
+            throw new LogicException('Encrypted phone was not hydrated.');
+        }
+
         return $this->phone;
     }
 
     public function setPhone(?string $phone): self
     {
+        if (null !== $phone && str_starts_with($phone, 'chamilo-encrypted:')) {
+            throw new InvalidArgumentException('The phone begins with a reserved encryption storage prefix.');
+        }
+        $this->phonePlaintext = $phone;
         $this->phone = $phone;
 
         return $this;
     }
 
+    public function phoneStorageValue(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhoneStorageValue(?string $value): void
+    {
+        $this->phone = $value;
+    }
+
+    public function hydratePhone(?string $value): void
+    {
+        $this->phonePlaintext = $value;
+    }
+
     public function getAddress(): ?string
     {
+        if (null !== $this->addressPlaintext) {
+            return $this->addressPlaintext;
+        }
+        if (null !== $this->address && str_starts_with($this->address, 'chamilo-encrypted:')) {
+            throw new LogicException('Encrypted address was not hydrated.');
+        }
+
         return $this->address;
     }
 
     public function setAddress(?string $address): self
     {
+        if (null !== $address && str_starts_with($address, 'chamilo-encrypted:')) {
+            throw new InvalidArgumentException('The address begins with a reserved encryption storage prefix.');
+        }
+        $this->addressPlaintext = $address;
         $this->address = $address;
 
         return $this;
+    }
+
+    public function addressStorageValue(): ?string
+    {
+        return $this->address;
+    }
+
+    public function setAddressStorageValue(?string $value): void
+    {
+        $this->address = $value;
+    }
+
+    public function hydrateAddress(?string $value): void
+    {
+        $this->addressPlaintext = $value;
     }
 
     public function getCreatorId(): ?int
@@ -1310,56 +1383,6 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return $this;
     }
 
-    public function hasGroup(string $name): bool
-    {
-        return \in_array($name, $this->getGroupNames(), true);
-    }
-
-    public function getGroupNames(): array
-    {
-        $names = [];
-        foreach ($this->getGroups() as $group) {
-            $names[] = $group->getTitle();
-        }
-
-        return $names;
-    }
-
-    public function getGroups(): Collection
-    {
-        return $this->groups;
-    }
-
-    /**
-     * Sets the user groups.
-     */
-    public function setGroups(Collection $groups): self
-    {
-        foreach ($groups as $group) {
-            $this->addGroup($group);
-        }
-
-        return $this;
-    }
-
-    public function addGroup(Group $group): self
-    {
-        if (!$this->getGroups()->contains($group)) {
-            $this->getGroups()->add($group);
-        }
-
-        return $this;
-    }
-
-    public function removeGroup(Group $group): self
-    {
-        if ($this->getGroups()->contains($group)) {
-            $this->getGroups()->removeElement($group);
-        }
-
-        return $this;
-    }
-
     public function isAccountNonExpired(): bool
     {
         return true;
@@ -1423,7 +1446,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     {
         $achievedSkills = $this->getAchievedSkills();
         foreach ($achievedSkills as $userSkill) {
-            if ($userSkill->getSkill()->getId() !== $skill->getId()) {
+            if (!$userSkill->isAcquired() || $userSkill->getSkill()->getId() !== $skill->getId()) {
                 continue;
             }
 
@@ -1638,7 +1661,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     }
 
     /**
-     * Returns the user roles (persisted + temporary + group roles).
+     * Returns the user roles (persisted + temporary).
      */
     public function getRoles(): array
     {
@@ -1649,10 +1672,6 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         $temporary = array_map('strtoupper', $this->temporaryRoles);
 
         $roles = array_merge($persisted, $temporary);
-
-        foreach ($this->getGroups() as $group) {
-            $roles = array_merge($roles, $group->getRoles());
-        }
 
         // Ensure baseline role.
         $roles[] = 'ROLE_USER';
@@ -1718,7 +1737,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return match ($status) {
             COURSEMANAGER => 'ROLE_TEACHER',
             STUDENT => 'ROLE_STUDENT',
-            DRH => 'ROLE_HR',
+            HRM => 'ROLE_HR',
             SESSIONADMIN => 'ROLE_SESSION_MANAGER',
             STUDENT_BOSS => 'ROLE_STUDENT_BOSS',
             INVITEE => 'ROLE_INVITEE',
@@ -1800,14 +1819,45 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
 
     public function getBiography(): ?string
     {
+        if (null !== $this->biographyPlaintext) {
+            return $this->biographyPlaintext;
+        }
+
+        // Never return ciphertext to a serializer if a partial hydration skipped postLoad.
+        if (null !== $this->biography && str_starts_with($this->biography, 'chamilo-encrypted:')) {
+            throw new LogicException('Encrypted biography was not hydrated.');
+        }
+
         return $this->biography;
     }
 
     public function setBiography(string $biography): self
     {
+        if (str_starts_with($biography, 'chamilo-encrypted:')) {
+            throw new InvalidArgumentException('Biography begins with a reserved encryption storage prefix.');
+        }
+
+        $this->biographyPlaintext = $biography;
+        // Keep the mapped value dirty so Doctrine invokes preUpdate even when
+        // the biography is the only changed field.
         $this->biography = $biography;
 
         return $this;
+    }
+
+    public function biographyStorageValue(): ?string
+    {
+        return $this->biography;
+    }
+
+    public function setBiographyStorageValue(?string $value): void
+    {
+        $this->biography = $value;
+    }
+
+    public function hydrateBiography(?string $value): void
+    {
+        $this->biographyPlaintext = $value;
     }
 
     public function getDateOfBirth(): ?DateTime
@@ -2110,13 +2160,23 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     }
 
     /**
-     * Retrieves this user's related DRH sessions.
+     * Retrieves this user's related HR manager sessions.
+     *
+     * @return Session[]
+     */
+    public function getHRMSessions(): array
+    {
+        return $this->getSessions(Session::HRM);
+    }
+
+    /**
+     * Legacy alias for callers outside the modern Symfony reporting layer.
      *
      * @return Session[]
      */
     public function getDRHSessions(): array
     {
-        return $this->getSessions(Session::DRH);
+        return $this->getHRMSessions();
     }
 
     /**
@@ -2313,7 +2373,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     public function getMaxSortValue(?UserCourseCategory $userCourseCategory = null): int
     {
         $categoryCourses = $this->courses->matching(
-            Criteria::create()->where(Criteria::expr()->neq('relationType', COURSE_RELATION_TYPE_RRHH))->andWhere(
+            Criteria::create()->where(Criteria::expr()->neq('relationType', COURSE_RELATION_TYPE_HRM))->andWhere(
                 Criteria::expr()->eq('userCourseCat', $userCourseCategory)
             )
         );
@@ -2644,6 +2704,32 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return $this;
     }
 
+    public function mustChangePassword(): bool
+    {
+        return $this->mustChangePassword;
+    }
+
+    public function getPasswordTemporaryExpiresAt(): ?DateTimeInterface
+    {
+        return $this->passwordTemporaryExpiresAt;
+    }
+
+    public function markTemporaryPassword(?DateTimeInterface $expiresAt): self
+    {
+        $this->mustChangePassword = true;
+        $this->passwordTemporaryExpiresAt = $expiresAt;
+
+        return $this;
+    }
+
+    public function clearTemporaryPassword(): self
+    {
+        $this->mustChangePassword = false;
+        $this->passwordTemporaryExpiresAt = null;
+
+        return $this;
+    }
+
     public function getPasswordUpdatedAt(): ?DateTimeInterface
     {
         return $this->passwordUpdatedAt;
@@ -2667,7 +2753,8 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     public function getFullName(): string
     {
         if (empty($this->fullName)) {
-            return \sprintf('%s %s', $this->getFirstname(), $this->getLastname());
+            // Either name can be empty (registration.firstname_required = false): no stray space then.
+            return trim(trim((string) $this->getFirstname()).' '.trim((string) $this->getLastname()));
         }
 
         return $this->fullName;

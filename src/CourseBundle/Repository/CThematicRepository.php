@@ -14,6 +14,8 @@ use Chamilo\CourseBundle\Entity\CThematicAdvance;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ResourceRepository<CThematic>
+ *
  * Repository for course thematics and related advances.
  */
 final class CThematicRepository extends ResourceRepository

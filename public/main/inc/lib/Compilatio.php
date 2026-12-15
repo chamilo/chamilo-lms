@@ -2,6 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CPlagiarismCompilatioDocs;
+use Chamilo\CourseBundle\Entity\CStudentPublication;
+
 /**
  * Build the communication with the SOAP server Compilatio.net
  * call several methods for the file management in Compilatio.net.
@@ -486,6 +490,51 @@ class Compilatio
     }
 
     /**
+     * Ids of the documents of a course that were sent to Compilatio (work/work_list_all.php).
+     *
+     * @return array<int, int>
+     */
+    public static function getDocumentIdsOfCourse(int $courseId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('d.documentId AS documentId')
+            ->from(CPlagiarismCompilatioDocs::class, 'd')
+            ->where('d.cId = :courseId')
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_column($rows, 'documentId');
+    }
+
+    /**
+     * Ids of the active submissions of an assignment folder that have a Compilatio document (the ones the work list
+     * refreshes while their analysis is running).
+     *
+     * @return int[]
+     */
+    public static function getAnalysedWorkIdsOfFolder(int $folderId, int $courseId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('w.iid AS iid')
+            ->from(CStudentPublication::class, 'w')
+            ->where('IDENTITY(w.publicationParent) = :folderId')
+            ->andWhere('w.active = 1')
+            ->setParameter('folderId', $folderId)
+            ->orderBy('w.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        $withDocument = array_map('intval', self::getDocumentIdsOfCourse($courseId));
+
+        return array_values(array_filter(
+            array_map('intval', array_column($rows, 'iid')),
+            static fn (int $id): bool => \in_array($id, $withDocument, true)
+        ));
+    }
+
+    /**
      * @param int $courseId
      * @param int $documentId
      * @param int $compilatioId
@@ -515,14 +564,21 @@ class Compilatio
         $documentId = (int) $documentId;
         $courseId = (int) $courseId;
 
-        $table = Database::get_course_table(TABLE_PLAGIARISM);
-        $sql = "SELECT compilatio_id FROM $table
-                WHERE document_id = $documentId AND c_id= $courseId";
-        $result = Database::query($sql);
-        $result = Database::fetch_object($result);
+        $result = Container::getEntityManager()->createQueryBuilder()
+            ->select('d.compilatioId AS compilatioId')
+            ->from(CPlagiarismCompilatioDocs::class, 'd')
+            ->where('d.documentId = :documentId')
+            ->andWhere('d.cId = :courseId')
+            ->orderBy('d.id', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('documentId', $documentId)
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-        if ($result) {
-            return (string) $result->compilatio_id;
+        if (null !== $result) {
+            return (string) $result['compilatioId'];
         }
 
         return 0;

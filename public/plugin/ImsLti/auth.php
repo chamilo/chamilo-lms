@@ -103,6 +103,10 @@ try {
         throw LtiAuthException::invalidRequest();
     }
 
+    if (!ImsLtiPlugin::existsToolInCourse($tool->getId(), $course)) {
+        throw LtiAuthException::accessDenied();
+    }
+
     $isPlatformAdmin = api_is_platform_admin_by_id($user->getId());
     $isSubscribed = CourseManager::is_user_subscribed_in_course($user->getId(), $course->getCode());
 
@@ -149,7 +153,7 @@ try {
         $jwtContent['family_name'] = $user->getLastname();
     }
 
-    if (DRH === $user->getStatus()) {
+    if (HRM === $user->getStatus()) {
         $roleScopeMentor = ImsLtiPlugin::getRoleScopeMentor($user, $tool);
 
         $jwtContent['https://purl.imsglobal.org/spec/lti/claim/role_scope_mentor'] = $roleScopeMentor;

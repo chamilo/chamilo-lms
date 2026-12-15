@@ -12,6 +12,9 @@ use Chamilo\CoreBundle\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<MobilePushInstallation>
+ */
 class MobilePushInstallationRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -49,8 +52,8 @@ class MobilePushInstallationRepository extends ServiceEntityRepository
             ->where('installation.user = :user')
             ->andWhere('installation.accessUrl = :accessUrl')
             ->andWhere('installation.installationId = :installationId')
-            ->setParameter('user', $user)
-            ->setParameter('accessUrl', $accessUrl)
+            ->setParameter('user', (int) $user->getId())
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
             ->setParameter('installationId', $installationId)
             ->getQuery()
             ->execute()
@@ -72,7 +75,7 @@ class MobilePushInstallationRepository extends ServiceEntityRepository
             ->where('installation.user IN (:recipients)')
             ->andWhere('installation.accessUrl = :accessUrl')
             ->setParameter('recipients', $recipients)
-            ->setParameter('accessUrl', $accessUrl)
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
             ->getQuery()
             ->getResult()
         ;

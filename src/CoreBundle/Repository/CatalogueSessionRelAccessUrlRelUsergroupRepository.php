@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Entity\CatalogueSessionRelAccessUrlRelUsergroup;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CatalogueSessionRelAccessUrlRelUsergroup>
+ */
 class CatalogueSessionRelAccessUrlRelUsergroupRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
@@ -347,6 +348,10 @@ final readonly class ExerciseAttemptScoringService
      */
     public function scoreQuestion(CQuiz $quiz, CQuizQuestion $question, array $answers, array $options, array $rows): float
     {
+        if (SelectWordsQuestion::isMarked($question)) {
+            return SelectWordsQuestion::scoreEntities($question, $answers, $this->getSavedMatchingChoices($rows));
+        }
+
         return match ((int) $question->getType()) {
             self::UNIQUE_ANSWER,
             self::UNIQUE_ANSWER_NO_OPTION,
@@ -419,6 +424,7 @@ final readonly class ExerciseAttemptScoringService
     private function scoreMultipleCombination(CQuizQuestion $question, array $answers, array $rows): float
     {
         $selectedAnswerIds = array_flip($this->getSavedAnswerIds($rows));
+        $hasCorrectAnswer = false;
         foreach ($answers as $answer) {
             $answerId = (int) $answer->getIid();
             $isCorrect = 1 === (int) $answer->getCorrect();
@@ -426,6 +432,12 @@ final readonly class ExerciseAttemptScoringService
             if ($isCorrect !== $isSelected) {
                 return 0.0;
             }
+            $hasCorrectAnswer = $hasCorrectAnswer || $isCorrect;
+        }
+
+        // Ticking nothing on an Exact combination question without any correct answer is not a right answer.
+        if (!$hasCorrectAnswer && self::MULTIPLE_ANSWER_COMBINATION === (int) $question->getType()) {
+            return 0.0;
         }
 
         $firstAnswer = reset($answers);
@@ -884,15 +896,9 @@ final readonly class ExerciseAttemptScoringService
         $positions = $this->getSavedDraggablePositions($rows);
         $score = 0.0;
 
-        foreach ($answers as $answer) {
-            $correctPosition = (int) ($answer->getCorrect() ?? 0);
-            if ($correctPosition <= 0) {
-                continue;
-            }
-
-            $answerId = (int) $answer->getIid();
+        foreach (ExerciseDraggableAnswerHelper::getTargetPositions($answers) as $answerId => $correctPosition) {
             if (($positions[$answerId] ?? 0) === $correctPosition) {
-                $score += $answer->getPonderation();
+                $score += $answers[$answerId]->getPonderation();
             }
         }
 

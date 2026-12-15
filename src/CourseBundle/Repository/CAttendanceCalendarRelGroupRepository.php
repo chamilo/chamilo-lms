@@ -12,6 +12,9 @@ use Chamilo\CourseBundle\Entity\CAttendanceCalendarRelGroup;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CAttendanceCalendarRelGroup>
+ */
 class CAttendanceCalendarRelGroupRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

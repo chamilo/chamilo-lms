@@ -3,11 +3,17 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
+use Chamilo\CourseBundle\Entity\CGroupRelTutor;
+use Chamilo\CourseBundle\Entity\CGroupRelUser;
+use Doctrine\DBAL\Types\Type;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
 use Chamilo\CourseBundle\Entity\CGroupRelUsergroup;
@@ -87,13 +93,6 @@ class GroupManager
         $qb = $repo->getResourcesByCourse($course);
 
         return $qb->getQuery()->getResult();
-        /*$table_group = Database::get_course_table(TABLE_GROUP);
-        $courseId = !empty($courseId) ? (int) $courseId : api_get_course_int_id();
-
-        $sql = "SELECT * FROM $table_group WHERE c_id = $courseId  ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');*/
     }
 
     /**
@@ -302,6 +301,86 @@ class GroupManager
     }
 
     /**
+     * Every column of an entity's table, aliased to the column names the legacy callers read (SELECT alias.*).
+     * Scalar fields are selected by property, owning to-one associations through IDENTITY().
+     */
+    private static function entityRowsQueryBuilder(string $class, string $alias): QueryBuilder
+    {
+        $metadata = Container::getEntityManager()->getClassMetadata($class);
+        $select = [];
+        foreach ($metadata->getFieldNames() as $field) {
+            $select[] = $alias.'.'.$field.' AS '.$metadata->getColumnName($field);
+        }
+        foreach ($metadata->getAssociationMappings() as $name => $association) {
+            if ($metadata->isAssociationInverseSide($name) || !$metadata->isSingleValuedAssociation($name)) {
+                continue;
+            }
+            $select[] = 'IDENTITY('.$alias.'.'.$name.') AS '.$association->joinColumns[0]->name;
+        }
+
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(...$select)
+            ->from($class, $alias)
+        ;
+    }
+
+    /**
+     * The raw table row used to come back with the database representation of every value (integers as
+     * integers, booleans as 0/1): bring the hydrated values back to that shape.
+     */
+    private static function toLegacyEntityRow(string $class, array $row): array
+    {
+        $em = Container::getEntityManager();
+        $metadata = $em->getClassMetadata($class);
+        $platform = $em->getConnection()->getDatabasePlatform();
+        foreach ($metadata->getFieldNames() as $field) {
+            $column = $metadata->getColumnName($field);
+            if (isset($row[$column])) {
+                $row[$column] = Type::getType($metadata->getTypeOfField($field))
+                    ->convertToDatabaseValue($row[$column], $platform);
+            }
+        }
+        foreach ($metadata->getAssociationMappings() as $name => $association) {
+            if ($metadata->isAssociationInverseSide($name) || !$metadata->isSingleValuedAssociation($name)) {
+                continue;
+            }
+            $column = $association->joinColumns[0]->name;
+            if (isset($row[$column])) {
+                $row[$column] = (int) $row[$column];
+            }
+        }
+
+        return $row;
+    }
+
+    /**
+     * Rows as Database::fetch_array() used to return them: every value under its column name and under its
+     * position.
+     */
+    private static function withNumericKeys(array $row): array
+    {
+        foreach ($row as $value) {
+            $row[] = $value;
+        }
+
+        return $row;
+    }
+
+    /**
+     * Insert one row (DBAL query builder, bound parameters).
+     *
+     * @param array<string, mixed> $values column => value
+     */
+    private static function insertRow(string $table, array $values): void
+    {
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()->insert($table);
+        foreach ($values as $column => $value) {
+            $qb->setValue($column, ':'.$column)->setParameter($column, $value);
+        }
+        $qb->executeStatement();
+    }
+
+    /**
      * Create subgroups.
      * This function creates new groups based on an existing group. It will
      * create the specified number of groups and fill those groups with users
@@ -312,8 +391,12 @@ class GroupManager
      */
     public static function create_subgroups($group_id, $number_of_groups)
     {
-        $courseId = api_get_course_int_id();
-        $table_group = Database::get_course_table(TABLE_GROUP);
+        // The users are distributed modulo the number of groups: nothing to create (and no division) below one.
+        $number_of_groups = (int) $number_of_groups;
+        if ($number_of_groups < 1) {
+            return;
+        }
+
         $category_id = self::create_category(
             get_lang('Subgroups'),
             '',
@@ -343,13 +426,20 @@ class GroupManager
                 $user_id,
                 api_get_group_entity($groupId)
             );
-            $members[$group_ids[$groupId]]++;
+            $members[$groupId] = ($members[$groupId] ?? 0) + 1;
         }
 
-        foreach ($members as $group_id => $places) {
-            $sql = "UPDATE $table_group SET max_student = $places
-                    WHERE c_id = $courseId  AND id = $group_id";
-            Database::query($sql);
+        $em = Container::getEntityManager();
+        foreach ($members as $subgroupId => $places) {
+            $em->createQueryBuilder()
+                ->update(CGroup::class, 'g')
+                ->set('g.maxStudent', ':places')
+                ->where('g.iid = :groupId')
+                ->setParameter('places', (int) $places)
+                ->setParameter('groupId', (int) $subgroupId)
+                ->getQuery()
+                ->execute()
+            ;
         }
     }
 
@@ -657,21 +747,21 @@ class GroupManager
 
     private static function getGroupUserIds(CGroup $group, int $courseId): array
     {
-        $table = Database::get_course_table(TABLE_GROUP_USER);
         $groupId = (int) $group->getIid();
         $courseId = (int) $courseId;
 
-        $sql = "SELECT user_id
-                FROM $table
-                WHERE c_id = $courseId AND group_id = $groupId";
-        $result = Database::query($sql);
+        $userIds = Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(gu.user) AS user_id')
+            ->from(CGroupRelUser::class, 'gu')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $groupId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
 
-        $users = [];
-        while ($row = Database::fetch_assoc($result)) {
-            $users[] = (int) $row['user_id'];
-        }
-
-        return array_values(array_unique($users));
+        return array_values(array_unique(array_map('intval', $userIds)));
     }
 
     private static function insertGroupUsers(array $userList, CGroup $group, int $courseId): void
@@ -681,7 +771,6 @@ class GroupManager
             return;
         }
 
-        $table = Database::get_course_table(TABLE_GROUP_USER);
         $groupId = (int) $group->getIid();
         $courseId = (int) $courseId;
 
@@ -690,9 +779,10 @@ class GroupManager
                 continue;
             }
 
-            $sql = "INSERT INTO $table (c_id, user_id, group_id, status, role)
-                    VALUES ($courseId, $userId, $groupId, 0, '')";
-            Database::query($sql);
+            self::insertRow(
+                Database::get_course_table(TABLE_GROUP_USER),
+                ['c_id' => $courseId, 'user_id' => $userId, 'group_id' => $groupId, 'status' => 0, 'role' => '']
+            );
         }
     }
 
@@ -740,47 +830,6 @@ class GroupManager
     }
 
     /**
-     * @deprecated Should be deleted by the resources.
-     *
-     * Function needed only when deleting a course, in order to be sure that all group ids are deleted.
-     *
-     * @param int $courseId
-     *
-     * @return bool
-     */
-    public static function deleteAllGroupsFromCourse($courseId)
-    {
-        $courseId = (int) $courseId;
-
-        if (empty($courseId)) {
-            return false;
-        }
-
-        $table = Database::get_course_table(TABLE_GROUP_CATEGORY);
-        $sql = "SELECT iid FROM $table
-                WHERE c_id = $courseId ";
-        Database::query($sql);
-
-        // Database table definitions
-        $table = Database::get_course_table(TABLE_GROUP_USER);
-        $sql = "DELETE FROM $table
-                WHERE c_id = $courseId";
-        Database::query($sql);
-
-        $table = Database::get_course_table(TABLE_GROUP_TUTOR);
-        $sql = "DELETE FROM $table
-                WHERE c_id = $courseId";
-        Database::query($sql);
-
-        $groupTable = Database::get_course_table(TABLE_GROUP);
-        $sql = "DELETE FROM $groupTable
-                WHERE c_id = $courseId";
-        Database::query($sql);
-
-        return true;
-    }
-
-    /**
      * Get group properties.
      *
      * @param int $group_id the group from which properties are requested
@@ -797,13 +846,12 @@ class GroupManager
             return null;
         }
 
-        $table_group = Database::get_course_table(TABLE_GROUP);
-
-        $sql = "SELECT * FROM $table_group
-                WHERE iid = ".$group_id;
-
-        $db_result = Database::query($sql);
-        $db_object = Database::fetch_object($db_result);
+        $db_object = self::entityRowsQueryBuilder(CGroup::class, 'g')
+            ->where('g.iid = :groupId')
+            ->setParameter('groupId', $group_id)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
+        $db_object = null === $db_object ? null : (object) self::toLegacyEntityRow(CGroup::class, $db_object);
 
         $result = [];
         if ($db_object) {
@@ -855,25 +903,30 @@ class GroupManager
         }
 
         $course_info = api_get_course_info($courseCode);
-        $course_id = $course_info['real_id'];
-        $name = Database::escape_string($name);
+        if (empty($course_info['real_id'])) {
+            return [];
+        }
+        $course_id = (int) $course_info['real_id'];
         $sessionId = empty($sessionId) ? api_get_session_id() : (int) $sessionId;
-        $sessionCondition = api_get_session_condition($sessionId);
-
-        $table = Database::get_course_table(TABLE_GROUP);
-        $sql = "SELECT * FROM $table
-                WHERE
-                  c_id = $course_id AND
-                  name = '$name'
-                  $sessionCondition
-                LIMIT 1";
-        $res = Database::query($sql);
-        $group = [];
-        if (Database::num_rows($res)) {
-            $group = Database::fetch_assoc($res);
+        $sessionCondition = empty($sessionId) ? 'rl.session_id IS NULL' : 'rl.session_id = :session';
+        $params = ['course' => $course_id, 'title' => $name];
+        if (!empty($sessionId)) {
+            $params['session'] = $sessionId;
         }
 
-        return $group;
+        $table = Database::get_course_table(TABLE_GROUP);
+        // c_group_info has no c_id nor name: the course/session come from the resource link, the name is "title".
+        $sql = "SELECT g.* FROM $table g
+                INNER JOIN resource_link rl ON rl.resource_node_id = g.resource_node_id
+                WHERE
+                  rl.c_id = :course AND
+                  rl.deleted_at IS NULL AND
+                  $sessionCondition AND
+                  g.title = :title
+                LIMIT 1";
+        $group = Database::getManager()->getConnection()->fetchAssociative($sql, $params);
+
+        return false === $group ? [] : $group;
     }
 
     /**
@@ -915,9 +968,6 @@ class GroupManager
         $categoryId = null,
         $documentAccess = 0
     ) {
-        $tableGroup = Database::get_course_table(TABLE_GROUP);
-        $tableForum = Database::get_course_table(TABLE_FORUM);
-
         $group_id = (int) $group_id;
         if (empty($group_id)) {
             return false;
@@ -953,72 +1003,58 @@ class GroupManager
             }
         }
 
-        $categorySql = 'category_id = NULL, ';
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->update(CGroup::class, 'g')
+            ->set('g.title', ':title')
+            ->set('g.description', ':description')
+            ->set('g.category', null === $resolvedCategoryId ? 'NULL' : ':categoryId')
+            ->set('g.maxStudent', ':maxStudent')
+            ->set('g.docState', ':docState')
+            ->set('g.workState', ':workState')
+            ->set('g.calendarState', ':calendarState')
+            ->set('g.announcementsState', ':announcementsState')
+            ->set('g.forumState', ':forumState')
+            ->set('g.wikiState', ':wikiState')
+            ->set('g.chatState', ':chatState')
+            ->set('g.selfRegistrationAllowed', ':selfRegistrationAllowed')
+            ->set('g.selfUnregistrationAllowed', ':selfUnregistrationAllowed')
+            ->set('g.documentAccess', ':documentAccess')
+            ->where('g.iid = :groupId')
+            ->setParameter('title', (string) $name)
+            ->setParameter('description', (string) $description)
+            ->setParameter('maxStudent', $maxStudent)
+            ->setParameter('docState', $docState)
+            ->setParameter('workState', $workState)
+            ->setParameter('calendarState', $calendarState)
+            ->setParameter('announcementsState', $anonuncementState)
+            ->setParameter('forumState', $forumState)
+            ->setParameter('wikiState', $wikiState)
+            ->setParameter('chatState', $chatState)
+            ->setParameter('selfRegistrationAllowed', $selfRegistrationAllowed)
+            ->setParameter('selfUnregistrationAllowed', $selfUnRegistrationAllowed)
+            ->setParameter('documentAccess', $documentAccess)
+            ->setParameter('groupId', $group_id)
+        ;
         if (null !== $resolvedCategoryId) {
-            $categorySql = 'category_id = '.(int) $resolvedCategoryId.', ';
+            $qb->setParameter('categoryId', $resolvedCategoryId);
         }
+        $qb->getQuery()->execute();
 
-        $sql = "UPDATE $tableGroup SET
-                title = '".Database::escape_string($name)."',
-                description = '".Database::escape_string($description)."',
-                $categorySql
-                max_student = $maxStudent,
-                doc_state = $docState,
-                work_state = $workState,
-                calendar_state = $calendarState,
-                announcements_state = $anonuncementState,
-                forum_state = $forumState,
-                wiki_state = $wikiState,
-                chat_state = $chatState,
-                self_registration_allowed = $selfRegistrationAllowed,
-                self_unregistration_allowed = $selfUnRegistrationAllowed,
-                document_access = $documentAccess
-            WHERE iid = $group_id";
-        Database::query($sql);
-
-        $sql2 = "UPDATE $tableForum SET ";
-        if (1 === $forumState) {
-            $sql2 .= "forum_group_public_private = 'public' ";
-        } elseif (2 === $forumState) {
-            $sql2 .= "forum_group_public_private = 'private' ";
-        } elseif (0 === $forumState) {
-            $sql2 .= "forum_group_public_private = 'unavailable' ";
+        $forumVisibility = [1 => 'public', 2 => 'private', 0 => 'unavailable'][$forumState] ?? null;
+        if (null !== $forumVisibility) {
+            $em->createQueryBuilder()
+                ->update(CForum::class, 'f')
+                ->set('f.forumGroupPublicPrivate', ':visibility')
+                ->where('f.forumOfGroup = :groupId')
+                ->setParameter('visibility', $forumVisibility)
+                ->setParameter('groupId', $group_id)
+                ->getQuery()
+                ->execute()
+            ;
         }
-        $sql2 .= "WHERE forum_of_group = $group_id";
-        Database::query($sql2);
 
         return true;
-    }
-
-    /**
-     * Get the total number of groups for the current course.
-     *
-     * @return int the number of groups for the current course
-     */
-    public static function get_number_of_groups()
-    {
-        $repo = Container::getGroupRepository();
-
-        $course = api_get_course_entity(api_get_course_int_id());
-        if (null === $course) {
-            return 0;
-        }
-
-        $session = api_get_session_entity(api_get_session_id());
-        $group = api_get_group_entity(api_get_group_id());
-        $qb = $repo->getResourcesByCourse($course, $session, $group);
-        $qb->select('count(resource)');
-
-        return $qb->getQuery()->getSingleScalarResult();
-        /*$courseId = api_get_course_int_id();
-        $table = Database::get_course_table(TABLE_GROUP);
-        $sql = "SELECT COUNT(id) AS number_of_groups
-                FROM $table
-                WHERE c_id = $courseId ";
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        return $obj->number_of_groups;*/
     }
 
     /**
@@ -1057,13 +1093,14 @@ class GroupManager
         $courseInfo = api_get_course_info($course_code);
         $courseId = $courseInfo['real_id'];
         $id = (int) $id;
-        $table = Database::get_course_table(TABLE_GROUP_CATEGORY);
-        $sql = "SELECT * FROM $table
-                WHERE  iid = $id
-                LIMIT 1";
-        $res = Database::query($sql);
+        $row = self::entityRowsQueryBuilder(CGroupCategory::class, 'gc')
+            ->where('gc.iid = :id')
+            ->setParameter('id', $id)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
 
-        return Database::fetch_array($res);
+        return null === $row ? [] : self::withNumericKeys(self::toLegacyEntityRow(CGroupCategory::class, $row));
     }
 
     /**
@@ -1083,19 +1120,22 @@ class GroupManager
         }
 
         $course_info = api_get_course_info($course_code);
-        $courseId = $course_info['real_id'];
-        $title = Database::escape_string($title);
-        $table = Database::get_course_table(TABLE_GROUP_CATEGORY);
-        $sql = "SELECT * FROM $table
-                WHERE c_id = $courseId AND title = '$title'
-                LIMIT 1";
-        $res = Database::query($sql);
-        $category = [];
-        if (Database::num_rows($res)) {
-            $category = Database::fetch_assoc($res);
+        if (empty($course_info['real_id'])) {
+            return [];
         }
+        $courseId = (int) $course_info['real_id'];
+        $table = Database::get_course_table(TABLE_GROUP_CATEGORY);
+        // c_group_category has no c_id: the course is given by the category's resource link.
+        $sql = "SELECT c.* FROM $table c
+                INNER JOIN resource_link rl ON rl.resource_node_id = c.resource_node_id
+                WHERE rl.c_id = :course AND rl.deleted_at IS NULL AND c.title = :title
+                LIMIT 1";
+        $category = Database::getManager()->getConnection()->fetchAssociative(
+            $sql,
+            ['course' => $courseId, 'title' => $title]
+        );
 
-        return $category;
+        return false === $category ? [] : $category;
     }
 
     /**
@@ -1109,9 +1149,6 @@ class GroupManager
      */
     public static function get_category_from_group($group_id, $course_code = '')
     {
-        $table_group = Database::get_course_table(TABLE_GROUP);
-        $table_group_cat = Database::get_course_table(TABLE_GROUP_CATEGORY);
-
         $group_id = (int) $group_id;
 
         if (empty($group_id)) {
@@ -1124,16 +1161,16 @@ class GroupManager
             return false;
         }
 
-        $sql = "SELECT gc.* FROM $table_group_cat gc
-                INNER JOIN $table_group g
-                ON (gc.iid = g.category_id)
-                WHERE
-                    g.iid = $group_id
-                LIMIT 1";
-        $res = Database::query($sql);
+        $row = self::entityRowsQueryBuilder(CGroupCategory::class, 'gc')
+            ->innerJoin(CGroup::class, 'g', 'WITH', 'gc.iid = IDENTITY(g.category)')
+            ->where('g.iid = :groupId')
+            ->setParameter('groupId', $group_id)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
         $cat = [];
-        if (Database::num_rows($res)) {
-            $cat = Database::fetch_array($res);
+        if (null !== $row) {
+            $cat = self::withNumericKeys(self::toLegacyEntityRow(CGroupCategory::class, $row));
         }
 
         return $cat;
@@ -1155,32 +1192,29 @@ class GroupManager
             return false;
         }
 
-        $table_group = Database::get_course_table(TABLE_GROUP);
         $cat_id = (int) $cat_id;
-        $sql = "SELECT iid FROM $table_group
-                WHERE category_id='".$cat_id."'";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            while ($group = Database::fetch_object($res)) {
-                // Delete all groups in category
-                /*$groupInfo = self::get_group_properties($group->iid, true);
-                self::deleteGroup($groupInfo, $course_code);
-                */
-                // Set the category to NULL to avoid losing groups in sessions.
-                $sql = "UPDATE $table_group SET category_id = NULL WHERE iid = ".$group->iid;
-                Database::query($sql);
-            }
-        }
-
         $category = Database::getManager()->getRepository(CGroupCategory::class)->find($cat_id);
-        if ($category) {
-            Database::getManager()->remove($category);
-            Database::getManager()->flush();
+        if (null === $category) {
+            return true;
         }
 
-        /*$sql = "DELETE FROM $table_group_cat
-                WHERE iid='".$cat_id."'";
-        Database::query($sql);*/
+        if (!$category->isDirectChildOfCourse(api_get_course_entity($course_info['real_id']))) {
+            return false;
+        }
+
+        // Delete all groups in category is disabled: set the category to NULL to avoid losing groups in sessions.
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CGroup::class, 'g')
+            ->set('g.category', 'NULL')
+            ->where('g.category = :categoryId')
+            ->setParameter('categoryId', $cat_id)
+            ->getQuery()
+            ->execute()
+        ;
+
+        Database::getManager()->remove($category);
+        Database::getManager()->flush();
+
 
         return true;
     }
@@ -1281,33 +1315,45 @@ class GroupManager
         $groups_per_user,
         $documentAccess
     ) {
-        $table = Database::get_course_table(TABLE_GROUP_CATEGORY);
         $id = (int) $id;
 
         $allowDocumentAccess = ('true' === api_get_setting('document.group_category_document_access'));
-        $documentCondition = '';
-        if ($allowDocumentAccess) {
-            $documentAccess = (int) $documentAccess;
-            $documentCondition = " document_access = $documentAccess, ";
-        }
 
-        $sql = 'UPDATE '.$table." SET
-                    title='".Database::escape_string($title)."',
-                    description='".Database::escape_string($description)."',
-                    doc_state = '".Database::escape_string($doc_state)."',
-                    work_state = '".Database::escape_string($work_state)."',
-                    calendar_state = '".Database::escape_string($calendar_state)."',
-                    announcements_state = '".Database::escape_string($announcements_state)."',
-                    forum_state = '".Database::escape_string($forum_state)."',
-                    wiki_state = '".Database::escape_string($wiki_state)."',
-                    chat_state = '".Database::escape_string($chat_state)."',
-                    groups_per_user   = '".Database::escape_string($groups_per_user)."',
-                    self_reg_allowed = '".Database::escape_string($selfRegistrationAllowed)."',
-                    self_unreg_allowed = '".Database::escape_string($selfUnRegistrationAllowed)."',
-                    $documentCondition
-                    max_student = ".intval($maximum_number_of_students)."
-                WHERE iid = $id";
-        Database::query($sql);
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->update(CGroupCategory::class, 'gc')
+            ->set('gc.title', ':title')
+            ->set('gc.description', ':description')
+            ->set('gc.docState', ':docState')
+            ->set('gc.workState', ':workState')
+            ->set('gc.calendarState', ':calendarState')
+            ->set('gc.announcementsState', ':announcementsState')
+            ->set('gc.forumState', ':forumState')
+            ->set('gc.wikiState', ':wikiState')
+            ->set('gc.chatState', ':chatState')
+            ->set('gc.groupsPerUser', ':groupsPerUser')
+            ->set('gc.selfRegAllowed', ':selfRegAllowed')
+            ->set('gc.selfUnregAllowed', ':selfUnregAllowed')
+            ->set('gc.maxStudent', ':maxStudent')
+            ->where('gc.iid = :id')
+            ->setParameter('title', (string) $title)
+            ->setParameter('description', (string) $description)
+            ->setParameter('docState', (string) $doc_state)
+            ->setParameter('workState', (string) $work_state)
+            ->setParameter('calendarState', (string) $calendar_state)
+            ->setParameter('announcementsState', (string) $announcements_state)
+            ->setParameter('forumState', (string) $forum_state)
+            ->setParameter('wikiState', (string) $wiki_state)
+            ->setParameter('chatState', (string) $chat_state)
+            ->setParameter('groupsPerUser', (string) $groups_per_user)
+            ->setParameter('selfRegAllowed', (int) $selfRegistrationAllowed)
+            ->setParameter('selfUnregAllowed', (int) $selfUnRegistrationAllowed)
+            ->setParameter('maxStudent', intval($maximum_number_of_students))
+            ->setParameter('id', $id)
+        ;
+        if ($allowDocumentAccess) {
+            $qb->set('gc.documentAccess', ':documentAccess')->setParameter('documentAccess', (int) $documentAccess);
+        }
+        $qb->getQuery()->execute();
 
         // Updating all groups inside this category
         $groups = self::get_group_list($id);
@@ -1342,26 +1388,21 @@ class GroupManager
     public static function get_current_max_groups_per_user($category_id = null, $course_code = null)
     {
         $course_info = api_get_course_info($course_code);
-        $group_table = Database::get_course_table(TABLE_GROUP);
-
-        $group_user_table = Database::get_course_table(TABLE_GROUP_USER);
-        $sql = "SELECT COUNT(gu.group_id) AS current_max
-                FROM $group_user_table gu
-                INNER JOIN $group_table g
-                ON (gu.group_id = g.iid)
-                WHERE 1= 1 ";
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(gu.group) AS current_max')
+            ->from(CGroupRelUser::class, 'gu')
+            ->innerJoin('gu.group', 'g')
+            ->groupBy('gu.user')
+            ->orderBy('COUNT(gu.group)', 'DESC')
+            ->setMaxResults(1)
+        ;
         if (null != $category_id) {
-            $category_id = intval($category_id);
-            $sql .= ' AND g.category_id = '.$category_id;
+            $qb->andWhere('g.category = :categoryId')->setParameter('categoryId', intval($category_id));
         }
-        $sql .= ' GROUP BY gu.user_id
-                  ORDER BY current_max DESC LIMIT 1';
 
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        if ($obj) {
-            return $obj->current_max;
+        $rows = $qb->getQuery()->getArrayResult();
+        if (!empty($rows)) {
+            return (int) $rows[0]['current_max'];
         }
 
         return 0;
@@ -1429,9 +1470,6 @@ class GroupManager
         $column = null,
         $direction = null
     ) {
-        $group_user_table = Database::get_course_table(TABLE_GROUP_USER);
-        $groupTable = Database::get_course_table(TABLE_GROUP);
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
         $group_id = (int) $group_id;
 
         if (empty($courseId)) {
@@ -1440,41 +1478,44 @@ class GroupManager
             $courseId = (int) $courseId;
         }
 
-        $select = ' SELECT u.id, firstname, lastname ';
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->from(CGroupRelUser::class, 'gu')
+            ->innerJoin('gu.group', 'g')
+            ->innerJoin('gu.user', 'u')
+            ->where('u.active <> :softDeleted')
+            ->andWhere('g.iid = :groupId')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('groupId', $group_id)
+        ;
         if ($getCount) {
-            $select = ' SELECT count(u.id) count';
+            $qb->select('COUNT(u.id) AS count');
+        } else {
+            $qb->select('u.id AS id', 'u.firstname AS firstname', 'u.lastname AS lastname');
         }
-        $sql = "$select
-                FROM $group_user_table gu
-                INNER JOIN $groupTable g
-                ON (gu.group_id = g.iid)
-                INNER JOIN $user_table u
-                ON (u.id = gu.user_id)
-                WHERE u.active <> ".USER_SOFT_DELETED." AND
-                    g.iid = $group_id";
 
         if (!empty($column) && !empty($direction)) {
-            $column = Database::escape_string($column);
-            $direction = ('ASC' === $direction ? 'ASC' : 'DESC');
-            $sql .= " ORDER BY `$column` $direction";
+            // Only user columns can be sorted on; anything else is ignored.
+            $userMetadata = Container::getEntityManager()->getClassMetadata(User::class);
+            foreach ($userMetadata->getFieldNames() as $field) {
+                if ($userMetadata->getColumnName($field) === (string) $column) {
+                    $qb->orderBy('u.'.$field, 'ASC' === $direction ? 'ASC' : 'DESC');
+                    break;
+                }
+            }
         }
 
-        if (!empty($start) && !empty($limit)) {
-            $start = (int) $start;
-            $limit = (int) $limit;
-            $sql .= " LIMIT $start, $limit";
+        if (is_numeric($start) && !empty($limit)) {
+            $qb->setFirstResult((int) $start)->setMaxResults((int) $limit);
         }
-        $res = Database::query($sql);
         $users = [];
-        while ($obj = Database::fetch_object($res)) {
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
             if ($getCount) {
-                return $obj->count;
-                break;
+                return $row['count'];
             }
             if ($load_extra_info) {
-                $users[] = api_get_user_info($obj->id);
+                $users[] = api_get_user_info($row['id']);
             } else {
-                $users[] = $obj->id;
+                $users[] = $row['id'];
             }
         }
 
@@ -1488,36 +1529,33 @@ class GroupManager
      */
     public static function getStudentsAndTutors($group_id)
     {
-        $group_user_table = Database::get_course_table(TABLE_GROUP_USER);
-        $tutor_user_table = Database::get_course_table(TABLE_GROUP_TUTOR);
-        $groupTable = Database::get_course_table(TABLE_GROUP);
-
-        $course_id = api_get_course_int_id();
         $group_id = (int) $group_id;
 
-        $sql = "SELECT user_id
-                FROM $group_user_table gu
-                INNER JOIN $groupTable g
-                ON (gu.group_id = g.iid)
-                WHERE g.iid = $group_id";
-        $res = Database::query($sql);
         $users = [];
-
-        while ($obj = Database::fetch_object($res)) {
-            $users[] = api_get_user_info($obj->user_id);
+        foreach (self::groupUserIds(CGroupRelUser::class, $group_id) as $userId) {
+            $users[] = api_get_user_info($userId);
         }
-
-        $sql = "SELECT user_id
-                FROM $tutor_user_table gu
-                INNER JOIN $groupTable g
-                ON (gu.group_id = g.iid)
-                WHERE g.iid = $group_id";
-        $res = Database::query($sql);
-        while ($obj = Database::fetch_object($res)) {
-            $users[] = api_get_user_info($obj->user_id);
+        foreach (self::groupUserIds(CGroupRelTutor::class, $group_id) as $userId) {
+            $users[] = api_get_user_info($userId);
         }
 
         return $users;
+    }
+
+    /**
+     * User ids linked to a group by a membership (CGroupRelUser) or tutorship (CGroupRelTutor) entity.
+     */
+    private static function groupUserIds(string $relationClass, int $groupId): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(gu.user) AS user_id')
+            ->from($relationClass, 'gu')
+            ->innerJoin('gu.group', 'g')
+            ->where('g.iid = :groupId')
+            ->setParameter('groupId', $groupId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
     }
 
     /**
@@ -1529,21 +1567,11 @@ class GroupManager
      */
     public static function getTutors($groupInfo)
     {
-        $groupTable = Database::get_course_table(TABLE_GROUP);
-        $tutor_user_table = Database::get_course_table(TABLE_GROUP_TUTOR);
-        $course_id = api_get_course_int_id();
         $group_id = (int) $groupInfo['iid'];
 
-        $sql = "SELECT user_id
-                FROM $tutor_user_table gu
-                INNER JOIN $groupTable g
-                ON (gu.group_id = g.iid)
-                WHERE g.iid = $group_id";
-        $res = Database::query($sql);
-
         $users = [];
-        while ($obj = Database::fetch_object($res)) {
-            $users[] = api_get_user_info($obj->user_id);
+        foreach (self::groupUserIds(CGroupRelTutor::class, $group_id) as $userId) {
+            $users[] = api_get_user_info($userId);
         }
 
         return $users;
@@ -1620,16 +1648,20 @@ class GroupManager
     public static function get_groups_users($groups = [])
     {
         $result = [];
-        $table = Database::get_course_table(TABLE_GROUP_USER);
         $groups = array_map('intval', $groups);
-        // protect individual elements with surrounding quotes
-        $groups = implode(', ', $groups);
-        $sql = "SELECT DISTINCT user_id
-                FROM $table gu
-                WHERE gu.group_id IN ($groups)";
-        $rs = Database::query($sql);
-        while ($row = Database::fetch_array($rs)) {
-            $result[] = $row['user_id'];
+        if (empty($groups)) {
+            return $result;
+        }
+        $userIds = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(gu.user) AS user_id')
+            ->from(CGroupRelUser::class, 'gu')
+            ->where('gu.group IN (:groups)')
+            ->setParameter('groups', $groups)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        foreach ($userIds as $userId) {
+            $result[] = (int) $userId;
         }
 
         return $result;
@@ -1722,20 +1754,22 @@ class GroupManager
      */
     public static function number_of_students($group_id, $course_id = null)
     {
-        $table = Database::get_course_table(TABLE_GROUP_USER);
         $group_id = (int) $group_id;
         $course_id = (int) $course_id;
 
         if (empty($course_id)) {
             $course_id = api_get_course_int_id();
         }
-        $sql = "SELECT COUNT(*) AS number_of_students
-                FROM $table
-                WHERE c_id = $course_id AND group_id = $group_id";
-        $result = Database::query($sql);
-        $db_object = Database::fetch_object($result);
 
-        return $db_object->number_of_students;
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(gu.iid)')
+            ->from(CGroupRelUser::class, 'gu')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->setParameter('courseId', $course_id)
+            ->setParameter('groupId', $group_id)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**
@@ -1747,18 +1781,24 @@ class GroupManager
      */
     public static function maximum_number_of_students($group_id)
     {
-        $table = Database::get_course_table(TABLE_GROUP);
         $group_id = (int) $group_id;
-        $course_id = api_get_course_int_id();
-        $sql = "SELECT max_student FROM $table
-                WHERE iid = $group_id";
-        $db_result = Database::query($sql);
-        $db_object = Database::fetch_object($db_result);
-        if (0 == $db_object->max_student) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('g.maxStudent AS max_student')
+            ->from(CGroup::class, 'g')
+            ->where('g.iid = :groupId')
+            ->setParameter('groupId', $group_id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if (empty($rows)) {
+            // Unknown group: no capacity (callers compare "members < maximum", so nobody can join it).
+            return 0;
+        }
+        if (0 == $rows[0]['max_student']) {
             return self::INFINITE;
         }
 
-        return $db_object->max_student;
+        return $rows[0]['max_student'];
     }
 
     /**
@@ -1771,29 +1811,21 @@ class GroupManager
      */
     public static function user_in_number_of_groups($user_id, $cat_id = 0)
     {
-        $table_group_user = Database::get_course_table(TABLE_GROUP_USER);
-        $table_group = Database::get_course_table(TABLE_GROUP);
         $user_id = (int) $user_id;
         $cat_id = (int) $cat_id;
 
-        $course_id = api_get_course_int_id();
-        $cat_condition = '';
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(gu.iid)')
+            ->from(CGroupRelUser::class, 'gu')
+            ->innerJoin('gu.group', 'g')
+            ->where('gu.user = :userId')
+            ->setParameter('userId', $user_id)
+        ;
         if (!empty($cat_id)) {
-            $cat_condition = " AND g.category_id =  $cat_id ";
+            $qb->andWhere('g.category = :categoryId')->setParameter('categoryId', $cat_id);
         }
 
-        $sql = "SELECT COUNT(*) AS number_of_groups
-                FROM $table_group_user gu
-                INNER JOIN $table_group g
-                ON (g.iid = gu.group_id)
-                WHERE
-                    gu.user_id = $user_id
-                    $cat_condition";
-
-        $result = Database::query($sql);
-        $db_object = Database::fetch_object($result);
-
-        return $db_object->number_of_groups;
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -1853,19 +1885,23 @@ class GroupManager
             return false;
         }
 
-        $table = Database::get_course_table(TABLE_GROUP_USER);
         $group_id = (int) $group->getIid();
         $user_id = (int) $user_id;
 
-        $sql = "SELECT 1 FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    group_id = $group_id AND
-                    user_id = $user_id
-                ";
-        $result = Database::query($sql);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(gu.iid)')
+            ->from(CGroupRelUser::class, 'gu')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->andWhere('gu.user = :userId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $group_id)
+            ->setParameter('userId', $user_id)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        return Database::num_rows($result) > 0;
+        return (int) $count > 0;
     }
 
     /**
@@ -1995,12 +2031,12 @@ class GroupManager
         $group_id = (int) $group->getIid();
 
         if (!empty($userList)) {
-            $table = Database::get_course_table(TABLE_GROUP_USER);
             foreach ($userList as $user_id) {
                 if (self::canUserSubscribe($user_id, $group, true, $course_id)) {
-                    $sql = "INSERT INTO $table (c_id, user_id, group_id, status, role)
-                            VALUES ($course_id, $user_id, $group_id, 0, '')";
-                    Database::query($sql);
+                    self::insertRow(
+                        Database::get_course_table(TABLE_GROUP_USER),
+                        ['c_id' => $course_id, 'user_id' => $user_id, 'group_id' => $group_id, 'status' => 0, 'role' => '']
+                    );
                 }
             }
         }
@@ -2014,6 +2050,8 @@ class GroupManager
      * @param mixed $userList  Can be an array with user-id's or a single user-id
      * @param CGroup $group
      * @param int   $course_id
+     *
+     * @return bool
      */
     public static function subscribeTutors($userList, CGroup $group = null, $course_id = 0)
     {
@@ -2021,21 +2059,20 @@ class GroupManager
             return false;
         }
         $userList = is_array($userList) ? $userList : [$userList];
-        $result = true;
         $course_id = !empty($course_id) ? intval($course_id) : api_get_course_int_id();
-        $table_group_tutor = Database::get_course_table(TABLE_GROUP_TUTOR);
         $groupId = (int) $group->getIid();
 
         foreach ($userList as $user_id) {
             $user_id = intval($user_id);
             if (self::canUserSubscribe($user_id, $group, false)) {
-                $sql = 'INSERT INTO '.$table_group_tutor." (c_id, user_id, group_id)
-                        VALUES ('$course_id', '".$user_id."', '".$groupId."')";
-                $result = Database::query($sql);
+                self::insertRow(
+                    Database::get_course_table(TABLE_GROUP_TUTOR),
+                    ['c_id' => $course_id, 'user_id' => $user_id, 'group_id' => $groupId]
+                );
             }
         }
 
-        return $result;
+        return true;
     }
 
     /**
@@ -2062,15 +2099,18 @@ class GroupManager
             return false;
         }
 
-        $table_group_user = Database::get_course_table(TABLE_GROUP_USER);
         $group_id = (int) $group->getIid();
-        $sql = 'DELETE FROM '.$table_group_user.'
-                WHERE
-                    c_id = '.$courseId.' AND
-                    group_id = '.$group_id.' AND
-                    user_id IN ('.implode(',', $userList).')
-                ';
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(CGroupRelUser::class, 'gu')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->andWhere('gu.user IN (:userIds)')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $group_id)
+            ->setParameter('userIds', $userList)
+            ->getQuery()
+            ->execute()
+        ;
 
         return true;
     }
@@ -2089,12 +2129,16 @@ class GroupManager
             return false;
         }
 
-        $table = Database::get_course_table(TABLE_GROUP_USER);
-        $sql = "DELETE FROM $table
-                WHERE
-                    group_id = $groupId ";
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(CGroupRelUser::class, 'gu')
+            ->where('gu.group = :groupId')
+            ->setParameter('groupId', $groupId)
+            ->getQuery()
+            ->execute()
+        ;
 
-        return Database::query($sql);
+        // The raw query used to hand back its result object, always truthy.
+        return true;
     }
 
     /**
@@ -2118,10 +2162,13 @@ class GroupManager
         }
 
         if (!empty($groupId)) {
-            $table_group_tutor = Database::get_course_table(TABLE_GROUP_TUTOR);
-            $sql = "DELETE FROM $table_group_tutor
-                    WHERE group_id = $groupId ";
-            Database::query($sql);
+            Container::getEntityManager()->createQueryBuilder()
+                ->delete(CGroupRelTutor::class, 'gt')
+                ->where('gt.group = :groupId')
+                ->setParameter('groupId', $groupId)
+                ->getQuery()
+                ->execute()
+            ;
         }
 
         return true;
@@ -2141,15 +2188,18 @@ class GroupManager
         $userId = (int) $userId;
         $group_id = (int) $group->getIid();
 
-        $table = Database::get_course_table(TABLE_GROUP_TUTOR);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(gt.iid)')
+            ->from(CGroupRelTutor::class, 'gt')
+            ->where('gt.user = :userId')
+            ->andWhere('gt.group = :groupId')
+            ->setParameter('userId', $userId)
+            ->setParameter('groupId', $group_id)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        $sql = "SELECT * FROM $table
-                WHERE
-                    user_id = $userId AND
-                    group_id = $group_id";
-        $result = Database::query($sql);
-
-        return Database::num_rows($result) > 0;
+        return (int) $count > 0;
     }
 
     /**
@@ -2188,28 +2238,20 @@ class GroupManager
     public static function get_group_ids($course_id, $user_id)
     {
         $groups = [];
-        $tbl_group = Database::get_course_table(TABLE_GROUP_USER);
-        $tbl_group_tutor = Database::get_course_table(TABLE_GROUP_TUTOR);
         $user_id = intval($user_id);
         $course_id = intval($course_id);
 
-        $sql = "SELECT group_id FROM $tbl_group
-                WHERE user_id = '$user_id'";
-        $result = Database::query($sql);
-
-        if ($result) {
-            while ($row = Database::fetch_array($result)) {
-                $groups[] = $row['group_id'];
-            }
-        }
-
-        //Also loading if i'm the tutor
-        $sql = "SELECT group_id FROM $tbl_group_tutor
-                WHERE user_id = '$user_id'";
-        $result = Database::query($sql);
-        if ($result) {
-            while ($row = Database::fetch_array($result)) {
-                $groups[] = $row['group_id'];
+        foreach ([CGroupRelUser::class, CGroupRelTutor::class] as $relationClass) {
+            $groupIds = Container::getEntityManager()->createQueryBuilder()
+                ->select('IDENTITY(gu.group) AS group_id')
+                ->from($relationClass, 'gu')
+                ->where('gu.user = :userId')
+                ->setParameter('userId', $user_id)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+            foreach ($groupIds as $groupId) {
+                $groups[] = (int) $groupId;
             }
         }
         if (!empty($groups)) {
@@ -2326,7 +2368,7 @@ class GroupManager
                 return true;
             }
 
-            if (api_is_drh()) {
+            if (api_is_hrm()) {
                 if (SessionManager::isUserSubscribedAsHRM($sessionId, $userId)) {
                     return true;
                 }
@@ -2370,20 +2412,19 @@ class GroupManager
      */
     public static function get_user_group_name($user_id)
     {
-        $table_group_user = Database::get_course_table(TABLE_GROUP_USER);
-        $table_group = Database::get_course_table(TABLE_GROUP);
         $user_id = intval($user_id);
-        $course_id = api_get_course_int_id();
-        $sql = "SELECT title
-                FROM $table_group g
-                INNER JOIN $table_group_user gu
-                ON (gu.group_id = g.iid)
-                WHERE
-                  gu.user_id = $user_id";
-        $res = Database::query($sql);
+        $titles = Container::getEntityManager()->createQueryBuilder()
+            ->select('g.title AS title')
+            ->from(CGroup::class, 'g')
+            ->innerJoin(CGroupRelUser::class, 'gu', 'WITH', 'gu.group = g')
+            ->where('gu.user = :userId')
+            ->setParameter('userId', $user_id)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
         $groups = [];
-        while ($group = Database::fetch_array($res)) {
-            $groups[] .= $group['title'];
+        foreach ($titles as $title) {
+            $groups[] .= $title;
         }
 
         return $groups;
@@ -2400,30 +2441,21 @@ class GroupManager
      */
     public static function getAllGroupPerUserSubscription($user_id, $courseId = 0, $sessionId = null)
     {
-        $table_group_user = Database::get_course_table(TABLE_GROUP_USER);
-        $table_tutor_user = Database::get_course_table(TABLE_GROUP_TUTOR);
-        $table_group = Database::get_course_table(TABLE_GROUP);
         $user_id = (int) $user_id;
         $courseId = empty($courseId) ? api_get_course_int_id() : (int) $courseId;
 
-        $sql = "SELECT DISTINCT g.*
-               FROM $table_group g
-               LEFT JOIN $table_group_user gu
-               ON (gu.group_id = g.iid)
-               LEFT JOIN $table_tutor_user tu
-               ON (tu.group_id = g.iid)
-               WHERE
-                  (gu.user_id = $user_id OR tu.user_id = $user_id) ";
-
-        /*if (null !== $sessionId) {
-            $sessionId = (int) $sessionId;
-            $sql .= " AND g.session_id = $sessionId ";
-        }*/
-
-        $res = Database::query($sql);
+        $rows = self::entityRowsQueryBuilder(CGroup::class, 'g')
+            ->leftJoin(CGroupRelUser::class, 'gu', 'WITH', 'gu.group = g')
+            ->leftJoin(CGroupRelTutor::class, 'tu', 'WITH', 'tu.group = g')
+            ->where('(IDENTITY(gu.user) = :userId OR IDENTITY(tu.user) = :userId)')
+            ->setParameter('userId', $user_id)
+            ->distinct()
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $groups = [];
-        while ($group = Database::fetch_assoc($res)) {
-            $groups[] = $group;
+        foreach ($rows as $group) {
+            $groups[] = self::toLegacyEntityRow(CGroup::class, $group);
         }
 
         return $groups;
@@ -2445,295 +2477,25 @@ class GroupManager
             return [];
         }
 
-        $table_group_user = Database::get_course_table(TABLE_GROUP_USER);
-        $table_tutor_user = Database::get_course_table(TABLE_GROUP_TUTOR);
-        $table_group = Database::get_course_table(TABLE_GROUP);
-        $idList = implode(',', $userIds);
-
         $groupsByUser = [];
-        $sql = "SELECT gu.user_id AS assoc_user_id, g.*
-                FROM $table_group g
-                INNER JOIN $table_group_user gu
-                ON (gu.group_id = g.iid)
-                WHERE gu.user_id IN ($idList)";
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $userId = (int) $row['assoc_user_id'];
-            unset($row['assoc_user_id']);
-            $groupsByUser[$userId][(int) $row['iid']] = $row;
-        }
-
-        $sql = "SELECT tu.user_id AS assoc_user_id, g.*
-                FROM $table_group g
-                INNER JOIN $table_tutor_user tu
-                ON (tu.group_id = g.iid)
-                WHERE tu.user_id IN ($idList)";
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $userId = (int) $row['assoc_user_id'];
-            unset($row['assoc_user_id']);
-            $groupsByUser[$userId][(int) $row['iid']] = $row;
+        foreach ([CGroupRelUser::class, CGroupRelTutor::class] as $relationClass) {
+            $rows = self::entityRowsQueryBuilder(CGroup::class, 'g')
+                ->addSelect('IDENTITY(gu.user) AS assoc_user_id')
+                ->innerJoin($relationClass, 'gu', 'WITH', 'gu.group = g')
+                ->where('gu.user IN (:userIds)')
+                ->setParameter('userIds', $userIds)
+                ->getQuery()
+                ->getArrayResult()
+            ;
+            foreach ($rows as $row) {
+                $userId = (int) $row['assoc_user_id'];
+                unset($row['assoc_user_id']);
+                $row = self::toLegacyEntityRow(CGroup::class, $row);
+                $groupsByUser[$userId][(int) $row['iid']] = $row;
+            }
         }
 
         return array_map('array_values', $groupsByUser);
-    }
-
-    /**
-     * @param CGroup[] $groupList
-     * @param int      $category_id
-     *
-     * @return string
-     */
-    public static function processGroups($groupList, $category_id = 0)
-    {
-        $charset = 'UTF-8';
-        $category_id = (int) $category_id;
-        $totalRegistered = 0;
-        $group_data = [];
-        $user_info = api_get_user_info();
-        $session_id = api_get_session_id();
-        $user_id = $user_info['user_id'];
-        $hideGroup = api_get_setting('hide_course_group_if_no_tools_available');
-        $extraField = new ExtraField('survey');
-        $surveyGroupExists = $extraField->get_handler_field_info_by_field_variable('group_id') ? true : false;
-        $url = api_get_path(WEB_CODE_PATH).'group/';
-
-        $confirmMessage = addslashes(
-            api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)
-        );
-
-        foreach ($groupList as $group) {
-            $groupId = $group->getIid();
-
-            // Validation when belongs to a session
-            $session_img = '';
-            //$session_img = api_get_session_image($group['session_id'], $user_info['status']);
-
-            // All the tutors of this group
-            $tutors = $group->getTutors();
-            $isMember = self::is_subscribed($user_id, $group);
-
-            // Create a new table-row
-            $row = [];
-            // Checkbox
-            if (api_is_allowed_to_edit(false, true) && count($groupList) > 1) {
-                $row[] = $groupId;
-            }
-
-            if (self::userHasAccessToBrowse($user_id, $group, $session_id)) {
-                // Group name
-                $groupNameClass = null;
-                if (0 == $group->getStatus()) {
-                    $groupNameClass = 'muted';
-                }
-
-                $group_name = '<a
-                    class="'.$groupNameClass.'"
-                    href="group_space.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'">'.
-                    Security::remove_XSS($group->getTitle()).'</a> ';
-
-                $group_name2 = '';
-                if (api_get_configuration_value('extra')) {
-                    $group_name2 = '<a
-                        href="group_space_tracking.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'">'.
-                        '...'.stripslashes($group->getTitle()).'</a>';
-                }
-
-                /*
-                if (!empty($user_id) && !empty($this_group['id_tutor']) && $user_id == $this_group['id_tutor']) {
-                    $group_name .= Display::label(get_lang('my supervision'), 'success');
-                } elseif ($isMember) {
-                    $group_name .= Display::label(get_lang('my group'), 'success');
-                }*/
-
-                /*if (api_is_allowed_to_edit() && !empty($this_group['session_name'])) {
-                    $group_name .= ' ('.$this_group['session_name'].')';
-                }
-                $group_name .= $session_img;*/
-
-                $row[] = $group_name.$group_name2.'<br />'.stripslashes(trim($group->getDescription()));
-            } else {
-                if ('true' === $hideGroup) {
-                    continue;
-                }
-                $row[] = $group->getTitle().'<br />'.stripslashes(trim($group->getDescription()));
-            }
-
-            // Tutor name
-            $tutor_info = '';
-            if (count($tutors) > 0) {
-                foreach ($tutors as $tutorGroup) {
-                    $tutor = $tutorGroup->getUser();
-                    $username = api_htmlentities(
-                        sprintf(get_lang('Login: %s'), $tutor->getUsername()),
-                        ENT_QUOTES
-                    );
-                    if ('true' === api_get_setting('show_email_addresses')) {
-                        $tutor_info .= Display::tag(
-                            'span',
-                            Display::encrypted_mailto_link(
-                                $tutor->getEmail(),
-                                UserManager::formatUserFullName($tutor)
-                            ),
-                            ['title' => $username]
-                        ).', ';
-                    } else {
-                        if (api_is_allowed_to_edit()) {
-                            $tutor_info .= Display::tag(
-                            'span',
-                                Display::encrypted_mailto_link(
-                                    $tutor->getEmail(),
-                                    UserManager::formatUserFullName($tutor)
-                                ),
-                                ['title' => $username]
-                            ).', ';
-                        } else {
-                            $tutor_info .= Display::tag(
-                                'span',
-                                    UserManager::formatUserFullName($tutor),
-                                ['title' => $username]
-                            ).', ';
-                        }
-                    }
-                }
-            }
-
-            $tutor_info = api_substr(
-                $tutor_info,
-                0,
-                api_strlen($tutor_info) - 2
-            );
-            $row[] = $tutor_info;
-
-            // Max number of members in group
-            $max_members = self::MEMBER_PER_GROUP_NO_LIMIT === $group->getMaxStudent() ? ' ' : ' / '.$group->getMaxStudent();
-            $registeredUsers = self::getStudentsCount($groupId);
-            // Number of members in group
-            $row[] = $registeredUsers.$max_members;
-
-            // Self-registration / unregistration
-            if (!api_is_allowed_to_edit(false, true)) {
-                if (self::is_self_registration_allowed($user_id, $group)) {
-                    $row[] = '<a
-                        class = "btn btn--plain"
-                        href="group.php?'.api_get_cidreq().'&category='.$category_id.'&action=self_reg&group_id='.$groupId.'"
-                        onclick="javascript:if(!confirm('."'".$confirmMessage."'".')) return false;">'.get_lang('register').'</a>';
-                } elseif (self::is_self_unregistration_allowed($user_id, $group)) {
-                    $row[] = '<a
-                        class = "btn btn--plain"
-                        href="group.php?'.api_get_cidreq().'&category='.$category_id.'&action=self_unreg&group_id='.$groupId.'"
-                        onclick="javascript:if(!confirm('."'".$confirmMessage."'".')) return false;">'.get_lang('unregister').'</a>';
-                } else {
-                    $row[] = '-';
-                }
-            }
-
-            // Linked class.
-            $usergroup = GroupManager::get_usergroup_link($group);
-            $row[] = isset($usergroup) ? Security::remove_XSS($usergroup->getTitle()) : '-';
-
-            // @todo fix group session access.
-            $groupSessionId = null;
-
-            // Edit-links
-            if (api_is_allowed_to_edit(false, true) &&
-                !(api_is_session_general_coach() && $groupSessionId != $session_id)
-            ) {
-                $edit_actions = '<a
-                    href="'.$url.'settings.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'"
-                    title="'.get_lang('Edit').'">'.
-                    Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit this group')).
-                    '</a>&nbsp;';
-
-                if (1 == $group->getStatus()) {
-                    $edit_actions .= '<a
-                        href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=set_invisible&group_id='.$groupId.'"
-                        title="'.get_lang('Hide').'">'.
-                        Display::getMdiIcon('eye', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Hide')).'</a>&nbsp;';
-                } else {
-                    $edit_actions .= '<a
-                        href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=set_visible&group_id='.$groupId.'"
-                        title="'.get_lang('Show').'">'.
-                        Display::getMdiIcon('eye-closed', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Show')).'</a>&nbsp;';
-                }
-
-                $edit_actions .= '<a
-                    href="'.$url.'member_settings.php?'.api_get_cidreq(true, false).'&gid='.$groupId.'"
-                    title="'.get_lang('Group members').'">'.
-                    Display::getMdiIcon(ToolIcon::MEMBER, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Group members')).'</a>&nbsp;';
-
-                $edit_actions .= '<a
-                    href="'.$url.'group_overview.php?action=export&type=xls&'.api_get_cidreq(true, false).'&id='.$groupId.'"
-                    title="'.get_lang('Export users list').'">'.
-                    Display::getMdiIcon(ActionIcon::EXPORT_SPREADSHEET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Export')).'</a>&nbsp;';
-
-                if ($surveyGroupExists) {
-                    $edit_actions .= Display::url(
-                        Display::getMdiIcon(ToolIcon::SURVEY, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Export survey results')),
-                        $url.'group_overview.php?action=export_surveys&'.api_get_cidreq(true, false).'&id='.$groupId
-                    ).'&nbsp;';
-                }
-                $edit_actions .= '<a
-                    href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=fill_one&group_id='.$groupId.'"
-                    onclick="javascript: if(!confirm('."'".$confirmMessage."'".')) return false;" title="'.get_lang('Fill the group randomly with course students').'">'.
-                    Display::getMdiIcon(ActionIcon::FILL, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Fill the group randomly with course students')).'</a>&nbsp;';
-
-                $edit_actions .= '<a
-                    href="'.api_get_self().'?'.api_get_cidreq(true, false).'&category='.$category_id.'&action=delete_one&group_id='.$groupId.'"
-                    onclick="javascript: if(!confirm('."'".$confirmMessage."'".')) return false;" title="'.get_lang('Delete').'">'.
-                    Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>&nbsp;';
-
-                $row[] = $edit_actions;
-            }
-
-            /*if (!empty($this_group['nbMember'])) {
-                $totalRegistered = $totalRegistered + $this_group['nbMember'];
-            }*/
-            $group_data[] = $row;
-        }
-
-        // If no groups then don't show the table (only for students)
-        if (!api_is_allowed_to_edit(true, false)) {
-            if (empty($group_data)) {
-                return '';
-            }
-        }
-
-        $table = new SortableTableFromArrayConfig(
-            $group_data,
-            1,
-            20,
-            'group_category_'.$category_id
-        );
-        $table->set_additional_parameters(['category' => $category_id]);
-        $column = 0;
-        if (api_is_allowed_to_edit(false, true) && count($groupList) > 1) {
-            $table->set_header($column++, '', false);
-        }
-        $table->set_header($column++, get_lang('Groups'));
-        $table->set_header($column++, get_lang('Group tutor'));
-        $table->set_header($column++, get_lang('Registered'), false);
-
-        $table->set_header($column++, get_lang('Linked class'), false);
-
-        if (!api_is_allowed_to_edit(false, true)) {
-            // If self-registration allowed
-            $table->set_header($column++, get_lang('Registration'), false);
-        }
-
-        if (api_is_allowed_to_edit(false, true)) {
-            // Only for course administrator
-            $table->set_header($column++, get_lang('Edit'), false);
-            $form_actions = [];
-            $form_actions['fill_selected'] = get_lang('Fill the group randomly with course students');
-            $form_actions['empty_selected'] = get_lang('unsubscribe all users');
-            $form_actions['delete_selected'] = get_lang('Delete');
-            if (count($groupList) > 1) {
-                $table->set_form_actions($form_actions, 'group');
-            }
-        }
-
-        return $table->return_table();
     }
 
     /**
@@ -3161,112 +2923,27 @@ class GroupManager
         echo Display::toolbarAction('group', $items);
     }
 
-    public static function groupOverview($group, $url)
+    /**
+     * Redirect a migrated legacy group page to its Vue view in the current course.
+     *
+     * @param string $path    Route under /resources/course-users/{node}/, e.g. "groups/new"
+     * @param int    $groupId The group of the view, 0 for the course-level views
+     * @param array  $query   Extra query parameters the Vue view reads
+     */
+    public static function redirectToVueView(string $path, int $groupId = 0, array $query = []): never
     {
-        $groupId = $group['iid'];
-        $content = '<li>';
-        $content .= Display::tag(
-            'h3',
-            Display::url(
-                Security::remove_XSS($group['title']),
-                $url.'&gid='.$groupId
-            )
+        $courseNode = api_get_course_entity()?->getResourceNode();
+        if (null === $courseNode) {
+            api_not_allowed(true);
+        }
+
+        $query = array_merge(
+            ['cid' => api_get_course_int_id(), 'sid' => api_get_session_id(), 'gid' => $groupId],
+            $query
         );
-        $users = self::getTutors($group);
-        if (!empty($users)) {
-            $content .= '<ul>';
-            $content .= "<li>".Display::tag('h4', get_lang('Tutors'))."</li><ul>";
-            foreach ($users as $user) {
-                $userInfo = api_get_user_info($user['user_id']);
-                $content .= '<li title="'.$userInfo['username'].'">'.
-                    $userInfo['complete_name_with_username'].
-                    '</li>';
-            }
-            $content .= '</ul>';
-            $content .= '</ul>';
-        }
 
-        $users = self::getStudents($group['iid']);
-        if (!empty($users)) {
-            $content .= '<ul>';
-            $content .= "<li>".Display::tag('h4', get_lang('Learners'))."</li><ul>";
-            foreach ($users as $user) {
-                $userInfo = api_get_user_info($user['user_id']);
-                $content .= '<li title="'.$userInfo['username'].'">'.
-                    $userInfo['complete_name_with_username'].
-                    '</li>';
-            }
-            $content .= '</ul>';
-            $content .= '</ul>';
-        }
-        $content .= '</li>';
-
-        return $content;
-    }
-
-    public static function getOverview(Course $course, string $keyword = ''): string
-    {
-        $content = '';
-        $categories = self::get_categories();
-        $url = api_get_path(WEB_CODE_PATH).'group/group_space.php?'.api_get_cidreq(true, false);
-        if (!empty($categories)) {
-            foreach ($categories as $category) {
-                if ('true' === api_get_setting('allow_group_categories')) {
-                    $content .= '<h2>'.$category['title'].'</h2>';
-                }
-                $groups = self::get_group_list($category['iid'], $course, null, 0, false, $keyword);
-                $content .= '<ul>';
-                if (!empty($groups)) {
-                    foreach ($groups as $group) {
-                        $content .= self::groupOverview($group, $url);
-                    }
-                }
-                $content .= '</ul>';
-            }
-        }
-
-        // Check groups with no categories.
-        $groups = self::get_group_list(null, $course, null, api_get_session_id(), false, true);
-        if (!empty($groups)) {
-            $content .= '<h2>'.get_lang('No category selected').'</h2>';
-            $content .= '<ul>';
-            foreach ($groups as $group) {
-                if (!empty($group['category_id'])) {
-                    continue;
-                }
-                $content .= self::groupOverview($group, $url);
-            }
-            $content .= '</ul>';
-        }
-
-        return $content;
-    }
-
-    public static function getSearchForm(): string
-    {
-        $url = api_get_path(WEB_CODE_PATH).'group/group.php?'.api_get_cidreq();
-        $keyword = isset($_GET['keyword']) ? Security::remove_XSS($_GET['keyword']) : '';
-
-        return '
-        <form method="get" action="'.$url.'" class="m-0 flex items-center gap-3">
-            <input
-                type="text"
-                name="keyword"
-                value="'.htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8').'"
-                class="h-10 w-56 rounded-md border border-gray-25 bg-white px-3 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-            <input type="hidden" name="cid" value="'.api_get_course_int_id().'" />
-            <input type="hidden" name="sid" value="'.api_get_session_id().'" />
-            <input type="hidden" name="gid" value="'.api_get_group_id().'" />
-            <button
-                type="submit"
-                class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-white shadow-sm transition hover:opacity-90"
-            >
-                '.Display::getMdiIcon("magnify", "ch-tool-icon text-white", null, ICON_SIZE_SMALL, get_lang("Search")).'
-                <span>'.get_lang('Search').'</span>
-            </button>
-        </form>
-    ';
+        header('Location: '.api_get_path(WEB_PATH).'resources/course-users/'.$courseNode->getId().'/'.$path.'?'.http_build_query($query));
+        exit;
     }
 
     public static function setStatus(CGroup $group, $status)
@@ -3550,18 +3227,93 @@ class GroupManager
         $user_id = (int) $user_id;
         $group_id = (int) $groupInfo['id'];
 
-        $table = Database::get_course_table(TABLE_GROUP_TUTOR);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(gt.iid)')
+            ->from(CGroupRelTutor::class, 'gt')
+            ->where('gt.cId = :courseId')
+            ->andWhere('gt.user = :userId')
+            ->andWhere('gt.group = :groupId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('userId', $user_id)
+            ->setParameter('groupId', $group_id)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        $sql = "SELECT * FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    user_id = $user_id AND
-                    group_id = $group_id";
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            return true;
+        return (int) $count > 0;
+    }
+
+    /**
+     * Count the users subscribed to a group in a course (rows of c_group_rel_user).
+     */
+    public static function countGroupUsers(int $courseId, int $groupId): int
+    {
+        $count = Database::getManager()->createQueryBuilder()
+            ->select('COUNT(gu.iid)')
+            ->from(CGroupRelUser::class, 'gu')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $groupId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return (int) $count;
+    }
+
+    /**
+     * Rows (numeric arrays) of the users of a group for the group space table: id, the two name columns,
+     * the e-mail (unless a student cannot see it) and the active flag.
+     * The e-mail setting lists one row per subscription; the other two cases list each user once.
+     * An unknown $column sorts by the first column (the old query failed with an SQL error).
+     */
+    public static function getGroupUserRows(
+        int $courseId,
+        int $groupId,
+        int $from,
+        int $numberOfItems,
+        int $column,
+        string $direction,
+        bool $showEmailSetting,
+        bool $isAllowedToEdit,
+        bool $westernNameOrder
+    ): array {
+        $withEmail = $showEmailSetting || $isAllowedToEdit;
+        $columns = [
+            0 => 'u.id',
+            1 => $westernNameOrder ? 'u.firstname' : 'u.lastname',
+            2 => $westernNameOrder ? 'u.lastname' : 'u.firstname',
+        ];
+        if ($withEmail) {
+            $columns[3] = 'u.email';
+            $columns[4] = 'u.active';
+        } else {
+            $columns[3] = 'u.active';
         }
 
-        return false;
+        $qb = Database::getManager()->createQueryBuilder();
+        $select = [];
+        foreach ($columns as $index => $field) {
+            $select[] = $field.' AS col'.$index;
+        }
+        $qb
+            ->select(implode(', ', $select))
+            ->from(CGroupRelUser::class, 'gu')
+            ->innerJoin('gu.user', 'u')
+            ->where('gu.cId = :courseId')
+            ->andWhere('gu.group = :groupId')
+            ->orderBy($columns[$column] ?? $columns[0], 'desc' === strtolower(trim($direction)) ? 'DESC' : 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('groupId', $groupId)
+            ->setFirstResult(max(0, $from))
+            ->setMaxResults(max(0, $numberOfItems))
+        ;
+        if (!$showEmailSetting) {
+            $qb->distinct();
+        }
+
+        return array_map('array_values', $qb->getQuery()->getArrayResult());
     }
 }

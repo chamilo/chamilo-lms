@@ -17,9 +17,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\LpAdvancedAccessHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
+use Chamilo\CoreBundle\Helpers\SafeHttpClientHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesEntrypoints;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathAssignmentResolver;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathFinalItemManager;
 use Chamilo\CoreBundle\Service\LearningPath\ScormRuntimeManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -35,6 +39,7 @@ use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Entity\CToolbox;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
@@ -50,10 +55,14 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
 use const PATHINFO_EXTENSION;
+use const PHP_URL_SCHEME;
 
 /** @implements ProviderInterface<LearningPathRuntime> */
 final readonly class LearningPathRuntimeProvider implements ProviderInterface
@@ -96,6 +105,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         private CLpItemRepository $lpItemRepository,
         private CidReqHelper $cidReqHelper,
         private StudentViewHelper $studentViewHelper,
+        private LearningPathAssignmentResolver $assignmentResolver,
     ) {}
 
     /**
@@ -120,10 +130,17 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
 
         $canEdit = $this->canManageLearningPaths($this->security);
         $canManage = $canEdit && !$this->studentViewHelper->isActive();
+        $requestedStudentView = strtolower(trim((string) $request->query->get('isStudentView', 'true')));
+        $toolboxTeacherPreview = $canEdit
+            && \in_array($requestedStudentView, ['0', 'false', 'no', 'off'], true)
+            && CLp::SCORM_TYPE === $lp->getLpType()
+            && 'toolbox' === strtolower(trim((string) $lp->getContentMaker()));
         $this->assertRuntimeAccess($lp, $course, $session, $group, $user, $canEdit);
 
         $items = $this->getLearningPathItems($lp);
-        $latestView = $this->findLatestView($lp, $course, $session, $user);
+        $latestView = $toolboxTeacherPreview
+            ? null
+            : $this->findLatestView($lp, $course, $session, $user);
         $itemViewRows = $this->getItemViewRows($latestView);
         $itemViews = $this->indexLatestItemViews($itemViewRows);
         $itemsById = [];
@@ -220,6 +237,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             $bypassPrerequisites,
         );
         $currentItem = $itemsById[$currentItemId] ?? null;
+        $currentRuntimeType = '';
         if ($currentItem instanceof CLpItem) {
             $currentRuntimeType = $this->resolveRuntimeItemType($currentItem, $course, $session, $group);
             if ($currentRuntimeType !== strtolower(trim($currentItem->getItemType()))) {
@@ -239,6 +257,9 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         $runtime->lpType = $lp->getLpType();
         $runtime->isCStudioContent = CLp::SCORM_TYPE === $lp->getLpType()
             && str_starts_with(strtolower($lp->getPath()), 'teachcs-');
+        $runtime->isToolboxContent = CLp::SCORM_TYPE === $lp->getLpType()
+            && 'toolbox' === strtolower(trim((string) $lp->getContentMaker()));
+        $runtime->isToolboxPreview = $toolboxTeacherPreview;
         $displaySettings = $this->getDisplaySettings();
         $runtime->runtimeSupported = \in_array($lp->getLpType(), [CLp::LP_TYPE, CLp::SCORM_TYPE], true);
         $runtime->canManage = $canManage;
@@ -247,22 +268,24 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             ? $this->lpRepository->getResourceFileUrl($lp)
             : '/main/img/icons/128/unknown.png';
         $runtime->author = $this->plainTitle((string) $lp->getAuthor());
-        $runtime->hideToc = $lp->getHideTocFrame();
+        $runtime->hideToc = $runtime->isToolboxContent || $lp->getHideTocFrame();
         $runtime->displayMode = $lp->getDefaultViewMod();
         $runtime->returnLink = (int) $this->settingsCourseManager->getCourseSettingValue('lp_return_link');
-        $runtime->homeUrl = $runtime->isCStudioContent
-            ? $this->buildListUrl($course, $session, $group, $request)
-            : $this->buildReturnUrl(
-                $runtime->returnLink,
-                $course,
-                $session,
-                $group,
-                $request,
-            );
-        if ($runtime->isCStudioContent) {
+        $runtime->homeUrl = $runtime->isToolboxContent
+            ? $this->buildToolboxListUrl($course, $session, $group, $request)
+            : ($runtime->isCStudioContent
+                ? $this->buildListUrl($course, $session, $group, $request)
+                : $this->buildReturnUrl(
+                    $runtime->returnLink,
+                    $course,
+                    $session,
+                    $group,
+                    $request,
+                ));
+        if ($runtime->isCStudioContent || $runtime->isToolboxContent) {
             $runtime->returnLink = 1;
         }
-        $runtime->showHome = $this->isTruthySetting(
+        $runtime->showHome = $runtime->isToolboxContent || $this->isTruthySetting(
             $this->settingsManager->getSetting('lp.allow_lp_return_link', true),
         );
         $runtime->reportingUrl = $this->buildReportingUrl($lp, $course, $session, $group, $request, $user);
@@ -276,7 +299,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             $displaySettings,
             'navigation_in_the_middle',
         );
-        $runtime->hideArrowNavigation = $runtime->isCStudioContent || $this->displaySettingEnabled(
+        $runtime->hideArrowNavigation = $runtime->isCStudioContent || $runtime->isToolboxContent || $this->displaySettingEnabled(
             $displaySettings,
             'hide_lp_arrow_navigation',
         );
@@ -330,6 +353,34 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
                     $canManage,
                 )
                 : '';
+        $currentView = $itemViews[$currentItemId] ?? null;
+        if (!$canEdit
+            && CLp::LP_TYPE === $runtime->lpType
+            && 'video' === $currentRuntimeType
+            && '' !== $runtime->contentUrl
+            && $currentView instanceof CLpItemView
+            && null !== ($position = $currentView->getVideoResumePosition())
+        ) {
+            $runtime->videoResumeItemViewId = (int) $currentView->getIid();
+            $runtime->videoResumePosition = $position;
+        }
+        if ($currentItem instanceof CLpItem
+            && 'link' === strtolower(trim($currentItem->getItemType()))
+            && '' !== $runtime->contentUrl
+        ) {
+            $resourceId = ctype_digit((string) $currentItem->getPath()) ? (int) $currentItem->getPath() : 0;
+            $link = $resourceId > 0
+                ? $this->findContextResource(CLink::class, $resourceId, $course, $session, $group)
+                : null;
+
+            if ($link instanceof CLink && null === $this->parseExternalVideoUrl((string) $link->getUrl())) {
+                $runtime->externalLinkOpenUrl = $runtime->contentUrl;
+                $runtime->externalLinkRequiresNewTab = !$this->canEmbedExternalLink(
+                    (string) $link->getUrl(),
+                    $request,
+                );
+            }
+        }
         [$runtime->audioUrl, $runtime->audioTitle] = $currentItem instanceof CLpItem
             ? $this->buildItemAudio($currentItem, $course, $session, $group, $request)
             : ['', ''];
@@ -345,6 +396,18 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             : [];
         if (isset($runtime->scorm['debug'])) {
             $runtime->scorm['debug'] = true === $runtime->scorm['debug'] && $canEdit;
+        }
+        $currentItemIsToolbox = $currentItem instanceof CLpItem
+            && 'toolbox' === strtolower(trim($currentItem->getItemType()));
+        if (($runtime->isToolboxContent || $currentItemIsToolbox)
+            && '' !== $runtime->contentUrl
+            && true === ($runtime->scorm['enabled'] ?? false)
+        ) {
+            $encodedState = base64_encode((string) json_encode(
+                $runtime->scorm['values'] ?? [],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            ));
+            $runtime->contentUrl .= '#chamilo_scorm_state='.rawurlencode($encodedState);
         }
         $runtime->listUrl = $this->buildListUrl($course, $session, $group, $request);
         [$runtime->nextLearningPathUrl, $runtime->nextLearningPathTitle] = $this->buildNextLearningPathInfo(
@@ -771,7 +834,10 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         if (CLp::SCORM_TYPE === $item->getLp()->getLpType()
             && \in_array($type, ['sco', 'asset'], true)
         ) {
-            if ('sco' === $type && !$itemView instanceof CLpItemView) {
+            $allowToolboxTeacherPreview = 'sco' === $type
+                && $canManage
+                && 'toolbox' === strtolower(trim((string) $item->getLp()->getContentMaker()));
+            if ('sco' === $type && !$itemView instanceof CLpItemView && !$allowToolboxTeacherPreview) {
                 return '';
             }
 
@@ -793,6 +859,30 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         $courseNodeId = (int) ($course->getResourceNode()?->getId() ?? 0);
         if ($courseNodeId <= 0) {
             return '';
+        }
+
+        if ('hotpotatoes' === $type) {
+            $document = $this->findContextResource(CDocument::class, $resourceId, $course, $session, $group);
+            if (!$document instanceof CDocument
+                || !HotPotatoesArchiveService::isHotPotatoesDocument($document)
+            ) {
+                return '';
+            }
+            $entrypoint = trim($item->getRef());
+            if ('' !== $entrypoint) {
+                if (!\in_array($entrypoint, HotPotatoesEntrypoints::forDocument($document), true)) {
+                    return '';
+                }
+                $params['entrypoint'] = $entrypoint;
+            }
+            $params['origin'] = 'learnpath';
+            $params['lp_node'] = $request->query->getInt('node');
+            unset($params['type']);
+
+            return $this->appendQuery(
+                '/resources/exercise/'.$courseNodeId.'/hotpotatoes/'.$resourceId,
+                $params,
+            );
         }
 
         if (\in_array($type, ['document', 'video', 'readout_text'], true)) {
@@ -822,6 +912,47 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             return $this->resourceNodeRepository->getResourceFileUrl($document->getResourceNode(), $documentParams);
         }
 
+        if ('toolbox' === $type) {
+            if (!$itemView instanceof CLpItemView) {
+                return '';
+            }
+
+            $toolbox = $this->findContextResource(CToolbox::class, $resourceId, $course, $session, $group);
+            if (!$toolbox instanceof CToolbox) {
+                return '';
+            }
+
+            $toolboxVersion = $toolbox->getCurrentVersionEntity();
+            $toolboxLearningPath = $toolboxVersion?->getLearningPath();
+            if (!$toolboxLearningPath instanceof CLp) {
+                return '';
+            }
+
+            $toolboxItem = $this->lpItemRepository->createQueryBuilder('item')
+                ->andWhere('item.lp = :lpId')
+                ->andWhere('item.itemType = :itemType')
+                ->setParameter('lpId', (int) $toolboxLearningPath->getIid())
+                ->setParameter('itemType', 'sco')
+                ->orderBy('item.displayOrder', 'ASC')
+                ->addOrderBy('item.iid', 'ASC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult()
+            ;
+            if (!$toolboxItem instanceof CLpItem) {
+                return '';
+            }
+
+            return $this->scormRuntimeManager->buildLaunchUrl(
+                $toolboxLearningPath,
+                $toolboxItem,
+                $course,
+                $session,
+                $group,
+                $params,
+            );
+        }
+
         if ('quiz' === $type) {
             $quiz = $this->findContextResource(CQuiz::class, $resourceId, $course, $session, $group);
             if (!$quiz instanceof CQuiz) {
@@ -834,8 +965,9 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             $params['learnpath_item_view_id'] = (int) ($itemView?->getIid() ?? 0);
             unset($params['type']);
 
+            // The overview, like the legacy start page, lists the learner's attempts and links to their results.
             return $this->appendQuery(
-                '/resources/exercise/'.$courseNodeId.'/'.$resourceId.'/player',
+                '/resources/exercise/'.$courseNodeId.'/'.$resourceId.'/overview',
                 $params,
             );
         }
@@ -860,13 +992,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         }
 
         if (\in_array($type, ['student_publication', 'assignments'], true)) {
-            $assignment = $this->findContextResource(
-                CStudentPublication::class,
-                $resourceId,
-                $course,
-                $session,
-                $group,
-            );
+            $assignment = $this->assignmentResolver->resolve($item, $course, $session, $group, $canManage);
             if (!$assignment instanceof CStudentPublication) {
                 return '';
             }
@@ -876,7 +1002,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
                 return '';
             }
 
-            return $this->appendQuery('/resources/assignment/'.$assignmentNodeId.'/submission/'.$resourceId, $params);
+            return $this->appendQuery('/resources/assignment/'.$assignmentNodeId.'/submission/'.$assignment->getIid(), $params);
         }
 
         if ('forum' === $type) {
@@ -918,6 +1044,169 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
         }
 
         return '';
+    }
+
+    private function canEmbedExternalLink(string $url, Request $request): bool
+    {
+        $url = trim($url);
+        if ('' === $url) {
+            return false;
+        }
+
+        $targetOrigin = $this->extractOrigin($url);
+        $platformOrigin = strtolower(rtrim($request->getSchemeAndHttpHost(), '/'));
+        if ('' === $targetOrigin) {
+            return false;
+        }
+
+        if ($targetOrigin === $platformOrigin) {
+            return true;
+        }
+
+        $targetScheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        if ($request->isSecure() && 'http' === $targetScheme) {
+            return false;
+        }
+
+        $options = SafeHttpClientHelper::withChamiloProxy([
+            'timeout' => 4,
+            'max_redirects' => 5,
+        ]);
+
+        try {
+            $headers = SafeHttpClientHelper::create()
+                ->request('GET', $url, $options)
+                ->getHeaders(false)
+            ;
+        } catch (ExceptionInterface) {
+            // Preserve the current behavior when the probe cannot determine the
+            // framing policy (timeout, DNS/network error, blocked target, etc.).
+            return true;
+        }
+
+        foreach ($headers['x-frame-options'] ?? [] as $headerValue) {
+            $value = strtolower(trim($headerValue));
+            if (str_contains($value, 'deny')) {
+                return false;
+            }
+
+            if (str_contains($value, 'sameorigin') && $targetOrigin !== $platformOrigin) {
+                return false;
+            }
+
+            if (str_starts_with($value, 'allow-from')) {
+                $allowedOrigin = trim(substr($value, \strlen('allow-from')));
+                if ('' === $allowedOrigin || $this->extractOrigin($allowedOrigin) !== $platformOrigin) {
+                    return false;
+                }
+            }
+        }
+
+        foreach ($headers['content-security-policy'] ?? [] as $policy) {
+            if (!$this->contentSecurityPolicyAllowsFraming($policy, $targetOrigin, $platformOrigin)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function contentSecurityPolicyAllowsFraming(
+        string $policy,
+        string $targetOrigin,
+        string $platformOrigin,
+    ): bool {
+        if (!preg_match('/(?:^|;)\s*frame-ancestors\s+([^;]+)/i', $policy, $matches)) {
+            return true;
+        }
+
+        $sources = preg_split('/\s+/', trim((string) ($matches[1] ?? ''))) ?: [];
+        if ([] === $sources || \in_array("'none'", $sources, true)) {
+            return false;
+        }
+
+        foreach ($sources as $source) {
+            $source = trim($source);
+            if ('' === $source) {
+                continue;
+            }
+
+            if ('*' === $source) {
+                return true;
+            }
+
+            if ("'self'" === strtolower($source) && $targetOrigin === $platformOrigin) {
+                return true;
+            }
+
+            if (preg_match('/^https?:$/i', $source)) {
+                if (str_starts_with($platformOrigin, strtolower($source).'//')) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if ($this->frameAncestorSourceMatchesOrigin($source, $platformOrigin)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function frameAncestorSourceMatchesOrigin(string $source, string $platformOrigin): bool
+    {
+        $source = strtolower(rtrim(trim($source), '/'));
+        if ('' === $source) {
+            return false;
+        }
+
+        if (!str_contains($source, '*')) {
+            return $this->extractOrigin($source) === $platformOrigin;
+        }
+
+        $sourceParts = parse_url($source);
+        $platformParts = parse_url($platformOrigin);
+        if (!\is_array($sourceParts) || !\is_array($platformParts)) {
+            return false;
+        }
+
+        $sourceScheme = strtolower((string) ($sourceParts['scheme'] ?? ''));
+        $platformScheme = strtolower((string) ($platformParts['scheme'] ?? ''));
+        if ('' !== $sourceScheme && $sourceScheme !== $platformScheme) {
+            return false;
+        }
+
+        $sourceHost = strtolower((string) ($sourceParts['host'] ?? ''));
+        $platformHost = strtolower((string) ($platformParts['host'] ?? ''));
+        if (!str_starts_with($sourceHost, '*.')) {
+            return false;
+        }
+
+        $suffix = substr($sourceHost, 1);
+
+        return '' !== $platformHost && str_ends_with($platformHost, $suffix);
+    }
+
+    private function extractOrigin(string $url): string
+    {
+        $parts = parse_url(trim($url));
+        if (!\is_array($parts)) {
+            return '';
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (!\in_array($scheme, ['http', 'https'], true) || '' === $host) {
+            return '';
+        }
+
+        $port = isset($parts['port']) ? (int) $parts['port'] : null;
+        $defaultPort = 'https' === $scheme ? 443 : 80;
+        $portSuffix = null !== $port && $port !== $defaultPort ? ':'.$port : '';
+
+        return $scheme.'://'.$host.$portSuffix;
     }
 
     private function resolveRuntimeItemType(
@@ -1187,6 +1476,16 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             : null;
     }
 
+    private function buildToolboxListUrl(Course $course, ?Session $session, ?CGroup $group, Request $request): string
+    {
+        $courseNodeId = (int) ($course->getResourceNode()?->getId() ?? 0);
+
+        return $this->appendQuery(
+            '/resources/toolbox/'.$courseNodeId,
+            $this->buildContextParams($course, $session, $group, $request),
+        );
+    }
+
     private function buildListUrl(Course $course, ?Session $session, ?CGroup $group, Request $request): string
     {
         $courseNodeId = (int) ($course->getResourceNode()?->getId() ?? 0);
@@ -1230,7 +1529,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             return '';
         }
 
-        $resourceFile = $resourceNode->getResourceFiles()->first();
+        $resourceFile = $resourceNode->getFirstResourceFile();
         if (false === $resourceFile) {
             return '';
         }

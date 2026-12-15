@@ -59,9 +59,12 @@ class ScormApi
     ) {
         $debug = 0;
         $return = null;
-        if (empty($courseId)) {
-            $courseId = api_get_course_int_id();
-        }
+        $lp_id = (int) $lp_id;
+        $item_id = (int) $item_id;
+        $score = is_numeric($score) ? (float) $score : null;
+        $max = is_numeric($max) ? (float) $max : null;
+        $min = is_numeric($min) ? (float) $min : null;
+        $courseId = api_get_course_int_id();
 
         if ($debug > 0) {
             error_log('--------------------------------------');
@@ -83,13 +86,15 @@ class ScormApi
 
             return null;
         }
+        $view_id = (int) $myLP->get_view_id();
+        if ($view_id <= 0 || $item_id <= 0) {
+            return null;
+        }
+
         $prerequisitesCheck = $myLP->prerequisites_match($item_id);
 
         /** @var learnpathItem $myLPI */
-        if ($myLP->items && isset($myLP->items[$item_id])) {
-            $myLPI = $myLP->items[$item_id];
-        }
-
+        $myLPI = $myLP->getItem($item_id);
         if (empty($myLPI)) {
             if ($debug > 0) {
                 error_log("item #$item_id not found in the items array: ".print_r($myLP->items, 1));
@@ -527,24 +532,7 @@ class ScormApi
 
         if (!Session::read('login_as')) {
             // If $_SESSION['login_as'] is set, then the user is an admin logged as the user.
-            $tbl_track_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-
-            $sql = "SELECT login_id, login_date
-                FROM $tbl_track_login
-                WHERE login_user_id= ".api_get_user_id()."
-                ORDER BY login_date DESC
-                LIMIT 0,1";
-
-            $q_last_connection = Database::query($sql);
-            if (Database::num_rows($q_last_connection) > 0) {
-                $current_time = api_get_utc_datetime();
-                $row = Database::fetch_array($q_last_connection);
-                $i_id_last_connection = $row['login_id'];
-                $sql = "UPDATE $tbl_track_login
-                    SET logout_date='".$current_time."'
-                    WHERE login_id = $i_id_last_connection";
-                Database::query($sql);
-            }
+            Event::closeLastLogin((int) api_get_user_id());
         }
 
         if (2 == $myLP->get_type()) {
@@ -782,7 +770,7 @@ class ScormApi
             "olms.suspend_data='".$mysuspend_data."';".
             "olms.total_time = '".$mytotal_time."';".
             "olms.mastery_score = '".$mymastery_score."';".
-            "olms.max_time_allowed = '".$mymax_time_allowed."';".
+            "olms.max_time_allowed = ".json_encode((string) $mymax_time_allowed, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).";".
             "olms.launch_data = '".$mylaunch_data."';".
             "olms.interactions = new Array(".$myistring.");".
             "olms.item_objectives = new Array();".

@@ -24,7 +24,6 @@ use FormValidator;
 use LegalManager;
 use MessageManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Template;
 use Throwable;
 use UserManager;
 
@@ -33,7 +32,6 @@ use const ENT_QUOTES;
 use const FILTER_VALIDATE_URL;
 use const PATHINFO_EXTENSION;
 use const PHP_ROUND_HALF_UP;
-use const PHP_SAPI;
 use const PHP_URL_PATH;
 use const PHP_URL_SCHEME;
 
@@ -41,7 +39,8 @@ class ChamiloHelper
 {
     public const int COURSE_MANAGER = 1;
     public const int SESSION_ADMIN = 3;
-    public const int DRH = 4;
+    public const int HRM = 4;
+    public const int DRH = self::HRM;
     public const int STUDENT = 5;
     public const int ANONYMOUS = 6;
 
@@ -84,75 +83,6 @@ class ChamiloHelper
             '1400x1050' => '1400x1050 (3/4)',
             '1600x900' => '1600x900 (16/9)',
         ];
-    }
-
-    /**
-     * Get the platform logo path.
-     *
-     * @deprecated
-     *
-     * @throws Exception
-     */
-    public static function getPlatformLogoPath(
-        string $theme = '',
-        bool $getSysPath = false,
-        bool $forcedGetter = false
-    ): ?string {
-        static $logoPath;
-
-        // If call from CLI it should be reloaded.
-        if ('cli' === PHP_SAPI) {
-            $logoPath = null;
-        }
-
-        if (!isset($logoPath) || $forcedGetter) {
-            $theme = empty($theme) ? api_get_visual_theme() : $theme;
-            $accessUrlId = api_get_current_access_url_id();
-            if ('cli' === PHP_SAPI) {
-                $accessUrl = api_get_configuration_value('access_url');
-                if (!empty($accessUrl)) {
-                    $accessUrlId = $accessUrl;
-                }
-            }
-            $themeDir = Template::getThemeDir($theme);
-            $customLogoPath = $themeDir.\sprintf('images/header-logo-custom%s.png', $accessUrlId);
-            $customLogoPathSVG = substr($customLogoPath, 0, -3).'svg';
-            if (file_exists(api_get_path(SYS_PUBLIC_PATH).\sprintf('css/%s', $customLogoPathSVG))) {
-                if ($getSysPath) {
-                    return api_get_path(SYS_PUBLIC_PATH).\sprintf('css/%s', $customLogoPathSVG);
-                }
-
-                return api_get_path(WEB_CSS_PATH).$customLogoPathSVG;
-            }
-            if (file_exists(api_get_path(SYS_PUBLIC_PATH).\sprintf('css/%s', $customLogoPath))) {
-                if ($getSysPath) {
-                    return api_get_path(SYS_PUBLIC_PATH).\sprintf('css/%s', $customLogoPath);
-                }
-
-                return api_get_path(WEB_CSS_PATH).$customLogoPath;
-            }
-
-            $originalLogoPath = $themeDir.'images/header-logo.png';
-            $originalLogoPathSVG = $themeDir.'images/header-logo.svg';
-            if (file_exists(api_get_path(SYS_CSS_PATH).$originalLogoPathSVG)) {
-                if ($getSysPath) {
-                    return api_get_path(SYS_CSS_PATH).$originalLogoPathSVG;
-                }
-
-                return api_get_path(WEB_CSS_PATH).$originalLogoPathSVG;
-            }
-
-            if (file_exists(api_get_path(SYS_CSS_PATH).$originalLogoPath)) {
-                if ($getSysPath) {
-                    return api_get_path(SYS_CSS_PATH).$originalLogoPath;
-                }
-
-                return api_get_path(WEB_CSS_PATH).$originalLogoPath;
-            }
-            $logoPath = '';
-        }
-
-        return $logoPath;
     }
 
     /**
@@ -282,7 +212,7 @@ class ChamiloHelper
                 Database::get_main_table(TABLE_MAIN_COURSE),
                 [
                     'where' => [
-                        'directory = ?' => [$directory],
+                        'directory = ? AND deleted_at IS NULL' => [$directory],
                     ],
                 ],
                 'first'
@@ -353,6 +283,12 @@ class ChamiloHelper
         bool $wrapInRGBA = false,
         ?int $fillUpTo = null
     ): array {
+        $themeHelper = Container::getThemeHelper();
+        if ('' !== trim($themeHelper->getAssetContents('palettes/pchart/default.color'))) {
+            return $themeHelper->getColorPalette($decimalOpacity, $wrapInRGBA, $fillUpTo ?? 0);
+        }
+
+        // Preserve the existing default palette for installations without an override.
         // Get the common colors from the palette used for pchart
         $paletteFile = api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color';
         $palette = file($paletteFile);
@@ -493,7 +429,91 @@ class ChamiloHelper
      */
     public static function getRegistrationUrl(): string
     {
-        return api_get_path(WEB_PATH).'main/auth/registration.php';
+        return api_get_path(WEB_PATH).'register';
+    }
+
+    /**
+     * Terms and conditions the registration form must show, as data for the Vue form (the QuickForm variant of
+     * this is addLegalTermsFields()). Returns null when terms are disabled, there is no usable legal content for
+     * the current (or default) language, or when nothing readable would be displayed.
+     *
+     * @return array{acceptType: string, legalInfo: string, sections: list<array{title: string, content: string}>, hideAccept: bool}|null
+     */
+    public static function getRegistrationLegalTerms(): ?array
+    {
+        if (!self::isTermsConditionsEnabled()) {
+            return null;
+        }
+
+        $termPreview = self::getLastConditionForCurrentOrDefaultLanguage();
+        if (!$termPreview) {
+            return null;
+        }
+
+        $version = (int) ($termPreview['version'] ?? 0);
+        $langId = (int) ($termPreview['language_id'] ?? 0);
+
+        // ALL legal records of the same version + language (includes the GDPR sections).
+        $rows = Database::select(
+            '*',
+            Database::get_main_table(TABLE_MAIN_LEGAL),
+            [
+                'where' => [
+                    'language_id = ? AND version = ?' => [$langId, $version],
+                ],
+                'order' => 'type ASC, id ASC',
+            ]
+        );
+
+        if (!\is_array($rows) || empty($rows)) {
+            return null;
+        }
+
+        $sectionTitles = [
+            1 => 'Personal data collection',
+            2 => 'Personal data recording',
+            3 => 'Personal data organization',
+            4 => 'Personal data structure',
+            5 => 'Personal data conservation',
+            6 => 'Personal data adaptation or modification',
+            7 => 'Personal data extraction',
+            8 => 'Personal data queries',
+            9 => 'Personal data use',
+            10 => 'Personal data communication and sharing',
+            11 => 'Personal data interconnection',
+            12 => 'Personal data limitation',
+            13 => 'Personal data deletion',
+            14 => 'Personal data destruction',
+            15 => 'Personal data profiling',
+        ];
+
+        $sections = [];
+        $hasText = false;
+        foreach ($rows as $row) {
+            $content = trim((string) ($row['content'] ?? ''));
+            if ('' === $content) {
+                continue;
+            }
+
+            $dbTitle = trim((string) ($row['title'] ?? ($row['name'] ?? '')));
+            $sections[] = [
+                'title' => '' !== $dbTitle ? $dbTitle : (string) ($sectionTitles[(int) ($row['type'] ?? 0)] ?? ''),
+                // Content may contain HTML (kept as-is by design: it is authored by platform administrators).
+                'content' => $content,
+            ];
+            $hasText = $hasText || '' !== trim(strip_tags($content));
+        }
+
+        if (!$hasText) {
+            return null;
+        }
+
+        return [
+            'acceptType' => $version.':'.$langId,
+            'legalInfo' => ((int) ($termPreview['id'] ?? 0)).':'.$langId,
+            'sections' => $sections,
+            'hideAccept' => 'true' === api_get_setting('registration.hide_legal_accept_checkbox'),
+        ];
     }
 
     /**
@@ -958,7 +978,19 @@ class ChamiloHelper
             // Convert "document/..." (package rel) to destination rel "/..."
             $dstRel = '/'.ltrim(substr($rel, \strlen('document/')), '/'); // e.g. "/Videos/img.png"
             $depTitle = basename($dstRel);
-            $depAbs = rtrim($srcRoot, '/').'/'.$rel;
+
+            // Security: $rel is derived from the (untrusted) HTML of the backup and may carry
+            // traversal; confine the resolved source file to $srcRoot so a crafted reference
+            // cannot read a file outside the extracted backup and publish it as a document.
+            $srcRootReal = realpath($srcRoot);
+            $depAbs = realpath(rtrim($srcRoot, '/').'/'.$rel);
+            if (false === $srcRootReal || false === $depAbs
+                || !str_starts_with($depAbs.'/', rtrim($srcRootReal, '/').'/')
+            ) {
+                $DBG('helper.dep.unsafe', ['rel' => $rel]);
+
+                continue;
+            }
 
             // Destination parent folder (no "/document" prefix in destination)
             $parentRelPath = rtrim(\dirname($dstRel), '/');

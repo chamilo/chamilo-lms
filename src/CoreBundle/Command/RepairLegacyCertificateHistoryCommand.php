@@ -7,6 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Command;
 
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Helpers\InsertIfAbsentHelper;
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use RuntimeException;
@@ -25,6 +28,8 @@ use const DIRECTORY_SEPARATOR;
 )]
 final class RepairLegacyCertificateHistoryCommand extends Command
 {
+    use DryRunByDefaultTrait;
+
     public function __construct(
         private readonly ManagerRegistry $registry,
     ) {
@@ -46,13 +51,8 @@ final class RepairLegacyCertificateHistoryCommand extends Command
                 InputOption::VALUE_REQUIRED,
                 'Legacy Chamilo root containing app/upload/users.'
             )
-            ->addOption(
-                'dry-run',
-                null,
-                InputOption::VALUE_NONE,
-                'Validate the repair without writing anything.'
-            )
         ;
+        $this->addApplyOptions();
     }
 
     protected function execute(
@@ -61,7 +61,11 @@ final class RepairLegacyCertificateHistoryCommand extends Command
     ): int {
         $sourceDatabase = trim((string) $input->getOption('source-database'));
         $legacyRoot = trim((string) $input->getOption('legacy-root'));
-        $dryRun = (bool) $input->getOption('dry-run');
+        $apply = $this->isApply($input);
+        $dryRun = !$apply;
+        if ($apply) {
+            $this->requireExpectedCountOption($input);
+        }
 
         if (
             '' === $sourceDatabase
@@ -225,38 +229,40 @@ final class RepairLegacyCertificateHistoryCommand extends Command
         }
 
         if ($dryRun) {
+            $output->writeln(\sprintf('Read-only mode (default). To write, re-run with --apply --expected-count=%d.', \count($missingRows)));
+
             return Command::SUCCESS;
         }
+
+        $this->assertExpectedCount($input, \count($missingRows));
 
         $connection->beginTransaction();
 
         try {
-            $connection->executeStatement(
-                'INSERT INTO gradebook_certificate_legacy_reference (
-                    certificate_id,
-                    legacy_user_id,
-                    cat_id,
-                    score_certificate,
-                    created_at,
-                    path_certificate,
-                    imported_at
-                 )
-                 SELECT
-                    id,
-                    user_id,
-                    cat_id,
-                    score_certificate,
-                    created_at,
-                    path_certificate,
-                    UTC_TIMESTAMP()
-                 FROM '.$sourceTable.'
-                 ON DUPLICATE KEY UPDATE
-                    legacy_user_id = VALUES(legacy_user_id),
-                    cat_id = VALUES(cat_id),
-                    score_certificate = VALUES(score_certificate),
-                    created_at = VALUES(created_at),
-                    path_certificate = VALUES(path_certificate)'
+            $importedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+            $sourceRows = $connection->fetchAllAssociative(
+                'SELECT id, user_id, cat_id, score_certificate, created_at, path_certificate FROM '.$sourceTable
             );
+            foreach ($sourceRows as $sourceRow) {
+                $certificateId = (int) $sourceRow['id'];
+                $reference = [
+                    'legacy_user_id' => $sourceRow['user_id'],
+                    'cat_id' => $sourceRow['cat_id'],
+                    'score_certificate' => $sourceRow['score_certificate'],
+                    'created_at' => $sourceRow['created_at'],
+                    'path_certificate' => $sourceRow['path_certificate'],
+                ];
+                // Upsert: keep the first imported_at of an already referenced certificate.
+                $inserted = InsertIfAbsentHelper::insert(
+                    $connection,
+                    'gradebook_certificate_legacy_reference',
+                    ['certificate_id' => $certificateId, 'imported_at' => $importedAt] + $reference,
+                    ['certificate_id'],
+                );
+                if (!$inserted) {
+                    $connection->update('gradebook_certificate_legacy_reference', $reference, ['certificate_id' => $certificateId]);
+                }
+            }
 
             foreach ($preparedFiles as $certificateId => $file) {
                 $connection->update(

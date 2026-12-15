@@ -3,7 +3,6 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Room;
-use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
@@ -26,9 +25,6 @@ $courseInfo = api_get_course_info($courseCode);
 if (empty($courseInfo)) {
     api_not_allowed(true);
 }
-
-$userTable = Database::get_main_table(TABLE_MAIN_USER);
-$sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
 $courseId = (int) $courseInfo['real_id'];
 $courseTitle = (string) $courseInfo['title'];
@@ -84,19 +80,13 @@ foreach ($rooms as $room) {
     $roomOptions[$room->getId()] = $room->getBranch()->getTitle().' — '.$room->getTitle();
 }
 
-$currentTutorIds = [];
-$sql = "SELECT user_id
-        FROM $sessionRelCourseRelUserTable
-        WHERE session_id = $sessionId
-          AND c_id = $courseId
-          AND status = ".Session::COURSE_COACH;
-$result = Database::query($sql);
-
-while ($row = Database::fetch_array($result)) {
-    $currentTutorIds[] = (int) $row['user_id'];
-}
+$currentTutorIds = array_map('intval', SessionManager::getCoachesByCourseSession($sessionId, $courseId));
 
 if (isset($_POST['formSent']) && (int) $_POST['formSent'] === 1) {
+    // Legacy pages are not covered by CsrfProtectionListener: the form carries the session token (protect()).
+    if (!hash_equals(Security::get_existing_token(), (string) ($_POST['protect_token'] ?? ''))) {
+        api_not_allowed(true);
+    }
     $roomId = isset($_POST['room_id']) ? (int) $_POST['room_id'] : 0;
     $room = null;
 
@@ -150,27 +140,10 @@ if (isset($_POST['formSent']) && (int) $_POST['formSent'] === 1) {
     exit;
 }
 
-$orderClause = api_sort_by_first_name()
-    ? ' ORDER BY firstname, lastname, username'
-    : ' ORDER BY lastname, firstname, username';
-
-if (api_is_multiple_url_enabled()) {
-    $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-    $sql = "SELECT u.id AS user_id, u.lastname, u.firstname, u.username
-            FROM $userTable u
-            INNER JOIN $accessUrlRelUserTable a ON u.id = a.user_id
-            WHERE u.status = 1
-              AND u.active = 1
-              AND a.access_url_id = $accessUrlId".$orderClause;
-} else {
-    $sql = "SELECT id AS user_id, lastname, firstname, username
-            FROM $userTable
-            WHERE status = 1
-              AND active = 1".$orderClause;
-}
-
-$result = Database::query($sql);
-$tutors = Database::store_result($result);
+$tutors = UserManager::getActiveTeacherRowsForTutorSelection(
+    (bool) api_sort_by_first_name(),
+    api_is_multiple_url_enabled() ? (int) $accessUrlId : null
+);
 
 if (!api_is_platform_admin() && api_is_teacher()) {
     $userInfo = api_get_user_info();
@@ -190,6 +163,7 @@ $form = new FormValidator(
     'post',
     api_get_self().'?id_session='.$sessionId.'&course_code='.urlencode($courseCode).'&page='.urlencode($page)
 );
+$form->protect();
 $form->addSelect('room_id', get_lang('Room'), $roomOptions, ['class' => 'w-full']);
 $tutorSelect = $form->addSelect(
     'id_coach',

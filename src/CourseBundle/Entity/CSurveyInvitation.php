@@ -26,7 +26,7 @@ class CSurveyInvitation
     #[ORM\JoinColumn(name: 'c_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?Course $course = null;
 
-    #[ORM\ManyToOne(targetEntity: Session::class, inversedBy: 'resourceLinks')]
+    #[ORM\ManyToOne(targetEntity: Session::class)]
     #[ORM\JoinColumn(name: 'session_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?Session $session = null;
 
@@ -44,7 +44,7 @@ class CSurveyInvitation
 
     protected string $externalEmail;
 
-    #[ORM\Column(name: 'invitation_code', type: 'string', length: 250, nullable: false)]
+    #[ORM\Column(name: 'invitation_code', type: 'string', length: 255, nullable: false)]
     protected string $invitationCode;
 
     #[ORM\Column(name: 'answered', type: 'integer', nullable: false)]

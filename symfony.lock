@@ -22,6 +22,9 @@
     "chamilo/google-map-form-type-bundle": {
         "version": "v1.7"
     },
+    "chamilo/settings-bundle": {
+        "version": "v1.5.0"
+    },
     "dama/doctrine-test-bundle": {
         "version": "6.7",
         "recipe": {
@@ -169,15 +172,6 @@
         "files": [
             "config/packages/http_discovery.yaml"
         ]
-    },
-    "phpstan/phpstan": {
-        "version": "1.12",
-        "recipe": {
-            "repo": "github.com/symfony/recipes-contrib",
-            "branch": "main",
-            "version": "1.0",
-            "ref": "5e490cc197fb6bb1ae22e5abbc531ddc633b6767"
-        }
     },
     "phpunit/phpunit": {
         "version": "9.6",

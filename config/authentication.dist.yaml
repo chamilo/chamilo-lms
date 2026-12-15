@@ -23,6 +23,13 @@ parameters:
                         responseResourceOwnerId: 'sub'
                     allow_create_new_users: true
                     allow_update_user_info: false
+                    # Links a federated login to a pre-existing account by username when no
+                    # stored oauth2_id matches. The username is a token-asserted claim, so an
+                    # attacker who controls it at the IdP could take an account over. Enable it
+                    # only when this provider's usernames are trusted. Only an account of the
+                    # current access URL is matched, and it gets this login method there. A
+                    # password account is never matched this way.
+                    allow_existing_user_match_by_username: false
                     resource_owner_username_field: null
                     resource_owner_firstname_field: null
                     resource_owner_lastname_field: null
@@ -79,6 +86,14 @@ parameters:
                     script_users_delta: false
                     script_usergroups_delta: false
                     group_filter_regex: ''
+
+            # CAS is enabled and its server configured in Administration > Settings > CAS.
+            # These optional policies and attribute names are scoped like OAuth2/LDAP.
+            cas:
+                force_as_login_method: false
+                force_redirect: false
+                skip_force_redirect_in: []
+                attributes: {} # Optional overrides: firstname, lastname, email
 
             ldap:
                 enabled: false

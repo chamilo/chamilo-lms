@@ -46,10 +46,6 @@ if (isset($_GET["user_id"]) && "" != $_GET["user_id"] && !isset($_GET["type"])) 
     ];
 }
 
-if (isset($_GET["user_id"]) && "" != $_GET["user_id"] && isset($_GET["type"]) && "coach" == $_GET["type"]) {
-    $interbreadcrumb[] = ["url" => "coaches.php", "name" => get_lang('Tutors')];
-}
-
 function get_count_users()
 {
     $sleepingDays = isset($_GET['sleeping_days']) ? (int) $_GET['sleeping_days'] : null;
@@ -88,8 +84,8 @@ function get_users($from, $limit, $column, $direction)
     $coach_id = api_get_user_id();
     $drhLoaded = false;
 
-    if (api_is_drh()) {
-        if (api_drh_can_access_all_session_content()) {
+    if (api_is_hrm()) {
+        if (api_hrm_can_access_all_session_content()) {
             $students = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus(
                 'drh_all',
                 api_get_user_id(),
@@ -209,11 +205,11 @@ $sort_by_first_name = api_sort_by_first_name();
 $actionsLeft = '';
 $actionsLeft .= Display::mySpaceMenu('students');
 
-if (api_is_drh()) {
+if (api_is_hrm()) {
     $menu_items = [
         Display::url(
             Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('View my progress')),
-            $webCodePath.'auth/my_progress.php'
+            '/reporting/my-progress'
         ),
         Display::url(
             Display::getMdiIcon(ObjectIcon::USER, 'ch-tool-icon-disabled', null, ICON_SIZE_MEDIUM, get_lang('Learners')),
@@ -229,7 +225,7 @@ if (api_is_drh()) {
         ),
         Display::url(
             Display::getMdiIcon(ObjectIcon::SESSION, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Course sessions')),
-            'session.php'
+            '/reporting/sessions'
         ),
         Display::url(
             Display::getMdiIcon(ObjectIcon::BADGE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills')),
@@ -246,7 +242,7 @@ if (api_is_drh()) {
 } elseif (api_is_student_boss()) {
     $actionsLeft .= Display::url(
         Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('View my progress')),
-        $webCodePath.'auth/my_progress.php'
+        '/reporting/my-progress'
     );
     $actionsLeft .= Display::url(
         Display::getMdiIcon(ObjectIcon::USER, 'ch-tool-icon-disabled', null, ICON_SIZE_MEDIUM, get_lang('Learners')),
@@ -262,7 +258,7 @@ if (api_is_drh()) {
     );
     $actionsLeft .= Display::url(
         Display::getMdiIcon(ObjectIcon::CERTIFICATE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('See list of learner certificates')),
-        api_get_path(WEB_PATH).'reporting/certificates'
+        '/reporting/certificates'
     );
 }
 

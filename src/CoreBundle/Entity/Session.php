@@ -16,13 +16,16 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Parameter;
+use ApiPlatform\State\SerializerContextBuilderInterface;
 use Chamilo\CoreBundle\ApiResource\SessionPlanItem;
 use Chamilo\CoreBundle\Controller\Api\CalendarMyStudentsScheduleAction;
 use Chamilo\CoreBundle\Controller\Api\CreateSessionWithUsersAndCoursesAction;
 use Chamilo\CoreBundle\Dto\CreateSessionWithUsersAndCoursesInput;
+use Chamilo\CoreBundle\Dto\SessionDuplicateInput;
 use Chamilo\CoreBundle\Entity\Listener\SessionListener;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\State\Session\SessionDeleteProcessor;
+use Chamilo\CoreBundle\State\Session\SessionDuplicateProcessor;
 use Chamilo\CoreBundle\State\SessionPlanStateProvider;
 use Chamilo\CoreBundle\State\UserSessionSubscriptionsStateProvider;
 use DateTime;
@@ -35,20 +38,33 @@ use LogicException;
 use Stringable;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
     operations: [
         new Get(
             uriTemplate: '/sessions/{id}',
+            // Confirmed live 2026-09-29: without 'session:read' here, this
+            // endpoint silently omits displayStartDate/displayEndDate/duration
+            // (all tagged 'session:read' only, not 'session:basic') even though
+            // the raw DB values exist — the API just never serialized them.
+            // Widened here rather than on the bare GetCollection (deliberately
+            // kept lean — a caller needing these fields does one extra per-item
+            // GET after the collection call, not a heavier list response for
+            // everyone). Not a security concern: display dates/duration aren't
+            // sensitive, and this operation's own security already allows a
+            // non-admin with VIEW on their own session, who would reasonably
+            // want to see when it starts/ends anyway.
             normalizationContext: [
-                'groups' => ['session:basic'],
+                'groups' => ['session:basic', 'session:read'],
             ],
-            security: "is_granted('ROLE_ADMIN') or is_granted('VIEW', object)"
+            security: "is_granted('ROLE_ADMIN') or is_granted('VIEW', object) or is_granted('SESSION_MANAGER_API_READ', object)"
         ),
         new Put(security: "is_granted('ROLE_ADMIN')"),
         new Patch(security: "is_granted('ROLE_ADMIN')"), new GetCollection(
-            security: "is_granted('ROLE_ADMIN')",
+            security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')",
+            extraProperties: ['sessionManagerScoped' => true],
             filters: [
                 'session.search_filter',
                 'session.property_filter',
@@ -164,6 +180,19 @@ use Symfony\Component\Validator\Constraints as Assert;
             deserialize: true,
             name: 'create_session_with_courses_and_assign_users'
         ),
+        new Post(
+            uriTemplate: '/sessions/{id}/duplicate',
+            openapi: new Operation(summary: 'Duplicate a model session (port of create_session_from_model)'),
+            denormalizationContext: [
+                'groups' => ['session:duplicate'],
+                SerializerContextBuilderInterface::ASSIGN_OBJECT_TO_POPULATE => false,
+            ],
+            security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_SESSION_MANAGER') and is_granted('EDIT', object))",
+            input: SessionDuplicateInput::class,
+            read: true,
+            name: 'duplicate_session',
+            processor: SessionDuplicateProcessor::class,
+        ),
         new Delete(security: "is_granted('DELETE', object)", processor: SessionDeleteProcessor::class),
     ],
     normalizationContext: ['groups' => ['session:basic']],
@@ -171,7 +200,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     security: "is_granted('ROLE_ADMIN')"
 )]
 #[ORM\Table(name: 'session')]
-#[ORM\UniqueConstraint(name: 'title', columns: ['title'])]
+#[ORM\UniqueConstraint(name: 'title', columns: ['title'], options: ['lengths' => [150]])]
 #[ORM\Index(columns: ['access_end_date'], name: 'idx_session_access_end_date')]
 #[ORM\Index(columns: ['status'], name: 'idx_session_status')]
 #[ORM\Index(columns: ['parent_id'], name: 'idx_session_parent_id')]
@@ -188,7 +217,8 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     public const int LIST_ONLY = 5;
 
     public const int STUDENT = 0;
-    public const int DRH = 1;
+    public const int HRM = 1;
+    public const int DRH = self::HRM;
     public const int COURSE_COACH = 2;
     public const int GENERAL_COACH = 3;
     public const int SESSION_ADMIN = 4;
@@ -220,7 +250,6 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
         'session:read',
         'session_rel_user:read',
         'session_rel_course_rel_user:read',
-        'user_subscriptions:sessions',
     ])]
     #[ORM\OrderBy(['position' => 'ASC'])]
     #[ORM\OneToMany(
@@ -290,9 +319,12 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     protected Collection $urls;
 
     /**
+     * No ORM cascade: resource_link.session_id is ON DELETE CASCADE. Removing the links through the ORM soft-deletes
+     * them, and that re-persists (and keeps) the session.
+     *
      * @var Collection<int, ResourceLink>
      */
-    #[ORM\OneToMany(mappedBy: 'session', targetEntity: ResourceLink::class, cascade: ['remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(mappedBy: 'session', targetEntity: ResourceLink::class)]
     protected Collection $resourceLinks;
 
     protected AccessUrl $currentUrl;
@@ -300,6 +332,7 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     protected ?Course $currentCourse = null;
 
     #[Assert\NotBlank]
+    #[Assert\Length(max: 150)]
     #[Groups([
         'session:basic',
         'session:read',
@@ -312,7 +345,7 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
         'calendar_event:read',
         'user_subscriptions:sessions',
     ])]
-    #[ORM\Column(name: 'title', type: 'string', length: 150)]
+    #[ORM\Column(name: 'title', type: 'text')]
     protected string $title;
 
     #[Groups([
@@ -354,6 +387,7 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     #[ORM\Column(name: 'visibility', type: 'integer')]
     protected int $visibility;
 
+    #[Groups(['session:basic', 'session:read', 'session:write'])]
     #[ORM\ManyToOne(targetEntity: Promotion::class, cascade: ['persist'], inversedBy: 'sessions')]
     #[ORM\JoinColumn(name: 'promotion_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected ?Promotion $promotion = null;
@@ -461,6 +495,11 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     #[Groups(['user_subscriptions:sessions'])]
     private ?int $daysLeft = null;
 
+    /**
+     * @var list<SessionRelCourse> non-persisted projection for user subscription responses
+     */
+    private array $subscriptionCourses = [];
+
     public function __construct()
     {
         $this->skills = new ArrayCollection();
@@ -492,7 +531,7 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
 
     public static function getRelationTypeList(): array
     {
-        return [self::STUDENT, self::DRH, self::COURSE_COACH, self::GENERAL_COACH, self::SESSION_ADMIN];
+        return [self::STUDENT, self::HRM, self::COURSE_COACH, self::GENERAL_COACH, self::SESSION_ADMIN];
     }
 
     public static function getStatusList(): array
@@ -552,6 +591,24 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     public function getCourses(): Collection
     {
         return $this->courses;
+    }
+
+    /**
+     * @param list<SessionRelCourse> $courses
+     */
+    public function setSubscriptionCourses(array $courses): void
+    {
+        $this->subscriptionCourses = $courses;
+    }
+
+    /**
+     * @return list<SessionRelCourse>
+     */
+    #[Groups(['user_subscriptions:sessions'])]
+    #[SerializedName('courses')]
+    public function getSubscriptionCourses(): array
+    {
+        return $this->subscriptionCourses;
     }
 
     public function setCourses(ArrayCollection $courses): void
@@ -1398,10 +1455,27 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     /**
      * @return Collection<int, SessionRelCourseRelUser>
      */
-    #[Groups(['session:basic', 'user_subscriptions:sessions'])]
+    #[Groups(['session:basic'])]
     public function getCourseCoachesSubscriptions(): Collection
     {
         return $this->getAllUsersFromCourse(self::COURSE_COACH);
+    }
+
+    /**
+     * @return list<SessionRelCourseRelUser>
+     */
+    #[Groups(['user_subscriptions:sessions'])]
+    #[SerializedName('courseCoachesSubscriptions')]
+    public function getSubscriptionCourseCoaches(): array
+    {
+        $courseIds = [];
+        foreach ($this->subscriptionCourses as $subscriptionCourse) {
+            $courseIds[$subscriptionCourse->getCourse()->getId()] = true;
+        }
+
+        return array_values($this->getCourseCoachesSubscriptions()->filter(
+            static fn (SessionRelCourseRelUser $subscription): bool => isset($courseIds[$subscription->getCourse()->getId()])
+        )->toArray());
     }
 
     /**

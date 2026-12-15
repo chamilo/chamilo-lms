@@ -2,6 +2,8 @@
 
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+
 /**
  * Plugin class for the NotebookTeacher plugin.
  *
@@ -97,11 +99,12 @@ class NotebookTeacherPlugin extends Plugin
         // Deleting course settings.
         $this->uninstall_course_fields_in_all_courses();
 
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
         $tablesToBeDeleted = [self::TABLE_NOTEBOOKTEACHER];
         foreach ($tablesToBeDeleted as $tableToBeDeleted) {
-            $table = Database::get_main_table($tableToBeDeleted);
-            $sql = "DROP TABLE IF EXISTS $table";
-            Database::query($sql);
+            if ($schemaManager->tablesExist([$tableToBeDeleted])) {
+                $schemaManager->dropTable($tableToBeDeleted);
+            }
         }
         $this->manageTab(false);
     }
@@ -113,11 +116,13 @@ class NotebookTeacherPlugin extends Plugin
     {
         $tableNotebookTeacher = self::TABLE_NOTEBOOKTEACHER;
 
-        $sql = 'SHOW COLUMNS FROM '.$tableNotebookTeacher.' WHERE Field = "student_id"';
-        $rs = Database::query($sql);
-        if (0 === Database::num_rows($rs)) {
-            $sql = 'ALTER TABLE '.$tableNotebookTeacher.' ADD student_id INT( 10 ) UNSIGNED NOT NULL AFTER user_id';
-            Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        $currentTable = $schemaManager->introspectTable($tableNotebookTeacher);
+        if (!$currentTable->hasColumn('student_id')) {
+            // The default makes the existing rows get 0 on every platform.
+            $newTable = clone $currentTable;
+            $newTable->addColumn('student_id', 'integer', ['unsigned' => true, 'notnull' => true, 'default' => 0]);
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables($currentTable, $newTable));
         }
 
         $srcfile1 = __DIR__.'/../resources/img/64/notebookteacher.png';

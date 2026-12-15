@@ -33,7 +33,9 @@ class SkillRankingController extends AbstractController
             ->select('u.id AS userId, u.firstname, u.lastname, COUNT(sru.id) AS skillsAcquired')
             ->from(SkillRelUser::class, 'sru')
             ->join('sru.user', 'u')
+            ->andWhere('sru.status = :acquiredStatus')
             ->andWhere('u.active != :softDeleted')
+            ->setParameter('acquiredStatus', SkillRelUser::STATUS_ACQUIRED)
             ->setParameter('softDeleted', -2)
             ->groupBy('u.id, u.firstname, u.lastname')
             ->orderBy('COUNT(sru.id)', 'DESC')
@@ -122,11 +124,18 @@ class SkillRankingController extends AbstractController
             $skillsPerCourse[(int) $row['courseId']] = (int) $row['cnt'];
         }
 
-        $map = [];
+        // A course the user follows both directly and through a session counts once.
+        $coursesByUser = [];
         foreach ($enrolmentRows as $row) {
-            $uid = (int) $row['userId'];
-            $cid = (int) $row['courseId'];
-            $map[$uid] = ($map[$uid] ?? 0) + ($skillsPerCourse[$cid] ?? 0);
+            $coursesByUser[(int) $row['userId']][(int) $row['courseId']] = true;
+        }
+
+        $map = [];
+        foreach ($coursesByUser as $uid => $courses) {
+            $map[$uid] = 0;
+            foreach (array_keys($courses) as $cid) {
+                $map[$uid] += $skillsPerCourse[$cid] ?? 0;
+            }
         }
 
         return $map;

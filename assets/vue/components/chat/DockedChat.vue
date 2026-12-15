@@ -2,11 +2,13 @@
   <Teleport to="body">
     <div
       v-if="canRenderDock"
+      :class="{ 'chd--open': open }"
       class="chd"
     >
       <!-- FAB -->
       <button
         :class="{ 'has-unread': fabHasUnread }"
+        :aria-expanded="open"
         :title="t('Chat')"
         aria-label="Open chat"
         class="chd-fab"
@@ -48,7 +50,10 @@
           </div>
         </header>
 
-        <section class="chd-body">
+        <section
+          :class="{ 'chd-body--conversation': !!activePeer }"
+          class="chd-body"
+        >
           <!-- Contacts -->
           <aside class="chd-sidebar">
             <div class="chd-sidebar__head">
@@ -91,6 +96,31 @@
             </div>
 
             <div
+              v-if="supportBotCtx.enabled"
+              class="chd-ai"
+            >
+              <button
+                :class="{ 'is-active': Number(activePeer?.id || 0) === SUPPORT_BOT_PEER_ID }"
+                :title="t('Support bot')"
+                class="chd-ai__btn"
+                @click="
+                  openConversation({
+                    id: SUPPORT_BOT_PEER_ID,
+                    name: supportBotCtx.title || t('Support bot'),
+                    image: '',
+                  })
+                "
+              >
+                <i class="mdi mdi-face-agent" />
+                <span class="chd-truncate">{{ supportBotCtx.title || t("Support bot") }}</span>
+                <span
+                  aria-hidden="true"
+                  class="chd-presence on"
+                />
+              </button>
+            </div>
+
+            <div
               class="chd-contacts"
               @scroll.passive="onContactsScroll"
             >
@@ -113,6 +143,14 @@
           <!-- Conversation -->
           <main class="chd-chat">
             <div class="chd-chat__head">
+              <button
+                v-if="activePeer"
+                class="chd-btn chd-btn--ghost chd-back"
+                type="button"
+                @click="backToContacts"
+              >
+                {{ t("Contacts") }}
+              </button>
               <div class="chd-peer">
                 <template v-if="activePeer">
                   <img
@@ -126,32 +164,32 @@
                     aria-hidden="true"
                     class="mdi mdi-account chd-avatar chd-avatar--fallback"
                   />
-                  <div class="chd-peer__meta">
+                  <div class="chd-peer__meta chd-peer__meta--conversation">
                     <strong class="chd-truncate">{{ activePeer.name }}</strong>
                     <span
+                      :aria-label="activePeer.online ? t('Connected') : t('Not connected')"
                       :class="activePeer.online ? 'on' : 'off'"
+                      :title="activePeer.online ? t('Connected') : t('Not connected')"
                       class="chd-presence"
                     />
+                    <button
+                      v-if="canStartVideoCall"
+                      :aria-label="t('Start video call')"
+                      :title="t('Start video call')"
+                      class="chd-btn chd-btn--ghost chd-btn--icon chd-video-start"
+                      type="button"
+                      @click="startVideoCall"
+                    >
+                      <i
+                        aria-hidden="true"
+                        class="mdi mdi-video"
+                      />
+                    </button>
                   </div>
                 </template>
                 <template v-else>
                   <strong>{{ t("Select a contact") }}</strong>
                 </template>
-              </div>
-              <div class="chd-chat__head-actions">
-                <button
-                  v-if="canStartVideoCall"
-                  :aria-label="t('Start video call')"
-                  :title="t('Start video call')"
-                  class="chd-btn chd-btn--ghost chd-btn--icon"
-                  type="button"
-                  @click="startVideoCall"
-                >
-                  <i
-                    aria-hidden="true"
-                    class="mdi mdi-video-outline"
-                  />
-                </button>
               </div>
             </div>
 
@@ -168,14 +206,49 @@
                   :class="bubbleClass(msg)"
                 >
                   <div
-                    :class="{ 'is-pending': msg.pending }"
+                    :class="{ 'is-pending': msg.pending, 'chd-bubble--system': msg.system }"
                     class="chd-bubble"
                   >
                     <div
+                      v-if="isSupportBotMessage(msg)"
+                      class="chd-bubble__content"
+                      dir="auto"
+                    >
+                      {{ msg.message }}
+                    </div>
+                    <div
+                      v-else
                       class="chd-bubble__content"
                       dir="auto"
                       v-html="renderMessage(msg)"
                     />
+                    <div
+                      v-if="isSupportBotMessage(msg) && Array.isArray(msg.options) && msg.options.length"
+                      class="chd-support-options"
+                    >
+                      <BaseButton
+                        v-for="option in msg.options"
+                        :key="option.id"
+                        :disabled="supportBotBusy"
+                        :label="option.label"
+                        icon="next"
+                        size="small"
+                        type="secondary"
+                        @click="selectSupportBotOption(msg, option)"
+                      />
+                    </div>
+                    <div
+                      v-if="isSupportBotMessage(msg) && msg.ticketUrl"
+                      class="chd-support-options"
+                    >
+                      <BaseButton
+                        :label="t('View ticket')"
+                        :to-url="msg.ticketUrl"
+                        icon="ticket"
+                        size="small"
+                        type="primary"
+                      />
+                    </div>
                     <div class="chd-bubble__meta">
                       <span class="chd-bubble__date">{{ formatTs(msg.date) }}</span>
                       <span
@@ -218,9 +291,23 @@
               </div>
             </div>
 
+            <div
+              v-if="activePeer && isSupportBotThread && supportBotConversationEnded"
+              class="chd-support-restart"
+            >
+              <BaseButton
+                :disabled="supportBotBusy"
+                :is-loading="supportBotBusy"
+                :label="t('Start a new conversation')"
+                icon="restart"
+                type="primary"
+                @click="startSupportBotConversation(true)"
+              />
+            </div>
+
             <!-- Composer -->
             <div
-              v-if="activePeer"
+              v-if="activePeer && !isSupportBotThread"
               class="chd-composer"
             >
               <textarea
@@ -254,14 +341,22 @@
                 <button
                   v-if="isAiThread"
                   :aria-label="t('Save')"
-                  :disabled="conversationSaved || savingConversation || sending || clearing || activeMessages.length === 0"
+                  :disabled="
+                    conversationSaved || savingConversation || sending || clearing || activeMessages.length === 0
+                  "
                   :title="t('Save')"
                   class="chd-btn chd-btn--ghost chd-btn--xs"
                   type="button"
                   @click="saveConversation"
                 >
                   <i
-                    :class="savingConversation ? 'mdi mdi-loading mdi-spin' : conversationSaved ? 'mdi mdi-check' : 'mdi mdi-content-save-outline'"
+                    :class="
+                      savingConversation
+                        ? 'mdi mdi-loading mdi-spin'
+                        : conversationSaved
+                          ? 'mdi mdi-check'
+                          : 'mdi mdi-content-save-outline'
+                    "
                     aria-hidden="true"
                   />
                 </button>
@@ -336,7 +431,7 @@
               aria-hidden="true"
               class="mdi mdi-alert-circle-outline chd-video-incoming__icon"
             />
-            <strong>{{ t("Video call could not be started") }}</strong>
+            <strong>{{ t("Connection failed") }}</strong>
             <span class="chd-text--muted">{{ videoCallError }}</span>
           </div>
 
@@ -460,7 +555,10 @@ import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import { usePlatformConfig } from "../../store/platformConfig"
 import DOMPurify from "dompurify"
+import { escapeForHtml, renderAiMarkdown } from "../../utils/renderAiMarkdown"
 import baseService from "../../services/baseService"
+import supportBotService from "../../services/supportBotService"
+import BaseButton from "../basecomponents/BaseButton.vue"
 
 const { t } = useI18n({ useScope: "global" })
 const route = useRoute()
@@ -563,8 +661,9 @@ watch(
   },
 )
 
-/** AI peer id used across backend/services */
+/** Synthetic peer ids used by dock-only assistants. */
 const AI_PEER_ID = -1
+const SUPPORT_BOT_PEER_ID = -2
 
 const openedOnce = ref(false)
 const AUTO_OPEN_LAST_PEER = false
@@ -672,10 +771,7 @@ const API = {
   preview: RG(["chat_api_preview", "chamilo_core_chat_api_preview"], "/account/chat/api/preview"),
   presence: RG(["chat_api_presence", "chamilo_core_chat_api_presence"], "/account/chat/api/presence"),
   ack: RG(["chat_api_ack", "chamilo_core_chat_api_ack"], "/account/chat/api/ack"),
-  video_signal: RG(
-    ["chat_api_video_signal", "chamilo_core_chat_api_video_signal"],
-    "/account/chat/api/video/signal",
-  ),
+  video_signal: RG(["chat_api_video_signal", "chamilo_core_chat_api_video_signal"], "/account/chat/api/video/signal"),
   video_signals: RG(
     ["chat_api_video_signals", "chamilo_core_chat_api_video_signals"],
     "/account/chat/api/video/signals",
@@ -718,6 +814,16 @@ const tutorCtx = reactive({
   mode: null, // "course" or "global"
 })
 
+/** Platform-wide rigid Support Bot context. */
+const supportBotCtx = reactive({
+  loaded: false,
+  enabled: false,
+  title: "",
+})
+const supportBotConversationId = ref(0)
+const supportBotOutcome = ref("")
+const supportBotBusy = ref(false)
+
 /** Unread tracking */
 const unreadByPeer = reactive(new Map())
 const clearedAtByPeer = reactive(new Map())
@@ -735,10 +841,12 @@ let hbTimer = null
 let contactsTimer = null
 
 const VIDEO_SIGNAL_POLL_MS = 1000
+const VIDEO_SIGNAL_CONNECTED_POLL_MS = 5000
+const VIDEO_SIGNAL_IDLE_MAX_POLL_MS = 10000
 const VIDEO_CALL_TIMEOUT_MS = 30000
-const VIDEO_ICE_SERVERS = [
-  { urls: "stun:stun.l.google.com:19302" },
-]
+const VIDEO_CONNECTION_TIMEOUT_MS = 20000
+const PRESENCE_OFFLINE_GRACE_MS = 10000
+const VIDEO_ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }]
 
 const videoCallState = ref("idle")
 const videoCallPeer = ref(null)
@@ -754,9 +862,15 @@ const cameraEnabled = ref(true)
 const pendingRemoteIce = []
 const earlyIceByCall = new Map()
 let peerConnection = null
-let videoSignalTimer = null
+let videoSignalScheduler = null
 let videoSignalPollRunning = false
 let videoCallTimeout = null
+let videoSystemMessageSequence = 0
+let videoWasConnected = false
+let videoSignalPollErrorShown = false
+
+const lastOnlineAtByPeer = new Map()
+const resolvedPresenceByPeer = new Map()
 
 const videoChatSupported = computed(() => {
   return (
@@ -886,6 +1000,8 @@ function formatTs(ts) {
   }
 }
 function bubbleClass(msg) {
+  if (msg?.system) return "chd-row chd-row--system"
+
   const mine = Number(msg.from_user_info?.id) === me.id || Number(msg?.f) === me.id
   return mine ? "chd-row chd-row--me" : "chd-row chd-row--peer"
 }
@@ -893,13 +1009,6 @@ function handleScroll(e) {
   onScrollUpLoadMore(e)
   onBodyScrollForRead()
 }
-function escapeForHtml(s) {
-  return (s || "").replace(
-    /[&<>"']/g,
-    (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[m],
-  )
-}
-
 /**
  * Convert plain text to safe HTML with clickable links.
  * - Escapes all user content first (prevents HTML injection).
@@ -964,141 +1073,6 @@ function normalizeStoredChatText(rawMessage) {
   return decoder.value
 }
 
-function safeHttpUrl(rawUrl) {
-  try {
-    const url = new URL(String(rawUrl || ""))
-    if (!/^https?:$/i.test(url.protocol)) return ""
-    return url.toString()
-  } catch {
-    return ""
-  }
-}
-
-/**
- * Render the limited Markdown normally returned by AI providers.
- * Raw HTML is never trusted: content is escaped first and DOMPurify remains
- * the final safety boundary.
- */
-function renderAiInlineMarkdown(rawText) {
-  let text = String(rawText ?? "")
-
-  // Providers occasionally escape Markdown punctuation (\*\*, \[, ...).
-  // Unescape it only for assistant messages so normal user chat stays literal.
-  text = text.replace(/\\([\\`*_[\]{}()#+\-.!>])/g, "$1")
-
-  const tokens = []
-  const token = (html) => {
-    const key = `\uE000${tokens.length}\uE001`
-    tokens.push(html)
-    return key
-  }
-
-  // Markdown links first so the URL is not picked up again by bare-link logic.
-  text = text.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (match, label, rawUrl) => {
-    const href = safeHttpUrl(rawUrl)
-    if (!href) return match
-
-    return token(
-      `<a href="${escapeForHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeForHtml(label)}</a>`,
-    )
-  })
-
-  // Inline code.
-  text = text.replace(/`([^`\n]+)`/g, (match, code) => token(`<code>${escapeForHtml(code)}</code>`))
-
-  // Bare HTTP(S) URLs.
-  text = text.replace(/https?:\/\/[^\s<>"']+/g, (rawUrl) => {
-    const href = safeHttpUrl(rawUrl)
-    if (!href) return rawUrl
-
-    return token(
-      `<a href="${escapeForHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeForHtml(rawUrl)}</a>`,
-    )
-  })
-
-  let html = escapeForHtml(text)
-
-  // Limited emphasis support. Keep this intentionally small and predictable.
-  html = html.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
-  html = html.replace(/__([^_\n]+)__/g, "<strong>$1</strong>")
-  html = html.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>")
-  html = html.replace(/(^|[^_])_([^_\n]+)_(?!_)/g, "$1<em>$2</em>")
-
-  tokens.forEach((value, index) => {
-    html = html.replaceAll(`\uE000${index}\uE001`, value)
-  })
-
-  return html
-}
-
-function renderAiMarkdown(rawMessage) {
-  const text = normalizeStoredChatText(rawMessage)
-  const lines = text.split(/\n/)
-  const out = []
-  let listType = ""
-
-  const closeList = () => {
-    if (!listType) return
-    out.push(`</${listType}>`)
-    listType = ""
-  }
-
-  const openList = (type) => {
-    if (listType === type) return
-    closeList()
-    listType = type
-    out.push(`<${type}>`)
-  }
-
-  for (const rawLine of lines) {
-    const line = rawLine.trimEnd()
-
-    if (!line.trim()) {
-      closeList()
-      out.push("<br>")
-      continue
-    }
-
-    const heading = line.match(/^#{1,6}\s+(.+)$/)
-    if (heading) {
-      closeList()
-      out.push(`<strong>${renderAiInlineMarkdown(heading[1])}</strong><br>`)
-      continue
-    }
-
-    if (/^\s*---+\s*$/.test(line)) {
-      closeList()
-      out.push("<br>")
-      continue
-    }
-
-    const bullet = line.match(/^\s*[-*]\s+(.+)$/)
-    if (bullet) {
-      openList("ul")
-      out.push(`<li>${renderAiInlineMarkdown(bullet[1])}</li>`)
-      continue
-    }
-
-    const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/)
-    if (numbered) {
-      openList("ol")
-      out.push(`<li>${renderAiInlineMarkdown(numbered[1])}</li>`)
-      continue
-    }
-
-    closeList()
-    out.push(`${renderAiInlineMarkdown(line)}<br>`)
-  }
-
-  closeList()
-
-  return DOMPurify.sanitize(out.join(""), {
-    ALLOWED_TAGS: ["a", "br", "strong", "em", "code", "ul", "ol", "li"],
-    ALLOWED_ATTR: ["href", "target", "rel"],
-    ADD_ATTR: ["target", "rel"],
-  })
-}
-
 /**
  * Render chat messages safely for v-html.
  * - Normal chat stays plain text with safe clickable links.
@@ -1107,8 +1081,12 @@ function renderAiMarkdown(rawMessage) {
 function renderMessage(message) {
   const fromId = Number(message?.from_user_info?.id ?? message?.f ?? 0)
 
+  if (fromId === SUPPORT_BOT_PEER_ID) {
+    return escapeForHtml(String(message?.message || ""))
+  }
+
   if (fromId === AI_PEER_ID) {
-    return renderAiMarkdown(message?.message)
+    return renderAiMarkdown(normalizeStoredChatText(message?.message))
   }
 
   const html = linkify(normalizeStoredChatText(message?.message))
@@ -1155,6 +1133,63 @@ async function post(url, params, expectJson = true) {
   return r.data
 }
 
+function addVideoSystemMessage(peerId, text) {
+  const pid = Number(peerId || 0)
+  const message = String(text || "").trim()
+  if (pid <= 0 || !message) return
+
+  const now = Math.floor(Date.now() / 1000)
+  const current = messagesByPeer.get(pid) || []
+  const last = current[current.length - 1]
+
+  if (last?.system && last.message === message && Math.abs(Number(last.date || 0) - now) <= 2) {
+    return
+  }
+
+  videoSystemMessageSequence += 1
+  const event = {
+    id: -(Date.now() * 1000 + videoSystemMessageSequence),
+    message,
+    date: now,
+    recd: 2,
+    system: true,
+  }
+
+  messagesByPeer.set(pid, [...current, event].sort(byChronoId))
+
+  if (Number(activePeer.value?.id || 0) === pid) {
+    requestAnimationFrame(() => {
+      const el = scrollBox.value
+      if (el) el.scrollTop = el.scrollHeight
+    })
+  }
+}
+
+function remoteVideoEndMessage(type, reason) {
+  if (type === "reject") {
+    if (reason === "busy") return t("Your contact is busy.")
+    if (reason === "timeout") return t("Your contact did not answer the call.")
+    if (reason === "media_error") return t("Your contact could not access the camera or microphone.")
+    if (reason === "negotiation_error") return t("Your contact could not prepare the video call.")
+    return t("Your contact refused the call.")
+  }
+
+  if (type === "cancel") {
+    return reason === "timeout" ? t("The call timed out.") : t("Your contact cancelled the call.")
+  }
+
+  if (type === "hangup") {
+    if (reason === "signal_lost") return t("The video connection was lost.")
+    if (reason === "connection_failed" || reason === "connection_timeout") {
+      return t("Your contact could not establish the video connection.")
+    }
+    if (reason === "negotiation_error") return t("Your contact could not complete the video call setup.")
+    return t("Your contact hung up.")
+  }
+
+  return ""
+}
+
 function createVideoCallId() {
   if (window.crypto?.randomUUID) {
     return window.crypto.randomUUID()
@@ -1178,12 +1213,25 @@ watch([remoteVideoElement, remoteStream], ([element, stream]) => setVideoElement
 async function sendVideoSignal(to, type, callId, payload = {}) {
   if (!videoChatEnabled.value || Number(to) <= 0 || !callId) return null
 
-  return post(API.video_signal, {
+  const response = await post(API.video_signal, {
     to: Number(to),
     type,
     call_id: callId,
     payload: JSON.stringify(payload || {}),
   })
+
+  if (response?.ok !== true) {
+    const error = new Error(String(response?.error || "video_signal_not_sent"))
+    error.name = "VideoSignalError"
+    error.signalType = type
+    throw error
+  }
+
+  if (type !== "ice") {
+    console.info("[VideoChat] Signal sent", { type, callId, peerId: Number(to) })
+  }
+
+  return response
 }
 
 function clearVideoCallTimeout() {
@@ -1205,6 +1253,9 @@ function stopLocalVideoStream() {
 function closePeerConnection() {
   if (peerConnection) {
     peerConnection.onicecandidate = null
+    peerConnection.oniceconnectionstatechange = null
+    peerConnection.onicegatheringstatechange = null
+    peerConnection.onsignalingstatechange = null
     peerConnection.ontrack = null
     peerConnection.onconnectionstatechange = null
     peerConnection.close()
@@ -1220,7 +1271,9 @@ function resetVideoCall() {
   closePeerConnection()
   stopLocalVideoStream()
   if (previousCallId) earlyIceByCall.delete(previousCallId)
+  videoWasConnected = false
   videoCallState.value = "idle"
+  resetVideoSignalPollingBackoff()
   videoCallPeer.value = null
   videoCallId.value = ""
   videoCallError.value = ""
@@ -1231,8 +1284,126 @@ function failVideoCall(message) {
   clearVideoCallTimeout()
   closePeerConnection()
   stopLocalVideoStream()
+  videoWasConnected = false
   videoCallError.value = message || t("Video call could not be started")
   videoCallState.value = "error"
+}
+
+function videoMediaErrorMessage(error) {
+  const name = String(error?.name || "")
+
+  if (["NotAllowedError", "SecurityError", "PermissionDeniedError"].includes(name)) {
+    return t("Camera or microphone permission was denied.")
+  }
+
+  if (["NotFoundError", "DevicesNotFoundError"].includes(name)) {
+    return t("No camera or microphone was found.")
+  }
+
+  if (["NotReadableError", "TrackStartError", "AbortError"].includes(name)) {
+    return t("Camera or microphone is already in use or unavailable.")
+  }
+
+  if (["OverconstrainedError", "ConstraintNotSatisfiedError"].includes(name)) {
+    return t("The camera or microphone does not support the required settings.")
+  }
+
+  return t("Camera or microphone access could not be obtained.")
+}
+
+function videoFailureMessage(stage, error) {
+  if (stage === "local-media") return videoMediaErrorMessage(error)
+  if (["peer-connection", "create-offer", "set-local-offer"].includes(stage)) {
+    return t("The video call could not be prepared.")
+  }
+  if (stage === "send-offer") return t("The video call request could not be sent.")
+  if (stage === "set-remote-offer") return t("The incoming video call could not be processed.")
+  if (["create-answer", "set-local-answer"].includes(stage)) {
+    return t("The video call answer could not be prepared.")
+  }
+  if (stage === "send-answer") return t("The video call answer could not be sent.")
+  if (stage === "set-remote-answer") return t("The video call answer could not be processed.")
+
+  return t("The video connection failed")
+}
+
+function videoTechnicalError(error) {
+  return {
+    name: String(error?.name || "Error"),
+    message: String(error?.message || error || "Unknown error"),
+    code: error?.code ?? null,
+    httpStatus: error?.response?.status ?? null,
+    serverError: error?.response?.data?.error ?? null,
+  }
+}
+
+function videoPeerSnapshot(pc = peerConnection) {
+  if (!pc) return {}
+
+  return {
+    signalingState: pc.signalingState,
+    iceGatheringState: pc.iceGatheringState,
+    iceConnectionState: pc.iceConnectionState,
+    connectionState: pc.connectionState,
+  }
+}
+
+function logVideoFailure(stage, error, details = {}) {
+  console.error(`[VideoChat] ${stage} failed`, {
+    callId: videoCallId.value,
+    peerId: Number(videoCallPeer.value?.id || 0),
+    ...videoPeerSnapshot(),
+    ...videoTechnicalError(error),
+    ...details,
+  })
+}
+
+function videoCandidateType(candidate) {
+  const value = String(candidate?.candidate || "")
+  const match = value.match(/\btyp\s+(host|srflx|prflx|relay)\b/i)
+
+  return match?.[1]?.toLowerCase() || "unknown"
+}
+
+function startVideoConnectionTimeout(peerId, callId) {
+  clearVideoCallTimeout()
+  videoCallTimeout = window.setTimeout(() => {
+    const activePeerId = Number(videoCallPeer.value?.id || 0)
+    if (videoCallId.value !== callId || activePeerId !== peerId || videoCallState.value !== "connecting") return
+
+    const message = t("The video connection could not be established.")
+    console.error("[VideoChat] Connection timed out", {
+      callId,
+      peerId,
+      ...videoPeerSnapshot(),
+    })
+    sendVideoSignal(peerId, "hangup", callId, { reason: "connection_timeout" }).catch((error) => {
+      logVideoFailure("send-connection-timeout", error)
+    })
+    addVideoSystemMessage(peerId, message)
+    failVideoCall(message)
+  }, VIDEO_CONNECTION_TIMEOUT_MS)
+}
+
+function failActivePeerConnection(pc, peerId, callId) {
+  if (pc !== peerConnection || videoCallId.value !== callId || videoCallState.value === "error") return
+
+  const reason = videoWasConnected ? "signal_lost" : "connection_failed"
+  const message = videoWasConnected
+    ? t("The video connection was lost.")
+    : t("The video connection could not be established.")
+
+  console.error("[VideoChat] Peer connection failed", {
+    callId,
+    peerId,
+    reason,
+    ...videoPeerSnapshot(pc),
+  })
+  sendVideoSignal(peerId, "hangup", callId, { reason }).catch((error) => {
+    logVideoFailure("send-peer-failure", error)
+  })
+  addVideoSystemMessage(peerId, message)
+  failVideoCall(message)
 }
 
 async function requestLocalVideoStream() {
@@ -1245,6 +1416,10 @@ async function requestLocalVideoStream() {
   localStream.value = stream
   microphoneEnabled.value = stream.getAudioTracks().some((track) => track.enabled)
   cameraEnabled.value = stream.getVideoTracks().some((track) => track.enabled)
+  console.info("[VideoChat] Local media ready", {
+    audioTracks: stream.getAudioTracks().length,
+    videoTracks: stream.getVideoTracks().length,
+  })
 
   return stream
 }
@@ -1256,8 +1431,11 @@ async function flushPendingRemoteIce() {
     const candidate = pendingRemoteIce.shift()
     try {
       await peerConnection.addIceCandidate(candidate)
-    } catch {
-      // A stale ICE candidate must not terminate the whole call.
+      console.info("[VideoChat] Remote ICE candidate added", { type: videoCandidateType(candidate) })
+    } catch (error) {
+      // A stale ICE candidate must not terminate the whole call, but keep the
+      // technical reason visible so failed calls can be diagnosed.
+      logVideoFailure("add-remote-ice", error, { candidateType: videoCandidateType(candidate) })
     }
   }
 }
@@ -1290,6 +1468,7 @@ function createVideoPeerConnection(peerId, callId) {
 
   const pc = new RTCPeerConnection({ iceServers: VIDEO_ICE_SERVERS })
   peerConnection = pc
+  console.info("[VideoChat] Peer connection created", { callId, peerId })
 
   localStream.value?.getTracks().forEach((track) => {
     pc.addTrack(track, localStream.value)
@@ -1297,6 +1476,11 @@ function createVideoPeerConnection(peerId, callId) {
 
   pc.ontrack = (event) => {
     const [stream] = event.streams || []
+    console.info("[VideoChat] Remote media track received", {
+      callId,
+      peerId,
+      kind: event.track?.kind || "unknown",
+    })
     if (stream) {
       remoteStream.value = stream
       return
@@ -1308,22 +1492,50 @@ function createVideoPeerConnection(peerId, callId) {
   }
 
   pc.onicecandidate = (event) => {
-    if (!event.candidate) return
+    if (!event.candidate) {
+      console.info("[VideoChat] ICE gathering completed", { callId, peerId, ...videoPeerSnapshot(pc) })
+      return
+    }
+
     const candidate = event.candidate.toJSON ? event.candidate.toJSON() : event.candidate
-    sendVideoSignal(peerId, "ice", callId, candidate).catch(() => {})
+    const candidateType = videoCandidateType(candidate)
+    console.info("[VideoChat] Local ICE candidate", { callId, peerId, type: candidateType })
+    sendVideoSignal(peerId, "ice", callId, candidate).catch((error) => {
+      logVideoFailure("send-local-ice", error, { candidateType })
+    })
+  }
+
+  pc.onicegatheringstatechange = () => {
+    if (pc !== peerConnection) return
+    console.info("[VideoChat] ICE gathering state", { callId, peerId, ...videoPeerSnapshot(pc) })
+  }
+
+  pc.onsignalingstatechange = () => {
+    if (pc !== peerConnection) return
+    console.info("[VideoChat] Signaling state", { callId, peerId, ...videoPeerSnapshot(pc) })
+  }
+
+  pc.oniceconnectionstatechange = () => {
+    if (pc !== peerConnection) return
+    console.info("[VideoChat] ICE connection state", { callId, peerId, ...videoPeerSnapshot(pc) })
+    if (pc.iceConnectionState === "failed") {
+      failActivePeerConnection(pc, peerId, callId)
+    }
   }
 
   pc.onconnectionstatechange = () => {
     if (pc !== peerConnection) return
+    console.info("[VideoChat] Connection state", { callId, peerId, ...videoPeerSnapshot(pc) })
 
     if (pc.connectionState === "connected") {
       clearVideoCallTimeout()
+      videoWasConnected = true
       videoCallState.value = "connected"
       return
     }
 
     if (pc.connectionState === "failed") {
-      failVideoCall(t("The video connection failed"))
+      failActivePeerConnection(pc, peerId, callId)
     }
   }
 
@@ -1342,25 +1554,40 @@ async function startVideoCall() {
   }
   videoCallId.value = createVideoCallId()
   videoCallError.value = ""
+  videoWasConnected = false
   videoCallState.value = "outgoing"
+  resetVideoSignalPollingBackoff()
 
+  let stage = "local-media"
   try {
     await requestLocalVideoStream()
     const callId = videoCallId.value
+
+    stage = "peer-connection"
     const pc = createVideoPeerConnection(peerId, callId)
+
+    stage = "create-offer"
     const offer = await pc.createOffer()
+
+    stage = "set-local-offer"
     await pc.setLocalDescription(offer)
-    const sent = await sendVideoSignal(peerId, "offer", callId, { sdp: offer.sdp || "" })
-    if (sent?.ok !== true) throw new Error("video_signal_not_sent")
+
+    stage = "send-offer"
+    await sendVideoSignal(peerId, "offer", callId, { sdp: pc.localDescription?.sdp || offer.sdp || "" })
 
     videoCallTimeout = window.setTimeout(() => {
       if (videoCallState.value !== "outgoing") return
-      sendVideoSignal(peerId, "cancel", callId, { reason: "timeout" }).catch(() => {})
+      sendVideoSignal(peerId, "cancel", callId, { reason: "timeout" }).catch((error) => {
+        logVideoFailure("send-call-timeout", error)
+      })
+      addVideoSystemMessage(peerId, t("No answer was received."))
       resetVideoCall()
     }, VIDEO_CALL_TIMEOUT_MS)
   } catch (error) {
-    console.error("[VideoChat] Could not start call", error)
-    failVideoCall(t("Camera or microphone access could not be obtained"))
+    const message = videoFailureMessage(stage, error)
+    logVideoFailure(stage, error)
+    addVideoSystemMessage(peerId, message)
+    failVideoCall(message)
   }
 }
 
@@ -1371,22 +1598,39 @@ async function acceptVideoCall() {
   if (videoCallState.value !== "incoming" || peerId <= 0 || !callId || !offerSdp) return
 
   clearVideoCallTimeout()
+  videoWasConnected = false
   videoCallState.value = "connecting"
 
+  let stage = "local-media"
   try {
     await requestLocalVideoStream()
+
+    stage = "peer-connection"
     const pc = createVideoPeerConnection(peerId, callId)
     takeEarlyIce(callId)
+
+    stage = "set-remote-offer"
     await pc.setRemoteDescription({ type: "offer", sdp: offerSdp })
     await flushPendingRemoteIce()
+
+    stage = "create-answer"
     const answer = await pc.createAnswer()
+
+    stage = "set-local-answer"
     await pc.setLocalDescription(answer)
-    const sent = await sendVideoSignal(peerId, "answer", callId, { sdp: answer.sdp || "" })
-    if (sent?.ok !== true) throw new Error("video_signal_not_sent")
+
+    stage = "send-answer"
+    await sendVideoSignal(peerId, "answer", callId, { sdp: pc.localDescription?.sdp || answer.sdp || "" })
+    startVideoConnectionTimeout(peerId, callId)
   } catch (error) {
-    console.error("[VideoChat] Could not accept call", error)
-    await sendVideoSignal(peerId, "reject", callId, { reason: "media_error" }).catch(() => {})
-    failVideoCall(t("Camera or microphone access could not be obtained"))
+    const message = videoFailureMessage(stage, error)
+    const reason = stage === "local-media" ? "media_error" : "negotiation_error"
+    logVideoFailure(stage, error)
+    await sendVideoSignal(peerId, "reject", callId, { reason }).catch((signalError) => {
+      logVideoFailure("send-reject-after-accept-failure", signalError)
+    })
+    addVideoSystemMessage(peerId, message)
+    failVideoCall(message)
   }
 }
 
@@ -1395,6 +1639,7 @@ async function rejectVideoCall() {
   const callId = videoCallId.value
   if (peerId > 0 && callId) {
     await sendVideoSignal(peerId, "reject", callId, { reason: "declined" }).catch(() => {})
+    addVideoSystemMessage(peerId, t("You refused the call."))
   }
   resetVideoCall()
 }
@@ -1406,6 +1651,7 @@ async function hangUpVideoCall() {
 
   if (peerId > 0 && callId) {
     await sendVideoSignal(peerId, signalType, callId).catch(() => {})
+    addVideoSystemMessage(peerId, signalType === "cancel" ? t("You cancelled the call.") : t("You hung up."))
   }
   resetVideoCall()
 }
@@ -1434,16 +1680,25 @@ async function handleVideoSignal(signal) {
   const callId = String(signal?.call_id || "")
   if (from <= 0 || !callId) return
 
+  if (type !== "ice") {
+    console.info("[VideoChat] Signal received", { type, callId, peerId: from })
+  }
+
   if (type === "offer") {
     if (videoCallState.value !== "idle") {
       if (videoCallId.value !== callId || Number(videoCallPeer.value?.id || 0) !== from) {
-        await sendVideoSignal(from, "reject", callId, { reason: "busy" }).catch(() => {})
+        await sendVideoSignal(from, "reject", callId, { reason: "busy" }).catch((error) => {
+          logVideoFailure("send-busy-reject", error)
+        })
       }
       return
     }
 
     const sdp = String(signal?.payload?.sdp || "")
-    if (!sdp) return
+    if (!sdp) {
+      console.error("[VideoChat] Incoming offer has no SDP", { callId, peerId: from })
+      return
+    }
 
     videoCallId.value = callId
     videoCallPeer.value = {
@@ -1453,11 +1708,15 @@ async function handleVideoSignal(signal) {
     }
     incomingVideoOffer.value = sdp
     videoCallError.value = ""
+    videoWasConnected = false
     videoCallState.value = "incoming"
     clearVideoCallTimeout()
     videoCallTimeout = window.setTimeout(() => {
       if (videoCallState.value !== "incoming" || videoCallId.value !== callId) return
-      sendVideoSignal(from, "reject", callId, { reason: "timeout" }).catch(() => {})
+      sendVideoSignal(from, "reject", callId, { reason: "timeout" }).catch((error) => {
+        logVideoFailure("send-incoming-timeout", error)
+      })
+      addVideoSystemMessage(from, t("You missed the call."))
       resetVideoCall()
     }, VIDEO_CALL_TIMEOUT_MS)
     return
@@ -1469,6 +1728,9 @@ async function handleVideoSignal(signal) {
   if (type === "ice") {
     const candidate = signal?.payload || {}
     if (!candidate?.candidate) return
+    const candidateType = videoCandidateType(candidate)
+    console.info("[VideoChat] ICE signal received", { callId, peerId: from, type: candidateType })
+
     if (!isCurrentCall) {
       bufferEarlyIce(signal)
       return
@@ -1477,8 +1739,9 @@ async function handleVideoSignal(signal) {
     if (peerConnection?.remoteDescription) {
       try {
         await peerConnection.addIceCandidate(candidate)
-      } catch {
-        // Ignore a single invalid/stale candidate.
+        console.info("[VideoChat] Remote ICE candidate added", { callId, peerId: from, type: candidateType })
+      } catch (error) {
+        logVideoFailure("add-remote-ice", error, { candidateType })
       }
     } else {
       pendingRemoteIce.push(candidate)
@@ -1486,25 +1749,50 @@ async function handleVideoSignal(signal) {
     return
   }
 
-  if (!isCurrentCall) return
+  if (!isCurrentCall) {
+    console.warn("[VideoChat] Ignoring signal for a different call", {
+      type,
+      callId,
+      peerId: from,
+      activeCallId: videoCallId.value,
+      activePeerId: currentPeerId,
+    })
+    return
+  }
 
   if (type === "answer" && videoCallState.value === "outgoing" && peerConnection) {
     const sdp = String(signal?.payload?.sdp || "")
-    if (!sdp) return
+    if (!sdp) {
+      const message = t("The video call answer could not be processed.")
+      console.error("[VideoChat] Incoming answer has no SDP", { callId, peerId: from })
+      sendVideoSignal(from, "hangup", callId, { reason: "negotiation_error" }).catch(() => {})
+      addVideoSystemMessage(from, message)
+      failVideoCall(message)
+      return
+    }
+
     clearVideoCallTimeout()
     videoCallState.value = "connecting"
     try {
       await peerConnection.setRemoteDescription({ type: "answer", sdp })
       takeEarlyIce(callId)
       await flushPendingRemoteIce()
+      startVideoConnectionTimeout(from, callId)
     } catch (error) {
-      console.error("[VideoChat] Could not apply remote answer", error)
-      failVideoCall(t("The video connection failed"))
+      const message = videoFailureMessage("set-remote-answer", error)
+      logVideoFailure("set-remote-answer", error)
+      await sendVideoSignal(from, "hangup", callId, { reason: "negotiation_error" }).catch((signalError) => {
+        logVideoFailure("send-hangup-after-answer-failure", signalError)
+      })
+      addVideoSystemMessage(from, message)
+      failVideoCall(message)
     }
     return
   }
 
   if (["reject", "cancel", "hangup"].includes(type)) {
+    const reason = String(signal?.payload?.reason || "")
+    addVideoSystemMessage(from, remoteVideoEndMessage(type, reason))
     resetVideoCall()
   }
 }
@@ -1514,31 +1802,63 @@ async function pollVideoSignals() {
   videoSignalPollRunning = true
   try {
     const response = await getJSON(API.video_signals)
+    if (response?.error) {
+      if (!videoSignalPollErrorShown) {
+        console.error("[VideoChat] Signaling transport returned an error", { error: response.error })
+      }
+      videoSignalPollErrorShown = true
+      return
+    }
+
+    videoSignalPollErrorShown = false
     const signals = Array.isArray(response?.signals) ? response.signals : []
     for (const signal of signals) {
       await handleVideoSignal(signal)
     }
-  } catch {
-    // Video signaling is optional: keep normal text chat working if polling fails.
+  } catch (error) {
+    // Video signaling is optional: keep normal text chat working if polling fails,
+    // but expose the first transport error so a failed call can be diagnosed.
+    if (!videoSignalPollErrorShown) {
+      console.error("[VideoChat] Could not poll video signals", videoTechnicalError(error))
+    }
+    videoSignalPollErrorShown = true
   } finally {
     videoSignalPollRunning = false
   }
 }
 
 function startVideoSignalPolling() {
-  if (!videoChatEnabled.value || !canRenderDock.value || userStatus.value !== 1 || videoSignalTimer) return
+  if (!videoChatEnabled.value || !canRenderDock.value || userStatus.value !== 1 || videoSignalScheduler) return
+
   pollVideoSignals().catch(() => {})
-  videoSignalTimer = window.setInterval(() => {
-    pollVideoSignals().catch(() => {})
-  }, VIDEO_SIGNAL_POLL_MS)
+
+  videoSignalScheduler = createBackoffScheduler({
+    onTick: pollVideoSignals,
+    getOverrideDelayMs: (baseMs) => {
+      const state = videoCallState.value
+
+      if (["outgoing", "incoming", "connecting"].includes(state)) {
+        return VIDEO_SIGNAL_POLL_MS
+      }
+
+      if (state === "connected") {
+        return VIDEO_SIGNAL_CONNECTED_POLL_MS
+      }
+
+      return Math.min(baseMs, VIDEO_SIGNAL_IDLE_MAX_POLL_MS)
+    },
+  })
+  videoSignalScheduler.start()
 }
 
 function stopVideoSignalPolling() {
-  if (videoSignalTimer) {
-    window.clearInterval(videoSignalTimer)
-    videoSignalTimer = null
-  }
+  videoSignalScheduler?.stop()
+  videoSignalScheduler = null
   videoSignalPollRunning = false
+}
+
+function resetVideoSignalPollingBackoff() {
+  videoSignalScheduler?.reset()
 }
 
 watch([videoChatEnabled, canRenderDock], ([enabled, renderDock]) => {
@@ -1808,11 +2128,12 @@ function collectVisibleContactIds() {
   return Array.from(ids)
 }
 
-function paintPresenceOnContacts(map) {
+function applyPresenceToPeer(pid, online) {
   const root = document.querySelector(".chd .chd-contacts .chd-contacts-html")
-  if (!root) return
-  Object.entries(map || {}).forEach(([sid, online]) => {
-    const pid = Number(sid)
+  const connected = !!online
+  const statusLabel = connected ? t("Connected") : t("Not connected")
+
+  if (root) {
     const rows = findContactNodesByPeerId(root, pid)
     rows.forEach((row) => {
       const icon =
@@ -1820,22 +2141,46 @@ function paintPresenceOnContacts(map) {
         row.querySelector("i.mdi-account-outline") ||
         row.querySelector('i[class*="mdi-account"]')
       if (icon) {
-        icon.classList.toggle("mdi-account-check", !!online)
-        icon.classList.toggle("mdi-account-outline", !online)
-        icon.classList.toggle("is-online", !!online)
-        icon.classList.toggle("is-offline", !online)
+        icon.classList.toggle("mdi-account-check", connected)
+        icon.classList.toggle("mdi-account-outline", !connected)
+        icon.classList.toggle("is-online", connected)
+        icon.classList.toggle("is-offline", !connected)
+        icon.setAttribute("title", statusLabel)
+        icon.setAttribute("aria-label", statusLabel)
       }
     })
+  }
+
+  if (Number(activePeer.value?.id || 0) === pid) {
+    activePeer.value = { ...activePeer.value, online: connected }
+  }
+}
+
+function paintPresenceOnContacts(map) {
+  const now = Date.now()
+
+  Object.entries(map || {}).forEach(([sid, rawOnline]) => {
+    const pid = Number(sid)
+    if (!Number.isFinite(pid) || pid === 0) return
+
+    const reportedOnline = !!rawOnline
+    if (reportedOnline) lastOnlineAtByPeer.set(pid, now)
+
+    const lastOnlineAt = Number(lastOnlineAtByPeer.get(pid) || 0)
+    const online = reportedOnline || (lastOnlineAt > 0 && now - lastOnlineAt <= PRESENCE_OFFLINE_GRACE_MS)
+
+    resolvedPresenceByPeer.set(pid, online)
+    applyPresenceToPeer(pid, online)
   })
 }
 
-/** Current Chamilo URL without scheme or domain, for AI contextual help. */
-function currentRelativeUrl() {
-  const pathname = String(window.location.pathname || "/")
-  const search = String(window.location.search || "")
-  const hash = String(window.location.hash || "")
+function repaintKnownPresence() {
+  resolvedPresenceByPeer.forEach((online, pid) => applyPresenceToPeer(Number(pid), online))
+}
 
-  return `${pathname}${search}${hash}`
+/** Share only the current page path, never sensitive query parameters or URL fragments. */
+function currentRelativeUrl() {
+  return String(window.location.pathname || "/")
 }
 
 /** Tutor context */
@@ -1866,6 +2211,23 @@ async function loadTutorContext() {
   }
 }
 
+async function loadSupportBotContext() {
+  supportBotCtx.loaded = false
+  supportBotCtx.enabled = false
+  supportBotCtx.title = ""
+
+  try {
+    const data = await supportBotService.getRuntimeContext()
+    supportBotCtx.enabled = !!data?.enabled
+    supportBotCtx.title = typeof data?.title === "string" ? data.title : ""
+  } catch {
+    supportBotCtx.enabled = false
+    supportBotCtx.title = ""
+  } finally {
+    supportBotCtx.loaded = true
+  }
+}
+
 async function startSession() {
   const data = await getJSON(API.start)
   if (!data) return
@@ -1891,7 +2253,10 @@ async function loadContacts() {
   try {
     const html = await post(API.contacts, { to: "user_id" }, false)
     contactsHtml.value = normalizeContactsHtmlForAiTutor(String(html || ""))
-    requestAnimationFrame(() => repaintAllContactBadges())
+    requestAnimationFrame(() => {
+      repaintAllContactBadges()
+      repaintKnownPresence()
+    })
   } finally {
     loadingContacts.value = false
   }
@@ -1953,13 +2318,132 @@ function onContactsClick(e) {
   }
 }
 
-function pickOnline() {
-  return undefined
+function pickOnline(pid) {
+  return resolvedPresenceByPeer.get(Number(pid)) ?? false
 }
 
 function aiQueryParamsIfNeeded(pid) {
   if (Number(pid) !== AI_PEER_ID) return {}
   return tutorCtx.provider ? { ai_provider: tutorCtx.provider } : {}
+}
+
+function isSupportBotMessage(message) {
+  return !!message?.supportBot
+}
+
+function supportBotTimestamp() {
+  return Math.floor(Date.now() / 1000)
+}
+
+function buildSupportBotMessage(content, options = [], extra = {}) {
+  return {
+    id: -Date.now() - Math.floor(Math.random() * 1000),
+    from_user_info: { id: SUPPORT_BOT_PEER_ID, complete_name: supportBotCtx.title || t("Support bot") },
+    f: SUPPORT_BOT_PEER_ID,
+    date: supportBotTimestamp(),
+    message: String(content || ""),
+    options: Array.isArray(options) ? options : [],
+    supportBot: true,
+    ...extra,
+  }
+}
+
+function appendSupportBotNode(node) {
+  if (!node || !String(node.content || "").trim()) return
+  const current = messagesByPeer.get(SUPPORT_BOT_PEER_ID) || []
+  messagesByPeer.set(SUPPORT_BOT_PEER_ID, [...current, buildSupportBotMessage(node.content, node.options || [])])
+}
+
+function appendSupportBotSystemMessage(content, extra = {}) {
+  if (!String(content || "").trim()) return
+  const current = messagesByPeer.get(SUPPORT_BOT_PEER_ID) || []
+  messagesByPeer.set(SUPPORT_BOT_PEER_ID, [...current, buildSupportBotMessage(content, [], extra)])
+}
+
+async function startSupportBotConversation(force = false) {
+  if (!supportBotCtx.enabled || supportBotBusy.value) return
+
+  const existing = messagesByPeer.get(SUPPORT_BOT_PEER_ID) || []
+  if (!force && supportBotConversationId.value > 0 && existing.length > 0) return
+
+  supportBotBusy.value = true
+  try {
+    const data = await supportBotService.startConversation()
+    supportBotConversationId.value = Number(data?.conversationId || 0)
+    supportBotOutcome.value = String(data?.outcome || "in_progress")
+    if (typeof data?.treeTitle === "string" && data.treeTitle) {
+      supportBotCtx.title = data.treeTitle
+      if (Number(activePeer.value?.id || 0) === SUPPORT_BOT_PEER_ID) {
+        activePeer.value = { ...activePeer.value, name: data.treeTitle }
+      }
+    }
+    messagesByPeer.set(SUPPORT_BOT_PEER_ID, [])
+    appendSupportBotNode(data?.node)
+  } catch {
+    supportBotConversationId.value = 0
+    supportBotOutcome.value = ""
+    messagesByPeer.set(SUPPORT_BOT_PEER_ID, [])
+    appendSupportBotSystemMessage(t("Support bot is currently unavailable."))
+  } finally {
+    supportBotBusy.value = false
+    requestAnimationFrame(() => {
+      const el = scrollBox.value
+      if (el) el.scrollTop = el.scrollHeight
+    })
+  }
+}
+
+async function selectSupportBotOption(message, option) {
+  if (!isSupportBotThread.value || supportBotBusy.value) return
+  if (supportBotConversationId.value <= 0 || Number(option?.id || 0) <= 0) return
+
+  const current = messagesByPeer.get(SUPPORT_BOT_PEER_ID) || []
+  messagesByPeer.set(
+    SUPPORT_BOT_PEER_ID,
+    current.map((item) => (item.id === message.id ? { ...item, options: [] } : item)),
+  )
+  const selection = {
+    id: -Date.now(),
+    from_user_info: { id: me.id, complete_name: me.name || "me" },
+    f: me.id,
+    date: supportBotTimestamp(),
+    message: String(option.label || ""),
+    supportBot: true,
+  }
+  messagesByPeer.set(SUPPORT_BOT_PEER_ID, [...(messagesByPeer.get(SUPPORT_BOT_PEER_ID) || []), selection])
+
+  supportBotBusy.value = true
+  try {
+    const data = await supportBotService.advanceConversation(supportBotConversationId.value, option.id)
+    supportBotOutcome.value = String(data?.outcome || "")
+
+    if (data?.action === "open_link" && typeof data?.targetUrl === "string" && data.targetUrl.startsWith("/")) {
+      window.open(data.targetUrl, "_blank", "noopener,noreferrer")
+    }
+
+    if (data?.node) {
+      appendSupportBotNode(data.node)
+    } else if (data?.action === "escalate_ticket") {
+      appendSupportBotSystemMessage(t("A support ticket has been created."), { ticketUrl: data?.ticketUrl || "" })
+    } else {
+      appendSupportBotSystemMessage(data?.closingMessage || t("Conversation ended."))
+    }
+  } catch {
+    const failedMessages = messagesByPeer.get(SUPPORT_BOT_PEER_ID) || []
+    messagesByPeer.set(
+      SUPPORT_BOT_PEER_ID,
+      failedMessages
+        .filter((item) => item.id !== selection.id)
+        .map((item) => (item.id === message.id ? { ...item, options: message.options || [] } : item)),
+    )
+    appendSupportBotSystemMessage(t("The support bot could not continue this conversation. Please try again."))
+  } finally {
+    supportBotBusy.value = false
+    requestAnimationFrame(() => {
+      const el = scrollBox.value
+      if (el) el.scrollTop = el.scrollHeight
+    })
+  }
 }
 
 const lastIdByPeer = reactive(new Map())
@@ -1971,21 +2455,33 @@ function resetAiThreadCache() {
   lastIdByPeer.set(AI_PEER_ID, 0)
 }
 
+function backToContacts() {
+  clearTimeout(ackDebounceTimer)
+  activePeer.value = null
+  // Do not carry an unsent message into a different conversation.
+  draft.value = ""
+}
+
 async function openConversation(peer) {
   const pid = Number(peer.id)
 
   // Backend decides whether the AI Tutor is available in course or global support mode.
   if (pid === AI_PEER_ID && (!tutorCtx.enabled || tutorCtx.inTest)) return
+  if (pid === SUPPORT_BOT_PEER_ID && !supportBotCtx.enabled) return
 
   activePeer.value = {
     id: pid,
     name: peer.name || "User",
     image: peer.image || "",
-    online: pid === AI_PEER_ID ? true : (pickOnline(pid) ?? false),
+    online: pid === AI_PEER_ID || pid === SUPPORT_BOT_PEER_ID ? true : (pickOnline(pid) ?? false),
   }
 
   const existing = messagesByPeer.get(pid)
-  if (!existing || existing.length === 0) {
+  if (pid === SUPPORT_BOT_PEER_ID) {
+    if (!existing || existing.length === 0) {
+      await startSupportBotConversation(false)
+    }
+  } else if (!existing || existing.length === 0) {
     await getPreviousMessages()
   }
 
@@ -2002,6 +2498,7 @@ async function openConversation(peer) {
 async function getPreviousMessages() {
   if (!activePeer.value) return
   const pid = activePeer.value.id
+  if (Number(pid) === SUPPORT_BOT_PEER_ID) return
   const current = messagesByPeer.get(pid) || []
   const visible = current.length
   fetchingPrev.value = true
@@ -2181,7 +2678,7 @@ async function heartbeatMinTick() {
   const presenceParam = presenceIds.length > 0 ? { presence_ids: JSON.stringify(presenceIds) } : {}
 
   const pid = activePeer.value?.id
-  if (pid) {
+  if (pid && Number(pid) !== SUPPORT_BOT_PEER_ID) {
     try {
       const since = lastKnownIdForPeer(pid)
       const params = { mode: "tiny", peer_id: pid, since_id: since, ...presenceParam }
@@ -2267,6 +2764,10 @@ async function toggleStatus() {
 }
 
 const isAiThread = computed(() => Number(activePeer.value?.id || 0) === AI_PEER_ID)
+const isSupportBotThread = computed(() => Number(activePeer.value?.id || 0) === SUPPORT_BOT_PEER_ID)
+const supportBotConversationEnded = computed(() =>
+  ["resolved", "escalated", "abandoned"].includes(String(supportBotOutcome.value || "")),
+)
 
 const composerPlaceholder = computed(() => {
   if (isAiThread.value && tutorCtx.inTest) return t("AI tutor is disabled during tests")
@@ -2673,18 +3174,41 @@ async function send() {
       if (res.sec_token) me.secToken = res.sec_token
       replaceTempId(pid, tempId, { id: Number(res.id), recd: 2, date: nowSec })
       removePending(pid, tempId)
-    } else if (pid === AI_PEER_ID && res?.assistant) {
-      // Course AI errors are intentionally not persisted in the global chat table.
-      // Remove the optimistic user row and keep only the transient assistant error.
+    } else if (pid === AI_PEER_ID) {
+      // Do not leave failed AI requests pending forever.
       const arr2 = messagesByPeer.get(pid) || []
-      messagesByPeer.set(
-        pid,
-        arr2.filter((m) => Number(m.id) !== Number(tempId)),
-      )
+      const clean = arr2.filter((m) => Number(m.id) !== Number(tempId))
+      if (!res?.assistant) {
+        clean.push({
+          id: -Date.now() - 1,
+          from_user_info: { id: AI_PEER_ID, complete_name: t("AI Tutor") },
+          f: AI_PEER_ID,
+          message: t("An unexpected error occurred. Please try again later."),
+          date: Math.floor(Date.now() / 1000),
+          recd: 1,
+        })
+        if (Number(activePeer.value?.id) === pid && !draft.value) draft.value = raw
+      }
+      messagesByPeer.set(pid, clean)
       removePending(pid, tempId)
     }
   } catch {
-    // keep pending bubble
+    if (pid === AI_PEER_ID) {
+      const messages = messagesByPeer.get(pid) || []
+      messagesByPeer.set(pid, [
+        ...messages.filter((msg) => Number(msg.id) !== Number(tempId)),
+        {
+          id: -Date.now() - 1,
+          from_user_info: { id: AI_PEER_ID, complete_name: t("AI Tutor") },
+          f: AI_PEER_ID,
+          message: t("An unexpected error occurred. Please try again later."),
+          date: Math.floor(Date.now() / 1000),
+          recd: 1,
+        },
+      ])
+      removePending(pid, tempId)
+      if (Number(activePeer.value?.id) === pid && !draft.value) draft.value = raw
+    }
   } finally {
     if (pid === AI_PEER_ID) {
       aiTutorResponding.value = false
@@ -2862,6 +3386,7 @@ async function onNavigationChanged() {
   }
 
   await loadTutorContext()
+  await loadSupportBotContext()
 
   try {
     await loadContacts()
@@ -2903,11 +3428,10 @@ async function toggleDock(v) {
   if (v === open.value) return
   if (v && !canRenderDock.value) return
 
-  const wasOpen = open.value
   open.value = v
 
   if (v) {
-    await loadTutorContext()
+    await Promise.all([loadTutorContext(), loadSupportBotContext()])
 
     if (!openedOnce.value) {
       await startSession()
@@ -2929,7 +3453,10 @@ async function toggleDock(v) {
 
       if (typeof r?.contacts_html === "string") {
         contactsHtml.value = normalizeContactsHtmlForAiTutor(String(r.contacts_html || ""))
-        requestAnimationFrame(() => repaintAllContactBadges())
+        requestAnimationFrame(() => {
+          repaintAllContactBadges()
+          repaintKnownPresence()
+        })
       }
       if (r?.presence) paintPresenceOnContacts(r.presence)
 
@@ -2951,13 +3478,9 @@ async function toggleDock(v) {
       // ignore
     }
 
-    if (!wasOpen) {
-      if (AUTO_OPEN_LAST_PEER) {
-        const last = Number(localStorage.getItem(LAST_PEER_KEY) || 0)
-        if (last > 0 && !activePeer.value) openConversation({ id: last, name: "User" })
-      } else {
-        activePeer.value = null
-      }
+    if (AUTO_OPEN_LAST_PEER && open.value && !activePeer.value) {
+      const last = Number(localStorage.getItem(LAST_PEER_KEY) || 0)
+      if (last > 0) openConversation({ id: last, name: "User" })
     }
   } else {
     activePeer.value = null
@@ -2990,7 +3513,7 @@ onMounted(async () => {
   // Ensure cid is set on initial mount (important for /course/ID/home routes).
   readCidReqFromRouteAndLocation()
 
-  await loadTutorContext()
+  await Promise.all([loadTutorContext(), loadSupportBotContext()])
   await startSession()
 
   if (videoChatEnabled.value) startVideoSignalPolling()
@@ -3169,10 +3692,40 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
-.chd-chat__head-actions {
+.chd-row--system {
+  display: flex;
+  justify-content: center;
+}
+
+.chd-bubble--system {
+  max-width: 90%;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.chd-chat__head {
   display: flex;
   align-items: center;
-  margin-inline-start: auto;
+  gap: 12px;
+}
+
+.chd-chat__head > .chd-peer {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.chd-peer__meta--conversation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chd-peer__meta--conversation > .chd-truncate {
+  min-width: 0;
 }
 
 .chd-btn--icon {
@@ -3182,6 +3735,24 @@ onBeforeUnmount(() => {
   width: 34px;
   height: 34px;
   padding: 0;
+}
+
+.chd-video-start {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-inline-start: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.chd-video-start:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.chd-video-start .mdi {
+  font-size: 21px;
 }
 
 .chd-video-overlay {
@@ -3318,5 +3889,26 @@ onBeforeUnmount(() => {
   .chd-video-remote {
     min-height: 55vh;
   }
+}
+
+.chd-support-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+  align-items: stretch;
+}
+
+.chd-support-options :deep(.p-button) {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+
+.chd-support-restart {
+  border-top: 1px solid var(--surface-border, #e5e7eb);
+  padding: 0.75rem;
+  display: flex;
+  justify-content: center;
 }
 </style>

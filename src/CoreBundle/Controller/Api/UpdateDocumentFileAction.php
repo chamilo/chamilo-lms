@@ -7,22 +7,41 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\ORM\EntityManager;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class UpdateDocumentFileAction extends BaseResourceFileAction
 {
     public function __construct(
         private readonly ResourceHelper $trackHelper,
         private readonly AiDisclosureHelper $aiDisclosureHelper,
+        private readonly Security $security,
     ) {}
 
-    public function __invoke(CDocument $document, Request $request, CDocumentRepository $repo, EntityManager $em): CDocument
-    {
-        $this->handleUpdateRequest($document, $repo, $request, $em);
+    public function __invoke(
+        CDocument $document,
+        Request $request,
+        CDocumentRepository $repo,
+        EntityManager $em,
+        CidReqHelper $cidReqHelper,
+    ): CDocument {
+        $this->handleUpdateRequest(
+            $document,
+            $repo,
+            $request,
+            $em,
+            function (array $links) use ($cidReqHelper): void {
+                $this->assertTeacherOfCurrentContext();
+                $this->assertResourceLinksInCurrentContext($links, $cidReqHelper);
+            },
+            assertMoveAllowed: fn () => $this->assertTeacherOfCurrentContext(),
+        );
         $this->applyResourceLanguageFromRequest($document, $request, $em);
 
         $raw = $request->request->get('ai_assisted_raw', null);
@@ -41,6 +60,19 @@ final class UpdateDocumentFileAction extends BaseResourceFileAction
         }
 
         return $document;
+    }
+
+    /**
+     * The creator of a node keeps EDIT on it in every course it is shared with, so managing
+     * where the document lives in the course of the request needs a teacher of that course.
+     */
+    private function assertTeacherOfCurrentContext(): void
+    {
+        if (!$this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
+            && !$this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
+        ) {
+            throw new AccessDeniedHttpException('Only a teacher of the current course can change where this document is published.');
+        }
     }
 
     private function normalizeBoolean(mixed $value): bool

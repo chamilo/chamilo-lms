@@ -125,7 +125,7 @@
           :label="t('Clear selection')"
           icon="close"
           size="small"
-          type="plain"
+          type="tertiary-alternative"
           @click="selectedUserIds = []"
         />
       </div>

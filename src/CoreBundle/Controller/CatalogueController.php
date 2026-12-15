@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Controller;
 use BuyCoursesPlugin;
 use Chamilo\CoreBundle\Entity\CatalogueSessionRelAccessUrlRelUsergroup;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
@@ -16,6 +18,7 @@ use Chamilo\CoreBundle\Entity\UserRelCourseVote;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
@@ -23,11 +26,13 @@ use Chamilo\CoreBundle\Repository\UserRelCourseVoteRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 use ExtraField;
 use stdClass;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -81,9 +86,15 @@ class CatalogueController extends AbstractController
     }
 
     #[Route('/sessions-list', name: 'chamilo_core_catalogue_sessions_list', methods: ['GET'])]
-    public function listSessions(): JsonResponse
+    public function listSessions(SettingsManager $settingsManager, ExtraFieldRepository $extraFieldRepository): JsonResponse
     {
         $user = $this->userHelper->getCurrent();
+
+        // Same gate as the course catalogue: anonymous users only see a published catalogue.
+        if (null === $user && 'true' !== (string) $settingsManager->getSetting('catalog.course_catalog_published', true)) {
+            throw new AccessDeniedHttpException();
+        }
+
         $accessUrl = $this->accessUrlHelper->getCurrent();
 
         $relRepo = $this->em->getRepository(CatalogueSessionRelAccessUrlRelUsergroup::class);
@@ -93,7 +104,13 @@ class CatalogueController extends AbstractController
         $relations = $relRepo->findBy(['accessUrl' => $accessUrl]);
 
         if (empty($relations)) {
-            $sessions = $this->sessionRepository->findAll();
+            // Only the sessions of the current access URL.
+            $sessions = $this->sessionRepository->createQueryBuilder('s')
+                ->innerJoin('s.urls', 'su', Join::WITH, 'su.url = :accessUrl')
+                ->setParameter('accessUrl', (int) $accessUrl->getId())
+                ->getQuery()
+                ->getResult()
+            ;
         } else {
             $userGroups = $userGroupRepo->findBy(['user' => $user]);
             $userGroupIds = array_map(fn ($ug) => $ug->getUsergroup()->getId(), $userGroups);
@@ -110,6 +127,25 @@ class CatalogueController extends AbstractController
             }
 
             $sessions = array_values($visibleSessions);
+        }
+
+        $hideFromCatalogField = $extraFieldRepository->findByVariable(ExtraFieldEntity::SESSION_FIELD_TYPE, 'hide_from_catalog');
+        if (null !== $hideFromCatalogField) {
+            $hiddenSessionIds = $this->em->createQueryBuilder()
+                ->select('efv.itemId')
+                ->from(ExtraFieldValues::class, 'efv')
+                ->where('efv.field = :field')
+                ->andWhere("efv.fieldValue = '1'")
+                ->setParameter('field', (int) $hideFromCatalogField->getId())
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+            $hiddenSessionIds = array_map('intval', $hiddenSessionIds);
+
+            $sessions = array_values(array_filter(
+                $sessions,
+                static fn (Session $session): bool => !\in_array($session->getId(), $hiddenSessionIds, true)
+            ));
         }
 
         $data = array_map(function (Session $session) use ($voteRepo, $user) {

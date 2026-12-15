@@ -96,6 +96,7 @@ switch ($action) {
             api_get_self().'?a=edit_justification&justification_id='.$justificationId
         );
         $formEdit->addHeader($justification['title']);
+        $formEdit->protect();
         $element = $formEdit->addDatePicker('date_validity', $plugin->get_lang('ValidityDate'));
         $element->setValue($userJustification['date_validity']);
         $formEdit->addButtonUpdate(get_lang('Update'));
@@ -103,16 +104,16 @@ switch ($action) {
         $justificationContent = $formEdit->returnForm();
         if ($formEdit->validate()) {
             $values = $formEdit->getSubmitValues();
-            $date = Database::escape_string($values['date_validity']);
-            $sql = "UPDATE justification_document_rel_users SET date_validity = '$date'
-                    WHERE id = $justificationId AND user_id = ".$userId;
-            Database::query($sql);
+            $plugin->setUserJustificationDate((int) $justificationId, (string) $values['date_validity'], (int) $userId);
             Display::addFlash(Display::return_message(get_lang('Updated')));
             header('Location: '.api_get_self());
             exit;
         }
         break;
     case 'delete_justification':
+        if (!Security::check_token('get')) {
+            api_not_allowed(true);
+        }
         $justificationId = isset($_REQUEST['justification_id']) ? (int) $_REQUEST['justification_id'] : '';
         $userJustification = $plugin->getUserJustification($justificationId);
         if ($userJustification && $userJustification['user_id'] == api_get_user_id()) {
@@ -125,9 +126,7 @@ switch ($action) {
                 $personalRepo->delete($personalFile);
             }
 
-            $sql = "DELETE FROM justification_document_rel_users
-                    WHERE id = $justificationId AND user_id = ".$userId;
-            Database::query($sql);
+            $plugin->deleteUserJustificationRowOfUser((int) $justificationId, (int) $userId);
             Display::addFlash(Display::return_message(get_lang('Deleted')));
         }
 
@@ -182,7 +181,7 @@ if (!empty($userJustifications)) {
         }
         $actions .= '&nbsp;'.Display::url(
                 get_lang('Delete'),
-                api_get_self().'?a=delete_justification&justification_id='.$userJustification['id'],
+                api_get_self().'?a=delete_justification&justification_id='.$userJustification['id'].'&sec_token='.Security::get_existing_token(),
                 ['class' => 'btn btn--danger']
             );
         $table->setCellContents($row, $col++, $actions);

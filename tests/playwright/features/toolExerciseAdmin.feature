@@ -403,10 +403,7 @@ Feature: Exercise tool
     # Subscribe here so this scenario is self-contained; Register is a no-op
     # if she is already in the course.
     Given I am a platform administrator
-    And I am on "/main/user/subscribe_user.php?keyword=acostea&type=5&cid=3"
-    And wait for the page to be loaded
-    Then I follow "Register" if it is visible
-    And wait for the page to be loaded
+    And I make sure "acostea" is subscribed to the course with id 3 with status 5
     Given I am not logged
     And I am a student
     And I wait for the page to be loaded
@@ -419,8 +416,10 @@ Feature: Exercise tool
     And I wait for the page content to settle
     # Question 1 - Multiple choice
     Then I should see "Multiple choice"
+    And I start monitoring exercise answer history
     And I check the "Answer true" radio button
     And I press "Next question" until "Multiple answers" appears
+    And the exercise should record a live change and a draft save for the same question
     And I wait for the page content to settle
     # Question 2 - Multiple answers
     And I check the "Answer true" radio button
@@ -464,6 +463,19 @@ Feature: Exercise tool
     And I wait for the page content to settle
     Then I should see "Exercise completed"
     And I should see "85 / 105"
+
+  # GH2872 - no archive mutation; checks the teacher-facing recycle API and panel.
+  Scenario: GH2872 administrator can open the exercise recycle bin
+    Given I am a platform administrator
+    And I am on course "TEMP" homepage
+    And I wait for the page to be loaded
+    And I follow the course tool "Tests"
+    And I wait for the page content to settle
+    And I click the "[title='Results']" icon in the row for "Exercise 1"
+    And I wait up to 30 seconds for the element "button[title='Recycle bin']" to appear
+    When I open the "exercise" recycle bin and verify its successful API response
+    Then I should see "Deleted exercise attempts can be restored with their saved answers."
+    And I should not see an error
 
   Scenario: Teacher checks exercise results
     Given I am a platform administrator

@@ -8,9 +8,12 @@ namespace Chamilo\CoreBundle\State\Gradebook;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAttendance;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -25,6 +28,7 @@ use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use Chamilo\CourseBundle\Repository\CSurveyRepository;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -46,6 +50,7 @@ final readonly class GradebookLinkResourceResolver
      */
     private const SUPPORTED_TYPES = [
         self::LINK_EXERCISE,
+        self::LINK_HOTPOTATOES,
         self::LINK_STUDENT_PUBLICATION,
         self::LINK_LEARNING_PATH,
         self::LINK_FORUM_THREAD,
@@ -63,6 +68,8 @@ final readonly class GradebookLinkResourceResolver
         private CAttendanceRepository $attendanceRepository,
         private CSurveyRepository $surveyRepository,
         private SettingsManager $settingsManager,
+        private EntityManagerInterface $entityManager,
+        private HotPotatoesArchiveService $hotPotatoesArchives,
     ) {}
 
     /**
@@ -130,6 +137,80 @@ final readonly class GradebookLinkResourceResolver
         throw new AccessDeniedHttpException('The requested resource is not available in the current course and session context.');
     }
 
+    public function requireResourceByNodeId(int $type, int $resourceNodeId, Course $course, ?Session $session): object
+    {
+        if (!\in_array($type, self::SUPPORTED_TYPES, true)) {
+            throw new BadRequestHttpException('Unsupported Gradebook online activity type.');
+        }
+        if ($resourceNodeId <= 0) {
+            throw new BadRequestHttpException('A valid resource node id is required.');
+        }
+
+        // An existing link may point to an assignment of the base course from a session: the gradebook
+        // copied into the session keeps it, and learners submit to it from a learning path there
+        foreach ($this->getResources($type, $course, $session, true) as $resource) {
+            if ($this->getResourceNodeId($resource) === $resourceNodeId) {
+                return $resource;
+            }
+        }
+
+        throw new AccessDeniedHttpException('The requested resource is not available in the current course and session context.');
+    }
+
+    public function getResourceNodeForLegacyId(int $type, int $refId): ResourceNode
+    {
+        if ($refId <= 0) {
+            throw new BadRequestHttpException('A valid linked resource id is required.');
+        }
+
+        $resource = match ($type) {
+            self::LINK_EXERCISE => $this->quizRepository->find($refId),
+            self::LINK_HOTPOTATOES => $this->entityManager->getRepository(CDocument::class)->find($refId),
+            self::LINK_STUDENT_PUBLICATION => $this->studentPublicationRepository->find($refId),
+            self::LINK_LEARNING_PATH => $this->lpRepository->find($refId),
+            self::LINK_FORUM_THREAD, self::LINK_FORUM_PARTICIPATION => $this->forumThreadRepository->find($refId),
+            self::LINK_ATTENDANCE => $this->attendanceRepository->find($refId),
+            self::LINK_SURVEY => $this->surveyRepository->find($refId),
+            default => null,
+        };
+
+        if (!\is_object($resource)) {
+            throw new NotFoundHttpException('The linked Gradebook resource was not found.');
+        }
+
+        $resourceNode = $this->getResourceNode($resource);
+        if (!$resourceNode instanceof ResourceNode || null === $resourceNode->getId()) {
+            throw new NotFoundHttpException('The linked Gradebook resource has no resource node.');
+        }
+
+        return $resourceNode;
+    }
+
+    public function getLegacyResourceIdByNodeId(int $type, int $resourceNodeId): int
+    {
+        if ($resourceNodeId <= 0) {
+            throw new BadRequestHttpException('A valid resource node id is required.');
+        }
+
+        $resourceNode = $this->entityManager->getReference(ResourceNode::class, $resourceNodeId);
+        $resource = match ($type) {
+            self::LINK_EXERCISE => $this->quizRepository->findOneBy(['resourceNode' => $resourceNode]),
+            self::LINK_HOTPOTATOES => $this->entityManager->getRepository(CDocument::class)->findOneBy(['resourceNode' => $resourceNode]),
+            self::LINK_STUDENT_PUBLICATION => $this->studentPublicationRepository->findOneBy(['resourceNode' => $resourceNode]),
+            self::LINK_LEARNING_PATH => $this->lpRepository->findOneBy(['resourceNode' => $resourceNode]),
+            self::LINK_FORUM_THREAD, self::LINK_FORUM_PARTICIPATION => $this->forumThreadRepository->findOneBy(['resourceNode' => $resourceNode]),
+            self::LINK_ATTENDANCE => $this->attendanceRepository->findOneBy(['resourceNode' => $resourceNode]),
+            self::LINK_SURVEY => $this->surveyRepository->findOneBy(['resourceNode' => $resourceNode]),
+            default => null,
+        };
+
+        if (!\is_object($resource)) {
+            throw new NotFoundHttpException('The linked Gradebook resource was not found.');
+        }
+
+        return $this->getResourceId($resource);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -141,17 +222,17 @@ final readonly class GradebookLinkResourceResolver
         bool $canManage,
     ): array {
         $type = (int) $link->getType();
-        $refId = (int) $link->getRefId();
+        $resourceNodeId = (int) $link->getRefId();
 
         try {
-            $resource = $this->requireResource($type, $refId, $course, $session);
+            $resource = $this->requireResourceByNodeId($type, $resourceNodeId, $course, $session);
             $resourceSummary = $this->normalizeResource($type, $resource);
             $url = $this->buildResourceUrl($type, $resource, $course, $session, $groupId, $canManage);
             $valid = true;
         } catch (AccessDeniedHttpException|BadRequestHttpException|NotFoundHttpException) {
             $resourceSummary = [
-                'id' => $refId,
-                'title' => $this->getTypeLabel($type).' #'.$refId,
+                'id' => $resourceNodeId,
+                'title' => $this->getTypeLabel($type).' #'.$resourceNodeId,
                 'description' => '',
             ];
             $url = null;
@@ -181,7 +262,7 @@ final readonly class GradebookLinkResourceResolver
             'maxScore' => null,
             'minScore' => $link->getMinScore(),
             'score' => null,
-            'refId' => $refId,
+            'refId' => (int) $resourceSummary['id'],
             'linkType' => $type,
             'linkTypeLabel' => $this->getTypeLabel($type),
             'icon' => $this->getTypeIcon($type),
@@ -220,15 +301,17 @@ final readonly class GradebookLinkResourceResolver
     /**
      * @return list<object>
      */
-    private function getResources(int $type, Course $course, ?Session $session): array
+    private function getResources(int $type, Course $course, ?Session $session, bool $withBaseAssignments = false): array
     {
         return match ($type) {
             self::LINK_EXERCISE => $this->quizRepository
                 ->findAllByCourse($course, $session, null, true, false)
                 ->getQuery()
                 ->getResult(),
+            // The Hot Potatoes archives of the course (and session), as listed by the Hot Potatoes tool.
+            self::LINK_HOTPOTATOES => $this->hotPotatoesArchives->listDocuments($course, $session, null),
             self::LINK_STUDENT_PUBLICATION => $this->studentPublicationRepository
-                ->findAllByCourse($course, $session, null, 1, 'folder')
+                ->findAllByCourse($course, $session, null, 1, 'folder', $withBaseAssignments ?: null)
                 ->getQuery()
                 ->getResult(),
             self::LINK_LEARNING_PATH => $this->lpRepository
@@ -255,6 +338,7 @@ final readonly class GradebookLinkResourceResolver
     {
         return match ($type) {
             self::LINK_EXERCISE => $this->normalizeQuiz($resource),
+            self::LINK_HOTPOTATOES => $this->normalizeHotPotatoes($resource),
             self::LINK_STUDENT_PUBLICATION => $this->normalizeStudentPublication($resource),
             self::LINK_LEARNING_PATH => $this->normalizeLearningPath($resource),
             self::LINK_FORUM_THREAD => $this->normalizeForumThread($resource, true),
@@ -278,6 +362,22 @@ final readonly class GradebookLinkResourceResolver
             'id' => (int) $resource->getIid(),
             'title' => $resource->getTitle(),
             'description' => $this->plainText($resource->getDescription()),
+        ];
+    }
+
+    /**
+     * @return array{id: int, title: string, description: string}
+     */
+    private function normalizeHotPotatoes(object $resource): array
+    {
+        if (!$resource instanceof CDocument) {
+            throw new NotFoundHttpException('The linked Hot Potatoes activity was not found.');
+        }
+
+        return [
+            'id' => (int) $resource->getIid(),
+            'title' => $resource->getTitle(),
+            'description' => $this->plainText($resource->getComment()),
         ];
     }
 
@@ -376,6 +476,7 @@ final readonly class GradebookLinkResourceResolver
     private function getResourceId(object $resource): int
     {
         if ($resource instanceof CQuiz
+            || $resource instanceof CDocument
             || $resource instanceof CStudentPublication
             || $resource instanceof CLp
             || $resource instanceof CForumThread
@@ -386,6 +487,29 @@ final readonly class GradebookLinkResourceResolver
         }
 
         return 0;
+    }
+
+    private function getResourceNodeId(object $resource): int
+    {
+        $resourceNode = $this->getResourceNode($resource);
+
+        return $resourceNode instanceof ResourceNode ? (int) ($resourceNode->getId() ?? 0) : 0;
+    }
+
+    private function getResourceNode(object $resource): ?ResourceNode
+    {
+        if ($resource instanceof CQuiz
+            || $resource instanceof CDocument
+            || $resource instanceof CStudentPublication
+            || $resource instanceof CLp
+            || $resource instanceof CForumThread
+            || $resource instanceof CAttendance
+            || $resource instanceof CSurvey
+        ) {
+            return $resource->getResourceNode();
+        }
+
+        return null;
     }
 
     private function buildResourceUrl(
@@ -412,6 +536,9 @@ final readonly class GradebookLinkResourceResolver
         return match ($type) {
             self::LINK_EXERCISE => $resource instanceof CQuiz
                 ? $this->buildExerciseUrl($resource, $course, $session, $groupId, $courseNodeId, $query)
+                : null,
+            self::LINK_HOTPOTATOES => $resource instanceof CDocument
+                ? '/resources/exercise/'.$courseNodeId.'/hotpotatoes/'.(int) $resource->getIid().'?'.$query
                 : null,
             self::LINK_STUDENT_PUBLICATION => $resource instanceof CStudentPublication
                 && null !== $resource->getResourceNode()

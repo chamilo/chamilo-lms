@@ -1,3 +1,37 @@
+v7.15 - 2026-10-27
+
+### Stripe subscription synchronization and recurring access hardening
+
+- Handle Stripe `customer.subscription.updated` webhooks so cancel-at-period-end, restoration, subscription status and current-period dates remain synchronized even when changes originate in Stripe.
+- Recover legacy Stripe subscription IDs from `recurring_profile_id` or BuyCourses audit data and backfill the indexed gateway fields for future webhooks/reconciliation.
+- Stop repeating Stripe invoice-reconciliation requests during the same PHP request after Stripe reports that the restricted API key lacks `invoice_read`; the log now points administrators to the required **Invoices: Read** permission.
+- Before closing courses linked to an expired service sale, reassign as many as possible to another active sale of the same service, respecting the replacement sale's configured course capacity.
+- Document the required Stripe **Invoices: Read** permission with screenshots and add `customer.subscription.updated` to the recurring-service webhook list.
+
+v7.14 - 2026-10-21
+
+### Recurring service payment history reconciliation
+
+- Added Stripe invoice-history reconciliation for recurring service sales created before renewal payments were recorded in the BuyCourses audit log.
+- My Services now refreshes Stripe-backed recurring sales before rendering active services and payment history, restoring valid services whose local end date had become stale.
+- The service sales report reconciles stale Stripe recurring sales before calculating Last payment and Total collected.
+- The service-sale administration popup now shows the complete locally known payment history and total collected amount.
+- Reconciliation is idempotent and deduplicates invoices against existing gateway event and transaction identifiers.
+- Historical Stripe payment dates are preserved in the audit log and the current subscription period is synchronized back to the service sale.
+
+v7.13 - 2026-10-20
+
+### BTCPay Server payments
+
+- Added BTCPay Server as an optional payment gateway for course and session purchases.
+- BTCPay credentials are configured from the BuyCourses payments page, like the existing Stripe/PayPal gateways.
+- Added a connection test, webhook URL helper, signed webhook verification, invoice reconciliation and idempotent fulfillment.
+- Settled payments grant access only after the invoice amount, currency, store and BuyCourses order metadata match.
+- Explicit BTCPay administrator settlement (`Settled` + `Marked`) is accepted after the same store/order/amount/currency verification; late and partial payments remain manual-review cases.
+- Expired/invalid invoices are reconciled without granting access, and exceptional late-payment states require manual review.
+
+ACTION REQUIRED for installations updated from an earlier version: run the BuyCourses update procedure once so the new `plugin_buycourses_btcpay_account` table is created. Either load `[your-host]/plugin/BuyCourses/update.php` as a platform administrator or save the BTCPay configuration from the payments page (which also ensures the table exists).
+
 v7.12 - 2026-08-20
 
 ### Reports and export UI cleanup

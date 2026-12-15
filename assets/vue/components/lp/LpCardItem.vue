@@ -134,6 +134,8 @@ const exportScormUrl = computed(() =>
   }),
 )
 
+const exportOfflineScormUrl = computed(() => `${exportScormUrl.value}&offline=1`)
+
 const isLpSubscriptionMode = computed(() => Number(props.lp?.subscribeUsers ?? props.lp?.subscribe_users ?? 0) === 1)
 
 const isLpVisible = computed(() => {
@@ -572,6 +574,13 @@ const progressTextClass = computed(() =>
                 >
                   {{ t("Export as SCORM") }}
                 </BaseAppLink>
+                <BaseAppLink
+                  v-if="canDownloadScormPackage"
+                  :url="exportOfflineScormUrl"
+                  class="block w-full whitespace-nowrap rounded px-3 py-2 text-start hover:bg-gray-15 md:hidden"
+                >
+                  {{ t("Export as SCORM (offline)") }}
+                </BaseAppLink>
                 <button
                   v-if="canExportChamilo"
                   class="block w-full whitespace-nowrap rounded px-3 py-2 text-start hover:bg-gray-15 md:hidden"
@@ -753,6 +762,16 @@ const progressTextClass = computed(() =>
         />
 
         <BaseButton
+          v-if="canDownloadScormPackage"
+          :label="t('Export as SCORM (offline)')"
+          :to-url="exportOfflineScormUrl"
+          icon="folder-open"
+          only-icon
+          size="small"
+          type="tertiary-alternative-text"
+        />
+
+        <BaseButton
           v-if="canExportChamilo"
           :label="t('Export to Chamilo format')"
           icon="download"
@@ -885,6 +904,16 @@ const progressTextClass = computed(() =>
             :label="t('Export as SCORM')"
             :to-url="exportScormUrl"
             icon="zip-pack"
+            only-icon
+            size="small"
+            type="tertiary-alternative-text"
+          />
+
+          <BaseButton
+            v-if="canDownloadScormPackage"
+            :label="t('Export as SCORM (offline)')"
+            :to-url="exportOfflineScormUrl"
+            icon="folder-open"
             only-icon
             size="small"
             type="tertiary-alternative-text"

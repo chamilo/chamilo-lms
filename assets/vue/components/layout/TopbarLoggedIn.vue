@@ -36,6 +36,23 @@
         />
       </button>
       <BaseAppLink
+        v-if="showHelpLink"
+        :url="helpUrl"
+        :to="null"
+        :title="t('Help')"
+        :aria-label="t('Help')"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="item-button group"
+        data-testid="topbar-help-link"
+      >
+        <BaseIcon
+          icon="help-circle"
+          zoom-trigger="group"
+          class="item-button__icon"
+        />
+      </BaseAppLink>
+      <BaseAppLink
         v-if="!isAnonymous && showTicketLink"
         :title="t('Tickets')"
         :to="ticketRoute"
@@ -66,14 +83,22 @@
       </BaseAppLink>
     </div>
     <div class="app-topbar__end">
-      <Avatar
+      <button
         v-if="!isAnonymous"
-        :image="currentUser?.illustrationUrl"
-        class="user-avatar"
-        shape="circle"
-        unstyled
+        type="button"
+        class="user-avatar inline-flex items-center justify-center p-0"
+        :aria-label="`${t('Menu')}: ${t('My account')}`"
+        aria-haspopup="menu"
+        aria-controls="user-submenu"
         @click="toggleUserMenu"
-      />
+      >
+        <Avatar
+          :image="currentUser?.illustrationUrl"
+          shape="circle"
+          unstyled
+          aria-hidden="true"
+        />
+      </button>
       <BaseAppLink
         v-else
         class="item-button"
@@ -107,6 +132,7 @@ import BaseAppLink from "../basecomponents/BaseAppLink.vue"
 import BaseMenu from "../basecomponents/BaseMenu.vue"
 import { useTopbarLoggedIn } from "../../composables/useTopbarLoggedIn"
 import { useTopbarTour } from "../../composables/useTopbarTour"
+import { useHelpLink } from "../../composables/useHelpLink"
 import { useI18n } from "vue-i18n"
 
 const props = defineProps({
@@ -132,4 +158,6 @@ const {
 } = useTopbarLoggedIn(props)
 
 const { tourBusy, showTourButton, startTourFromTopbar } = useTopbarTour({ isAnonymous })
+
+const { showHelpLink, helpUrl } = useHelpLink()
 </script>

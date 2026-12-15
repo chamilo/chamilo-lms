@@ -371,21 +371,7 @@ if ($bbb->isGlobalConference()) {
 }
 
 // Allow students to start conferences in groups if course setting allows it.
-$allowStudentAsConferenceManager = false;
-if (!empty($courseInfo) && !empty($groupId) && !api_is_allowed_to_edit()) {
-    $groupEnabled = '1' === api_get_course_plugin_setting('bbb', 'bbb_enable_conference_in_groups', $courseInfo);
-    if ($groupEnabled) {
-        $group = api_get_group_entity($groupId);
-        $isSubscribed = GroupManager::isUserInGroup(api_get_user_id(), $group);
-        if ($isSubscribed) {
-            $allowStudentAsConferenceManager = '1' === api_get_course_plugin_setting(
-                    'bbb',
-                    'big_blue_button_students_start_conference_in_groups',
-                    $courseInfo
-                );
-        }
-    }
-}
+$allowStudentAsConferenceManager = !api_is_allowed_to_edit() && $bbb->canStartGroupConference();
 
 // Only conference managers can edit, unless student-start-in-groups is enabled (then still disable edit UI).
 $allowToEdit = $conferenceManager;
@@ -508,8 +494,7 @@ if ($conferenceManager && $allowToEdit) {
 
         case 'logout':
             if ('true' === $plugin->get('allow_regenerate_recording')) {
-                $setting = api_get_course_plugin_setting('bbb', 'bbb_force_record_generation', $courseInfo);
-                $allow = (int) $setting === 1;
+                $allow = $plugin->isCourseOptionEnabled('bbb_force_record_generation', $courseInfo);
                 if ($allow) {
                     $result = $bbb->getMeetingByRemoteId((string) bbb_request_value('remote_id', ''));
                     if (!empty($result)) {
@@ -1063,6 +1048,12 @@ HTML;
 $tpl = new Template($tool_name);
 
 $tpl->assign('allow_to_edit', $allowToEdit);
+$tpl->assign('analytics_base_url', !$isGlobal && !$isGlobalPerUser && api_is_allowed_to_edit() && api_get_course_int_id()
+    ? api_get_path(WEB_PLUGIN_PATH).'Bbb/analytics.php?'.http_build_query([
+        'cid' => api_get_course_int_id(), 'sid' => api_get_session_id(), 'gid' => api_get_group_id(),
+    ])
+    : '');
+$tpl->assign('analytics_group_id', (int) api_get_group_id());
 $tpl->assign('meetings', $meetings);
 $tpl->assign('conference_url', $conferenceUrl);
 $tpl->assign('users_online', $usersOnline);

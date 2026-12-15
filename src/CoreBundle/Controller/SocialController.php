@@ -28,7 +28,9 @@ use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEOnlineRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Social\SocialMapService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Repository\CForumThreadRepository;
 use DateTime;
@@ -79,7 +81,19 @@ class SocialController extends AbstractController
         private readonly DateTimeHelper $dateTimeHelper,
     ) {}
 
-    #[Route('/personal-data/{userId}', name: 'chamilo_core_social_personal_data')]
+    #[Route('/map/config', name: 'chamilo_core_social_map_config', methods: ['GET'])]
+    public function getMapConfig(#[CurrentUser] User $viewer, SocialMapService $mapService): JsonResponse
+    {
+        return $this->json($mapService->getConfiguration($viewer), Response::HTTP_OK, ['Cache-Control' => 'private, no-store']);
+    }
+
+    #[Route('/map/markers', name: 'chamilo_core_social_map_markers', methods: ['GET'])]
+    public function getMapMarkers(#[CurrentUser] User $viewer, SocialMapService $mapService): JsonResponse
+    {
+        return $this->json($mapService->getMarkers($viewer), Response::HTTP_OK, ['Cache-Control' => 'private, no-store']);
+    }
+
+    #[Route('/personal-data/{userId}', name: 'chamilo_core_social_personal_data', requirements: ['userId' => '\d+'])]
     public function getPersonalData(
         int $userId,
         #[CurrentUser]
@@ -493,7 +507,8 @@ class SocialController extends AbstractController
         CForumThreadRepository $forumThreadRepository,
         CourseRepository $courseRepository,
         SettingsManager $settingsManager,
-        RequestStack $requestStack
+        RequestStack $requestStack,
+        CourseToolAccessPolicy $toolAccessPolicy
     ): JsonResponse {
         if ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN')) {
             throw $this->createAccessDeniedException();
@@ -510,6 +525,9 @@ class SocialController extends AbstractController
         $forumNodeId = $courseRepository->find($cid)?->getResourceNode()?->getId();
 
         if (!empty($cid) && null !== $forumNodeId) {
+            if (!$this->isGranted('ROLE_ADMIN') && !$toolAccessPolicy->canAccessForum($cid, $currentUser)) {
+                return $this->json(['items' => [], 'go_to' => '']);
+            }
             $courseQuery = http_build_query(['cid' => $cid, 'sid' => 0, 'gid' => 0]);
             $threads = $forumThreadRepository->getThreadsBySubscriptions($userId, $cid);
             foreach ($threads as $thread) {
@@ -568,7 +586,8 @@ class SocialController extends AbstractController
     public function getForumLink(
         SettingsManager $settingsManager,
         CourseRepository $courseRepository,
-        RequestStack $requestStack
+        RequestStack $requestStack,
+        CourseToolAccessPolicy $toolAccessPolicy
     ): JsonResponse {
         $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
         $cid = (int) $settingsManager->getSetting('forum.global_forums_course_id');
@@ -576,6 +595,10 @@ class SocialController extends AbstractController
         $goToLink = '';
         $forumNodeId = $courseRepository->find($cid)?->getResourceNode()?->getId();
         if (!empty($cid) && null !== $forumNodeId) {
+            $user = $this->getUser();
+            if (!$this->isGranted('ROLE_ADMIN') && !$toolAccessPolicy->canAccessForum($cid, $user instanceof User ? $user : null)) {
+                return $this->json(['go_to' => '']);
+            }
             $goToLink = $baseUrl.'/resources/forum/'.$forumNodeId.'/?'.http_build_query(
                 ['cid' => $cid, 'sid' => 0, 'gid' => 0]
             );
@@ -623,8 +646,14 @@ class SocialController extends AbstractController
     }
 
     #[Route('/add-users-to-group/{groupId}', name: 'chamilo_core_social_add_users_to_group')]
-    public function addUsersToGroup(Request $request, int $groupId, UsergroupRepository $usergroupRepository): JsonResponse
-    {
+    public function addUsersToGroup(
+        Request $request,
+        int $groupId,
+        UsergroupRepository $usergroupRepository,
+        SettingsManager $settingsManager,
+        #[CurrentUser]
+        User $currentUser
+    ): JsonResponse {
         $group = $usergroupRepository->find($groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
@@ -634,9 +663,27 @@ class SocialController extends AbstractController
 
         $data = json_decode($request->getContent(), true);
         $userIds = $data['userIds'] ?? [];
+        if (!\is_array($userIds)) {
+            return $this->json(['success' => false, 'message' => 'Invalid users.'], Response::HTTP_BAD_REQUEST);
+        }
+        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds), static fn (int $id): bool => $id > 0)));
+
+        // Posted ids are free: unless the platform allows inviting non-friends, only the inviter's
+        // friends may be added.
+        if ('true' !== $settingsManager->getSetting('group.allow_invite_non_friends_to_social_groups')) {
+            $friendIds = $usergroupRepository->getConfirmedFriendIds((int) $currentUser->getId());
+            if (!empty(array_diff($userIds, $friendIds))) {
+                return $this->json(
+                    ['success' => false, 'message' => 'Only your friends can be invited to this group.'],
+                    Response::HTTP_FORBIDDEN
+                );
+            }
+        }
 
         try {
-            $usergroupRepository->addUserToGroup($userIds, $groupId);
+            foreach ($userIds as $userId) {
+                $usergroupRepository->addUserToGroup($userId, $groupId);
+            }
 
             return $this->json(['success' => true, 'message' => 'Users added to group successfully.']);
         } catch (Exception $e) {
@@ -888,7 +935,8 @@ class SocialController extends AbstractController
         UserRepository $userRepository,
         UsergroupRepository $usergroupRepository,
         TrackEOnlineRepository $trackOnlineRepository,
-        MessageRepository $messageRepository
+        MessageRepository $messageRepository,
+        SettingsManager $settingsManager
     ): JsonResponse {
         $query = $request->query->get('query', '');
         $type = $request->query->get('type', 'user');
@@ -901,18 +949,41 @@ class SocialController extends AbstractController
             $results = $userRepository->searchUsersByTags($query, $user->getId(), 0, $from, $numberOfItems);
             foreach ($results as $item) {
                 $isUserOnline = $trackOnlineRepository->isUserOnline($item['id']);
-                $relation = $userRepository->getUserRelationWithType($user->getId(), $item['id']);
+                $relation = $userRepository->getUserRelationWithType($user->getId(), $item['id'])
+                    ?? $userRepository->getUserRelationWithType($item['id'], $user->getId());
                 $userReceiver = $userRepository->find($item['id']);
+                if (!$userReceiver instanceof User) {
+                    continue;
+                }
+
                 $existingInvitations = $messageRepository->existingInvitations($user, $userReceiver);
+                $relationType = isset($relation['relationType']) ? (int) $relation['relationType'] : null;
+                $alreadyRelated = \in_array(
+                    $relationType,
+                    [
+                        UserRelUser::USER_RELATION_TYPE_FRIEND,
+                        UserRelUser::USER_RELATION_TYPE_GOODFRIEND,
+                        UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST,
+                    ],
+                    true
+                );
+                $canInvite = !$alreadyRelated
+                    && !$existingInvitations
+                    && $this->canSendFriendInvitation($user, $userReceiver, $settingsManager);
+
                 $formattedResults[] = [
                     'id' => $item['id'],
+                    'username' => (string) ($item['username'] ?? ''),
                     'name' => $item['firstname'].' '.$item['lastname'],
                     'avatar' => $userRepository->getUserPicture($item['id']),
-                    'role' => 5 === $item['status'] ? 'student' : 'teacher',
+                    'role' => $userReceiver->isAdmin() || $userReceiver->isSuperAdmin()
+                        ? 'admin'
+                        : ($userReceiver->isStudent() ? 'student' : 'teacher'),
                     'status' => $isUserOnline ? 'online' : 'offline',
                     'url' => '/social?uid='.$item['id'],
-                    'relationType' => $relation['relationType'] ?? null,
+                    'relationType' => $relationType,
                     'existingInvitations' => $existingInvitations,
+                    'canInvite' => $canInvite,
                 ];
             }
         } elseif ('group' === $type) {
@@ -943,10 +1014,20 @@ class SocialController extends AbstractController
             return $this->json(['error' => 'User not authenticated'], Response::HTTP_UNAUTHORIZED);
         }
 
-        /** @var Usergroup $group */
-        $group = $usergroupRepository->find($groupId);
+        // findGroupById() keeps the lookup inside the current portal.
+        /** @var null|Usergroup $group */
+        $group = $usergroupRepository->findGroupById($groupId);
         if (!$group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        // A class is an administrative object, readable by its own members and admins only.
+        // A closed social group still returns its title and description, as
+        // main/social/group_view.php did in 1.11.x, so a non-member can ask to join it.
+        if (Usergroup::NORMAL_CLASS === $group->getGroupType()
+            && !$this->isGranted(UsergroupVoter::VIEW, $group)
+        ) {
+            return $this->json(['error' => 'Access denied'], Response::HTTP_FORBIDDEN);
         }
 
         $isMember = $usergroupRepository->isGroupMember($groupId, $user);
@@ -1117,13 +1198,13 @@ class SocialController extends AbstractController
         UserRepository $userRepository,
         MessageRepository $messageRepository,
         EntityManagerInterface $em,
-        TranslatorInterface $translator
+        TranslatorInterface $translator,
+        SettingsManager $settingsManager
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
         $targetUserId = $data['targetUserId'] ?? null;
         $action = $data['action'] ?? null;
-        $isMyFriend = $data['is_my_friend'] ?? false;
         $subject = $data['subject'] ?? '';
         $content = $data['content'] ?? '';
 
@@ -1174,6 +1255,13 @@ class SocialController extends AbstractController
                     break;
 
                 case 'send_invitation':
+                    if (!$this->canSendFriendInvitation($currentUser, $friendUser, $settingsManager)) {
+                        return $this->json(
+                            ['error' => 'Friend invitations from teachers or administrators to learners are disabled.'],
+                            Response::HTTP_FORBIDDEN
+                        );
+                    }
+
                     $result = $messageRepository->sendInvitationToFriend($currentUser, $friendUser, $subject, $content);
                     if (!$result) {
                         return $this->json(['error' => 'Invitation already exists or could not be sent']);
@@ -1222,12 +1310,9 @@ class SocialController extends AbstractController
                     break;
 
                 case 'add_friend':
-                    $relationType = $isMyFriend ? UserRelUser::USER_RELATION_TYPE_FRIEND : UserRelUser::USER_UNKNOWN;
-
-                    $userRepository->relateUsers($currentUser, $friendUser, $relationType);
-                    $userRepository->relateUsers($friendUser, $currentUser, $relationType);
-
-                    $messageRepository->invitationAccepted($friendUser, $currentUser);
+                    if (!$messageRepository->invitationAccepted($friendUser, $currentUser)) {
+                        return $this->json(['error' => 'Pending invitation was not found'], Response::HTTP_BAD_REQUEST);
+                    }
 
                     break;
 
@@ -1246,6 +1331,27 @@ class SocialController extends AbstractController
         } catch (Exception $e) {
             return $this->json(['error' => $e->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private function canSendFriendInvitation(
+        User $sender,
+        User $receiver,
+        SettingsManager $settingsManager
+    ): bool {
+        $senderIsTeacherOrAdmin = $sender->isTeacher()
+            || $sender->isAdmin()
+            || $sender->isSuperAdmin()
+            || 'ROLE_TEACHER' === User::getRoleFromStatus($sender->getStatus());
+        $receiverIsStudent = $receiver->isStudent()
+            || 'ROLE_STUDENT' === User::getRoleFromStatus($receiver->getStatus());
+
+        if (!$senderIsTeacherOrAdmin || !$receiverIsStudent) {
+            return true;
+        }
+
+        $setting = strtolower(trim((string) $settingsManager->getSetting('social.social_make_teachers_friend_all')));
+
+        return \in_array($setting, ['1', 'true', 'yes', 'on'], true);
     }
 
     #[Route('/user-relation/{currentUserId}/{profileUserId}', name: 'chamilo_core_social_get_user_relation')]

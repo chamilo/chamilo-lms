@@ -28,14 +28,10 @@ if (!$allowToTrack) {
 
 $session = api_get_session_entity($sessionId);
 
-$interbreadcrumb[] = ['url' => api_get_path(WEB_PATH).'reporting', 'name' => get_lang('Reporting')];
+$interbreadcrumb[] = ['url' => '/reporting', 'name' => get_lang('Reporting')];
 
 if (isset($_GET['id_session']) && '' != $_GET['id_session']) {
-    $interbreadcrumb[] = ['url' => 'session.php', 'name' => get_lang('Course sessions')];
-}
-
-if (isset($_GET['user_id']) && '' != $_GET['user_id'] && isset($_GET['type']) && 'coach' == $_GET['type']) {
-    $interbreadcrumb[] = ['url' => 'coaches.php', 'name' => get_lang('Tutors')];
+    $interbreadcrumb[] = ['url' => '/reporting/sessions', 'name' => get_lang('Course sessions')];
 }
 
 if (isset($_GET['user_id']) && '' != $_GET['user_id'] && isset($_GET['type']) && 'student' == $_GET['type']) {
@@ -89,7 +85,7 @@ if (api_is_platform_admin(true, true)) {
             $courses = CourseManager::get_course_list_of_user_as_course_admin($user_id);
         } else {
             $title = get_lang('Your courses');
-            $courses = CourseManager::get_courses_followed_by_drh(api_get_user_id());
+            $courses = CourseManager::get_courses_followed_by_hrm(api_get_user_id());
         }
     } else {
         $session_name = api_get_session_name($sessionId);
@@ -111,7 +107,7 @@ if (api_is_platform_admin(true, true)) {
                 ICON_SIZE_MEDIUM,
                 get_lang('View my progress')
             ),
-            api_get_path(WEB_CODE_PATH).'auth/my_progress.php'
+            '/reporting/my-progress'
         );
         $menu_items[] = Display::url(
             Display::getMdiIcon(
@@ -121,7 +117,7 @@ if (api_is_platform_admin(true, true)) {
                 ICON_SIZE_MEDIUM,
                 get_lang('Global view')
             ),
-            api_get_path(WEB_PATH).'reporting'
+            '/reporting'
         );
         $menu_items[] = Display::url(
             Display::getMdiIcon(
@@ -161,7 +157,7 @@ if (api_is_platform_admin(true, true)) {
                 ICON_SIZE_MEDIUM,
                 get_lang('Sessions')
             ),
-            api_get_path(WEB_CODE_PATH).'my_space/session.php'
+            '/reporting/sessions'
         );
 
         // Question stats tabs (pill-style buttons)
@@ -251,8 +247,8 @@ function get_count_courses()
     $keyword = isset($_GET['keyword']) ? $_GET['keyword'] : null;
     $drhLoaded = false;
 
-    if (api_is_drh()) {
-        if (api_drh_can_access_all_session_content()) {
+    if (api_is_hrm()) {
+        if (api_hrm_can_access_all_session_content()) {
             if (null === $session) {
                 $count = SessionManager::getAllCoursesFollowedByUser(
                     $userId,
@@ -313,8 +309,8 @@ function get_courses($from, $limit, $column, $direction)
     $follow = isset($_GET['follow']) ? true : false;
     $drhLoaded = false;
 
-    if (api_is_drh()) {
-        if (api_drh_can_access_all_session_content()) {
+    if (api_is_hrm()) {
+        if (api_hrm_can_access_all_session_content()) {
             $courses = SessionManager::getAllCoursesFollowedByUser(
                 $userId,
                 $sessionId,

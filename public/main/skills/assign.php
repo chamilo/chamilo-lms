@@ -44,6 +44,7 @@ $formDefaultValues = [];
 if (empty($skillLevels)) {
     $skills = $skillRepo->findBy([
         'status' => Skill::STATUS_ENABLED,
+        'acquirable' => true,
     ]);
     /** @var Skill $skill */
     foreach ($skills as $skill) {
@@ -188,7 +189,7 @@ $form->addText('user_name', '', false);
 $levelName = get_lang('Skill');
 if (!empty($skillLevels)) {
     if (isset($skillLevels['levels'][1])) {
-        $levelName = get_lang($skillLevels['levels'][1]);
+        $levelName = (string) $skillLevels['levels'][1];
     }
 }
 
@@ -222,7 +223,7 @@ if (!empty($skillIdFromGet)) {
         $levelName = get_lang('Sub-skill');
         if (!empty($skillLevels)) {
             if (isset($skillLevels['levels'][$counter + 2])) {
-                $levelName = get_lang($skillLevels['levels'][$counter + 2]);
+                $levelName = (string) $skillLevels['levels'][$counter + 2];
             }
         }
 
@@ -301,6 +302,17 @@ if ($form->validate()) {
         );
 
         header('Location: '.api_get_self().'?'.$currentUrl);
+        exit;
+    }
+
+    if (!$skill->isAcquirable()) {
+        Container::addFlash(get_lang('This skill cannot be acquired'), 'error');
+        $session = Container::getSession();
+        if ($session && method_exists($session, 'save')) {
+            $session->save();
+        }
+
+        header('Location: '.$currentUrl);
         exit;
     }
 

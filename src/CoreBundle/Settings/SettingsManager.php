@@ -35,6 +35,15 @@ use const PHP_URL_HOST;
  */
 class SettingsManager implements SettingsManagerInterface
 {
+    /**
+     * @var array<string, string> legacy setting keys mapped to canonical HRM keys
+     */
+    private const array HRM_SETTING_ALIASES = [
+        'registration.drh_autosubscribe' => 'registration.hrm_autosubscribe',
+        'session.drh_can_access_all_session_content' => 'session.hrm_can_access_all_session_content',
+        'workflows.drh_allow_access_to_all_students' => 'workflows.hrm_allow_access_to_all_students',
+    ];
+
     protected ?AccessUrl $url = null;
 
     protected ServiceRegistryInterface $schemaRegistry;
@@ -177,13 +186,25 @@ class SettingsManager implements SettingsManagerInterface
     {
         $name = $this->validateSetting($name);
 
+        // Prefer the canonical override, retaining legacy YAML overrides for existing sites.
         $overridden = $this->settingsManagerHelper->getOverride($name);
+        if (null === $overridden) {
+            $legacyName = array_search($name, self::HRM_SETTING_ALIASES, true);
+            if (false !== $legacyName) {
+                $overridden = $this->settingsManagerHelper->getOverride($legacyName);
+            }
+        }
 
         if (null !== $overridden) {
             return $overridden;
         }
 
         [$category, $variable] = explode('.', $name);
+
+        // Bypass session-cached schema data for renamed settings during rolling upgrades.
+        if (\in_array($name, self::HRM_SETTING_ALIASES, true)) {
+            $loadFromDb = true;
+        }
 
         if ($loadFromDb) {
             $settings = $this->load($category, $variable);
@@ -669,7 +690,45 @@ class SettingsManager implements SettingsManagerInterface
 
         /** @var SettingsCurrent $parameter */
         foreach ($parametersFromDb as $parameter) {
-            $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
+            $variable = $parameter->getVariable();
+            $parameters[$variable] = !$this->isMainUrlContext()
+                && 1 === $parameter->getUrl()->getId()
+                && 'security' === $parameter->getCategory()
+                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$variable] ?? $parameter->getSelectedValue())
+                : $parameter->getSelectedValue();
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * Preserve custom settings until the targeted row-rename migration runs.
+     * A canonical HRM value always wins, including an explicit empty value.
+     */
+    private function normalizeHrmParameters(array $parameters, string $category): array
+    {
+        foreach (self::HRM_SETTING_ALIASES as $legacy => $canonical) {
+            [$settingCategory, $legacyVariable] = explode('.', $legacy, 2);
+            [, $canonicalVariable] = explode('.', $canonical, 2);
+            if ($settingCategory !== $category) {
+                continue;
+            }
+            if (\array_key_exists($legacyVariable, $parameters)
+                && !\array_key_exists($canonicalVariable, $parameters)
+            ) {
+                $parameters[$canonicalVariable] = $parameters[$legacyVariable];
+            }
+        }
+
+        return $parameters;
+    }
+
+    private function normalizeHrmCategoryParameters(array $parameters): array
+    {
+        foreach (['registration', 'session', 'workflows'] as $category) {
+            if (isset($parameters[$category])) {
+                $parameters[$category] = $this->normalizeHrmParameters($parameters[$category], $category);
+            }
         }
 
         return $parameters;
@@ -698,7 +757,7 @@ class SettingsManager implements SettingsManagerInterface
             }
         }
 
-        return $name;
+        return self::HRM_SETTING_ALIASES[$name] ?? $name;
     }
 
     /**
@@ -724,7 +783,7 @@ class SettingsManager implements SettingsManagerInterface
                 $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
             }
 
-            return $parameters;
+            return $this->normalizeHrmParameters($parameters, $namespace);
         }
 
         // Main URL: return only current URL rows.
@@ -736,7 +795,7 @@ class SettingsManager implements SettingsManagerInterface
                 $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
             }
 
-            return $parameters;
+            return $this->normalizeHrmParameters($parameters, $namespace);
         }
 
         // Sub-URL: merge main + current according to access_url_changeable/access_url_locked on main.
@@ -750,7 +809,7 @@ class SettingsManager implements SettingsManagerInterface
                 $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
             }
 
-            return $parameters;
+            return $this->normalizeHrmParameters($parameters, $namespace);
         }
 
         /** @var SettingsCurrent[] $mainRows */
@@ -770,9 +829,11 @@ class SettingsManager implements SettingsManagerInterface
             $lockedByVar[$var] = (int) $row->getAccessUrlLocked();
         }
 
-        // Start with main values
+        // OB3 self-service require an explicit opt-in on each portal.
         foreach ($mainValueByVar as $var => $val) {
-            $parameters[$var] = $val;
+            $parameters[$var] = 'security' === $namespace
+                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$var] ?? $val)
+                : $val;
         }
 
         // Override only for changeable variables AND not locked on main
@@ -790,7 +851,7 @@ class SettingsManager implements SettingsManagerInterface
             }
         }
 
-        return $parameters;
+        return $this->normalizeHrmParameters($parameters, $namespace);
     }
 
     private function getAllParametersByCategory()
@@ -808,7 +869,7 @@ class SettingsManager implements SettingsManagerInterface
                 $parameters[$parameter->getCategory()][$parameter->getVariable()] = $parameter->getSelectedValue();
             }
 
-            return $parameters;
+            return $this->normalizeHrmCategoryParameters($parameters);
         }
 
         // Main URL: only return current URL rows.
@@ -820,7 +881,7 @@ class SettingsManager implements SettingsManagerInterface
                 $parameters[$parameter->getCategory()][$parameter->getVariable()] = $parameter->getSelectedValue();
             }
 
-            return $parameters;
+            return $this->normalizeHrmCategoryParameters($parameters);
         }
 
         // Sub-URL: merge main + current according to access_url_changeable/access_url_locked on main.
@@ -833,7 +894,7 @@ class SettingsManager implements SettingsManagerInterface
                 $parameters[$parameter->getCategory()][$parameter->getVariable()] = $parameter->getSelectedValue();
             }
 
-            return $parameters;
+            return $this->normalizeHrmCategoryParameters($parameters);
         }
 
         /** @var SettingsCurrent[] $mainRows */
@@ -850,7 +911,9 @@ class SettingsManager implements SettingsManagerInterface
             $cat = (string) $row->getCategory();
             $var = $row->getVariable();
 
-            $parameters[$cat][$var] = $row->getSelectedValue();
+            $parameters[$cat][$var] = 'security' === $cat
+                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$var] ?? $row->getSelectedValue())
+                : $row->getSelectedValue();
             $changeableByVar[$var] = (int) $row->getAccessUrlChangeable();
             $lockedByVar[$var] = (int) $row->getAccessUrlLocked();
         }
@@ -871,7 +934,7 @@ class SettingsManager implements SettingsManagerInterface
             }
         }
 
-        return $parameters;
+        return $this->normalizeHrmCategoryParameters($parameters);
     }
 
     /**
@@ -1082,7 +1145,6 @@ class SettingsManager implements SettingsManagerInterface
             'allow_social_tool' => 'Tools',
             'show_session_data' => 'Session',
             'allow_use_sub_language' => 'language',
-            'show_glossary_in_documents' => 'Course',
             'allow_terms_conditions' => 'Platform',
             'search_enabled' => 'Search',
             'search_prefilter_prefix' => 'Search',
@@ -1149,6 +1211,7 @@ class SettingsManager implements SettingsManagerInterface
             'student_autosubscribe' => 'Platform',
             'teacher_autosubscribe' => 'Platform',
             'drh_autosubscribe' => 'Platform',
+            'hrm_autosubscribe' => 'registration',
             'sessionadmin_autosubscribe' => 'Session',
             'scorm_cumulative_session_time' => 'Course',
             'allow_hr_skills_management' => 'Gradebook',
@@ -1182,7 +1245,6 @@ class SettingsManager implements SettingsManagerInterface
             'use_custom_pages' => 'Platform',
             'tool_visible_by_default_at_creation' => 'Tools',
             'prevent_session_admins_to_manage_all_users' => 'Session',
-            'documents_default_visibility_defined_in_course' => 'Tools',
             'enabled_mathjax' => 'Editor',
             'meta_twitter_site' => 'Tracking',
             'meta_twitter_creator' => 'Tracking',
@@ -1208,6 +1270,9 @@ class SettingsManager implements SettingsManagerInterface
             'captcha_number_mistakes_to_block_account' => 'Security',
             'captcha_time_to_block' => 'Security',
             'drh_can_access_all_session_content' => 'Session',
+            'hrm_can_access_all_session_content' => 'session',
+            'drh_allow_access_to_all_students' => 'workflows',
+            'hrm_allow_access_to_all_students' => 'workflows',
             'display_groups_forum_in_general_tool' => 'Tools',
             'allow_tutors_to_assign_students_to_session' => 'Session',
             'allow_lp_return_link' => 'Course',
@@ -1298,6 +1363,9 @@ class SettingsManager implements SettingsManagerInterface
             'administratorName' => 'administrator_name',
             'administratorTelephone' => 'administrator_phone',
             'registration.soap.php.decode_utf8' => 'decode_utf8',
+            'drh_autosubscribe' => 'hrm_autosubscribe',
+            'drh_can_access_all_session_content' => 'hrm_can_access_all_session_content',
+            'drh_allow_access_to_all_students' => 'hrm_allow_access_to_all_students',
             'profile' => 'changeable_options',
         ];
 
@@ -1340,6 +1408,7 @@ class SettingsManager implements SettingsManagerInterface
             'display_coursecode_in_courselist' => 'course',
             'display_teacher_in_courselist' => 'course',
             'drh_autosubscribe' => 'registration',
+            'hrm_autosubscribe' => 'registration',
             'drh_page_after_login' => 'registration',
             'enable_help_link' => 'display',
             'example_material_course_creation' => 'course',
@@ -1381,7 +1450,6 @@ class SettingsManager implements SettingsManagerInterface
             'exercise_max_score' => 'exercise',
             'exercise_min_score' => 'exercise',
             'pdf_logo_header' => 'platform',
-            'show_glossary_in_documents' => 'document',
             'show_glossary_in_extra_tools' => 'glossary',
             'survey_email_sender_noreply' => 'survey',
             'allow_coach_feedback_exercises' => 'exercise',
@@ -1397,7 +1465,6 @@ class SettingsManager implements SettingsManagerInterface
             'allow_show_linkedin_url' => 'profile',
             'allow_students_to_create_groups_in_social' => 'social',
             'default_calendar_view' => 'agenda',
-            'documents_default_visibility_defined_in_course' => 'document',
             'message_max_upload_filesize' => 'message',
             'course_create_active_tools' => 'course',
             'tool_visible_by_default_at_creation' => 'document',
@@ -1871,6 +1938,21 @@ class SettingsManager implements SettingsManagerInterface
         }
 
         $vars = self::COURSE_SETTINGS_PROPAGATION[$category];
+
+        // Do not silently alter historical course choices while a global policy locks them.
+        $mainUrl = $this->manager->getRepository(AccessUrl::class)->find(1);
+        if ($mainUrl instanceof AccessUrl) {
+            $policyRow = $this->manager->getRepository(SettingsCurrent::class)->findOneBy([
+                'url' => $mainUrl,
+                'category' => 'course',
+                'variable' => CourseSettingPolicy::SETTING,
+            ]);
+            $policies = CourseSettingPolicy::parse($policyRow?->getSelectedValue());
+            $vars = array_values(array_filter(
+                $vars,
+                static fn (string $variable): bool => CourseSettingPolicy::isEditable($policies, $variable),
+            ));
+        }
 
         // Build list of course settings to enable based on platform values.
         // Strategy: enable only those set to true at platform-level.

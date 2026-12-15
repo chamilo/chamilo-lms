@@ -29,7 +29,7 @@ final class BuyCoursesExpiryHelper
     private const int SERVICE_STATUS_COMPLETED = 1;
     private const int COURSE_USER_STATUS_TEACHER = 1;
     private const int COURSE_USER_STATUS_STUDENT = 5;
-    private const int COURSE_RELATION_TYPE_RRHH = 1;
+    private const int COURSE_RELATION_TYPE_HRM = 1;
     private const int COURSE_VISIBILITY_CLOSED = 0;
     private const int COURSE_VISIBILITY_REGISTERED = 1;
 
@@ -39,8 +39,12 @@ final class BuyCoursesExpiryHelper
 
     private ?bool $buyCoursesAvailable = null;
 
+    /**
+     * @param int|null $accessUrlId Access URL whose settings apply; null = the URL of the current request
+     */
     public function __construct(
         private readonly Connection $connection,
+        private readonly ?int $accessUrlId = null,
     ) {}
 
     public function processExpiredServiceBenefits(): int
@@ -212,15 +216,25 @@ final class BuyCoursesExpiryHelper
      * Only acts on courses tracked in plugin_buycourses_subscription_course; a managed
      * course that was never linked to a BuyCourses subscription is left untouched, same
      * as before this method existed.
+     *
+     * When $serviceSaleId/$serviceId are given (the sale that just completed and
+     * triggered this call), a reactivated row belonging to that same service also gets
+     * its service_sale_id repointed to that sale. Without this, the row stays linked
+     * forever to the original (now permanently expired) sale it was created under: the
+     * recurring subscriptions processor's own expiry sweep (process_recurring_subscriptions.php)
+     * re-matches that stale, long-expired sale on every run and re-closes the course, even
+     * though the buyer has since paid again and holds a currently active sale for it.
+     * Scoped to matching service_id so a renewal of one service never reassigns a course
+     * tracked under a different service the same buyer also happens to hold.
      */
-    public function reactivateClosedCoursesForUser(int $userId): int
+    public function reactivateClosedCoursesForUser(int $userId, int $serviceSaleId = 0, int $serviceId = 0): int
     {
         if ($userId <= 0 || !$this->isBuyCoursesAvailable()) {
             return 0;
         }
 
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT id, course_id, context_json
+            'SELECT id, course_id, service_id, context_json
              FROM '.self::TABLE_SUBSCRIPTION_COURSE.'
              WHERE user_id = :userId
                AND status IN (:closed, :hidden)',
@@ -261,16 +275,22 @@ final class BuyCoursesExpiryHelper
                 ['id' => $courseId]
             );
 
+            $updateData = [
+                'status' => self::SUBSCRIPTION_COURSE_STATUS_ACTIVE,
+                'context_json' => json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'closed_at' => null,
+                'hidden_at' => null,
+                'updated_at' => $now,
+                'last_action' => 'reactivated',
+            ];
+
+            if ($serviceSaleId > 0 && $serviceId > 0 && $serviceId === (int) ($row['service_id'] ?? 0)) {
+                $updateData['service_sale_id'] = $serviceSaleId;
+            }
+
             $this->connection->update(
                 self::TABLE_SUBSCRIPTION_COURSE,
-                [
-                    'status' => self::SUBSCRIPTION_COURSE_STATUS_ACTIVE,
-                    'context_json' => json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                    'closed_at' => null,
-                    'hidden_at' => null,
-                    'updated_at' => $now,
-                    'last_action' => 'reactivated',
-                ],
+                $updateData,
                 ['id' => (int) $row['id']]
             );
 
@@ -345,7 +365,7 @@ final class BuyCoursesExpiryHelper
                 FROM '.self::TABLE_COURSE_REL_USER.'
                 WHERE user_id = :userId
                   AND status = :status
-                  AND (relation_type IS NULL OR relation_type <> :rrhhRelationType)
+                  AND (relation_type IS NULL OR relation_type <> :hrmRelationType)
                 ORDER BY c_id ASC';
 
         $result = $this->connection->executeQuery(
@@ -353,7 +373,7 @@ final class BuyCoursesExpiryHelper
             [
                 'userId' => $userId,
                 'status' => self::COURSE_USER_STATUS_TEACHER,
-                'rrhhRelationType' => self::COURSE_RELATION_TYPE_RRHH,
+                'hrmRelationType' => self::COURSE_RELATION_TYPE_HRM,
             ]
         )->fetchFirstColumn();
 
@@ -378,7 +398,7 @@ final class BuyCoursesExpiryHelper
                 FROM '.self::TABLE_COURSE_REL_USER.'
                 WHERE c_id = :courseId
                   AND status = :status
-                  AND (relation_type IS NULL OR relation_type <> :rrhhRelationType)
+                  AND (relation_type IS NULL OR relation_type <> :hrmRelationType)
                 ORDER BY user_id ASC';
 
         $result = $this->connection->executeQuery(
@@ -386,7 +406,7 @@ final class BuyCoursesExpiryHelper
             [
                 'courseId' => $courseId,
                 'status' => self::COURSE_USER_STATUS_TEACHER,
-                'rrhhRelationType' => self::COURSE_RELATION_TYPE_RRHH,
+                'hrmRelationType' => self::COURSE_RELATION_TYPE_HRM,
             ]
         )->fetchFirstColumn();
 
@@ -495,7 +515,7 @@ final class BuyCoursesExpiryHelper
                 FROM '.self::TABLE_COURSE_REL_USER.'
                 WHERE c_id = :courseId
                   AND status = :status
-                  AND (relation_type IS NULL OR relation_type <> :rrhhRelationType)
+                  AND (relation_type IS NULL OR relation_type <> :hrmRelationType)
                 ORDER BY user_id ASC';
 
         $result = $this->connection->executeQuery(
@@ -503,7 +523,7 @@ final class BuyCoursesExpiryHelper
             [
                 'courseId' => $courseId,
                 'status' => self::COURSE_USER_STATUS_STUDENT,
-                'rrhhRelationType' => self::COURSE_RELATION_TYPE_RRHH,
+                'hrmRelationType' => self::COURSE_RELATION_TYPE_HRM,
             ]
         )->fetchFirstColumn();
 
@@ -537,17 +557,9 @@ final class BuyCoursesExpiryHelper
     private function getSettingAsPositiveInt(string ...$variables): int
     {
         foreach ($variables as $variable) {
-            $value = $this->connection->fetchOne(
-                'SELECT selected_value
-                 FROM '.self::TABLE_SETTINGS.'
-                 WHERE variable = :variable
-                 LIMIT 1',
-                [
-                    'variable' => $variable,
-                ]
-            );
+            $value = $this->getSettingForCurrentAccessUrl($variable);
 
-            if (false === $value || null === $value || '' === (string) $value) {
+            if (null === $value || '' === $value) {
                 continue;
             }
 
@@ -555,6 +567,52 @@ final class BuyCoursesExpiryHelper
         }
 
         return 0;
+    }
+
+    /**
+     * Raw value of a setting for the current access URL, resolved like SettingsManager does for the rest of the
+     * platform: the main URL (id 1) row is the base; a sub URL overrides it with its own row only when the main row
+     * is neither locked (access_url_locked) nor non-changeable (access_url_changeable = 0).
+     */
+    private function getSettingForCurrentAccessUrl(string $variable): ?string
+    {
+        $accessUrlId = $this->accessUrlId
+            ?? (\function_exists('api_get_current_access_url_id') ? api_get_current_access_url_id() : 1);
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT access_url, selected_value, access_url_locked, access_url_changeable
+             FROM '.self::TABLE_SETTINGS.'
+             WHERE variable = :variable
+               AND access_url IN (1, :accessUrl)',
+            [
+                'variable' => $variable,
+                'accessUrl' => $accessUrlId,
+            ]
+        );
+
+        $main = null;
+        $current = null;
+        foreach ($rows as $row) {
+            if (1 === (int) $row['access_url']) {
+                $main = $row;
+            }
+            if ($accessUrlId === (int) $row['access_url']) {
+                $current = $row;
+            }
+        }
+
+        if (null !== $current && 1 !== $accessUrlId) {
+            $mainAllowsOverride = null === $main
+                || (1 !== (int) $main['access_url_locked'] && 0 !== (int) $main['access_url_changeable']);
+
+            if ($mainAllowsOverride) {
+                return null === $current['selected_value'] ? null : (string) $current['selected_value'];
+            }
+        }
+
+        $row = $main ?? $current;
+
+        return null === $row || null === $row['selected_value'] ? null : (string) $row['selected_value'];
     }
 
     private function getUtcNow(): string

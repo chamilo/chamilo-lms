@@ -3,13 +3,13 @@
     <CalendarSectionHeader
       active-view="calendar"
       @addClick="showAddEventDialog"
-      @agendaListClick="goToAgendaList"
-      @sessionPlanningClick="goToSessionsPlan"
-      @myStudentsScheduleClick="goToMyStudentsSchedule"
     />
+
+    <CalendarRecipientFilter />
 
     <FullCalendar
       ref="cal"
+      class="calendar-agenda"
       :options="calendarOptions"
     />
 
@@ -20,6 +20,7 @@
       v-model:visible="dialog"
       :header="item['@id'] ? t('Edit event') : t('Add event')"
       :modal="true"
+      :style="{ width: '50rem' }"
     >
       <CCalendarEventForm
         v-if="dialog"
@@ -34,13 +35,13 @@
         <BaseButton
           :label="t('Cancel')"
           icon="close"
-          type="black"
+          type="tertiary-alternative"
           @click="dialog = false"
         />
         <BaseButton
+          :icon="item['@id'] ? 'edit' : 'calendar-plus'"
           :label="item['@id'] ? t('Edit') : t('Add')"
-          icon="calendar-plus"
-          type="secondary"
+          :type="item['@id'] ? 'secondary' : 'success'"
           @click="onCreateEventForm"
         />
       </template>
@@ -51,7 +52,7 @@
       v-model:visible="dialogShow"
       :header="t('Event')"
       :modal="true"
-      :style="{ width: '30rem' }"
+      :style="{ width: '40rem' }"
     >
       <CCalendarEventInfo :event="item" />
 
@@ -59,7 +60,7 @@
         <BaseButton
           :label="t('Cancel')"
           icon="close"
-          type="black"
+          type="tertiary-alternative"
           @click="dialogShow = false"
         />
 
@@ -67,14 +68,14 @@
           v-if="allowToUnsubscribe"
           :label="t('Unsubscribe')"
           icon="join-group"
-          type="black"
+          type="tertiary-alternative"
           @click="unsubscribeToEvent"
         />
         <BaseButton
           v-else-if="allowToSubscribe"
           :label="t('Subscribe')"
           icon="join-group"
-          type="black"
+          type="tertiary-alternative"
           @click="subscribeToEvent"
         />
 
@@ -84,6 +85,13 @@
           icon="delete"
           type="danger"
           @click="confirmDelete"
+        />
+        <BaseButton
+          v-if="allowToEdit && showDeleteButton && item.seriesId"
+          :label="t('Delete all items')"
+          icon="delete"
+          type="danger"
+          @click="confirmDeleteSeries"
         />
         <BaseButton
           v-if="allowToEdit && showEditButton"
@@ -150,6 +158,7 @@ import { RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import { useLocale, useParentLocale } from "../../composables/locale"
 import { storeToRefs } from "pinia"
 import CalendarSectionHeader from "../../components/ccalendarevent/CalendarSectionHeader.vue"
+import CalendarRecipientFilter from "../../components/ccalendarevent/CalendarRecipientFilter.vue"
 import { useCalendarActionButtons } from "../../composables/calendar/calendarActionButtons"
 import { useCalendarEvent } from "../../composables/calendar/calendarEvent"
 import resourceLinkService from "../../services/resourceLinkService"
@@ -157,6 +166,7 @@ import { useSecurityStore } from "../../store/securityStore"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import baseService from "../../services/baseService"
+import announcementService from "../../services/announcementService"
 
 const store = useStore()
 const securityStore = useSecurityStore()
@@ -236,8 +246,10 @@ function buildEventTooltip(eventLike) {
     lines.push(title)
   }
 
-  const start = eventObject?.start ? abbreviatedDatetime(eventObject.start) : ""
-  const end = eventObject?.end ? abbreviatedDatetime(eventObject.end) : ""
+  // FullCalendar coerces named time zones to UTC without a time zone plugin.
+  // Format the original API dates to avoid applying the time zone offset twice.
+  const start = eventObject?.start && extendedProps.startDate ? abbreviatedDatetime(extendedProps.startDate) : ""
+  const end = eventObject?.end && extendedProps.endDate ? abbreviatedDatetime(extendedProps.endDate) : ""
 
   if (start && end) {
     lines.push(`${t("From")} ${start}`)
@@ -363,44 +375,6 @@ watch(
   },
 )
 
-function getCalendarQueryState() {
-  const api = cal.value?.getApi?.()
-  if (!api) {
-    return {
-      date: route.query.date ?? null,
-      view: route.query.view ?? null,
-    }
-  }
-
-  const date = DateTime.fromJSDate(api.getDate()).setZone(timezone).toISODate()
-  const view = api.view?.type ?? null
-  return { date, view }
-}
-
-function buildAgendaNavigationQuery() {
-  const { date, view } = getCalendarQueryState()
-  const nextQuery = { ...route.query }
-
-  if (date) {
-    nextQuery.date = date
-  }
-
-  if (view) {
-    nextQuery.view = view
-  }
-
-  return nextQuery
-}
-
-function goToAgendaList(mode = "list") {
-  const nextQuery = buildAgendaNavigationQuery()
-  const targetRoute = mode === "calendar" ? "CCalendarEventList" : "CCalendarEventListView"
-
-  router.push({ name: targetRoute, query: nextQuery }).catch((e) => {
-    console.error("[Calendar] Navigation error", e)
-  })
-}
-
 watch(
   [course, session],
   async ([newCourse, newSession]) => {
@@ -486,6 +460,7 @@ function buildDefaultEventItem() {
   return {
     title: "",
     content: "",
+    comment: "",
     allDay: false,
     startDate: now,
     endDate: end,
@@ -493,6 +468,7 @@ function buildDefaultEventItem() {
     color: defaultColorByContext(currentContext?.value ?? "personal"),
     career: null,
     promotion: null,
+    addAnnouncement: false,
   }
 }
 
@@ -597,6 +573,7 @@ async function hydrateEventForEdition() {
       ...fullEvent,
       title: fullEvent.title ?? item.value.title ?? "",
       content: fullEvent.content ?? item.value.content ?? "",
+      comment: fullEvent.comment ?? "",
       color: normalizeHex(fullEvent.color ?? item.value.color) || defaultColorByContext(currentContext.value),
       room: normalizeRelationValueForSelect(fullEvent.room ?? item.value.room),
       career: normalizeRelationValueForSelect(fullEvent.career ?? item.value.career),
@@ -625,6 +602,82 @@ async function openEditDialog() {
   dialog.value = true
 }
 
+/**
+ * Shows the dialog of a calendar event, as when the user clicks it.
+ *
+ * @param {Object} fcEvent the FullCalendar event
+ */
+function showEventDialog(fcEvent) {
+  currentEvent = fcEvent
+
+  const event = fcEvent.toPlainObject()
+
+  if (event.extendedProps["objectType"] && event.extendedProps["objectType"] === "session") {
+    allowToEdit.value =
+      allowUserEditAgenda.value && event.extendedProps.resourceNode.creator.id === securityStore.user.id
+    sessionState.sessionAsEvent = event
+    sessionState.showSessionDialog = true
+    return
+  }
+
+  if (event.extendedProps["objectType"] && event.extendedProps["objectType"] === "learning_calendar") {
+    item.value = {
+      ...event.extendedProps,
+      id: event.id,
+      title: event.title,
+      startDate: event.start ? new Date(event.start) : null,
+      endDate: event.end ? new Date(event.end) : null,
+      type: "personal",
+      resourceLinkListFromEntity: [],
+    }
+
+    allowToEdit.value = false
+    allowToSubscribe.value = false
+    allowToUnsubscribe.value = false
+    dialogShow.value = true
+
+    return
+  }
+
+  item.value = { ...event.extendedProps }
+
+  item.value["@id"] = "/api/c_calendar_events/" + event.id.match(/\d+$/)[0]
+  item.value.title = event.title
+  item.value.startDate = event.start ? new Date(event.start) : null
+  item.value.endDate = event.end ? new Date(event.end) : null
+  item.value.parentResourceNodeId = event.extendedProps?.resourceNode?.creator?.id
+  item.value.language = extractResourceLanguage(event.extendedProps)
+
+  const rawColor = event.extendedProps?.color ?? event.backgroundColor ?? event.borderColor ?? event.color ?? null
+  item.value.color = normalizeHex(rawColor) || defaultColorByContext(currentContext.value)
+
+  if (
+    !(route.query.sid === "0" && item.value.type === "session") &&
+    !(route.query.sid !== "0" && item.value.type === "course") &&
+    !(route.query.type === "global" && item.value.type !== "global") &&
+    !(!route.query.cid && !route.query.sid && !route.query.type && item.value.type !== "personal")
+  ) {
+    currentContext.value = item.value.type
+  }
+
+  allowToEdit.value =
+    (isEditableByUser(item.value, securityStore.user.id) ||
+      allowUserEditAgenda.value ||
+      securityStore.isCourseAdmin ||
+      securityStore.isSessionAdmin) &&
+    (event.extendedProps?.resourceNode?.creator?.id === securityStore.user.id || securityStore.isCourseAdmin)
+
+  allowToSubscribe.value = !allowToEdit.value && allowSubscribeToEvent(item.value)
+  allowToUnsubscribe.value = !allowToEdit.value && allowUnsubscribeToEvent(item.value, securityStore.user.id)
+
+  dialogShow.value = true
+}
+
+const calendarViews = ["dayGridMonth", "timeGridWeek", "timeGridDay"]
+// A link can open the agenda on a day, in a view, with one event shown (e.g. from a learning path).
+const requestedEventId = `calendar_event_${Number(route.query.event ?? 0)}`
+let requestedEventShown = !Number(route.query.event ?? 0)
+
 const calendarOptions = ref({
   timeZone: timezone,
   plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
@@ -636,7 +689,8 @@ const calendarOptions = ref({
     right: "dayGridMonth,timeGridWeek,timeGridDay",
   },
   nowIndicator: true,
-  initialView: "dayGridMonth",
+  initialView: calendarViews.includes(route.query.view) ? route.query.view : "dayGridMonth",
+  initialDate: DateTime.fromISO(String(route.query.date ?? "")).isValid ? route.query.date : undefined,
   startParam: "startDate[after]",
   endParam: "endDate[before]",
   selectable: true,
@@ -661,69 +715,16 @@ const calendarOptions = ref({
 
   eventClick(eventClickInfo) {
     eventClickInfo.jsEvent.preventDefault()
-    currentEvent = eventClickInfo.event
+    showEventDialog(eventClickInfo.event)
+  },
 
-    const event = eventClickInfo.event.toPlainObject()
+  eventsSet(events) {
+    const requestedEvent = requestedEventShown ? null : events.find((event) => requestedEventId === event.id)
 
-    if (event.extendedProps["objectType"] && event.extendedProps["objectType"] === "session") {
-      allowToEdit.value =
-        allowUserEditAgenda.value && event.extendedProps.resourceNode.creator.id === securityStore.user.id
-      sessionState.sessionAsEvent = event
-      sessionState.showSessionDialog = true
-      return
+    if (requestedEvent) {
+      requestedEventShown = true
+      showEventDialog(requestedEvent)
     }
-
-    if (event.extendedProps["objectType"] && event.extendedProps["objectType"] === "learning_calendar") {
-      item.value = {
-        ...event.extendedProps,
-        id: event.id,
-        title: event.title,
-        startDate: event.start ? new Date(event.start) : null,
-        endDate: event.end ? new Date(event.end) : null,
-        type: "personal",
-        resourceLinkListFromEntity: [],
-      }
-
-      allowToEdit.value = false
-      allowToSubscribe.value = false
-      allowToUnsubscribe.value = false
-      dialogShow.value = true
-
-      return
-    }
-
-    item.value = { ...event.extendedProps }
-
-    item.value["@id"] = "/api/c_calendar_events/" + event.id.match(/\d+$/)[0]
-    item.value.title = event.title
-    item.value.startDate = event.start ? new Date(event.start) : null
-    item.value.endDate = event.end ? new Date(event.end) : null
-    item.value.parentResourceNodeId = event.extendedProps?.resourceNode?.creator?.id
-    item.value.language = extractResourceLanguage(event.extendedProps)
-
-    const rawColor = event.extendedProps?.color ?? event.backgroundColor ?? event.borderColor ?? event.color ?? null
-    item.value.color = normalizeHex(rawColor) || defaultColorByContext(currentContext.value)
-
-    if (
-      !(route.query.sid === "0" && item.value.type === "session") &&
-      !(route.query.sid !== "0" && item.value.type === "course") &&
-      !(route.query.type === "global" && item.value.type !== "global") &&
-      !(!route.query.cid && !route.query.sid && !route.query.type && item.value.type !== "personal")
-    ) {
-      currentContext.value = item.value.type
-    }
-
-    allowToEdit.value =
-      (isEditableByUser(item.value, securityStore.user.id) ||
-        allowUserEditAgenda.value ||
-        securityStore.isCourseAdmin ||
-        securityStore.isSessionAdmin) &&
-      (event.extendedProps?.resourceNode?.creator?.id === securityStore.user.id || securityStore.isCourseAdmin)
-
-    allowToSubscribe.value = !allowToEdit.value && allowSubscribeToEvent(item.value)
-    allowToUnsubscribe.value = !allowToEdit.value && allowUnsubscribeToEvent(item.value, securityStore.user.id)
-
-    dialogShow.value = true
   },
 
   select(info) {
@@ -781,6 +782,10 @@ const calendarOptions = ref({
 
     if (effectiveGid > 0) {
       commonParams.gid = effectiveGid
+    }
+
+    if (route.query.recipient) {
+      commonParams.recipient = route.query.recipient
     }
 
     getCalendarEvents(info.start, info.end, commonParams).then((events) => successCallback(events))
@@ -856,6 +861,22 @@ function confirmDelete() {
   })
 }
 
+/**
+ * Deletes every event of the series of repeated events of the current event.
+ */
+function confirmDeleteSeries() {
+  requireConfirmation({
+    title: t("Delete all items"),
+    message: t("Are you sure you want to delete"),
+    async accept() {
+      await baseService.delete(item.value["@id"], { params: { deleteSeries: 1 } })
+
+      dialogShow.value = false
+      reFetch()
+    },
+  })
+}
+
 async function subscribeToEvent() {
   try {
     await resourceLinkService.create({
@@ -877,16 +898,84 @@ const isLoading = computed(() => store.getters["ccalendarevent/isLoading"])
 
 const createForm = ref(null)
 
-function goToSessionsPlan() {
-  router.push({ name: "CalendarSessionsPlan", query: { ...buildAgendaNavigationQuery() } }).catch((e) => {
-    console.error("[Calendar] Navigation error", e)
-  })
+/**
+ * One link per selected user or group of the current course, or one link for the whole course.
+ *
+ * @param {Array<{uid?: number, gid?: number}>|undefined} recipients
+ * @returns {Array<Object>}
+ */
+function buildCourseRecipientLinks(recipients) {
+  if (!Array.isArray(recipients) || !recipients.length) {
+    return [{ visibility: RESOURCE_LINK_PUBLISHED }]
+  }
+
+  return recipients.map((recipient) => ({
+    cid: course.value.id,
+    sid: session.value?.id ?? 0,
+    ...recipient,
+    visibility: RESOURCE_LINK_PUBLISHED,
+  }))
 }
 
-function goToMyStudentsSchedule() {
-  router.push({ name: "CalendarMyStudentsSchedule", query: { ...buildAgendaNavigationQuery() } }).catch((e) => {
-    console.error("[Calendar] Navigation error", e)
-  })
+/**
+ * Creates a course announcement for the recipients of a new event and sends it by email, as the
+ * "Add an announcement" option of the legacy agenda did.
+ *
+ * @param {Object} event
+ * @param {Array<{uid?: number, gid?: number}>|undefined} recipients
+ * @returns {Promise<void>}
+ */
+async function publishEventAsAnnouncement(event, recipients) {
+  const params = { cid: course.value.id, sid: session.value?.id ?? 0, gid: Number(route.query.gid ?? 0) }
+  const announcementRecipients =
+    Array.isArray(recipients) && recipients.length
+      ? recipients.map((recipient) => (recipient.gid ? `GROUP:${recipient.gid}` : `USER:${recipient.uid}`))
+      : ["everyone"]
+
+  try {
+    const announcement = await announcementService.create(
+      {
+        title: event.title,
+        // The announcement requires a description; the event may have none.
+        content: event.content || event.title,
+        recipients: announcementRecipients,
+        sendByEmail: true,
+      },
+      params,
+    )
+
+    await announcementService.sendEmail(announcement.id, { sendByEmail: true }, params)
+
+    showSuccessNotification(t("Additionally, a new announcement has been created and sent to selected users"))
+  } catch (error) {
+    showErrorNotification(error)
+  }
+}
+
+/**
+ * Attaches the selected files to a course event, once the event is saved.
+ *
+ * @param {string|undefined} eventIri
+ * @param {Array<File>|undefined} files
+ * @param {string|undefined} comment
+ * @returns {Promise<void>}
+ */
+async function uploadAttachments(eventIri, files, comment) {
+  const eventId = String(eventIri ?? "").match(/\d+$/)?.[0]
+
+  if (!eventId || !Array.isArray(files) || !files.length) {
+    return
+  }
+
+  const formData = new FormData()
+  files.forEach((file) => formData.append("files[]", file))
+  formData.append("comment", comment || "")
+
+  try {
+    await baseService.postForm(`/api/calendar-events/${eventId}/attachments`, formData)
+  } catch (error) {
+    showErrorNotification(error)
+  }
 }
 
 async function onCreateEventForm() {
@@ -896,10 +985,11 @@ async function onCreateEventForm() {
       return
     }
 
-    let itemModel = createForm.value.v$.item.$model
+    // A copy: the form stays on screen until the request ends, and the deletes below must not reach it.
+    const itemModel = { ...createForm.value.v$.item.$model }
 
     if (!itemModel.content) {
-      itemModel = { ...itemModel, content: "" }
+      itemModel.content = ""
     }
 
     itemModel.isGlobal = effectiveIsGlobal.value
@@ -913,16 +1003,44 @@ async function onCreateEventForm() {
       itemModel.promotion = null
     }
 
+    const { attachmentFiles, fileComment } = itemModel
+    delete itemModel.attachmentFiles
+    delete itemModel.fileComment
+    delete itemModel.attachments
+
     if (itemModel["@id"]) {
       await store.dispatch("ccalendarevent/update", itemModel)
+      await uploadAttachments(itemModel["@id"], attachmentFiles, fileComment)
     } else {
       // Course event: bind only the visibility; the course context
       // (cid/sid/gid) is derived server-side from the gated session course.
+      const { addAnnouncement, courseRecipients } = itemModel
+      delete itemModel.addAnnouncement
+
       if (course.value) {
-        itemModel.resourceLinkList = [{ visibility: RESOURCE_LINK_PUBLISHED }]
+        itemModel.resourceLinkList = buildCourseRecipientLinks(courseRecipients)
+        delete itemModel.courseRecipients
+      }
+
+      const { repeat, repeatType, repeatEndDate } = itemModel
+      delete itemModel.repeat
+      delete itemModel.repeatType
+      delete itemModel.repeatEndDate
+
+      if (repeat && course.value) {
+        itemModel.repeatType = repeatType
+        itemModel.repeatEndDate = DateTime.fromJSDate(repeatEndDate).toISODate()
       }
 
       await store.dispatch("ccalendarevent/create", itemModel)
+
+      if (!store.state.ccalendarevent.error) {
+        await uploadAttachments(store.state.ccalendarevent.created?.["@id"], attachmentFiles, fileComment)
+      }
+
+      if (addAnnouncement && course.value && !store.state.ccalendarevent.error) {
+        await publishEventAsAnnouncement(itemModel, courseRecipients)
+      }
     }
 
     dialog.value = false
@@ -933,7 +1051,12 @@ async function onCreateEventForm() {
   }
 }
 
-const { showSuccessNotification } = useNotification()
+const { showSuccessNotification, showErrorNotification } = useNotification()
+
+watch(
+  () => route.query.recipient,
+  () => reFetch(),
+)
 
 watch(
   () => route.query.type,

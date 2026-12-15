@@ -54,9 +54,9 @@ final readonly class GradebookLinkExtension implements QueryCollectionExtensionI
             ->andWhere('glx_course.visibility <> :glx_hidden')
             ->andWhere(\sprintf(
                 '(EXISTS (SELECT 1 FROM %1$s glx_teacher WHERE glx_teacher.course = %2$s.course AND glx_teacher.user = :glx_user AND glx_teacher.status = :glx_teacher_status)
-                OR (glx_category.session IS NULL AND EXISTS (SELECT 1 FROM %1$s glx_member WHERE glx_member.course = %2$s.course AND glx_member.user = :glx_user))
+                OR (glx_category.session IS NULL AND EXISTS (SELECT 1 FROM %1$s glx_member WHERE glx_member.course = %2$s.course AND glx_member.user = :glx_user) AND glx_course.visibility <> :glx_closed)
                 OR (glx_category.session IS NOT NULL AND (
-                    EXISTS (SELECT 1 FROM %3$s glx_session_member WHERE glx_session_member.session = glx_category.session AND glx_session_member.course = %2$s.course AND glx_session_member.user = :glx_user)
+                    EXISTS (SELECT 1 FROM %3$s glx_session_member WHERE glx_session_member.session = glx_category.session AND glx_session_member.course = %2$s.course AND glx_session_member.user = :glx_user AND (glx_course.visibility <> :glx_closed OR glx_session_member.status = :glx_course_coach))
                     OR EXISTS (SELECT 1 FROM %4$s glx_coach WHERE glx_coach.session = glx_category.session AND glx_coach.user = :glx_user AND glx_coach.relationType = :glx_coach_type)
                 )))',
                 CourseRelUser::class,
@@ -68,6 +68,8 @@ final readonly class GradebookLinkExtension implements QueryCollectionExtensionI
             ->setParameter('glx_teacher_status', CourseRelUser::TEACHER)
             ->setParameter('glx_coach_type', Session::GENERAL_COACH)
             ->setParameter('glx_hidden', Course::HIDDEN)
+            ->setParameter('glx_closed', Course::CLOSED)
+            ->setParameter('glx_course_coach', Session::COURSE_COACH)
         ;
     }
 }

@@ -15155,9 +15155,6 @@ msgstr "Stilla viðbætur"
 msgid "There are not questions for this survey"
 msgstr "Engar spurningar fyrir þessa könnun"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Leyfa nemendum að eyða eigin birtingum"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Vinsamlegast staðfestu val þitt. Þetta mun eyða öllum skrám án möguleika á endurheimt"
 
@@ -39956,8 +39953,8 @@ msgstr "Virkja lagalega tilkynningu"
 msgid "Agreement content"
 msgstr "Efni samnings"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Leyfa nemendum að eyða eigin birtingu"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Leyfa nemendum að breyta eða eyða eigin birtingum (þangað til þær eru gefnar einkunnir)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Leyfa nemendum að breyta dagskrá"

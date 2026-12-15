@@ -15150,9 +15150,6 @@ msgstr "एक्सटेंशन कॉन्फ़िगर करें"
 msgid "There are not questions for this survey"
 msgstr "इस सर्वेक्षण के लिए कोई प्रश्न नहीं हैं"
 
-msgid "Allow learners to delete their own publications"
-msgstr "शिक्षार्थियों को अपनी प्रकाशनों को हटाने की अनुमति दें"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "कृपया अपनी पसंद की पुष्टि करें। इससे सभी फ़ाइलें पुनर्प्राप्ति की संभावना के बिना हटा दी जाएंगी"
 
@@ -39951,8 +39948,8 @@ msgstr "कानूनी सूचना सक्रिय करें"
 msgid "Agreement content"
 msgstr "सहमति सामग्री"
 
-msgid "Allow learners to delete their own publication"
-msgstr "शिक्षार्थियों को अपना प्रकाशन हटाने की अनुमति दें"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "शिक्षार्थियों को अपना प्रकाशन संपादित या हटाने की अनुमति दें (जब तक ग्रेड न दिया जाए)"
 
 msgid "Allow learners to edit agenda"
 msgstr "शिक्षार्थियों को एजेंडा संपादित करने की अनुमति दें"

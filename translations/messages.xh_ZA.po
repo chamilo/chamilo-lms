@@ -15150,9 +15150,6 @@ msgstr "Lungiselela izandiso"
 msgid "There are not questions for this survey"
 msgstr "Akukho nemibuzo yolu hlolo"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Vumela abafundi ukuba babacime iimpapashi zabo"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Nceda uqinisekise ukhetho lwakho. Oku kuya kucima zonke iifayile ngaphandle kokubuyiselwa"
 
@@ -39951,8 +39948,8 @@ msgstr "Vula isaziso somthetho"
 msgid "Agreement content"
 msgstr "Umxholo wesivumelwano"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Vumela abafundi ukuba bacime upapasho lwabo"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Vumela abafundi ukuba bahlele okanye bacime upapasho lwabo (kude kube kubekwe amanqaku)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Vumela abafundi ukuba bahlele i-ajenda"

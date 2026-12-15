@@ -15154,9 +15154,6 @@ msgstr "Genişlənmələri tənzimlə"
 msgid "There are not questions for this survey"
 msgstr "Bu sorğuda sual yoxdur"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Təhsilalanların öz nəşrlərini silməsinə icazə ver"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Seçiminizi təsdiqləyin. Bu, bütün faylları bərpa imkanı olmadan siləcək"
 
@@ -39955,8 +39952,8 @@ msgstr "Hüquqi bildirişi aktivləşdir"
 msgid "Agreement content"
 msgstr "Razılaşmanın məzmunu"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Tələbələrə öz dərc etdikləri materialı silməyə icazə ver"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tələbələrə öz nəşrlərini redaktə etməyə və ya silməyə icazə ver (qiymətləndirilənə qədər)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Tələbələrə gündəliyi redaktə etməyə icazə ver"

@@ -2647,7 +2647,7 @@
     "Pages are HTTP-cached for 60s by default, as defined in the Page entity, so changes might not reflect immediately.": "Pages are HTTP-cached for 60s by default, as defined in the Page entity, so changes might not reflect immediately.",
     "Activate legal notice": "Activate legal notice",
     "Agreement content": "Agreement content",
-    "Allow learners to delete their own publication": "Allow learners to delete their own publication",
+    "Allow learners to edit or delete their own submissions (until graded)": "\u0f66\u0fb3\u0f7c\u0f56\u0f0b\u0f66\u0fb3\u0f7c\u0f56\u0f0b\u0f62\u0fa3\u0f58\u0f66\u0f0b\u0f63\u0f0b\u0f62\u0f44\u0f0b\u0f42\u0f72\u0f0b\u0f66\u0fa1\u0f7a\u0f56\u0f66\u0f0b\u0f62\u0f72\u0f58\u0f0b\u0f54\u0f0b\u0f62\u0fa9\u0f7c\u0f58\u0f0b\u0f66\u0f92\u0fb2\u0f72\u0f42\u0f0b\u0f56\u0fb1\u0f7a\u0f51\u0f0b\u0f54\u0f60\u0f58\u0f0b\u0f66\u0f74\u0f56\u0f66\u0f0b\u0f60\u0f5b\u0f74\u0f42\u0f66\u0f0b\u0f58\u0f5b\u0f7c\u0f51\u0f0d (\u0f66\u0f90\u0f62\u0f0b\u0f62\u0f9f\u0f42\u0f66\u0f0b\u0f58\u0f0b\u0f56\u0f4f\u0f56\u0f0b\u0f56\u0f62\u0f0b\u0f51\u0f74)",
     "Allow learners to edit agenda": "Allow learners to edit agenda",
     "Allow learners to edit announcements": "\u0f66\u0fb3\u0f7c\u0f56\u0f0b\u0f60\u0f5b\u0f74\u0f63\u0f0b\u0f56\u0f0b\u0f63\u0f0b\u0f66\u0fa8\u0fb2\u0f0b\u0f56\u0f0b\u0f42\u0f4f\u0f58\u0f0b\u0f66\u0f92\u0fb2\u0f72\u0f42\u0f0b\u0f56\u0f40\u0f7c\u0f51\u0f0b\u0f60\u0f56\u0fb1\u0f74\u0f44\u0f0b\u0f0d",
     "Allow learners to validate their own attendance": "Allow learners to validate their own attendance",

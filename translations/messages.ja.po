@@ -15219,9 +15219,6 @@ msgstr "拡張機能の設定"
 msgid "There are not questions for this survey"
 msgstr "この調査には質問がありません"
 
-msgid "Allow learners to delete their own publications"
-msgstr "学生に自身の提出物の削除を許可"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "選択を確認してください。これによりすべてのファイルが回復不能で削除されます"
 
@@ -40021,8 +40018,8 @@ msgstr "法的通知を有効にする"
 msgid "Agreement content"
 msgstr "同意内容"
 
-msgid "Allow learners to delete their own publication"
-msgstr "学習者が自分の投稿を削除できるようにする"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "学習者が自分の投稿を編集または削除できるようにする（採点されるまで）"
 
 msgid "Allow learners to edit agenda"
 msgstr "学習者が予定表を編集できるようにする"

@@ -15164,9 +15164,6 @@ msgstr "Nastavitev razširitev"
 msgid "There are not questions for this survey"
 msgstr "V tem vprašalniku trenutno ni vprašanj"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Dovoli tečajnikom brisanje njihovih lastnih objav (nalog)"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Potrditev izbire bo odstranila vse datoteke, ki jih v nadaljevanju ne bo mogoče povrniti"
 
@@ -39971,8 +39968,8 @@ msgstr "Aktiviraj pravno obvestilo"
 msgid "Agreement content"
 msgstr "Vsebina sporazuma"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Dovoli udeležencem brisanje lastnih objav"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Dovoli udeležencem urejanje ali brisanje lastnih objav (dokler ni ocenjeno)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Dovoli udeležencem urejanje koledarja"

@@ -15154,9 +15154,6 @@ msgstr "Konfiguruj rozszerzenia"
 msgid "There are not questions for this survey"
 msgstr "Nie ma pytań do tej ankiety"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Pozwalaj studentom usunąć ich własne publikacje"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Potwierdź. Akceptując usuniesz wszystkie pliki bez możliwości odzyskania"
 
@@ -39961,8 +39958,8 @@ msgstr "Aktywuj informację prawną"
 msgid "Agreement content"
 msgstr "Treść umowy"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Zezwól uczniom na usuwanie własnych publikacji"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Zezwól uczniom na edytowanie lub usuwanie własnych publikacji (do momentu oceny)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Zezwól uczniom na edycję agendy"

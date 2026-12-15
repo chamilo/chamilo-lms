@@ -15170,9 +15170,6 @@ msgstr "ຕັ້ງຄ່າສ່ວນຂະຫຍາຍ"
 msgid "There are not questions for this survey"
 msgstr "ບໍ່ມີຄຳຖາມສຳລັບແບບສຳຫຼວດນີ້"
 
-msgid "Allow learners to delete their own publications"
-msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນລຶບສິ່ງພິມຂອງຕົນເອງ"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "ກະລຸນາຢືນຢັນການເລືອກຂອງທ່ານ. ນີ້ຈະລຶບໄຟລ໌ທັງໝົດໂດຍບໍ່ສາມາດກູ້ຄືນໄດ້"
 
@@ -40000,8 +39997,8 @@ msgstr "ເປີດໃຊ້ແຈ້ງການທາງກົດໝາຍ"
 msgid "Agreement content"
 msgstr "ເນື້ອໃນຂໍ້ຕົກລົງ"
 
-msgid "Allow learners to delete their own publication"
-msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນລຶບຜົນງານຂອງຕົນເອງ"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນແກ້ໄຂ ຫຼືລຶບຜົນງານຂອງຕົນເອງ (ຈົນກວ່າຈະໄດ້ຮັບການປະເມີນ)"
 
 msgid "Allow learners to edit agenda"
 msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນແກ້ໄຂວາລະ"

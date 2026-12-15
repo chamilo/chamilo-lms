@@ -11,8 +11,12 @@ require_once __DIR__.'/../config.php';
 
 $plugin = AdvancedSubscriptionPlugin::create();
 
-if (!isset($_GET['session_id'], $_GET['user_id'], $_GET['profile_completed'])) {
+if (!isset($_GET['session_id'], $_GET['user_id'], $_GET['profile_completed'], $_GET['v'])) {
     exit;
+}
+
+if (!$plugin->checkHash($plugin->getOpenSessionHashData($_GET), (string) $_GET['v'])) {
+    api_not_allowed(true);
 }
 
 $sessionInfo = api_get_session_info($_GET['session_id']);

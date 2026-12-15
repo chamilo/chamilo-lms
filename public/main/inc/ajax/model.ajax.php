@@ -450,9 +450,10 @@ switch ($action) {
         $count = $object->get_count();
         break;
     case 'get_group_reporting':
-        $course_id = isset($_REQUEST['course_id']) ? $_REQUEST['course_id'] : null;
+        // The access check above was made for the current course and session.
+        $course_id = api_get_course_int_id();
         $group_id = isset($_REQUEST['gidReq']) ? $_REQUEST['gidReq'] : null;
-        $sessionId = isset($_REQUEST['session_id']) ? $_REQUEST['session_id'] : null;
+        $sessionId = api_get_session_id();
         $count = Tracking::get_group_reporting(
             $course_id,
             $sessionId,

@@ -47371,3 +47371,8 @@ msgstr "Terminai"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generuokite žodyno pasiūlymus su DI, peržiūrėkite/redaguokite rezultatą, tada importuokite jį į kurso žodyną."
 
+msgid "Display users' online status"
+msgstr "Rodyti naudotojų prisijungimo būseną"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kas gali matyti prisijungusių naudotojų sąrašą. Pasirinkus „Ne“, naudotojai mato tik savo draugų ir pokalbių kontaktų prisijungimo būseną."

@@ -47372,3 +47372,8 @@ msgstr "Términos"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Xenera suxerencies de glosariu con IA, revisa/edita'l resultáu y dempués impórtalu nel glosariu del cursu."
 
+msgid "Display users' online status"
+msgstr "Amosar l'estáu en llinia de los usuarios"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Quién pue ver la llista d'usuarios en llinia. Col valor «Non», los usuarios namái ven l'estáu en llinia de los sos amigos y contautos de chat."

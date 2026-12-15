@@ -47370,3 +47370,8 @@ msgstr "Termar"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generer ordboksforslag med KI, gå gjennom/rediger resultatet, og importer det deretter til kursordboka."
 
+msgid "Display users' online status"
+msgstr "Vis onlinestatusen til brukarane"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kven som kan sjå lista over brukarar som er online. Med «Nei» ser brukarane berre onlinestatusen til vennene og chat-kontaktane sine."

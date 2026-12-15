@@ -47372,3 +47372,8 @@ msgstr "Thuật ngữ"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Tạo gợi ý bảng thuật ngữ bằng AI, xem/chỉnh sửa kết quả, rồi nhập vào bảng thuật ngữ của khóa học."
 
+msgid "Display users' online status"
+msgstr "Hiển thị trạng thái trực tuyến của người dùng"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ai có thể xem danh sách người dùng đang trực tuyến. Với \"Không\", người dùng chỉ thấy trạng thái trực tuyến của bạn bè và các liên hệ trò chuyện của mình."

@@ -33,7 +33,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
             paginationEnabled: false
         ),
         new Get(
-            normalizationContext: ['groups' => ['sefv:read']]
+            normalizationContext: ['groups' => ['sefv:read']],
+            security: "(is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')) and is_granted('VIEW', object.getResourceNode())"
         ),
     ],
     normalizationContext: ['groups' => ['sefv:read']],

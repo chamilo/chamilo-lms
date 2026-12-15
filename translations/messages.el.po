@@ -15085,8 +15085,8 @@ msgstr "Διαμόρφωση επεκτάσεων"
 msgid "There are not questions for this survey"
 msgstr "Δεν υπάρχουν ερωτήσεις για αυτή την έρευνα"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Επιτρέψτε στους εκπαιδευόμενους να διαγράφουν τις δικές τους δημοσιεύσεις"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Να επιτρέπεται στους εκπαιδευόμενους να επεξεργάζονται ή να διαγράφουν τη δική τους δημοσίευση (μέχρι να βαθμολογηθεί)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Παρακαλούμε επιβεβαιώστε την επιλογή σας. Αυτό θα διαγράψει όλα τα αρχεία χωρίς δυνατότητα ανάκτησης"

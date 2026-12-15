@@ -15077,8 +15077,8 @@ msgstr "Määritä lisäosat"
 msgid "There are not questions for this survey"
 msgstr "Tässä kyselyssä ei ole kysymyksiä"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Salli oppilaiden poistaa omat julkaisunsa"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Salli oppijoiden muokata tai poistaa omat julkaisunsa (kunnes arvosteltu)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Vahvista valintasi. Tämä poistaa kaikki tiedostot palautusmahdollisuuden ilman"

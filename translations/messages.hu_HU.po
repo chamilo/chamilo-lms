@@ -15075,8 +15075,8 @@ msgstr "Kiterjesztések konfigurálása"
 msgid "There are not questions for this survey"
 msgstr "Nincsenek kérdések ehhez a felméréshez"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Tanulók számára engedélyezi saját publikációik törlését"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tanulók szerkeszthetik vagy törölhetik saját közzétételeiket (amíg nincs pontozva)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Erősítse meg választását. Ez minden fájlt törölni fog helyreállítási lehetőség nélkül"

@@ -15077,8 +15077,8 @@ msgstr "Konfigurera tillägg"
 msgid "There are not questions for this survey"
 msgstr "Det finns inga frågor för denna undersökning"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Tillåt elever att radera sina egna publikationer"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tillåt deltagare att redigera eller radera sina egna publikationer (tills de är betygsatta)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Bekräfta ditt val. Detta kommer att radera alla filer utan möjlighet till återställning"

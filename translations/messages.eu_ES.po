@@ -15077,8 +15077,8 @@ msgstr "Konfiguratu luzapenak"
 msgid "There are not questions for this survey"
 msgstr "Galderarik ez dago inkesta honetarako"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Baimendu ikasleei beren argitalpenak ezabatzeko"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Baimendu ikasleei beren argitalpena editatu edo ezabatzea (kalifikatu arte)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Mesedez, berretsi aukera. Horrela, fitxategi guztiak ezabatuko dira, berreskuratzeko aukerarik gabe"

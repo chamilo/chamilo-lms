@@ -39462,3 +39462,9 @@ msgstr ""
 msgid "This user is already subscribed to the course."
 msgstr ""
 
+
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

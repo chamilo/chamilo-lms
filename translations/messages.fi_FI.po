@@ -43183,3 +43183,9 @@ msgstr "kurssi"
 msgid "You have been enrolled in %s"
 msgstr "Sinut on ilmoitettu kohteeseen %s"
 
+
+msgid "Display users' online status"
+msgstr "Näytä käyttäjien online-tila"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ketkä voivat nähdä online-käyttäjien luettelon. Valinnalla ”Ei” käyttäjät näkevät vain ystäviensä ja chat-yhteystietojensa online-tilan."

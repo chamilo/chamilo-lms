@@ -43182,3 +43182,9 @@ msgstr "kors"
 msgid "You have been enrolled in %s"
 msgstr "Ġejt irreġistrat/a f’%s"
 
+
+msgid "Display users' online status"
+msgstr "Uri l-istatus online tal-utenti"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Min jista' jara l-lista tal-utenti online. Bl-għażla \"Le\", l-utenti jaraw biss l-istatus online tal-ħbieb u tal-kuntatti tal-chat tagħhom."

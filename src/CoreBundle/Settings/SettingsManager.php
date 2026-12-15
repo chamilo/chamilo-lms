@@ -1429,7 +1429,7 @@ class SettingsManager implements SettingsManagerInterface
             'show_hot_courses' => 'display',
             'show_link_bug_notification' => 'display',
             'show_number_of_courses' => 'display',
-            'showonline' => 'display',
+            'showonline' => 'security',
             'student_autosubscribe' => 'registration',
             'student_page_after_login' => 'registration',
             'student_view_enabled' => 'course',

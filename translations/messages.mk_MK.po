@@ -43181,3 +43181,9 @@ msgstr "курс"
 msgid "You have been enrolled in %s"
 msgstr "Запишани сте во %s"
 
+
+msgid "Display users' online status"
+msgstr "Прикажи го онлајн статусот на корисниците"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Кој може да ја види листата на онлајн корисници. Со „Не“, корисниците го гледаат само онлајн статусот на своите пријатели и контакти за разговор."

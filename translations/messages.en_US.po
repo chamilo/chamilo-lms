@@ -45378,3 +45378,9 @@ msgstr "Missing required CSV column: Status."
 
 msgid "Unable to read import file."
 msgstr "Unable to read import file."
+
+msgid "Display users' online status"
+msgstr "Display users' online status"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."

@@ -43188,3 +43188,9 @@ msgstr "ikastaroa"
 msgid "You have been enrolled in %s"
 msgstr "%s-n matrikulatu zaituzte"
 
+
+msgid "Display users' online status"
+msgstr "Erakutsi erabiltzaileen konexio-egoera"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Nork ikus dezakeen linean dauden erabiltzaileen zerrenda. «Ez» aukerarekin, erabiltzaileek lagunen eta txateko kontaktuen konexio-egoera soilik ikusten dute."

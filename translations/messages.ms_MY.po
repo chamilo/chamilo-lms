@@ -43181,3 +43181,9 @@ msgstr "kursus"
 msgid "You have been enrolled in %s"
 msgstr "Anda telah didaftarkan dalam %s"
 
+
+msgid "Display users' online status"
+msgstr "Papar status dalam talian pengguna"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Siapa yang boleh melihat senarai pengguna dalam talian. Dengan \"Tidak\", pengguna hanya melihat status dalam talian rakan dan kenalan sembang mereka."

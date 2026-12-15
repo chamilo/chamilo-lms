@@ -43195,3 +43195,9 @@ msgstr "مقرر"
 msgid "You have been enrolled in %s"
 msgstr "تم تسجيلك في %s"
 
+
+msgid "Display users' online status"
+msgstr "عرض حالة اتصال المستخدمين"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "من يمكنه رؤية قائمة المستخدمين المتصلين. مع الخيار «لا»، لا يرى المستخدمون سوى حالة اتصال أصدقائهم وجهات اتصال الدردشة الخاصة بهم."

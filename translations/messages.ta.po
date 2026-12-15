@@ -43181,3 +43181,9 @@ msgstr "பாடநெறி"
 msgid "You have been enrolled in %s"
 msgstr "நீங்கள் %s இல் சேர்க்கப்பட்டுள்ளீர்கள்"
 
+
+msgid "Display users' online status"
+msgstr "பயனர்களின் ஆன்லைன் நிலையைக் காட்டு"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "ஆன்லைனில் உள்ள பயனர்களின் பட்டியலை யார் பார்க்கலாம். \"இல்லை\" எனில், பயனர்கள் தங்கள் நண்பர்கள் மற்றும் அரட்டைத் தொடர்புகளின் ஆன்லைன் நிலையை மட்டுமே காண்பார்கள்."

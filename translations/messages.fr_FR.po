@@ -45870,3 +45870,9 @@ msgstr "Colonne CSV obligatoire manquante : Status."
 
 msgid "Unable to read import file."
 msgstr "Impossible de lire le fichier d’importation."
+
+msgid "Display users' online status"
+msgstr "Afficher le statut en ligne des utilisateurs"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Qui peut voir la liste des utilisateurs en ligne. Avec « Non », les utilisateurs ne voient que le statut en ligne de leurs amis et de leurs contacts de chat."

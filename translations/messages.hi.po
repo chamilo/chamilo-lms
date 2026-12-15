@@ -43177,3 +43177,9 @@ msgstr "पाठ्यक्रम"
 msgid "You have been enrolled in %s"
 msgstr "आपको %s में नामांकित किया गया है"
 
+
+msgid "Display users' online status"
+msgstr "उपयोगकर्ताओं की ऑनलाइन स्थिति दिखाएँ"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "ऑनलाइन उपयोगकर्ताओं की सूची कौन देख सकता है। \"नहीं\" चुनने पर उपयोगकर्ता केवल अपने मित्रों और चैट संपर्कों की ऑनलाइन स्थिति देखते हैं।"

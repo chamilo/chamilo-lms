@@ -43197,3 +43197,9 @@ msgstr "predmet"
 msgid "You have been enrolled in %s"
 msgstr "Vpisani ste v %s"
 
+
+msgid "Display users' online status"
+msgstr "Prikaži spletni status uporabnikov"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kdo lahko vidi seznam uporabnikov na spletu. Pri izbiri »Ne« uporabniki vidijo samo spletni status svojih prijateljev in stikov za klepet."

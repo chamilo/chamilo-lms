@@ -43181,3 +43181,9 @@ msgstr "դասընթաց"
 msgid "You have been enrolled in %s"
 msgstr "Դուք գրանցվել եք %s-ում"
 
+
+msgid "Display users' online status"
+msgstr "Ցուցադրել օգտատերերի առցանց կարգավիճակը"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ով կարող է տեսնել առցանց օգտատերերի ցանկը։ «Ոչ» ընտրելիս օգտատերերը տեսնում են միայն իրենց ընկերների և զրույցի կոնտակտների առցանց կարգավիճակը։"

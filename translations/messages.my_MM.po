@@ -43181,3 +43181,9 @@ msgstr "သင်တန်း"
 msgid "You have been enrolled in %s"
 msgstr "သင့်အား %s တွင် စာရင်းသွင်းပြီးပါပြီ"
 
+
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

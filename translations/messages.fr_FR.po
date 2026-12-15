@@ -43571,3 +43571,6 @@ msgstr "Le fichier orphelin et son contenu physique ont été supprimés défini
 
 msgid "Survey published. Created: %d. Updated: %d. Messages sent: %d."
 msgstr "Enquête publiée. Créées : %d. Mises à jour : %d. Messages envoyés : %d."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "L'édition est limitée aux utilisateurs enregistrés. Veuillez vous assurer de vous inscrire officiellement à ce cours d'abord depuis le catalogue des cours. Vous l'utilisez actuellement en tant qu'invité."

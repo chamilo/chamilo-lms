@@ -41565,3 +41565,6 @@ msgstr "Historie migrací je zaznamenána"
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s je přítomen v kořenovém adresáři projektu: odstraňte jej, abyste uzavřeli koncové body aktualizace"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Úpravy jsou omezeny na registrované uživatele. Nejdříve se prosím oficiálně zapište do tohoto kurzu z katalogu kurzů. Nyní jej používáte jako host."

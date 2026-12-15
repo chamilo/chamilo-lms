@@ -78,7 +78,7 @@ final readonly class NotebookItemProcessor implements ProcessorInterface
             $session,
             $studentView,
         )) {
-            throw new AccessDeniedHttpException('Notebook is read-only in this context.');
+            throw new AccessDeniedHttpException($this->getNotebookWriteDeniedMessage($this->userHelper, $course, $session));
         }
 
         $title = trim(strip_tags($data->title));

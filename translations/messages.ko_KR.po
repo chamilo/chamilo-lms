@@ -41569,3 +41569,6 @@ msgstr "마이그레이션 이력이 기록되어 있습니다"
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "프로젝트 루트에 %s가 있습니다. 업그레이드 엔드포인트를 닫으려면 삭제하세요."
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "편집은 등록된 사용자에게만 제한됩니다. 먼저 코스 카탈로그에서 이 코스에 공식적으로 등록해 주세요. 현재 게스트로 사용 중입니다."

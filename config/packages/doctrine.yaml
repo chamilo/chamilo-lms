@@ -58,6 +58,8 @@ doctrine:
         # the id out (Database::insert(), DBAL insert()) get one as they do on MySQL. No effect on MySQL/MariaDB.
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
+            # Oracle (beta): the same, through the trigger DBAL creates for the column (OracleIdentityGenerator reads the id).
+            Doctrine\DBAL\Platforms\OraclePlatform: identity
         query_cache_driver:
             type: pool
             pool: doctrine.system_cache_pool

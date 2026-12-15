@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Doctrine\Schema;
 
+use Chamilo\CoreBundle\Doctrine\Dbal\OracleMiddleware;
 use Chamilo\CoreBundle\Doctrine\Schema\PortableSchemaListener;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
@@ -13,6 +14,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory;
+use Doctrine\DBAL\Schema\OracleSchemaManager;
 use Doctrine\DBAL\Schema\PostgreSQLSchemaManager;
 use Doctrine\DBAL\Schema\SchemaManagerFactory;
 use Doctrine\DBAL\Schema\SQLServerSchemaManager;
@@ -277,6 +279,34 @@ final class PortableSchemaListenerTest extends KernelTestCase
         self::assertSame(0, PortableSchemaListener::adapt($schema, new MySQLPlatform()));
     }
 
+    /**
+     * Oracle 12.2 and newer accept 128-byte identifiers, and DBAL cut them to 30: two tables whose names fill those 30
+     * characters shared their sequence and trigger, and the second one could not get its own. Oracle also stores the
+     * empty string as NULL and cannot compare a CLOB.
+     */
+    public function testOracleKeepsEveryIdentifierAndAdaptsTheTextColumns(): void
+    {
+        $statements = $this->createSchemaSql($this->portableEntityManager('oci8'));
+
+        $sequences = [];
+        foreach ($statements as $statement) {
+            if (1 === preg_match('/^CREATE SEQUENCE (\w+) /', $statement, $match)) {
+                $sequences[] = $match[1];
+            }
+        }
+        self::assertGreaterThan(300, \count($sequences));
+        self::assertSame($sequences, array_values(array_unique($sequences)), 'Two tables must not share a sequence.');
+        self::assertContains('C_STUDENT_PUBLICATION_REL_USER_SEQ', $sequences, 'The name of a 30-character table is not cut.');
+        self::assertContains('C_STUDENT_PUBLICATION_CORRECTION_SEQ', $sequences);
+
+        // A title is a VARCHAR2 that can be compared, a description stays a CLOB, and a text that cannot hold the empty
+        // string (Oracle makes it NULL) is nullable.
+        $course = $this->statementFor($statements, 'course');
+        self::assertMatchesRegularExpression('/\btitle VARCHAR2\(4000\)/', $course);
+        self::assertDoesNotMatchRegularExpression('/\bdescription CLOB[^,]* NOT NULL/', $this->statementFor($statements, 'access_url'));
+        self::assertMatchesRegularExpression('/\bdescription CLOB/', $this->statementFor($statements, 'access_url'));
+    }
+
     public function testPortableIndexNameIsPrefixedAndShortenedDeterministically(): void
     {
         self::assertSame('idx_c_lp_session_id', PortableSchemaListener::portableIndexName('c_lp', 'session_id', 63));
@@ -336,7 +366,7 @@ final class PortableSchemaListenerTest extends KernelTestCase
 
         $configuration = clone $source->getConnection()->getConfiguration();
         // No test-transaction or logging middleware: this connection is never opened.
-        $configuration->setMiddlewares([]);
+        $configuration->setMiddlewares('oci8' === $driver ? [new OracleMiddleware()] : []);
         $configuration->setSchemaManagerFactory(match ($driver) {
             'pdo_pgsql' => new class implements SchemaManagerFactory {
                 public function createSchemaManager(Connection $connection): AbstractSchemaManager
@@ -366,6 +396,17 @@ final class PortableSchemaListenerTest extends KernelTestCase
                     };
                 }
             },
+            'oci8' => new class implements SchemaManagerFactory {
+                public function createSchemaManager(Connection $connection): AbstractSchemaManager
+                {
+                    return new class($connection, $connection->getDatabasePlatform()) extends OracleSchemaManager {
+                        public function getSchemaSearchPaths(): array
+                        {
+                            return ['CHAMILO'];
+                        }
+                    };
+                }
+            },
             default => new DefaultSchemaManagerFactory(),
         });
 
@@ -375,6 +416,7 @@ final class PortableSchemaListenerTest extends KernelTestCase
         $parameters = match ($driver) {
             'pdo_pgsql' => ['driver' => 'pdo_pgsql', 'host' => 'none', 'dbname' => 'none', 'serverVersion' => '16'],
             'pdo_sqlsrv' => ['driver' => 'pdo_sqlsrv', 'host' => 'none', 'dbname' => 'none', 'serverVersion' => '16'],
+            'oci8' => ['driver' => 'oci8', 'host' => 'none', 'dbname' => 'none', 'serverVersion' => '23'],
             default => ['driver' => 'pdo_sqlite', 'memory' => true, 'serverVersion' => '3.45'],
         };
         $connection = DriverManager::getConnection($parameters, $configuration, $events);

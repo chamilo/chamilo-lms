@@ -15,12 +15,14 @@ use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use SensitiveParameter;
 
 /**
  * Oracle (beta) only: sets the session up like MySQL's (ISO date formats, "." as decimal separator, comparisons and
  * LIKE that ignore the case and the accents like utf8mb4_unicode_ci) and rewrites the raw SQL of the legacy code,
- * written for MySQL/MariaDB (see SqlServerSqlRewriter). Every other driver is returned as it is.
+ * written for MySQL/MariaDB (see SqlServerSqlRewriter), and gives DBAL a platform with Oracle 12.2's identifier length
+ * (Oracle12cPlatform). Every other driver is returned as it is.
  */
 #[AsMiddleware(priority: 100)]
 final class OracleMiddleware implements Middleware
@@ -39,6 +41,21 @@ final class OracleMiddleware implements Middleware
         }
 
         return new class($driver) extends AbstractDriverMiddleware {
+            public function getDatabasePlatform(): AbstractPlatform
+            {
+                return new Oracle12cPlatform();
+            }
+
+            /**
+             * DBAL asks for the platform of the server version it found when it connects.
+             *
+             * @param mixed $version
+             */
+            public function createDatabasePlatformForVersion($version): AbstractPlatform
+            {
+                return new Oracle12cPlatform();
+            }
+
             public function connect(#[SensitiveParameter] array $params): Connection
             {
                 $connection = parent::connect($params);

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle;
 
+use Chamilo\CoreBundle\Controller\Admin\BranchController;
 use Chamilo\CoreBundle\Controller\Admin\RoomController;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use PHPUnit\Framework\TestCase;
@@ -22,17 +23,19 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
     {
         $source = $this->source(CourseRepository::class);
 
-        self::assertStringContainsString("->innerJoin(CourseRelUser::class, 'courseRelUser', 'WITH', 'courseRelUser.course = c')", $source);
+        // The subscriptions join their course through the association: no join with a condition that is always true.
+        self::assertStringContainsString("->innerJoin('courseRelUser.course', 'c')", $source);
         self::assertStringNotContainsString("'WITH', '1 = 1'", $source, 'A cross join returned the subscriptions to the courses of other URLs.');
     }
 
-    public function testRoomCountsGroupByTheSelectedBranch(): void
+    public function testRoomAndBranchCountsAreSubqueriesNotAGroupByOnALongText(): void
     {
-        $source = $this->source(RoomController::class);
+        // The description is a long text: Oracle and SQL Server cannot group by it, so the counts are subqueries.
+        foreach ([RoomController::class, BranchController::class] as $class) {
+            $source = $this->source($class);
 
-        // PostgreSQL accepts the primary key alone; SQL Server wants every selected non-aggregate column grouped.
-        foreach (['r.id', 'r.title', 'r.description', 'r.floorNumber', 'r.capacity', 'b.id', 'b.title'] as $column) {
-            self::assertMatchesRegularExpression('~->(?:groupBy|addGroupBy)\(\''.preg_quote($column, '~').'\'\)~', $source, $column.' must be grouped.');
+            self::assertStringContainsString('(SELECT COUNT(', $source, $class);
+            self::assertDoesNotMatchRegularExpression('~->(?:groupBy|addGroupBy)\(~', $source, $class.' must not group by the selected columns.');
         }
     }
 

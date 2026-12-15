@@ -26,6 +26,11 @@ namespace Chamilo\CoreBundle\Doctrine\Dbal;
  */
 final class SqlServerSqlRewriter
 {
+    /**
+     * The tables Oracle creates quoted, because their name is a reserved word (ReservedWordQuotingListener).
+     */
+    private const ORACLE_RESERVED_TABLES = ['USER' => '"USER"', 'SESSION' => '"SESSION"'];
+
     private const TABLE_KEYWORDS = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE', 'TRUNCATE', 'REFERENCES'];
 
     private const CLAUSE_KEYWORDS = ['SELECT', 'FROM', 'WHERE', 'GROUP', 'ORDER', 'HAVING', 'SET', 'ON', 'VALUES', 'LIMIT', 'USING', 'UNION'];
@@ -60,7 +65,7 @@ final class SqlServerSqlRewriter
      */
     private static function run(string $sql, bool $oracle): array
     {
-        if (1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
+        if (1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
             return [$sql, []];
         }
 
@@ -171,16 +176,17 @@ final class SqlServerSqlRewriter
             if ('word' === $type) {
                 $upper = strtoupper($text);
 
-                if ('USER' === $upper) {
+                $quotedTable = $oracle ? (self::ORACLE_RESERVED_TABLES[$upper] ?? null) : ('USER' === $upper ? '[user]' : null);
+                if (null !== $quotedTable) {
                     $next = self::nextSignificant($tokens, $index);
                     $isTable = \in_array($previous, self::TABLE_KEYWORDS, true)
                         || (',' === $previous && 'FROM' === $clause)
                         || '.' === ($next[1] ?? '')
                         // "FROM user user": the alias is named like the table.
-                        || 'USER_TABLE' === $previous;
+                        || 'RESERVED_TABLE' === $previous;
                     if ($isTable) {
-                        $tokens[$index] = ['quoted', $oracle ? '"USER"' : '[user]'];
-                        $previous = 'USER_TABLE' === $previous ? 'USER_ALIAS' : 'USER_TABLE';
+                        $tokens[$index] = ['quoted', $quotedTable];
+                        $previous = 'RESERVED_TABLE' === $previous ? 'RESERVED_ALIAS' : 'RESERVED_TABLE';
 
                         continue;
                     }

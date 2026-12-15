@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
 use Chamilo\CoreBundle\Doctrine\Type\CitextType;
+use Chamilo\CoreBundle\Doctrine\Type\OracleStringType;
+use Chamilo\CoreBundle\Doctrine\Type\OracleTextType;
 use Chamilo\CoreBundle\Doctrine\Type\OracleUuidType;
 use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\Bundle\DoctrineBundle\ConnectionFactory;
@@ -70,6 +72,9 @@ final class PlatformAwareConnectionFactory
             // Oracle (beta): a RAW(16) column cannot take the binary UUID as a character parameter; it is CHAR(36).
             // After the inner factory, which registers the types of the configuration (Symfony's "uuid") itself.
             Type::overrideType(OracleUuidType::NAME, OracleUuidType::class);
+            // Oracle stores an empty string as NULL: read it back as the empty string.
+            Type::overrideType(Types::STRING, OracleStringType::class);
+            Type::overrideType(Types::TEXT, OracleTextType::class);
         }
 
         return $connection;

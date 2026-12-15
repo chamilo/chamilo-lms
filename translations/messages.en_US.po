@@ -15170,9 +15170,6 @@ msgstr "Configure extensions"
 msgid "There are not questions for this survey"
 msgstr "There are not questions for this survey"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Allow learners to delete their own publications"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Please confirm your choice. This will delete all files without possibility of recovery"
 
@@ -39994,8 +39991,8 @@ msgstr "Activate legal notice"
 msgid "Agreement content"
 msgstr "Agreement content"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Allow learners to delete their own publication"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Allow learners to edit or delete their own submissions (until graded)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Allow learners to edit agenda"

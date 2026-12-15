@@ -107,6 +107,11 @@ readonly class AzureAuthenticatorHelper
                     $this->entityManager->flush();
                 }
 
+                // Bind the object id, so later logins resolve by it.
+                if (null === $this->getStoredAzureUid($user)) {
+                    $this->bindAzureUid($user, (string) $azureUserInfo['id']);
+                }
+
                 return $user;
             }
             // Get existing language config to avoid blanking
@@ -212,7 +217,16 @@ readonly class AzureAuthenticatorHelper
             $selectedOrder = array_values(array_filter($selectedOrder, fn (int $position): bool => 3 === $position));
         }
 
-        return $this->matchUserByOrder($azureUserData, $selectedOrder, $singleTenant);
+        $user = $this->matchUserByOrder($azureUserData, $selectedOrder, $singleTenant);
+
+        // The object id is decisive: an account bound to another object id is not this person.
+        $storedUid = null !== $user ? $this->getStoredAzureUid($user) : null;
+
+        if (null !== $storedUid && '' !== $storedUid && $storedUid !== (string) $azureUserData['id']) {
+            return null;
+        }
+
+        return $user;
     }
 
     /**

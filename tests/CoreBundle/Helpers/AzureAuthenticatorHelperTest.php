@@ -130,6 +130,49 @@ final class AzureAuthenticatorHelperTest extends TestCase
     }
 
     /**
+     * The object id is decisive: an e-mail reassigned to another Entra account must not
+     * reach the account bound to the former one.
+     */
+    public function testEmailMatchBoundToAnotherObjectIdIsNotThisUser(): void
+    {
+        $user = $this->activeUser(42);
+
+        $emailMatch = $this->extraFieldValue(42);
+
+        $helper = $this->makeHelper(
+            ['tenant' => 'contoso.com', 'existing_user_verification_order' => '1,3'],
+            function (
+                ExtraFieldRepository $extraFieldRepo,
+                ExtraFieldValuesRepository $valuesRepo,
+                UserRepository $userRepo
+            ) use ($user, $emailMatch): void {
+                [$emailField] = $this->fieldMocks($extraFieldRepo);
+
+                $valuesRepo->method('findByVariableAndValue')->willReturnCallback(
+                    static fn (ExtraField $field, int|string|null $value): array => $field === $emailField
+                        ? [$emailMatch]
+                        : []
+                );
+
+                $storedUid = $this->createStub(ExtraFieldValues::class);
+                $storedUid->method('getFieldValue')->willReturn('former-object-id');
+                $valuesRepo->method('getValueByVariableAndItem')->willReturn($storedUid);
+
+                $userRepo->method('find')->willReturnMap([[42, null, null, $user]]);
+            }
+        );
+
+        $result = $helper->getUserByVerificationOrder([
+            'mail' => 'user@contoso.com',
+            'mailNickname' => 'user',
+            'id' => 'new-object-id',
+            'userPrincipalName' => 'user@contoso.com',
+        ]);
+
+        self::assertNull($result, 'An account bound to another object id must not match by e-mail.');
+    }
+
+    /**
      * The backfill reads the claims from the directory listing, which the administrator
      * queries, and not from a token an attacker can forge. It therefore keeps the old
      * matching even on a multi-tenant portal, which is what lets it store the azure_uid

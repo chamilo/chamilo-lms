@@ -30,6 +30,10 @@ class OnlineController extends BaseController
     #[Route(path: '/', name: 'users_online', methods: ['GET'], options: ['expose' => true])]
     public function index(): Response
     {
+        if (!accessToWhoIsOnline()) {
+            throw $this->createAccessDeniedException();
+        }
+
         // @todo don't use legacy code
         $users = who_is_online(0, MAX_ONLINE_USERS);
         $users = SocialManager::display_user_list($users);

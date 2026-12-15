@@ -2423,10 +2423,22 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
 
     public function getFriendsOfFriends(): array
     {
+        // Only accepted friendships count, not pending requests or other relations.
+        $isFriendship = static fn (UserRelUser $relation): bool => \in_array(
+            $relation->getRelationType(),
+            [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND],
+            true
+        );
+
         $friendsOfFriends = [];
         foreach ($this->getFriends() as $friendRelation) {
+            if (!$isFriendship($friendRelation)) {
+                continue;
+            }
             foreach ($friendRelation->getFriend()->getFriends() as $friendOfFriendRelation) {
-                $friendsOfFriends[] = $friendOfFriendRelation->getFriend();
+                if ($isFriendship($friendOfFriendRelation)) {
+                    $friendsOfFriends[] = $friendOfFriendRelation->getFriend();
+                }
             }
         }
 

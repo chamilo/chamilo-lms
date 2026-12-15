@@ -154,7 +154,9 @@ class CidReqListener
                 if ($courseFromSession instanceof Course
                     && ($courseReference === (string) $courseFromSession->getId() || $courseReference === $courseFromSession->getCode())
                 ) {
-                    $course = $courseFromSession;
+                    // The copy kept in the PHP session holds the members of the course as they were
+                    // when it was stored: load the course again.
+                    $course = $this->entityManager->find(Course::class, $courseFromSession->getId());
                     $courseInfo = (array) $sessionHandler->get('_course');
                 }
             }

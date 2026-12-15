@@ -32,6 +32,11 @@ abstract class ImsLtiServiceRequest
     protected $responseBodyParam;
 
     /**
+     * @var int[]
+     */
+    protected $allowedEvaluationIds = [];
+
+    /**
      * ImsLtiServiceRequest constructor.
      */
     public function __construct(SimpleXMLElement $xml)
@@ -62,7 +67,28 @@ abstract class ImsLtiServiceRequest
         error_log("Service Request: tool version {$info->imsx_version} message ID {$info->imsx_messageIdentifier}");
     }
 
+    public function setAllowedEvaluationIds(array $allowedEvaluationIds)
+    {
+        $this->allowedEvaluationIds = array_map('intval', $allowedEvaluationIds);
+    }
+
     abstract protected function processBody();
+
+    /**
+     * Whether the evaluation belongs to the tool that signed the request and the user to its course.
+     */
+    protected function isAllowedTarget($evaluation, $user): bool
+    {
+        if (!in_array((int) $evaluation->getId(), $this->allowedEvaluationIds, true)) {
+            return false;
+        }
+
+        return (bool) CourseManager::is_user_subscribed_in_course(
+            $user->getId(),
+            $evaluation->getCourseCode(),
+            true
+        );
+    }
 
     /**
      * @return ImsLtiServiceResponse|null

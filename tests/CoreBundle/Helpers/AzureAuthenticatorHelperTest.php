@@ -55,6 +55,34 @@ final class AzureAuthenticatorHelperTest extends TestCase
         yield 'null' => [null, false];
     }
 
+    /**
+     * A custom login URL or authorize path that names a multi-tenant endpoint accepts
+     * foreign tenants, whatever the tenant value says.
+     *
+     * @param array<string, string> $endpoint
+     */
+    #[DataProvider('endpointProvider')]
+    public function testMultiTenantEndpointIsNotSingleTenant(array $endpoint, bool $expected): void
+    {
+        $helper = $this->makeHelper(['tenant' => 'contoso.com'] + $endpoint, static function (): void {});
+
+        self::assertSame($expected, $helper->isSingleTenant());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>, bool}>
+     */
+    public static function endpointProvider(): iterable
+    {
+        yield 'common authorize path' => [['path_authorize' => '/common/oauth2/v2.0/authorize'], false];
+
+        yield 'organizations login url' => [['url_login' => 'https://login.microsoftonline.com/organizations/'], false];
+
+        yield 'tenant authorize path' => [['path_authorize' => '/contoso.com/oauth2/v2.0/authorize'], true];
+
+        yield 'default login url' => [['url_login' => 'https://login.microsoftonline.com/'], true];
+    }
+
     public function testMultiTenantIgnoresEmailAndDoesNotFallBack(): void
     {
         $victim = $this->activeUser(42);

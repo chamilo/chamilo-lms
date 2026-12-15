@@ -322,9 +322,23 @@ readonly class AzureAuthenticatorHelper
      */
     public function isSingleTenant(): bool
     {
+        $multiTenant = ['common', 'organizations', 'consumers'];
         $tenant = strtolower(trim((string) ($this->providerParams['tenant'] ?? '')));
 
-        return '' !== $tenant && !\in_array($tenant, ['common', 'organizations', 'consumers'], true);
+        if ('' === $tenant || \in_array($tenant, $multiTenant, true)) {
+            return false;
+        }
+
+        // A custom login URL or authorize path can still name a multi-tenant endpoint.
+        foreach (['url_login', 'path_authorize'] as $key) {
+            $segments = explode('/', strtolower((string) ($this->providerParams[$key] ?? '')));
+
+            if ([] !== array_intersect($segments, $multiTenant)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function belongsToUrl(User $user, AccessUrl $url): bool

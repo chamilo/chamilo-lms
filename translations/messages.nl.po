@@ -43647,3 +43647,6 @@ msgstr "Migratiegeschiedenis is vastgelegd"
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s is aanwezig in de projectroot: verwijder het om de upgrade-eindpunten te sluiten"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Bewerken is beperkt tot geregistreerde gebruikers. Zorg ervoor dat u zich eerst officieel abonneert op deze cursus vanuit de cursuscatalogus. U gebruikt deze momenteel als gast."

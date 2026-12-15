@@ -41565,3 +41565,6 @@ msgstr "Flytingarsøga er skrásett"
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s er til staðar í rótini á verkætlanini: strika hana fyri at lata uppføringarendapunktini"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Ritstýring er avmarkað til skrásettar brúkarar. Vinaliga tryggjað tær, at tú skrivar tær alment til hesa lærugrein fyrst frá lærugreinalistanum. Tú brúkar hana sum gestur í løtuni."

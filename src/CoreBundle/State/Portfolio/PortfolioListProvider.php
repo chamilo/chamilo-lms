@@ -191,6 +191,9 @@ final readonly class PortfolioListProvider implements ProviderInterface
             $course,
             $session,
         );
+        $result->isGuest = $course instanceof Course
+            && !$result->canCreate
+            && !$this->canWritePortfolioCourse($this->security, $currentUser, $course, $session);
         $result->canViewDetails = $currentUser->getId() === $requestedUser->getId()
             || $canManageCourse
             || $this->security->isGranted('ROLE_ADMIN');

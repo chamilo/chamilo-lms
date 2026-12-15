@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Admin;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Mpdf\Mpdf;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +28,7 @@ final readonly class AdminQuestionBankPdfService
             'format' => 'A4',
             'mode' => 'utf-8',
             'tempDir' => sys_get_temp_dir(),
-        ]);
+        ], SafeMpdfHttpClient::container());
         $pdf->SetTitle('Questions');
         $pdf->WriteHTML($this->renderHtml($data));
 

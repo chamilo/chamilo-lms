@@ -109,10 +109,12 @@ class OAuth2BindSubjectIdsCommand extends Command
                     continue;
                 }
 
-                $boundUser = $this->federatedIdentityHelper->findBoundUser($fieldVariable, $subject);
+                // Any holder counts, a soft-deleted one included: two rows with the same
+                // subject would make it ambiguous.
+                $holderIds = $this->federatedIdentityHelper->findHolderIds($fieldVariable, $subject);
 
-                if (null !== $boundUser) {
-                    $conflicts[] = \sprintf('Line %d: the subject id %s belongs to "%s". Left untouched.', $line, $subject, $boundUser->getUsername());
+                if ([] !== $holderIds) {
+                    $conflicts[] = \sprintf('Line %d: the subject id %s belongs to the user %s. Left untouched.', $line, $subject, implode(', ', $holderIds));
 
                     continue;
                 }

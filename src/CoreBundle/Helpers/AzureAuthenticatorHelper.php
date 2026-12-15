@@ -243,6 +243,19 @@ readonly class AzureAuthenticatorHelper
         ;
     }
 
+    /**
+     * Ids of every account that holds the object id, soft-deleted ones included.
+     *
+     * @return array<int, int>
+     */
+    public function getAzureUidHolderIds(string $azureUid): array
+    {
+        /** @var array<ExtraFieldValues> $values */
+        $values = $this->extraFieldValuesRepo->findByVariableAndValue($this->getAzureUidField(), $azureUid, all: true) ?? [];
+
+        return array_map(static fn (ExtraFieldValues $value): int => (int) $value->getItemId(), $values);
+    }
+
     public function bindAzureUid(User $user, string $azureUid): void
     {
         $this->extraFieldValuesRepo->updateItemData($this->getAzureUidField(), $user, $azureUid);

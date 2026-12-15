@@ -101,6 +101,20 @@ class AzureBackfillUserUidCommand extends AzureSyncAbstractCommand
                     continue;
                 }
 
+                $holderIds = $this->azureHelper->getAzureUidHolderIds($azureUid);
+
+                if ([] !== $holderIds) {
+                    $conflicts[] = \sprintf(
+                        'The object id %s already belongs to the user %s, so user %d ("%s") cannot take it. Left untouched.',
+                        $azureUid,
+                        implode(', ', $holderIds),
+                        $userId,
+                        $user->getUsername()
+                    );
+
+                    continue;
+                }
+
                 if (isset($uidByUserId[$userId])) {
                     $conflicts[] = \sprintf(
                         'The object ids %s and %s both resolve to user %d ("%s"). Left untouched.',

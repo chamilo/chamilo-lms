@@ -87,6 +87,19 @@ readonly class FederatedIdentityHelper
         return null;
     }
 
+    /**
+     * Ids of every account that holds the subject, soft-deleted ones included.
+     *
+     * @return array<int, int>
+     */
+    public function findHolderIds(string $fieldVariable, string $subject): array
+    {
+        /** @var array<ExtraFieldValues> $values */
+        $values = $this->extraFieldValuesRepo->findByVariableAndValue($this->getField($fieldVariable), $subject, all: true) ?? [];
+
+        return array_map(static fn (ExtraFieldValues $value): int => (int) $value->getItemId(), $values);
+    }
+
     public function getStoredSubject(User $user, string $fieldVariable): ?string
     {
         $value = $this->extraFieldValuesRepo

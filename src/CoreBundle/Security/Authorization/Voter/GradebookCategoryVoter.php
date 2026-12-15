@@ -14,13 +14,14 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * Grants write access to a gradebook category based on the course and session
+ * Grants read and write access to a gradebook category based on the course and session
  * the category itself belongs to, not on the ones carried by the request.
  *
- * @extends Voter<'EDIT'|'DELETE', GradebookCategory>
+ * @extends Voter<'VIEW'|'EDIT'|'DELETE', GradebookCategory>
  */
 class GradebookCategoryVoter extends Voter
 {
+    public const string VIEW = 'VIEW';
     public const string EDIT = 'EDIT';
     public const string DELETE = 'DELETE';
 
@@ -31,6 +32,7 @@ class GradebookCategoryVoter extends Voter
     protected function supports(string $attribute, $subject): bool
     {
         $allowed = [
+            self::VIEW,
             self::EDIT,
             self::DELETE,
         ];
@@ -57,6 +59,16 @@ class GradebookCategoryVoter extends Voter
         // Teacher of the base course the category belongs to.
         if ($course->hasUserAsTeacher($user)) {
             return true;
+        }
+
+        // Members of the category's course or session may read it. Keep in sync with GradebookCategoryExtension.
+        if (self::VIEW === $attribute) {
+            $session = $category->getSession();
+            if (null === $session) {
+                return $course->hasSubscriptionByUser($user);
+            }
+
+            return $session->hasUserInCourse($user, $course) || $session->hasUserAsGeneralCoach($user);
         }
 
         // Coach of the session the category belongs to.

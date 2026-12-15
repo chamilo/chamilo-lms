@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -80,6 +81,25 @@ final class AzureRegisterUserAccessUrlTest extends TestCase
     }
 
     /**
+     * One object id belongs to one account: a login matched by e-mail must not copy the
+     * object id that another account already holds.
+     */
+    #[DataProvider('updateUsersProvider')]
+    public function testObjectIdHeldByAnotherAccountIsNotCopied(bool $updateUsers): void
+    {
+        $user = $this->existingUser();
+        $user->setPortal((new AccessUrlRelUser())->setUser($user)->setUrl($this->url));
+
+        try {
+            $this->register($user, $updateUsers, uidHolders: [9]);
+            self::fail('An object id held by another account must not be bound again.');
+        } catch (CustomUserMessageAuthenticationException) {
+        }
+
+        self::assertSame([], $this->writes);
+    }
+
+    /**
      * @return iterable<string, array{bool}>
      */
     public static function updateUsersProvider(): iterable
@@ -101,7 +121,10 @@ final class AzureRegisterUserAccessUrlTest extends TestCase
         return $user;
     }
 
-    private function register(User $existingUser, bool $updateUsers): void
+    /**
+     * @param array<int, int> $uidHolders accounts that already hold the object id
+     */
+    private function register(User $existingUser, bool $updateUsers, array $uidHolders = []): void
     {
         $accessUrlRepo = $this->createStub(AccessUrlRepository::class);
         $accessUrlRepo->method('getFirstId')->willReturn(1);
@@ -112,7 +135,16 @@ final class AzureRegisterUserAccessUrlTest extends TestCase
         $extraFieldRepo->method('findByVariable')->willReturn(new ExtraField());
 
         $valuesRepo = $this->createStub(ExtraFieldValuesRepository::class);
-        $valuesRepo->method('findByVariableAndValue')->willReturn([]);
+        $valuesRepo->method('findByVariableAndValue')->willReturnCallback(
+            fn (ExtraField $field, int|string|null $value): array => 'object-id' === $value
+                ? array_map(function (int $id): ExtraFieldValues {
+                    $holder = $this->createStub(ExtraFieldValues::class);
+                    $holder->method('getItemId')->willReturn($id);
+
+                    return $holder;
+                }, $uidHolders)
+                : []
+        );
         $valuesRepo->method('updateItemData')->willReturnCallback(
             function (ExtraField $field, User $user, ?string $data): null {
                 $this->writes[] = $data;

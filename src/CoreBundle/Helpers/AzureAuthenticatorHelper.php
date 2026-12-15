@@ -91,6 +91,16 @@ readonly class AzureAuthenticatorHelper
 
         $existingUser = $this->getUserByVerificationOrder($azureUserInfo);
 
+        // One object id belongs to one account.
+        $otherHolders = array_diff(
+            $this->getAzureUidHolderIds((string) $azureUserInfo['id']),
+            [(int) $existingUser?->getId()]
+        );
+
+        if ([] !== $otherHolders) {
+            throw new CustomUserMessageAuthenticationException(self::NOT_LINKED_MESSAGE);
+        }
+
         $existingLanguage = '';
         if (null === $existingUser) {
             if (!$this->providerParams['provisioning']) {

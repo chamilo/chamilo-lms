@@ -117,6 +117,19 @@ final class FederatedIdentityHelperTest extends TestCase
         $helper->resolve(UserAuthSource::KEYCLOAK, self::FIELD, 'subject-5', $enrolled);
     }
 
+    /**
+     * The extra field column compares without case, but a provider subject may not.
+     */
+    public function testSubjectDifferingOnlyInCaseIsAnotherPerson(): void
+    {
+        $bound = $this->user(7, [UserAuthSource::KEYCLOAK]);
+
+        $helper = $this->helper(subjectOwners: ['abc123' => 7], storedValues: ['abc123' => 'AbC123'], users: [7 => $bound]);
+
+        self::assertNull($helper->findBoundUser(self::FIELD, 'abc123'));
+        self::assertSame([], $helper->findHolderIds(self::FIELD, 'abc123'));
+    }
+
     public function testNoAccountMeansTheCallerCreatesOne(): void
     {
         self::assertNull($this->helper()->resolve(UserAuthSource::KEYCLOAK, self::FIELD, 'new-subject', null));
@@ -135,13 +148,15 @@ final class FederatedIdentityHelperTest extends TestCase
     }
 
     /**
-     * @param array<string, int> $subjectOwners  subject => user id
-     * @param array<int, string> $storedSubjects user id => stored subject
-     * @param array<int, User>   $users
+     * @param array<string, int>    $subjectOwners  subject => user id
+     * @param array<int, string>    $storedSubjects user id => stored subject
+     * @param array<string, string> $storedValues   searched subject => value as stored
+     * @param array<int, User>      $users
      */
     private function helper(
         array $subjectOwners = [],
         array $storedSubjects = [],
+        array $storedValues = [],
         array $users = [],
         ?ExtraFieldValuesRepository $valuesRepo = null,
         ?ExtraFieldRepository $extraFieldRepo = null,
@@ -154,7 +169,7 @@ final class FederatedIdentityHelperTest extends TestCase
         $valuesRepo ??= $this->createStub(ExtraFieldValuesRepository::class);
         $valuesRepo->method('findByVariableAndValue')->willReturnCallback(
             fn (ExtraField $field, int|string|null $value): array => isset($subjectOwners[$value])
-                ? [$this->value($subjectOwners[$value], (string) $value)]
+                ? [$this->value($subjectOwners[$value], $storedValues[$value] ?? (string) $value)]
                 : []
         );
         $valuesRepo->method('getValueByVariableAndItem')->willReturnCallback(

@@ -103,7 +103,7 @@ readonly class FederatedIdentityHelper
         /** @var array<ExtraFieldValues> $values */
         $values = $this->extraFieldValuesRepo->findByVariableAndValue($this->getField($fieldVariable), $subject, all: true) ?? [];
 
-        foreach ($values as $value) {
+        foreach ($this->filterExactValues($values, $subject) as $value) {
             $user = $this->userRepository->find($value->getItemId());
 
             if (null !== $user && User::SOFT_DELETED !== $user->getActive()) {
@@ -124,7 +124,10 @@ readonly class FederatedIdentityHelper
         /** @var array<ExtraFieldValues> $values */
         $values = $this->extraFieldValuesRepo->findByVariableAndValue($this->getField($fieldVariable), $subject, all: true) ?? [];
 
-        return array_map(static fn (ExtraFieldValues $value): int => (int) $value->getItemId(), $values);
+        return array_map(
+            static fn (ExtraFieldValues $value): int => (int) $value->getItemId(),
+            $this->filterExactValues($values, $subject)
+        );
     }
 
     public function getStoredSubject(User $user, string $fieldVariable): ?string
@@ -140,6 +143,21 @@ readonly class FederatedIdentityHelper
     public function bind(User $user, string $fieldVariable, string $subject): void
     {
         $this->extraFieldValuesRepo->updateItemData($this->getField($fieldVariable), $user, $subject);
+    }
+
+    /**
+     * The column compares without case, but a subject id may be case-sensitive.
+     *
+     * @param array<ExtraFieldValues> $values
+     *
+     * @return array<ExtraFieldValues>
+     */
+    private function filterExactValues(array $values, string $subject): array
+    {
+        return array_values(array_filter(
+            $values,
+            static fn (ExtraFieldValues $value): bool => $subject === $value->getFieldValue()
+        ));
     }
 
     private function getField(string $fieldVariable): ExtraField

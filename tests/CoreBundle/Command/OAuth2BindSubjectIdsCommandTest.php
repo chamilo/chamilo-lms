@@ -84,9 +84,10 @@ final class OAuth2BindSubjectIdsCommandTest extends TestCase
         $valuesRepo = $this->createStub(ExtraFieldValuesRepository::class);
         $valuesRepo->method('findByVariableAndValue')->willReturnCallback(
             fn (ExtraField $field, int|string|null $value): array => array_map(
-                function (int $id): ExtraFieldValues {
+                function (int $id) use ($value): ExtraFieldValues {
                     $extraFieldValue = $this->createStub(ExtraFieldValues::class);
                     $extraFieldValue->method('getItemId')->willReturn($id);
+                    $extraFieldValue->method('getFieldValue')->willReturn((string) $value);
 
                     return $extraFieldValue;
                 },

@@ -19,6 +19,7 @@ use League\OAuth2\Client\Provider\FacebookUser;
 use League\OAuth2\Client\Token\AccessToken;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 
 class FacebookAuthenticator extends AbstractAuthenticator
@@ -54,7 +55,11 @@ class FacebookAuthenticator extends AbstractAuthenticator
         /** @var FacebookUser $resourceOwner */
         $resourceOwner = $this->client->fetchUserFromToken($accessToken);
 
-        $user = $this->userRepository->findOneBy(['email' => $resourceOwner->getEmail()]);
+        $user = $this->findUserByEmail($resourceOwner->getEmail());
+
+        if ($user && !$user->getAuthSourceByAuthentication(UserAuthSource::FACEBOOK, $this->accessUrlHelper->getCurrent())) {
+            throw new CustomUserMessageAuthenticationException('User authentication method not allowed');
+        }
 
         if (!$user) {
             $user = (new User())

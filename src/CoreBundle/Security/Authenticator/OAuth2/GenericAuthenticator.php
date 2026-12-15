@@ -26,6 +26,7 @@ use League\OAuth2\Client\Tool\ArrayAccessorTrait;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 use UnexpectedValueException;
 
@@ -91,10 +92,27 @@ class GenericAuthenticator extends AbstractAuthenticator
                 "oauth2user_$resourceOwnerId"
             );
 
-            /** @var User $user */
-            $user = $this->userRepository->findOneBy(['username' => $username]);
+            $email = $this->getValueByKey($resourceOwnerData, $providerParams['resource_owner_email_field']);
+            $email = \is_string($email) ? $email : null;
 
-            if (!$user || $user->hasAuthSourceByAuthentication(UserAuthSource::PLATFORM)) {
+            /** @var User|null $user */
+            $user = null;
+
+            if ($this->isEmailVerified($resourceOwnerData)) {
+                $user = $this->findUserByEmail($email);
+            }
+
+            if ($user && $user->hasAuthSourceByAuthentication(UserAuthSource::PLATFORM)) {
+                throw new CustomUserMessageAuthenticationException('User authentication method not allowed');
+            }
+
+            $usernameOwner = $this->userRepository->findOneBy(['username' => $username]);
+
+            if ($usernameOwner && (!$user || $usernameOwner->getId() !== $user->getId())) {
+                throw new CustomUserMessageAuthenticationException('User authentication method not allowed');
+            }
+
+            if (!$user) {
                 if (!$providerParams['allow_create_new_users']) {
                     throw new AuthenticationException('This user doesn\'t have an account yet and auto-provisioning is not enabled. Please contact this portal administration team to request access.');
                 }

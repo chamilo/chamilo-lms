@@ -45,6 +45,9 @@ function switch_item_details($lp_id, $user_id, $view_id, $current_item, $next_it
      * - a real item ID
      */
     $mylp = learnpath::getLpFromSession(api_get_course_id(), $lp_id, $user_id);
+
+    // Use the view of the current user's learning path, not the requested one.
+    $view_id = (int) $mylp->get_view_id();
     $new_item_id = 0;
     $saveStatus = learnpathItem::isLpItemAutoComplete($current_item);
 

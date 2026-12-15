@@ -47373,3 +47373,8 @@ msgstr "Термины"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Сгенерируйте предложения для глоссария с помощью ИИ, проверьте/отредактируйте результат, затем импортируйте его в глоссарий курса."
 
+msgid "Display users' online status"
+msgstr "Показывать онлайн-статус пользователей"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Кто может видеть список пользователей онлайн. При значении «Нет» пользователи видят только онлайн-статус своих друзей и контактов чата."

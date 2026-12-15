@@ -47366,3 +47366,8 @@ msgstr "Pojmy"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Vygenerujte návrhy glosáře pomocí AI, zkontrolujte/upravte výsledek a poté jej importujte do glosáře kurzu."
 
+msgid "Display users' online status"
+msgstr "Zobrazovat online stav uživatelů"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kdo může vidět seznam online uživatelů. Při volbě „Ne“ vidí uživatelé pouze online stav svých přátel a kontaktů v chatu."

@@ -49312,6 +49312,12 @@ msgstr "Una solicitud de inscripción a una sesión espera confirmación."
 msgid "Open the queue"
 msgstr "Abrir la cola de solicitudes"
 
+msgid "Display users' online status"
+msgstr "Mostrar el estado en línea de los usuarios"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Quién puede ver la lista de usuarios en línea. Con «No», los usuarios solo ven el estado en línea de sus amigos y contactos de chat."
+
 msgid "Your request was approved: you are now subscribed to the session."
 msgstr "Su solicitud fue aprobada: ya está inscrito en la sesión."
 

@@ -47370,3 +47370,8 @@ msgstr "Istilah"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Jana cadangan glosari dengan AI, semak/edit hasilnya, kemudian import ke glosari kursus."
 
+msgid "Display users' online status"
+msgstr "Papar status dalam talian pengguna"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Siapa yang boleh melihat senarai pengguna dalam talian. Dengan \"Tidak\", pengguna hanya melihat status dalam talian rakan dan kenalan sembang mereka."

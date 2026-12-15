@@ -894,8 +894,9 @@ class Event
     public static function moveExerciseAttemptDate(int $exeId, string $fromTms, string $toTms): void
     {
         try {
-            $from = new DateTime($fromTms);
-            $to = new DateTime($toTms);
+            // The callers pass UTC dates, as the column stores them.
+            $from = new DateTime($fromTms, new DateTimeZone('UTC'));
+            $to = new DateTime($toTms, new DateTimeZone('UTC'));
         } catch (Exception) {
             return;
         }

@@ -23,8 +23,8 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
     {
         $source = $this->source(CourseRepository::class);
 
-        // The subscriptions join their course through the association: no join with a condition that is always true.
-        self::assertStringContainsString("->innerJoin('courseRelUser.course', 'c')", $source);
+        self::assertStringContainsString("->innerJoin('c.users', 'courseRelUser')", $source);
+        self::assertStringNotContainsString("->innerJoin(CourseRelUser::class, 'courseRelUser')", $source, 'A join on the entity needs its condition.');
         self::assertStringNotContainsString("'WITH', '1 = 1'", $source, 'A cross join returned the subscriptions to the courses of other URLs.');
     }
 

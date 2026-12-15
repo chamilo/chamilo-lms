@@ -34,11 +34,11 @@ final class UserRemoteServiceDdlTest extends TestCase
             'icon string length=100 NULL',
         ], $result['table']['columns']);
         $this->assertSame([
-            'id|int(10) unsigned|NO||auto_increment|',
+            'id|int unsigned|NO||auto_increment|',
             'title|longtext|NO|||',
             'url|longtext|NO|||',
-            'roles|longtext|YES|NULL||',
-            'icon|varchar(100)|YES|NULL||',
+            'roles|longtext|YES|||',
+            'icon|varchar(100)|YES|||',
         ], $result['table']['raw']);
         $this->assertSame(['PRIMARY PRIMARY (id)'], $result['table']['indexes']);
         $this->assertSame([], $result['table']['foreignKeys']);

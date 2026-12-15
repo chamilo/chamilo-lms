@@ -176,7 +176,11 @@ final class MessageStateProvider implements ProviderInterface
                     break;
 
                 case 'receivers.receiverType':
-                    $queryBuilder->andWhere('r.receiverType = :receiverType')->setParameter('receiverType', $value);
+                    // The inbox asks for several types at once: the user may be a "to" or a "cc" receiver.
+                    $queryBuilder
+                        ->andWhere('r.receiverType IN (:receiverType)')
+                        ->setParameter('receiverType', array_map('intval', (array) $value))
+                    ;
 
                     break;
 

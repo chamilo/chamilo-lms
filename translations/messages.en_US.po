@@ -45288,3 +45288,96 @@ msgstr "Leave the course session before enrolling users."
 
 msgid "Invalid user or course selection."
 msgstr "Invalid user or course selection."
+
+msgid "Confirm import"
+msgstr "Confirm import"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "UserName, CourseCode and a valid Status (1 or 5) are required."
+
+msgid "The import file contains no enrollment records."
+msgstr "The import file contains no enrollment records."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "Duplicate or conflicting enrollment record."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "Too many course relations. Split the file into smaller batches."
+
+msgid "Existing course role is preserved."
+msgstr "Existing course role is preserved."
+
+msgid "Enrollment is disabled."
+msgstr "Enrollment is disabled."
+
+msgid "Course enrollment limit reached."
+msgstr "Course enrollment limit reached."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "Removal skipped because a requested enrollment is blocked."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "Enrollment state changed. Preview the file again."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "Special or duplicate course relations are protected."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "Removal is disabled while course subscription in user sessions is enabled."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "Courses shared with another portal are protected from removal."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "Session or group memberships are protected from removal."
+
+msgid "Select at least one import action."
+msgstr "Select at least one import action."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "Only the users listed in the file are affected. Review every removal before confirming."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "Shared courses, special relations and session or group memberships are protected from removal."
+
+msgid "Enrollment preview"
+msgstr "Enrollment preview"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "The CSV contains errors. No enrollments were changed."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "No changes have been made. Confirm the reviewed operations within 15 minutes."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "Removed enrollments cannot be restored automatically."
+
+msgid "Do not close this page during the import."
+msgstr "Do not close this page during the import."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "Course user imports require comma-separated CSV files."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "Invalid CSV quoting or line ending."
+
+msgid "Missing required CSV column: UserName."
+msgstr "Missing required CSV column: UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "Missing required CSV column: CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "Missing required CSV column: Status."
+
+msgid "Unable to read import file."
+msgstr "Unable to read import file."
+
+msgid "Analyze user's learning"
+msgstr "Analyze user's learning"

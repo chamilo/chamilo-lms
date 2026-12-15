@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class GradebookEvaluationApiTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
+    use GradebookApiTestTrait;
 
     /**
      * Course with an initialized gradebook, a teacher, two students and users of another course.
@@ -90,6 +91,8 @@ final class GradebookEvaluationApiTest extends AbstractApiTest
      */
     private function get(Client $client, string $path, Course $course, array $extra = []): array
     {
+        $this->gbSelectClient($client);
+
         return $client->request('GET', $path.$this->query($course, $extra), [
             'headers' => ['Accept' => 'application/json'],
         ])->toArray(false);
@@ -102,6 +105,8 @@ final class GradebookEvaluationApiTest extends AbstractApiTest
      */
     private function post(Client $client, string $path, Course $course, array $payload): array
     {
+        $this->gbSelectClient($client);
+
         return $client->request('POST', $path.$this->query($course), [
             'headers' => ['Accept' => 'application/json', 'Content-Type' => 'application/json'],
             'json' => $payload,

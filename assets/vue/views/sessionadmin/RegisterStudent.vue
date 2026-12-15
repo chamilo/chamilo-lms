@@ -165,8 +165,9 @@
                 >
                   {{ user.tempPasswordCode }}
                 </span>
+                <!-- Like "Resend invitation": only for a learner who already has a session with this course. -->
                 <BaseButton
-                  v-else-if="user.tempPasswordAllowed"
+                  v-else-if="user.tempPasswordAllowed && user.existingSessionId"
                   :label="t('Generate')"
                   :disabled="generatingCodeFor === user.id"
                   icon="account-key"

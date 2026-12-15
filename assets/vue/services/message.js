@@ -19,9 +19,9 @@ async function create(message) {
 
 async function countUnreadMessages(params) {
   params["exists[receivers.deletedAt]"] = false
-  const queryParams = new URLSearchParams(params).toString()
   // Global topbar widget: must not be scoped to the current course.
-  return await baseService.get(`/api/messages?${queryParams}`, {}, { skipCourseContext: true })
+  // The params go through axios, which sends an array filter as repeated "name[]" values.
+  return await baseService.get("/api/messages", params, { skipCourseContext: true })
 }
 
 export const messageService = {

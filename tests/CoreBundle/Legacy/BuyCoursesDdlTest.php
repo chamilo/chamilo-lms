@@ -16,11 +16,11 @@ use const JSON_THROW_ON_ERROR;
  *
  * BuyCoursesDdlGolden.json holds the schema (as the server stores it: column types, defaults, indexes, foreign keys,
  * engine, collation) that the installer produced before it used the DBAL schema API, column by column, so a change of
- * a definition shows up as a diff of one column.
+ * a definition shows up as a diff of one column. The columns are in the form of PluginDdlScenario.php's snapshot(), the
+ * same on MariaDB and MySQL 8 (no integer display width, no quoted default).
  *
  * One difference is known and left out of the comparison on purpose (see schemaOf()): the datetime columns that the schema
- * API creates carry the "(DC2Type:datetime)" column comment, which the former raw statements did not write, and the invoices
- * year column, once declared int(4) unsigned, is int(10) unsigned (the display width of an integer cannot be declared).
+ * API creates carry the "(DC2Type:datetime)" column comment, which the former raw statements did not write.
  */
 final class BuyCoursesDdlTest extends TestCase
 {
@@ -127,7 +127,7 @@ final class BuyCoursesDdlTest extends TestCase
         $result = self::runDdlScenario('buycourses_upgrade_legacy_types');
 
         $this->assertStringStartsWith('varchar', self::deliveredOf($result['before']), 'the starting point is the old VARCHAR column');
-        $this->assertSame('int(11)', self::deliveredOf($result['tables']));
+        $this->assertSame('int', self::deliveredOf($result['tables']));
         // The stored counter survives the conversion, a value that is not a number counts as nothing delivered.
         $this->assertEquals(['OLD0' => 3, 'OLD1' => 0], $result['delivered']);
     }
@@ -194,7 +194,7 @@ final class BuyCoursesDdlTest extends TestCase
 
         // database.php adds it (nullable) before update() would have added it NOT NULL.
         $this->assertEquals(self::$golden['install_over_old_global_config'], self::schemaOf(['t' => $result['table']])['t']);
-        $this->assertContains('info_email_extra|text|YES|NULL||', $result['table']['raw']);
+        $this->assertContains('info_email_extra|text|YES|||', $result['table']['raw']);
     }
 
     public function testUpdateChangesNothingOnAnUpToDateInstall(): void
@@ -265,7 +265,7 @@ final class BuyCoursesDdlTest extends TestCase
         foreach ($tables as $name => $table) {
             $table = array_intersect_key($table, array_flip(['raw', 'indexes', 'foreignKeys', 'engine', 'collation']));
             if (isset($table['raw'])) {
-                $table['raw'] = array_map(static fn (string $column): string => str_replace(['|(DC2Type:datetime)', 'year|int(4) unsigned|'], ['|', 'year|int(10) unsigned|'], $column), $table['raw']);
+                $table['raw'] = array_map(static fn (string $column): string => str_replace('|(DC2Type:datetime)', '|', $column), $table['raw']);
             }
             $schema[$name] = $table;
         }

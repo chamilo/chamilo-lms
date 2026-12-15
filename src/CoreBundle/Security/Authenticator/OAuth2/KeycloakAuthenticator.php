@@ -57,17 +57,20 @@ class KeycloakAuthenticator extends AbstractAuthenticator
             ->setEmail($resourceOwner->getEmail())
             ->setUsername($username)
             ->setStatus(STUDENT)
-            ->addAuthSourceByAuthentication(
-                UserAuthSource::KEYCLOAK,
-                $this->accessUrlHelper->getCurrent()
-            )
             ->setRoleFromStatus(STUDENT)
         ;
 
+        // access_url_rel_user and user_auth_source decide where an existing account may
+        // log in: only a new account gets them, on the current URL.
+        if ($isNewUser) {
+            $user->addAuthSourceByAuthentication(UserAuthSource::KEYCLOAK, $this->accessUrlHelper->getCurrent());
+        }
+
         $this->userRepository->updateUser($user);
 
-        $url = $this->accessUrlHelper->getCurrent();
-        $url->addUser($user);
+        if ($isNewUser) {
+            $this->accessUrlHelper->getCurrent()->addUser($user);
+        }
 
         $this->entityManager->flush();
 

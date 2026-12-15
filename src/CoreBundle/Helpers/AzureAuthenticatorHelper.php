@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
@@ -98,14 +100,15 @@ readonly class AzureAuthenticatorHelper
         } else {
             $user = $existingUser;
 
+            // access_url_rel_user and user_auth_source decide where an account may log in:
+            // an existing account gets the Azure method only on a URL it already belongs to.
+            $currentUrl = $this->accessUrlHelper->getCurrent();
+            if ($this->belongsToUrl($user, $currentUrl)) {
+                $user->addAuthSourceByAuthentication(UserAuthSource::AZURE, $currentUrl);
+            }
+
             if (!$this->providerParams['update_users']) {
-                if (!$user->hasAuthSourceByAuthentication(UserAuthSource::AZURE)) {
-                    $user->addAuthSourceByAuthentication(
-                        UserAuthSource::AZURE,
-                        $this->accessUrlHelper->getCurrent()
-                    );
-                    $this->entityManager->flush();
-                }
+                $this->entityManager->flush();
 
                 // Bind the object id, so later logins resolve by it.
                 if (null === $this->getStoredAzureUid($user)) {
@@ -124,17 +127,16 @@ readonly class AzureAuthenticatorHelper
             ->setEmail($email)
             ->setUsername($username)
             ->setStatus(STUDENT)
-            ->addAuthSourceByAuthentication(
-                $authSource,
-                $this->accessUrlHelper->getCurrent()
-            )
             ->setPhone($phone)
             ->setActive($active)
             ->setRoleFromStatus(STUDENT)
         ;
 
         if (null === $existingUser) {
-            $user->setPlainPassword(bin2hex(random_bytes(32)));
+            $user
+                ->setPlainPassword(bin2hex(random_bytes(32)))
+                ->addAuthSourceByAuthentication($authSource, $this->accessUrlHelper->getCurrent())
+            ;
         }
 
         if ($preferredLanguage) {
@@ -154,8 +156,9 @@ readonly class AzureAuthenticatorHelper
 
         $this->userRepository->updateUser($user);
 
-        $url = $this->accessUrlHelper->getCurrent();
-        $url->addUser($user);
+        if (null === $existingUser) {
+            $this->accessUrlHelper->getCurrent()->addUser($user);
+        }
 
         $this->entityManager->flush();
 
@@ -294,6 +297,13 @@ readonly class AzureAuthenticatorHelper
         $tenant = strtolower(trim((string) ($this->providerParams['tenant'] ?? '')));
 
         return '' !== $tenant && !\in_array($tenant, ['common', 'organizations', 'consumers'], true);
+    }
+
+    private function belongsToUrl(User $user, AccessUrl $url): bool
+    {
+        return $user->getPortals()->exists(
+            static fn (int $key, AccessUrlRelUser $relation): bool => $relation->getUrl()?->getId() === $url->getId()
+        );
     }
 
     public function getExistingUserVerificationOrder(): array

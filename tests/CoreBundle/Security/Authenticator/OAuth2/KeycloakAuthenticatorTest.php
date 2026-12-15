@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Security\Authenticator\OAuth2;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -38,8 +39,7 @@ final class KeycloakAuthenticatorTest extends TestCase
 {
     public function testUsernameClaimDoesNotTakeOverAnAdministrator(): void
     {
-        $url = new AccessUrl();
-        (new ReflectionProperty($url, 'id'))->setValue($url, 1);
+        $url = $this->url(1);
 
         $admin = (new User())
             ->setUsername('admin')
@@ -48,31 +48,78 @@ final class KeycloakAuthenticatorTest extends TestCase
         ;
         (new ReflectionProperty($admin, 'id'))->setValue($admin, 1);
 
+        try {
+            $this->load($admin, 'attacker-subject', [], $url);
+            self::fail('A Keycloak username claim must not log into a password account.');
+        } catch (CustomUserMessageAuthenticationException) {
+        }
+
+        self::assertSame([UserAuthSource::PLATFORM], $admin->getAuthSourcesAuthentications($url));
+    }
+
+    /**
+     * access_url_rel_user and user_auth_source decide where an account may log in: a
+     * Keycloak login on another URL must not add the account to it.
+     */
+    public function testBoundAccountGetsNoMethodNorUrlOnAnotherUrl(): void
+    {
+        $homeUrl = $this->url(1);
+        $otherUrl = $this->url(2);
+
+        $user = (new User())
+            ->setUsername('jdoe')
+            ->addAuthSourceByAuthentication(UserAuthSource::KEYCLOAK, $homeUrl)
+        ;
+        (new ReflectionProperty($user, 'id'))->setValue($user, 5);
+        $homeUrl->addUser($user);
+
+        $result = $this->load($user, 'subject-jdoe', [5], $otherUrl);
+
+        self::assertSame($user, $result);
+        self::assertSame([], $result->getAuthSourcesAuthentications($otherUrl));
+        self::assertFalse($otherUrl->hasUser($user));
+    }
+
+    /**
+     * @param array<int, int> $holderIds users that hold the subject in keycloak_id
+     */
+    private function load(User $existing, string $subject, array $holderIds, AccessUrl $currentUrl): User
+    {
         $userRepo = $this->createStub(UserRepository::class);
         $userRepo->method('findOneBy')->willReturnCallback(
-            static fn (array $criteria): ?User => 'admin' === ($criteria['username'] ?? null) ? $admin : null
+            static fn (array $criteria): ?User => $existing->getUsername() === ($criteria['username'] ?? null) ? $existing : null
+        );
+        $userRepo->method('find')->willReturnCallback(
+            static fn (int $id): ?User => $existing->getId() === $id ? $existing : null
         );
 
         $client = $this->createStub(OAuth2ClientInterface::class);
         $client->method('fetchUserFromToken')->willReturn(
             new KeycloakResourceOwner([
-                'sub' => 'attacker-subject',
-                'preferred_username' => 'admin',
-                'email' => 'attacker@example.com',
-                'given_name' => 'Attacker',
-                'family_name' => 'Attacker',
+                'sub' => $subject,
+                'preferred_username' => $existing->getUsername(),
+                'email' => 'someone@example.com',
+                'given_name' => 'Some',
+                'family_name' => 'One',
             ])
         );
 
         $accessUrlRepo = $this->createStub(AccessUrlRepository::class);
-        $accessUrlRepo->method('getFirstId')->willReturn(1);
-        $accessUrlRepo->method('find')->willReturn($url);
+        $accessUrlRepo->method('getFirstId')->willReturn($currentUrl->getId());
+        $accessUrlRepo->method('find')->willReturn($currentUrl);
         $accessUrlHelper = new AccessUrlHelper($accessUrlRepo, new RequestStack());
 
         $extraFieldRepo = $this->createStub(ExtraFieldRepository::class);
         $extraFieldRepo->method('findByVariable')->willReturn($this->createStub(ExtraField::class));
         $valuesRepo = $this->createStub(ExtraFieldValuesRepository::class);
-        $valuesRepo->method('findByVariableAndValue')->willReturn([]);
+        $valuesRepo->method('findByVariableAndValue')->willReturnCallback(
+            fn (): array => array_map(function (int $id): ExtraFieldValues {
+                $value = $this->createStub(ExtraFieldValues::class);
+                $value->method('getItemId')->willReturn($id);
+
+                return $value;
+            }, $holderIds)
+        );
 
         $authenticator = (new ReflectionClass(KeycloakAuthenticator::class))->newInstanceWithoutConstructor();
         $this->set($authenticator, 'client', $client);
@@ -83,15 +130,17 @@ final class KeycloakAuthenticatorTest extends TestCase
             new FederatedIdentityHelper($extraFieldRepo, $valuesRepo, $userRepo, $accessUrlHelper)
         );
 
-        try {
-            (new ReflectionMethod($authenticator, 'userLoader'))
-                ->invoke($authenticator, new AccessToken(['access_token' => 'token']))
-            ;
-            self::fail('A Keycloak username claim must not log into a password account.');
-        } catch (CustomUserMessageAuthenticationException) {
-        }
+        return (new ReflectionMethod($authenticator, 'userLoader'))
+            ->invoke($authenticator, new AccessToken(['access_token' => 'token']))
+        ;
+    }
 
-        self::assertSame([UserAuthSource::PLATFORM], $admin->getAuthSourcesAuthentications($url));
+    private function url(int $id): AccessUrl
+    {
+        $url = new AccessUrl();
+        (new ReflectionProperty($url, 'id'))->setValue($url, $id);
+
+        return $url;
     }
 
     private function set(KeycloakAuthenticator $object, string $property, mixed $value): void

@@ -144,6 +144,9 @@ switch ($action) {
         echo Display::return_message(get_lang('Update successful'), 'confirmation');
         break;
     case 'delete':
+        if (!Security::check_token('get', null, 'admin_delete')) {
+            break;
+        }
         // Delete an announcement.
         $repo->delete($_GET['id']);
         echo Display::return_message(get_lang('Announcement has been deleted'), 'confirmation');
@@ -472,7 +475,7 @@ if ($show_announcement_list) {
             Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).
             '</a>
     <a
-        href="?action=delete&id='.$announcement->getId().'"
+        href="?action=delete&id='.$announcement->getId().'&admin_delete_sec_token='.Security::get_existing_token('admin_delete').'"
         class="delete-swal"
         data-title="'.$confirmMsg.'"
         data-confirm-text="'.$yesText.'"

@@ -45369,3 +45369,27 @@ msgstr ""
 
 msgid "Unable to read import file."
 msgstr ""
+
+msgid "Recycle bin"
+msgstr ""
+
+msgid "Deleted at"
+msgstr ""
+
+msgid "Deleted documents can be restored until they are permanently removed."
+msgstr ""
+
+msgid "No deleted documents"
+msgstr ""
+
+msgid "Restore this document and its contents?"
+msgstr ""
+
+msgid "Document restored"
+msgstr ""
+
+msgid "Document permanently removed"
+msgstr ""
+
+msgid "Could not load recycle bin"
+msgstr ""

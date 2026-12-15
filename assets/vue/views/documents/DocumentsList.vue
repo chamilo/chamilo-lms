@@ -130,6 +130,14 @@
       @click="downloadAllItems"
     />
     <BaseButton
+      v-if="showDocumentRecycleBin"
+      :label="t('Recycle bin')"
+      icon="delete"
+      only-icon
+      type="secondary"
+      @click="toggleDocumentRecycleBin"
+    />
+    <BaseButton
       v-if="showGenerateMediaButton"
       :label="t('Generate media')"
       icon="robot"
@@ -154,6 +162,65 @@
       {{ t("The attached certificate is unavailable. The system default certificate will be used.") }}
     </div>
   </div>
+
+  <section
+    v-if="recycleBinVisible && showDocumentRecycleBin"
+    class="mb-4 space-y-3 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+  >
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold">{{ t("Recycle bin") }}</h2>
+      <BaseButton
+        :disabled="recycleBinLoading"
+        :label="t('Refresh')"
+        icon="refresh"
+        only-icon
+        size="small"
+        type="secondary-text"
+        @click="loadDocumentRecycleBin"
+      />
+    </header>
+    <p class="text-sm text-gray-60">
+      {{ t("Deleted documents can be restored until they are permanently removed.") }}
+    </p>
+    <BaseTable
+      :is-loading="recycleBinLoading"
+      :text-for-empty="t('No deleted documents')"
+      :values="recycledDocuments"
+      data-key="id"
+    >
+      <Column :header="t('Title')">
+        <template #body="{ data }">{{ data.title }}</template>
+      </Column>
+      <Column :header="t('Type')">
+        <template #body="{ data }">{{ "folder" === data.filetype ? t("Folder") : data.filetype }}</template>
+      </Column>
+      <Column :header="t('Deleted at')">
+        <template #body="{ data }">{{ data.deleted_at }}</template>
+      </Column>
+      <Column :header="t('Actions')">
+        <template #body="{ data }">
+          <BaseButton
+            :disabled="recycleBinLoading"
+            :label="t('Restore')"
+            icon="refresh"
+            only-icon
+            size="small"
+            type="secondary-text"
+            @click="confirmRestoreDocument(data)"
+          />
+          <BaseButton
+            :disabled="recycleBinLoading"
+            :label="t('Delete permanently')"
+            icon="delete"
+            only-icon
+            size="small"
+            type="danger-text"
+            @click="confirmPurgeDocument(data)"
+          />
+        </template>
+      </Column>
+    </BaseTable>
+  </section>
 
   <BaseTable
     :key="tableRenderKey"
@@ -833,6 +900,9 @@ const { cid, sid, gid } = getCourseContext()
 const { isImage, isHtml, isFile } = useFileUtils()
 const { relativeDatetime } = useFormatDate()
 const { isAllowedToEdit } = useIsAllowedToEdit({ tutor: true, coach: true, sessionCoach: true })
+const recycleBinVisible = ref(false)
+const recycleBinLoading = ref(false)
+const recycledDocuments = ref([])
 const folders = ref([])
 const selectedFolder = ref(null)
 const isBulkMove = ref(false)
@@ -946,6 +1016,10 @@ const hasImageInDocumentEntries = computed(() => {
 const isCertificateMode = computed(() => {
   return route.query.filetype === "certificate"
 })
+
+const showDocumentRecycleBin = computed(
+  () => isAllowedToEdit.value && !isCertificateMode.value && !platformConfigStore.isStudentViewActive,
+)
 
 const gradebookReturnRoute = computed(() => {
   const requestedRouteName = String(route.query.returnTo || "")
@@ -1369,6 +1443,69 @@ function selectAll() {
 
 function showDeleteMultipleDialog() {
   isDeleteMultipleDialogVisible.value = true
+}
+
+async function toggleDocumentRecycleBin() {
+  recycleBinVisible.value = !recycleBinVisible.value
+  if (recycleBinVisible.value) {
+    await loadDocumentRecycleBin()
+  }
+}
+
+async function loadDocumentRecycleBin() {
+  recycleBinLoading.value = true
+  try {
+    const response = await documentsService.listRecycleBin()
+    recycledDocuments.value = Array.isArray(response?.items) ? response.items : []
+  } catch (error) {
+    console.error("[Documents] Error loading recycle bin", error)
+    notification.showErrorNotification(t("Could not load recycle bin"))
+  } finally {
+    recycleBinLoading.value = false
+  }
+}
+
+function confirmRestoreDocument(archive) {
+  requireConfirmation({
+    message: t("Restore this document and its contents?"),
+    accept: () => restoreDocument(archive),
+  })
+}
+
+function confirmPurgeDocument(archive) {
+  requireConfirmation({
+    message: t("Are you sure you want to delete this item?"),
+    accept: () => purgeDocument(archive),
+  })
+}
+
+async function restoreDocument(archive) {
+  recycleBinLoading.value = true
+  try {
+    await documentsService.restoreRecycleBin(archive.id)
+    notification.showSuccessNotification(t("Document restored"))
+    await loadDocumentRecycleBin()
+    triggerTableLoad()
+  } catch (error) {
+    console.error("[Documents] Error restoring document", error)
+    notification.showErrorNotification(t("Error"))
+  } finally {
+    recycleBinLoading.value = false
+  }
+}
+
+async function purgeDocument(archive) {
+  recycleBinLoading.value = true
+  try {
+    await documentsService.purgeRecycleBin(archive.id)
+    notification.showSuccessNotification(t("Document permanently removed"))
+    await loadDocumentRecycleBin()
+  } catch (error) {
+    console.error("[Documents] Error purging document", error)
+    notification.showErrorNotification(t("Error"))
+  } finally {
+    recycleBinLoading.value = false
+  }
 }
 
 async function confirmDeleteItem(itemToDelete) {

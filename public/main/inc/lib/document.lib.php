@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -664,10 +665,23 @@ class DocumentManager
 
         $repo = Container::getDocumentRepository();
         $document = $repo->find($docInfo['iid']);
-        if ($document) {
-            $repo->hardDelete($document);
+        $user = api_get_user_entity();
+        if ($document instanceof CDocument && $user instanceof User) {
+            $em = Database::getManager();
+            $courseEntity = $em->find(Course::class, (int) $course_id);
+            if ($courseEntity instanceof Course) {
+                $sessionEntity = $sessionId > 0 ? $em->find(Session::class, $sessionId) : null;
+                $groupEntity = $groupId > 0 ? $em->find(CGroup::class, $groupId) : null;
+                Container::getDocumentRecycleBin()->archiveInCourse(
+                    $document,
+                    $courseEntity,
+                    $user,
+                    $sessionEntity instanceof Session ? $sessionEntity : null,
+                    $groupEntity instanceof CGroup ? $groupEntity : null,
+                );
 
-            return true;
+                return true;
+            }
         }
 
         return false;

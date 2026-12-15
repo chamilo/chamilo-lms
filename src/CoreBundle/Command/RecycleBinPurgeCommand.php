@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleBin;
 use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionPolicy;
 use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -24,12 +25,13 @@ use Throwable;
  */
 #[AsCommand(
     name: 'chamilo:recycle-bin:purge',
-    description: 'Preview or permanently purge expired exercise and learning path recycle archives.',
+    description: 'Preview or permanently purge expired exercise, learning path and document recycle archives.',
 )]
 final class RecycleBinPurgeCommand extends Command
 {
     public function __construct(
         private readonly RecycleBinRetentionService $retentionService,
+        private readonly DocumentRecycleBin $documentRecycleBin,
         private readonly SettingsManager $settingsManager,
     ) {
         parent::__construct();
@@ -42,6 +44,7 @@ final class RecycleBinPurgeCommand extends Command
             ->addOption('scan-limit', null, InputOption::VALUE_REQUIRED, 'Maximum archive candidates inspected per table (1-1000).', '250')
             ->addOption('after-lp-id', null, InputOption::VALUE_REQUIRED, 'Resume scanning after this LP archive id.', '0')
             ->addOption('after-exercise-id', null, InputOption::VALUE_REQUIRED, 'Resume scanning after this exercise archive id.', '0')
+            ->addOption('after-document-id', null, InputOption::VALUE_REQUIRED, 'Resume scanning after this document archive id.', '0')
             ->addOption('execute', null, InputOption::VALUE_NONE, 'Permanently delete expired archives; otherwise preview only.')
         ;
     }
@@ -64,7 +67,8 @@ final class RecycleBinPurgeCommand extends Command
         $limit = $this->positiveOption($input, 'scan-limit', 1000);
         $afterLp = $this->nonNegativeOption($input, 'after-lp-id');
         $afterExercise = $this->nonNegativeOption($input, 'after-exercise-id');
-        if (null === $limit || null === $afterLp || null === $afterExercise) {
+        $afterDocument = $this->nonNegativeOption($input, 'after-document-id');
+        if (null === $limit || null === $afterLp || null === $afterExercise || null === $afterDocument) {
             $io->error('Invalid options: hours must be 1-87600, scan-limit 1-1000, and resume ids non-negative integers.');
 
             return Command::INVALID;
@@ -79,6 +83,9 @@ final class RecycleBinPurgeCommand extends Command
 
         try {
             $summary = $this->retentionService->run($hours, $limit, $execute, $afterLp, $afterExercise);
+            foreach ($this->documentRecycleBin->run($hours, $limit, $execute, $afterDocument) as $table => $stats) {
+                $summary[$table] = $stats;
+            }
         } catch (Throwable $exception) {
             $io->error('Recycle bin cleanup failed: '.$exception->getMessage());
 

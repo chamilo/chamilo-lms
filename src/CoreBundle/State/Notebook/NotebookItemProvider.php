@@ -82,7 +82,7 @@ final readonly class NotebookItemProvider implements ProviderInterface
             $studentView,
         );
         if (!$canWrite) {
-            throw new AccessDeniedHttpException('Notebook is read-only in this context.');
+            throw new AccessDeniedHttpException($this->getNotebookWriteDeniedMessage($this->userHelper, $course, $session));
         }
 
         $user = $this->getNotebookUser($this->userHelper);

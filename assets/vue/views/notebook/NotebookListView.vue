@@ -2,6 +2,18 @@
   <section class="space-y-6">
     <SectionHeader :title="t('Notebook')" />
 
+    <div
+      v-if="isGuest"
+      class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+      role="status"
+    >
+      {{
+        t(
+          "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.",
+        )
+      }}
+    </div>
+
     <BaseToolbar class="mb-4 border-b border-gray-25 bg-white">
       <template #start>
         <BaseButton
@@ -172,6 +184,7 @@ const notes = ref([])
 const isLoading = ref(false)
 const errorMessage = ref("")
 const canWrite = ref(false)
+const isGuest = ref(false)
 const deletingId = ref(null)
 const sortField = ref(normalizeSort(getQueryValue(route.query.sort)))
 const sortDirection = ref(normalizeDirection(getQueryValue(route.query.direction)))
@@ -350,6 +363,7 @@ async function loadNotes() {
     const response = await notebookService.getList(getListParams())
     notes.value = Array.isArray(response.items) ? response.items : []
     canWrite.value = Boolean(response.canWrite)
+    isGuest.value = Boolean(response.isGuest)
     sortField.value = normalizeSort(response.sort)
     sortDirection.value = normalizeDirection(response.direction)
   } catch (error) {

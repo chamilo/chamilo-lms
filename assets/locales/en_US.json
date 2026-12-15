@@ -5437,5 +5437,6 @@
     "Missing required CSV column: UserName.": "Missing required CSV column: UserName.",
     "Missing required CSV column: CourseCode.": "Missing required CSV column: CourseCode.",
     "Missing required CSV column: Status.": "Missing required CSV column: Status.",
-    "Unable to read import file.": "Unable to read import file."
+    "Unable to read import file.": "Unable to read import file.",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
 }

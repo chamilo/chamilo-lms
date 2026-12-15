@@ -4875,5 +4875,6 @@
     "What I can teach": "\u6211\u80fd\u4efb\u6559\u7684\u9805\u76ee",
     "What do you want to do?": "\u60a8\u60f3\u8981\u505a\u4ec0\u9ebc\uff1f",
     "You confirm that you really want to subscribe to this platform.": "\u60a8\u78ba\u8a8d\u8981\u8a02\u95b1\u6b64\u5e73\u53f0\u3002",
-    "Your login can only contain letters, numbers and _.-": "\u4f60\u7684\u4f7f\u7528\u8005\u540d\u7a31\u53ea\u53ef\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6578\u5b57\u6216_.-"
+    "Your login can only contain letters, numbers and _.-": "\u4f60\u7684\u4f7f\u7528\u8005\u540d\u7a31\u53ea\u53ef\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6578\u5b57\u6216_.-",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "編輯僅限於註冊使用者。請先從課程目錄正式訂閱本課程。您目前正以訪客身分使用它。"
 }

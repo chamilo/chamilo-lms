@@ -15076,8 +15076,8 @@ msgstr "Konfigurēt paplašinājumus"
 msgid "There are not questions for this survey"
 msgstr "Šeit nav jautājumu šai aptaujai"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Ļaut Kursantiem izdzēst savas publikācijas"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Atļaut izglītojamajiem rediģēt vai dzēst savas publikācijas (līdz novērtēšanai)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Lūdzu, apstipriniet savu izvēli. Tā būs komanda, izdzēst visus failus bez atgūšanas iespējām"

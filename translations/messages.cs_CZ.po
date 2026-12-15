@@ -15072,8 +15072,8 @@ msgstr "Konfigurovat rozšíření"
 msgid "There are not questions for this survey"
 msgstr "Pro tuto anketu nejsou žádné otázky"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Povolit studentům mazat své vlastní publikace"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Povolit studentům upravovat nebo mazat vlastní publikace (dokud nejsou hodnoceny)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Potvrďte svou volbu. Tím se smažou všechny soubory bez možnosti obnovení"

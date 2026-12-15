@@ -15614,8 +15614,8 @@ msgstr "Configurer les extensions"
 msgid "There are not questions for this survey"
 msgstr "Il n'y a pas de questions dans cette enquête"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Autoriser les apprenants à supprimer leurs propres travaux"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Autoriser les apprenants à modifier ou supprimer leurs propres travaux (jusqu'à notation)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Veuillez confirmer votre choix. Tous les fichiers seront supprimés sans possibilité de récupération postérieure"

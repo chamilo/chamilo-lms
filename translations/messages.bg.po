@@ -15077,8 +15077,8 @@ msgstr "Настройване на разширенията"
 msgid "There are not questions for this survey"
 msgstr "Няма въпроси в тази анкета."
 
-msgid "Allow learners to delete their own publications"
-msgstr "Разрешаване на курсистите да изтриват свои собствени публикации."
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Разрешаване на обучаемите да редактират или изтриват собствената си публикация (до оценяването)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Моля, потвърдете вашия избор. Изтриването на всички файлове не може да се отмени, файловете се изтриват безвъзвратно."

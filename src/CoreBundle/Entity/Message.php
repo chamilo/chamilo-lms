@@ -41,7 +41,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(security: "is_granted('VIEW', object)"),
-        new Put(security: "is_granted('EDIT', object)"),
+        new Put(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"),
         new Delete(security: "is_granted('DELETE', object)"),
         new GetCollection(
             uriTemplate: '/messages',

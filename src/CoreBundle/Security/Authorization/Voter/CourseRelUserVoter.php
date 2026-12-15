@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
+use Chamilo\CoreBundle\Security\SessionAdminCourseScope;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -25,6 +26,7 @@ class CourseRelUserVoter extends Voter
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly CourseCatalogueHelper $courseCatalogueHelper,
+        private readonly SessionAdminCourseScope $sessionAdminScope,
     ) {}
 
     protected function supports(string $attribute, $subject): bool
@@ -70,6 +72,11 @@ class CourseRelUserVoter extends Voter
         }
 
         // Same scope as the collection: subscriptions of a course the user is subscribed to.
-        return $subject->getUser() === $user || $subject->getCourse()->hasSubscriptionByUser($user);
+        if ($subject->getUser() === $user || $subject->getCourse()->hasSubscriptionByUser($user)) {
+            return true;
+        }
+
+        // Session admins keep the subscriptions of the courses of the sessions they manage.
+        return $this->sessionAdminScope->canManageCourse($user, $subject->getCourse());
     }
 }

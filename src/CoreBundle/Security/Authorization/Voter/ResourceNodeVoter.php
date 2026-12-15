@@ -805,6 +805,19 @@ class ResourceNodeVoter extends Voter
             }
 
             $linkSession = $link->getSession();
+
+            // Only the teachers and coaches take part in a Closed course.
+            if (Course::CLOSED === $linkCourse->getVisibility()) {
+                if ($linkSession instanceof Session
+                    ? ($linkSession->hasUserAsGeneralCoach($user) || $linkSession->hasCourseCoachInCourse($user, $linkCourse))
+                    : $linkCourse->hasUserAsTeacher($user)
+                ) {
+                    return true;
+                }
+
+                continue;
+            }
+
             if ($linkSession instanceof Session) {
                 if ($linkSession->hasUserAsGeneralCoach($user)
                     || $linkSession->hasCourseCoachInCourse($user, $linkCourse)

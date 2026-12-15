@@ -3870,9 +3870,9 @@
     "Mobile phone number is incomplete or contains invalid characters": "El n\u00famero de tel\u00e9fono m\u00f3vil est\u00e1 incompleto o contiene caracteres inv\u00e1lidos",
     "Include the country dial code": "Incluye el c\u00f3digo de marcado del pa\u00eds",
     "Only PNG, JPG or GIF images allowed": "S\u00f3lo est\u00e1n permitidas im\u00e1genes PNG, JPG y GIF",
-    "Student Success AI Tutor": "Coach de IA para el \u00e9xito del estudiante",
+    "Student Success AI Tutor": "Tutor de IA para el \u00e9xito del estudiante",
     "No AI text provider is configured.": "No hay ning\u00fan proveedor de texto de IA configurado.",
-    "Additional instructions for the AI tutor": "Instrucciones adicionales para el coach de IA",
+    "Additional instructions for the AI tutor": "Instrucciones adicionales para el tutor de IA",
     "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding.": "Ejemplo: Este estudiante tiene dificultad para mantener la atenci\u00f3n. Sugiera actividades m\u00e1s cortas y verificaciones m\u00e1s frecuentes de la comprensi\u00f3n.",
     "Keep this window open while Chamilo prepares the recommendation.": "Mantenga esta ventana abierta mientras Chamilo prepara la recomendaci\u00f3n.",
     "The recommendation was also saved in your Chamilo inbox.": "La recomendaci\u00f3n tambi\u00e9n se guard\u00f3 en su bandeja de entrada de Chamilo.",
@@ -4875,5 +4875,6 @@
     "What I can teach": "Qu\u00e9 puedo ense\u00f1ar",
     "What do you want to do?": "\u00bfQu\u00e9 deseas hacer?",
     "You confirm that you really want to subscribe to this platform.": "Confirmas que realmente deseas inscribirte en esta plataforma.",
-    "Your login can only contain letters, numbers and _.-": "Su nombre de usuario debe contener \u00fanicamente letras, n\u00fameros y _.-"
+    "Your login can only contain letters, numbers and _.-": "Su nombre de usuario debe contener \u00fanicamente letras, n\u00fameros y _.-",
+    "My learning tutor": "Mi tutor de aprendizaje"
 }

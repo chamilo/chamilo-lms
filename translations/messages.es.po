@@ -40829,13 +40829,13 @@ msgid "to a pro plan to get help from an AI to generate quality questions for yo
 msgstr "a un plan pro para recibir ayuda de una IA que genere preguntas de calidad para ti."
 
 msgid "Student Success AI Tutor"
-msgstr "Coach de IA para el éxito del estudiante"
+msgstr "Tutor de IA para el éxito del estudiante"
 
 msgid "No AI text provider is configured."
 msgstr "No hay ningún proveedor de texto de IA configurado."
 
 msgid "Additional instructions for the AI tutor"
-msgstr "Instrucciones adicionales para el coach de IA"
+msgstr "Instrucciones adicionales para el tutor de IA"
 
 msgid "Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding."
 msgstr "Ejemplo: Este alumno tiene dificultades para mantener la atención. Sugiera actividades más cortas y comprobaciones de comprensión más frecuentes."
@@ -44413,3 +44413,6 @@ msgstr "Ejercicio rápido: %s"
 
 msgid "Quick test: Document"
 msgstr "Ejercicio rápido: documento"
+
+msgid "My learning tutor"
+msgstr "Mi tutor de aprendizaje"

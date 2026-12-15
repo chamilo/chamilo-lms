@@ -119,6 +119,50 @@ function accessToWhoIsOnline()
 }
 
 /**
+ * Keep only the user IDs whose online status the current user may see: all of them
+ * when the who-is-online policy allows it, otherwise only the user and their friends.
+ *
+ * @param int[] $ids
+ *
+ * @return int[]
+ */
+function whoIsOnlineFilterUserIds(array $ids): array
+{
+    $ids = array_values(array_unique(array_map('intval', $ids)));
+    if (empty($ids) || accessToWhoIsOnline()) {
+        return $ids;
+    }
+
+    $userId = (int) api_get_user_id();
+    if ($userId <= 0) {
+        return [];
+    }
+
+    $rows = \Chamilo\CoreBundle\Framework\Container::getEntityManager()->createQueryBuilder()
+        ->select('IDENTITY(r.friend) AS friend_id')
+        ->from(\Chamilo\CoreBundle\Entity\UserRelUser::class, 'r')
+        ->where('IDENTITY(r.user) = :userId')
+        ->andWhere('r.relationType IN (:types)')
+        ->andWhere('IDENTITY(r.friend) IN (:ids)')
+        ->setParameter('userId', $userId)
+        ->setParameter('types', [
+            \Chamilo\CoreBundle\Entity\UserRelUser::USER_RELATION_TYPE_FRIEND,
+            \Chamilo\CoreBundle\Entity\UserRelUser::USER_RELATION_TYPE_GOODFRIEND,
+        ])
+        ->setParameter('ids', $ids)
+        ->getQuery()
+        ->getArrayResult()
+    ;
+
+    $allowed = [$userId => true];
+    foreach ($rows as $row) {
+        $allowed[(int) $row['friend_id']] = true;
+    }
+
+    return array_values(array_filter($ids, static fn (int $id): bool => isset($allowed[$id])));
+}
+
+/**
  * Return HTML string of a list as <li> items.
  *
  * @return string

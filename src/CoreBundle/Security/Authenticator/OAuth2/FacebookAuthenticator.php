@@ -21,6 +21,7 @@ use League\OAuth2\Client\Token\AccessToken;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 
 class FacebookAuthenticator extends AbstractAuthenticator
@@ -64,7 +65,7 @@ class FacebookAuthenticator extends AbstractAuthenticator
             UserAuthSource::FACEBOOK,
             FederatedIdentityHelper::FIELD_FACEBOOK_ID,
             $subject,
-            $this->userRepository->findOneBy(['email' => $resourceOwner->getEmail()])
+            $this->findClaimMatch($resourceOwner->getEmail())
         );
 
         $isNewUser = null === $user;
@@ -105,6 +106,35 @@ class FacebookAuthenticator extends AbstractAuthenticator
         }
 
         return $user;
+    }
+
+    /**
+     * The e-mail is not unique in Chamilo and Facebook may not return it. Among several
+     * accounts with the e-mail, only the one enrolled in Facebook may be linked.
+     */
+    private function findClaimMatch(?string $email): ?User
+    {
+        if (null === $email || '' === $email) {
+            return null;
+        }
+
+        $users = $this->userRepository->findBy(['email' => $email]);
+
+        if (\count($users) <= 1) {
+            return $users[0] ?? null;
+        }
+
+        $currentUrl = $this->accessUrlHelper->getCurrent();
+        $enrolled = array_values(array_filter(
+            $users,
+            static fn (User $user): bool => \in_array(UserAuthSource::FACEBOOK, $user->getAuthSourcesAuthentications($currentUrl), true)
+        ));
+
+        if (\count($enrolled) > 1) {
+            throw new CustomUserMessageAuthenticationException('This account is not linked to this login method. Please contact the portal administrators.');
+        }
+
+        return $enrolled[0] ?? $users[0];
     }
 
     private function changeToValidChamiloLogin(string $email): string

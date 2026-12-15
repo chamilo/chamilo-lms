@@ -7,7 +7,13 @@
  */
 require_once '../config.php';
 
+api_protect_admin_script();
+
 $plugin = SepePlugin::create();
+
+if ($plugin->get('sepe_enable') != 'true') {
+    api_not_allowed();
+}
 
 if ($_REQUEST['tab'] == 'delete_center_data') {
     $sql = "DELETE FROM $tableSepeCenter;";

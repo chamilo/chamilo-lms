@@ -5686,5 +5686,19 @@
     "Missing plugin parameter": "Paramètre du plugin manquant",
     "Invalid plugin parameter": "Paramètre du plugin non valide",
     "Plugin not found": "Plugin introuvable",
-    "Cannot enable/disable an uninstalled plugin": "Impossible d’activer ou de désactiver un plugin non installé"
+    "Cannot enable/disable an uninstalled plugin": "Impossible d’activer ou de désactiver un plugin non installé",
+    "Add a template": "Ajouter un modèle",
+    "Allowed template syntax": "Syntaxe de modèle autorisée",
+    "Available variables depend on the template type, for example {username} or {email}.": "Les variables disponibles dépendent du type de modèle, par exemple {username} ou {email}.",
+    "Default": "Option par défaut",
+    "For security reasons, any other Twig function, filter (such as filter, map, reduce or sort) or PHP call is blocked.": "Pour des raisons de sécurité, toute autre fonction Twig, filtre (tel que filter, map, reduce ou sort) ou appel PHP est bloqué.",
+    "Functions": "Fonctions",
+    "Mail templates": "Modèles de courriels",
+    "System templates": "Modèles système",
+    "Template added": "Modèle ajouté",
+    "Template deleted": "Modèle supprimé",
+    "Template edited": "Modèle mis à jour",
+    "Template edition": "Édition du modèle",
+    "Template preview": "Prévisualisation du gabarit",
+    "This image will represent the template in the templates list. It should be no larger than 100x70 pixels": "Cette image représentera le modèle dans la liste de modèles. Elle ne devrait pas dépasser les 100x70 pixels"
 }

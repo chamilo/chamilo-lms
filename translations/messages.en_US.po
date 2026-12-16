@@ -46191,3 +46191,6 @@ msgstr "Plugin not found"
 
 msgid "Cannot enable/disable an uninstalled plugin"
 msgstr "Cannot enable/disable an uninstalled plugin"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "Available variables depend on the template type, for example {username} or {email}."

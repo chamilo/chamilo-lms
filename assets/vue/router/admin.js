@@ -838,6 +838,90 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminSystemTemplates",
+      path: "system-templates",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "System templates",
+      },
+      component: () => import("../views/admin/AdminTemplates.vue"),
+      props: { kind: "system", mode: "list" },
+    },
+    {
+      name: "AdminSystemTemplatesAdd",
+      path: "system-templates/create",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "System templates", route: { name: "AdminSystemTemplates" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add a template",
+      },
+      component: () => import("../views/admin/AdminTemplates.vue"),
+      props: { kind: "system", mode: "form" },
+    },
+    {
+      name: "AdminSystemTemplatesEdit",
+      path: "system-templates/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "System templates", route: { name: "AdminSystemTemplates" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Template edition",
+      },
+      component: () => import("../views/admin/AdminTemplates.vue"),
+      props: { kind: "system", mode: "form" },
+    },
+    {
+      name: "AdminMailTemplates",
+      path: "mail-templates",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Mail templates",
+      },
+      component: () => import("../views/admin/AdminTemplates.vue"),
+      props: { kind: "mail", mode: "list" },
+    },
+    {
+      name: "AdminMailTemplatesAdd",
+      path: "mail-templates/create",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Mail templates", route: { name: "AdminMailTemplates" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add a template",
+      },
+      component: () => import("../views/admin/AdminTemplates.vue"),
+      props: { kind: "mail", mode: "form" },
+    },
+    {
+      name: "AdminMailTemplatesEdit",
+      path: "mail-templates/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Mail templates", route: { name: "AdminMailTemplates" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Template edition",
+      },
+      component: () => import("../views/admin/AdminTemplates.vue"),
+      props: { kind: "mail", mode: "form" },
+    },
+    {
       name: "AdminManagePlugins",
       path: "manage-plugins",
       meta: {

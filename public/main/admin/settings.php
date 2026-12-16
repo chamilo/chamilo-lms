@@ -65,6 +65,25 @@ if (in_array($pluginCategory, ['Plugins', 'Regions'], true)) {
     exit;
 }
 
+// System template administration is now handled by Vue. Old write URLs must not mutate data.
+if ('Templates' === ($_GET['category'] ?? '')) {
+    if ('GET' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+        http_response_code(405);
+        header('Allow: GET');
+        exit;
+    }
+    $action = $_GET['action'] ?? '';
+    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $url = '/admin/system-templates';
+    if ('add' === $action) {
+        $url .= '/create';
+    } elseif ('edit' === $action && $id) {
+        $url .= '/'.$id.'/edit';
+    }
+    header('Location: '.$url);
+    exit;
+}
+
 // Database table definitions.
 $settingsCurrentRepository = Container::$container->get(SettingsCurrentRepository::class);
 
@@ -337,9 +356,6 @@ if (!empty($_GET['category'])) {
     switch ($_GET['category']) {
         case 'Search':
             handleSearch();
-            break;
-        case 'Templates':
-            handleTemplates();
             break;
         default:
             api_not_allowed(true);

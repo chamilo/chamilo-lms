@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Repository;
 
+use Chamilo\CoreBundle\Controller\Admin\TemplateAdministrationController;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Asset;
+use Chamilo\CoreBundle\Entity\MailTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Entity\User;
@@ -22,7 +24,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+
+use const JSON_THROW_ON_ERROR;
 
 final class SystemTemplatePortalTest extends KernelTestCase
 {
@@ -194,6 +199,51 @@ final class SystemTemplatePortalTest extends KernelTestCase
             if (is_file($path)) {
                 unlink($path);
             }
+        }
+    }
+
+    public function testMailAdministrationIsScopedAndDefaultIsPortalSpecific(): void
+    {
+        $type = 'qa07e-'.bin2hex(random_bytes(8)).'.twig';
+        $rootMail = (new MailTemplate())->initialize($this->globalAdmin, $this->root)
+            ->updateContent('Root mail', $type, '<p>Root</p>')->setDefaultTemplate(true)
+        ;
+        $childMail = (new MailTemplate())->initialize($this->childAdmin, $this->child)
+            ->updateContent('Child mail', $type, '<p>Child</p>')->setDefaultTemplate(true)
+        ;
+        $childOther = (new MailTemplate())->initialize($this->childAdmin, $this->child)
+            ->updateContent('Other child mail', $type, '<p>Other</p>')
+        ;
+        $em = $this->getEntityManager();
+        foreach ([$rootMail, $childMail, $childOther] as $mail) {
+            $em->persist($mail);
+        }
+        $em->flush();
+
+        try {
+            $this->inPortal($this->child->getUrl(), $this->childAdmin, function () use ($rootMail, $childMail, $childOther): void {
+                $controller = self::getContainer()->get(TemplateAdministrationController::class);
+                $response = $controller->list('mail');
+                $data = json_decode((string) $response->getContent(), true, 512, JSON_THROW_ON_ERROR);
+                self::assertContains($childMail->getId(), array_column($data['items'], 'id'));
+                self::assertNotContains($rootMail->getId(), array_column($data['items'], 'id'));
+
+                try {
+                    $controller->detail('mail', (int) $rootMail->getId());
+                    self::fail('A foreign mail template must not be readable.');
+                } catch (NotFoundHttpException) {
+                    self::assertTrue(true);
+                }
+                $controller->setDefault('mail', (int) $childOther->getId());
+                self::assertTrue($rootMail->isDefaultTemplate());
+                self::assertFalse($childMail->isDefaultTemplate());
+                self::assertTrue($childOther->isDefaultTemplate());
+            });
+        } finally {
+            foreach ([$rootMail, $childMail, $childOther] as $mail) {
+                $em->remove($mail);
+            }
+            $em->flush();
         }
     }
 

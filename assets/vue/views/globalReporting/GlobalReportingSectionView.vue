@@ -198,7 +198,7 @@
             <template #body="{ data }">
               <BaseAppLink
                 v-if="data.diagramUrl"
-                :url="data.diagramUrl"
+                :to="data.diagramUrl"
                 class="table-link"
               >
                 {{ t("Diagram") }}

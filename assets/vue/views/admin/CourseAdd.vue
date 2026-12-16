@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex flex-col gap-6">
     <SectionHeader
       :title="t('Create a course')"
       :show-student-view-button="false"
@@ -28,7 +28,7 @@
     >
     <form
       v-if="data"
-      class="flex flex-col gap-8"
+      class="flex w-full flex-col gap-6"
       @submit.prevent="submit"
     >
       <Fieldset :legend="t('Course information')">
@@ -261,7 +261,14 @@
       >
         {{ t("Course creation may have completed. Check the course list before retrying.") }}
       </Message>
-      <div class="flex flex-wrap justify-end gap-4">
+      <LayoutFormButtons class="flex-wrap">
+        <BaseButton
+          :label="t('Cancel')"
+          icon="close"
+          type="tertiary-alternative"
+          :disabled="saving"
+          @click="router.push({ name: 'AdminCourseList' })"
+        />
         <BaseButton
           :label="t('Create a course')"
           icon="plus"
@@ -270,14 +277,7 @@
           :disabled="saving || uncertain || !form.course_language"
           is-submit
         />
-        <BaseButton
-          :label="t('Cancel')"
-          icon="close"
-          type="tertiary-alternative"
-          :disabled="saving"
-          @click="router.push({ name: 'AdminCourseList' })"
-        />
-      </div>
+      </LayoutFormButtons>
     </form>
   </div>
 </template>
@@ -289,6 +289,7 @@ import { useRouter } from "vue-router"
 import Fieldset from "primevue/fieldset"
 import Message from "primevue/message"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"

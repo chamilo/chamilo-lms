@@ -44713,6 +44713,8 @@ msgid "This file type is not allowed."
 msgstr ""
 
 msgid "The file is too large."
+msgstr ""
+
 msgid "A valid start and end date are required."
 msgstr ""
 
@@ -45370,7 +45372,745 @@ msgstr ""
 msgid "Unable to read import file."
 msgstr ""
 
+msgid "Leave the course session before creating a session."
+msgstr ""
+
+msgid "Session created, but the image could not be saved."
+msgstr ""
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr ""
+
+msgid "Session information"
+msgstr ""
+
+msgid "Session settings"
+msgstr ""
+
+msgid "Use the legacy form for this configuration."
+msgstr ""
+
+msgid "Available courses"
+msgstr ""
+
+msgid "Selected courses"
+msgstr ""
+
+msgid "Selected users"
+msgstr ""
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr ""
+
+msgid "Invalid selection."
+msgstr ""
+
+msgid "Invalid search parameters."
+msgstr ""
+
+msgid "Invalid import options."
+msgstr ""
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr ""
+
+msgid "A related user or course is outside the current portal."
+msgstr ""
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr ""
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr ""
+
+msgid "Discard unsaved class selection?"
+msgstr ""
+
+msgid "Discard unsaved selections?"
+msgstr ""
+
+msgid "Legacy session overview"
+msgstr ""
+
+msgid "No classes selected"
+msgstr ""
+
+msgid "No courses selected"
+msgstr ""
+
+msgid "No users selected"
+msgstr ""
+
+msgid "Other enrollment methods"
+msgstr ""
+
+msgid "Selected classes"
+msgstr ""
+
+msgid "Session category"
+msgstr ""
+
+msgid "The session operation did not complete."
+msgstr ""
+
+msgid "Source sessions"
+msgstr ""
+
+msgid "Destination courses"
+msgstr ""
+
+msgid "Destination sessions"
+msgstr ""
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr ""
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr ""
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr ""
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr ""
+
+msgid "No users found in this source session."
+msgstr ""
+
+msgid "Applied"
+msgstr ""
+
+msgid "Already enrolled"
+msgstr ""
+
+msgid "The destination was skipped as its own source."
+msgstr ""
+
+msgid "Selected sessions"
+msgstr ""
+
+msgid "No selection"
+msgstr ""
+
+msgid "Copy trainers to base courses"
+msgstr ""
+
+msgid "Copy learners to sessions"
+msgstr ""
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr ""
+
+msgid "The session copy operation did not complete."
+msgstr ""
+
+msgid "Available skills"
+msgstr ""
+
+msgid "Selected skills"
+msgstr ""
+
+msgid "Only users already subscribed to this session can be added."
+msgstr ""
+
+msgid "Users without a session"
+msgstr ""
+
+msgid "The selection has changed. Reload before saving."
+msgstr ""
+
+msgid "Select at most 200 items per operation."
+msgstr ""
+
+msgid "Legacy user information"
+msgstr ""
+
+msgid "User information"
+msgstr ""
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr ""
+
+msgid "Available sessions"
+msgstr ""
+
+msgid "Assigned sessions"
+msgstr ""
+
+msgid "Restored course access for existing learners"
+msgstr ""
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr ""
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr ""
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr ""
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr ""
+
+msgid "SessionId can be used instead of SessionName."
+msgstr ""
+
+msgid "Maximum 200 changes per save."
+msgstr ""
+
+msgid "Session imports require comma-separated CSV files."
+msgstr ""
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr ""
+
+msgid "The session was updated, but the image could not be saved."
+msgstr ""
+
+msgid "Crop image"
+msgstr ""
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr ""
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr ""
+
+msgid "A session outside the selection depends on a selected session."
+msgstr ""
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr ""
+
+msgid "Delete the selected categories and their sessions"
+msgstr ""
+
+msgid "Protected session relationships are not editable."
+msgstr ""
+
+msgid "Select category"
+msgstr ""
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr ""
+
+msgid "Duplicate session name in the import file."
+msgstr ""
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr ""
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr ""
+
+msgid "The import file contains unsupported fields."
+msgstr ""
+
+msgid "A CSV record does not match its header."
+msgstr ""
+
+msgid "Invalid course subscription format."
+msgstr ""
+
+msgid "XML resource definitions require the legacy importer."
+msgstr ""
+
+msgid "Invalid session name."
+msgstr ""
+
+msgid "Class assignments require the legacy importer."
+msgstr ""
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr ""
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr ""
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr ""
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr ""
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr ""
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr ""
+
+msgid "A session name already exists or is outside the current scope."
+msgstr ""
+
+msgid "Sessions created"
+msgstr ""
+
+msgid "Existing sessions updated"
+msgstr ""
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr ""
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr ""
+
+msgid "Add memberships to existing sessions"
+msgstr ""
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr ""
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr ""
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr ""
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr ""
+
+msgid "Legacy session importer"
+msgstr ""
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr ""
+
+msgid "Create users and courses defined in the XML file"
+msgstr ""
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr ""
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr ""
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr ""
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr ""
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr ""
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr ""
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr ""
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr ""
+
+msgid "The Users column is required when removing learners."
+msgstr ""
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr ""
+
+msgid "Users created"
+msgstr ""
+
+msgid "Courses created"
+msgstr ""
+
+msgid "Copy type"
+msgstr ""
+
+msgid "Please wait"
+msgstr ""
+
+msgid "Review resources"
+msgstr ""
+
+msgid "No resources available."
+msgstr ""
+
+msgid "Gradebook (all)"
+msgstr ""
+
+msgid "Failed tools"
+msgstr ""
+
+msgid "Resources to copy"
+msgstr ""
+
+msgid "When disabled, base course resources are included."
+msgstr ""
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr ""
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr ""
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr ""
+
+msgid "Copy operation finished. Check the destination."
+msgstr ""
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr ""
+
+msgid "Source course has no resources."
+msgstr ""
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr ""
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr ""
+
+msgid "Start a new copy"
+msgstr ""
+
+msgid "Unable to load source resources."
+msgstr ""
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr ""
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr ""
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr ""
+
+msgid "Please select at least one resource."
+msgstr ""
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr ""
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr ""
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr ""
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr ""
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr ""
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr ""
+
+msgid "Moved records"
+msgstr ""
+
+msgid "Exercise corrections"
+msgstr ""
+
+msgid "Exercise confirmations"
+msgstr ""
+
+msgid "Dropbox recipients"
+msgstr ""
+
+msgid "This operation supports at most 200 learners."
+msgstr ""
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr ""
+
+msgid "A learner has another role in the destination session."
+msgstr ""
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr ""
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr ""
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr ""
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr ""
+
+msgid "An exercise attempt is not completed."
+msgstr ""
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr ""
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr ""
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr ""
+
+msgid "A related record belongs to another context."
+msgstr ""
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr ""
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr ""
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr ""
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr ""
+
+msgid "Unable to compare session results."
+msgstr ""
+
+msgid "Compare the results and confirm the move first."
+msgstr ""
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr ""
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr ""
+
+msgid "The move failed. Compare the results before retrying."
+msgstr ""
+
+msgid "Duplicate LDAP user identifier."
+msgstr ""
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr ""
+
+msgid "Invalid LDAP attribute mapping."
+msgstr ""
+
+msgid "Invalid LDAP learner selection."
+msgstr ""
+
+msgid "Invalid LDAP user identifier."
+msgstr ""
+
+msgid "LDAP accounts created"
+msgstr ""
+
+msgid "LDAP is not available on this portal."
+msgstr ""
+
+msgid "Learners enrolled"
+msgstr ""
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr ""
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr ""
+
+msgid "Unable to import LDAP learners."
+msgstr ""
+
+msgid "Unable to query the LDAP directory."
+msgstr ""
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr ""
+
+msgid "A field with this label already exists."
+msgstr ""
+
+msgid "Delete child options first."
+msgstr ""
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr ""
+
+msgid "Duplicate or too many initial options."
+msgstr ""
+
+msgid "Invalid field label."
+msgstr ""
+
+msgid "Invalid parent option."
+msgstr ""
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr ""
+
+msgid "Parent option"
+msgstr ""
+
+msgid "Session field definitions are shared by all portals."
+msgstr ""
+
+msgid "Stored values"
+msgstr ""
+
+msgid "The data has changed. Please refresh the page."
+msgstr ""
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr ""
+
+msgid "This option already exists."
+msgstr ""
+
+msgid "A sequence cannot contain circular requirements."
+msgstr ""
+
+msgid "Delete this sequence and its requirements?"
+msgstr ""
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr ""
+
+msgid "Select at least one resource for the sequence."
+msgstr ""
+
 msgid "Analyze user's learning"
+msgstr ""
+
+msgid "Too many attempts. Narrow the date range."
+msgstr ""
+
+msgid "Changes saved"
+msgstr ""
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr ""
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr ""
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr ""
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr ""
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr ""
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr ""
+
+msgid "Check the list before retrying this operation."
+msgstr ""
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr ""
+
+msgid "Some related courses are not available on this portal."
+msgstr ""
+
+msgid "Some related coaches are not available on this portal."
+msgstr ""
+
+msgid "Remove related announcements before deleting this item."
+msgstr ""
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr ""
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr ""
+
+msgid "No career diagram available."
+msgstr ""
+
+msgid "Existing account"
+msgstr ""
+
+msgid "Enrolled"
+msgstr ""
+
+msgid "Select up to 200 LDAP users per import."
+msgstr ""
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr ""
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr ""
+
+msgid "Import or update the selected LDAP users?"
+msgstr ""
+
+msgid "Some LDAP users could not be imported."
+msgstr ""
+
+msgid "LDAP import completed."
+msgstr ""
+
+msgid "Invalid LDAP user selection."
+msgstr ""
+
+msgid "Too many LDAP users. Refine your search."
+msgstr ""
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr ""
+
+msgid "Another language update is in progress. Please try again later."
+msgstr ""
+
+msgid "Enter at least 3 characters to search."
+msgstr ""
+
+msgid "Invalid language data."
+msgstr ""
+
+msgid "Invalid language selection."
+msgstr ""
+
+msgid "Invalid parent language."
+msgstr ""
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr ""
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr ""
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr ""
+
+msgid "Please reload the page."
+msgstr ""
+
+msgid "The default language could not be changed."
+msgstr ""
+
+msgid "The default language must be available."
+msgstr ""
+
+msgid "The language does not exist."
+msgstr ""
+
+msgid "The language file could not be read."
+msgstr ""
+
+msgid "The language file could not be updated safely."
+msgstr ""
+
+msgid "The language is still in use."
+msgstr ""
+
+msgid "The sub-language code is generated automatically."
+msgstr ""
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr ""
+
+msgid "The sub-language could not be deleted."
+msgstr ""
+
+msgid "The translation has changed. Search again before saving."
+msgstr ""
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr ""
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr ""
+
+msgid "The language name was saved."
 msgstr ""
 
 msgid "accepted result"

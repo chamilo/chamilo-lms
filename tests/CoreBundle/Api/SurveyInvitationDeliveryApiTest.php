@@ -145,7 +145,9 @@ final class SurveyInvitationDeliveryApiTest extends AbstractApiTest
     {
         $em = $this->getEntityManager();
         $db = $em->getConnection();
-        self::assertSame('chamilo_test_test', $db->fetchOne('SELECT DATABASE()'));
+        // Never run against a real database: the test environment always appends "_test" to the configured name
+        // (CI ends up with "chamilo_test_test", a local .env.test.local pointing at "chamilo" with "chamilo_test").
+        self::assertStringEndsWith('_test', (string) $db->fetchOne('SELECT DATABASE()'));
         $suffix = bin2hex(random_bytes(4));
         $course = $this->createCourse('Scheduled survey '.$suffix);
         $portal = $this->getAccessUrl();

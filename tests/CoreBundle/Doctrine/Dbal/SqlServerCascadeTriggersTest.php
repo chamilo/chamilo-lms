@@ -60,7 +60,7 @@ final class SqlServerCascadeTriggersTest extends TestCase
         $this->assertStringNotContainsString('doc', $triggers[0]);
     }
 
-    public function testASelfReferenceDeletesTheTreeBelowTheDeletedRows(): void
+    public function testASelfReferenceCollectsTheTreeBelowTheDeletedRowsWithoutRecursingOnALoop(): void
     {
         $schema = new Schema();
         $this->node($schema);
@@ -69,8 +69,14 @@ final class SqlServerCascadeTriggersTest extends TestCase
 
         $this->assertStringStartsWith('CREATE TRIGGER [chamilo_cascade_node] ON node INSTEAD OF DELETE AS BEGIN SET NOCOUNT ON;', $trigger);
         $this->assertStringContainsString('IF NOT EXISTS (SELECT 1 FROM deleted) RETURN;', $trigger, 'Nothing to do, nothing nested');
-        $this->assertStringContainsString('WITH tree (id) AS (SELECT id FROM deleted UNION ALL SELECT c.id FROM node AS c INNER JOIN tree AS t ON c.parent_id = t.id)', $trigger);
-        $this->assertStringContainsString('OPTION (MAXRECURSION 0)', $trigger, 'A tree deeper than 100 levels');
+        $this->assertStringContainsString('DECLARE @ids TABLE (id INT NOT NULL, PRIMARY KEY (id));', $trigger);
+        $this->assertStringContainsString(
+            'INSERT INTO @ids (id) SELECT id FROM deleted; WHILE @@ROWCOUNT > 0 INSERT INTO @ids (id) SELECT x.id FROM '
+            .'(SELECT c.id FROM node AS c INNER JOIN @ids AS t ON c.parent_id = t.id) AS x WHERE NOT EXISTS (SELECT 1 FROM @ids AS d WHERE d.id = x.id);',
+            $trigger,
+            'Each pass adds only the ids not collected yet: a row under one of its own descendants ends the loop'
+        );
+        $this->assertStringNotContainsString('MAXRECURSION', $trigger, 'No recursion that a loop in the data could keep going for ever');
         $this->assertStringEndsWith('DELETE p FROM node AS p INNER JOIN @ids AS i ON p.id = i.id; END', $trigger);
         $this->assertStringNotContainsString("\n", $trigger);
     }
@@ -139,13 +145,28 @@ final class SqlServerCascadeTriggersTest extends TestCase
 
         $trigger = $this->triggers($schema)[0];
 
-        $this->assertStringContainsString('DECLARE @ids TABLE (a INT NOT NULL, b INT NOT NULL);', $trigger);
+        $this->assertStringContainsString('DECLARE @ids TABLE (a INT NOT NULL, b INT NOT NULL, PRIMARY KEY (a, b));', $trigger);
         $this->assertStringContainsString('DELETE c FROM by_pair AS c INNER JOIN @ids AS i ON c.pair_a = i.a AND c.pair_b = i.b;', $trigger);
         $this->assertStringContainsString(
             'DELETE c FROM by_code AS c INNER JOIN pair AS p ON c.pair_code = p.code INNER JOIN @ids AS i ON p.a = i.a AND p.b = i.b;',
             $trigger,
             'A key on a column that is not the primary key goes through the referenced row'
         );
+    }
+
+    public function testAMarkedKeyWhoseParentIsNotAmongTheTablesIsRefusedNotSkipped(): void
+    {
+        $schema = new Schema();
+        $child = $schema->createTable('child');
+        $child->addColumn('id', Types::INTEGER);
+        $child->addColumn('parent_id', Types::INTEGER);
+        $child->setPrimaryKey(['id']);
+        $child->addForeignKeyConstraint('elsewhere', ['parent_id'], ['id'], [SqlServerCascadeTriggers::OPTION => 'CASCADE'], 'fk_child_elsewhere');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('elsewhere');
+
+        $this->triggers($schema);
     }
 
     public function testAReferencedTableWithoutAPrimaryKeyIsRefusedNotSkipped(): void

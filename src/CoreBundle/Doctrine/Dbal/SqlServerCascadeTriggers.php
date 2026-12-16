@@ -28,6 +28,10 @@ use LogicException;
  * What it deletes in the other tables fires their own trigger. It does nothing when no row is deleted, so a chain of
  * tables costs nothing where there is nothing to remove, and stays far from the 32 levels of nested triggers.
  *
+ * The triggers are created with the tables, from the whole schema: a table added later, or a key added later to a table
+ * that exists, does not change the trigger of its parent (a key whose parent is not among the tables created throws, so
+ * that the cascade is not lost without a word).
+ *
  * One statement per trigger, on a single line, as the other statements of a schema dump.
  */
 final class SqlServerCascadeTriggers
@@ -58,9 +62,12 @@ final class SqlServerCascadeTriggers
         foreach ($tables as $table) {
             foreach ($table->getForeignKeys() as $foreignKey) {
                 $action = $foreignKey->hasOption(self::OPTION) ? (string) $foreignKey->getOption(self::OPTION) : '';
-                $parent = strtolower($foreignKey->getForeignTableName());
-                if (!\in_array($action, [self::CASCADE, self::SET_NULL], true) || !isset($byName[$parent])) {
+                if (!\in_array($action, [self::CASCADE, self::SET_NULL], true)) {
                     continue;
+                }
+                $parent = strtolower($foreignKey->getForeignTableName());
+                if (!isset($byName[$parent])) {
+                    throw new LogicException('The key '.$foreignKey->getName().' of '.$table->getName().' has to '.$action.' on the rows of '.$foreignKey->getForeignTableName().', which is not among the tables created: its trigger would be lost. Create the schema as a whole, or write the trigger of that table by hand.');
                 }
                 $emulated[$parent][] = [$table, $foreignKey, $action];
             }
@@ -114,8 +121,8 @@ final class SqlServerCascadeTriggers
                 if (!$onPrimaryKey) {
                     throw new LogicException('The key '.$foreignKey->getName().' of '.$parent->getName().' cascades to its own table on columns that are not the primary key.');
                 }
-                // The rows below the deleted ones: the child row holds the key of its parent row.
-                $selfCascades[] = 'SELECT '.self::prefixed('c', $pk).' FROM '.$parentQuoted.' AS c INNER JOIN tree AS t ON '
+                // The rows below the rows collected so far: the child row holds the key of its parent row.
+                $selfCascades[] = 'SELECT '.self::prefixed('c', $pk).' FROM '.$parentQuoted.' AS c INNER JOIN @ids AS t ON '
                     .self::equal('c', $local, 't', $pk);
 
                 continue;
@@ -142,14 +149,18 @@ final class SqlServerCascadeTriggers
             $steps[] = 'UPDATE c SET '.$set.' FROM '.$childQuoted.' AS c'.$join.$keep.';';
         }
 
-        $collect = [] === $selfCascades
-            ? 'INSERT INTO @ids ('.$pkList.') SELECT '.$pkList.' FROM deleted;'
-            : 'WITH tree ('.$pkList.') AS (SELECT '.$pkList.' FROM deleted UNION ALL '.implode(' UNION ALL ', $selfCascades).') '
-                .'INSERT INTO @ids ('.$pkList.') SELECT '.$pkList.' FROM tree OPTION (MAXRECURSION 0);';
+        // The rows that go: the deleted ones, and for a key that references its own table the rows below them. Each pass
+        // adds only the ids not collected yet, so a loop in the data (a row under one of its own descendants) ends the
+        // pass that finds nothing new instead of recursing for ever, and a tree can be as deep as it is.
+        $collect = 'INSERT INTO @ids ('.$pkList.') SELECT '.$pkList.' FROM deleted;';
+        if ([] !== $selfCascades) {
+            $collect .= ' WHILE @@ROWCOUNT > 0 INSERT INTO @ids ('.$pkList.') SELECT '.self::prefixed('x', $pk).' FROM ('
+                .implode(' UNION ', $selfCascades).') AS x WHERE NOT EXISTS (SELECT 1 FROM @ids AS d WHERE '.self::equal('d', $pk, 'x', $pk).');';
+        }
 
         return 'CREATE TRIGGER '.self::identifier('chamilo_cascade_'.$parent->getName()).' ON '.$parentQuoted.' INSTEAD OF DELETE AS BEGIN '
             .'SET NOCOUNT ON; IF NOT EXISTS (SELECT 1 FROM deleted) RETURN; '
-            .'DECLARE @ids TABLE ('.implode(', ', $declarations).'); '
+            .'DECLARE @ids TABLE ('.implode(', ', $declarations).', PRIMARY KEY ('.$pkList.')); '
             .$collect.' '
             .implode(' ', $steps).' '
             .'DELETE p FROM '.$parentQuoted.' AS p INNER JOIN @ids AS i ON '.self::equal('p', $pk, 'i', $pk).'; '

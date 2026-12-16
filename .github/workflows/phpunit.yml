@@ -56,6 +56,10 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v7
 
+            # pdftotext, to read the text of the PDF exports the tests download
+            - name: Install poppler-utils
+              run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
             - name: Setup PHP, with composer and extensions
               uses: shivammathur/setup-php@v2
               with:

@@ -18,6 +18,9 @@ use Doctrine\ORM\Query\Expr;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<TrackEExercise>
+ */
 class TrackEExerciseRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)

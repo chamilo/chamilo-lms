@@ -6,13 +6,18 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\AttemptFeedback;
+use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
@@ -22,12 +27,14 @@ use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLink;
+use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
@@ -79,6 +86,9 @@ class ResourceNodeVoter extends Voter
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly ForumReplyVisibility $forumReplyVisibility,
         private readonly CourseToolAccessPolicy $toolAccessPolicy,
+        private readonly LearningPathAccessChecker $learningPathAccessChecker,
+        private readonly CourseGroupToolAccessHelper $groupToolAccess,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     public static function getReaderMask(): int
@@ -124,6 +134,11 @@ class ResourceNodeVoter extends Voter
         $resourceNode = $subject;
         $resourceTypeName = $resourceNode->getResourceType()->getTitle();
 
+        // Removing a course node would skip CourseHelper::deleteCourse() and its cleanup.
+        if (self::DELETE === $attribute && 'courses' === $resourceTypeName) {
+            return false;
+        }
+
         $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
 
         if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
@@ -151,9 +166,9 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        // Courses are also a Resource but courses are protected using the CourseVoter, not by ResourceNodeVoter.
-        if ('courses' === $resourceTypeName) {
-            return true;
+        // A course's own node follows the CourseVoter rules for the course it belongs to.
+        if ('courses' === $resourceTypeName && !$isAdmin) {
+            return $this->canAccessCourseNode($attribute, $resourceNode, $token);
         }
 
         // Checking admin role.
@@ -182,9 +197,7 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        // Special case: allow quiz attempt feedback audio files to be played by
-        // authorized users (student/teacher) when opened from exercise/LP views.
-        if (self::VIEW === $attribute && $this->isQuizAttemptFeedbackVisibleForCurrentRequest($resourceNode, $token)) {
+        if (self::VIEW === $attribute && $this->canViewExerciseAttemptFile($resourceNode, $token)) {
             return true;
         }
 
@@ -289,7 +302,8 @@ class ResourceNodeVoter extends Voter
                     return $this->canViewOthersSubmission($submission, $user);
                 }
 
-                return $this->resourceAccessResolver->belongsToResourceCourse($resourceNode, $user);
+                return $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
+                    || $this->belongsToResourceCourseAndGroup($resourceNode, $user);
             }
 
             // Everything else changes the submission, which its author (cleared above) and
@@ -362,11 +376,14 @@ class ResourceNodeVoter extends Voter
         $links = $resourceNode->getResourceLinks();
         $firstLink = $links->first();
         if ($resourceNode->hasResourceFile() && $firstLink) {
+            // A request without a course opens the file in the session of its link. With a course and
+            // no session, the request is in the base course, which never reaches a session's files.
             if (0 === $courseId && $firstLink->getCourse() instanceof Course) {
                 $courseId = (int) $firstLink->getCourse()->getId();
-            }
-            if (0 === $sessionId && $firstLink->getSession() instanceof Session) {
-                $sessionId = (int) $firstLink->getSession()->getId();
+
+                if (0 === $sessionId && $firstLink->getSession() instanceof Session) {
+                    $sessionId = (int) $firstLink->getSession()->getId();
+                }
             }
             if (0 === $groupId && $firstLink->getGroup() instanceof CGroup) {
                 $groupId = (int) $firstLink->getGroup()->getIid();
@@ -462,6 +479,9 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
+        // Only the teachers, tutors and coaches below keep their rights whatever the state of the group's tool.
+        $learnerMayRead = $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user instanceof User ? $user : null);
+
         // Getting rights from the link
         $rightsFromResourceLink = $link->getResourceRights();
 
@@ -489,8 +509,9 @@ class ResourceNodeVoter extends Voter
             }
 
             // If student.
-            if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_STUDENT)
-                && $this->isReadableByLearners($link, $resourceNode, $lpId, $lpItemId)
+            if ($learnerMayRead
+                && $this->hasContextRole(self::ROLE_CURRENT_COURSE_STUDENT)
+                && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -500,7 +521,8 @@ class ResourceNodeVoter extends Voter
             }
 
             // For everyone.
-            if (ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
+            if ($learnerMayRead
+                && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
                 && $link->getCourse()->isPublic()
             ) {
                 $resourceRight = (new ResourceRight())
@@ -520,8 +542,9 @@ class ResourceNodeVoter extends Voter
                 $rights[] = $resourceRight;
             }
 
-            if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)
-                && $this->isReadableByLearners($link, $resourceNode, $lpId, $lpItemId)
+            if ($learnerMayRead
+                && $this->hasContextRole(self::ROLE_CURRENT_COURSE_GROUP_STUDENT)
+                && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -540,8 +563,9 @@ class ResourceNodeVoter extends Voter
                 $rights[] = $resourceRight;
             }
 
-            if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)
-                && $this->isReadableByLearners($link, $resourceNode, $lpId, $lpItemId)
+            if ($learnerMayRead
+                && $this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_STUDENT)
+                && $this->isReadableByLearners($link, $resourceNode, $user instanceof User ? $user : null, $courseId, $sessionId, $groupId, $lpId, $lpItemId)
             ) {
                 $resourceRight = (new ResourceRight())
                     ->setMask($readerMask)
@@ -552,6 +576,7 @@ class ResourceNodeVoter extends Voter
         }
 
         if (empty($rights)
+            && $learnerMayRead
             && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
             && $this->resourceAccessResolver->mayReadPublishedLink($link, $user instanceof User ? $user : null)
         ) {
@@ -564,6 +589,26 @@ class ResourceNodeVoter extends Voter
         }
 
         return $this->resourceAclHelper->isAllowed($attribute, $link, $rights);
+    }
+
+    /**
+     * Reading a course node needs VIEW on the course; changing or adding to it needs EDIT.
+     * A course node without its course is admin-only.
+     */
+    private function canAccessCourseNode(string $attribute, ResourceNode $resourceNode, TokenInterface $token): bool
+    {
+        $course = $this->entityManager->getRepository(Course::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+        if (!$course instanceof Course) {
+            return false;
+        }
+
+        $courseAttribute = match ($attribute) {
+            self::VIEW, self::EXPORT => CourseVoter::VIEW,
+            default => CourseVoter::EDIT,
+        };
+
+        return $this->accessDecisionManager->decide($token, [$courseAttribute], $course);
     }
 
     /**
@@ -608,50 +653,34 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
-     * Allows access to quiz attempt feedback audio files for authenticated users.
-     *
-     * This is a narrow compatibility exception for:
-     * /r/quiz/attempt_feedback/{uuid}/view
-     *
-     * It avoids depending on cid/sid contextual roles, which are often missing
-     * on direct /r/... resource requests.
+     * The files of an exercise attempt (the learner's answer files and the teacher's recorded
+     * comments) have no resource link: whoever may read the attempt may read its files.
      */
-    private function isQuizAttemptFeedbackVisibleForCurrentRequest(ResourceNode $resourceNode, TokenInterface $token): bool
+    private function canViewExerciseAttemptFile(ResourceNode $resourceNode, TokenInterface $token): bool
     {
-        $request = $this->requestStack->getCurrentRequest();
-        if (null === $request) {
+        $entityClass = match ($resourceNode->getResourceType()?->getTitle()) {
+            'attempt_feedback' => AttemptFeedback::class,
+            'attempt_file' => AttemptFile::class,
+            default => null,
+        };
+
+        if (null === $entityClass) {
             return false;
         }
 
-        $pathInfo = (string) $request->getPathInfo();
-        if ('' === $pathInfo) {
-            return false;
+        $attachments = $this->entityManager
+            ->getRepository($entityClass)
+            ->findBy(['resourceNode' => $resourceNode])
+        ;
+
+        foreach ($attachments as $attachment) {
+            $attempt = $attachment->getAttempt()->getTrackEExercise();
+            if ($this->accessDecisionManager->decide($token, [TrackEExerciseVoter::VIEW], $attempt)) {
+                return true;
+            }
         }
 
-        // Match only:
-        // /r/quiz/attempt_feedback/{uuid}/view
-        // /r/quiz/attempt_file/{uuid}/view
-        if (!preg_match('#^/r/quiz/(attempt_feedback|attempt_file)/[0-9a-fA-F-]{36}/view$#', $pathInfo)) {
-            return false;
-        }
-
-        $user = $token->getUser();
-        if (!$user instanceof UserInterface) {
-            return false;
-        }
-
-        // Reject explicit cross-site requests when headers are present.
-        if ($this->hasCrossSiteHeaderMismatch($request)) {
-            return false;
-        }
-
-        // Keep the exception scoped to expected resource types.
-        $type = strtolower((string) ($resourceNode->getResourceType()?->getTitle() ?? ''));
-        if (!\in_array($type, ['files', 'quiz', 'attempt_feedback', 'attempt_file'], true)) {
-            return false;
-        }
-
-        return true;
+        return false;
     }
 
     /**
@@ -946,6 +975,58 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
+     * A link inside a group opens its resource to learners only when they may use that group's tool,
+     * and to the coaches of its course in the session of the request, as GroupVoter does.
+     */
+    private function isGroupToolOfLinkOpenTo(ResourceLink $link, ResourceNode $resourceNode, ?User $user): bool
+    {
+        $group = $link->getGroup();
+        if (!$group instanceof CGroup || null !== $link->getUser()) {
+            return true;
+        }
+
+        $tool = CourseGroupTool::tryFrom($resourceNode->getResourceType()->getTool()->getTitle());
+        if ($this->groupToolAccess->isToolOpenTo($user, $group, $tool)) {
+            return true;
+        }
+
+        return $user instanceof User
+            && $this->isCoachOfLinkInRequestSession($link, $user);
+    }
+
+    /**
+     * The link has to be in the base course or in the session of the request.
+     */
+    private function isCoachOfLinkInRequestSession(ResourceLink $link, User $user): bool
+    {
+        $course = $link->getCourse();
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        if (!$course instanceof Course || !$session instanceof Session) {
+            return false;
+        }
+
+        $linkSession = $link->getSession();
+        if (null !== $linkSession && $linkSession->getId() !== $session->getId()) {
+            return false;
+        }
+
+        return $this->groupToolAccess->isCoachInSession($user, $course, $session);
+    }
+
+    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
+    {
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($this->resourceAccessResolver->belongsToLink($link, $user)
+                && $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Someone else's submission is for the people who correct it. Another learner only reads it
      * when its course shows new submissions to everybody (show_score 0) and it was accepted and
      * published, as getFile() in work.lib.php does.
@@ -966,6 +1047,7 @@ class ResourceNodeVoter extends Voter
                 && 0 === (int) $course->getShowScore()
                 && $link->isPublished()
                 && $this->resourceAccessResolver->belongsToLink($link, $user)
+                && $this->isGroupToolOfLinkOpenTo($link, $submission->getResourceNode(), $user)
             ) {
                 return true;
             }
@@ -1032,46 +1114,92 @@ class ResourceNodeVoter extends Voter
 
     /**
      * A learner reads a resource only while its link is published. Exception: when the resource
-     * is being opened from a learning path item, VIEW is allowed even if the link is hidden in
-     * the tool.
+     * is being opened from an item of a learning path the learner may open, VIEW is allowed even
+     * if the link is hidden in the tool.
      */
-    private function isReadableByLearners(ResourceLink $link, ResourceNode $resourceNode, int $lpId, int $lpItemId): bool
-    {
-        return ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
-            || $this->isLearningPathItemForResource($resourceNode, $lpId, $lpItemId);
+    private function isReadableByLearners(
+        ResourceLink $link,
+        ResourceNode $resourceNode,
+        ?User $user,
+        int $courseId,
+        int $sessionId,
+        int $groupId,
+        int $lpId,
+        int $lpItemId
+    ): bool {
+        if (ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()) {
+            return true;
+        }
+
+        $itemLpId = $this->findLearningPathOfItemForResource($resourceNode, $lpId, $lpItemId);
+
+        return null !== $itemLpId
+            && $this->isLearningPathOpenToLearner($itemLpId, $user, $courseId, $sessionId, $groupId);
     }
 
     /**
-     * Tells whether the learning path item named in the request really is the one holding
-     * this resource, which is what allows a student to open it while it stays hidden in its
-     * own tool. The item type to entity mapping mirrors LearningPathRuntimeProvider.
+     * Same rule as the learning path player: the path is linked and visible in the context, open
+     * to the user, within its dates, in a visible category and past its prerequisite.
      */
-    private function isLearningPathItemForResource(ResourceNode $resourceNode, int $lpId, int $lpItemId): bool
+    private function isLearningPathOpenToLearner(int $lpId, ?User $user, int $courseId, int $sessionId, int $groupId): bool
+    {
+        if (null === $user || $courseId <= 0) {
+            return false;
+        }
+
+        $learningPath = $this->entityManager->find(CLp::class, $lpId);
+        $course = $this->entityManager->find(Course::class, $courseId);
+
+        if (!$learningPath instanceof CLp || !$course instanceof Course) {
+            return false;
+        }
+
+        $session = $sessionId > 0 ? $this->entityManager->find(Session::class, $sessionId) : null;
+        $group = $groupId > 0 ? $this->entityManager->find(CGroup::class, $groupId) : null;
+
+        // The checker reads the context link and its visibility itself; asking VIEW on the path
+        // node would only re-enter this voter.
+        return null === $this->learningPathAccessChecker->getLearningPathAccessDenialReason(
+            $learningPath,
+            $course,
+            $session,
+            $group,
+            $user,
+            checkResourcePermission: false,
+        );
+    }
+
+    /**
+     * Returns the learning path of the item named in the request when that item really is the
+     * one holding this resource, which is what allows a student to open it while it stays hidden
+     * in its own tool. The item type to entity mapping mirrors LearningPathRuntimeProvider.
+     */
+    private function findLearningPathOfItemForResource(ResourceNode $resourceNode, int $lpId, int $lpItemId): ?int
     {
         if ($lpItemId <= 0) {
-            return false;
+            return null;
         }
 
         $resourceNodeId = $resourceNode->getId();
 
         if (null === $resourceNodeId) {
-            return false;
+            return null;
         }
 
         $item = $this->lpItemRepository->findResourceTargetData($lpItemId);
 
         if (null === $item) {
-            return false;
+            return null;
         }
 
         if ($lpId > 0 && $item['lpId'] !== $lpId) {
-            return false;
+            return null;
         }
 
         $path = $item['path'];
 
         if (!ctype_digit($path)) {
-            return false;
+            return null;
         }
 
         $resourceClass = match (strtolower(trim($item['itemType']))) {
@@ -1086,13 +1214,18 @@ class ResourceNodeVoter extends Voter
         };
 
         if (null === $resourceClass) {
-            return false;
+            return null;
         }
 
         $repository = $this->entityManager->getRepository($resourceClass);
 
         // Existence check only, no hydration: the node id is all this needs.
-        return $repository instanceof ResourceRepository
-            && $repository->isAttachedToResourceNode((int) $path, $resourceNodeId);
+        if (!$repository instanceof ResourceRepository
+            || !$repository->isAttachedToResourceNode((int) $path, $resourceNodeId)
+        ) {
+            return null;
+        }
+
+        return $item['lpId'];
     }
 }

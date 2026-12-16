@@ -20,12 +20,12 @@ Feature: Hide the type of the questions in the exercise player
   Scenario: Create the hidden question type course
     Given I am a platform administrator
     And I wait for the page to be loaded
-    And I am on "/main/admin/course_add.php"
+    And I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "HIDETYPE"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    When I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    When I submit the administrative course creation form
     And wait very long for the page to be loaded
     And I am on "/admin/course-list?keyword=HIDETYPE"
     And I wait for the page to be loaded
@@ -95,6 +95,8 @@ Feature: Hide the type of the questions in the exercise player
     And I fill in the answer 2 text with "Answer false"
     And I mark answer 1 as correct
     And I fill in "exercise-answer-score-0" with "10"
+    And I press "Advanced settings"
+    And I fill in tinymce field "exercise-question-description" with "<p>Read the question carefully.</p>"
     And I press "Save the question"
     And I wait for the page content to settle
     Then I should see "Question of <test>"
@@ -134,6 +136,7 @@ Feature: Hide the type of the questions in the exercise player
     And I start the exercise
     And I wait for the page content to settle
     Then I should see "Question of Hidden type test"
+    And the question text should be at least as large as the answers
     And the label of question 1 should not show its type
     When I check the "Answer true" radio button
     And I press "Finish test"
@@ -153,6 +156,7 @@ Feature: Hide the type of the questions in the exercise player
     And I start the exercise
     And I wait for the page content to settle
     Then I should see "Question of Shown type test"
+    And the question text should be at least as large as the answers
     And the label of question 1 should show its type
     When I check the "Answer true" radio button
     And I press "Finish test"

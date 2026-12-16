@@ -30,7 +30,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
- * @implements ProcessorInterface<SurveyAnswer, SurveyAnswer>
+ * @implements ProcessorInterface<SurveyAnswer|null, SurveyAnswer>
  */
 final readonly class SurveyAnswerProcessor implements ProcessorInterface
 {

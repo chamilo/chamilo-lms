@@ -47,7 +47,7 @@ final class RecycleBinPendingLearningPathReferenceTest extends TestCase
     {
         $codec = new ExerciseAttemptRecycleSnapshotCodec();
         $payload = $codec->encode(['__exercise_archives' => [['archive_id' => '41']]]);
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchAllAssociative')->willReturn([
             ['id' => 77, 'snapshot' => $payload, 'snapshot_sha256' => hash('sha256', $payload)],
         ]);
@@ -61,7 +61,7 @@ final class RecycleBinPendingLearningPathReferenceTest extends TestCase
     {
         $codec = new ExerciseAttemptRecycleSnapshotCodec();
         $payload = $codec->encode(['__exercise_archives' => [['archive_id' => '41']]]);
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchAllAssociative')->willReturn([
             ['id' => 77, 'snapshot' => $payload, 'snapshot_sha256' => hash('sha256', $payload)],
         ]);
@@ -114,7 +114,7 @@ final class RecycleBinPendingLearningPathReferenceTest extends TestCase
     {
         $codec = new ExerciseAttemptRecycleSnapshotCodec();
         $payload = $codec->encode(['__exercise_archives' => [['archive_id' => '41']]]);
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchAllAssociative')->willReturn([
             ['id' => 77, 'snapshot' => $payload, 'snapshot_sha256' => str_repeat('0', 64)],
         ]);
@@ -128,7 +128,7 @@ final class RecycleBinPendingLearningPathReferenceTest extends TestCase
     private function service(ExerciseAttemptRecycleSnapshotCodec $codec): RecycleBinRetentionService
     {
         return new RecycleBinRetentionService(
-            $this->createMock(EntityManagerInterface::class),
+            $this->createStub(EntityManagerInterface::class),
             new RecycleBinRetentionPolicy($codec),
         );
     }

@@ -94,20 +94,7 @@ function initializeItem($lpId, $user_id, $view_id, $next_item, $startTime = 0)
         $myistring = substr($myistring, 1);
     }
 
-    $mycoursedb = Database::get_course_table(TABLE_LP_IV_OBJECTIVE);
-    $course_id = api_get_course_int_id();
-    $mylp_iv_id = $mylpi->db_item_view_id;
-    $phpobjectives = [];
-    if (!empty($mylp_iv_id)) {
-        $sql = "SELECT objective_id, status, score_raw, score_max, score_min
-                FROM $mycoursedb
-                WHERE lp_iv_id = $mylp_iv_id AND c_id = $course_id
-                ORDER BY iid ASC;";
-        $res = Database::query($sql);
-        while ($row = Database::fetch_row($res)) {
-            $phpobjectives[] = $row;
-        }
-    }
+    $phpobjectives = learnpath::getItemViewObjectiveRows($mylpi->db_item_view_id, api_get_course_int_id());
     $myobjectives = json_encode($phpobjectives);
     $return .=
             "olms.score=".$myscore.";".

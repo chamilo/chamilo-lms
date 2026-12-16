@@ -186,6 +186,12 @@ security:
         - { path: '^/mcp$', roles: PUBLIC_ACCESS, methods: [OPTIONS] }
         - { path: '^/mcp$', roles: ROLE_USER }
         - { path: '^/\.well-known/oauth-', roles: PUBLIC_ACCESS }
+        - { path: '^/\.well-known/jwks\.json$', roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
+        - { path: '^/\.well-known/open-badges/(issuer|status/1|keys/[a-f0-9]{64}|achievements/[a-f0-9]{64}(\.png)?)$', roles: PUBLIC_ACCESS, methods: [GET, HEAD] }
+        - { path: '^/open-badges/exports/[1-9][0-9]*\.(png|jwt)$', roles: ROLE_USER, methods: [GET, HEAD] }
+        - { path: '^/open-badges/requests/[1-9][0-9]{0,9}$', roles: ROLE_USER, methods: [POST] }
+        - { path: '^/open-badges/credentials$', roles: ROLE_USER, methods: [GET, HEAD] }
+        - { path: '^/open-badges/credentials/[a-f0-9]{64}\.(jwt|png)$', roles: ROLE_USER, methods: [GET, HEAD] }
         - { path: '^/oauth/(token|register|revoke)$', roles: PUBLIC_ACCESS }
         - { path: '^/oauth/authorize$', roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: '^/oauth/authorize$', roles: ROLE_USER, methods: [POST] }

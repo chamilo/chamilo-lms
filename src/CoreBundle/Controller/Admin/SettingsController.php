@@ -258,6 +258,10 @@ class SettingsController extends BaseController
         $url = $accessUrlHelper->getCurrent();
         $manager->setUrl($url);
 
+        $platform = [
+            'server_type' => (string) $manager->getSetting('platform.server_type', true),
+        ];
+
         $formList = [];
         $templateMap = [];
         $templateMapByCategory = [];
@@ -309,6 +313,7 @@ class SettingsController extends BaseController
                 'keyword' => $keyword,
                 'schemas' => $schemas,
                 'settings' => $settings,
+                'platform' => $platform,
                 'form_list' => $formList,
                 'search_form' => $searchForm->createView(),
                 'template_map' => $templateMap,
@@ -390,6 +395,7 @@ class SettingsController extends BaseController
             'keyword' => $keyword,
             'schemas' => $schemas,
             'settings' => $settings,
+            'platform' => $platform,
             'form_list' => $formList,
             'search_form' => $searchForm->createView(),
             'template_map' => $templateMap,

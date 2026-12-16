@@ -25,9 +25,11 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
+use Chamilo\CoreBundle\Service\Security\TemporaryLoginCodeService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Repository\CCourseDescriptionRepository;
 use DateTime;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Security;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -379,6 +381,7 @@ class SessionAdminController extends BaseController
         AccessUrlHelper $accessUrlHelper,
         SettingsManager $settingsManager,
         SessionRelCourseRelUserRepository $sessionRelCourseRelUserRepository,
+        TemporaryLoginCodeService $temporaryLoginCodes,
     ): JsonResponse {
         $lastname = $request->query->get('lastname');
         $firstname = $request->query->get('firstname');
@@ -421,6 +424,12 @@ class SessionAdminController extends BaseController
             ? $this->findLatestStudentSessionIds($sessionRelCourseRelUserRepository, $users, $courseId, (int) $currentUrl->getId())
             : [];
 
+        // With temporary passwords, show the code a learner still has instead of the button.
+        $tempPasswordEnabled = $temporaryLoginCodes->isEnabled();
+        $validCodes = $tempPasswordEnabled
+            ? $temporaryLoginCodes->findValidTokens(array_map(static fn (User $user): int => (int) $user->getId(), $users))
+            : [];
+
         $data = [];
         foreach ($users as $user) {
             $extra = [];
@@ -445,16 +454,65 @@ class SessionAdminController extends BaseController
                 'lastname' => $user->getLastname(),
                 'firstname' => $user->getFirstname(),
                 'fullname' => trim($user->getFirstname().' '.$user->getLastname()),
+                'username' => $user->getUsername(),
                 'email' => $user->getEmail(),
                 'isActive' => $user->getIsActive(),
                 'hasLocalAccess' => $localAccess,
                 'extra' => $extra,
                 'existingSessionId' => $existingSessionIds[$user->getId()] ?? null,
             ];
+
+            if ($tempPasswordEnabled) {
+                $code = $validCodes[$user->getId()] ?? null;
+                $data[array_key_last($data)] += [
+                    'tempPasswordAllowed' => $temporaryLoginCodes->canHaveCode($user),
+                    'tempPasswordCode' => $code?->getHash(),
+                    'tempPasswordExpiresAt' => $code ? $temporaryLoginCodes->getExpiresAt($code)->format(DateTimeInterface::ATOM) : null,
+                ];
+            }
         }
 
         return $this->json([
             'items' => $data,
+            'tempPasswordEnabled' => $tempPasswordEnabled,
+        ]);
+    }
+
+    /**
+     * Generates a temporary password (registration.user_temp_password) for a learner the caller
+     * can find on the registration page, replacing the one they may still have.
+     */
+    #[Route('/users/{id}/temp-password', name: 'chamilo_core_admin_sessionadmin_user_temp_password', methods: ['POST'])]
+    public function generateTemporaryPassword(
+        int $id,
+        UserRepository $userRepo,
+        AccessUrlHelper $accessUrlHelper,
+        SettingsManager $settingsManager,
+        TemporaryLoginCodeService $temporaryLoginCodes,
+    ): JsonResponse {
+        if (!$temporaryLoginCodes->isEnabled()) {
+            return $this->json(['error' => 'Temporary passwords are disabled.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $user = $userRepo->find($id);
+        if (!$user instanceof User || !$temporaryLoginCodes->canHaveCode($user)) {
+            return $this->json(['error' => 'This user cannot get a temporary password.'], Response::HTTP_FORBIDDEN);
+        }
+
+        // Same scope as the search of the registration page.
+        $allUrlsAllowed = 'true' === $settingsManager->getSetting('platform.session_admin_access_to_all_users_on_all_urls', true);
+        $currentUrl = $accessUrlHelper->getCurrent();
+        if (!$allUrlsAllowed && !$user->getPortals()->exists(
+            static fn ($key, AccessUrlRelUser $rel): bool => $rel->getUrl()?->getId() === $currentUrl?->getId()
+        )) {
+            return $this->json(['error' => 'This user cannot get a temporary password.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $token = $temporaryLoginCodes->generate($user);
+
+        return $this->json([
+            'code' => $token->getHash(),
+            'expiresAt' => $temporaryLoginCodes->getExpiresAt($token)->format(DateTimeInterface::ATOM),
         ]);
     }
 

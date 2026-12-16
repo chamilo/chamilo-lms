@@ -94,11 +94,16 @@ const showRemainingDays = computed(
 
 function formatDate(iso) {
   const date = new Date(iso)
-  return date.toLocaleDateString(String(locale.value || "en_US").replace("_", "-"), {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  })
+  const options = { year: "numeric", month: "long", day: "numeric" }
+  const code = String(locale.value || "en_US")
+
+  // A sub-language code such as "fr_69" is not a valid BCP-47 tag: the browser
+  // throws a RangeError, which stopped the whole session list from rendering.
+  try {
+    return date.toLocaleDateString(code.replace("_", "-"), options)
+  } catch {
+    return date.toLocaleDateString(code.split(/[_-]/)[0] || "en", options)
+  }
 }
 
 function extractIdFromIri(iri) {

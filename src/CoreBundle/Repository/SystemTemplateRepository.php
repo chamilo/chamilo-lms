@@ -15,6 +15,9 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+/**
+ * @extends ServiceEntityRepository<SystemTemplate>
+ */
 class SystemTemplateRepository extends ServiceEntityRepository
 {
     public function __construct(

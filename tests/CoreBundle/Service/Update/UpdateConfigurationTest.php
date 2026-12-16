@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\Update;
 
 use Chamilo\CoreBundle\Service\Update\UpdateConfiguration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class UpdateConfigurationTest extends TestCase
@@ -21,9 +22,7 @@ final class UpdateConfigurationTest extends TestCase
         self::assertFalse($configuration->allowsSkipSignature());
     }
 
-    /**
-     * @dataProvider enabledBooleanValues
-     */
+    #[DataProvider('enabledBooleanValues')]
     public function testDevelopmentToolsCanBeEnabledFromServerEnvironmentValue(string $value): void
     {
         $configuration = new UpdateConfiguration('dev', $value);

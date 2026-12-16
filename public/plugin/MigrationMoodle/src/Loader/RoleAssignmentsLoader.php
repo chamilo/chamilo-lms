@@ -20,10 +20,21 @@ class RoleAssignmentsLoader implements LoaderInterface
      */
     public function load(array $incomingData)
     {
+        $courseInfo = api_get_course_info($incomingData['course_code']);
+
+        if (empty($courseInfo)) {
+            throw new \Exception("Course ({$incomingData['course_code']}) not found.");
+        }
+
+        // The migration must not send an email to each subscribed user, nor leave flash messages in the CLI session.
         $result = \CourseManager::subscribeUser(
             $incomingData['user_id'],
-            $incomingData['course_code'],
-            $incomingData['status']
+            $courseInfo['real_id'],
+            $incomingData['status'],
+            0,
+            0,
+            true,
+            ['emails' => false, 'flash' => false]
         );
 
         return (int) $result;

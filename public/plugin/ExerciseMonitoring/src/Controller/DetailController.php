@@ -5,6 +5,7 @@
 namespace Chamilo\PluginBundle\ExerciseMonitoring\Controller;
 
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Security\Authorization\Voter\TrackEExerciseVoter;
 use Chamilo\PluginBundle\ExerciseFocused\Traits\DetailControllerTrait;
 use Chamilo\PluginBundle\ExerciseMonitoring\Repository\LogRepository;
 use Display;
@@ -15,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request as HttpRequest;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class DetailController
 {
@@ -26,6 +28,7 @@ class DetailController
         private readonly HttpRequest $request,
         private readonly EntityManager $em,
         private readonly LogRepository $logRepository,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
     ) {}
 
     public function __invoke(): HttpResponse
@@ -44,6 +47,12 @@ class DetailController
         if (!$trackExe) {
             throw new NotFoundHttpException(
                 HttpResponse::$statusTexts[HttpResponse::HTTP_NOT_FOUND],
+            );
+        }
+
+        if (!$this->authorizationChecker->isGranted(TrackEExerciseVoter::MANAGE, $trackExe)) {
+            throw new AccessDeniedHttpException(
+                HttpResponse::$statusTexts[HttpResponse::HTTP_FORBIDDEN],
             );
         }
 

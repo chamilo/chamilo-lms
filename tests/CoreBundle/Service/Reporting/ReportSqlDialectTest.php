@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
@@ -55,9 +56,86 @@ class ReportSqlDialectTest extends TestCase
         $this->assertSame('MIN(MAX(x, 0), 60)', $d->clamp('x', 0, 60));
     }
 
-    public function testUnknownPlatformIsRejected(): void
+    /**
+     * MySQL's GREATEST(a, b) is NULL when one argument is NULL; PostgreSQL's ignores NULLs, so it is guarded to give
+     * the same answer, and SQLite's scalar MAX(a, b) is already NULL for a NULL argument.
+     */
+    public function testGreatestKeepsTheMySqlNullSemanticsOnEveryPlatform(): void
+    {
+        $this->assertSame(
+            'GREATEST(COALESCE(a.x, a.y), b.z)',
+            (new ReportSqlDialect(new MySQLPlatform()))->greatest('COALESCE(a.x, a.y)', 'b.z')
+        );
+        $this->assertSame(
+            'CASE WHEN a.x IS NULL OR b.z IS NULL THEN NULL ELSE GREATEST(a.x, b.z) END',
+            (new ReportSqlDialect(new PostgreSQLPlatform()))->greatest('a.x', 'b.z')
+        );
+        $this->assertSame('MAX(a.x, b.z)', (new ReportSqlDialect(new SqlitePlatform()))->greatest('a.x', 'b.z'));
+    }
+
+    public function testGreatestRejectsAnUnexpectedExpression(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new ReportSqlDialect(new MySQLPlatform()))->greatest('a.x', '1); DROP TABLE x; --');
+    }
+
+    public function testNameJoinUnixTimeAndGroupConcatExpressions(): void
+    {
+        $mysql = new ReportSqlDialect(new MySQLPlatform());
+        $this->assertSame("CONCAT_WS(' ', user.firstname, user.lastname)", $mysql->concatWords('user.firstname', 'user.lastname'));
+        $this->assertSame('FROM_UNIXTIME(item_view.start_time)', $mysql->fromUnixTime('item_view.start_time'));
+        $this->assertSame("GROUP_CONCAT(DISTINCT course.title ORDER BY course.title SEPARATOR ', ')", $mysql->groupConcatDistinct('course.title'));
+
+        $pg = new ReportSqlDialect(new PostgreSQLPlatform());
+        $this->assertSame("CONCAT_WS(' ', a, b)", $pg->concatWords('a', 'b'));
+        $this->assertSame('CAST(TO_TIMESTAMP(t) AS TIMESTAMP)', $pg->fromUnixTime('t'));
+        $this->assertSame("STRING_AGG(DISTINCT CAST(x AS TEXT), ', ' ORDER BY CAST(x AS TEXT))", $pg->groupConcatDistinct('x'));
+
+        $sqlite = new ReportSqlDialect(new SqlitePlatform());
+        $this->assertSame("TRIM(COALESCE(a, '') || ' ' || COALESCE(b, ''))", $sqlite->concatWords('a', 'b'));
+        $this->assertSame("DATETIME(t, 'unixepoch')", $sqlite->fromUnixTime('t'));
+        $this->assertSame('GROUP_CONCAT(DISTINCT x)', $sqlite->groupConcatDistinct('x'));
+
+        $unknown = new ReportSqlDialect(new OraclePlatform());
+        foreach ([fn () => $unknown->concatWords('a', 'b'), fn () => $unknown->fromUnixTime('t'), fn () => $unknown->groupConcatDistinct('x')] as $call) {
+            try {
+                $call();
+                $this->fail('An unsupported platform must be rejected.');
+            } catch (LogicException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        $this->expectException(InvalidArgumentException::class);
+        $mysql->fromUnixTime('t); DROP TABLE user; --');
+    }
+
+    public function testSqlServerExpressions(): void
     {
         $d = new ReportSqlDialect(new SQLServerPlatform());
+        $this->assertSame(
+            "(CAST(DATEPART(YEAR, login_date) AS NVARCHAR(4)) + '-' + RIGHT('0' + CAST(DATEPART(MONTH, login_date) AS NVARCHAR(2)), 2))",
+            $d->dateFormat('login_date', '%Y-%m')
+        );
+        $this->assertSame('CAST(DATEPART(WEEKDAY, login_date) - 1 AS NVARCHAR(1))', $d->dateFormat('login_date', '%w'));
+        $this->assertSame('DATEDIFF_BIG(SECOND, a, b)', $d->secondsBetween('a', 'b'));
+        $this->assertSame("LTRIM(RTRIM(COALESCE(a, '') + ' ' + COALESCE(b, '')))", $d->concatWords('a', 'b'));
+        $this->assertSame("DATEADD(SECOND, t, CAST('1970-01-01' AS DATETIME2(0)))", $d->fromUnixTime('t'));
+        $this->assertSame(
+            '(SELECT MIN(v) FROM (VALUES (CASE WHEN x > 0 THEN x ELSE 0 END), (60)) AS c(v))',
+            $d->clamp('x', 0, 60)
+        );
+        $this->assertSame(
+            'CASE WHEN a IS NULL OR b IS NULL THEN NULL WHEN a >= b THEN a ELSE b END',
+            $d->greatest('a', 'b')
+        );
+
+        $this->expectException(LogicException::class);
+        $d->groupConcatDistinct('x');
+    }
+
+    public function testUnknownPlatformIsRejected(): void
+    {
+        $d = new ReportSqlDialect(new OraclePlatform());
         $this->expectException(LogicException::class);
         $d->secondsBetween('a', 'b');
     }
@@ -65,13 +143,13 @@ class ReportSqlDialectTest extends TestCase
     public function testUnknownPlatformIsRejectedForDateFormat(): void
     {
         $this->expectException(LogicException::class);
-        (new ReportSqlDialect(new SQLServerPlatform()))->dateFormat('a', '%Y');
+        (new ReportSqlDialect(new OraclePlatform()))->dateFormat('a', '%Y');
     }
 
     public function testUnknownPlatformIsRejectedForClamp(): void
     {
         $this->expectException(LogicException::class);
-        (new ReportSqlDialect(new SQLServerPlatform()))->clamp('a', 0, 1);
+        (new ReportSqlDialect(new OraclePlatform()))->clamp('a', 0, 1);
     }
 
     public function testColumnsAreValidated(): void

@@ -1055,4 +1055,96 @@ class Answer
             ->execute();
     }
 
+    /**
+     * Options (iid, answer) of a question, in display order, read straight from the table
+     * (multiple_answer_dropdown_admin.php).
+     *
+     * @return array<int, array{iid: int, answer: string}>
+     */
+    public static function getAnswerOptionRows(int $questionId): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('a.iid AS iid', 'a.answer AS answer')
+            ->from(CQuizAnswer::class, 'a')
+            ->where('IDENTITY(a.question) = :questionId')
+            ->setParameter('questionId', $questionId)
+            ->orderBy('a.position', 'ASC')
+            ->addOrderBy('a.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Correct options (iid, answer, ponderation) of a question, in display order, read straight from the table.
+     *
+     * @return array<int, array{iid: int, answer: string, ponderation: float}>
+     */
+    public static function getCorrectAnswerRows(int $questionId): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('a.iid AS iid', 'a.answer AS answer', 'a.ponderation AS ponderation')
+            ->from(CQuizAnswer::class, 'a')
+            ->where('IDENTITY(a.question) = :questionId')
+            ->andWhere('a.correct = 1')
+            ->setParameter('questionId', $questionId)
+            ->orderBy('a.position', 'ASC')
+            ->addOrderBy('a.iid', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Sets every option of a question as incorrect and without weight.
+     */
+    public static function resetCorrectAndWeighting(int $questionId): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CQuizAnswer::class, 'a')
+            ->set('a.correct', '0')
+            ->set('a.ponderation', '0')
+            ->where('IDENTITY(a.question) = :questionId')
+            ->setParameter('questionId', $questionId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Marks as correct the given options of a question.
+     *
+     * @param int[] $answerIids
+     */
+    public static function markAnswersCorrect(int $questionId, array $answerIids): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CQuizAnswer::class, 'a')
+            ->set('a.correct', '1')
+            ->where('IDENTITY(a.question) = :questionId')
+            ->andWhere('a.iid IN (:answerIids)')
+            ->setParameter('questionId', $questionId)
+            ->setParameter('answerIids', array_map('intval', $answerIids))
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Sets the weight of one option of a question.
+     */
+    public static function setAnswerWeighting(int $questionId, int $answerIid, float $weighting): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CQuizAnswer::class, 'a')
+            ->set('a.ponderation', ':weighting')
+            ->where('IDENTITY(a.question) = :questionId')
+            ->andWhere('a.iid = :answerIid')
+            ->setParameter('weighting', $weighting)
+            ->setParameter('questionId', $questionId)
+            ->setParameter('answerIid', $answerIid)
+            ->getQuery()
+            ->execute()
+        ;
+    }
 }

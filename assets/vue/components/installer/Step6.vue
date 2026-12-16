@@ -341,7 +341,20 @@ const portalRows = computed(() => {
 const databaseRows = computed(() => {
   const data = installerData.value.stepData
 
+  if ("sqlite" === data.dbDriverForm) {
+    return [
+      { label: t("Database system"), value: t("SQLite (beta)") },
+      { label: t("Database file"), value: data.dbSqlitePathForm },
+    ]
+  }
+
+  const system =
+    "postgresql" === data.dbDriverForm
+      ? [{ label: t("Database system"), value: t("PostgreSQL (beta)") }]
+      : []
+
   return [
+    ...system,
     { label: t("Database Host"), value: data.dbHostForm },
     { label: t("Port"), value: data.dbPortForm },
     { label: t("Database user"), value: data.dbUsernameForm },

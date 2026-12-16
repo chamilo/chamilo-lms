@@ -31,9 +31,12 @@ if (!function_exists('buycourses_plugin_table')) {
      */
     function buycourses_plugin_table_has_rows(string $table): bool
     {
-        $result = Database::query("SELECT 1 FROM $table LIMIT 1");
-
-        return false !== $result && Database::num_rows($result) > 0;
+        return false !== Database::getConnection()->createQueryBuilder()
+            ->select('1')
+            ->from($table)
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
     }
 }
 
@@ -811,15 +814,25 @@ if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_R
     $reminderSentTable->addIndex(['sale_kind', 'sale_id'], 'idx_buycourses_reminder_sent_sale');
 }
 
-$queries = $pluginSchema->toSql($platform);
+// DBAL creates a table in utf8 (utf8mb3) when no character set is given: name the one the platform uses everywhere else.
+foreach ($pluginSchema->getTables() as $pluginTable) {
+    $pluginTable->addOption('engine', 'InnoDB');
+    $pluginTable->addOption('charset', 'utf8mb4');
+    $pluginTable->addOption('collation', 'utf8mb4_unicode_ci');
+}
+
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }
 
 if ($globalConfigNeedsInfoEmailExtra) {
     $globalTableName = Database::get_main_table(BuyCoursesPlugin::TABLE_GLOBAL_CONFIG);
-    Database::query("ALTER TABLE $globalTableName ADD COLUMN info_email_extra TEXT");
+    $currentGlobalTable = $sm->introspectTable($globalTableName);
+    $newGlobalTable = clone $currentGlobalTable;
+    $newGlobalTable->addColumn('info_email_extra', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+    \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::alterTable($connection, $sm->createComparator()->compareTables($currentGlobalTable, $newGlobalTable));
 }
 
 // Insert data

@@ -3,7 +3,6 @@
 
 namespace Chamilo\PluginBundle\MigrationMoodle\Loader;
 
-use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\PluginBundle\MigrationMoodle\Interfaces\LoaderInterface;
 
 /**
@@ -40,8 +39,7 @@ class LessonAnswersTrueFalseLoader implements LoaderInterface
                 $questionsAnswer['ponderation'],
                 $questionsAnswer['position'],
                 $questionsAnswer['hotspot_coordinates'],
-                $questionsAnswer['hotspot_type'],
-                $questionsAnswer['destination']
+                $questionsAnswer['hotspot_type']
             );
         }
 
@@ -58,8 +56,7 @@ class LessonAnswersTrueFalseLoader implements LoaderInterface
             $incomingData['score'],
             $question->countAnswers() + 1,
             null,
-            null,
-            CQuizAnswer::DEFAULT_DESTINATION
+            null
         );
 
         $answer->save();

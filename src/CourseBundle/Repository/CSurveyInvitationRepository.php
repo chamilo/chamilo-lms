@@ -12,10 +12,14 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyInvitation;
-use Datetime;
+use DateTime;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CSurveyInvitation>
+ */
 final class CSurveyInvitationRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -36,8 +40,8 @@ final class CSurveyInvitationRepository extends ResourceRepository
             ->andWhere('i.user = :u')
             ->andWhere('s.availFrom <= :now AND s.availTill >= :now')
             ->andWhere('s.answered = 0')
-            ->setParameter('now', new Datetime())
-            ->setParameter('u', $user)
+            ->setParameter('now', new DateTime(), Types::DATETIME_MUTABLE)
+            ->setParameter('u', (int) $user->getId())
             ->orderBy('s.availTill', Criteria::ASC)
         ;
 
@@ -53,13 +57,13 @@ final class CSurveyInvitationRepository extends ResourceRepository
             ->where('s = :survey')
             ->andWhere('i.course = :course')
             ->andWhere('i.answered = 1')
-            ->setParameter('survey', $survey)
-            ->setParameter('course', $course)
+            ->setParameter('survey', (int) $survey->getIid())
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if ($session) {
             $qb->andWhere('i.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('i.session IS NULL');
@@ -81,14 +85,14 @@ final class CSurveyInvitationRepository extends ResourceRepository
             ->andWhere('i.user = :user')
             ->andWhere('i.course = :course')
             ->andWhere('i.answered = 1')
-            ->setParameter('survey', $survey)
-            ->setParameter('user', $user)
-            ->setParameter('course', $course)
+            ->setParameter('survey', (int) $survey->getIid())
+            ->setParameter('user', (int) $user->getId())
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if ($session) {
             $qb->andWhere('i.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('i.session IS NULL');

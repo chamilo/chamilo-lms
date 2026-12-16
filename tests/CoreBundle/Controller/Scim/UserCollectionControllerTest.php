@@ -51,7 +51,7 @@ final class UserCollectionControllerTest extends TestCase
      */
     private function provisionUser(string $username): string
     {
-        $accessUrlRepository = $this->createMock(AccessUrlRepository::class);
+        $accessUrlRepository = $this->createStub(AccessUrlRepository::class);
         $accessUrlRepository->method('getFirstId')->willReturn(1);
         $accessUrlRepository->method('find')->willReturn(new AccessUrl());
         $accessUrlHelper = new AccessUrlHelper($accessUrlRepository, new RequestStack());
@@ -66,11 +66,11 @@ final class UserCollectionControllerTest extends TestCase
         );
 
         $controller = new UserCollectionController(
-            $this->createMock(TranslatorInterface::class),
+            $this->createStub(TranslatorInterface::class),
             new ScimHelper(
-                $this->createMock(ExtraFieldRepository::class),
-                $this->createMock(ExtraFieldValuesRepository::class),
-                $this->createMock(UserRepository::class),
+                $this->createStub(ExtraFieldRepository::class),
+                $this->createStub(ExtraFieldValuesRepository::class),
+                $this->createStub(UserRepository::class),
             ),
             $accessUrlHelper,
             $configHelper,
@@ -78,12 +78,12 @@ final class UserCollectionControllerTest extends TestCase
 
         $user = (new User())->setUsername($username);
 
-        $serializer = $this->createMock(Serializer::class);
+        $serializer = $this->createStub(Serializer::class);
         $serializer->method('denormalize')->willReturn($user);
         $serializer->method('normalize')->willReturn(['meta' => ['location' => '/scim/v2/Users/1']]);
 
         $storedPassword = null;
-        $userRepository = $this->createMock(UserRepository::class);
+        $userRepository = $this->createStub(UserRepository::class);
         $userRepository->method('findOneBy')->willReturn(null);
         $userRepository->method('findOnePlatformAdmin')->willReturn(new User());
         $userRepository
@@ -95,7 +95,7 @@ final class UserCollectionControllerTest extends TestCase
 
         $controller->createUser(
             new Request([], [], [], [], [], [], json_encode(['userName' => $username])),
-            $this->createMock(EntityManagerInterface::class),
+            $this->createStub(EntityManagerInterface::class),
             $userRepository,
             $serializer,
         );

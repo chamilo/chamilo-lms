@@ -1,8 +1,10 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\GradebookResultAttempt;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
+use Chamilo\CoreBundle\Framework\Container;
 
 /**
  * Class ResultTable
@@ -285,11 +287,21 @@ class ResultTable extends SortableTable
             return '';
         }
 
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT_ATTEMPT);
-
-        $sql = "SELECT * FROM $table WHERE result_id = ".$result->get_id().' ORDER BY created_at DESC';
-        $resultQuery = Database::query($sql);
-        $list = Database::store_result($resultQuery);
+        $list = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'a.id AS id',
+                'a.score AS score',
+                'a.comment AS comment',
+                'a.createdAt AS created_at'
+            )
+            ->from(GradebookResultAttempt::class, 'a')
+            ->where('a.result = :resultId')
+            ->orderBy('a.createdAt', 'DESC')
+            ->addOrderBy('a.id', 'DESC')
+            ->setParameter('resultId', (int) $result->get_id())
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
         $htmlTable = new HTML_Table(['class' => 'table table-hover table-striped data_table']);
         $htmlTable->setHeaderContents(0, 0, get_lang('Score'));
@@ -304,7 +316,7 @@ class ResultTable extends SortableTable
         foreach ($list as $data) {
             $htmlTable->setCellContents($row, 0, $data['score']);
             $htmlTable->setCellContents($row, 1, $data['comment']);
-            $htmlTable->setCellContents($row, 2, Display::dateToStringAgoAndLongDate($data['created_at']));
+            $htmlTable->setCellContents($row, 2, Display::dateToStringAgoAndLongDate($data['created_at']->format('Y-m-d H:i:s')));
             if (!empty($url)) {
                 $htmlTable->setCellContents(
                     $row,

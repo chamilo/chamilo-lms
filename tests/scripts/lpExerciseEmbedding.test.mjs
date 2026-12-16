@@ -209,9 +209,17 @@ test("failed loads, changed user or changed roles cannot be exported", async () 
   assert.ok(parent.course.getLoadedLpExerciseContext(13, 0))
   parent.security.user = { ...user, id: 99 }
   assert.equal(parent.course.getLoadedLpExerciseContext(13, 0), null)
-  parent.security.user = { ...user, roles: ["ROLE_USER"] }
+  parent.security.user = { ...user, roles: [...user.roles, "ROLE_ADMIN"] }
   assert.equal(parent.course.getLoadedLpExerciseContext(13, 0), null)
   parent.security.user = user
   parent.course.resetCid()
   assert.equal(parent.course.getLoadedLpExerciseContext(13, 0), null)
+})
+
+test("contextual roles published after the course loads do not block the export", async () => {
+  // The router fetches the ROLE_CURRENT_COURSE_* roles only once the course has loaded.
+  const parent = storeHarness({ userInfo: { id: 10, roles: ["ROLE_USER"] } })
+  await parent.course.setCourseAndSessionById(13, 0)
+  parent.security.user = user
+  assert.ok(parent.course.getLoadedLpExerciseContext(13, 0))
 })

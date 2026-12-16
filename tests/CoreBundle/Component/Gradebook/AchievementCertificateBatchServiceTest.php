@@ -48,8 +48,8 @@ final class AchievementCertificateBatchServiceTest extends KernelTestCase
             $this->conn(),
             $this->getEntityManager(),
             new CourseCompletionRuleEvaluator($this->conn()),
-            $this->createMock(TokenStorageInterface::class),
-            $this->createMock(Environment::class),
+            $this->createStub(TokenStorageInterface::class),
+            $this->createStub(Environment::class),
             self::getContainer()->get(LearnerPortalUrlHelper::class),
         );
         $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');

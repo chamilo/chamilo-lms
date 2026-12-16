@@ -21,6 +21,9 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Routing\RouterInterface;
 use Throwable;
 
+/**
+ * @extends ResourceRepository<CGlossary>
+ */
 final class CGlossaryRepository extends ResourceRepository implements ResourceWithLinkInterface
 {
     private Connection $connection;

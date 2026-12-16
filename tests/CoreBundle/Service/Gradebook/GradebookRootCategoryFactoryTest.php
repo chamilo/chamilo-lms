@@ -17,9 +17,9 @@ final class GradebookRootCategoryFactoryTest extends TestCase
 {
     public function testCourseRootUsesTheExistingGradebookDefaults(): void
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getCode')->willReturn('AI101');
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
 
         $root = (new GradebookRootCategoryFactory())->create($course, null, $user);
 
@@ -41,11 +41,11 @@ final class GradebookRootCategoryFactoryTest extends TestCase
 
     public function testSessionRootUsesTheExistingSessionDefaults(): void
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getCode')->willReturn('AI101');
-        $session = $this->createMock(Session::class);
+        $session = $this->createStub(Session::class);
         $session->method('getTitle')->willReturn('November');
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
 
         $root = (new GradebookRootCategoryFactory())->create($course, $session, $user);
 

@@ -38,6 +38,7 @@ final class Version20200101030000 extends AbstractMigrationChamilo
         }
 
         // Add column value_template_id to settings
+        // Version20170523105904 adds it first on a migration from 1.11; the foreign key and index stay here.
         $columns = $schemaManager->listTableColumns('settings');
         if (!isset($columns['value_template_id'])) {
             $this->addSql('

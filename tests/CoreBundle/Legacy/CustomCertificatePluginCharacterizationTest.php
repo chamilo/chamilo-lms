@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use CustomCertificatePlugin;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Characterization of public/plugin/CustomCertificate/src/CustomCertificatePlugin.php.
@@ -139,9 +140,7 @@ final class CustomCertificatePluginCharacterizationTest extends PluginCharacteri
 
     // ---------------------------------------------------------------- stored image paths
 
-    /**
-     * @dataProvider imagePathProvider
-     */
+    #[DataProvider('imagePathProvider')]
     public function testSanitizeStoredImagePath(string $input, string $expected): void
     {
         $this->assertSame($expected, CustomCertificatePlugin::sanitizeStoredImagePath($input));
@@ -446,7 +445,8 @@ final class CustomCertificatePluginCharacterizationTest extends PluginCharacteri
     private function session(): int
     {
         $this->conn->executeStatement(
-            "INSERT INTO session (title, nbr_courses, nbr_users, nbr_classes, visibility, status) VALUES ('cu_session', 0, 0, 0, 1, 0)"
+            'INSERT INTO session (title, nbr_courses, nbr_users, nbr_classes, visibility, status) VALUES (?, 0, 0, 0, 1, 0)',
+            ['cu_session_'.uniqid()]
         );
 
         return (int) $this->conn->lastInsertId();
@@ -510,9 +510,23 @@ final class CustomCertificatePluginCharacterizationTest extends PluginCharacteri
     {
         $category = $this->category(1, 0);
 
-        $this->assertTrue(CustomCertificatePlugin::categoryBelongsToCourse($category, 1));
-        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($category, 2));
-        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse(0, 1));
-        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse(987654321, 1));
+        $this->assertTrue(CustomCertificatePlugin::categoryBelongsToCourse($category, 1, 0));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($category, 2, 0));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse(0, 1, 0));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse(987654321, 1, 0));
+    }
+
+    public function testACategoryBelongsToCourseOnlyInItsOwnSession(): void
+    {
+        // A coach of one session must not export the certificates of the base course or of another session.
+        $sessionA = $this->session();
+        $sessionB = $this->session();
+        $base = $this->category(1, 0);
+        $inA = $this->category(1, $sessionA);
+
+        $this->assertTrue(CustomCertificatePlugin::categoryBelongsToCourse($inA, 1, $sessionA));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($inA, 1, $sessionB), 'another session');
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($inA, 1, 0), 'the base course does not reach a session category');
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($base, 1, $sessionA), 'a session does not reach the base course category');
     }
 }

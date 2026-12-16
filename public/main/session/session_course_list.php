@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
@@ -13,54 +14,52 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 $sessionId = isset($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
 $session = api_get_session_entity($sessionId);
+if (!$session instanceof Session) {
+    api_not_allowed(true);
+}
 SessionManager::protectSession($session);
 
-if (empty($sessionId)) {
-    api_not_allowed();
-}
-
-$courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-$sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
-$sessionRelCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-$sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
-$action = $_REQUEST['action'] ?? '';
+$action = $_POST['action'] ?? '';
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['title', 'nbr_users'], true)
     ? $_GET['sort']
     : 'title';
-$sortColumn = 'nbr_users' === $sort ? 'src.nbr_users' : 'c.title';
+
+// Administrative users on the current portal use the migrated list. Other legacy roles keep their entrypoint.
+if ((api_is_platform_admin() || api_is_session_admin()) && $session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+)) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $query = ['id_session' => $sessionId];
+    if ('nbr_users' === $sort) {
+        $query['sort'] = 'nbrUsers';
+    }
+    if ($page > 0 && $page <= intdiv(PHP_INT_MAX, 20)) {
+        $query['offset'] = $page * 20;
+    }
+    header('Location: /admin/session-course-list?'.http_build_query($query));
+    exit;
+}
 
 // Keep the token of the session: regenerating it on every request would invalidate the one of the page that
 // sent the request. Legacy pages are not covered by CsrfProtectionListener.
 $token = Security::get_existing_token();
 
 if ('delete' === $action) {
-    if (!Security::check_token('request')) {
+    if (!Security::check_token('post')) {
         api_not_allowed(true);
     }
-    $checkedIds = $_REQUEST['idChecked'] ?? [];
+    $checkedIds = $_POST['idChecked'] ?? [];
 
     if (is_array($checkedIds) && !empty($checkedIds)) {
         $courseIds = array_values(array_unique(array_filter(array_map('intval', $checkedIds))));
 
         if (!empty($courseIds)) {
-            $courseIdList = implode(',', $courseIds);
-            $result = Database::query(
-                "DELETE FROM $sessionRelCourseTable
-                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
-            );
-            $affectedRows = Database::affected_rows($result);
-
-            Database::query(
-                "DELETE FROM $sessionRelCourseRelUserTable
-                 WHERE session_id = $sessionId AND c_id IN ($courseIdList)"
-            );
-            Database::query(
-                "UPDATE $sessionTable
-                 SET nbr_courses = GREATEST(0, nbr_courses - $affectedRows)
-                 WHERE id = $sessionId"
-            );
+            SessionManager::removeCoursesFromSession($sessionId, $courseIds);
 
             Display::addFlash(Display::return_message(get_lang('Update successful')));
         }
@@ -72,22 +71,7 @@ if ('delete' === $action) {
 
 $limit = 20;
 $from = $page * $limit;
-$sql = "SELECT
-            c.id,
-            c.code,
-            c.title,
-            src.nbr_users,
-            r.title AS room_title,
-            b.title AS branch_title
-        FROM $sessionRelCourseTable src
-        INNER JOIN $courseTable c ON src.c_id = c.id
-        LEFT JOIN room r ON src.room_id = r.id
-        LEFT JOIN branch b ON r.branch_id = b.id
-        WHERE src.session_id = $sessionId
-        ORDER BY $sortColumn
-        LIMIT $from, ".($limit + 1);
-$result = Database::query($sql);
-$courseRows = Database::store_result($result);
+$courseRows = SessionManager::getSessionCoursesPage($sessionId, $sort, $limit, $from);
 $hasNextPage = count($courseRows) > $limit;
 $courseRows = array_slice($courseRows, 0, $limit);
 
@@ -122,6 +106,12 @@ echo        $toolbarActions;
 echo '    </div>';
 echo '  </div>';
 
+// The delete icon of each row posts through this form, which cannot be nested in the bulk form below.
+echo '<form id="session-course-row-delete" method="post" action="'.api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
+echo '<input type="hidden" name="action" value="delete">';
+echo '<input type="hidden" name="sec_token" value="'.$token.'">';
+echo '</form>';
+
 echo '<form method="post" action="'.api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'" class="space-y-4" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
 echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 echo '  <div class="overflow-hidden rounded-lg border border-gray-30 bg-white shadow-sm">';
@@ -147,7 +137,6 @@ if (empty($courseRows)) {
         $courseHomeUrl = api_get_path(WEB_COURSE_PATH).$courseId.'/home?sid='.$sessionId;
         $usersUrl = 'session_course_user_list.php?id_session='.$sessionId.'&course_code='.urlencode($courseCode);
         $editUrl = 'session_course_edit.php?id_session='.$sessionId.'&page=session_course_list.php&course_code='.urlencode($courseCode);
-        $deleteUrl = api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'&action=delete&idChecked[]='.$courseId.'&sec_token='.$token;
         $roomLabel = '-';
 
         if (!empty($courseRow['room_title'])) {
@@ -164,7 +153,7 @@ if (empty($courseRows)) {
         echo '        <a href="'.$courseHomeUrl.'" aria-label="'.api_htmlentities(get_lang('Course'), ENT_QUOTES).'">'.Display::getMdiIcon(ObjectIcon::HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course')).'</a>';
         echo '        <a href="'.$usersUrl.'" aria-label="'.api_htmlentities(get_lang('Users'), ENT_QUOTES).'">'.Display::getMdiIcon('account-multiple', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Users')).'</a>';
         echo '        <a href="'.$editUrl.'" aria-label="'.api_htmlentities(get_lang('Edit'), ENT_QUOTES).'">'.Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
-        echo '        <a href="'.$deleteUrl.'" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" onclick="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
+        echo '        <button type="submit" form="session-course-row-delete" name="idChecked[]" value="'.$courseId.'" class="border-0 bg-transparent p-0" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" title="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</button>';
         echo '      </div>';
         echo '    </td>';
         echo '  </tr>';

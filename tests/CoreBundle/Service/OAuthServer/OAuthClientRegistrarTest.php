@@ -199,7 +199,7 @@ final class OAuthClientRegistrarTest extends TestCase
         $accessUrlRepository->method('find')->with(1)->willReturn($accessUrl);
         $accessUrlHelper = new AccessUrlHelper($accessUrlRepository, new RequestStack());
 
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(static function (object $entity) use (&$capturedClient): void {
             if ($entity instanceof OAuthClient) {
                 $capturedClient = $entity;

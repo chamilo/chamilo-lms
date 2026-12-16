@@ -1094,6 +1094,8 @@ class CDocumentRepositoryTest extends AbstractApiTest
         $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $folder->getFirstResourceLink()->getVisibility());
         $this->assertSame(ResourceLink::VISIBILITY_PUBLISHED, $child->getFirstResourceLink()->getVisibility());
 
+        // The cascade walks the folder's children, which a real request loads from the database.
+        $this->getEntityManager()->refresh($folder->getResourceNode());
         $documentRepo->setVisibilityDraft($folder, $course, null, true);
 
         $this->assertSame(ResourceLink::VISIBILITY_DRAFT, $child->getFirstResourceLink()->getVisibility());

@@ -13,6 +13,9 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CLpItem>
+ */
 class CLpItemRepository extends ServiceEntityRepository
 {
     use NestedTreeRepositoryTrait;

@@ -11,6 +11,9 @@ use Chamilo\CourseBundle\Entity\CThematicAdvance;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CThematicAdvance>
+ */
 final class CThematicAdvanceRepository extends ServiceEntityRepository
 {
     use NonResourceRepository;

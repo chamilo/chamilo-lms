@@ -659,6 +659,13 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected Collection $courseGroupsAsTutor;
     #[ORM\Column(name: 'status', type: 'integer')]
     protected int $status;
+
+    /**
+     * Writable only by admins (see UserSerializerContextBuilder): it often identifies the user in imports
+     * and single sign-on, so users must not change their own.
+     */
+    #[Groups(['user:read', 'user:admin:write'])]
+    #[Assert\Length(max: 40)]
     #[ORM\Column(name: 'official_code', type: 'string', length: 40, nullable: true)]
     protected ?string $officialCode = null;
     #[ORM\Column(name: 'picture_uri', type: 'string', length: 255, nullable: true)]

@@ -256,6 +256,16 @@ export default {
     return `/api/survey/reporting/${surveyId}/export.xlsx${buildQueryString(params)}`
   },
 
+  buildSurveyReportingByClassMultiXlsxUrl(params = {}, surveyIds = []) {
+    const query = new URLSearchParams(buildQueryString(params).replace(/^\?/, ""))
+
+    for (const surveyId of surveyIds) {
+      query.append("ids[]", String(surveyId))
+    }
+
+    return `/api/survey/reporting/export-by-class.xlsx?${query.toString()}`
+  },
+
   buildSurveyReportingByClassXlsxUrl(params = {}, surveyId) {
     return `/api/survey/reporting/${surveyId}/export-by-class.xlsx${buildQueryString(params)}`
   },

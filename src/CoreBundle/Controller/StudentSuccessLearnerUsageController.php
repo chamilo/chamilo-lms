@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,13 +42,13 @@ final class StudentSuccessLearnerUsageController extends AbstractController
         if (null === $from || null === $to || $from > $to || $from->diff($to)->days > 365 || $courseId < 0) {
             return $this->json(['code' => 'invalid_request'], 400);
         }
-        $params = ['url' => $url->getId(), 'from' => $from->format('Y-m-d H:i:s'), 'until' => $to->modify('+1 day')->format('Y-m-d H:i:s')];
+        $params = ['url' => $url->getId(), 'from' => $from->format('Y-m-d H:i:s'), 'until' => $to->modify('+1 day')->format('Y-m-d H:i:s'), 'estimated' => true];
         $filter = '';
         if ($courseId > 0) {
             $filter = ' AND a.course_id = :course';
             $params['course'] = $courseId;
         }
-        $rows = $this->db->fetchAllAssociative("SELECT DATE(a.created_at) AS day, a.course_id AS courseId, c.title AS courseTitle, COUNT(*) AS requests, SUM(a.status IN ('completed','deleted_by_user')) AS completed, SUM(a.status = 'failed') AS failed, SUM(a.status = 'rejected') AS rejected, SUM(a.status = 'pending') AS pending, COALESCE(SUM(a.total_tokens), 0) AS tokens, SUM(a.usage_estimated) AS estimated, COUNT(DISTINCT a.user_id) AS learners FROM student_success_learner_analysis a INNER JOIN course c ON c.id = a.course_id WHERE a.access_url_id = :url AND a.created_at >= :from AND a.created_at < :until".$filter.' GROUP BY DATE(a.created_at), a.course_id, c.title ORDER BY day DESC, a.course_id LIMIT 1001', $params);
+        $rows = $this->db->fetchAllAssociative("SELECT DATE(a.created_at) AS day, a.course_id AS courseId, c.title AS courseTitle, COUNT(*) AS requests, SUM(CASE WHEN a.status IN ('completed','deleted_by_user') THEN 1 ELSE 0 END) AS completed, SUM(CASE WHEN a.status = 'failed' THEN 1 ELSE 0 END) AS failed, SUM(CASE WHEN a.status = 'rejected' THEN 1 ELSE 0 END) AS rejected, SUM(CASE WHEN a.status = 'pending' THEN 1 ELSE 0 END) AS pending, COALESCE(SUM(a.total_tokens), 0) AS tokens, SUM(CASE WHEN a.usage_estimated = :estimated THEN 1 ELSE 0 END) AS estimated, COUNT(DISTINCT a.user_id) AS learners FROM student_success_learner_analysis a INNER JOIN course c ON c.id = a.course_id WHERE a.access_url_id = :url AND a.created_at >= :from AND a.created_at < :until".$filter.' GROUP BY DATE(a.created_at), a.course_id, c.title ORDER BY day DESC, a.course_id LIMIT 1001', $params, ['estimated' => ParameterType::BOOLEAN]);
 
         return $this->json(['items' => \array_slice($rows, 0, 1000), 'truncated' => \count($rows) > 1000], 200, ['Cache-Control' => 'private, no-store']);
     }

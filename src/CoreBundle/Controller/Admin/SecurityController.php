@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Helpers\FileIntegrityChecker;
 use Chamilo\CoreBundle\Helpers\IntrusionDetectionLogHelper;
 use Chamilo\CoreBundle\Helpers\WeakPasswordCheckerHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\TrackEDefaultRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordAccountDisabler;
@@ -64,7 +65,7 @@ final class SecurityController extends BaseController
 
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/login-attempts', name: 'admin_security_login_attempts', methods: ['GET'])]
-    public function loginAttempts(Request $r): Response
+    public function loginAttempts(Request $r, TrackEDefaultRepository $trackEDefaultRepository): Response
     {
         $page = max(1, $r->query->getInt('page', 1));
         $pageSize = min(100, max(1, $r->query->getInt('pageSize', 25)));
@@ -94,6 +95,7 @@ final class SecurityController extends BaseController
             'pageSize' => $list['pageSize'],
             'filters' => $filters,
             'stats' => $stats,
+            'temporaryPasswordLogins' => $trackEDefaultRepository->findTemporaryLoginCodeLogins(),
         ]);
     }
 

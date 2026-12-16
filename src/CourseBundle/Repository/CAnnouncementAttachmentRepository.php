@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CAnnouncementAttachment>
+ */
 final class CAnnouncementAttachmentRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

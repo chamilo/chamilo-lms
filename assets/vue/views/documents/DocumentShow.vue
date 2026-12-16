@@ -39,7 +39,9 @@
           </div>
 
           <div
-            v-else-if="activeMimeType.startsWith('video/') || (!selectedFormat && item.resourceNode.firstResourceFile.video)"
+            v-else-if="
+              activeMimeType.startsWith('video/') || (!selectedFormat && item.resourceNode.firstResourceFile.video)
+            "
             class="relative w-full max-w-full"
           >
             <video
@@ -75,6 +77,7 @@
           <iframe
             v-else-if="'text/html' === item.resourceNode.firstResourceFile.mimeType"
             :src="item['contentUrl']"
+            @load="handleHtmlDocumentLoad"
           />
           <DocumentAlternativeFormats
             v-if="isMediaFile && item.iid"
@@ -147,6 +150,7 @@ import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { storeToRefs } from "pinia"
 import { captureMediaPlayback, restoreMediaPlayback } from "../../utils/documentFormatPlayback"
+import { makeEmbeddedVideosResponsive } from "../../utils/responsiveEmbeddedVideos"
 
 const servicePrefix = "Documents"
 
@@ -226,6 +230,9 @@ export default {
     },
   },
   methods: {
+    handleHtmlDocumentLoad(event) {
+      makeEmbeddedVideosResponsive(event.currentTarget)
+    },
     selectFormat(format) {
       const nextUrl = format?.contentUrl || this.item?.contentUrl || ""
       if (nextUrl !== this.activeContentUrl) {

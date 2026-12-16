@@ -18,13 +18,13 @@ final class HotPotatoesAttemptContextTest extends TestCase
 {
     public function testAttemptIsLimitedToItsCourseSessionAndGroup(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $em = $this->createStub(EntityManagerInterface::class);
         $service = new HotPotatoesAttemptService($em);
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getId')->willReturn(13);
-        $session = $this->createMock(Session::class);
+        $session = $this->createStub(Session::class);
         $session->method('getId')->willReturn(4);
-        $group = $this->createMock(CGroup::class);
+        $group = $this->createStub(CGroup::class);
         $group->method('getIid')->willReturn(6);
         $attempt = new HotPotatoesAttempt(91, 'jquiz.htm', 5, 13, 4, 6);
 

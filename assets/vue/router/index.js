@@ -48,6 +48,7 @@ import glossary from "./glossary"
 import attendance from "./attendance"
 import lpRoutes from "./lp"
 import toolboxRoutes from "./toolbox"
+import teamsRoutes from "./teams"
 import dropboxRoutes from "./dropbox"
 import blogRoutes from "./blog"
 import blogAdminRoute from "./blogAdmin"
@@ -446,6 +447,20 @@ const router = createRouter({
       },
     },
     {
+      path: "/register",
+      name: "Register",
+      component: () => import("../views/auth/RegisterForm.vue"),
+      // Normal layout (logo and top bar); an embedding page can ask for none with ?hide_headers.
+      beforeEnter: (to) => {
+        to.meta.hideGlobalUi = undefined !== to.query.hide_headers
+        to.meta.emptyLayout = undefined !== to.query.hide_headers
+      },
+      meta: {
+        requiresAuth: false,
+        showBreadcrumb: false,
+      },
+    },
+    {
       path: "/faq",
       name: "Faq",
       component: Faq,
@@ -496,6 +511,16 @@ const router = createRouter({
           name: "MyCourses",
           component: MyCourseList,
           meta: { requiresAuth: true },
+        },
+        {
+          path: "assignments/pending",
+          name: "AssignmentPendingList",
+          component: () => import("../views/assignments/AssignmentPendingList.vue"),
+          meta: {
+            requiresAuth: true,
+            showBreadcrumb: true,
+            breadcrumb: "Pending assignments",
+          },
         },
         {
           path: "exercise/pending-attempts",
@@ -614,6 +639,7 @@ const router = createRouter({
     attendance,
     lpRoutes,
     toolboxRoutes,
+    ...teamsRoutes,
     dropboxRoutes,
     blogRoutes,
     blogAdminRoute,

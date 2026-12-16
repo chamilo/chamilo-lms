@@ -4,7 +4,7 @@ import path from "node:path"
 import { expect, Page, Response, Route, test } from "@playwright/test"
 import { createBdd, DataTable } from "playwright-bdd"
 
-const { Given, When, Then, BeforeAll, AfterAll, Before } = createBdd()
+const { Given, When, Then, BeforeAll, AfterAll, Before, After } = createBdd()
 
 // Not ported — new. specialCase1PlatformSettings.feature's own scenarios are
 // far larger than anything else in this suite (dozens of settings toggles
@@ -261,10 +261,12 @@ Given("I am on the course settings page of course {string}", async ({ page }, co
   await page.waitForLoadState("domcontentloaded")
 })
 
-// The Vue course settings form (/resources/course-settings/:node/) is addressed by the course's
-// resource node, which a course code alone does not give: resolve the id the same way as
-// "I resolve the numeric id of course", then read the node from the course API.
-Given("I am on the settings form of course {string}", async ({ page }, courseCode: string) => {
+/**
+ * Resolves the id and the resource node of a course from its code. Vue course tools are addressed
+ * by the course's resource node, which a course code alone does not give: resolve the id the same
+ * way as "I resolve the numeric id of course", then read the node from the course API.
+ */
+async function resolveCourseNode(page: Page, courseCode: string): Promise<{ courseId: number; nodeId: number }> {
   await page.goto(`/courses/${encodeURIComponent(courseCode)}/index.php`)
   await page.waitForLoadState("domcontentloaded")
   const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
@@ -277,7 +279,20 @@ Given("I am on the settings form of course {string}", async ({ page }, courseCod
   if (!nodeId) {
     throw new Error(`Could not resolve the resource node of course ${courseCode}.`)
   }
+
+  return { courseId, nodeId }
+}
+
+Given("I am on the settings form of course {string}", async ({ page }, courseCode: string) => {
+  const { courseId, nodeId } = await resolveCourseNode(page, courseCode)
   await gotoReliably(page, `/resources/course-settings/${nodeId}/?cid=${courseId}&sid=0&gid=0`)
+  await page.waitForLoadState("domcontentloaded")
+})
+
+// The Vue group tool (/resources/course-users/:node/groups). The legacy group pages only redirect there.
+Given("I am on the groups tool of course {string}", async ({ page }, courseCode: string) => {
+  const { courseId, nodeId } = await resolveCourseNode(page, courseCode)
+  await gotoReliably(page, `/resources/course-users/${nodeId}/groups?cid=${courseId}&sid=0&gid=0`)
   await page.waitForLoadState("domcontentloaded")
 })
 
@@ -1004,8 +1019,8 @@ When("I fill in {string} with {string}", async ({ page }, field: string, value: 
 })
 
 // Not ported — new, for specialCase2TeacherTools.feature's survey_code
-// field (create_new_survey.php/create_meeting.php). A hardcoded literal
-// collides across repeated runs: survey.lib.php's own duplicate-code check
+// field (survey creation form). A hardcoded literal
+// collides across repeated runs: the survey duplicate-code check
 // (code+lang) queries with no course scoping at all (confirmed live — a
 // survey created in one throwaway course blocked the identical code in a
 // LATER, unrelated throwaway course with a generic "This survey code soon
@@ -1129,16 +1144,18 @@ const TINYMCE_MOUNT_TIMEOUT = 20_000
 
 // Wait for a specific TinyMCE editor, failing FAST and by name. `whatFor`
 // should say which step is waiting, since the editor id alone is rarely enough
-// to locate the culprit in a long scenario.
+// to locate the culprit in a long scenario. tinymce.get() returns the editor
+// before it initialises, and init reloads its content (tinymce-vue from the
+// v-model, legacy pages from the textarea), so wait for `initialized`.
 async function waitForTinymceEditor(page: Page, editorId: string, whatFor: string): Promise<void> {
   try {
-    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+    await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {
     throw new Error(
       `TinyMCE editor "#${editorId}" never mounted within ${TINYMCE_MOUNT_TIMEOUT}ms (${whatFor}). ` +
-        `The element exists but tinymce.get("${editorId}") stayed undefined — usually the page ` +
+        `The element exists but tinymce.get("${editorId}") never finished initialising — usually the page ` +
         `navigated away/redirected before the editor initialised, or the legacy_app bundle that ` +
         `boots TinyMCE never loaded on this page. Current URL: ${page.url()}`,
     )
@@ -1326,7 +1343,7 @@ When(
       await page.locator(`#${fieldId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
 
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), fieldId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), fieldId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1394,7 +1411,7 @@ When(
       await fillReliably(page.locator("#forum-title"), title)
       await page.locator(`#${editorId}`).waitFor({ state: "attached", timeout: STEP_TIMEOUT })
       try {
-        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)), editorId, {
+        await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), editorId, {
           timeout: TINYMCE_READY_TIMEOUT,
         })
       } catch {
@@ -1503,8 +1520,10 @@ When(
 Then("I fill in the active tinymce editor with {string}", async ({ page }, value: string) => {
   // Bounded for the same reason as waitForTinymceEditor() — see its comment.
   // Unbounded, this inherits the test timeout (15 minutes on an @long-scenario).
+  // Wait for `initialized`, not just activeEditor: TinyMCE sets activeEditor before its
+  // plugins load, and tinymce-vue resets the content to the v-model on `init`.
   try {
-    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor), undefined, {
+    await page.waitForFunction(() => Boolean((window as any).tinymce?.activeEditor?.initialized), undefined, {
       timeout: TINYMCE_MOUNT_TIMEOUT,
     })
   } catch {
@@ -2079,6 +2098,11 @@ registerSettingsGuard("@settings-relativeSessionAnnouncement", [
   },
 ])
 
+// forumShareInSessions.feature turns forum.share_forums_in_sessions on, then off again.
+registerSettingsGuard("@settings-forumShareInSessions", [
+  { path: "/admin/settings/forum", field: "form_share_forums_in_sessions" },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
@@ -2247,7 +2271,7 @@ registerTextSettingsGuard("@settings-courseCatalogue", "/admin/settings/catalog"
 // explicit "wait for the page..." steps to take over; the value of this
 // helper is the interrupt-retry, not a second settle strategy.
 // Tracks the last navigation's HTTP response, for "the response status code
-// should be ..." below — module-scoped like lastCreatedAttendanceId elsewhere
+// should be ..." below — module-scoped like lastFriendUserId elsewhere
 // in this file, since step definitions don't share a return value with each
 // other otherwise.
 let lastNavigationResponse: import("@playwright/test").Response | null = null
@@ -2786,6 +2810,28 @@ Then("I click the {string} element", async ({ page }, selector: string) => {
   await page.locator(`${selector}:visible`).first().click()
 })
 
+// Same click as "I click the {string} element", for a control that only some platforms have (an extra field the
+// suite does not create): nothing happens when no visible element matches.
+Then("I click the {string} element if it is present", async ({ page }, selector: string) => {
+  await dismissBlockingUi(page)
+  const target = page.locator(`${selector}:visible`).first()
+  if (await target.count()) {
+    await target.click()
+  }
+})
+
+// Typing into a PrimeVue DatePicker leaves its panel open over the fields below it, and the
+// panel intercepts every later click (specialCase2Registration's date of birth on /register).
+// Escape only when the panel is open: inside a PrimeVue Dialog, Escape also closes the dialog.
+When("I close the date picker", async ({ page }) => {
+  const panel = page.locator(".p-datepicker-panel:visible")
+  if ((await panel.count()) === 0) {
+    return
+  }
+  await page.keyboard.press("Escape")
+  await expect(panel).toHaveCount(0)
+})
+
 // For inputs whose id depends on the data (e.g. one autocomplete per student
 // boss, id="student-boss-<id>-learner") and that have no name: "I fill in"
 // only resolves fields by id or name. Typed key by key so autocompletes fire
@@ -2813,12 +2859,7 @@ Then("I click the {string} element despite an overlay", async ({ page }, selecto
   await clickFirstOrForce(page.locator(`${selector}:visible`), page)
 })
 
-// Not ported — new, diagnostic for specialCase2TeacherTools.feature's Doodle
-// invitation scenario. survey_invite.php's own "X have answered / Y were
-// invited" info message is deliberately suppressed right after ITS OWN POST
-// submit (`if ($survey->getInvited() > 0 && !isset($_POST['submit']))`), so
-// it can't be checked on the page the "Publish survey" submit itself lands
-// on — a plain re-GET of the same URL (no $_POST) is needed to see it.
+// Not ported — new. Reloads the current page with a plain GET.
 When("I reload the current page", async ({ page }) => {
   await gotoReliably(page, page.url())
 })
@@ -2841,27 +2882,17 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
   await filtered
 })
 
-// Not ported — new, for specialCase2TeacherTools.feature's survey_invite.php
-// "Send mail" checkbox. survey_invite.php's own inline script hides
-// `#mail_text_wrapper` (mail_title/mail_text) until this checkbox's `change`
-// event fires. A plain native click on `input[name='send_mail']` reached the
-// real checkbox (confirmed live — no id-collision this time) but a real run
-// still showed the wrapper staying hidden and "I fill in mail_title" hanging
-// for the rest of the scenario's time budget — root cause not confirmed
-// (possibly the inline jQuery handler not yet bound at click time on this
-// particular legacy page). Rather than keep guessing at a fragile click/
-// event-timing issue, this sets the checkbox's own state AND reveals the
-// wrapper directly, so the field is fillable and the checked value is
-// submitted regardless of whether the page's own toggle script ever ran.
-When('I check the survey\'s "Send mail" option', async ({ page }) => {
-  await page.locator("input[name='send_mail']").evaluate((el) => {
-    const checkbox = el as HTMLInputElement
-    checkbox.checked = true
-    checkbox.dispatchEvent(new Event("change", { bubbles: true }))
-  })
-  await page.locator("#mail_text_wrapper").evaluate((el) => {
-    ;(el as HTMLElement).style.display = ""
-  })
+// New, for specialCase2TeacherTools.feature. The recipients of the Vue survey invitation form
+// (SurveyInvitationsView.vue) are checkboxes named survey_user_<id>, each inside a label that
+// also holds the user's name and e-mail: the name is the only thing a scenario knows.
+When("I select the survey recipient {string}", async ({ page }, name: string) => {
+  const recipient = page
+    .locator("label")
+    .filter({ has: page.locator("input[type='checkbox'][name^='survey_user_']") })
+    .filter({ hasText: name })
+    .first()
+  await expect(recipient).toBeVisible({ timeout: 60000 })
+  await recipient.locator("input[type='checkbox']").check()
 })
 
 // Not ported — new, for specialCase2Registration.feature's diagnosis-form
@@ -3073,6 +3104,25 @@ Then("the label of question {int} should not show its type", async ({ page }, po
   await expect(await exerciseQuestionLabel(page, position)).not.toContainText("·")
 })
 
+Then("the question text should be at least as large as the answers", async ({ page }) => {
+  const question = page.locator("article").filter({ has: page.locator(".exercise-question-label") })
+  const title = question.locator("h2.exercise-runtime-html")
+  const description = question.locator("h2.exercise-runtime-html + div.exercise-runtime-html p")
+  const answers = question.locator("label:has(input[type='radio']) > .exercise-runtime-html")
+
+  await expect(title).toBeVisible()
+  await expect(description).toHaveText("Read the question carefully.")
+  await expect(answers).toHaveCount(2)
+
+  const fontSize = (element: Element) => Number.parseFloat(getComputedStyle(element).fontSize)
+  const bodyFontSize = await page.locator("body").evaluate(fontSize)
+  const answerFontSize = await answers.first().evaluate(fontSize)
+
+  expect(answerFontSize).toBe(bodyFontSize)
+  expect(await title.evaluate(fontSize)).toBeGreaterThanOrEqual(answerFontSize)
+  expect(await description.evaluate(fontSize)).toBe(answerFontSize)
+})
+
 // Not ported — new, for toolExerciseReadOnlySession.feature: hiding the "Start test" button is not
 // enough, the server must refuse the attempt too, or the learner reaches the test by opening the
 // /player URL. Called from an exercise overview page (/resources/exercise/{node}/{id}/overview?cid=..),
@@ -3178,9 +3228,11 @@ Then(
 Then(
   "I click the {string} icon in the group category header for {string}",
   async ({ page }, selector: string, categoryText: string) => {
-    page.once("dialog", (dialog) => dialog.accept())
+    // CourseGroupListView.vue: each category is an <article> whose <header> holds its title and buttons.
     await page
-      .locator("div.p-toolbar-group-start.p-toolbar-group-left", { hasText: categoryText })
+      .locator("article")
+      .filter({ has: page.locator("header h2", { hasText: new RegExp(`^\\s*${escapeRegExp(categoryText)}\\s*$`) }) })
+      .locator("header")
       .locator(selector)
       .first()
       .click()
@@ -3790,11 +3842,9 @@ When(
 // action, the diagnostic-finalization message link) are only reachable with
 // the LEARNER's real numeric id in the URL/query string — never "67" or any
 // other literal, which is only ever true by coincidence of one specific
-// historical seed run (same reasoning as lastFriendUserId/
-// lastCreatedAttendanceId elsewhere in this file). Resolved once via
-// find_users and remembered module-scoped, same "USER_ID" placeholder-
-// substitution pattern "I am on the attendance page ..." already uses for
-// ATTENDANCE_ID.
+// historical seed run (same reasoning as lastFriendUserId elsewhere in this
+// file). Resolved once via find_users and remembered module-scoped, then
+// substituted for a "USER_ID" placeholder in the path.
 let lastResolvedUserId: string | null = null
 
 // find_users only returns every user to an administrator (or when the platform allows sending messages to all users):
@@ -4348,39 +4398,6 @@ When("I select {string} from the multiselect {string}", async ({ page }, optionT
   )
 })
 
-// Not ported — new, for toolAttendance.feature. attendance_add's own success
-// redirect appends a real `attendance_id=<id>` query param (public/main/
-// attendance/index.php: `header('Location: '.$currentUrl.'&action=
-// calendar_add&attendance_id='.$attendanceId)`) — same "capture the real id
-// instead of assuming 1" pattern already established for socialGroup's
-// created-group id, needed here because `c_attendance.iid` is a single
-// GLOBAL AUTO_INCREMENT shared across every course on the platform (not
-// scoped per-course), so a fresh install's first-ever attendance is NOT
-// guaranteed to land on id=1 the way a fresh course does.
-let lastCreatedAttendanceId: string | null = null
-
-Then("I remember the created attendance id", async ({ page }) => {
-  const match = page.url().match(/[?&]attendance_id=(\d+)/)
-  if (!match) {
-    throw new Error(`Could not find an attendance_id in the current URL: ${page.url()}`)
-  }
-  lastCreatedAttendanceId = match[1]
-})
-
-// Not ported — new. Substitutes the id remembered by the step above into a
-// path containing the literal placeholder "ATTENDANCE_ID", then navigates —
-// avoids hardcoding attendance_id=1 (see gotcha above) while keeping the
-// Gherkin readable (a plain "I am on {string}" with the placeholder baked
-// into the string, resolved here instead of at authoring time).
-Given("I am on the attendance page {string}", async ({ page }, pathTemplate: string) => {
-  if (!lastCreatedAttendanceId) {
-    throw new Error(
-      'No attendance id remembered — run "I remember the created attendance id" right after creating it first.',
-    )
-  }
-  await gotoReliably(page, pathTemplate.replace("ATTENDANCE_ID", lastCreatedAttendanceId))
-})
-
 // Ported from FeatureContext::saveCurrentUrlWithName() / visitUrlSavedWithName().
 // toolGroup.feature's cross-user access-check scenario creates several
 // announcements as one user, captures each one's own URL across FIVE separate
@@ -4522,6 +4539,12 @@ When("I select the dropdown option {string} in {string}", async ({ page }, optio
   const overlay = page.locator(".p-select-overlay")
   await overlay.waitFor({ state: "visible" })
   await overlay.getByText(optionText, { exact: true }).click()
+})
+
+// Companion of the step above: a Vue-rendered PrimeVue `Select` has no <select> to read a value
+// from, so check the label it shows. toHaveText retries, so it also waits for the form to load.
+Then("the dropdown {string} should show {string}", async ({ page }, fieldId: string, optionText: string) => {
+  await expect(page.locator(`#${fieldId}`)).toHaveText(new RegExp(`^\\s*${escapeRegExp(optionText)}\\s*$`))
 })
 
 // Not ported — new, for calendarCourseRecipients.feature. Variants of the two steps above
@@ -4880,14 +4903,106 @@ When(
     await page.getByRole("button", { name: /Save prerequisites settings|Modifier les prérequis/i }).click()
   },
 )
-// New, for gradebookExcelExport.feature. Legacy pages such as
-// subscribe_user.php only take the numeric course id, which differs between
-// boxes; the course is resolved by code first ("I resolve the numeric id of
-// course ...") and its id replaces COURSE_ID in the given path.
+// Course/path templates with COURSE_ID only need the numeric course id, which differs between boxes; the course is
+// resolved by code first ("I resolve the numeric id of course ...") and its id replaces COURSE_ID in the given path.
 Given(
   "I am on {string} with the resolved id of course {string}",
   async ({ page }, pathTemplate: string, courseCode: string) => {
     await gotoReliably(page, pathTemplate.replace("COURSE_ID", String(getResolvedCourseId(courseCode))))
+  },
+)
+
+// Enrols a user through the Vue "Add users" page of the course Users tool
+// (/resources/course-users/{node}/subscribe?cid=..&type=5|1), which replaced the legacy
+// main/user/subscribe_user.php?keyword=..&type=..&cid=.. picker. The page lists only users NOT yet subscribed (the
+// "available" API), so a user that is already in the course is simply absent from the results.
+//   strict      -> the user MUST be listed: a fresh registration (fails loudly if the user was already subscribed)
+//   idempotent  -> a user that is not listed counts as "already subscribed", like the old `I follow "Register" if it is
+//                  visible` did.
+// Timing (documented traps of this view, see toolUsers.feature): the view first loads an UNFILTERED list whose late
+// response would overwrite a filtered one, so the filter is only typed once that first response arrived, and the
+// outcome is read from the filtered API response itself, not from a settle guess. The page does not take a keyword in
+// its URL. The course's resource node id is resolved through the API, never hardcoded.
+async function subscribeUserToCourse(
+  page: Page,
+  username: string,
+  courseId: number,
+  status: number,
+  mode: "strict" | "idempotent",
+) {
+  if (![1, 5].includes(status)) throw new Error(`Invalid course status ${status}: use 5 (learner) or 1 (teacher).`)
+  const courseResponse = await page.request.get(`/api/courses/${courseId}`, { headers: { Accept: "application/json" } })
+  expect(courseResponse.ok(), `GET /api/courses/${courseId} must succeed`).toBeTruthy()
+  const nodeId = (await courseResponse.json())?.resourceNode?.id
+  if (!nodeId) throw new Error(`Course ${courseId} has no resource node.`)
+
+  const firstLoad = page.waitForResponse((r) => r.url().includes("/api/course-users/available"), { timeout: 30_000 })
+  await page.goto(`/resources/course-users/${nodeId}/subscribe?cid=${courseId}&type=${status}`)
+  await firstLoad
+  const search = page.locator("#available-user-search")
+  await expect(search).toBeVisible()
+  await expect(page.locator("table tbody tr").first()).toBeVisible()
+
+  const filtered = page.waitForResponse(
+    (r) => r.url().includes("/api/course-users/available") && new URL(r.url()).searchParams.get("search") === username,
+    { timeout: 30_000 },
+  )
+  await search.fill(username)
+  await search.press("Enter")
+  const body = await (await filtered).json()
+  const items: Array<{ id: number; username: string }> = body.items ?? body["hydra:member"] ?? []
+  const target = items.find((item) => item.username === username)
+
+  if (!target) {
+    if (mode === "strict") {
+      throw new Error(`"${username}" is not available to subscribe to course ${courseId} (already subscribed?).`)
+    }
+    return
+  }
+
+  const row = page.locator("tr", { has: page.locator(`#available-user-select-${target.id}`) })
+  const register = row.locator('button[title="Register"]')
+  await expect(register).toBeVisible()
+  const subscribed = page.waitForResponse(
+    (r) => r.url().includes("/api/course-users/actions/subscribe") && r.request().method() === "POST",
+    { timeout: 30_000 },
+  )
+  await register.click()
+  const response = await subscribed
+  expect(response.ok(), `Subscribing "${username}" to course ${courseId} must succeed`).toBeTruthy()
+  await expect(page.getByText("subscribed to the course").first()).toBeVisible()
+}
+
+// Fresh registration: fails if the user is already subscribed.
+Given(
+  "I subscribe {string} to the course with id {int} with status {int}",
+  async ({ page }, username: string, courseId: number, status: number) => {
+    await subscribeUserToCourse(page, username, courseId, status, "strict")
+  },
+)
+
+Given(
+  "I subscribe {string} to the course {string} with status {int}",
+  async ({ page }, username: string, courseCode: string, status: number) => {
+    await subscribeUserToCourse(page, username, getResolvedCourseId(courseCode), status, "strict")
+  },
+)
+
+// Fixture enrolment: subscribes the user unless already in the course (status 5 learner, 1 teacher).
+Given(
+  "I make sure {string} is subscribed to the course with id {int} with status {int}",
+  async ({ page }, username: string, courseId: number, status: number) => {
+    await subscribeUserToCourse(page, username, courseId, status, "idempotent")
+  },
+)
+
+// Same, for the course whose home page ("/course/{id}/home") the browser is on.
+Given(
+  "I make sure {string} is subscribed to the current course with status {int}",
+  async ({ page }, username: string, status: number) => {
+    const match = new URL(page.url()).pathname.match(/^\/course\/(\d+)\/home$/)
+    if (!match) throw new Error("Open the course home page first: the course id is read from its URL.")
+    await subscribeUserToCourse(page, username, Number(match[1]), status, "idempotent")
   },
 )
 
@@ -4951,6 +5066,36 @@ When("I download the file from the link {string}", async ({ page }, title: strin
   await expect(link).toBeVisible()
   const [download] = await Promise.all([page.waitForEvent("download"), link.click()])
   lastDownloadPath = await download.path()
+})
+
+// Restore the server type even if the configuration dump scenario fails.
+const configurationDumpServerTypes = new WeakMap<Page, string>()
+
+Given("I enable the configuration dump for this scenario", async ({ page }) => {
+  const field = await resolveField(page, "form_server_type")
+  const original = await field.inputValue()
+  configurationDumpServerTypes.set(page, original)
+  if ("test" !== original) {
+    await field.selectOption({ value: "test" })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue("test")
+  }
+})
+
+After({ tags: "@configuration-dump-server-type" }, async ({ page }) => {
+  const original = configurationDumpServerTypes.get(page)
+  if (undefined === original) return
+
+  await gotoReliably(page, "/admin/settings/platform")
+  const field = await resolveField(page, "form_server_type")
+  if ((await field.inputValue()) !== original) {
+    await field.selectOption({ value: original })
+    await pressButton(page, "Save settings")
+    await gotoReliably(page, "/admin/settings/platform")
+    await expect(await resolveField(page, "form_server_type")).toHaveValue(original)
+  }
+  configurationDumpServerTypes.delete(page)
 })
 
 // Binary formats store their strings as-is (Latin-1) or as UTF-16LE (the
@@ -5575,33 +5720,36 @@ When("I navigate {string} in the video learning path", async ({ page }, directio
 
 // Scratch previews are opt-in and the external project host is not a CI dependency.
 // Override only these two client configuration values for this browser, not the database.
-Given("Scratch previews in this browser have HTML {string} and iframe {string}", async ({ page }, html: string, iframe: string) => {
-  await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
-    const response = await route.fetch()
-    if (!response.ok()) {
-      await route.fulfill({ response })
-      return
-    }
-    const data = await response.json()
-    await route.fulfill({
-      response,
-      json: {
-        ...data,
-        settings: {
-          ...data.settings,
-          "editor.enabled_insertHtml": html,
-          "editor.enable_iframe_inclusion": iframe,
+Given(
+  "Scratch previews in this browser have HTML {string} and iframe {string}",
+  async ({ page }, html: string, iframe: string) => {
+    await page.route(/\/platform-config\/list(?:\?.*)?$/, async (route) => {
+      const response = await route.fetch()
+      if (!response.ok()) {
+        await route.fulfill({ response })
+        return
+      }
+      const data = await response.json()
+      await route.fulfill({
+        response,
+        json: {
+          ...data,
+          settings: {
+            ...data.settings,
+            "editor.enabled_insertHtml": html,
+            "editor.enable_iframe_inclusion": iframe,
+          },
         },
-      },
+      })
     })
-  })
-  await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
-    await route.fulfill({
-      contentType: "text/html",
-      body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+    await page.route(/^https:\/\/scratch\.mit\.edu\/projects\/\d+\/embed$/, async (route) => {
+      await route.fulfill({
+        contentType: "text/html",
+        body: '<!doctype html><button id="run" onclick="this.textContent=\'Project running\'">Run project</button>',
+      })
     })
-  })
-})
+  },
+)
 
 Then("the Scratch {string} preview should open project {string}", async ({ page }, kind: string, id: string) => {
   const preview = page.locator(`[data-scratch-preview="${kind}"]`)
@@ -5629,4 +5777,692 @@ Then("the Scratch {string} preview should be unavailable", async ({ page }, kind
   await expect(preview.getByRole("link", { name: "Open in Scratch" })).toBeVisible()
   await expect(preview.getByRole("button", { name: "Preview Scratch project", exact: true })).toHaveCount(0)
   await expect(preview.locator("iframe")).toHaveCount(0)
+})
+
+// Not ported — new, for pendingAssignments.feature. A feature that changes a platform setting to test it must
+// leave the setting as it found it, and that value differs from box to box (display.show_tabs is a JSON object
+// an administrator edits): remember the field's value before the change, put it back at the end.
+const rememberedFieldValues: Record<string, string> = {}
+
+When("I remember the value of the field {string}", async ({ page }, field: string) => {
+  rememberedFieldValues[field] = await (await resolveField(page, field)).inputValue()
+})
+
+When("I restore the remembered value of the field {string}", async ({ page }, field: string) => {
+  if (!(field in rememberedFieldValues)) {
+    throw new Error(`No value remembered for "${field}" — run "I remember the value of the field ..." first.`)
+  }
+  await fillReliably(await resolveField(page, field), rememberedFieldValues[field])
+})
+
+// Turns on main menu entries (comma-separated keys) in the "Main menu entries" JSON (display.show_tabs),
+// keeping every other entry as it is.
+When("I enable the menu entries {string} in the field {string}", async ({ page }, keys: string, field: string) => {
+  const locator = await resolveField(page, field)
+  const config = JSON.parse((await locator.inputValue()) || "{}")
+  config.menu = config.menu || {}
+  for (const key of keys.split(",").map((k) => k.trim())) {
+    config.menu[key] = true
+  }
+  await fillReliably(locator, JSON.stringify(config))
+})
+
+// #1559: use the existing course fixture, with a deterministic in-browser image response.
+// The fixture is not uploaded to the server and never creates a personal file.
+const imageMap1559State = new WeakMap<Page, { original: string; listUrl?: string; title?: string }>()
+const imageMap1559Image =
+  "iVBORw0KGgoAAAANSUhEUgAAAUAAAACgCAIAAADywSLLAAABa0lEQVR42u3TQQ0AMAgAsTH/ZtCCBYQgghdJK+GSi6x+wE1fAjAwYGDAwGBgwMCAgQEDg4EBAwMGBgMDBgYMDBgYDAwYGDAwYGAwMGBgwMBgYMDAgIEBA4OBAQMDBgYMDAYGDAwYGAwMGBgwMGBgMDBgYMDAYGDAwICBAQODgQEDAwYGDAwGBgwMGBgMDBgYMDBgYDAwYGDAwICBwcCAgQEDg4EBAwMGBgwMBgYMDBgYMDAYGDAwYGAwMGBgwMCAgcHAgIEBA4OBAQMDBgYMDAYGDAwYGDAwGBgwMGBgMDBgYMDAgIHBwICBAQMDBgYDAwYGDAwGBgwMGBgwMBgYMDBgYMDAYGDAwICBwcCAgQEDAwYGAwMGBgwMBgYMDBgYMDAYGDAwYGDAwGBgwMCAgcHAgIEBAwMGBgMDBgYMDBgYDAwYGDAwGBgwMGBgwMBgYMDAgIHBwICBAQMDBgYDAwYGDAwYGAwMGBjYGWNuA6hFo0Y/AAAAAElFTkSuQmCC"
+const imageMap1559Path = "/img/chamilo-image-map-1559-fixture.png"
+const imageMap1559Editor = "item_content"
+
+Given("I remember the original image map setting", async ({ page }) => {
+  await page.goto("/admin/settings/editor")
+  const field = await resolveField(page, "form_enabled_imgmap")
+  imageMap1559State.set(page, { original: await field.inputValue() })
+})
+
+Given("I set image map authoring to {string}", async ({ page }, value: string) => {
+  await page.goto("/admin/settings/editor")
+  const field = await resolveField(page, "form_enabled_imgmap")
+  await field.selectOption({ value })
+  await pressButton(page, "Save settings")
+  await page.waitForLoadState("domcontentloaded")
+  await expect.poll(async () => (await resolveField(page, "form_enabled_imgmap")).inputValue()).toBe(value)
+})
+
+async function imageMap1559Html(page: Page) {
+  return page.evaluate((id) => (window as any).tinymce?.get(id)?.getContent() || "", imageMap1559Editor)
+}
+
+async function imageMap1559Ready(page: Page) {
+  await page.waitForFunction((id) => Boolean((window as any).tinymce?.get(id)?.initialized), imageMap1559Editor)
+}
+
+When("I prepare the image map document {string}", async ({ page }, title: string) => {
+  await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
+  const state = imageMap1559State.get(page)
+  if (!state) throw new Error("The image map setting was not recorded.")
+  state.listUrl = page.url()
+  state.title = title
+  await page
+    .context()
+    .route(`**${imageMap1559Path}`, (route) =>
+      route.fulfill({ contentType: "image/png", body: Buffer.from(imageMap1559Image, "base64") }),
+    )
+  const url = new URL(page.url())
+  url.pathname = `${url.pathname.replace(/\/$/, "")}/create`
+  await page.goto(url.toString())
+  await expect(page.locator("#title")).toBeVisible()
+  await page.locator("#title").fill(title)
+  await imageMap1559Ready(page)
+  await page.evaluate(
+    ({ id, src }) => {
+      const editor = (window as any).tinymce.get(id)
+      editor.setContent(
+        `<p><img src="${src}" width="320" height="160" alt="Image map fixture" style="max-width:100%;height:auto"></p><p id="map-target">Target</p>`,
+      )
+      editor.fire("change")
+    },
+    { id: imageMap1559Editor, src: imageMap1559Path },
+  )
+})
+
+async function openImageMap1559(page: Page) {
+  await imageMap1559Ready(page)
+  await page.waitForFunction((id) => {
+    const editor = (window as any).tinymce?.get(id)
+    const image = editor?.getBody()?.querySelector('img[alt="Image map fixture"]')
+    return Boolean(image?.naturalWidth)
+  }, imageMap1559Editor)
+  await page.evaluate((id) => {
+    const editor = (window as any).tinymce.get(id)
+    editor.focus()
+    editor.selection.select(editor.getBody().querySelector('img[alt="Image map fixture"]'))
+    editor.nodeChanged()
+  }, imageMap1559Editor)
+  const toolbar = page.locator(".tox-tinymce").getByRole("button", { name: "Image map", exact: true })
+  await expect(toolbar).toBeVisible()
+  await toolbar.click()
+  const dialog = page.getByRole("dialog").filter({ hasText: "Image map editor" })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+When("I author three image map areas", async ({ page }) => {
+  const dialog = await openImageMap1559(page)
+  const canvas = dialog.locator("canvas")
+  const box = await canvas.boundingBox()
+  if (!box) throw new Error("The image map preview is missing.")
+  await canvas.click({ position: { x: box.width / 16, y: box.height / 8 } })
+  await canvas.click({ position: { x: (box.width * 5) / 16, y: box.height / 2 } })
+  await expect(dialog.getByLabel("Coordinates")).toHaveValue(/^\d+,\d+,\d+,\d+$/)
+  await dialog.getByLabel("Coordinates").fill("20,20,100,80")
+  await dialog.getByLabel("URL", { exact: true }).fill("javascript:alert(1)")
+  await dialog.getByLabel("Alternative text").fill("Rectangle")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  await expect(dialog.getByRole("alert")).toHaveText("Enter a valid URL.")
+  await dialog.getByLabel("URL", { exact: true }).fill("#map-target")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  for (const [shape, coords, label] of [
+    ["circle", "160,80,20", "Circle"],
+    ["poly", "200,20,280,20,260,100", "Polygon"],
+  ]) {
+    await dialog.getByRole("button", { name: "New area", exact: true }).click()
+    await dialog.getByLabel("Shape").selectOption(shape)
+    await dialog.getByLabel("Coordinates").fill(coords)
+    await dialog.getByLabel("URL", { exact: true }).fill("#map-target")
+    await dialog.getByLabel("Alternative text").fill(label)
+    await dialog.getByRole("button", { name: "Add or update area" }).click()
+  }
+  await dialog.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+})
+
+Then("the image map editor should contain {int} areas", async ({ page }, count: number) => {
+  await imageMap1559Ready(page)
+  await expect
+    .poll(async () => {
+      const html = await imageMap1559Html(page)
+      return (html.match(/<area\b/gi) || []).length
+    })
+    .toBe(count)
+  expect(await imageMap1559Html(page)).toContain("usemap=")
+})
+
+When("I update and remove image map areas", async ({ page }) => {
+  const dialog = await openImageMap1559(page)
+  await dialog.getByLabel("Areas").selectOption("1")
+  await dialog.getByLabel("Alternative text").fill("Updated circle")
+  await dialog.getByRole("button", { name: "Add or update area" }).click()
+  await dialog.getByLabel("Areas").selectOption("2")
+  await dialog.getByRole("button", { name: "Remove area" }).click()
+  await dialog.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(await imageMap1559Html(page)).toContain("Updated circle")
+})
+
+Then("image map authoring is unavailable", async ({ page }) => {
+  await imageMap1559Ready(page)
+  await expect(page.locator(".tox-tinymce").getByRole("button", { name: "Image map", exact: true })).toHaveCount(0)
+})
+
+async function imageMap1559DocumentUrl(page: Page, title: string) {
+  await page.waitForURL((url) => /^\/resources\/document\/\d+\/?$/.test(url.pathname))
+  const row = page.locator(".p-datatable tbody tr").filter({ hasText: title })
+  const link = row.getByRole("link", { name: title, exact: true })
+  await expect(link).toBeVisible()
+  const href = await link.getAttribute("href")
+  if (!href) throw new Error("Missing saved image map document URL.")
+  const url = new URL(href, page.url())
+  if (url.origin !== new URL(page.url()).origin) throw new Error("Unexpected external document URL.")
+  return url.toString()
+}
+
+Then(
+  "the saved image map document {string} should contain {int} areas",
+  async ({ page }, title: string, count: number) => {
+    const response = await page.request.get(await imageMap1559DocumentUrl(page, title))
+    expect(response.ok()).toBeTruthy()
+    const html = await response.text()
+    expect((html.match(/<area\b/gi) || []).length).toBe(count)
+    expect(html).toContain("usemap=")
+    expect(html).toContain("data-chamilo-map-width")
+    expect(html).not.toContain("javascript:alert(1)")
+    if (count === 2) expect(html).toContain("Updated circle")
+  },
+)
+
+Then("the learner can click a resized image map in {string}", async ({ page }, title: string) => {
+  const url = await imageMap1559DocumentUrl(page, title)
+  const row = page.locator(".p-datatable tbody tr").filter({ hasText: title })
+  await expect(row.getByTitle("Edit")).toHaveCount(0)
+  const viewer = await page.context().newPage()
+  try {
+    await viewer.goto(url)
+    const image = viewer.locator('img[alt="Image map fixture"]')
+    await expect(image).toBeVisible()
+    await image.evaluate((node: HTMLImageElement) => {
+      node.style.width = "160px"
+      node.style.height = "80px"
+    })
+    await expect(viewer.locator('area[shape="rect"]')).toHaveAttribute("coords", "10,10,50,40")
+    await image.click({ position: { x: 20, y: 20 } })
+    await expect.poll(() => new URL(viewer.url()).hash).toBe("#map-target")
+  } finally {
+    await viewer.close()
+  }
+})
+
+After({ tags: "@image-map-1559" }, async ({ page }) => {
+  const state = imageMap1559State.get(page)
+  if (!state) return
+  await loginAs(
+    page,
+    process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin",
+    process.env.PLAYWRIGHT_ADMIN_PASSWORD || process.env.PLAYWRIGHT_ADMIN_USERNAME || "admin",
+  )
+  try {
+    if (state.title && state.listUrl) {
+      await page.goto(state.listUrl)
+      const row = page.locator(".p-datatable tbody tr").filter({ hasText: state.title })
+      await page.locator(".p-datatable").waitFor({ state: "visible" })
+      if (await row.count()) {
+        await row.getByTitle("Delete").click()
+        await page.getByRole("button", { name: "Yes", exact: true }).click()
+        await expect(row).toHaveCount(0)
+      }
+    }
+  } finally {
+    await page.goto("/admin/settings/editor")
+    const field = await resolveField(page, "form_enabled_imgmap")
+    if ((await field.inputValue()) !== state.original) {
+      await field.selectOption({ value: state.original })
+      await pressButton(page, "Save settings")
+    }
+    imageMap1559State.delete(page)
+  }
+})
+
+// New, for toolSurveyExportByClass.feature: the selection column of the survey list holds
+// a native checkbox in every row the user can manage. The row is named by its own text.
+When("I select the survey {string} in the survey list", async ({ page }, title: string) => {
+  const row = page.locator(".p-datatable tbody tr").filter({ has: page.getByText(title, { exact: true }) })
+  await row.locator('input[type="checkbox"]').first().check()
+})
+
+// New, for toolSurveyExportByClass.feature: a BaseButton with a visible label and a target URL
+// is an <a> whose title is only set for icon-only buttons, so it is found by its text.
+When("I download the file from the labelled link {string}", async ({ page }, label: string) => {
+  const link = page.locator("a:visible", { hasText: label }).first()
+  await expect(link).toBeVisible()
+  const [download] = await Promise.all([page.waitForEvent("download"), link.click()])
+  lastDownloadPath = await download.path()
+  lastDownloadName = download.suggestedFilename()
+})
+
+let lastDownloadName: string | null = null
+
+// An .xlsx file is a zip archive: its workbook part must be there and list the sheet names.
+Then("the downloaded file should be the spreadsheet {string}", async ({}, fileName: string) => {
+  if (!lastDownloadPath) {
+    throw new Error('No download recorded yet — use "I download the file from the labelled link ..." first.')
+  }
+  expect(lastDownloadName).toBe(fileName)
+  const content = fs.readFileSync(lastDownloadPath)
+  expect(content.subarray(0, 2).toString("latin1"), "zip signature of the workbook").toBe("PK")
+  expect(content.includes(Buffer.from("xl/workbook.xml", "latin1")), "workbook part in the archive").toBe(true)
+})
+
+// --- Session-lost dialog (SessionReloginDialog.vue) ---------------------------------------------
+//
+// The server session is killed by dropping its cookie, exactly what an expired or garbage-collected
+// session looks like to the browser, and WITHOUT navigating: the point of the dialog is the page the
+// user is already on. The SPA only notices on its next API call, so wake its presence heartbeat the
+// way coming back to a hidden tab does (SessionExpirationWarning.vue runs it on `visibilitychange`).
+When("my server session expires while I stay on the page", async ({ page }) => {
+  await page.context().clearCookies({ name: "chamilo2" })
+  await page.context().clearCookies({ name: "ch_remember_me" })
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")))
+})
+
+// Scoped to the dialog: the page behind it may render its own inputs with the same ids.
+When(
+  "I sign back in from the session dialog as {string} with password {string}",
+  async ({ page }, username: string, password: string) => {
+    const dialog = page.locator(".p-dialog:visible")
+    await dialog.locator("#login").fill(username)
+    await dialog.locator("input#password").fill(password)
+    await dialog.locator("button[type='submit']").click()
+  },
+)
+
+Then("the session dialog should be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toBeVisible({ timeout: 15_000 })
+})
+
+Then("the session dialog should not be visible", async ({ page }) => {
+  await expect(page.locator(".p-dialog:visible #login")).toHaveCount(0, { timeout: 15_000 })
+})
+
+// /account/home embeds `"username":"<user>"` only for an authenticated session (see loginAs()).
+Then("the server session should belong to {string}", async ({ page }, username: string) => {
+  await expect
+    .poll(
+      async () => {
+        const response = await page.request.get("/account/home")
+        const body = response.ok() ? await response.text() : ""
+
+        return body.match(/"username":"([^"]+)"/)?.[1] ?? null
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(username)
+})
+
+// Absence needs a waiting period: the follow-up denial of a dead session arrives after the dialog.
+Then("I should not see {string} within {int} seconds", async ({ page }, text: string, seconds: number) => {
+  await page.waitForTimeout(seconds * 1000)
+  await expect(page.getByText(text, { exact: false })).toHaveCount(0)
+})
+
+// Platform user exports are real binary downloads from the new Symfony endpoint.
+When("I export users and verify the {string} file with headers", async ({ page }, format: string) => {
+  await verifyUserExportDownload(page, format, true)
+})
+
+When("I export users and verify the {string} file without headers", async ({ page }, format: string) => {
+  await verifyUserExportDownload(page, format, false)
+})
+
+async function verifyUserExportDownload(page: Page, format: string, header: boolean) {
+  const includeLastLogin = await page.locator("input[name='addlastlogin']").isChecked()
+  const button = page.locator("button[name='export_users']")
+  await expect(button).toBeEnabled()
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()])
+  expect(download.suggestedFilename()).toMatch(new RegExp(`^export_users_.*\\.${format}$`))
+  lastDownloadPath = await download.path()
+  const content = fs.readFileSync(lastDownloadPath)
+  expect(content.length).toBeGreaterThan(0)
+  if (format === "xlsx") {
+    expect(content.subarray(0, 2).toString()).toBe("PK")
+    return
+  }
+  const text = content.toString("utf8")
+  if (format === "xml") {
+    expect(text.startsWith("<?xml")).toBe(true)
+    expect(text.includes("<Contacts>")).toBe(true)
+    expect(text.includes("<Password>")).toBe(false)
+    expect(text.includes("<Active>")).toBe(true)
+    expect(text.includes("<ExpiryDate>")).toBe(true)
+    expect(text.includes("<LastLogin>")).toBe(includeLastLogin)
+    return
+  }
+  const firstLine = text.split(/\r?\n/, 1)[0]
+  if (header) {
+    expect(
+      firstLine.startsWith(
+        "UserId,LastName,FirstName,Email,UserName,AuthSource,Status,OfficialCode,PhoneNumber,RegistrationDate,Active,ExpiryDate",
+      ),
+    ).toBe(true)
+    expect(firstLine.split(",").includes("Password")).toBe(false)
+    expect(firstLine.split(",").includes("LastLogin")).toBe(includeLastLogin)
+  } else {
+    expect(firstLine.startsWith("UserId,")).toBe(false)
+  }
+}
+
+Then("the user export endpoints should deny access", async ({ page }) => {
+  for (const method of ["GET", "POST"] as const) {
+    const response = await page.request.fetch("/admin/user-export-data", {
+      method,
+      maxRedirects: 0,
+      ...(method === "POST"
+        ? {
+            form: { format: "csv", header: "1", courseId: "0", sessionId: "0" },
+            headers: { "Sec-Fetch-Site": "same-origin" },
+          }
+        : {}),
+    })
+    expect([302, 303, 401, 403]).toContain(response.status())
+    expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
+})
+
+Then("invalid user export requests should be rejected", async ({ page }) => {
+  for (const [form, status] of [
+    [{ format: "invalid", courseId: "0", sessionId: "0" }, 400],
+    [{ format: "csv", courseId: "0", sessionId: "1" }, 400],
+    [{ format: "csv", courseId: "2147483647", sessionId: "0" }, 404],
+  ] as const) {
+    const response = await page.request.post("/admin/user-export-data", {
+      form: { ...form, header: "1" },
+      headers: { "Sec-Fetch-Site": "same-origin" },
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(status)
+    expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
+})
+
+// Administrative user import fixtures are unique and never send emails.
+const userImportFixtures = new WeakMap<Page, { username: string; ids: Set<number> }>()
+
+Then("the modern user import page is displayed", async ({ page }) => {
+  await expect(page).toHaveURL(/\/admin\/user-import(?:[?#]|$)/)
+  await expect(page.locator('input[name="import_file"]')).toBeVisible()
+  await expect(page.locator('a[href$="example.csv"]')).toBeVisible()
+  await expect(page.locator('a[href$="example.xml"]')).toBeVisible()
+  await expect(page.getByTestId("user-import-results")).not.toBeVisible()
+})
+
+When("I select a unique user import fixture {string}", async ({ page }, kind: string) => {
+  const username = `qaimport${Date.now()}${Math.random().toString(36).slice(2, 7)}`
+  const fixture = { username, ids: new Set<number>() }
+  userImportFixtures.set(page, fixture)
+  page.on("response", async (response) => {
+    if (!response.url().includes("/admin/user-import-process") || !response.ok()) return
+    const data = await response.json().catch(() => null)
+    for (const row of data?.job?.results || []) {
+      if (row.username === username && Number.isInteger(row.userId) && row.userId > 0) fixture.ids.add(row.userId)
+    }
+  })
+  const format = kind === "xml" ? "xml" : "csv"
+  await page.locator(`input[name="file_type"][value="${format}"]`).check()
+  await page.locator('input[name="sendMail"][value="0"]').check()
+  await page.locator('input[name="check_unique_email"]').check()
+  let content = `LastName,FirstName,Email,UserName,Status,Active\nImport,QA,${username}@example.org,${username},user,1\n`
+  if (kind === "duplicate") content += `Import,QA,${username}@example.org,${username},user,1\n`
+  if (kind === "resume") {
+    await page.locator('input[name="resume_import"]').check()
+    content = `LastName,FirstName,Email,UserName,Status,Active\n${"Invalid,,invalid,invalid,user,1\n".repeat(50)}${content.split("\n")[1]}\n`
+  }
+  if (kind === "xml") {
+    content = `<Contacts><Contact><LastName>Import</LastName><FirstName>QA</FirstName><Email>${username}@example.org</Email><UserName>${username}</UserName><Status>user</Status></Contact></Contacts>`
+  }
+  await page.locator('input[name="import_file"]').setInputFiles({
+    name: `${username}.${format}`,
+    mimeType: format === "xml" ? "text/xml" : "text/csv",
+    buffer: Buffer.from(content),
+  })
+})
+
+When("I submit the user import fixture", async ({ page }) => {
+  await page.locator('[name="import_users"]').click()
+})
+
+Then("the user import has completed with {int} created account", async ({ page }, count: number) => {
+  await expect(page.getByTestId("user-import-complete")).toBeVisible({ timeout: 60000 })
+  const response = await page.request.get("/admin/user-import-data")
+  expect(response.ok()).toBeTruthy()
+  const data = await response.json()
+  expect(data.job.created).toBe(count)
+  expect(data.job.complete).toBe(true)
+  const panel = page.getByTestId("user-import-results")
+  await expect(panel).toBeVisible()
+  const hasIssues = data.job.results.some((row: { status: string }) => row.status !== "success")
+  await expect(panel).toHaveAttribute("data-state", hasIssues ? "issues" : "completed")
+  await expect(page.getByTestId("user-import-progress")).toHaveText(`${data.job.total} / ${data.job.total}`)
+  await expect(page.locator('[name="import_results_close"]')).toBeEnabled()
+  if (!hasIssues) {
+    await page.getByTestId("user-import-details").click()
+  }
+  await expect(panel.locator("table")).toBeVisible()
+  const fixture = userImportFixtures.get(page)
+  for (const row of data.job.results) {
+    if (fixture && row.username === fixture.username && Number.isInteger(row.userId) && row.userId > 0)
+      fixture.ids.add(row.userId)
+  }
+})
+
+Then("the user import shows a rejected record", async ({ page }) => {
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  expect(data.job.results.some((row: { status: string }) => row.status === "error")).toBeTruthy()
+  await expect(page.getByTestId("user-import-errors")).toHaveText("1")
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "issues")
+})
+
+When("I pause the user import after the first batch", async ({ page }) => {
+  await expect(page.getByTestId("user-import-progress")).toHaveText("50 / 51", { timeout: 60000 })
+  await expect(page.locator('[name="import_results_close"]')).toBeDisabled()
+  await page.keyboard.press("Escape")
+  await expect(page.getByTestId("user-import-results")).toBeVisible()
+  await page.locator('[name="import_pause"]').click()
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "paused")
+})
+
+When("I reload and continue the user import", async ({ page }) => {
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  const origin = new URL(page.url()).origin
+  const pendingDismissal = await page.request.post("/admin/user-import-dismiss", {
+    form: { jobId: data.job.id },
+    headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+  })
+  expect(pendingDismissal.status()).toBe(409)
+  await page.locator('[name="import_results_close"]').click()
+  await expect(page.getByTestId("user-import-results")).not.toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId("user-import-results")).not.toBeVisible()
+  await page.locator('[name="import_results"]').click()
+  await expect(page.getByTestId("user-import-progress")).toHaveText("50 / 51")
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "paused")
+  await page.locator('[name="import_continue"]').click()
+})
+
+When("I cancel the pending user import", async ({ page }) => {
+  await page.locator('[name="import_cancel"]').click()
+
+  const dialog = page.locator(".p-confirmdialog, [role='alertdialog']")
+  const accept = dialog.getByRole("button", { name: /^(Yes|Oui)$/i })
+
+  await expect(accept).toBeVisible({ timeout: 10000 })
+  await accept.click()
+})
+
+Then("no user import remains pending", async ({ page }) => {
+  await expect(page.locator('[name="import_continue"]')).toHaveCount(0)
+  await expect(page.getByTestId("user-import-results")).toHaveAttribute("data-state", "cancelled")
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  expect(data.job.cancelled).toBe(true)
+  expect(data.job.created).toBe(0)
+})
+
+Then("the user import results are cleared when closed", async ({ page }) => {
+  const panel = page.getByTestId("user-import-results")
+  const data = await (await page.request.get("/admin/user-import-data")).json()
+  expect(data.job.complete).toBe(true)
+  const origin = new URL(page.url()).origin
+  const stale = await page.request.post("/admin/user-import-dismiss", {
+    form: { jobId: "stale-job" },
+    headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+  })
+  expect(stale.status()).toBe(409)
+  await page.locator('[name="import_results_close"]').click()
+  await expect(panel).not.toBeVisible()
+  await expect(page.locator('[name="import_results"]')).toHaveCount(0)
+  await expect(page.locator('input[name="import_file"]')).toBeEnabled()
+  const response = await page.request.get("/admin/user-import-data")
+  expect(response.ok()).toBeTruthy()
+  expect((await response.json()).job).toBeNull()
+  await page.reload()
+  await expect(page.locator('input[name="import_file"]')).toBeEnabled()
+  await expect(page.locator('[name="import_results"]')).toHaveCount(0)
+  await expect(panel).not.toBeVisible()
+})
+
+Then("the administrative user import API denies access", async ({ page }) => {
+  const response = await page.request.get("/admin/user-import-data", { maxRedirects: 0 })
+  expect([302, 303, 401, 403]).toContain(response.status())
+  const origin = new URL(page.url()).origin
+  const dismissal = await page.request.post("/admin/user-import-dismiss", {
+    form: { jobId: "unauthorized-job" },
+    headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+    maxRedirects: 0,
+  })
+  expect([302, 303, 401, 403]).toContain(dismissal.status())
+})
+
+After({ tags: "@admin-user-import" }, async ({ page }) => {
+  const fixture = userImportFixtures.get(page)
+  if (!fixture) return
+  // Only remove accounts whose unique test login and ID were returned by this import.
+  const origin = new URL(page.url()).origin
+  const response = await page.request.get("/admin/user-import-data")
+  if (response.ok()) {
+    const data = await response.json()
+    for (const row of data.job?.results || []) {
+      if (row.username === fixture.username && Number.isInteger(row.userId) && row.userId > 0)
+        fixture.ids.add(row.userId)
+    }
+    if (data.job && data.job.filename.startsWith(`${fixture.username}.`) && !data.job.complete) {
+      const cancel = await page.request.post("/admin/user-import-cancel", {
+        form: { jobId: data.job.id, cursor: String(data.job.cursor) },
+        headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+      })
+      expect(cancel.ok()).toBeTruthy()
+    }
+  }
+  for (const id of fixture.ids) {
+    const removal = await page.request.post("/admin/user-list-action", {
+      form: { action: "destroy", user_id: String(id) },
+      headers: { Origin: origin, "Sec-Fetch-Site": "same-origin" },
+    })
+    expect(removal.ok()).toBeTruthy()
+    expect((await removal.json()).success).toBe(true)
+  }
+})
+
+// Course export is read-only; select an existing scoped option without creating or deleting courses.
+When("I select one available course for export", async ({ page }) => {
+  const response = await page.request.get("/admin/course-export-data")
+  expect(response.ok()).toBe(true)
+  const { courses } = await response.json()
+  expect(courses.length).toBeGreaterThan(0)
+  const course = courses[0]
+  await page.locator('input[name="select_type"][value="selected"]').check()
+  const button = page.locator('button[name="export_courses"]')
+  await expect(button).toBeDisabled()
+  const trigger = page
+    .locator("#course_code")
+    .locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' p-multiselect ')][1]")
+  await trigger.click({ force: true })
+  await page.locator(".p-multiselect-overlay").getByText(course.label, { exact: true }).click()
+  await page.keyboard.press("Escape")
+  await expect(button).toBeEnabled()
+  selectedCourseExportCodes.set(page, course.label.slice(course.label.lastIndexOf(" (") + 2, -1))
+})
+
+const selectedCourseExportCodes = new WeakMap<Page, string>()
+
+When("I export courses and verify the {string} file", async ({ page }, format: string) => {
+  const button = page.locator('button[name="export_courses"]')
+  await page.locator(`input[name="file_type"][value="${format}"]`).check()
+  await expect(button).toBeEnabled()
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()])
+  expect(download.suggestedFilename()).toMatch(new RegExp(`^export_courses_list_.*\\.${format}$`))
+  const content = fs.readFileSync(await download.path())
+  expect(content.length).toBeGreaterThan(0)
+  if (format === "xlsx") {
+    expect(content.subarray(0, 2).toString()).toBe("PK")
+    expect(content.includes(Buffer.from("xl/workbook.xml"))).toBe(true)
+  } else if (format === "csv") {
+    expect(content.toString("utf8").split(/\r?\n/, 1)[0]).toBe(
+      "Code,Title,CourseCategory,CourseCategoryName,Teacher,Language,Users,OtherTeachers",
+    )
+  } else {
+    const result = await page.evaluate((text) => {
+      const xml = new DOMParser().parseFromString(text, "application/xml")
+      return {
+        error: Boolean(xml.querySelector("parsererror")),
+        root: xml.documentElement.tagName,
+        codes: Array.from(xml.querySelectorAll("courses > item > code")).map((item) => item.textContent),
+      }
+    }, content.toString("utf8"))
+    expect(result.error).toBe(false)
+    expect(result.root).toBe("courses")
+    expect(result.codes).toEqual([selectedCourseExportCodes.get(page)])
+  }
+  await download.delete()
+})
+
+Then("invalid course export requests should be rejected", async ({ page }) => {
+  for (const [form, status] of [
+    [{ format: "invalid", scope: "all", courseIds: "[]" }, 400],
+    [{ format: "csv", scope: "invalid", courseIds: "[]" }, 400],
+    [{ format: "csv", scope: "selected", courseIds: "[]" }, 400],
+    [{ format: "csv", scope: "selected", courseIds: '{"0":1}' }, 400],
+    [{ format: "csv", scope: "selected", courseIds: "[0]" }, 400],
+    [{ format: "csv", scope: "all", courseIds: "[1]" }, 400],
+    [{ format: "csv", scope: "selected", courseIds: "[2147483647]" }, 404],
+  ] as const) {
+    const response = await page.request.post("/admin/course-export-data", {
+      form,
+      headers: { "Sec-Fetch-Site": "same-origin" },
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(status)
+    expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
+  const crossSite = await page.request.post("/admin/course-export-data", {
+    form: { format: "csv", scope: "all", courseIds: "[]" },
+    headers: { "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
+    maxRedirects: 0,
+  })
+  expect(crossSite.status()).toBe(403)
+})
+
+Then("the course export endpoints should deny access", async ({ page }) => {
+  for (const method of ["GET", "POST"] as const) {
+    const response = await page.request.fetch("/admin/course-export-data", {
+      method,
+      maxRedirects: 0,
+      ...(method === "POST"
+        ? {
+            form: { format: "csv", scope: "all", courseIds: "[]" },
+            headers: { "Sec-Fetch-Site": "same-origin" },
+          }
+        : {}),
+    })
+    expect([302, 303, 401, 403]).toContain(response.status())
+    expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
 })

@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Plugin;
 use Chamilo\PluginBundle\CampusConnect\CourseExchange;
 use Chamilo\PluginBundle\CampusConnect\EcsClient;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -68,9 +69,7 @@ final class CampusConnectEcsClientTest extends TestCase
         self::assertSame([], $client->memberships());
     }
 
-    /**
-     * @dataProvider invalidMembershipResponses
-     */
+    #[DataProvider('invalidMembershipResponses')]
     public function testInvalidMembershipResponsesFailClosed(int $status, string $contentType, string $body): void
     {
         $http = new MockHttpClient(new MockResponse($body, [
@@ -105,9 +104,7 @@ final class CampusConnectEcsClientTest extends TestCase
         yield 'oversized' => [200, 'application/json', str_repeat(' ', 524289)];
     }
 
-    /**
-     * @dataProvider unsafeUrls
-     */
+    #[DataProvider('unsafeUrls')]
     public function testUnsafeConfigurationIsRejected(string $url): void
     {
         $this->expectException(InvalidArgumentException::class);

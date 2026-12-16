@@ -144,6 +144,23 @@ final class CourseStudentInfoHelperTest extends KernelTestCase
         $this->assertCount(1, $this->helper->getNewContentToolsForCourse($u, $this->course(), 0, 1), 'Limit');
     }
 
+    /**
+     * The last change of a content is the later of its link and its node: a node edited after it was published must
+     * surface, even though its link is older.
+     */
+    public function testLastChangeIsTheLaterOfTheLinkAndTheNode(): void
+    {
+        $u = $this->rawUser('learner');
+        $this->access($u, 'document', '2020-02-01 00:00:00');
+        $this->link($this->fileNodes[0], '2020-06-01 00:00:00');
+        $this->conn()->executeStatement("UPDATE resource_node SET updated_at = '2020-08-09 10:11:12' WHERE id = ".$this->fileNodes[0]);
+
+        $tools = $this->helper->getNewContentToolsForCourse($u, $this->course());
+
+        $this->assertSame(['documents:1'], $this->keys($tools));
+        $this->assertSame('2020-08-09 10:11:12', $tools[0]['lastChange']);
+    }
+
     public function testContentOfTheSameToolIsCountedOncePerNode(): void
     {
         $u = $this->rawUser('learner');
@@ -175,6 +192,37 @@ final class CourseStudentInfoHelperTest extends KernelTestCase
 
         $this->link($this->fileNodes[1], '2020-06-05 00:00:00', ['user_id' => $u]);                        // addressed to the learner
         $this->assertSame(['documents:1'], $this->keys($this->helper->getNewContentToolsForCourse($u, $this->course())));
+    }
+
+    public function testVisibilityWindowOfALinkIsComparedWithTheCurrentTime(): void
+    {
+        $u = $this->rawUser('window');
+        $this->access($u, 'document', '2020-02-01 00:00:00');
+        $dates = [
+            'notStarted' => ['2999-01-01 00:00:00', null],
+            'ended' => [null, '2001-01-01 00:00:00'],
+            'running' => ['2001-01-01 00:00:00', '2999-01-01 00:00:00'],
+            'openEnded' => [null, null],
+        ];
+        $ids = [];
+        $node = ['notStarted' => 1, 'ended' => 2, 'running' => 0, 'openEnded' => 0];
+        foreach ($dates as $name => [$start, $end]) {
+            $this->link($this->fileNodes[$node[$name]], '2020-06-01 00:00:00');
+            $ids[$name] = (int) $this->conn()->lastInsertId();
+            $this->conn()->executeStatement('UPDATE resource_link SET start_visibility_at = ?, end_visibility_at = ? WHERE id = ?', [$start, $end, $ids[$name]]);
+        }
+        // Only the running and open-ended links count; their node is counted once and the other nodes are not counted at all.
+        $this->assertSame(['documents:1'], $this->keys($this->helper->getNewContentToolsForCourse($u, $this->course())));
+        $this->assertTrue($this->helper->getStudentInfoBatchForCourses($u, [1])['1']['hasNewContent']);
+
+        $this->conn()->executeStatement('UPDATE resource_link SET deleted_at = ? WHERE id IN (?, ?)', ['2020-06-02 00:00:00', $ids['running'], $ids['openEnded']]);
+        $this->assertSame([], $this->helper->getNewContentToolsForCourse($u, $this->course()), 'Neither a link not yet started nor an ended one is visible.');
+        $this->assertFalse($this->helper->getStudentInfoBatchForCourses($u, [1])['1']['hasNewContent']);
+
+        $this->conn()->executeStatement('UPDATE resource_link SET deleted_at = NULL WHERE id = ?', [$ids['running']]);
+        $this->assertSame(['documents:1'], $this->keys($this->helper->getNewContentToolsForCourse($u, $this->course())));
+        $this->conn()->executeStatement('UPDATE resource_link SET end_visibility_at = ? WHERE id = ?', ['2001-01-01 00:00:00', $ids['running']]);
+        $this->assertSame([], $this->helper->getNewContentToolsForCourse($u, $this->course()));
     }
 
     public function testSessionContentIsOnlyVisibleInThatSession(): void

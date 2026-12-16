@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -52,6 +53,7 @@ final class ForumSearchStateProvider implements ProviderInterface
         private readonly CidReqHelper $cidReqHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly ForumParticipationSettingsHelper $participationSettings,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
     ) {}
 
     /**
@@ -265,7 +267,7 @@ final class ForumSearchStateProvider implements ProviderInterface
                 'date' => $this->formatDate($thread->getThreadDate()),
                 'snippet' => '',
                 'hidden' => !$this->isForumResourceVisible($thread, $course, $session),
-                'pending' => !$showHidden ? false : 0 === $this->countVisiblePosts($thread),
+                'pending' => !$showHidden ? false : 0 === $this->countVisiblePosts($thread, $course, $session),
             ];
         }
 
@@ -323,7 +325,7 @@ final class ForumSearchStateProvider implements ProviderInterface
                 if (null === $post->getResourceNode() || !$this->security->isGranted('VIEW', $post->getResourceNode())) {
                     continue;
                 }
-            } elseif ($repliesHidden && !$this->isPostReadableBeforeParticipation($post, $thread, $user)) {
+            } elseif ($repliesHidden && !$this->isPostReadableBeforeParticipation($post, $thread, $user, $course, $session)) {
                 continue;
             }
 
@@ -390,7 +392,7 @@ final class ForumSearchStateProvider implements ProviderInterface
             return false;
         }
 
-        if (!$this->isThreadInCurrentContext($thread, $course, $session)) {
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))) {
             return false;
         }
 
@@ -403,7 +405,7 @@ final class ForumSearchStateProvider implements ProviderInterface
             return false;
         }
 
-        return $showHidden || $this->countVisiblePosts($thread) > 0;
+        return $showHidden || $this->countVisiblePosts($thread, $course, $session) > 0;
     }
 
     private function canReadPost(
@@ -417,7 +419,12 @@ final class ForumSearchStateProvider implements ProviderInterface
             return false;
         }
 
-        if ($showHidden) {
+        if (!$this->isPostInCurrentContext($post, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))) {
+            return false;
+        }
+
+        // A manager sees the hidden posts of their own context only.
+        if ($showHidden && $this->isPostInCurrentContext($post, $course, $session)) {
             return true;
         }
 
@@ -447,9 +454,10 @@ final class ForumSearchStateProvider implements ProviderInterface
     /**
      * Until the user posted in a thread, only its opening post can be found.
      */
-    private function isPostReadableBeforeParticipation(CForumPost $post, CForumThread $thread, ?UserInterface $user): bool
+    private function isPostReadableBeforeParticipation(CForumPost $post, CForumThread $thread, ?UserInterface $user, Course $course, ?Session $session): bool
     {
-        if ($user instanceof User && $this->countUserPostsInThread($this->entityManager, $thread, $user) > 0) {
+        $includeBaseCourse = $this->forumSessionSharing->includesBaseCourse($session);
+        if ($user instanceof User && $this->countUserPostsInThread($this->entityManager, $thread, $user, $course, $session, $includeBaseCourse) > 0) {
             return true;
         }
 
@@ -472,9 +480,9 @@ final class ForumSearchStateProvider implements ProviderInterface
         return [] !== $openingPostIds && (int) $openingPostIds[0] === $post->getIid();
     }
 
-    private function countVisiblePosts(CForumThread $thread): int
+    private function countVisiblePosts(CForumThread $thread, Course $course, ?Session $session): int
     {
-        return (int) $this->entityManager->createQueryBuilder()
+        $queryBuilder = $this->entityManager->createQueryBuilder()
             ->select('COUNT(p.iid)')
             ->from(CForumPost::class, 'p')
             ->andWhere('IDENTITY(p.thread) = :threadId')
@@ -483,9 +491,10 @@ final class ForumSearchStateProvider implements ProviderInterface
             ->setParameter('threadId', $thread->getIid(), Types::INTEGER)
             ->setParameter('visible', true, Types::BOOLEAN)
             ->setParameter('validatedStatus', CForumPost::STATUS_VALIDATED, Types::INTEGER)
-            ->getQuery()
-            ->getSingleScalarResult()
         ;
+        $this->addPostContextCondition($queryBuilder, 'p', $course, $session, $this->forumSessionSharing->includesBaseCourse($session));
+
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
     }
 
     private function buildSnippet(?string $value): string

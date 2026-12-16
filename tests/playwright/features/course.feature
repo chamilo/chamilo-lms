@@ -25,7 +25,7 @@ Feature: Course tools basic testing
 
 
   Scenario: Create a course before testing
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "TEMP"
     # Not in the original Behat scenario: course.course_creation_form_set_
@@ -34,14 +34,14 @@ Feature: Course tools basic testing
     # shared dev box specifically — without a category, submit silently
     # re-renders the same form with a validation error instead of creating
     # anything. Filling it defensively works either way (mandatory or not).
-    And I select "Language skills" from the ajax select "update_course_course_categories"
+    And I select administrative course category "Language skills"
     # Also not in the original: this platform's default course language is
     # French, so an unselected Language field silently created "TEMP" as a
     # French-language course — every subsequent tool label ("Documents"
     # aside, a coincidental cognate) then rendered in French, breaking every
     # "I follow" step that looks for the English tool name.
-    And I select "English" from "course_language"
-    When I press "submit"
+    And I select administrative course language "English"
+    When I submit the administrative course creation form
     And wait very long for the page to be loaded
     Then I should see "TEMP"
 
@@ -319,7 +319,7 @@ Feature: Course tools basic testing
   # NON-skipped scenarios were failing in CI before that change and pass after
   # it. Re-enabled to be judged on real results instead of staying dark.
   Scenario: Enter to public password-protected course
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in the following:
       | title       | Password Protected |
@@ -328,10 +328,10 @@ Feature: Course tools basic testing
     # on this box (course.course_creation_form_set_course_category_mandatory
     # is on here) — an unfilled Categories field silently re-renders the same
     # form with a validation error instead of creating anything.
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
     And I check the "Public - access allowed for the whole world" radio button
-    And I press "submit"
+    And I submit the administrative course creation form
     And I wait for the page to be loaded
     Then I should see "Password Protected"
     And I resolve the numeric id of course "PASSWORDPROTECTED"
@@ -364,19 +364,19 @@ Feature: Course tools basic testing
     And I should not see "The course password is incorrect"
 
   Scenario: Create a private course before testing
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     Then I should not see "not authorized"
     When I fill in "title" with "TEMP_PRIVATE"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
+    And I select administrative course category "Language skills"
     # Same fix as "Create a course before testing" above (this scenario predates
     # that fix and was never updated to match): an unselected Language field
     # silently creates TEMP_PRIVATE as a French-language course, which then
     # breaks any later feature relying on its English tool/message text —
     # confirmed by sessionAccess.feature's access-denied check rendering as
     # "Vous n'êtes pas autorisé dans ce cours" instead of "not allowed".
-    And I select "English" from "course_language"
+    And I select administrative course language "English"
     Then I check the "Private access (access authorized to group members only)" radio button
-    And I press "submit"
+    And I submit the administrative course creation form
     Then wait for the page to be loaded
     Then I should not see an error

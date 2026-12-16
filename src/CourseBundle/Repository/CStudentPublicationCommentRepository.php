@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CStudentPublicationComment>
+ */
 final class CStudentPublicationCommentRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

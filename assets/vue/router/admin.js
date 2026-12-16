@@ -1,3 +1,4 @@
+import courseCategoryRoutes from "./coursecategory"
 import { activeReportLabelKey } from "../utils/statisticsReports"
 import { useSecurityStore } from "../store/securityStore"
 
@@ -29,8 +30,7 @@ const sectionCrumbs = (section) => [
 ]
 
 // Question managers and session admins can access a few tools but not their admin-only blocks.
-const adminOnlyCrumbs = (section) => () =>
-  useSecurityStore().isAdmin ? sectionCrumbs(section) : [adminCrumb]
+const adminOnlyCrumbs = (section) => () => (useSecurityStore().isAdmin ? sectionCrumbs(section) : [adminCrumb])
 
 const sectionRoutes = Object.entries(sectionDefinitions).map(([section, config]) => ({
   name: config.name,
@@ -45,10 +45,59 @@ const sectionRoutes = Object.entries(sectionDefinitions).map(([section, config])
   component: () => import("../views/admin/AdminSection.vue"),
   props: { section },
 }))
+const sessionOverviewCrumbs = (route) => [
+  ...sectionCrumbs("sessions"),
+  { label: "Session list", route: { name: "AdminSessionList" } },
+  { label: "Session overview", route: { name: "AdminSessionOverview", query: { id_session: route.query.id_session } } },
+]
+const sessionCourseCrumbs = (route) => [
+  ...sessionOverviewCrumbs(route),
+  ...(route.query.from === "course-list" ||
+  (route.query.from === "course-users" && route.query.parent === "course-list")
+    ? [
+        {
+          label: "Courses in this session",
+          route: { name: "AdminSessionCourseList", query: { id_session: route.query.id_session } },
+        },
+      ]
+    : []),
+]
+const sessionCourseEnrollmentCrumbs = (route) => [
+  ...sessionCourseCrumbs(route),
+  ...(route.query.from === "course-users"
+    ? [
+        {
+          label: "Users",
+          route: {
+            name: "AdminSessionCourseUsers",
+            query: {
+              id_session: route.query.id_session,
+              course_id: route.query.course_id,
+              from: route.query.parent === "course-list" ? "course-list" : undefined,
+            },
+          },
+        },
+      ]
+    : []),
+]
+const sessionCategoryCrumbs = [
+  ...sectionCrumbs("sessions"),
+  { label: "Session list", route: { name: "AdminSessionList" } },
+]
+const sessionCategoryFormCrumbs = [
+  ...sessionCategoryCrumbs,
+  { label: "Sessions categories list", route: { name: "AdminSessionCategoryList" } },
+]
 const classesCrumbs = [...sectionCrumbs("users"), { label: "Classes", route: { name: "AdminUsergroupList" } }]
-const surveyTemplateCrumbs = [...sectionCrumbs("platform"), { label: "Survey templates", route: { name: "SurveyTemplateList" } }]
+const surveyTemplateCrumbs = [
+  ...sectionCrumbs("platform"),
+  { label: "Survey templates", route: { name: "SurveyTemplateList" } },
+]
 const supportBotCrumbs = [...sectionCrumbs("tracking"), { label: "Support bot", route: { name: "SupportBotTreeList" } }]
-const termsCrumbs = [...sectionCrumbs("platform"), { label: "Terms and conditions", route: { name: "TermsConditionsList" } }]
+const termsCrumbs = [
+  ...sectionCrumbs("platform"),
+  { label: "Terms and conditions", route: { name: "TermsConditionsList" } },
+]
 const multiUrlCrumbs = [...sectionCrumbs("platform"), { label: "Multi URLs", route: { name: "AdminMultiUrlList" } }]
 const accessUrlCrumbs = [
   ...multiUrlCrumbs,
@@ -69,6 +118,64 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminLanguages",
+      path: "languages",
+      meta: {
+        breadcrumbParents: sectionCrumbs("platform"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Chamilo Portal Languages",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminLanguageEdit",
+      path: "languages/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Chamilo Portal Languages", route: { name: "AdminLanguages" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "edit" },
+    },
+    {
+      name: "AdminSubLanguageCreate",
+      path: "languages/:id(\\d+)/create-sub-language",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Chamilo Portal Languages", route: { name: "AdminLanguages" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create sub-language",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "create" },
+    },
+    {
+      name: "AdminSubLanguageTerms",
+      path: "languages/:id(\\d+)/terms",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Chamilo Portal Languages", route: { name: "AdminLanguages" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add terms to the sub-language",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "terms" },
+    },
+    ...courseCategoryRoutes,
+    {
       name: "AdminLearnerCoachUsage",
       path: "ai/student-success-usage",
       meta: {
@@ -78,6 +185,17 @@ export default {
         breadcrumbParents: sectionCrumbs("tracking"),
       },
       component: () => import("../views/studentSuccess/LearnerCoachUsageView.vue"),
+    },
+    {
+      name: "AdminOpenBadge3",
+      path: "open-badges3",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Open Badges 3.0",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/OpenBadge3Admin.vue"),
     },
     {
       name: "AdminAntivirusScans",
@@ -204,19 +322,34 @@ export default {
     {
       path: "gdpr/third-parties",
       name: "ThirdPartyManager",
-      meta: { breadcrumbParents: sectionCrumbs("data_privacy"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Third parties" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("data_privacy"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Third parties",
+      },
       component: () => import("../views/admin/ThirdPartyManager.vue"),
     },
     {
       path: "gdpr/data-exchanges/:thirdPartyId?",
       name: "DataExchangeManager",
-      meta: { breadcrumbParents: sectionCrumbs("data_privacy"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Data exchanges" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("data_privacy"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Data exchanges",
+      },
       component: () => import("../views/admin/DataExchangeManager.vue"),
     },
     {
       name: "TermsConditionsList",
       path: "terms-conditions",
-      meta: { breadcrumbParents: sectionCrumbs("platform"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Terms and conditions" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("platform"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Terms and conditions",
+      },
       component: () => import("../views/terms/TermsList.vue"),
     },
     {
@@ -234,14 +367,89 @@ export default {
     {
       name: "AdminUserList",
       path: "user-list",
-      meta: { breadcrumbParents: sectionCrumbs("users"), requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "User list" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "User list",
+      },
       component: () => import("../views/admin/UserList.vue"),
+    },
+    {
+      name: "AdminUserExport",
+      path: "user-export",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export users list",
+      },
+      component: () => import("../views/admin/UserExport.vue"),
+    },
+    {
+      name: "AdminUserImport",
+      path: "user-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import users list",
+      },
+      component: () => import("../views/admin/UserImport.vue"),
+    },
+    {
+      name: "AdminUserUpdateImport",
+      path: "user-update-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit users list",
+      },
+      component: () => import("../views/admin/UserUpdateImport.vue"),
+    },
+    {
+      name: "AdminUserAnonymizeImport",
+      path: "user-anonymize-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Anonymise users list",
+      },
+      component: () => import("../views/admin/UserAnonymizeImport.vue"),
     },
     {
       name: "AdminUserAdd",
       path: "user-add",
-      meta: { breadcrumbParents: sectionCrumbs("users"), requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Add a user" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add a user",
+      },
       component: () => import("../views/admin/UserAdd.vue"),
+    },
+    {
+      name: "AdminUserInformation",
+      path: "user-information/:userId(\\d+)",
+      meta: {
+        breadcrumbParents: (route) =>
+          typeof route.query.id_session === "string" &&
+          /^\d+$/.test(route.query.id_session) &&
+          Number(route.query.id_session) > 0
+            ? sessionOverviewCrumbs(route)
+            : [...sectionCrumbs("users"), { label: "User list", route: { name: "AdminUserList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "User information",
+      },
+      component: () => import("../views/admin/UserInformation.vue"),
     },
     {
       name: "AdminUserEdit",
@@ -278,15 +486,149 @@ export default {
       component: () => import("../views/admin/BuyCoursesCourseLifecycle.vue"),
     },
     {
+      name: "AdminCourseUserImport",
+      path: "course-user-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import users list",
+      },
+      component: () => import("../views/admin/CourseUserImport.vue"),
+    },
+    {
+      name: "AdminCourseEnrollment",
+      path: "course-enrollment",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add users to course",
+      },
+      component: () => import("../views/admin/CourseEnrollment.vue"),
+    },
+    {
+      name: "AdminCourseImport",
+      path: "course-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import courses list",
+      },
+      component: () => import("../views/admin/CourseImport.vue"),
+    },
+    {
+      name: "AdminCourseExport",
+      path: "course-export",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export courses",
+      },
+      component: () => import("../views/admin/CourseExport.vue"),
+    },
+    {
+      name: "AdminCourseAdd",
+      path: "course-add",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses"), { label: "Course list", route: { name: "AdminCourseList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create a course",
+      },
+      component: () => import("../views/admin/CourseAdd.vue"),
+    },
+    {
+      name: "AdminCourseEdit",
+      path: "course-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses"), { label: "Course list", route: { name: "AdminCourseList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit course information",
+      },
+      component: () => import("../views/admin/CourseEdit.vue"),
+    },
+    {
+      name: "AdminCourseInformation",
+      path: "course-information/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses"), { label: "Course list", route: { name: "AdminCourseList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Course information",
+      },
+      component: () => import("../views/admin/CourseInformation.vue"),
+    },
+    {
+      name: "AdminCourseRequestsPending",
+      path: "course-requests/pending",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Review incoming course requests",
+      },
+      props: { status: 0 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestsAccepted",
+      path: "course-requests/accepted",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Accepted course requests",
+      },
+      props: { status: 1 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestsRejected",
+      path: "course-requests/rejected",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Rejected course requests",
+      },
+      props: { status: 2 },
+      component: () => import("../views/admin/CourseRequestList.vue"),
+    },
+    {
+      name: "AdminCourseRequestEdit",
+      path: "course-requests/edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit a course request",
+      },
+      component: () => import("../views/admin/CourseRequestEdit.vue"),
+    },
+    {
       name: "AdminCourseList",
       path: "course-list",
-      meta: { breadcrumbParents: sectionCrumbs("courses"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Course list" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Course list",
+      },
       component: () => import("../views/admin/CourseList.vue"),
     },
     {
       name: "AdminListIcons",
       path: "list-icons",
-      meta: { breadcrumbParents: sectionCrumbs("settings"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Icons" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("settings"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Icons",
+      },
       component: () => import("../views/admin/ListIcons.vue"),
     },
     {
@@ -305,31 +647,639 @@ export default {
     {
       name: "AdminSystemStatus",
       path: "system-status",
-      meta: { breadcrumbParents: sectionCrumbs("settings"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "System status" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("settings"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "System status",
+      },
       component: () => import("../views/admin/SystemStatus.vue"),
     },
     {
       name: "AdminSystemUpdate",
       path: "system-update",
-      meta: { breadcrumbParents: sectionCrumbs("settings"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "System update" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("settings"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "System update",
+      },
       component: () => import("../views/admin/SystemUpdate.vue"),
     },
     {
       name: "AdminSessionScheduledAnnouncements",
       path: "session-scheduled-announcements/:sessionId(\\d+)",
-      meta: { breadcrumbParents: [...sectionCrumbs("sessions"), { label: "Session list", route: { name: "AdminSessionList" } }], requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Scheduled announcements" },
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Session list", route: { name: "AdminSessionList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Scheduled announcements",
+      },
       component: () => import("../views/admin/SessionScheduledAnnouncements.vue"),
+    },
+    {
+      name: "AdminSessionAdd",
+      path: "session-add",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Session list", route: { name: "AdminSessionList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add a training session",
+      },
+      component: () => import("../views/admin/SessionAdd.vue"),
+    },
+    {
+      name: "AdminSessionEdit",
+      path: "session-edit",
+      meta: {
+        breadcrumbParents: sessionOverviewCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit this session",
+      },
+      component: () => import("../views/admin/SessionEdit.vue"),
+    },
+    {
+      name: "AdminSessionAddCourses",
+      path: "session-add-courses",
+      meta: {
+        breadcrumbParents: (route) =>
+          ["1", "true"].includes(route.query.add)
+            ? [...sectionCrumbs("sessions"), { label: "Session list", route: { name: "AdminSessionList" } }]
+            : sessionCourseCrumbs(route),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add courses to this session",
+      },
+      component: () => import("../views/admin/SessionEnrollmentStep.vue"),
+      props: { kind: "courses" },
+    },
+    {
+      name: "AdminSessionAddUsers",
+      path: "session-add-users",
+      meta: {
+        breadcrumbParents: (route) =>
+          ["1", "true"].includes(route.query.add)
+            ? [...sectionCrumbs("sessions"), { label: "Session list", route: { name: "AdminSessionList" } }]
+            : sessionOverviewCrumbs(route),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Subscribe users to this session",
+      },
+      component: () => import("../views/admin/SessionEnrollmentStep.vue"),
+      props: { kind: "users" },
+    },
+    {
+      name: "AdminSessionOverview",
+      path: "session-overview",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Session list", route: { name: "AdminSessionList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Session overview",
+      },
+      component: () => import("../views/admin/SessionOverview.vue"),
+    },
+    {
+      name: "AdminSessionResourceSequence",
+      path: "session-resource-sequence",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("sessions")],
+        requiresGlobalAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Resources sequencing",
+      },
+      component: () => import("../views/admin/ResourceSequence.vue"),
+      props: { type: 2 },
+    },
+    {
+      name: "AdminCourseResourceSequence",
+      path: "course-resource-sequence",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses")],
+        requiresGlobalAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Resources sequencing",
+      },
+      component: () => import("../views/admin/ResourceSequence.vue"),
+      props: { type: 1 },
+    },
+    {
+      name: "AdminSessionExtraFields",
+      path: "session-extra-fields",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("sessions")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Manage session fields",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSessionExtraFieldAdd",
+      path: "session-extra-field-add",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Manage session fields", route: { name: "AdminSessionExtraFields" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSessionExtraFieldEdit",
+      path: "session-extra-field-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Manage session fields", route: { name: "AdminSessionExtraFields" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSessionExtraFieldOptions",
+      path: "session-extra-field-options/:id(\\d+)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...sectionCrumbs("sessions"),
+          { label: "Manage session fields", route: { name: "AdminSessionExtraFields" } },
+          { label: "Edit", route: { name: "AdminSessionExtraFieldEdit", params: { id: route.params.id } } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit extra field options",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { mode: "options" },
+    },
+    {
+      name: "AdminPlatformLdapImport",
+      path: "ldap-users-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import LDAP users into the platform",
+      },
+      component: () => import("../views/admin/LdapImport.vue"),
+      props: { mode: "platform" },
+    },
+    {
+      name: "AdminCourseLdapImport",
+      path: "ldap-course-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import LDAP users into a course",
+      },
+      component: () => import("../views/admin/LdapImport.vue"),
+      props: { mode: "course" },
+    },
+    {
+      name: "AdminSessionLdapImport",
+      path: "session-ldap-import",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("sessions")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import LDAP users into a session",
+      },
+      component: () => import("../views/admin/SessionLdapImport.vue"),
+    },
+    {
+      name: "AdminCareerDashboard",
+      path: "career-dashboard",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("sessions")],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Careers and promotions",
+      },
+      component: () => import("../views/admin/CareerDashboard.vue"),
+    },
+    {
+      name: "AdminCareerList",
+      path: "careers",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Careers",
+      },
+      component: () => import("../views/admin/CareerManagementList.vue"),
+      props: { kind: "careers" },
+    },
+    {
+      name: "AdminCareerDiagram",
+      path: "careers/:id(\\d+)/diagram",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+          { label: "Careers", route: { name: "AdminCareerList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Diagram",
+      },
+      component: () => import("../views/admin/CareerDiagram.vue"),
+    },
+    {
+      name: "AdminCareerAdd",
+      path: "careers/add",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+          { label: "Careers", route: { name: "AdminCareerList" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add",
+      },
+      component: () => import("../views/admin/CareerManagementForm.vue"),
+      props: { kind: "careers" },
+    },
+    {
+      name: "AdminCareerEdit",
+      path: "careers/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+          { label: "Careers", route: { name: "AdminCareerList" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/CareerManagementForm.vue"),
+      props: { kind: "careers" },
+    },
+    {
+      name: "AdminPromotionList",
+      path: "promotions",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Promotions",
+      },
+      component: () => import("../views/admin/CareerManagementList.vue"),
+      props: { kind: "promotions" },
+    },
+    {
+      name: "AdminPromotionAdd",
+      path: "promotions/add",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+          { label: "Promotions", route: { name: "AdminPromotionList" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add",
+      },
+      component: () => import("../views/admin/CareerManagementForm.vue"),
+      props: { kind: "promotions" },
+    },
+    {
+      name: "AdminPromotionEdit",
+      path: "promotions/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+          { label: "Promotions", route: { name: "AdminPromotionList" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/CareerManagementForm.vue"),
+      props: { kind: "promotions" },
+    },
+    {
+      name: "AdminCareerOperations",
+      path: "careers/:id(\\d+)/operations",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+          { label: "Careers", route: { name: "AdminCareerList" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Settings",
+      },
+      component: () => import("../views/admin/CareerOperations.vue"),
+      props: { kind: "careers" },
+    },
+    {
+      name: "AdminPromotionOperations",
+      path: "promotions/:id(\\d+)/operations",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Careers and promotions", route: { name: "AdminCareerDashboard" } },
+          { label: "Promotions", route: { name: "AdminPromotionList" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Subscribe sessions to promotions",
+      },
+      component: () => import("../views/admin/CareerOperations.vue"),
+      props: { kind: "promotions" },
+    },
+    {
+      name: "AdminExerciseResultsExport",
+      path: "exercise-results-export",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("sessions")],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export all test results",
+      },
+      component: () => import("../views/admin/ExerciseResultsExport.vue"),
+    },
+    {
+      name: "AdminSessionResultsMove",
+      path: "session-results-move",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("sessions")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Move users results from base course to a session",
+      },
+      component: () => import("../views/admin/SessionResultsMove.vue"),
+    },
+    {
+      name: "AdminSessionCourseCopy",
+      path: "session-course-copy",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("sessions")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Copy from course in session to another session",
+      },
+      component: () => import("../views/admin/SessionCourseCopy.vue"),
+    },
+    {
+      name: "AdminSessionExport",
+      path: "session-export",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Session list", route: { name: "AdminSessionList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export sessions list",
+      },
+      component: () => import("../views/admin/SessionExchange.vue"),
+    },
+    {
+      name: "AdminSessionImport",
+      path: "session-import",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Session list", route: { name: "AdminSessionList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import sessions list",
+      },
+      component: () => import("../views/admin/SessionExchange.vue"),
+      props: { importMode: true },
+    },
+    {
+      name: "AdminSessionUserImport",
+      path: "session-user-import",
+      meta: {
+        breadcrumbParents: sessionOverviewCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import users",
+      },
+      component: () => import("../views/admin/SessionMembershipImport.vue"),
+    },
+    {
+      name: "AdminSessionHrmImport",
+      path: "session-hrm-import",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("sessions"),
+          { label: "Session list", route: { name: "AdminSessionList" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import list of HR directors into sessions",
+      },
+      component: () => import("../views/admin/SessionMembershipImport.vue"),
+      props: { hrm: true },
+    },
+    {
+      name: "AdminSessionHrm",
+      path: "session-hrm/:userId(\\d+)",
+      meta: {
+        breadcrumbParents: (route) =>
+          typeof route.query.id_session === "string" &&
+          /^\d+$/.test(route.query.id_session) &&
+          Number(route.query.id_session) > 0
+            ? sessionOverviewCrumbs(route)
+            : [...sectionCrumbs("users"), { label: "User list", route: { name: "AdminUserList" } }],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Assign sessions",
+      },
+      component: () => import("../views/admin/SessionHrm.vue"),
+    },
+    {
+      name: "AdminSessionUserCourses",
+      path: "session-user-courses",
+      meta: {
+        breadcrumbParents: sessionOverviewCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit session courses by user",
+      },
+      component: () => import("../views/admin/SessionUserCourses.vue"),
+    },
+    {
+      name: "AdminSessionCourseList",
+      path: "session-course-list",
+      meta: {
+        breadcrumbParents: sessionOverviewCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Courses in this session",
+      },
+      component: () => import("../views/admin/SessionCourseList.vue"),
+    },
+    {
+      name: "AdminSessionCourseEdit",
+      path: "session-course-edit",
+      meta: {
+        breadcrumbParents: sessionCourseCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit session course",
+      },
+      component: () => import("../views/admin/SessionCourseEdit.vue"),
+    },
+    {
+      name: "AdminSessionCourseUsers",
+      path: "session-course-users",
+      meta: {
+        breadcrumbParents: sessionCourseCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Users",
+      },
+      component: () => import("../views/admin/SessionCourseUsers.vue"),
+    },
+    {
+      name: "AdminSessionCourseEnroll",
+      path: "session-course-enroll",
+      meta: {
+        breadcrumbParents: sessionCourseEnrollmentCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Subscribe users to this session",
+      },
+      component: () => import("../views/admin/SessionCoursePicker.vue"),
+      props: { kind: "enroll" },
+    },
+    {
+      name: "AdminSessionCourseSkills",
+      path: "session-course-skills",
+      meta: {
+        breadcrumbParents: sessionCourseCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skills",
+      },
+      component: () => import("../views/admin/SessionCoursePicker.vue"),
+      props: { kind: "skills" },
+    },
+    {
+      name: "AdminSessionCategoryList",
+      path: "session-categories",
+      meta: {
+        breadcrumbParents: sessionCategoryCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Sessions categories list",
+      },
+      component: () => import("../views/admin/SessionCategoryList.vue"),
+    },
+    {
+      name: "AdminSessionCategoryAdd",
+      path: "session-category-add",
+      meta: {
+        breadcrumbParents: sessionCategoryFormCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add category",
+      },
+      component: () => import("../views/admin/SessionCategoryForm.vue"),
+    },
+    {
+      name: "AdminSessionCategoryEdit",
+      path: "session-category-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: sessionCategoryFormCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit session category",
+      },
+      component: () => import("../views/admin/SessionCategoryForm.vue"),
+    },
+    {
+      name: "AdminSessionCategoryAssign",
+      path: "session-category-assign",
+      meta: {
+        breadcrumbParents: sessionCategoryFormCrumbs,
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Subscription sessions in the category",
+      },
+      component: () => import("../views/admin/SessionCategoryAssign.vue"),
     },
     {
       name: "AdminSessionList",
       path: "session-list",
-      meta: { breadcrumbParents: sectionCrumbs("sessions"), requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Session list" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("sessions"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Session list",
+      },
       component: () => import("../views/admin/SessionList.vue"),
     },
     {
       name: "AdminUsergroupList",
       path: "usergroups",
-      meta: { breadcrumbParents: sectionCrumbs("users"), requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Classes" },
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Classes",
+      },
       component: () => import("../views/admin/UsergroupList.vue"),
     },
     {
@@ -412,7 +1362,12 @@ export default {
     {
       name: "AdminMultiUrlList",
       path: "urls",
-      meta: { requiresGlobalAdmin: true, showBreadcrumb: true, breadcrumb: "Multi URLs", breadcrumbParents: sectionCrumbs("platform") },
+      meta: {
+        requiresGlobalAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Multi URLs",
+        breadcrumbParents: sectionCrumbs("platform"),
+      },
       component: () => import("../views/admin/MultiUrlList.vue"),
     },
     {

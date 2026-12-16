@@ -22,7 +22,8 @@ final class Version20261115121500 extends AbstractMigrationChamilo
 
     public function up(Schema $schema): void
     {
-        // V200\Version20201212195010 adds it first on a migration from 1.11.
+        // Added first by V200\Version20201212195010 on a migration from 1.11, and by V210\Version20260417000000,
+        // V300\Version20260724000000 or V310\Version20260901215957 on an upgrade that starts in that directory.
         if (!$schema->hasTable('course') || $schema->getTable('course')->hasColumn('deleted_at')) {
             return;
         }

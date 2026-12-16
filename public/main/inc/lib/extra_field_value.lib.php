@@ -397,34 +397,6 @@ class ExtraFieldValue extends Model
 
         // ofaj
         // Set user.profile_completed = 1
-        /*if ('user' === $this->type) {
-            if ('true' === api_get_setting('show_terms_if_profile_completed')) {
-                $justTermResults = [];
-                foreach ($resultsExist as $term => $value) {
-                    if (false !== strpos($term, 'terms_')) {
-                        $justTermResults[$term] = $value;
-                    }
-                }
-
-                $profileCompleted = 0;
-                if (!in_array(false, $justTermResults)) {
-                    $profileCompleted = 1;
-                }
-
-                $userId = $params['item_id'];
-
-                // Check if user has a photo
-                $userInfo = api_get_user_info($userId);
-                if (empty($userInfo['picture_uri'])) {
-                    $profileCompleted = 0;
-                }
-
-                $table = Database::get_main_table(TABLE_MAIN_USER);
-                $sql = "UPDATE $table SET profile_completed = $profileCompleted WHERE id = $userId";
-                Database::query($sql);
-                Session::write('profile_completed_result', $justTermResults);
-            }
-        }*/
     }
 
     /**

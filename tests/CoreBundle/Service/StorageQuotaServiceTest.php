@@ -27,7 +27,7 @@ final class StorageQuotaServiceTest extends AbstractApiTest
      */
     private function quotaService(array $values): StorageQuotaService
     {
-        $settings = $this->createMock(SettingsManager::class);
+        $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturnCallback(
             static fn (string $key): string => $values[$key] ?? '0',
         );

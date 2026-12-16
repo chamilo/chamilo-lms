@@ -106,7 +106,6 @@ use Doctrine\ORM\EntityManager;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\Form\FormFactory;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface as HttpSessionInterface;
@@ -645,11 +644,6 @@ class Container
     public static function getLegalRepository(): LegalRepository
     {
         return self::$container->get(LegalRepository::class);
-    }
-
-    public static function getFormFactory(): FormFactory
-    {
-        return self::$container->get('form.factory');
     }
 
     public static function addFlash(string $message, string $type = 'success'): void

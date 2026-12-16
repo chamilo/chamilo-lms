@@ -170,7 +170,7 @@ final class CLpRepository extends ResourceRepository implements ResourceWithLink
             ->innerJoin('rn.resourceLinks', 'rl')
             ->andWhere('rl.course = :course')
             ->andWhere('lp.lpType = :scormType')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setParameter('scormType', CLp::SCORM_TYPE)
             ->getQuery()
             ->getResult()
@@ -205,11 +205,11 @@ final class CLpRepository extends ResourceRepository implements ResourceWithLink
             ->andWhere($session ? 'v.session = :session' : 'v.session IS NULL')
             ->andWhere('v.iid = ('.$sub.')')
             ->setParameter('lpIds', $lpIds)
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
         ;
 
         if ($session) {
-            $qb->setParameter('session', $session);
+            $qb->setParameter('session', (int) $session->getId());
         }
 
         $rows = $qb->getQuery()->getArrayResult();

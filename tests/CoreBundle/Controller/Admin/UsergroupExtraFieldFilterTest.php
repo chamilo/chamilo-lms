@@ -77,7 +77,7 @@ class UsergroupExtraFieldFilterTest extends TestCase
             ->willReturn([$option])
         ;
 
-        $em = $this->createMock(EntityManagerInterface::class);
+        $em = $this->createStub(EntityManagerInterface::class);
         $em->method('getRepository')->willReturnCallback(
             static fn (string $class): EntityRepository => match ($class) {
                 ExtraField::class => $fieldRepository,

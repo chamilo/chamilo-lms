@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CForum;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CForum>
+ */
 final class CForumRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseAccessActivityHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\RequestExpectsJsonHelper;
 use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -82,6 +83,7 @@ class CidReqListener
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly CourseAccessActivityHelper $courseAccessActivityHelper,
         private readonly SessionManagerApiScope $sessionManagerApiScope,
+        private readonly CourseGroupToolFromRequestHelper $groupToolFromRequest,
     ) {}
 
     /**
@@ -283,6 +285,7 @@ class CidReqListener
 
             if (empty($groupId)) {
                 $sessionHandler->remove('gid');
+                $sessionHandler->remove('group');
                 ChamiloSession::erase('gid');
             } else {
                 $group = $this->entityManager->getRepository(CGroup::class)->find($groupId);
@@ -291,9 +294,15 @@ class CidReqListener
                     throw new NotFoundHttpException($this->translator->trans('Group not found'));
                 }
 
-                $group->setParent($course);
+                // A gid only has a meaning for a group of that course. GroupVoter checks the
+                // user's role in the group's own course, not in the requested one.
+                // The tool the request works in decides, as each tool of the group has its own state.
+                $groupTool = $this->groupToolFromRequest->getTool($request);
+                $groupAttribute = null === $groupTool ? GroupVoter::VIEW : GroupVoter::viewToolAttribute($groupTool);
 
-                if (false === $checker->isGranted(GroupVoter::VIEW, $group)) {
+                if (!$group->isDirectChildOfCourse($course)
+                    || false === $checker->isGranted($groupAttribute, $group)
+                ) {
                     $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this group"));
 
                     return;
@@ -428,6 +437,7 @@ class CidReqListener
         $sessionHandler->remove('cid');
         $sessionHandler->remove('sid');
         $sessionHandler->remove('gid');
+        $sessionHandler->remove('group');
         $sessionHandler->remove('is_allowed_in_course');
         $sessionHandler->remove('_real_cid');
         $sessionHandler->remove('_course');

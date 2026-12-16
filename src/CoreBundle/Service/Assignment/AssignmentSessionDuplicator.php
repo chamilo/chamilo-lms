@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
@@ -167,7 +168,11 @@ final readonly class AssignmentSessionDuplicator
         try {
             // Reload under the lock: a legacy soft deletion may have changed
             // the database while the original was already managed in memory.
-            $this->entityManager->refresh($original, LockMode::PESSIMISTIC_WRITE);
+            // The row is locked with its own SELECT: the ORM would append FOR UPDATE to a SELECT with the outer joins of
+            // the eager associations, which PostgreSQL refuses.
+            $connection = $this->entityManager->getConnection();
+            $connection->executeQuery('SELECT iid FROM c_student_publication WHERE iid = ?'.RowLock::forUpdate($connection), [(int) $original->getIid()]);
+            $this->entityManager->refresh($original);
             $baseLink = $this->findExactCourseLink($original, $course, null);
             if (null === $baseLink || !$this->isDuplicableSource($original, $course)) {
                 throw new InvalidArgumentException('The source must be an active, unrestricted-context base assignment without a visibility schedule or additional resource links.');

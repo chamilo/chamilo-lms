@@ -85,12 +85,7 @@ if ($validateCategory) {
     $blockedCategories[] = $categoryId;
     $blockedCategories = array_unique($blockedCategories);
     $value = implode(',', $blockedCategories);
-    $value = Database::escape_string($value);
-    $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-    $sql = "UPDATE $table
-            SET blocked_categories = '$value'
-            WHERE exe_id = $exeId";
-    Database::query($sql);
+    $objExercise->setBlockedCategories((int) $exeId, $value);
 
     // Cleaning old remind list.
     $objExercise->removeAllQuestionToRemind($exeId);

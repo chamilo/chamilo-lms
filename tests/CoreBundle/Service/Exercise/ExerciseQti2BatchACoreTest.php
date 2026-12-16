@@ -226,7 +226,7 @@ final class ExerciseQti2BatchACoreTest extends KernelTestCase
      */
     private function import(string $items): array
     {
-        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager = $this->createStub(EntityManagerInterface::class);
         $manager->method('persist')->willReturnCallback(function (object $entity): void { $this->persisted[] = $entity; });
         $manager->method('flush')->willReturnCallback(function (): void {
             foreach ($this->persisted as $entity) {
@@ -235,7 +235,7 @@ final class ExerciseQti2BatchACoreTest extends KernelTestCase
                 }
             }
         });
-        $service = new ExerciseQti2ImportService($manager, new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class)));
+        $service = new ExerciseQti2ImportService($manager, new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class)));
         $result = $service->import($this->zip($this->wrap($items)), new Course(), null);
 
         return ['importedCount' => $result['importedCount'], 'skippedCount' => $result['skippedCount'], 'errors' => $result['errors']];

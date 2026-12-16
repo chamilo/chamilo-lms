@@ -15,6 +15,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -139,9 +140,7 @@ final class SessionManagerGridReportsCharacterizationTest extends KernelTestCase
         return array_map(static fn (string $suffix): string => $tag.'_'.$suffix, $suffixes);
     }
 
-    /**
-     * @dataProvider operatorProvider
-     */
+    #[DataProvider('operatorProvider')]
     public function testGetSessionProgressSearchOperators(string $operator, string $field, string $value, array $expected): void
     {
         [$course, $session] = $this->classroom('smgr_op');
@@ -325,9 +324,7 @@ final class SessionManagerGridReportsCharacterizationTest extends KernelTestCase
         return [$course, $session];
     }
 
-    /**
-     * @dataProvider operatorProvider
-     */
+    #[DataProvider('operatorProvider')]
     public function testGetUserDataAccessTrackingOverviewSearchOperators(string $operator, string $field, string $value, array $expected): void
     {
         [$course, $session] = $this->accessClassroom('smgr_op');

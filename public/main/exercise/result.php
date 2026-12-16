@@ -84,12 +84,7 @@ if (!empty($objExercise->expired_time)) {
     if ($status === 'incomplete' && !empty($expiredAt)) {
         $timeLeft = api_strtotime($expiredAt, 'UTC') - time();
         if ($timeLeft <= 0) {
-            Database::query("
-                UPDATE " . Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES) . "
-                SET status = 'completed',
-                    exe_date = FROM_UNIXTIME(LEAST(UNIX_TIMESTAMP('" . Database::escape_string($expiredAt) . "'), UNIX_TIMESTAMP()))
-                WHERE exe_id = " . $id . " AND status = 'incomplete'
-            ");
+            ExerciseLib::completeExpiredAttempt((int) $id, (string) $expiredAt);
             $track_exercise_info = ExerciseLib::get_exercise_track_exercise_info($id);
         }
     }

@@ -74,6 +74,8 @@ const props = defineProps({
   // Keep translate_html enabled by default, but allow language-specific editors to opt out.
   enableTranslateHtml: { type: Boolean, default: true },
   allowGeogebra: { type: Boolean, default: false },
+  // Short toolbar (basic formatting, lists, link and a fullscreen button); the full one appears in fullscreen.
+  compactToolbar: { type: Boolean, default: false },
 })
 
 /* Derived UI flags */
@@ -264,7 +266,7 @@ function ensureTinyContentStyles(contentStyleRaw) {
 }
 
 function ensureExtendedValidElements(raw) {
-  const add = "img[class|style|src|alt|title|width|height]"
+  const add = "img[class|style|src|alt|title|width|height|usemap]"
   const s = String(raw ?? "").trim()
   if (!s) return add
   if (s.includes("img[")) return s
@@ -426,6 +428,42 @@ function getWorkspaceFullscreenBounds() {
   }
 }
 
+/**
+ * Top-left corner of the box that `position: fixed` is measured from for this element.
+ *
+ * It is the viewport, unless an ancestor has a transform, perspective, filter or similar: such an ancestor
+ * becomes the containing block of fixed descendants. A PrimeVue dialog is one (it is centred and animated
+ * with a transform), so an editor fullscreen inside a dialog would otherwise open offset by the dialog's own
+ * position.
+ *
+ * @param {HTMLElement} element
+ * @returns {{top: number, left: number}}
+ */
+function getFixedContainingBlockOrigin(element) {
+  for (
+    let ancestor = element.parentElement;
+    ancestor && ancestor !== document.body;
+    ancestor = ancestor.parentElement
+  ) {
+    const style = window.getComputedStyle(ancestor)
+    const createsContainingBlock =
+      "none" !== style.transform ||
+      "none" !== style.perspective ||
+      "none" !== style.filter ||
+      ("none" !== style.backdropFilter && "" !== style.backdropFilter) ||
+      /transform|perspective|filter/.test(style.willChange) ||
+      /paint|layout|strict|content/.test(style.contain)
+
+    if (createsContainingBlock) {
+      const rect = ancestor.getBoundingClientRect()
+
+      return { top: rect.top, left: rect.left }
+    }
+  }
+
+  return { top: 0, left: 0 }
+}
+
 function applyWorkspaceFullscreen(editor) {
   const container = editor?.getContainer?.()
 
@@ -434,11 +472,12 @@ function applyWorkspaceFullscreen(editor) {
   }
 
   const bounds = getWorkspaceFullscreenBounds()
+  const origin = getFixedContainingBlockOrigin(container)
   const setImportant = (property, value) => container.style.setProperty(property, value, "important")
 
   setImportant("position", "fixed")
-  setImportant("top", `${bounds.top}px`)
-  setImportant("left", `${bounds.left}px`)
+  setImportant("top", `${bounds.top - origin.top}px`)
+  setImportant("left", `${bounds.left - origin.left}px`)
   setImportant("right", "auto")
   setImportant("bottom", "auto")
   setImportant("width", `${bounds.width}px`)
@@ -850,6 +889,33 @@ function positiveContextId(value) {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 0
 }
 
+// Compact layout: the first groups stay visible, the rest (EXTRA) only shows once the editor is fullscreen.
+const COMPACT_TOOLBAR = "bold italic underline | bullist numlist | link | fullscreen"
+const COMPACT_TOOLBAR_GROUPS = COMPACT_TOOLBAR.split("|").length
+const COMPACT_EXTRA_TOOLBAR =
+  "undo redo | styles | strikethrough | alignleft aligncenter alignright alignjustify | outdent indent | " +
+  "fontselect fontsizeselect forecolor backcolor removeformat | table | charmap emoticons | code | ltr rtl"
+
+/**
+ * Marks the toolbar groups that only belong to fullscreen. The CSS below hides them while the editor is not
+ * fullscreen. Only done when the theme honoured the requested layout (older theme copies ignore it).
+ */
+function setupCompactToolbar(editor) {
+  editor.on("init", () => {
+    if (!editor.getParam("chamiloToolbarApplied")) {
+      return
+    }
+
+    const container = editor.getContainer()
+    container.classList.add("chamilo-tiny-compact")
+    container.querySelectorAll(".tox-toolbar__group").forEach((group, index) => {
+      if (index >= COMPACT_TOOLBAR_GROUPS) {
+        group.classList.add("chamilo-tiny-extra-group")
+      }
+    })
+  })
+}
+
 const editorConfig = computed(() => {
   const builder = typeof window !== "undefined" ? window.buildTinyMceConfig : null
 
@@ -894,6 +960,10 @@ const editorConfig = computed(() => {
         }),
   }
 
+  if (toBool(platformConfigStore.getSetting("editor.enabled_imgmap"))) {
+    local.plugins = mergeTinyPlugins(local.plugins, ["mapping"])
+  }
+
   // Declared before the builder runs, not after: buildTinyMceConfig is what adds
   // the toolbar button (TOOLBAR_POLICY = "base" discards any toolbar sent from
   // here) and the extended_valid_elements entry that keeps data-latex alive.
@@ -908,6 +978,10 @@ const editorConfig = computed(() => {
     local.extended_valid_elements = preserveGeoGebraIframeSandbox(local.extended_valid_elements)
     const icon = encodeURIComponent(GEOGEBRA_ICON.replaceAll("currentColor", "#475569"))
     local.content_style = `${local.content_style || ""} img[data-mce-object="iframe"][data-mce-p-src^="https://www.geogebra.org/material/iframe/id/"] { background-image: url("data:image/svg+xml,${icon}"); }`
+  }
+
+  if (props.compactToolbar) {
+    local.chamiloToolbar = `${COMPACT_TOOLBAR} | ${COMPACT_EXTRA_TOOLBAR}`
   }
 
   const built = builder ? builder(local) : local
@@ -951,6 +1025,10 @@ const editorConfig = computed(() => {
   const prevSetup = built.setup
   built.setup = (editor) => {
     attachChamiloHooks(editor)
+
+    if (props.compactToolbar) {
+      setupCompactToolbar(editor)
+    }
 
     if (showGeogebra.value) {
       registerGeogebraButton(editor)
@@ -1195,6 +1273,11 @@ body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce.tox-fullscreen
 body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce-aux,
 body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce-aux * {
   visibility: visible;
+}
+
+/* Compact toolbar: the extra groups are for fullscreen only. */
+.tox.tox-tinymce.chamilo-tiny-compact:not(.tox-fullscreen) .tox-toolbar__group.chamilo-tiny-extra-group {
+  display: none;
 }
 </style>
 

@@ -124,7 +124,7 @@ final class CourseSettingsPluginRegistryTest extends TestCase
 
     private function policy(array $policies = []): CourseSettingPolicyManager
     {
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $manager = new CourseSettingPolicyManager($entityManager);
         $property = new ReflectionProperty(CourseSettingPolicyManager::class, 'cachedPolicies');
         $property->setValue($manager, $policies);

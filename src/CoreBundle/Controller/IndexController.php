@@ -102,8 +102,8 @@ class IndexController extends BaseController
         return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
-    #[Route('/registration', name: 'custom_registration', options: ['expose' => true], methods: ['GET'])]
-    public function registration(Request $request, PageHelper $pageHelper): Response
+    #[Route('/register', name: 'custom_register', options: ['expose' => true], methods: ['GET'])]
+    public function register(Request $request, PageHelper $pageHelper): Response
     {
         if (!$request->query->has('normal') && null === $this->getUser()) {
             $customPageResponse = $pageHelper->getCustomPageResponse(
@@ -115,7 +115,17 @@ class IndexController extends BaseController
             }
         }
 
-        $target = $request->getBasePath().'/main/auth/registration.php';
+        $response = $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
+        // The address can carry an invitation token: never leak it through the Referer header.
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        return $response;
+    }
+
+    #[Route('/registration', name: 'custom_registration', options: ['expose' => true], methods: ['GET'])]
+    public function registration(Request $request): Response
+    {
+        $target = $request->getBasePath().'/register';
         $queryString = $request->getQueryString();
         if (null !== $queryString && '' !== $queryString) {
             $target .= '?'.$queryString;

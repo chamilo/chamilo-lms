@@ -11,9 +11,13 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use InvalidArgumentException;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
+
+use const PREG_SPLIT_DELIM_CAPTURE;
+use const PREG_SPLIT_NO_EMPTY;
 
 /**
  * SQL expression builder for the few date computations the reports cannot express in a platform-neutral way.
@@ -67,6 +71,10 @@ final readonly class ReportSqlDialect
             return "TO_CHAR($column, '$pattern')";
         }
 
+        if ($this->platform instanceof SQLServerPlatform) {
+            return $this->sqlServerDateFormat($column, $format);
+        }
+
         throw $this->unsupported();
     }
 
@@ -87,6 +95,9 @@ final readonly class ReportSqlDialect
         if ($this->platform instanceof PostgreSQLPlatform) {
             return "CAST(TRUNC(EXTRACT(EPOCH FROM ($toColumn - $fromColumn))) AS BIGINT)";
         }
+        if ($this->platform instanceof SQLServerPlatform) {
+            return "DATEDIFF_BIG(SECOND, $fromColumn, $toColumn)";
+        }
 
         throw $this->unsupported();
     }
@@ -102,8 +113,129 @@ final readonly class ReportSqlDialect
         if ($this->platform instanceof SqlitePlatform) {
             return "MIN(MAX($expression, $min), $max)";
         }
+        if ($this->platform instanceof SQLServerPlatform) {
+            return "(SELECT MIN(v) FROM (VALUES (CASE WHEN $expression > $min THEN $expression ELSE $min END), ($max)) AS c(v))";
+        }
 
         throw $this->unsupported();
+    }
+
+    /**
+     * The larger of two values, NULL as soon as one of them is NULL (MySQL's GREATEST(a, b)). PostgreSQL's GREATEST()
+     * ignores NULLs, so it is guarded; SQLite's scalar MAX(a, b) already returns NULL for a NULL argument.
+     */
+    public function greatest(string $first, string $second): string
+    {
+        $this->assertColumn($first);
+        $this->assertColumn($second);
+
+        if ($this->platform instanceof MySQLPlatform) {
+            return "GREATEST($first, $second)";
+        }
+        if ($this->platform instanceof PostgreSQLPlatform) {
+            return "CASE WHEN $first IS NULL OR $second IS NULL THEN NULL ELSE GREATEST($first, $second) END";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "MAX($first, $second)";
+        }
+        if ($this->platform instanceof SQLServerPlatform) {
+            return "CASE WHEN $first IS NULL OR $second IS NULL THEN NULL WHEN $first >= $second THEN $first ELSE $second END";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
+     * The two columns joined by a space, a NULL one skipped (MySQL's CONCAT_WS(' ', a, b)): "First Last", "Last" or "First".
+     */
+    public function concatWords(string $first, string $second): string
+    {
+        $this->assertColumn($first);
+        $this->assertColumn($second);
+
+        if ($this->platform instanceof MySQLPlatform || $this->platform instanceof PostgreSQLPlatform) {
+            return "CONCAT_WS(' ', $first, $second)";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "TRIM(COALESCE($first, '') || ' ' || COALESCE($second, ''))";
+        }
+        if ($this->platform instanceof SQLServerPlatform) {
+            return "LTRIM(RTRIM(COALESCE($first, '') + ' ' + COALESCE($second, '')))";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
+     * A UNIX timestamp column as a "Y-m-d H:i:s" date time, in the time zone of the database session for MySQL and
+     * PostgreSQL (like MySQL's FROM_UNIXTIME()) and in UTC for SQLite.
+     */
+    public function fromUnixTime(string $column): string
+    {
+        $this->assertColumn($column);
+
+        if ($this->platform instanceof MySQLPlatform) {
+            return "FROM_UNIXTIME($column)";
+        }
+        if ($this->platform instanceof PostgreSQLPlatform) {
+            return "CAST(TO_TIMESTAMP($column) AS TIMESTAMP)";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "DATETIME($column, 'unixepoch')";
+        }
+        if ($this->platform instanceof SQLServerPlatform) {
+            return "DATEADD(SECOND, $column, CAST('1970-01-01' AS DATETIME2(0)))";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
+     * The distinct values of a column in ascending order, joined by ", " (MySQL's GROUP_CONCAT(DISTINCT x ORDER BY x
+     * SEPARATOR ', ')); an aggregate expression. Not available on SQL Server: its STRING_AGG() has no DISTINCT, so
+     * an emulation would silently return duplicates.
+     */
+    public function groupConcatDistinct(string $column): string
+    {
+        $this->assertColumn($column);
+
+        if ($this->platform instanceof MySQLPlatform) {
+            return "GROUP_CONCAT(DISTINCT $column ORDER BY $column SEPARATOR ', ')";
+        }
+        if ($this->platform instanceof PostgreSQLPlatform) {
+            return "STRING_AGG(DISTINCT CAST($column AS TEXT), ', ' ORDER BY CAST($column AS TEXT))";
+        }
+        if ($this->platform instanceof SqlitePlatform) {
+            return "GROUP_CONCAT(DISTINCT $column)";
+        }
+
+        throw $this->unsupported();
+    }
+
+    /**
+     * FORMAT() is slow and culture dependent: the supported tokens are built from DATEPART() and padded instead.
+     */
+    private function sqlServerDateFormat(string $column, string $format): string
+    {
+        if ('%w' === $format) {
+            return "CAST(DATEPART(WEEKDAY, $column) - 1 AS NVARCHAR(1))";
+        }
+        if (str_contains($format, '%w')) {
+            throw new InvalidArgumentException('The weekday token cannot be combined with other tokens.');
+        }
+
+        $parts = [];
+        foreach (preg_split('~(%[YmdH])~', $format, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [] as $piece) {
+            $parts[] = match ($piece) {
+                '%Y' => "CAST(DATEPART(YEAR, $column) AS NVARCHAR(4))",
+                '%m' => "RIGHT('0' + CAST(DATEPART(MONTH, $column) AS NVARCHAR(2)), 2)",
+                '%d' => "RIGHT('0' + CAST(DATEPART(DAY, $column) AS NVARCHAR(2)), 2)",
+                '%H' => "RIGHT('0' + CAST(DATEPART(HOUR, $column) AS NVARCHAR(2)), 2)",
+                default => "'".$piece."'",
+            };
+        }
+
+        return '('.implode(' + ', $parts).')';
     }
 
     private function assertColumn(string $column): void

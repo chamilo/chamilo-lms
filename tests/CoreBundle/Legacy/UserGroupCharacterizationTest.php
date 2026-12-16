@@ -286,6 +286,9 @@ final class UserGroupCharacterizationTest extends KernelTestCase
         $classes = $this->model->getUserGroupListByUser($alice->getId(), Usergroup::NORMAL_CLASS);
         $this->assertSame(['ug_class'], array_column($classes, 'title'));
         $this->assertSame(['ug_social'], $this->model->getNameListByUser($alice->getId(), Usergroup::SOCIAL_CLASS));
+        // The type 0 (a normal class) is a filter like the others, not "no filter": the social group stays out.
+        $this->addUser($other, $alice);
+        $this->assertEqualsCanonicalizing(['ug_class', 'ug_other'], $this->model->getNameListByUser($alice->getId(), 0));
         $this->assertSame([], $this->model->getUserGroupListByUser($this->createUser('ug_nobody')->getId()));
         $this->assertNotNull($other->getId());
     }

@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
@@ -96,6 +97,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         private ExerciseCertificateManager $exerciseCertificateManager,
         private ExerciseRuntimeResultEmailService $resultEmailService,
         private TrackEExerciseRepository $trackEExerciseRepository,
+        private AiDisclosureHelper $aiDisclosureHelper,
     ) {}
 
     /**
@@ -206,6 +208,56 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         );
 
         return $response;
+    }
+
+    /**
+     * Read-only PDF data for an attempt selected by the administrative export controller.
+     * Never used by the learner result API; the caller validates course, session and portal scope.
+     */
+    public function provideForAdministrativeExport(Operation $operation, CQuiz $quiz, TrackEExercise $attempt): ExerciseRuntimeResult
+    {
+        if (!$this->security->isGranted('ROLE_SESSION_MANAGER') || $attempt->getQuiz()?->getIid() !== $quiz->getIid()) {
+            throw new AccessDeniedHttpException('You are not allowed to export this attempt.');
+        }
+
+        $questionIds = $this->parseQuestionIds((string) $attempt->getDataTracking());
+        if ([] === $questionIds) {
+            $questionIds = $this->getExerciseQuestionIds($quiz);
+        }
+        $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $visibility = $this->getManagerResultVisibility($this->getResultVisibility($quiz, true));
+        $visibility['isReviewMode'] = true;
+        $visibility['showQuestionTitle'] = true;
+        $visibility['showQuestionType'] = true;
+        $visibility['hideCorrectAnsweredQuestions'] = false;
+
+        $result = new ExerciseRuntimeResult();
+        $result->exerciseId = (int) $quiz->getIid();
+        $result->attemptId = (int) $attempt->getExeId();
+        $result->title = $quiz->getTitle();
+        $result->description = (string) $quiz->getDescription();
+        $result->visibility = $visibility;
+        $result->attempt = $this->normalizeAttempt($attempt, $quiz, $visibility);
+        if (!$this->isCompletedAttempt($attempt)) {
+            $result->attempt['status'] = $attempt->getStatus();
+            $result->attempt['completedAt'] = null;
+            $result->attempt['passed'] = null;
+            $result->attempt['textWhenFinished'] = '';
+            $result->attempt['scoreIsPartial'] = true;
+        }
+        $result->questions = [] === $questionIds ? [] : $this->getQuestions(
+            $operation,
+            $quiz,
+            $questionIds,
+            $rowsByQuestion,
+            $visibility,
+            $this->parseQuestionIds((string) $attempt->getQuestionsToCheck()),
+            true,
+            true,
+        );
+
+        return $result;
     }
 
     /**
@@ -729,6 +781,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         return [
             'attemptId' => (int) $attempt->getExeId(),
             'status' => self::STATUS_COMPLETED,
+            'aiAssisted' => $this->shouldDiscloseAiCorrection((int) $attempt->getExeId(), $visibility),
             'score' => true === ($visibility['showTotalScore'] ?? false) ? $score : null,
             'maxScore' => true === ($visibility['showTotalScore'] ?? false) ? $maxScore : null,
             'percentage' => true === ($visibility['showTotalScore'] ?? false) ? $percentage : null,
@@ -741,6 +794,19 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             'scoreIsPartial' => self::STATUS_COMPLETED === (string) $attempt->getStatus() && [] !== $questionsToCheck,
             'textWhenFinished' => $this->getFinishedText($quiz, $passed),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $visibility
+     */
+    private function shouldDiscloseAiCorrection(int $attemptId, array $visibility): bool
+    {
+        // Do not expose the disclosure when the exercise hides both grades and feedback.
+        $showsCorrection = true === ($visibility['showTotalScore'] ?? false)
+            || true === ($visibility['showQuestionScore'] ?? false)
+            || (true === ($visibility['showQuestionDetails'] ?? false) && true === ($visibility['showFeedback'] ?? false));
+
+        return $showsCorrection && $this->aiDisclosureHelper->shouldShowAiBadge('track_exercise', $attemptId);
     }
 
     private function getFinishedText(CQuiz $quiz, ?bool $passed): string

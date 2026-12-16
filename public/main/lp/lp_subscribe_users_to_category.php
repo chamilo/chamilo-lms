@@ -21,7 +21,7 @@ if (!$is_allowed_to_edit) {
 
 $categoryId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
-if (empty($categoryId)) {
+if (!learnpath::categoryBelongsToCurrentCourse($categoryId)) {
     api_not_allowed(true);
 }
 

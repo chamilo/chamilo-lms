@@ -69,9 +69,9 @@ final class SessionResurrectionGuardSubscriberTest extends TestCase
         $subscriber = new SessionResurrectionGuardSubscriber($tokenStorage);
 
         $subscriber->onLoginSuccess(new LoginSuccessEvent(
-            $this->createMock(AuthenticatorInterface::class),
-            $this->createMock(Passport::class),
-            $this->createMock(TokenInterface::class),
+            $this->createStub(AuthenticatorInterface::class),
+            $this->createStub(Passport::class),
+            $this->createStub(TokenInterface::class),
             $request,
             null,
             'main',
@@ -140,7 +140,7 @@ final class SessionResurrectionGuardSubscriberTest extends TestCase
     private function authenticatedTokenStorage(): TokenStorage
     {
         $tokenStorage = new TokenStorage();
-        $tokenStorage->setToken($this->createMock(TokenInterface::class));
+        $tokenStorage->setToken($this->createStub(TokenInterface::class));
 
         return $tokenStorage;
     }
@@ -166,7 +166,7 @@ final class SessionResurrectionGuardSubscriberTest extends TestCase
     private function responseEvent(Request $request, int $requestType = HttpKernelInterface::MAIN_REQUEST): ResponseEvent
     {
         return new ResponseEvent(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             $request,
             $requestType,
             new Response(),

@@ -134,6 +134,22 @@ final readonly class GeneratedMediaStorageService
     }
 
     /**
+     * Return the binary of a generated image, checked to be a supported image, without storing it anywhere.
+     *
+     * @param array<string, mixed>|string $generatedResult
+     */
+    public function extractImageBinary(array|string $generatedResult): string
+    {
+        [$binary] = $this->resolveImageBinary($generatedResult);
+
+        if (!isset(self::IMAGE_EXTENSIONS[$this->detectImageMimeType($binary)])) {
+            throw new RuntimeException('The generated file is not a supported image.');
+        }
+
+        return $binary;
+    }
+
+    /**
      * @param array<string, mixed>|string $generatedResult
      *
      * @return array{0: string, 1: string}

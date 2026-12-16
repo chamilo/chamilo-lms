@@ -12,7 +12,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Traits\Repository\RepositoryQueryBuilderTrait;
-use Datetime;
+use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
@@ -20,6 +20,9 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
+/**
+ * @extends ServiceEntityRepository<SysAnnouncement>
+ */
 class SysAnnouncementRepository extends ServiceEntityRepository
 {
     use RepositoryQueryBuilderTrait;
@@ -51,7 +54,7 @@ class SysAnnouncementRepository extends ServiceEntityRepository
         $qb
             ->andWhere('s.lang IS NULL OR s.lang = :lang OR s.lang = :empty')
             ->andWhere('s.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->setParameter('lang', $iso)
             ->setParameter('empty', '')
         ;
@@ -177,7 +180,7 @@ class SysAnnouncementRepository extends ServiceEntityRepository
         $qb = $this->getOrCreateQueryBuilder($qb);
         $qb
             ->andWhere('s.dateStart <= :now AND s.dateEnd > :now')
-            ->setParameter('now', new Datetime(), Types::DATETIME_MUTABLE)
+            ->setParameter('now', new DateTime(), Types::DATETIME_MUTABLE)
         ;
 
         return $qb;

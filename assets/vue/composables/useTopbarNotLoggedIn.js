@@ -151,7 +151,7 @@ export function useTopbarNotLoggedIn() {
     if (allowRegistration.value) {
       items.push({
         label: t("Registration"),
-        url: "/main/auth/registration.php",
+        url: "/register",
       })
     }
 

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Helpers\SessionUserImportUsernameHelper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,10 +17,9 @@ use PHPUnit\Framework\TestCase;
 final class SessionUserImportUsernameHelperTest extends TestCase
 {
     /**
-     * @dataProvider acceptedRows
-     *
      * @param array<array-key, mixed> $row
      */
+    #[DataProvider('acceptedRows')]
     public function testItReadsTheUsernameRegardlessOfHeaderCase(array $row, string $expected): void
     {
         $this->assertSame($expected, SessionUserImportUsernameHelper::fromCsvRow($row));
@@ -49,10 +49,9 @@ final class SessionUserImportUsernameHelperTest extends TestCase
     }
 
     /**
-     * @dataProvider rejectedRows
-     *
      * @param array<array-key, mixed> $row
      */
+    #[DataProvider('rejectedRows')]
     public function testItReturnsNullWhenTheUsernameIsMissingOrBlank(array $row): void
     {
         $this->assertNull(SessionUserImportUsernameHelper::fromCsvRow($row));

@@ -324,23 +324,6 @@ function getBuyCoursesReportPaymentLabel(array $paymentTypes, int $paymentType):
     return (string) ($paymentTypes[$paymentType] ?? $paymentType);
 }
 
-function appendBuyCoursesSearchCondition(array &$conditions, string $search, array $columns): void
-{
-    if ('' === $search) {
-        return;
-    }
-
-    $escapedSearch = Database::escape_string($search);
-    $like = "'%$escapedSearch%'";
-    $searchConditions = [];
-
-    foreach ($columns as $column) {
-        $searchConditions[] = "$column LIKE $like";
-    }
-
-    $conditions[] = '('.implode(' OR ', $searchConditions).')';
-}
-
 function getBuyCoursesExportRows(
     BuyCoursesPlugin $plugin,
     string $source,
@@ -357,59 +340,7 @@ function getBuyCoursesExportRows(
     $serviceTypes = $plugin->getServiceTypes();
 
     if ('all' === $source || 'course_session' === $source) {
-        $saleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SALE);
-        $currencyTable = Database::get_main_table(BuyCoursesPlugin::TABLE_CURRENCY);
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $couponSaleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_COUPON_SALE);
-        $couponTable = Database::get_main_table(BuyCoursesPlugin::TABLE_COUPON);
-
-        $conditions = [
-            "s.date BETWEEN '".Database::escape_string($dateStart)."' AND '".Database::escape_string($dateEnd)."'",
-        ];
-
-        if ('all' !== $selectedStatus) {
-            $conditions[] = 's.status = '.(int) $selectedStatus;
-        }
-
-        appendBuyCoursesSearchCondition($conditions, $search, [
-            's.reference',
-            's.product_name',
-            'u.username',
-            'u.firstname',
-            'u.lastname',
-            'u.email',
-            'coupon.code',
-        ]);
-
-        $sql = "
-            SELECT
-                s.id,
-                s.reference,
-                s.date AS order_date,
-                s.status,
-                s.price,
-                s.tax_amount,
-                s.discount_amount,
-                s.payment_type,
-                s.product_type,
-                s.product_name,
-                c.iso_code,
-                u.firstname,
-                u.lastname,
-                u.username,
-                u.email,
-                coupon.code AS coupon_code,
-                NULL AS gateway_subscription_id
-            FROM $saleTable s
-            INNER JOIN $currencyTable c ON s.currency_id = c.id
-            INNER JOIN $userTable u ON s.user_id = u.id
-            LEFT JOIN $couponSaleTable coupon_sale ON coupon_sale.sale_id = s.id
-            LEFT JOIN $couponTable coupon ON coupon.id = coupon_sale.coupon_id
-            WHERE ".implode(' AND ', $conditions)."
-        ";
-
-        $result = Database::query($sql);
-        while ($item = Database::fetch_assoc($result)) {
+        foreach ($plugin->getSalesReportRows('course_session', $dateStart, $dateEnd, $selectedStatus, $search) as $item) {
             $rows[] = [
                 'source' => 'course_session',
                 'source_label' => $plugin->get_lang('CourseSessionSales'),
@@ -438,62 +369,7 @@ function getBuyCoursesExportRows(
     }
 
     if ('all' === $source || 'service' === $source) {
-        $serviceSaleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES_SALE);
-        $serviceTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES);
-        $currencyTable = Database::get_main_table(BuyCoursesPlugin::TABLE_CURRENCY);
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $couponServiceSaleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_COUPON_SERVICE_SALE);
-        $couponTable = Database::get_main_table(BuyCoursesPlugin::TABLE_COUPON);
-
-        $conditions = [
-            "ss.buy_date BETWEEN '".Database::escape_string($dateStart)."' AND '".Database::escape_string($dateEnd)."'",
-        ];
-
-        if ('all' !== $selectedStatus) {
-            $conditions[] = 'ss.status = '.(int) $selectedStatus;
-        }
-
-        appendBuyCoursesSearchCondition($conditions, $search, [
-            'ss.reference',
-            'service.name',
-            'u.username',
-            'u.firstname',
-            'u.lastname',
-            'u.email',
-            'coupon.code',
-            'ss.gateway_subscription_id',
-        ]);
-
-        $sql = "
-            SELECT
-                ss.id,
-                ss.reference,
-                ss.buy_date AS order_date,
-                ss.status,
-                ss.price,
-                ss.tax_amount,
-                ss.discount_amount,
-                ss.payment_type,
-                ss.gateway_subscription_id,
-                service.applies_to AS product_type,
-                service.name AS product_name,
-                c.iso_code,
-                u.firstname,
-                u.lastname,
-                u.username,
-                u.email,
-                coupon.code AS coupon_code
-            FROM $serviceSaleTable ss
-            INNER JOIN $serviceTable service ON ss.service_id = service.id
-            INNER JOIN $currencyTable c ON ss.currency_id = c.id
-            INNER JOIN $userTable u ON ss.buyer_id = u.id
-            LEFT JOIN $couponServiceSaleTable coupon_sale ON coupon_sale.service_sale_id = ss.id
-            LEFT JOIN $couponTable coupon ON coupon.id = coupon_sale.coupon_id
-            WHERE ".implode(' AND ', $conditions)."
-        ";
-
-        $result = Database::query($sql);
-        while ($item = Database::fetch_assoc($result)) {
+        foreach ($plugin->getSalesReportRows('service', $dateStart, $dateEnd, $selectedStatus, $search) as $item) {
             $rows[] = [
                 'source' => 'service',
                 'source_label' => $plugin->get_lang('ServiceSales'),
@@ -522,59 +398,7 @@ function getBuyCoursesExportRows(
     }
 
     if ('all' === $source || 'subscription' === $source) {
-        $subscriptionSaleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_SUBSCRIPTION_SALE);
-        $currencyTable = Database::get_main_table(BuyCoursesPlugin::TABLE_CURRENCY);
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $couponSubscriptionSaleTable = Database::get_main_table(BuyCoursesPlugin::TABLE_COUPON_SUBSCRIPTION_SALE);
-        $couponTable = Database::get_main_table(BuyCoursesPlugin::TABLE_COUPON);
-
-        $conditions = [
-            "s.date BETWEEN '".Database::escape_string($dateStart)."' AND '".Database::escape_string($dateEnd)."'",
-        ];
-
-        if ('all' !== $selectedStatus) {
-            $conditions[] = 's.status = '.(int) $selectedStatus;
-        }
-
-        appendBuyCoursesSearchCondition($conditions, $search, [
-            's.reference',
-            's.product_name',
-            'u.username',
-            'u.firstname',
-            'u.lastname',
-            'u.email',
-            'coupon.code',
-        ]);
-
-        $sql = "
-            SELECT
-                s.id,
-                s.reference,
-                s.date AS order_date,
-                s.status,
-                s.price,
-                s.tax_amount,
-                s.discount_amount,
-                s.payment_type,
-                s.product_type,
-                s.product_name,
-                c.iso_code,
-                u.firstname,
-                u.lastname,
-                u.username,
-                u.email,
-                coupon.code AS coupon_code,
-                NULL AS gateway_subscription_id
-            FROM $subscriptionSaleTable s
-            INNER JOIN $currencyTable c ON s.currency_id = c.id
-            INNER JOIN $userTable u ON s.user_id = u.id
-            LEFT JOIN $couponSubscriptionSaleTable coupon_sale ON coupon_sale.sale_id = s.id
-            LEFT JOIN $couponTable coupon ON coupon.id = coupon_sale.coupon_id
-            WHERE ".implode(' AND ', $conditions)."
-        ";
-
-        $result = Database::query($sql);
-        while ($item = Database::fetch_assoc($result)) {
+        foreach ($plugin->getSalesReportRows('subscription', $dateStart, $dateEnd, $selectedStatus, $search) as $item) {
             $rows[] = [
                 'source' => 'subscription',
                 'source_label' => $plugin->get_lang('SubscriptionSales'),

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -59,9 +60,7 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertStringContainsString("name: 'admin_session_announcements_run', methods: ['POST']", $controller);
     }
 
-    /**
-     * @dataProvider gradebookAdminPageActions
-     */
+    #[DataProvider('gradebookAdminPageActions')]
     public function testGradebookPageGetActionsNeedTheToken(string $marker, string $mutator): void
     {
         $this->assertTokenBefore('public/main/gradebook/gradebook.php', 'if ('.$marker.')', $mutator, 700);
@@ -117,7 +116,7 @@ final class LegacyGetMutatorTokenTest extends TestCase
     public function testResultDeletionsNeedTheTokenAndTheirLinksCarryIt(): void
     {
         $file = 'public/main/gradebook/gradebook_view_result.php';
-        $this->assertTokenBefore($file, "case 'delete_attempt':", 'DELETE FROM', 900);
+        $this->assertTokenBefore($file, "case 'delete_attempt':", 'Result::deleteAttempt(', 900);
         $this->assertTokenBefore($file, "if (isset(\$_GET['resultdelete']))", '->delete()', 700);
         $table = 'public/main/gradebook/lib/fe/resulttable.class.php';
         $this->assertContainsToken($table, "\$url.'&action=delete_attempt");

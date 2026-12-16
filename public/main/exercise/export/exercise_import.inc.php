@@ -1153,7 +1153,6 @@ function qtiProcessManifest($data)
         'system' => [],
         'web' => [],
     ];
-    $tableDocuments = Database::get_course_table(TABLE_DOCUMENT);
     $countResources = count($xml->resources->resource->file);
     for ($i = 0; $i < $countResources; $i++) {
         $file = $xml->resources->resource->file[$i];
@@ -1168,19 +1167,11 @@ function qtiProcessManifest($data)
         if (!empty($href)) {
             $links['manifest'][] = (string) $href;
             $links['system'][] = $exercisesSysPath.strtolower($href);
-            $specialHref = Database::escape_string(preg_replace('/_/', '-', strtolower($href)));
+            $specialHref = preg_replace('/_/', '-', strtolower($href));
             $specialHref = preg_replace('/(-){2,8}/', '-', $specialHref);
 
-            $sql = "SELECT iid FROM $tableDocuments
-                    WHERE
-                        c_id = ".$course['real_id']." AND
-                        session_id = $sessionId AND
-                        path = '/".$specialHref."'";
-            $result = Database::query($sql);
-            $documentId = 0;
-            while ($row = Database::fetch_assoc($result)) {
-                $documentId = $row['iid'];
-            }
+            // c_document has no path nor course column any more: the document is found through its resource node.
+            $documentId = (int) DocumentManager::get_document_id($course, $specialHref, $sessionId);
             $links['web'][] = $exercisesWebPath.$documentId;
         }
     }

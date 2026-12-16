@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -22,9 +23,7 @@ use const STUDENT;
  */
 final class SecurityRemoveXssProfileTest extends KernelTestCase
 {
-    /**
-     * @dataProvider profiles
-     */
+    #[DataProvider('profiles')]
     public function testElementOutsideTheProfileIsRemoved(int $status): void
     {
         $html = $this->purify('<p>Video</p><iframe width="560" height="315"></iframe>', $status);
@@ -33,9 +32,7 @@ final class SecurityRemoveXssProfileTest extends KernelTestCase
         self::assertStringContainsString('<p>Video</p>', $html);
     }
 
-    /**
-     * @dataProvider profiles
-     */
+    #[DataProvider('profiles')]
     public function testMarkupInsideTheProfileIsKept(int $status): void
     {
         $html = $this->purify(

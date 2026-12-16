@@ -25,18 +25,24 @@ const routerDir = path.resolve(__dirname, "../../assets/vue/router")
 /**
  * Evaluate a router module in a sandbox and return the route tree it exports.
  *
- * The files are ES modules whose only imports are Vue components, so the imports are stripped and
- * the dynamic `import()` calls are replaced by resolved promises. Nothing is rendered.
+ * Resolve default imports of sibling router modules and stub other imports.
+ * Dynamic `import()` calls are replaced by resolved promises. Nothing is rendered.
  *
  * @param {string} file - File name inside the router directory.
- * @returns {object|null} The exported route object, or `null` when the file cannot be evaluated.
+ * @param {Set<string>} loading - Router modules currently being evaluated.
+ * @returns {object|Array} The exported route tree.
  */
-function loadRouteTree(file) {
+function loadRouteTree(file, loading = new Set()) {
+  if (loading.has(file)) {
+    throw new Error(`Circular router import: ${file}`)
+  }
+
+  const nextLoading = new Set([...loading, file])
   let source = fs.readFileSync(path.join(routerDir, file), "utf8")
   const imported = []
 
-  source = source.replace(/^import\s+(\w+)\s+from\s+.*$/gm, (match, name) => {
-    imported.push(name)
+  source = source.replace(/^import\s+(\w+)\s+from\s+["']([^"']+)["'];?[^\S\r\n]*$/gm, (match, name, specifier) => {
+    imported.push([name, specifier])
 
     return ""
   })
@@ -46,17 +52,12 @@ function loadRouteTree(file) {
 
   const sandbox = { module: { exports: {} } }
 
-  imported.forEach((name) => {
-    sandbox[name] = null
+  imported.forEach(([name, specifier]) => {
+    const routeModule = /^\.\/([\w-]+)(?:\.js)?$/.exec(specifier)
+    sandbox[name] = routeModule ? loadRouteTree(`${routeModule[1]}.js`, nextLoading) : null
   })
 
-  try {
-    vm.runInNewContext(source, sandbox)
-  } catch (error) {
-    console.error(`[breadcrumb-routes] cannot parse ${file}: ${error.message}`)
-
-    return null
-  }
+  vm.runInNewContext(source, sandbox)
 
   return sandbox.module.exports
 }
@@ -70,6 +71,12 @@ function loadRouteTree(file) {
  * @returns {void}
  */
 function collectGaps(file, root, gaps) {
+  if (Array.isArray(root)) {
+    root.forEach((route) => collectGaps(file, route, gaps))
+
+    return
+  }
+
   const declaresLabel = (node) => Boolean(node && node.meta && "breadcrumb" in node.meta)
 
   const walk = (node, parentPath, inheritedMeta) => {
@@ -103,16 +110,22 @@ function collectGaps(file, root, gaps) {
 }
 
 const gaps = []
+const parseErrors = []
 
 fs.readdirSync(routerDir)
   .filter((file) => file.endsWith(".js") && "index.js" !== file)
   .forEach((file) => {
-    const root = loadRouteTree(file)
-
-    if (root) {
-      collectGaps(file, root, gaps)
+    try {
+      collectGaps(file, loadRouteTree(file), gaps)
+    } catch (error) {
+      parseErrors.push(`[breadcrumb-routes] cannot parse ${file}: ${error.message}`)
     }
   })
+
+if (parseErrors.length > 0) {
+  parseErrors.forEach((error) => console.error(error))
+  process.exit(1)
+}
 
 const unique = [...new Set(gaps)]
 

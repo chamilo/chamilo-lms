@@ -11,6 +11,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\QueryBuilder as OrmQueryBuilder;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,10 +40,9 @@ final class SessionConditionHelperTest extends TestCase
     }
 
     /**
-     * @dataProvider visibleRows
-     *
      * @param int[] $expected
      */
+    #[DataProvider('visibleRows')]
     public function testDbalRowsPerSessionContext(int $sessionId, bool $base, array $expected): void
     {
         $qb = $this->connection->createQueryBuilder()->select('id')->from('t')->orderBy('id');

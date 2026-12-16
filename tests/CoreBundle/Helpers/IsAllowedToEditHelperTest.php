@@ -234,9 +234,9 @@ final class IsAllowedToEditHelperTest extends TestCase
         bool $courseLocked = false,
         bool $withUser = true,
     ): IsAllowedToEditHelper {
-        $user ??= $withUser ? $this->createMock(User::class) : null;
+        $user ??= $withUser ? $this->createStub(User::class) : null;
 
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
         $security->method('isGranted')->willReturnCallback(
             fn (mixed $attribute): bool => \is_string($attribute) && \in_array($attribute, $roles, true)
@@ -249,15 +249,15 @@ final class IsAllowedToEditHelperTest extends TestCase
             'session.session_coach_access_after_duration_end' => 'false',
         ];
 
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager->method('getSetting')->willReturnCallback(
             fn (string $variable): string => $settings[$variable] ?? ''
         );
 
-        $studentViewHelper = $this->createMock(StudentViewHelper::class);
+        $studentViewHelper = $this->createStub(StudentViewHelper::class);
         $studentViewHelper->method('isActive')->willReturn($studentView);
 
-        $extraFieldValues = $this->createMock(ExtraFieldValuesRepository::class);
+        $extraFieldValues = $this->createStub(ExtraFieldValuesRepository::class);
         $extraFieldValues->method('getValueByVariableAndItem')->willReturn(
             $courseLocked ? $this->lockValue() : null
         );
@@ -266,23 +266,23 @@ final class IsAllowedToEditHelperTest extends TestCase
             $settingsManager,
             $security,
             new RequestStack(),
-            $this->createMock(CidReqHelper::class),
+            $this->createStub(CidReqHelper::class),
             // Readonly, so it cannot be doubled; the real one falls back to
             // Session::setAccessVisibilityByUser(), which the session double answers.
             new SessionVisibilityHelper(
-                $this->createMock(TrackECourseAccessRepository::class),
+                $this->createStub(TrackECourseAccessRepository::class),
                 $settingsManager
             ),
             $studentViewHelper,
             new UserHelper($security),
             $extraFieldValues,
-            $this->createMock(PermissionHelper::class),
+            $this->createStub(PermissionHelper::class),
         );
     }
 
     private function course(bool $hasUserAsTeacher = false, bool $hidden = false): Course
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getId')->willReturn(1);
         $course->method('isHidden')->willReturn($hidden);
         $course->method('hasUserAsTeacher')->willReturn($hasUserAsTeacher);
@@ -295,7 +295,7 @@ final class IsAllowedToEditHelperTest extends TestCase
         bool $generalCoach = false,
         int $visibility = Session::AVAILABLE,
     ): Session {
-        $session = $this->createMock(Session::class);
+        $session = $this->createStub(Session::class);
         $session->method('getId')->willReturn(7);
         $session->method('getDuration')->willReturn(0);
         $session->method('hasCourseCoachInCourse')->willReturn($courseCoachHere);
@@ -307,7 +307,7 @@ final class IsAllowedToEditHelperTest extends TestCase
 
     private function lockValue(): ExtraFieldValues
     {
-        $value = $this->createMock(ExtraFieldValues::class);
+        $value = $this->createStub(ExtraFieldValues::class);
         $value->method('getFieldValue')->willReturn('1');
 
         return $value;

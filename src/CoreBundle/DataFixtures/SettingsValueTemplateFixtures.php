@@ -135,6 +135,8 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                             'session_admin' => true,
                             'search' => true,
                             'question_manager' => false,
+                            'pending_assignments' => false,
+                            'pending_corrections' => false,
                         ],
                         'topbar' => [
                             'topbar_my_certificates' => true,
@@ -165,6 +167,43 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'topbar_my_certificates' => true,
                                 'topbar_my_custom_certificate' => false,
                                 'topbar_skills' => true,
+                            ],
+                        ],
+                        'HRM' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'my_courses' => false,
+                            ],
+                        ],
+                        'COURSEMANAGER' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'pending_corrections' => true,
+                            ],
+                        ],
+                        'STUDENT_BOSS' => [
+                            'menu' => [
+                                'reporting' => true,
+                            ],
+                        ],
+                        'ROLE_QUESTION_MANAGER' => [
+                            'menu' => [
+                                'question_manager' => true,
+                            ],
+                        ],
+                        'INVITEE' => [
+                            'menu' => [
+                                'social' => false,
+                                'reporting' => false,
+                            ],
+                        ],
+                        'STUDENT' => [
+                            'menu' => [
+                                'reporting' => false,
+                                'pending_assignments' => true,
+                            ],
+                            'topbar' => [
+                                'topbar_skills' => false,
                             ],
                         ],
                     ],

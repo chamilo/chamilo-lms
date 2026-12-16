@@ -53,7 +53,7 @@ class McpHrmRoleCompatibilityTest extends TestCase
 
     private function makePolicy(string $json, bool $enabled = true): McpAccessPolicy
     {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager->method('getSetting')
             ->willReturnCallback(static function (string $key) use ($json, $enabled): string {
                 return 'security.mcp_enabled' === $key ? ($enabled ? 'true' : 'false') : $json;

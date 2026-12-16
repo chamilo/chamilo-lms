@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\EventSubscriber;
 use Chamilo\CoreBundle\EventSubscriber\UploadedFileValidationSubscriber;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,9 +45,7 @@ final class SupportBotJsonUploadValidationTest extends TestCase
         self::assertSame('support-bot-example.csv', $upload->getClientOriginalName());
     }
 
-    /**
-     * @dataProvider disallowedImportCases
-     */
+    #[DataProvider('disallowedImportCases')]
     public function testJsonExceptionCannotBeUsedOutsideItsExactScope(
         string $path,
         string $method,
@@ -106,7 +105,7 @@ final class SupportBotJsonUploadValidationTest extends TestCase
             $request = Request::create($path, $method);
             $request->files->set($field, new UploadedFile($temporaryFile, $filename, 'application/json', UPLOAD_ERR_OK, true));
 
-            $settingsManager = $this->createMock(SettingsManager::class);
+            $settingsManager = $this->createStub(SettingsManager::class);
             $settingsManager->method('getSetting')->willReturnCallback(
                 static fn (string $name, mixed ...$unused): mixed => match ($name) {
                     'document.upload_extensions_list_type' => $listType,
@@ -120,10 +119,15 @@ final class SupportBotJsonUploadValidationTest extends TestCase
             );
 
             $subscriber = new UploadedFileValidationSubscriber(new UploadFilenamePolicy($settingsManager));
-            $kernel = $this->createMock(HttpKernelInterface::class);
+            $kernel = $this->createStub(HttpKernelInterface::class);
             $subscriber->onKernelRequest(new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST));
 
-            return $request->files->get($field);
+            $file = $request->files->get($field);
+            if (\is_array($file)) {
+                self::fail('One file was expected, not a list of files.');
+            }
+
+            return $file;
         } finally {
             @unlink($temporaryFile);
         }

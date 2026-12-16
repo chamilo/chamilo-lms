@@ -29,7 +29,7 @@ abstract class AbstractResource implements ResourceInterface
     #[ApiProperty(types: ['https://schema.org/contentUrl'])]
     #[Groups([
         'resource_file:read', 'resource_node:read', 'document:read', 'media_object_read', 'message:read',
-        'student_publication:read', 'student_publication_comment:read',
+        'student_publication:read', 'student_publication_comment:read', 'social_post_attachment:read',
     ])]
     public ?string $contentUrl = null;
 
@@ -272,6 +272,22 @@ abstract class AbstractResource implements ResourceInterface
         return $this->parentResource;
     }
 
+    /**
+     * Whether the resource node hangs directly from the node of the given course, as the
+     * course-level items (groups, group categories) do. Read from the stored tree, never from
+     * the transient parent set with setParent().
+     */
+    public function isDirectChildOfCourse(Course $course): bool
+    {
+        $parentNode = $this->resourceNode?->getParent();
+        $courseNode = $course->getResourceNode();
+
+        return null !== $parentNode
+            && null !== $courseNode
+            && null !== $parentNode->getId()
+            && $parentNode->getId() === $courseNode->getId();
+    }
+
     public function hasResourceNode(): bool
     {
         return $this->resourceNode instanceof ResourceNode;
@@ -397,6 +413,8 @@ abstract class AbstractResource implements ResourceInterface
                     if ($element->getGroup()) {
                         return $group->getIid() === $element->getGroup()->getIid();
                     }
+
+                    return false;
                 }
             );
 

@@ -17,6 +17,9 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CForumPost>
+ */
 class CForumPostRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -48,9 +51,9 @@ class CForumPostRepository extends ResourceRepository
             ->andWhere('post.forum = :forum')
             ->andWhere('post.thread = :thread')
             ->andWhere('post.user = :user')
-            ->setParameter('forum', $forum)
-            ->setParameter('thread', $thread)
-            ->setParameter('user', $user)
+            ->setParameter('forum', (int) $forum->getIid())
+            ->setParameter('thread', (int) $thread->getIid())
+            ->setParameter('user', (int) $user->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;

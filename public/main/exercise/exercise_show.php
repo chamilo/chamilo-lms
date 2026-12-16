@@ -356,25 +356,9 @@ if ($show_results || $show_only_total_score || $showTotalScoreAndUserChoicesInLa
 $i = $totalScore = $totalWeighting = 0;
 $arrques = [];
 $arrans = [];
-$user_restriction = $is_allowedToEdit ? '' : " AND user_id= $student_id ";
-$sql = "SELECT attempts.question_id, answer
-        FROM $TBL_TRACK_ATTEMPT as attempts
-        INNER JOIN $TBL_TRACK_EXERCISES AS stats_exercises
-        ON stats_exercises.exe_id = attempts.exe_id
-        INNER JOIN $TBL_EXERCISE_QUESTION AS quizz_rel_questions
-        ON
-            quizz_rel_questions.quiz_id = stats_exercises.exe_exo_id AND
-            quizz_rel_questions.question_id = attempts.question_id
-        INNER JOIN $TBL_QUESTIONS AS questions
-        ON
-            questions.iid = quizz_rel_questions.question_id
-        WHERE
-            attempts.exe_id = $id $user_restriction
-		GROUP BY quizz_rel_questions.question_order, attempts.question_id";
-$result = Database::query($sql);
 $question_list_from_database = [];
 $exerciseResult = [];
-while ($row = Database::fetch_array($result)) {
+foreach (ExerciseLib::getAttemptAnswersInQuizOrder((int) $id, $is_allowedToEdit ? null : (int) $student_id) as $row) {
     $question_list_from_database[] = $row['question_id'];
     $exerciseResult[$row['question_id']] = $row['answer'];
 }

@@ -50,12 +50,18 @@ export function sessionLostMessage() {
  * @returns {void}
  */
 export function notifySessionIssue(display) {
+  const securityStore = useSecurityStore()
+
+  // The session is already known to be gone and the sign-in dialog says so: a denial that follows is a
+  // consequence of it, not a permission problem worth a second, permanent warning.
+  if (securityStore.sessionLost) {
+    return
+  }
+
   if (notified) {
     return
   }
   notified = true
-
-  const securityStore = useSecurityStore()
 
   if (securityStore.isAuthenticated) {
     display(

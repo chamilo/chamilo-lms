@@ -2,6 +2,8 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\SkillRelProfile;
+
 class SkillRelProfileModel extends Model
 {
     public $columns = ['id', 'skill_id', 'profile_id'];
@@ -44,12 +46,23 @@ class SkillRelProfileModel extends Model
     public function getProfileInfo($profileId)
     {
         $profileId = (int) $profileId;
-        $sql = "SELECT * FROM $this->table p
-                INNER JOIN $this->tableProfile pr
-                ON (pr.id = p.profile_id)
-                WHERE p.profile_id = ".$profileId;
-        $result = Database::query($sql);
-        $profileData = Database::fetch_assoc($result);
+        $profileData = Database::getManager()->createQueryBuilder()
+            ->select(
+                'pr.id AS id',
+                'IDENTITY(rp.skill) AS skill_id',
+                'IDENTITY(rp.profile) AS profile_id',
+                'pr.title AS title',
+                'pr.description AS description'
+            )
+            ->from(SkillRelProfile::class, 'rp')
+            ->innerJoin('rp.profile', 'pr')
+            ->where('rp.profile = :profileId')
+            ->orderBy('rp.id', 'ASC')
+            ->setParameter('profileId', $profileId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? false
+        ;
 
         return $profileData;
     }

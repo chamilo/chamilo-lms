@@ -6,7 +6,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAccess;
 use Chamilo\CourseBundle\Entity\CShortcut;
 use Chamilo\PluginBundle\EmbedRegistry\Entity\Embed;
-use Doctrine\ORM\Tools\SchemaTool;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 
 /**
  * Class EmbedRegistryPlugin.
@@ -118,15 +120,14 @@ class EmbedRegistryPlugin extends Plugin
         $schemaManager = $connection->createSchemaManager();
 
         if ($schemaManager->tablesExist([self::TBL_SHORTCUT])) {
-            $connection->executeStatement('DROP TABLE '.self::TBL_SHORTCUT);
+            $schemaManager->dropTable(self::TBL_SHORTCUT);
         }
 
         if (!$schemaManager->tablesExist([self::TBL_EMBED])) {
             return;
         }
 
-        $schemaTool = new SchemaTool($em);
-        $schemaTool->dropSchema([
+        PluginSchemaHelper::drop($em, [
             $em->getClassMetadata(Embed::class),
         ]);
     }
@@ -157,8 +158,7 @@ class EmbedRegistryPlugin extends Plugin
         $schemaManager = $connection->createSchemaManager();
 
         if (!$schemaManager->tablesExist([self::TBL_EMBED])) {
-            $schemaTool = new SchemaTool($em);
-            $schemaTool->createSchema([
+            PluginSchemaHelper::create($em, [
                 $em->getClassMetadata(Embed::class),
             ]);
         }
@@ -167,18 +167,19 @@ class EmbedRegistryPlugin extends Plugin
             return;
         }
 
-        $connection->executeStatement(
-            'CREATE TABLE '.self::TBL_SHORTCUT.' (
-                id INT AUTO_INCREMENT NOT NULL,
-                course_id INT NOT NULL,
-                shortcut_id INT NOT NULL,
-                UNIQUE INDEX UNIQ_EMBED_REGISTRY_SHORTCUT_COURSE (course_id),
-                UNIQUE INDEX UNIQ_EMBED_REGISTRY_SHORTCUT_SHORTCUT (shortcut_id),
-                INDEX IDX_EMBED_REGISTRY_SHORTCUT_COURSE (course_id),
-                INDEX IDX_EMBED_REGISTRY_SHORTCUT_SHORTCUT (shortcut_id),
-                PRIMARY KEY(id)
-            ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB'
-        );
+        $table = new Table(self::TBL_SHORTCUT);
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('course_id', Types::INTEGER);
+        $table->addColumn('shortcut_id', Types::INTEGER);
+        $table->addUniqueIndex(['course_id'], 'UNIQ_EMBED_REGISTRY_SHORTCUT_COURSE');
+        $table->addUniqueIndex(['shortcut_id'], 'UNIQ_EMBED_REGISTRY_SHORTCUT_SHORTCUT');
+        $table->addIndex(['course_id'], 'IDX_EMBED_REGISTRY_SHORTCUT_COURSE');
+        $table->addIndex(['shortcut_id'], 'IDX_EMBED_REGISTRY_SHORTCUT_SHORTCUT');
+        $table->setPrimaryKey(['id']);
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+        $table->addOption('collate', 'utf8mb4_unicode_ci');
+        PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
     }
 
     /**
@@ -288,12 +289,8 @@ class EmbedRegistryPlugin extends Plugin
 
         try {
             $columns = [];
-            $result = Database::query('SHOW COLUMNS FROM '.$tableAccess);
-
-            while ($row = Database::fetch_assoc($result)) {
-                if (isset($row['Field'])) {
-                    $columns[(string) $row['Field']] = true;
-                }
+            foreach (Database::getManager()->getConnection()->createSchemaManager()->introspectTable($tableAccess)->getColumns() as $column) {
+                $columns[$column->getName()] = true;
             }
 
             $params = [
@@ -301,7 +298,7 @@ class EmbedRegistryPlugin extends Plugin
                 'c_id' => api_get_course_int_id(),
                 'access_tool' => 'plugin_'.$this->get_name(),
                 'access_date' => api_get_utc_datetime(),
-                'access_session_id' => api_get_session_id(),
+                'session_id' => api_get_session_id(),
                 'user_ip' => api_get_real_ip(),
             ];
 

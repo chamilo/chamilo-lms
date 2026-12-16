@@ -1,6 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\CourseRelUser;
+
 /**
  * Class Auth
  * Auth can be used to instantiate objects or as a library to manage courses
@@ -76,8 +78,6 @@ class Auth
      */
     public function remove_user_from_course($course_code, $sessionId = 0)
     {
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-
         // protect variables
         $current_user_id = api_get_user_id();
         $course_code = Database::escape_string($course_code);
@@ -85,7 +85,7 @@ class Auth
 
         $courseInfo = api_get_course_info($course_code);
         // Check if course can be unsubscribe
-        if ('1' !== $courseInfo['unsubscribe']) {
+        if (!$courseInfo['unsubscribe']) {
             return false;
         }
         $courseId = $courseInfo['real_id'];
@@ -93,13 +93,18 @@ class Auth
         // we check (once again) if the user is not course administrator
         // because the course administrator cannot unsubscribe himself
         // (s)he can only delete the course
-        $sql = "SELECT * FROM $tbl_course_user
-                WHERE
-                    user_id='".$current_user_id."' AND
-                    c_id ='".$courseId."' AND
-                    status='1' ";
-        $result_check = Database::query($sql);
-        $number_of_rows = Database::num_rows($result_check);
+        $number_of_rows = (int) Database::getManager()->createQueryBuilder()
+            ->select('COUNT(cru.id)')
+            ->from(CourseRelUser::class, 'cru')
+            ->where('cru.user = :userId')
+            ->andWhere('cru.course = :courseId')
+            ->andWhere('cru.status = :status')
+            ->setParameter('userId', (int) $current_user_id)
+            ->setParameter('courseId', (int) $courseId)
+            ->setParameter('status', COURSEMANAGER)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
         if ($number_of_rows > 0) {
             $result = false;
         }

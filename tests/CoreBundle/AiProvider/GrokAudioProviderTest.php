@@ -26,6 +26,7 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -45,7 +46,7 @@ final class GrokAudioProviderTest extends TestCase
     {
         $http = $this->createMock(HttpClientInterface::class);
         $http->expects(self::never())->method('request');
-        $repo = $this->createMock(AiRequestsRepository::class);
+        $repo = $this->createStub(AiRequestsRepository::class);
         $security = $this->security();
         foreach ([null, [], ['voice' => 'eve'], ['url' => 'https://example.org/tts'] + self::AUDIO, ['language' => ''] + self::AUDIO, self::AUDIO] as $audio) {
             $factory = new AiProviderFactory($http, $this->settings($audio), $repo, $security);
@@ -107,19 +108,19 @@ final class GrokAudioProviderTest extends TestCase
         $settings = $this->settings(self::AUDIO);
         $security = $this->security();
         $factory = new AiProviderFactory($http, $settings, $repo, $security);
-        $lp = $this->createMock(CLp::class);
+        $lp = $this->createStub(CLp::class);
         $lp->method('getIid')->willReturn(41);
         $item = $this->item($lp, 101);
-        $course = $this->createMock(Course::class);
-        $node = $this->createMock(ResourceNode::class);
+        $course = $this->createStub(Course::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getId')->willReturn(692);
         $course->method('getResourceNode')->willReturn($node);
-        $session = $this->createMock(Session::class);
-        $group = $this->createMock(CGroup::class);
-        $documentNode = $this->createMock(ResourceNode::class);
+        $session = $this->createStub(Session::class);
+        $group = $this->createStub(CGroup::class);
+        $documentNode = $this->createStub(ResourceNode::class);
         $path = 'Course-692/ai-narration-lp-41-item-101-test.mp3-999/';
         $documentNode->method('getPath')->willReturn($path);
-        $document = $this->createMock(CDocument::class);
+        $document = $this->createStub(CDocument::class);
         $document->method('getResourceNode')->willReturn($documentNode);
         $temporaryPath = null;
         $creator = $this->createMock(CourseDocumentCreator::class);
@@ -159,7 +160,7 @@ final class GrokAudioProviderTest extends TestCase
         $settings = $this->settings(self::AUDIO);
         $security = $this->security();
         $factory = new AiProviderFactory($http, $settings, $repo, $security);
-        $lp = $this->createMock(CLp::class);
+        $lp = $this->createStub(CLp::class);
         $lp->method('getIid')->willReturn(41);
         $item = $this->item($lp, 101);
         $em = $this->createMock(EntityManagerInterface::class);
@@ -172,7 +173,7 @@ final class GrokAudioProviderTest extends TestCase
             ['title' => 'First', 'content' => '<p>Hello.</p>'],
             ['title' => 'Second', 'content' => '<p>Goodbye.</p>'],
         ]);
-        self::assertSame([0, 2], $service->attach($lp, $this->createMock(Course::class), null, null, 'grok', $narration, [101, 102]));
+        self::assertSame([0, 2], $service->attach($lp, $this->createStub(Course::class), null, null, 'grok', $narration, [101, 102]));
         self::assertSame('', $item->getAudio());
     }
 
@@ -190,9 +191,9 @@ final class GrokAudioProviderTest extends TestCase
 
     private function security(): Security
     {
-        $user = $this->createMock(User::class);
+        $user = $this->createStub(User::class);
         $user->method('getId')->willReturn(7);
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
         return $security;
@@ -209,8 +210,8 @@ final class GrokAudioProviderTest extends TestCase
 
     private function item(CLp $lp, int $id): CLpItem
     {
-        $item = $this->getMockBuilder(CLpItem::class)->onlyMethods(['getIid'])->getMock();
-        $item->method('getIid')->willReturn($id);
+        $item = new CLpItem();
+        (new ReflectionProperty(CLpItem::class, 'iid'))->setValue($item, $id);
         $item->setLp($lp)->setItemType('document')->setAudio('');
 
         return $item;

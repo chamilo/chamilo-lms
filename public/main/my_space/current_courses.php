@@ -130,43 +130,13 @@ function build_current_courses_rows(int $userId, int $sessionId = 0): array
         }
 
         $studentCount = count($students);
-        $studentsIdList = $studentCount > 0 ? implode(',', $students) : '';
 
         // ------------------------------------------------------------
-        // 3) Course tables and main tables.
+        // 3) Get LP list for this course (published ones, else the ones with tracking entries).
         // ------------------------------------------------------------
-        $tLp = Database::get_course_table(TABLE_LP_MAIN);                // c_lp
-        $tLpItem = Database::get_course_table(TABLE_LP_ITEM);            // c_lp_item
-        $tNews = Database::get_course_table(TABLE_ANNOUNCEMENT);         // c_announcement
-        $tLpView = Database::get_course_table(TABLE_LP_VIEW);            // c_lp_view
-        $tLpItemView = Database::get_course_table(TABLE_LP_ITEM_VIEW);   // c_lp_item_view
-        $tResourceLink = 'resource_link'; // Main table name for resource links.
+        $lpRows = Tracking::getReportLearningPaths($courseId, $sessionId);
 
-        // ------------------------------------------------------------
-        // 4) Get LP list for this course (base course, no session).
-        //    FIRST TRY: through resource_link (original behaviour).
-        // ------------------------------------------------------------
-        $sqlLp = "SELECT lp.iid, lp.title
-                  FROM $tLp lp
-                  INNER JOIN $tResourceLink li
-                      ON lp.resource_node_id = li.id
-                  WHERE li.c_id = $courseId
-                    AND li.session_id = $sessionId";
-
-        $resLp = Database::query($sqlLp);
-
-        if (0 === Database::num_rows($resLp)) {
-            // SECOND TRY (fallback): LPs that have tracking entries in c_lp_view.
-            $sqlLpFallback = "SELECT DISTINCT lp.iid, lp.title
-                              FROM $tLp lp
-                              INNER JOIN $tLpView v
-                                  ON v.lp_id = lp.iid
-                              WHERE v.c_id = $courseId
-                                AND (v.session_id = $sessionId OR v.session_id IS NULL)";
-            $resLp = Database::query($sqlLpFallback);
-        }
-
-        if (0 === Database::num_rows($resLp)) {
+        if (empty($lpRows)) {
             // Course without learning paths: still add one row so the course
             // is visible in the report (all stats = 0).
             $rows[$rowIndex] = [
@@ -195,19 +165,7 @@ function build_current_courses_rows(int $userId, int $sessionId = 0): array
             continue;
         }
 
-        // Store LPs in a PHP array to be able to iterate twice.
-        $lpRows = [];
-        $lpIds = [];
-
-        while ($lpRow = Database::fetch_array($resLp)) {
-            $lpId = (int) $lpRow['iid'];
-            $lpRows[] = $lpRow;
-            $lpIds[] = $lpId;
-        }
-
-        if (empty($lpRows)) {
-            continue;
-        }
+        $lpIds = array_map(static fn (array $lpRow): int => (int) $lpRow['iid'], $lpRows);
 
         // ------------------------------------------------------------
         // 5) Pre-compute stats per (lp, user) using c_lp_view + c_lp_item_view.
@@ -215,34 +173,14 @@ function build_current_courses_rows(int $userId, int $sessionId = 0): array
         // ------------------------------------------------------------
         $lpStats = []; // [lp_id => ['count_accessing', 'count_100', 'sum_progress', 'sum_time']]
 
-        if ($studentCount > 0 && !empty($lpIds) && '' !== $studentsIdList) {
-            $lpIdList = implode(',', $lpIds);
-
-            // This query returns ONE row per (lp_id, user_id) with:
+        if ($studentCount > 0 && !empty($lpIds)) {
+            // One row per (lp_id, user_id) with:
             // - progress (0..100)
             // - total_time (sum of all item views in that LP for that user)
-            $sqlStats = "
-                SELECT
-                    v.lp_id,
-                    v.user_id,
-                    COALESCE(MAX(v.progress), 0) AS progress,
-                    COALESCE(SUM(iv.total_time), 0) AS total_time
-                FROM $tLpView v
-                LEFT JOIN $tLpItemView iv
-                    ON iv.lp_view_id = v.iid
-                WHERE v.c_id = $courseId
-                  AND (v.session_id = $sessionId OR v.session_id IS NULL)
-                  AND v.lp_id IN ($lpIdList)
-                  AND v.user_id IN ($studentsIdList)
-                GROUP BY v.lp_id, v.user_id
-            ";
-
-            $resStats = Database::query($sqlStats);
-
-            while ($row = Database::fetch_array($resStats)) {
+            foreach (Tracking::getReportLearningPathUserStats($courseId, $sessionId, $lpIds, $students) as $row) {
                 $lpId = (int) $row['lp_id'];
-                $progress = (int) $row['progress'];
-                $totalTime = (int) $row['total_time'];
+                $progress = $row['progress'];
+                $totalTime = $row['total_time'];
 
                 if (!isset($lpStats[$lpId])) {
                     $lpStats[$lpId] = [
@@ -345,43 +283,28 @@ function build_current_courses_rows(int $userId, int $sessionId = 0): array
             }
 
             // 6.b) Count LP items (documents, quizzes, links, forums, assignments).
-            $sqlLpItems = "SELECT lpi.item_type
-                           FROM $tLpItem lpi
-                           WHERE lpi.lp_id = $lpId
-                           ORDER BY lpi.item_type";
-            $resLpItems = Database::query($sqlLpItems);
-
-            while ($rowItem = Database::fetch_array($resLpItems)) {
-                switch ($rowItem['item_type']) {
+            foreach (Tracking::getLearningPathItemTypeCounts($lpId) as $itemType => $itemCount) {
+                switch ($itemType) {
                     case 'document':
-                        $rows[$rowIndex]['learnpath_docs']++;
+                        $rows[$rowIndex]['learnpath_docs'] += $itemCount;
                         break;
                     case 'quiz':
-                        $rows[$rowIndex]['learnpath_exercises']++;
+                        $rows[$rowIndex]['learnpath_exercises'] += $itemCount;
                         break;
                     case 'link':
-                        $rows[$rowIndex]['learnpath_links']++;
+                        $rows[$rowIndex]['learnpath_links'] += $itemCount;
                         break;
                     case 'forum':
                     case 'thread':
-                        $rows[$rowIndex]['learnpath_forums']++;
+                        $rows[$rowIndex]['learnpath_forums'] += $itemCount;
                         break;
                     case 'student_publication':
-                        $rows[$rowIndex]['learnpath_assignments']++;
+                        $rows[$rowIndex]['learnpath_assignments'] += $itemCount;
                         break;
                 }
             }
 
-            // 6.c) Announcements count (optional – commented out for perf).
-            /*
-            $sqlNews = "SELECT COUNT(n.iid) AS total
-                        FROM $tNews n
-                        WHERE n.c_id = $courseId";
-            $resNews = Database::query($sqlNews);
-            if ($rowNews = Database::fetch_array($resNews)) {
-                $rows[$rowIndex]['total_announcements'] = (int) $rowNews['total'];
-            }
-            */
+            // 6.c) Announcements count: not computed, for performance.
 
             $rowIndex++;
         }

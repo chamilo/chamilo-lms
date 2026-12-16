@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateCredentialSigner;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateSepoliaVerifier;
 use Chamilo\CoreBundle\Service\Gradebook\IssuerSigningKey;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -24,12 +25,11 @@ final class GradebookCertificateSepoliaVerifierTest extends TestCase
     /**
      * A Sepolia fingerprint transaction must have zero value, valid input,
      * and either the shared test receiver or the original legacy self-recipient.
-     *
-     * @dataProvider transactionRecipients
      */
+    #[DataProvider('transactionRecipients')]
     public function testTransactionRecipientValidation(string $recipient, string $value, bool $expected): void
     {
-        $certificate = $this->createMock(GradebookCertificate::class);
+        $certificate = $this->createStub(GradebookCertificate::class);
         $credential = new GradebookCertificateCredential(
             $certificate,
             str_repeat('a', 64),
@@ -38,8 +38,8 @@ final class GradebookCertificateSepoliaVerifierTest extends TestCase
             str_repeat('b', 64),
         );
         $signer = new GradebookCertificateCredentialSigner(
-            new IssuerSigningKey(__DIR__.'/var/certificate-issuer', $this->createMock(EntityManagerInterface::class)),
-            $this->createMock(GradebookCertificateRepository::class),
+            new IssuerSigningKey(__DIR__.'/var/certificate-issuer', $this->createStub(EntityManagerInterface::class)),
+            $this->createStub(GradebookCertificateRepository::class),
         );
         $sender = '0x'.str_repeat('1', 40);
         $txHash = '0x'.str_repeat('a', 64);

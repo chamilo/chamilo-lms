@@ -10,8 +10,8 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\GridFilter;
-use Chamilo\CoreBundle\Helpers\SessionExtraFieldFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -275,13 +275,13 @@ class SessionManagerAdminListTier3CharacterizationTest extends AbstractApiTest
         foreach ($spec['extra'] ?? [] as [$variable, $type, $op, $value]) {
             $fieldId = $this->f[$variable];
             if ('exists' === $op) {
-                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::ANY);
+                $extra[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::ANY);
             } elseif (ExtraField::FIELD_TYPE_TAG === $type) {
-                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::TAG, $op, (array) $value);
+                $extra[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, $op, (array) $value);
             } elseif (ExtraField::FIELD_TYPE_SELECT === $type) {
-                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::OPTION, $op, (array) $value);
+                $extra[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, $op, (array) $value);
             } else {
-                $extra[] = new SessionExtraFieldFilter($fieldId, SessionExtraFieldFilter::VALUE, $op, (array) $value);
+                $extra[] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::VALUE, $op, (array) $value);
             }
         }
         $options['extra_filters'] = $extra;

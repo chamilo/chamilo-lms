@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -49,6 +50,7 @@ readonly class CreateUserOnAccessUrlAction
         private ResetPasswordHelperInterface $resetPasswordHelper,
         private Security $security,
         private AccessUrlScopeHelper $accessUrlScope,
+        private LoginOnlyUrlAccessHelper $loginOnlyUrlAccess,
     ) {}
 
     public function __invoke(AccessUrl $url, CreateUserOnAccessUrlInput $data): User
@@ -84,6 +86,7 @@ readonly class CreateUserOnAccessUrlAction
             ->setFirstname($data->getFirstname())
             ->setLastname($data->getLastname())
             ->setEmail($data->getEmail())
+            ->setOfficialCode($data->getOfficialCode())
             ->setLocale($locale)
             ->setTimezone($timezone)
             ->setStatus($status)
@@ -117,6 +120,8 @@ readonly class CreateUserOnAccessUrlAction
         $url->addUser($user);
 
         $this->em->flush();
+
+        $this->loginOnlyUrlAccess->grantOnCreation($user, $url);
 
         if ($data->getSendEmail()) {
             $request = $this->requestStack->getCurrentRequest();

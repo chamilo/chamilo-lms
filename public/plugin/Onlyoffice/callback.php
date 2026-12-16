@@ -949,16 +949,18 @@ function syncResolvedDocumentMetadata(array $resolved, ?int $contentSize = null)
 
     try {
         $connection = $entityManager->getConnection();
+        $now = gmdate('Y-m-d H:i:s');
 
         $connection->executeStatement(
             'UPDATE resource_file
              SET size = :size,
                  mime_type = :mime_type,
-                 updated_at = NOW()
+                 updated_at = :now
              WHERE id = :id',
             [
                 'size' => $size,
                 'mime_type' => $mimeType,
+                'now' => $now,
                 'id' => $resourceFileId,
             ]
         );
@@ -966,9 +968,10 @@ function syncResolvedDocumentMetadata(array $resolved, ?int $contentSize = null)
         if ($resourceNodeId > 0) {
             $connection->executeStatement(
                 'UPDATE resource_node
-                 SET updated_at = NOW()
+                 SET updated_at = :now
                  WHERE id = :id',
                 [
+                    'now' => $now,
                     'id' => $resourceNodeId,
                 ]
             );

@@ -56,4 +56,9 @@ final class Events
     public const string COURSE_ACCESS_CHECK = 'chamilo.course_access_check';
 
     public const string SIDEBAR_MENU_BUILD = 'chamilo.event.sidebar_menu_build';
+
+    public const string ANNOUNCEMENT_CREATED = 'chamilo.event.announcement_created';
+    public const string ASSIGNMENT_CREATED = 'chamilo.event.assignment_created';
+    public const string FORUM_POST_PUBLISHED = 'chamilo.event.forum_post_published';
+    public const string GRADEBOOK_RESULTS_SAVED = 'chamilo.event.gradebook_results_saved';
 }

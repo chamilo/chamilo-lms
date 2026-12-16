@@ -28,6 +28,29 @@
   @apply list-decimal ps-6;
 }
 
+// Keep embedded videos and TinyMCE media placeholders within the editor viewport.
+.tiny-content iframe[src*="youtube.com/embed/"],
+.tiny-content iframe[src*="youtube-nocookie.com/embed/"],
+.tiny-content iframe[src*="player.vimeo.com/video/"] {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.tiny-content img[data-mce-object="video"],
+.tiny-content img[data-mce-object="iframe"][data-mce-p-src*="youtube.com/embed/"],
+.tiny-content img[data-mce-object="iframe"][data-mce-p-src*="youtube-nocookie.com/embed/"],
+.tiny-content img[data-mce-object="iframe"][data-mce-p-src*="player.vimeo.com/video/"] {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.tiny-content video {
+  max-width: 100%;
+  height: auto;
+}
+
 // Specific styles for TinyMCE content
 .tiny-content img {
   @apply block mx-auto;

@@ -185,13 +185,7 @@ switch ($action) {
             $form->addText('weight', get_lang('Weight'));
             $form->addLabel(get_lang('Course'), $category->getCourse()->getCode());
 
-            $sql = "SELECT
-                        depends,
-                        minimum_to_validate,
-                        gradebooks_to_validate_in_dependence
-                    FROM $table WHERE id = ".$categoryId;
-            $result = Database::query($sql);
-            $categoryData = Database::fetch_assoc($result);
+            $categoryData = GradebookUtils::getCategoryDependencyData((int) $categoryId);
 
             $options = [];
             if (!empty($categoryData['depends'])) {

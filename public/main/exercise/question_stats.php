@@ -135,17 +135,6 @@ function qp_build_user_filter(array $users, array $groups, $course): array
     return $ids;
 }
 
-/** Return "AND te.session_id ..." clause matching current session filter. */
-function qp_session_clause(int $sessionId): string
-{
-    if ($sessionId > 0) {
-        return ' AND te.session_id = '.$sessionId.' ';
-    }
-
-    // No session → consider base course attempts (NULL or 0)
-    return ' AND (te.session_id IS NULL OR te.session_id = 0) ';
-}
-
 /** Count DISTINCT exe_id that answered the question (total attempts). */
 function qp_total_attempts_for_question(
     int $courseId,
@@ -154,28 +143,7 @@ function qp_total_attempts_for_question(
     int $sessionId,
     array $userIds = []
 ): int {
-    $TBL_ATT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-    $TBL_EXE = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-
-    $userSql = '';
-    if (!empty($userIds)) {
-        $userSql = ' AND te.exe_user_id IN ('.implode(',', array_map('intval', $userIds)).') ';
-    }
-
-    $sql = "
-        SELECT COUNT(DISTINCT te.exe_id) AS total
-        FROM $TBL_ATT ta
-        INNER JOIN $TBL_EXE te ON te.exe_id = ta.exe_id
-        WHERE te.c_id = $courseId
-          AND te.exe_exo_id = $exerciseId
-          AND ta.question_id = $questionId
-          AND te.status <> 'incomplete'
-          ".qp_session_clause($sessionId)."
-          $userSql
-    ";
-
-    $row = Database::fetch_assoc(Database::query($sql));
-    return (int) ($row['total'] ?? 0);
+    return ExerciseLib::countAttemptsAnsweringQuestion($courseId, $exerciseId, $questionId, $sessionId, $userIds);
 }
 
 /** Count DISTINCT exe_id where the question was not fully correct (attempt-level). */
@@ -186,32 +154,7 @@ function qp_incorrect_attempts_for_question(
     int $sessionId,
     array $userIds = []
 ): int {
-    $TBL_ATT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-    $TBL_EXE = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-    $TBL_QQQ = Database::get_course_table(TABLE_QUIZ_QUESTION); // c_quiz_question
-
-    $userSql = '';
-    if (!empty($userIds)) {
-        $userSql = ' AND te.exe_user_id IN ('.implode(',', array_map('intval', $userIds)).') ';
-    }
-
-    // Incorrect if question didn't reach its full score
-    $sql = "
-        SELECT COUNT(DISTINCT te.exe_id) AS wrong
-        FROM $TBL_ATT ta
-        INNER JOIN $TBL_EXE te ON te.exe_id = ta.exe_id
-        INNER JOIN $TBL_QQQ qq ON qq.iid = ta.question_id
-        WHERE te.c_id = $courseId
-          AND te.exe_exo_id = $exerciseId
-          AND ta.question_id = $questionId
-          AND te.status <> 'incomplete'
-          AND ta.marks < qq.ponderation
-          ".qp_session_clause($sessionId)."
-          $userSql
-    ";
-
-    $row = Database::fetch_assoc(Database::query($sql));
-    return (int) ($row['wrong'] ?? 0);
+    return ExerciseLib::countAttemptsFailingQuestion($courseId, $exerciseId, $questionId, $sessionId, $userIds);
 }
 
 

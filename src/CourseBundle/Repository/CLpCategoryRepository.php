@@ -13,6 +13,9 @@ use Chamilo\CourseBundle\Entity\CLpCategory;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Routing\RouterInterface;
 
+/**
+ * @extends ResourceRepository<CLpCategory>
+ */
 final class CLpCategoryRepository extends ResourceRepository implements ResourceWithLinkInterface
 {
     public function __construct(ManagerRegistry $registry)

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContext;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingSectionQueryService;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -124,9 +125,7 @@ final class GlobalReportingSectionTest extends KernelTestCase
         $this->section($this->ctx(1, ['admin' => true]), 'drop-table');
     }
 
-    /**
-     * @dataProvider adminOnlySections
-     */
+    #[DataProvider('adminOnlySections')]
     public function testAdministrationSectionsAreDeniedToEveryoneWhoIsNotAnAdministrator(string $section): void
     {
         $me = $this->rawUser('acc_'.$section, self::TEACHER);

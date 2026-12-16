@@ -18,6 +18,11 @@ class Version20201212114911 extends AbstractMigrationChamilo
 
     public function up(Schema $schema): void
     {
+        // Version20170523105903 adds it first on a migration from 1.11
+        if ($schema->getTable('access_url')->hasColumn('is_login_only')) {
+            return;
+        }
+
         $this->addSql('ALTER TABLE access_url ADD is_login_only TINYINT(1) DEFAULT 0 NOT NULL');
     }
 }

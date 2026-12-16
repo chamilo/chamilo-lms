@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEAttemptQualify;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -74,6 +75,7 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
         private GradebookLinkManager $gradebookLinkManager,
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private AiDisclosureHelper $aiDisclosureHelper,
     ) {}
 
     /**
@@ -143,6 +145,12 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
         }
 
         $this->entityManager->flush();
+
+        // The correction (including a draft) has now been persisted. Keep the attempt-level
+        // marker sticky: another answer in this attempt may already have used AI.
+        if ($data->aiAssisted && $this->aiDisclosureHelper->isDisclosureEnabled()) {
+            $this->aiDisclosureHelper->markAiAssistedExtraField('track_exercise', $attemptId, true);
+        }
 
         $response = new ExerciseRuntimeCorrection();
         $response->exerciseId = $exerciseId;

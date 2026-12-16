@@ -7,12 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Security\Authenticator;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\AzureAuthenticatorHelper;
+use Chamilo\CoreBundle\Helpers\FederatedIdentityHelper;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -49,6 +51,8 @@ final class SsoPasswordTest extends TestCase
 {
     private const string EXISTING_HASH = 'existing-password-hash';
 
+    private ?AccessUrl $accessUrl = null;
+
     public function testKeycloakGivesNewUserAnUnpredictablePassword(): void
     {
         $user = $this->loadKeycloakUser(null);
@@ -58,7 +62,7 @@ final class SsoPasswordTest extends TestCase
 
     public function testKeycloakKeepsThePasswordOfAnExistingUser(): void
     {
-        $user = $this->loadKeycloakUser($this->createExistingUser());
+        $user = $this->loadKeycloakUser($this->createExistingUser(UserAuthSource::KEYCLOAK));
 
         $this->assertExistingPasswordIsUntouched($user);
     }
@@ -72,7 +76,7 @@ final class SsoPasswordTest extends TestCase
 
     public function testFacebookKeepsThePasswordOfAnExistingUser(): void
     {
-        $user = $this->loadFacebookUser($this->createExistingUser());
+        $user = $this->loadFacebookUser($this->createExistingUser(UserAuthSource::FACEBOOK));
 
         $this->assertExistingPasswordIsUntouched($user);
     }
@@ -86,7 +90,7 @@ final class SsoPasswordTest extends TestCase
 
     public function testAzureKeepsThePasswordOfAnExistingUser(): void
     {
-        $user = $this->registerAzureUser($this->createExistingUser());
+        $user = $this->registerAzureUser($this->createExistingUser(UserAuthSource::AZURE));
 
         $this->assertExistingPasswordIsUntouched($user);
     }
@@ -105,14 +109,24 @@ final class SsoPasswordTest extends TestCase
         $this->assertSame(self::EXISTING_HASH, $user->getPassword());
     }
 
-    private function createExistingUser(): User
+    /**
+     * An account of the current URL that also logs in with a password and that the
+     * administrator enrolled in the provider: the only kind of existing account an SSO
+     * login may reach.
+     */
+    private function createExistingUser(string $provider): User
     {
-        return (new User())
+        $user = (new User())
             ->setUsername('existing.user')
             ->setEmail('existing.user@example.com')
             ->setPassword(self::EXISTING_HASH)
             ->addAuthSourceByAuthentication(UserAuthSource::PLATFORM, $this->createAccessUrl())
+            ->addAuthSourceByAuthentication($provider, $this->createAccessUrl())
         ;
+        (new ReflectionProperty(User::class, 'id'))->setValue($user, 2);
+        $user->setPortal((new AccessUrlRelUser())->setUser($user)->setUrl($this->createAccessUrl()));
+
+        return $user;
     }
 
     private function createRootUser(): User
@@ -125,12 +139,33 @@ final class SsoPasswordTest extends TestCase
 
     private function createAccessUrl(): AccessUrl
     {
-        return new AccessUrl();
+        if (null === $this->accessUrl) {
+            $this->accessUrl = new AccessUrl();
+            (new ReflectionProperty(AccessUrl::class, 'id'))->setValue($this->accessUrl, 1);
+        }
+
+        return $this->accessUrl;
+    }
+
+    private function createFederatedIdentityHelper(UserRepository $userRepository): FederatedIdentityHelper
+    {
+        $extraFieldRepository = $this->createStub(ExtraFieldRepository::class);
+        $extraFieldRepository->method('findByVariable')->willReturn(new ExtraField());
+
+        $extraFieldValuesRepository = $this->createStub(ExtraFieldValuesRepository::class);
+        $extraFieldValuesRepository->method('findByVariableAndValue')->willReturn([]);
+
+        return new FederatedIdentityHelper(
+            $extraFieldRepository,
+            $extraFieldValuesRepository,
+            $userRepository,
+            $this->createAccessUrlHelper(),
+        );
     }
 
     private function createAccessUrlHelper(): AccessUrlHelper
     {
-        $repository = $this->createMock(AccessUrlRepository::class);
+        $repository = $this->createStub(AccessUrlRepository::class);
         $repository->method('getFirstId')->willReturn(1);
         $repository->method('find')->willReturn($this->createAccessUrl());
 
@@ -144,8 +179,9 @@ final class SsoPasswordTest extends TestCase
 
     private function createUserRepository(?User $existingUser): UserRepository
     {
-        $repository = $this->createMock(UserRepository::class);
+        $repository = $this->createStub(UserRepository::class);
         $repository->method('findOneBy')->willReturn($existingUser);
+        $repository->method('findBy')->willReturn(null === $existingUser ? [] : [$existingUser]);
         $repository->method('getRootUser')->willReturn($this->createRootUser());
 
         return $repository;
@@ -153,10 +189,10 @@ final class SsoPasswordTest extends TestCase
 
     private function createClientRegistry(object $resourceOwner): ClientRegistry
     {
-        $client = $this->createMock(OAuth2ClientInterface::class);
+        $client = $this->createStub(OAuth2ClientInterface::class);
         $client->method('fetchUserFromToken')->willReturn($resourceOwner);
 
-        $registry = $this->createMock(ClientRegistry::class);
+        $registry = $this->createStub(ClientRegistry::class);
         $registry->method('getClient')->willReturn($client);
 
         return $registry;
@@ -164,46 +200,53 @@ final class SsoPasswordTest extends TestCase
 
     private function loadKeycloakUser(?User $existingUser): User
     {
-        $owner = $this->createMock(KeycloakResourceOwner::class);
+        $owner = $this->createStub(KeycloakResourceOwner::class);
         $owner->method('getUsername')->willReturn('existing.user');
         $owner->method('getId')->willReturn('keycloak-id');
         $owner->method('getFirstName')->willReturn('First');
         $owner->method('getLastName')->willReturn('Last');
         $owner->method('getEmail')->willReturn('existing.user@example.com');
 
+        $userRepository = $this->createUserRepository($existingUser);
+
         $authenticator = new KeycloakAuthenticator(
             $this->createClientRegistry($owner),
-            $this->createMock(RouterInterface::class),
-            $this->createUserRepository($existingUser),
+            $this->createStub(RouterInterface::class),
+            $userRepository,
             $this->createConfigHelper(),
             $this->createAccessUrlHelper(),
-            $this->createMock(EntityManagerInterface::class),
+            $this->createStub(EntityManagerInterface::class),
             new NullLogger(),
         );
+        $authenticator->setFederatedIdentityHelper($this->createFederatedIdentityHelper($userRepository));
 
         return $this->callUserLoader($authenticator);
     }
 
     private function loadFacebookUser(?User $existingUser): User
     {
-        $owner = $this->createMock(FacebookUser::class);
+        $owner = $this->createStub(FacebookUser::class);
         $owner->method('getFirstName')->willReturn('First');
         $owner->method('getLastName')->willReturn('Last');
         $owner->method('getEmail')->willReturn('existing.user@example.com');
+        $owner->method('getId')->willReturn('facebook-id');
 
-        $slugify = $this->createMock(SlugifyInterface::class);
+        $slugify = $this->createStub(SlugifyInterface::class);
         $slugify->method('slugify')->willReturn('existing.user');
+
+        $userRepository = $this->createUserRepository($existingUser);
 
         $authenticator = new FacebookAuthenticator(
             $this->createClientRegistry($owner),
-            $this->createMock(RouterInterface::class),
-            $this->createUserRepository($existingUser),
+            $this->createStub(RouterInterface::class),
+            $userRepository,
             $this->createConfigHelper(),
             $this->createAccessUrlHelper(),
-            $this->createMock(EntityManagerInterface::class),
+            $this->createStub(EntityManagerInterface::class),
             new NullLogger(),
             $slugify,
         );
+        $authenticator->setFederatedIdentityHelper($this->createFederatedIdentityHelper($userRepository));
 
         return $this->callUserLoader($authenticator);
     }
@@ -217,13 +260,13 @@ final class SsoPasswordTest extends TestCase
 
     private function registerAzureUser(?User $existingUser): User
     {
-        $extraFieldRepository = $this->createMock(ExtraFieldRepository::class);
+        $extraFieldRepository = $this->createStub(ExtraFieldRepository::class);
         $extraFieldRepository->method('findByVariable')->willReturn(new ExtraField());
 
-        $extraFieldValuesRepository = $this->createMock(ExtraFieldValuesRepository::class);
+        $extraFieldValuesRepository = $this->createStub(ExtraFieldValuesRepository::class);
         $extraFieldValuesRepository->method('findByVariableAndValue')->willReturn([]);
 
-        $userRepository = $this->createMock(UserRepository::class);
+        $userRepository = $this->createStub(UserRepository::class);
         $userRepository->method('findByEmailCaseInsensitive')->willReturn($existingUser);
         $userRepository->method('findByUsernameCaseInsensitive')->willReturn(null);
         $userRepository->method('getRootUser')->willReturn($this->createRootUser());
@@ -235,6 +278,7 @@ final class SsoPasswordTest extends TestCase
                         'oauth2' => [
                             'azure' => [
                                 'enabled' => true,
+                                'tenant' => 'contoso.com',
                                 'provisioning' => true,
                                 'update_users' => true,
                                 'existing_user_verification_order' => '',
@@ -250,10 +294,10 @@ final class SsoPasswordTest extends TestCase
             $extraFieldValuesRepository,
             $extraFieldRepository,
             $userRepository,
-            $this->createMock(EntityManagerInterface::class),
+            $this->createStub(EntityManagerInterface::class),
             $this->createAccessUrlHelper(),
             new LanguageHelper(
-                $this->createMock(LanguageRepository::class),
+                $this->createStub(LanguageRepository::class),
                 new RequestStack(),
                 (new ReflectionClass(UserHelper::class))->newInstanceWithoutConstructor(),
             ),

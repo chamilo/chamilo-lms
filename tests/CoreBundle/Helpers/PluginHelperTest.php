@@ -58,12 +58,12 @@ final class PluginHelperTest extends TestCase
 
     private function helper(string $installedTitle): PluginHelper
     {
-        $pluginRepo = $this->createMock(PluginRepository::class);
+        $pluginRepo = $this->createStub(PluginRepository::class);
         $pluginRepo->method('findAll')->willReturn([(new PluginEntity())->setTitle($installedTitle)]);
 
         return new PluginHelper(
-            $this->createMock(ParameterBagInterface::class),
-            $this->createMock(AccessUrlRelPluginRepository::class),
+            $this->createStub(ParameterBagInterface::class),
+            $this->createStub(AccessUrlRelPluginRepository::class),
             $pluginRepo,
             // Readonly, so it cannot be doubled; class-name resolution never touches it.
             (new ReflectionClass(AccessUrlHelper::class))->newInstanceWithoutConstructor(),

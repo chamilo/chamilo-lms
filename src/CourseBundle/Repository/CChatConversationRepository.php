@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CChatConversation;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CChatConversation>
+ */
 final class CChatConversationRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

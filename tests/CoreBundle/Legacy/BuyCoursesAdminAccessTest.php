@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use BuyCoursesPlugin;
 use ChamiloSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Access control of the BuyCourses pages (public/plugin/BuyCourses/src).
@@ -99,9 +100,7 @@ final class BuyCoursesAdminAccessTest extends BuyCoursesCharacterizationTestCase
         self::assertStringContainsString('order=4242\u0026action=cancel'.$tail, $html);
     }
 
-    /**
-     * @dataProvider saleReportPages
-     */
+    #[DataProvider('saleReportPages')]
     public function testSaleReportPagesCheckTheTokenBeforeTouchingASale(string $page, string $stateChange): void
     {
         $source = (string) file_get_contents(self::SRC.$page);
@@ -141,9 +140,7 @@ final class BuyCoursesAdminAccessTest extends BuyCoursesCharacterizationTestCase
         );
     }
 
-    /**
-     * @dataProvider adminFormPages
-     */
+    #[DataProvider('adminFormPages')]
     public function testAdminFormPagesRefuseAPostWithoutTokenBeforeBuildingAnyForm(string $page): void
     {
         $source = (string) file_get_contents(self::SRC.$page);
@@ -268,9 +265,7 @@ final class BuyCoursesAdminAccessTest extends BuyCoursesCharacterizationTestCase
         self::assertFalse(buycoursesUserOwnsSale([], 0), 'unknown sale and nobody');
     }
 
-    /**
-     * @dataProvider successPages
-     */
+    #[DataProvider('successPages')]
     public function testSuccessPagesCheckTheBuyerBeforeShowingOrCompletingTheSale(string $page, string $firstUse): void
     {
         $source = (string) file_get_contents(self::SRC.$page);
@@ -295,9 +290,7 @@ final class BuyCoursesAdminAccessTest extends BuyCoursesCharacterizationTestCase
         yield ['stripe_success.php', '$userInfo = api_get_user_info('];
     }
 
-    /**
-     * @dataProvider couponAndPlanPages
-     */
+    #[DataProvider('couponAndPlanPages')]
     public function testCouponAndPublicPlanFormsUseThePluginTokenInsteadOfTheirOwn(string $page, string $template): void
     {
         $source = (string) file_get_contents(self::SRC.$page);
@@ -339,8 +332,9 @@ final class BuyCoursesAdminAccessTest extends BuyCoursesCharacterizationTestCase
         $source = (string) file_get_contents(self::SRC.'process_recurring_subscriptions.php');
 
         $guard = strpos($source, 'buycoursesRequireAdminToken(');
-        $firstQuery = strpos($source, 'Database::get_main_table(BuyCoursesPlugin::TABLE_SERVICES_SALE)');
+        $firstQuery = strpos($source, '->getActiveSubscriptionCoursesOfSale(');
         self::assertNotFalse($guard, 'the web trigger of the renewal batch must carry the token');
+        self::assertNotFalse($firstQuery);
         self::assertLessThan($firstQuery, $guard);
         // The CLI (cron) has no session: it is exempt from the token, and only it.
         self::assertMatchesRegularExpression('/if \(!\$isCli\)[^}]*buycoursesRequireAdminToken\(/s', $source);

@@ -81,11 +81,11 @@ final class H5pImportTier3CharacterizationTest extends KernelTestCase
     public function testTheViewTakesTheSumOfTheUsersResultTimesAndTheSumIsReturned(): void
     {
         $view = $this->itemView(5, 'completed');
-        $this->result(self::USER, $view, 30);
-        $this->result(self::USER, $view, 12);
-        $this->result(self::OTHER, $view, 1000);
+        $this->insertResult(self::USER, $view, 30);
+        $this->insertResult(self::USER, $view, 12);
+        $this->insertResult(self::OTHER, $view, 1000);
         $otherView = $this->itemView(9, 'completed');
-        $this->result(self::USER, $otherView, 500);
+        $this->insertResult(self::USER, $otherView, 500);
 
         $this->assertSame(42, H5pImportPlugin::fixTotalTimeInLpItemView($view, self::USER));
 
@@ -98,9 +98,9 @@ final class H5pImportTier3CharacterizationTest extends KernelTestCase
     public function testWithoutAnyTimeTheViewIsResetToNotAttempted(): void
     {
         $view = $this->itemView(77, 'incomplete');
-        $this->result(self::OTHER, $view, 1000);
+        $this->insertResult(self::OTHER, $view, 1000);
         $zero = $this->itemView(78, 'completed');
-        $this->result(self::USER, $zero, 0);
+        $this->insertResult(self::USER, $zero, 0);
 
         $this->assertSame(0, H5pImportPlugin::fixTotalTimeInLpItemView($view, self::USER));
         $row = $this->viewRow($view);
@@ -114,7 +114,7 @@ final class H5pImportTier3CharacterizationTest extends KernelTestCase
     public function testAnUnknownViewReturnsZeroAndWritesNothing(): void
     {
         $view = $this->itemView(5, 'completed');
-        $this->result(self::USER, $view, 30);
+        $this->insertResult(self::USER, $view, 30);
 
         $this->assertSame(0, H5pImportPlugin::fixTotalTimeInLpItemView($view + 100000, self::USER));
         $this->assertSame('5', (string) $this->viewRow($view)['total_time']);
@@ -136,7 +136,7 @@ final class H5pImportTier3CharacterizationTest extends KernelTestCase
         return (int) $this->conn()->lastInsertId();
     }
 
-    private function result(int $user, int $view, int $time): void
+    private function insertResult(int $user, int $view, int $time): void
     {
         // The results table has foreign keys (user, plugin_h5p_import, ...) that the made-up ids of these tests do not
         // satisfy; they are switched off for this one insert only and always switched back on.

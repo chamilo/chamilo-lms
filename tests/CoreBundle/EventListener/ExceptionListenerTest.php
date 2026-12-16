@@ -61,10 +61,10 @@ final class ExceptionListenerTest extends TestCase
 
     private function makeListener(): ExceptionListener
     {
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn(new User());
 
-        $router = $this->createMock(UrlGeneratorInterface::class);
+        $router = $this->createStub(UrlGeneratorInterface::class);
         $router->method('generate')->willReturn('http://localhost/');
 
         return new ExceptionListener('prod', new UserHelper($security), $router);
@@ -73,7 +73,7 @@ final class ExceptionListenerTest extends TestCase
     private function makeEvent(Request $request): ExceptionEvent
     {
         return new ExceptionEvent(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST,
             new AccessDeniedHttpException('Denied')

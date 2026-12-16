@@ -143,20 +143,22 @@ class H5pImplementation implements \H5PFrameworkInterface
     public function loadAddons()
     {
         $addons = [];
-        $sql = '
-            SELECT l1.machine_name, l1.major_version, l1.minor_version, l1.patch_version,
-                   l1.iid, l1.preloaded_js, l1.preloaded_css
-            FROM plugin_h5p_import_library AS l1
-            LEFT JOIN plugin_h5p_import_library AS l2
-              ON l1.machine_name = l2.machine_name
-             AND (l1.major_version < l2.major_version
-               OR (l1.major_version = l2.major_version AND l1.minor_version < l2.minor_version))
-            WHERE l2.machine_name IS NULL
-        ';
+        $rows = \Database::getConnection()->createQueryBuilder()
+            ->select('l1.machine_name', 'l1.major_version', 'l1.minor_version', 'l1.patch_version', 'l1.iid', 'l1.preloaded_js', 'l1.preloaded_css')
+            ->from('plugin_h5p_import_library', 'l1')
+            ->leftJoin(
+                'l1',
+                'plugin_h5p_import_library',
+                'l2',
+                'l1.machine_name = l2.machine_name
+                 AND (l1.major_version < l2.major_version
+                   OR (l1.major_version = l2.major_version AND l1.minor_version < l2.minor_version))'
+            )
+            ->where('l2.machine_name IS NULL')
+            ->executeQuery()
+            ->fetchAllAssociative();
 
-        $result = \Database::query($sql);
-
-        while ($row = \Database::fetch_array($result)) {
+        foreach ($rows as $row) {
             $addons[] = \H5PCore::snakeToCamel($row);
         }
 

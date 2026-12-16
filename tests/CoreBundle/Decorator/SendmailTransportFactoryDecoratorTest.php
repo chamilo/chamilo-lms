@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Decorator;
 
 use Chamilo\CoreBundle\Decorator\SendmailTransportFactoryDecorator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Exception\InvalidArgumentException;
 use Symfony\Component\Mailer\Transport;
@@ -20,9 +21,7 @@ use Symfony\Component\Mailer\Transport\SendmailTransportFactory;
  */
 final class SendmailTransportFactoryDecoratorTest extends TestCase
 {
-    /**
-     * @dataProvider dsnsWithCommand
-     */
+    #[DataProvider('dsnsWithCommand')]
     public function testTheDsnCannotChooseTheSendmailCommand(string $dsn): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -41,9 +40,7 @@ final class SendmailTransportFactoryDecoratorTest extends TestCase
         yield 'nested in failover' => ['failover(null://null sendmail://default?command=%2Fusr%2Fbin%2Ftouch%20%2Ftmp%2Fx%20-t)'];
     }
 
-    /**
-     * @dataProvider dsnsWithoutCommand
-     */
+    #[DataProvider('dsnsWithoutCommand')]
     public function testTheSendmailTransportKeepsWorkingWithItsDefaultCommand(string $dsn): void
     {
         self::assertInstanceOf(SendmailTransport::class, $this->createTransportFactory()->fromString($dsn));

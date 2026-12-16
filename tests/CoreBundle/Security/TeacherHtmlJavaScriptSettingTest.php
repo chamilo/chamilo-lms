@@ -8,15 +8,14 @@ namespace Chamilo\Tests\CoreBundle\Security;
 
 use Chamilo\CoreBundle\DataFixtures\SettingsCurrentFixtures;
 use Chamilo\CoreBundle\Settings\SecuritySettingsSchema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Security;
 use Sylius\Bundle\SettingsBundle\Schema\SettingsBuilder;
 
 final class TeacherHtmlJavaScriptSettingTest extends TestCase
 {
-    /**
-     * @dataProvider policyValues
-     */
+    #[DataProvider('policyValues')]
     public function testOnlyAnExplicitDisableEnforcesFiltering(mixed $setting, bool $mustFilter): void
     {
         if (!class_exists(Security::class, false)) {

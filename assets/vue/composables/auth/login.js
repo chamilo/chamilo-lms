@@ -87,7 +87,14 @@ function hardRedirect(target) {
   window.location.replace(path + (qs ? `?${qs}` : "") + (hash ? `#${hash}` : ""))
 }
 
-export function useLogin() {
+/**
+ * @param {Object} [options]
+ * @param {boolean} [options.inPlace=false] Re-authenticate without leaving the current page (used by the
+ *   session-lost dialog): the route's redirect parameter and the login destination are ignored. When the same
+ *   user signs back in, the page just goes on; when somebody else does, the whole app is reloaded so nothing
+ *   loaded for the previous user stays on screen.
+ */
+export function useLogin({ inPlace = false } = {}) {
   const route = useRoute()
   const router = useRouter()
   const securityStore = useSecurityStore()
@@ -120,6 +127,9 @@ export function useLogin() {
       requires2FA.value = false
     }
 
+    // Who the page was loaded for, to tell a re-login from a switch of account.
+    const previousUserId = securityStore.user?.id ?? securityStore.lastAuthenticatedUserId ?? null
+
     try {
       // Prepare payload as expected by securityService
       const payload = {
@@ -131,7 +141,7 @@ export function useLogin() {
       }
 
       // Add returnUrl if exists in query param, but sanitize it first
-      const rawReturnUrl = route.query.redirect?.toString() || null
+      const rawReturnUrl = inPlace ? null : route.query.redirect?.toString() || null
       const safeReturnUrl = rawReturnUrl ? normalizeRedirectUrl(rawReturnUrl) : null
       if (safeReturnUrl) {
         payload.returnUrl = safeReturnUrl
@@ -185,7 +195,7 @@ export function useLogin() {
       }
 
       // External redirect param (apply locale before navigating)
-      if (route.query.redirect) {
+      if (!inPlace && route.query.redirect) {
         applyUserLocale(responseData)
 
         const rawRedirect = route.query.redirect.toString()
@@ -208,6 +218,15 @@ export function useLogin() {
 
       // Save user info; the login destination is not part of it
       const { afterLogin, ...userData } = responseData
+
+      if (inPlace && (null === previousUserId || String(userData.id) !== String(previousUserId))) {
+        // Another account signed in on a page loaded for someone else: do not keep that page's data
+        // (stores, forms, caches) around, rebuild the whole app from the server's point of view.
+        window.location.replace("/")
+
+        return { success: true, userChanged: true }
+      }
+
       securityStore.setUser(userData)
       resetSessionNotice()
       securityStore.clearSessionLost()
@@ -216,6 +235,10 @@ export function useLogin() {
       applyUserLocale(responseData)
 
       await platformConfigurationStore.initialize()
+
+      if (inPlace) {
+        return { success: true, userChanged: false }
+      }
 
       // Redirect again if redirect param still exists (after login)
       if (route.query.redirect) {

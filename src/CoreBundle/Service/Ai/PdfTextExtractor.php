@@ -8,14 +8,18 @@ namespace Chamilo\CoreBundle\Service\Ai;
 
 use Smalot\PdfParser\Config;
 use Smalot\PdfParser\Parser;
+use Symfony\Component\Process\PhpExecutableFinder;
+use Symfony\Component\Process\Process;
 use Throwable;
 
 /**
  * Extracts the plain text of a PDF with the pure-PHP smalot/pdfparser library, so that neither the AI helpers
  * nor the Xapian indexer depend on a system binary such as pdftotext.
  *
- * The PDF is parsed from memory (no temporary file, no external process). Pages and returned characters are
- * bounded; callers are expected to cap the size of the PDF they hand over.
+ * pdfparser has no time limit of its own, so extract() never parses in the web request: it starts a child PHP
+ * process (bin/pdf-text-worker.php) that receives the PDF on stdin, with a run-time and a memory limit, and
+ * kills it when it takes too long. Pages and returned characters are bounded too; callers are expected to cap
+ * the size of the PDF they hand over.
  */
 final class PdfTextExtractor
 {
@@ -24,10 +28,21 @@ final class PdfTextExtractor
     // Fewer letters and digits than this means a scanned (image-only) PDF, not a short document.
     private const int MIN_TEXT_CHARS = 20;
 
+    public const int TIMEOUT_SECONDS = 20;
+
+    // Memory the child process may use.
+    private const string WORKER_MEMORY_LIMIT = '256M';
+
     // Memory the parser may spend decoding one stream (bytes); protects against crafted compressed streams.
     private const int DECODE_MEMORY_LIMIT = 64_000_000;
 
+    public function __construct(
+        private readonly float $timeoutSeconds = self::TIMEOUT_SECONDS,
+    ) {}
+
     /**
+     * Extract in a child process, bounded in time and memory.
+     *
      * @param int $maxPages 0 means every page
      *
      * @return array{text: string, truncated: bool} text is at most $maxChars characters long; truncated is true
@@ -36,6 +51,55 @@ final class PdfTextExtractor
      * @throws PdfTextExtractionException
      */
     public function extract(string $pdfBinary, int $maxChars, int $maxPages = self::MAX_PAGES): array
+    {
+        if (!str_contains(substr($pdfBinary, 0, 1024), '%PDF-')) {
+            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_INVALID);
+        }
+
+        $php = (new PhpExecutableFinder())->find();
+        if (false === $php) {
+            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, 'PHP CLI binary not found.');
+        }
+
+        $process = new Process(
+            [$php, '-d', 'memory_limit='.self::WORKER_MEMORY_LIMIT, '-d', 'display_errors=0', \dirname(__DIR__, 4).'/bin/pdf-text-worker.php', (string) $maxChars, (string) $maxPages],
+            null,
+            null,
+            $pdfBinary,
+            $this->timeoutSeconds
+        );
+
+        try {
+            $process->run();
+        } catch (Throwable $e) {
+            // Includes ProcessTimedOutException: the child has been killed.
+            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, $e->getMessage());
+        }
+
+        $data = json_decode($process->getOutput(), true);
+        if (!\is_array($data)) {
+            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, 'PDF worker exit code '.$process->getExitCode());
+        }
+
+        if (isset($data['error'])) {
+            throw new PdfTextExtractionException((string) $data['error'], (string) ($data['message'] ?? ''));
+        }
+
+        return ['text' => (string) ($data['text'] ?? ''), 'truncated' => (bool) ($data['truncated'] ?? false)];
+    }
+
+    /**
+     * The actual parsing. Only the worker script should call this: it runs unbounded.
+     *
+     * @param int $maxPages 0 means every page
+     *
+     * @return array{text: string, truncated: bool}
+     *
+     * @throws PdfTextExtractionException
+     *
+     * @internal
+     */
+    public function extractInProcess(string $pdfBinary, int $maxChars, int $maxPages): array
     {
         if (!str_contains(substr($pdfBinary, 0, 1024), '%PDF-')) {
             throw new PdfTextExtractionException(PdfTextExtractionException::REASON_INVALID);

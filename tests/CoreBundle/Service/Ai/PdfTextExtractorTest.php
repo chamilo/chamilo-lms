@@ -75,6 +75,16 @@ final class PdfTextExtractorTest extends TestCase
         self::assertFalse($result['truncated']);
     }
 
+    public function testParsingThatTakesTooLongIsKilledAndReportedAsFailure(): void
+    {
+        // A budget no child process can meet stands for a crafted PDF that keeps the parser busy.
+        $started = microtime(true);
+        $this->extractor = new PdfTextExtractor(0.01);
+
+        $this->assertReason(PdfTextExtractionException::REASON_FAILED, $this->fixture('text.pdf'));
+        self::assertLessThan(5.0, microtime(true) - $started, 'The request must not wait for the parser.');
+    }
+
     private function assertReason(string $reason, string $binary): void
     {
         try {

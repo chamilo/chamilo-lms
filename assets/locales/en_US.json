@@ -5884,5 +5884,9 @@
     "Auto remove": "Auto remove",
     "Remove on anonymization": "Remove on anonymization",
     "Remove this value when anonymizing a user, because it could otherwise help identify the user despite the anonymization.": "Remove this value when anonymizing a user, because it could otherwise help identify the user despite the anonymization.",
-    "Field definitions are shared by all portals.": "Field definitions are shared by all portals."
+    "Field definitions are shared by all portals.": "Field definitions are shared by all portals.",
+    "Record and store sessions": "Record and store sessions",
+    "Allow conference in groups": "Allow conference in groups",
+    "Force record generation at the end of the meeting": "Force record generation at the end of the meeting",
+    "Allow students to start conference in their groups.": "Allow students to start conference in their groups."
 }

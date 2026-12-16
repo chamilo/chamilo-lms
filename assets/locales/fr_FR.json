@@ -5614,5 +5614,9 @@
     "Auto remove": "Suppression automatique",
     "Remove on anonymization": "Supprimer à l'anonymisation",
     "Remove this value when anonymizing a user, because it could otherwise help identify the user despite the anonymization.": "Supprimer cette valeur lors de l'anonymisation d'un utilisateur, car elle pourrait autrement aider à identifier l'utilisateur malgré l'anonymisation.",
-    "Field definitions are shared by all portals.": "Les définitions des champs supplémentaires sont communes à tous les portails."
+    "Field definitions are shared by all portals.": "Les définitions des champs supplémentaires sont communes à tous les portails.",
+    "Record and store sessions": "Enregistrer les sessions de vidéoconférence",
+    "Allow conference in groups": "Permettre la création de vidéoconférence pour les groupes",
+    "Force record generation at the end of the meeting": "Forcer la génération de l'enregistrement à la fin de la session",
+    "Allow students to start conference in their groups.": "Permettre aux apprenants de démarrer les vidéoconférences de leurs groupes"
 }

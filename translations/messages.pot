@@ -46133,3 +46133,15 @@ msgstr ""
 
 msgid "Field definitions are shared by all portals."
 msgstr ""
+
+msgid "Record and store sessions"
+msgstr ""
+
+msgid "Allow conference in groups"
+msgstr ""
+
+msgid "Force record generation at the end of the meeting"
+msgstr ""
+
+msgid "Allow students to start conference in their groups."
+msgstr ""

@@ -46140,3 +46140,15 @@ msgstr "Enforce"
 
 msgid "Field definitions are shared by all portals."
 msgstr "Field definitions are shared by all portals."
+
+msgid "Record and store sessions"
+msgstr "Record and store sessions"
+
+msgid "Allow conference in groups"
+msgstr "Allow conference in groups"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "Force record generation at the end of the meeting"
+
+msgid "Allow students to start conference in their groups."
+msgstr "Allow students to start conference in their groups."

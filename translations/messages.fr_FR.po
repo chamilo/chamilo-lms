@@ -46584,3 +46584,15 @@ msgstr "Le nom de la langue a été enregistré."
 
 msgid "Field definitions are shared by all portals."
 msgstr "Les définitions des champs supplémentaires sont communes à tous les portails."
+
+msgid "Record and store sessions"
+msgstr "Enregistrer les sessions de vidéoconférence"
+
+msgid "Allow conference in groups"
+msgstr "Permettre la création de vidéoconférence pour les groupes"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "Forcer la génération de l'enregistrement à la fin de la session"
+
+msgid "Allow students to start conference in their groups."
+msgstr "Permettre aux apprenants de démarrer les vidéoconférences de leurs groupes"

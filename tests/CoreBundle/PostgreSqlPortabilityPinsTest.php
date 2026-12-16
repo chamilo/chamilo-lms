@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle;
 
+use Chamilo\CoreBundle\Controller\Admin\BranchController;
 use Chamilo\CoreBundle\Controller\Admin\RoomController;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use PHPUnit\Framework\TestCase;
@@ -27,11 +28,15 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
         self::assertStringNotContainsString("'WITH', '1 = 1'", $source, 'A cross join returned the subscriptions to the courses of other URLs.');
     }
 
-    public function testRoomCountsGroupByTheSelectedBranch(): void
+    public function testRoomAndBranchCountsAreSubqueriesNotAGroupByOnALongText(): void
     {
-        $source = $this->source(RoomController::class);
+        // The description is a long text: Oracle and SQL Server cannot group by it, so the counts are subqueries.
+        foreach ([RoomController::class, BranchController::class] as $class) {
+            $source = $this->source($class);
 
-        self::assertStringContainsString("->groupBy('r.id')\n            ->addGroupBy('b.id')", $source);
+            self::assertStringContainsString('(SELECT COUNT(', $source, $class);
+            self::assertDoesNotMatchRegularExpression('~->(?:groupBy|addGroupBy)\(~', $source, $class.' must not group by the selected columns.');
+        }
     }
 
     public function testWhoIsOnlineSelectsItsSortColumnWhenDistinct(): void
@@ -40,6 +45,21 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
 
         self::assertStringContainsString("\$qb->getDQLPart('distinct')", $source);
         self::assertStringContainsString("\$columns[\$column].' AS HIDDEN sort_value'", $source);
+    }
+
+    /**
+     * MariaDB turns a NULL id into the next AUTO_INCREMENT value; PostgreSQL refuses it ("null value in column id
+     * violates not-null constraint"). The importer found out on a real pg site: the first skill of the CSV failed.
+     * The id is left out of the insert so that the database generates it.
+     */
+    public function testSkillsImportLeavesTheIdToTheDatabase(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../public/main/skills/skills_import.php');
+
+        self::assertStringContainsString("unset(\$skill['id']);", $source);
+        self::assertDoesNotMatchRegularExpression('/\[\'id\'\]\s*=\s*null\s*;/', $source, 'An explicit NULL id fails on PostgreSQL.');
+        // The id of the file still maps a skill to its parent, so it is read before it is dropped.
+        self::assertLessThan(strpos($source, "unset(\$skill['id']);"), strpos($source, "\$saved_id = \$skill['id'];"));
     }
 
     private function source(string $class): string

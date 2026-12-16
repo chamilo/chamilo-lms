@@ -28,14 +28,13 @@ class RoomController extends BaseController
             return $this->json([]);
         }
         $qb = $em->createQueryBuilder();
-        $qb->select('r.id, r.title, r.description, r.floorNumber, r.capacity, b.id AS branchId, b.title AS branchTitle, COUNT(c.id) AS courseCount')
+        // The count is a subquery, not a join and a GROUP BY: the description is a long text, which several
+        // platforms (Oracle, SQL Server) cannot group by.
+        $qb->select('r.id, r.title, r.description, r.floorNumber, r.capacity, b.id AS branchId, b.title AS branchTitle, (SELECT COUNT(c.id) FROM Chamilo\CoreBundle\Entity\Course c WHERE c.room = r.id) AS courseCount')
             ->from('Chamilo\CoreBundle\Entity\Room', 'r')
             ->leftJoin('r.branch', 'b')
-            ->leftJoin('Chamilo\CoreBundle\Entity\Course', 'c', Join::ON, 'c.room = r.id')
             ->where('IDENTITY(b.url) = :accessUrlId')
             ->setParameter('accessUrlId', $accessUrlId)
-            ->groupBy('r.id')
-            ->addGroupBy('b.id')
             ->orderBy('r.title', 'ASC')
         ;
 

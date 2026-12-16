@@ -46145,3 +46145,9 @@ msgstr ""
 
 msgid "Allow students to start conference in their groups."
 msgstr ""
+
+msgid "No available search field codes."
+msgstr ""
+
+msgid "Field code"
+msgstr ""

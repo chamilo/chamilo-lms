@@ -838,6 +838,48 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminSpecificSearchFields",
+      path: "specific-search-fields",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("settings")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Specific search fields",
+      },
+      component: () => import("../views/admin/SpecificSearchFields.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSpecificSearchFieldAdd",
+      path: "specific-search-field-add",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("settings"),
+          { label: "Specific search fields", route: { name: "AdminSpecificSearchFields" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add a specific search field",
+      },
+      component: () => import("../views/admin/SpecificSearchFields.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSpecificSearchFieldEdit",
+      path: "specific-search-field-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("settings"),
+          { label: "Specific search fields", route: { name: "AdminSpecificSearchFields" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit specific search field",
+      },
+      component: () => import("../views/admin/SpecificSearchFields.vue"),
+      props: { mode: "form" },
+    },
+    {
       name: "AdminExtraFieldDirectory",
       path: "extra-fields",
       meta: {
